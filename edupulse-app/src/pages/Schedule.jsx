@@ -92,7 +92,7 @@ export default function Schedule() {
         {days.map(date => <div key={date.toISOString()} className="schedule-dayhead" data-today={sameDay(date, now) || undefined}><span>{dayShort(date)}</span><strong>{date.getDate()}</strong></div>)}
         <div className="schedule-hours" aria-hidden="true">{hours.slice(0, -1).map(hour => <span key={hour} style={{ top: `${(hour - span.from) / 60 * HOUR}px` }}>{clockLabel(hour)}</span>)}</div>
         {days.map(date => <div key={`day-${date.toISOString()}`} className="schedule-day" role="list" aria-label={`${dayName(date)} ${dateLabel(date)}`} data-today={sameDay(date, now) || undefined}>
-          {layoutDay(meetings.filter(item => item.day === date.getDay())).map(meeting => card(meeting, { top: `${(meeting.start - span.from) / 60 * HOUR}px`, height: `${Math.max(HOUR - 2, (meeting.end - meeting.start) / 60 * HOUR - 2)}px`, left: `calc(${meeting.lane / meeting.lanes * 100}% + 2px)`, width: `calc(${100 / meeting.lanes}% - 4px)` }))}
+          {layoutDay(meetings.filter(item => item.day === date.getDay())).map(meeting => card(meeting, { top: `${(meeting.start - span.from) / 60 * HOUR}px`, height: `${Math.max(0, (meeting.end - meeting.start) / 60 * HOUR - 2)}px`, left: `calc(${meeting.lane / meeting.lanes * 100}% + 2px)`, width: `calc(${100 / meeting.lanes}% - 4px)` }))}
         </div>)}
       </div>}
       {view === 'agenda' && meetings.length > 0 && <div className="schedule-agenda">{days.map(date => { const list = meetings.filter(item => item.day === date.getDay()); return <section key={date.toISOString()} className="schedule-agenda-day" aria-label={`${dayName(date)} ${dateLabel(date)}`} data-today={sameDay(date, now) || undefined}>

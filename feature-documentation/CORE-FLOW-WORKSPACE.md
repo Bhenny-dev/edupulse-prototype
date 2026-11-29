@@ -246,6 +246,7 @@ typing dates; an instructor can still save other dates for a block.
 |---|---|---|---|
 | T8.1 | After a handover the new instructor sees the courseware and can add files; the former instructor cannot open the block; scores and access are unchanged. Proven in the database: the replacement reads the copied publications, the transferred score, access, schedules and the inherited private file; the former instructor reads the block roster before the handover and neither the roster nor the transferred score after it | `load-handover.test.ts` (new before/after assertions for the former instructor); `instructor-handover.spec.ts` covers the Dean's assignment and removal in the browser | Tested |
 | T8.2 | The former instructor keeps a read-only copy of their syllabus on the Syllabus page. R-D3 asks only that they keep a copy and cannot open the block, so the copy stays editable (locking it would also lock an instructor who still teaches another block of that course); the replacement gets an independent copy marked `handedOverFrom` | `load-handover.test.ts` (syllabus `s1` stays in the former instructor's workspace) | Tested |
+| T8.3 | Prevent overlapping instructor assignments, imports and transfers. Allow adjacent meetings and let management correct individual blocks. | `instructor-timetable.test.ts`, `class-schedule.test.ts` and `dean-block-sections.spec.ts` | Complete |
 
 ### G9. Source-grounded material generation (R-I6, R-C3)
 
@@ -623,7 +624,7 @@ Scan of this file, the 23 November supporting specification (`versions/supportin
 | T11.1 to T11.3 Pulse and official documents | G11, R-C4 | Tested: registrar `.xls` class lists and syllabus files routed from Pulse to the existing intakes; misspelled action words corrected | Release with the next push |
 | T12.1, T12.2 End-to-end scenarios | G12 | T12.1 Draft. T12.2 Tested for learner isolation, scheduled answer-key release and former instructor revocation | Run the combined scenario in T12.1 after the pending work ships |
 | T21.4 Workbook conflicts | G21 | Owner: source precedence for overlapping course and block ownership | Wait |
-| K4 Reassignment conflicts | 23 Nov spec | Open: show timetable conflicts before a transfer is confirmed | Build with G8 |
+| K4 Reassignment conflicts | 23 Nov spec | Transfers reject overlapping assignments and identify the conflicting class | T8.3 |
 | K8 More than four MCQ options | 23 Nov spec | Open: schema, keys, scoring and editor must change together | Build after G10 |
 | K10 Essay review consistency | 23 Nov spec | Partial: pending review and marking exist | Verify the corrected score is the same in every view |
 | K11 File submissions | 23 Nov spec | Done: submission bins (private files up to 4 MB, links, text, instructor review) | None |
@@ -664,3 +665,5 @@ The Dean dashboard and Students header changes are reconciled with the current S
 ## 29 November 2026 · Matching question and answer nodes (T26.4)
 
 The delivered form reads labels from both published lists and Markdown tables. Selecting a question and answer joins their nodes. All question nodes need a match before the student can submit. The instructor trial keeps its links local. Browser checks cover incomplete responses, saved pairs awaiting marking, and restoration without replaying start or submit. The linked database migration history was current at `20261128102811`. [Student phone capture](system-manual/41-student-learning/README.md#enter-assessment-responses) and [instructor example](system-manual/44-instructor-course-workspace/README.md#open-a-delivered-assessment-and-review-scores).
+
+29 November 2026. The private timetable audit covered 11 instructors and 95 active sections. It identified 23 overlapping pairs across six instructors and six unreadable class records. Existing meeting times await an approved correction.

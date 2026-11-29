@@ -46,10 +46,15 @@ const accountFields = {
 const catalogFields = { title: field(300).min(1), units: z.number().min(0).max(30).multipleOf(0.5) }
 const catalogTerm = { academic_year:academicYear,semester:z.enum(['1st Semester','2nd Semester','Summer']) }
 const catalogVersion = z.string().datetime({ offset: true })
+const loadNumber = z.union([field(20), z.number()])
+const loadDetails = z.object({
+  days:field(80),time:field(150),room:field(150),program:field(200),units:loadNumber,lecture:loadNumber,lab:loadNumber,
+  hours:loadNumber,students:loadNumber.optional(),computed_hours:loadNumber,
+}).optional()
 /** Dean course loading and account management. SQL rechecks the live Dean role on every call. */
 export const deanCommand = z.discriminatedUnion('action', [
-  z.object({action:z.literal('course-load.assign'),...catalogTerm,course_code:field(40).min(1),instructor_id:z.string().uuid(),continuation:field(200).optional()}),
-  z.object({action:z.literal('course-load.update'),...catalogTerm,key:field(200).min(1),expected_instructor:z.string().uuid(),instructor_id:z.string().uuid()}),
+  z.object({action:z.literal('course-load.assign'),...catalogTerm,course_code:field(40).min(1),instructor_id:z.string().uuid(),continuation:field(200).optional(),details:loadDetails}),
+  z.object({action:z.literal('course-load.update'),...catalogTerm,key:field(200).min(1),expected_instructor:z.string().uuid(),instructor_id:z.string().uuid(),details:loadDetails}),
   z.object({action:z.literal('course-load.remove'),...catalogTerm,key:field(200).min(1),expected_instructor:z.string().uuid()}),
   z.object({action:z.literal('course-load.continuations'),...catalogTerm,course_code:field(40).min(1)}),
   z.object({ action: z.literal('course.create'), ...catalogTerm, course: z.object({ code: field(40).min(1).regex(/^[A-Za-z0-9][A-Za-z0-9 .&()/_-]*$/), ...catalogFields }) }),
@@ -66,6 +71,8 @@ export const deanCommand = z.discriminatedUnion('action', [
   z.object({ action: z.literal('term.calendar'), semester: z.enum(['1st Semester','2nd Semester','Summer']), academic_year: academicYear, classes_start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter the first day of classes'), weeks: z.number().int().min(1).max(30) }),
   z.object({ action: z.literal('block.add'), assignment: field(200).min(1), expected_instructor: z.string().uuid(), block: field(40).min(1).regex(/^[A-Za-z0-9][A-Za-z0-9 .()/_-]*$/, 'Use letters or numbers for the block section'), days: field(80).optional(), time: field(150).optional(), room: field(150).optional(),
     students: z.array(z.object({ StudentID: field(80).optional(), Email: z.string().trim().toLowerCase().max(254).optional() }).refine(student => Boolean(student.StudentID || student.Email), 'Each student needs a student number or email')).max(35).default([]) }),
+  z.object({ action: z.literal('block.schedule'), key:field(200).min(1), expected_instructor:z.string().uuid(), expected_updated_at:catalogVersion,
+    slot:z.number().int().min(0).max(999), days:field(80).min(1), time:field(150).min(1), room:field(150) }),
   z.object({ action: z.literal('students.import'), filename: field(255).min(1), students: z.array(z.object({
     student_number: studentNumber, surname: field(100), first_name: field(150).min(1), middle_name: field(100).default(''), email: email.optional(),
     year_level: z.number().int().min(1).max(4), program: field(250).min(1), password: z.string().min(6).max(72).optional(), placement, block: field(40).optional(),

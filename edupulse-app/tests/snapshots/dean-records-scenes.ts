@@ -1,11 +1,40 @@
 import { copyFile, mkdir } from 'node:fs/promises'
 import type { Page } from '@playwright/test'
 import { expect } from './fixtures'
-import { deanManagementUI } from '../dean-management-fixture'
+import { deanManagementUI, openMeetingEdit } from '../dean-management-fixture'
+import { instructorCourseUI } from '../instructor-course-fixture'
 
 const docs = '../feature-documentation'
 const folder = `${docs}/system-manual/36-dean-activity-records`
 const walkthrough = `${docs}/system-walkthrough`
+
+export async function timetableConflictScene(page: Page, mobile = false) {
+  const { dialog } = await openMeetingEdit(page)
+  await dialog.getByLabel('Start and end time').fill('9:00 - 10:30')
+  await dialog.getByRole('button', { name: 'Save meeting' }).click()
+  await expect(dialog.getByRole('alert')).toContainText('Schedule conflict.')
+  await page.mouse.move(2, 2)
+  await dialog.screenshot({ path: `${docs}/system-manual/46-course-load-workspace/${mobile ? 'phone-' : ''}class-meeting-conflict.png`, animations: 'disabled' })
+}
+
+export async function adjacentMeetingsScene(page: Page, mobile = false) {
+  await page.clock.setFixedTime(new Date('2026-11-23T07:00:00+08:00'))
+  const { records } = await instructorCourseUI(page)
+  const slots = { 'IT 102': '07:30 - 08:15', 'IT 201': '08:15 - 09:45' }
+  for (const row of records.institutional || []) if (row.kind === 'loads' && row.data.CourseCode in slots) {
+    Object.assign(row.data, { ScheduleDays: 'M', ScheduleTime: slots[row.data.CourseCode as keyof typeof slots] })
+  }
+  await page.goto('/#/schedule')
+  const first = page.getByRole('button', { name: /^IT 102.*Monday 7:30 AM - 8:15 AM/ })
+  const second = page.getByRole('button', { name: /^IT 201.*Monday 8:15 AM - 9:45 AM/ })
+  await expect(first).toBeVisible()
+  await expect(second).toBeVisible()
+  if (!mobile) {
+    const above = (await first.boundingBox())!, below = (await second.boundingBox())!
+    expect(above.y + above.height).toBeLessThanOrEqual(below.y)
+  }
+  await page.screenshot({ path: `${docs}/system-manual/44-instructor-course-workspace/${mobile ? 'phone-' : ''}adjacent-class-meetings.png`, animations: 'disabled' })
+}
 
 export async function deanRecordScenes(page: Page, mobile = false, role = 'dean') {
   const fixture = await deanManagementUI(page, role)

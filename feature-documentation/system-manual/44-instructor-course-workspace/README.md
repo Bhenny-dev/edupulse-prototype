@@ -199,3 +199,11 @@ These captures use fictional academic records and controlled transport to exerci
 
 [Manual 54](../54-management-loaded-classes/README.md) shows current automatic classes, existing-class enrollment, invitation links and direct approved-file intake. Instructors no longer create classes or add block sections.
 Open a saved draft assessment in **Teaching Materials & Assessments** to ask Pulse to elaborate a question's explanation. Review the proposal before applying it to the form or saving the draft. [Assessment explanation steps](../09-pulse-actions/README.md#revise-an-assessment-explanation)
+
+## Back-to-back classes
+
+**Schedule** shows each class at its recorded time. In this sample Monday timetable, IT 102 ends at 8:15 AM and IT 201 begins at 8:15 AM. Choose **Agenda** to read the same meetings as a list.
+
+![Two consecutive Monday classes in Week view](adjacent-class-meetings.png)
+
+![Consecutive classes in the phone agenda](phone-adjacent-class-meetings.png)

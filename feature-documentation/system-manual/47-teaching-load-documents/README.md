@@ -92,3 +92,5 @@ Remove the redundant Status column and retained-source-details dropdown from cou
 ### 22 November 2026 - Instructor record popovers
 
 Course loads and Syllabi cells now use explicit View buttons and separate read-only popovers, replacing the inline disclosure dropdowns. Each popover contains only the selected instructor and term data, preserves role restrictions, closes with Escape/outside click or its Close button, and restores its authorized view after reload. Account actions remain in the final three-dot menu. Opening or restoring these views never writes academic records.
+
+An import that would double-book an instructor reports the conflicting class and rejects the batch. Correct the reviewed times from the approved teaching load and submit the batch again.

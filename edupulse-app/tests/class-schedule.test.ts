@@ -23,6 +23,18 @@ test('meetings that overlap on one day sit side by side and the others keep the 
   assert.deepEqual(laid.map(m => [m.code, m.lane, m.lanes]), [['IT 101', 0, 2], ['IT 102', 1, 2], ['IT 103', 0, 2], ['IT 104', 0, 1]])
 })
 
+test('explicit meridiems, ordered weekday times and repeated records render the actual meetings', () => {
+  const { meetings } = meetingsOf([klass('a', 'IT 101', [
+    { days: 'Tuesday/Thursday', time: '5:30 AM – 6:30 AM / 7:30 PM - 8:30 PM', room: 'Lab 1 / Lab 2' },
+    { days: 'T', time: '5:30 AM - 6:30 AM' },
+    { days: 'T', time: '6:30 AM - 7:30 AM / 3:00 - 4:00' },
+  ])])
+  assert.deepEqual(meetings.map(meeting => [meeting.day, timeRange(meeting), meeting.room]), [
+    [2, '5:30 AM - 6:30 AM', 'Lab 1'], [2, '6:30 AM - 7:30 AM', ''], [2, '3:00 PM - 4:00 PM', ''], [4, '7:30 PM - 8:30 PM', 'Lab 2'],
+  ])
+  assert.deepEqual(layoutDay(meetings.filter(meeting => meeting.day === 2)).map(meeting => meeting.lanes), [1, 1, 1])
+})
+
 test('the week grid covers 7 AM to 6 PM and grows later for evening classes (1:00 to 6:59 print as afternoon, so none start before 7 AM)', () => {
   assert.deepEqual(hourSpan([]), { from: 7 * 60, to: 18 * 60 })
   const { meetings } = meetingsOf([klass('a', 'IT 101', [{ days: 'M', time: '7:00 - 8:00' }]), klass('b', 'IT 102', [{ days: 'F', time: '5:30 - 8:30' }])])

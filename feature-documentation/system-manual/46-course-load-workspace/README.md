@@ -58,3 +58,11 @@ Previous semesters stay view-only for every normal application role. This owner-
 Add/Edit instructor loading requires time range, day(s), units, lecture units, lab units, listed hours, room and program. Student number means the optional source headcount, not a student ID. The form computes schedule hours from the entered days/time. These values persist on the course assignment and remain visible in Course/Instructors load details; headcounts never enroll students. Existing reviewed document/grid imports remain compatible with their retained source rows.
 
 Validation: full npm run verify passed, including 479 native tests, type checking, lint, production build and deployment routing/health checks. Four targeted Dean/Program Coordinator desktop/phone load-entry checks passed. Migration 20261118082233_instructor_load_details is applied. Original PDF/source schedules remain retained when manual metadata is saved.
+
+## Correct a class meeting
+
+In the course scan, find the block and choose **Edit meeting**. If the block has several meetings, select the one that needs correction. Enter the approved **Meeting days** and **Start and end time**, then choose **Save meeting**. If the instructor already teaches during that interval, the message names the conflicting class, day and time. Choose another interval. Reloading reopens the authorized block with its last saved times.
+
+![Overlapping Tuesday classes in a sample block](class-meeting-conflict.png)
+
+![Sample conflict and meeting fields on a phone](phone-class-meeting-conflict.png)

@@ -4,6 +4,7 @@
 
 | Folder | Covers | Contents |
 | --- | --- | --- |
+| [29 November instructor timetables](versions/2026-11-29-instructor-timetables/README.md) | Meeting conflicts, adjacent classes and audited corrections | [Validation](versions/2026-11-29-instructor-timetables/validation/results.md) |
 | [29 November Pulse official uploads](versions/2026-11-29-pulse-official-uploads/README.md) | Registrar and approved syllabus intake, assessment explanation previews and management oversight | [Validation](versions/2026-11-29-pulse-official-uploads/validation/results.md) |
 | [28 November Student Stream and assessment formats](versions/2026-11-28-student-stream/README.md) | Unified Stream, course Performance, assessment Scores and Week 1 delivery | Student guides and validation |
 | [28 November Student Home class joining](versions/2026-11-28-student-join-class/README.md) | Visible class-code entry and student sign-in guidance for Admin support | Student manual, walkthrough and verification |

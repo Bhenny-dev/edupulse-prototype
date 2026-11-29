@@ -12,13 +12,14 @@ import DocumentViewer from '../courseware/DocumentViewer'
 import ReadOnlyAssessment from '../courseware/ReadOnlyAssessment'
 import { slotText, isIrregular } from './deanRecordModel'
 import DeanBlockSectionDialog from './DeanBlockSectionDialog'
+import DeanBlockMeetingDialog from './DeanBlockMeetingDialog'
 import TeachingLoadFacts from './TeachingLoadFacts'
 import { courseDelivery } from './deliveryOversight'
 import { deliveryTimeLabel } from '../../utils/blockDelivery'
 
 /** Each block section of the load with its schedule and class list; irregular students are marked. The retained
  * teaching-load source rows (pages, schedules, instructor-form totals) stay readable below the blocks. */
-function BlockSectionList({ load, students, onAdd, records }) {
+function BlockSectionList({ load, students, onAdd, onEditMeeting, records }) {
   const sections = load.sections || [], irregular = new Set(students.filter(isIrregular).map(s => String(s.email || '').toLowerCase()))
   const joined = new Set(sections.flatMap(s => s.students.map(p => p.email)).filter(email => irregular.has(email)))
   const delivery = records && courseDelivery(records, load)
@@ -31,7 +32,10 @@ function BlockSectionList({ load, students, onAdd, records }) {
     <div className="dean-toolbar mb-16 mt-24"><h3>Block sections and students</h3>{onAdd && <button className="btn btn-secondary" onClick={() => onAdd('')}>Add block section</button>}</div>
     <p className="text-sm text-muted mb-16">{sections.length} block section{sections.length === 1 ? '' : 's'} share this syllabus, each with its own schedule. {joined.size ? `${joined.size} irregular student${joined.size === 1 ? '' : 's'} joined this course.` : 'No irregular student has joined this course.'}</p>
     {sections.length ? <div className="dean-block-list">{sections.map(section => <section key={section.key} className="dean-block-section" aria-label={`${load.code} block ${section.block}`}>
-      <header><div><h4>{load.code} {section.block}</h4><p className="text-sm text-muted">{slotText(section)}</p></div>{onAdd && <button className="btn btn-ghost btn-sm" onClick={() => onAdd(section.block)} aria-label={`Add students to ${load.code} ${section.block}`}>Add students</button>}</header>
+      <header><div><h4>{load.code} {section.block}</h4><p className="text-sm text-muted">{slotText(section)}</p></div><div className="academic-actions">
+        {onEditMeeting && section.updatedAt && <button className="btn btn-secondary btn-sm" onClick={() => onEditMeeting(section.key)} aria-label={`Edit class meeting for ${load.code} ${section.block}`}>Edit meeting</button>}
+        {onAdd && <button className="btn btn-ghost btn-sm" onClick={() => onAdd(section.block)} aria-label={`Add students to ${load.code} ${section.block}`}>Add students</button>}
+      </div></header>
       {section.students.length ? <ul className="dean-block-students">{section.students.map(person => <li key={person.email}><Link to={`/students?q=${encodeURIComponent(person.id||person.email)}`} aria-label={`View student ${person.name}`}>{person.name}</Link><span className="text-sm text-muted">{[person.id, person.email].filter(Boolean).join(' · ')}</span>{irregular.has(person.email) && <span className="dean-tag">Irregular</span>}</li>)}</ul> : <p className="text-sm text-muted">Class list not added yet.</p>}
     </section>)}</div> : <Empty>No block section is loaded for this course yet.</Empty>}
     <h3 className="dean-subhead mt-24">Schedule and source details</h3>
@@ -43,8 +47,12 @@ function BlockSectionList({ load, students, onAdd, records }) {
 export default function DeanCourseInspection({ load, onClose, students = [], action = null, manage = false, records = null }) {
   const [snapshot, setSnapshot] = useState(null), [error, setError] = useState(''), [retry, setRetry] = useState(0)
   const [adding, setAdding] = useWorkspaceViewState(`dean-scan-block:${load.key}:${load.instructorId}`, null)
+  const [editing, setEditing] = useWorkspaceViewState(`dean-scan-meeting:${load.key}:${load.instructorId}`, null)
   const [reader, setReader] = useWorkspaceViewState(`dean-course-reader:${load.key}:${load.instructorId}`, null)
-  const blocks = <BlockSectionList load={load} students={students} records={records} onAdd={manage && action ? setAdding : null} />
+  const canManage = manage && Boolean(action)
+  const section = canManage && (load.sections || []).find(current => current.key === editing && current.updatedAt)
+  const blocks = <BlockSectionList load={load} students={students} records={records} onAdd={canManage ? setAdding : null}
+    onEditMeeting={canManage && snapshot ? key => { action.setError(''); setEditing(key) } : null} />
   useEffect(() => {
     const controller = new AbortController()
     aiRequest('academic', 'POST', { operation: 'dean', command: { action: 'load.inspect', key: load.key, expected_instructor: load.instructorId } }, controller.signal)
@@ -52,11 +60,12 @@ export default function DeanCourseInspection({ load, onClose, students = [], act
       .catch(failure => { if (!controller.signal.aborted) setError(failure.message) })
     return () => controller.abort()
   }, [load.key, load.instructorId, retry])
-  const close = () => { setAdding(null); setReader(null); onClose() }
+  const close = () => { setAdding(null); setEditing(null); setReader(null); onClose() }
   const syllabus = snapshot?.syllabus, items = snapshot?.items || [], item = items.find(entry => `item:${entry.id}` === reader)
   return <DeanDialog title={`${load.code} · ${load.instructorName}`} subtitle={`${load.blocks?.length ? `Block${load.blocks.length === 1 ? '' : 's'} ${load.blocks.join(', ')}` : load.block || 'No block section yet'} · ${[load.semester, load.academicYear].filter(Boolean).join(' · ') || 'Semester not recorded'}`} label="Syllabus and teaching contents" size="page" icon={BookOpen} onClose={close}>
     {action?.notice && <p role="status" className="mb-16">{action.notice.text}</p>}
     {snapshot && manage && action && typeof adding === 'string' && (adding === '' || load.sections.some(section => section.block === adding)) && <DeanBlockSectionDialog load={load} block={adding} students={students} action={action} onClose={() => setAdding(null)} />}
+    {snapshot && section && <DeanBlockMeetingDialog key={section.key} load={load} section={section} action={action} onClose={() => setEditing(null)} />}
     {error ? <><div role="alert"><p>{error}</p><button className="btn btn-secondary mt-16" onClick={() => { setSnapshot(null); setError(''); setRetry(value => value + 1) }}>Retry course scan</button></div>{blocks}</>
       : !snapshot ? <LoadingStatus label="Reading the instructor’s course..." />
         : !syllabus ? <><Empty>No syllabus has been added for this instructor’s course yet.</Empty>{blocks}</>

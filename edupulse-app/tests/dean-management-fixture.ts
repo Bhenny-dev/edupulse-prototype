@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { academicUI } from './academic-ui-fixture'
 import { makePdf } from './fixtures'
 import { deanRecordData } from './dean-records-data'
@@ -6,6 +6,24 @@ import { deanRecordData } from './dean-records-data'
 type Command = { action: string; [key: string]: unknown }
 const course = (code: string, title: string, year: string) => ({ kind: 'courses', record_key: code, updated_at:'2026-11-18T00:00:00.000Z', data: { CourseCode: code, CourseTitle: title, YearLevel: year, Semester: '1st Semester', Units: '3' } })
 const load = (code: string, block: string, id: string, name: string) => ({ kind: 'loads', record_key: `${code}|${block}|1st Semester`, data: { CourseCode: code, Block: block, Semester: '1st Semester',AcademicYear:'2026-2027', InstructorID: id, InstructorName: name } })
+
+export async function openMeetingEdit(page: Page, role = 'dean') {
+  const fixture = await deanManagementUI(page, role)
+  const parent = 'course:IT 202:teacher-b'
+  const key = 'IT 202|A|1st Semester|2026-2027'
+  const version = '2026-11-28T02:00:00.000Z'
+  fixture.records.institutional!.push(
+    { kind:'loads',record_key:parent,data:{CourseCode:'IT 202',CourseTitle:'Network foundations',InstructorID:'teacher-b',InstructorName:'Morgan Sample Instructor',Block:'',LoadType:'course',AcademicYear:'2026-2027',Semester:'1st Semester'} },
+    { kind:'loads',record_key:key,updated_at:version,data:{CourseCode:'IT 202',InstructorID:'teacher-b',InstructorName:'Morgan Sample Instructor',LoadType:'class',Block:'A',ParentLoadKey:parent,AcademicYear:'2026-2027',Semester:'1st Semester',ScheduleDays:'T',ScheduleTime:'10:00 - 11:30',Room:'Lab 1'} },
+  )
+  await page.goto('/#/dashboard')
+  await page.getByRole('button', { name: 'View IT 202 syllabus and delivery' }).click()
+  const scan = page.getByRole('dialog', { name: 'Syllabus and teaching contents' })
+  await scan.getByRole('button', { name: 'Edit class meeting for IT 202 A' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Edit class meeting for IT 202 A' })
+  await expect(dialog.getByLabel('Start and end time')).toHaveValue('10:00 - 11:30')
+  return { ...fixture, scan, dialog, key, version }
+}
 
 /** Synthetic Dean account with a live directory. Dean commands are recorded and applied in memory; no hosted account is used. */
 export async function deanManagementUI(page: Page, role = 'dean') {
@@ -70,6 +88,14 @@ export async function deanManagementUI(page: Page, role = 'dean') {
       if(existing)Object.assign(existing.data,{Students:roster})
       else records.institutional!.push({kind:'loads',record_key:key,data:{CourseCode:String(parent?.data.CourseCode),InstructorID:String(parent?.data.InstructorID),InstructorName:String(parent?.data.InstructorName),Block:block,LoadType:'class',ParentLoadKey:String(command.assignment),AcademicYear:'2026-2027',Semester:'1st Semester',ScheduleDays:String(command.days||''),ScheduleTime:String(command.time||''),Room:String(command.room||''),...(people.length?{Students:roster as unknown as string}:{})}})
       return route.fulfill({json:{key,block,students:people.length}})
+    }
+    if(command.action==='block.schedule'){
+      const row=records.institutional!.find(r=>r.kind==='loads'&&r.record_key===command.key)
+      if(!row?.updated_at||row.updated_at!==command.expected_updated_at)return route.fulfill({status:409,json:{error:{message:'This class changed. Reopen the course and try again.'}}})
+      if(command.time==='9:00 - 10:30')return route.fulfill({status:400,json:{error:{message:'Schedule conflict. This instructor already teaches IT 301 A on Tuesday from 8:00 AM to 10:00 AM. Choose a different time or instructor.'}}})
+      Object.assign(row.data,{ScheduleDays:command.days,ScheduleTime:command.time,Room:command.room})
+      row.updated_at=new Date(Date.parse(row.updated_at)+1000).toISOString()
+      return route.fulfill({json:{key:row.record_key,block:row.data.Block}})
     }
     if(command.action==='course-load.remove'){
       const prior=records.institutional!.find(r=>r.kind==='loads'&&r.record_key===command.key)

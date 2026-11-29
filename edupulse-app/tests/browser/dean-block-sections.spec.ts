@@ -1,17 +1,31 @@
 import { test, expect } from '@playwright/test'
-import { deanManagementUI } from '../dean-management-fixture'
+import { deanManagementUI, openMeetingEdit } from '../dean-management-fixture'
+
+test('a Program Coordinator can correct a class meeting and reload without saving a conflicting time', async ({ page }) => {
+  const { commands, dialog, scan, key, version } = await openMeetingEdit(page, 'associate_dean')
+  const time = dialog.getByLabel('Start and end time')
+  await time.fill('9:00 - 10:30')
+  await dialog.getByRole('button', { name: 'Save meeting' }).click()
+  await expect(dialog.getByRole('alert')).toContainText('IT 301 A on Tuesday from 8:00 AM to 10:00 AM')
+  await expect(time).toHaveValue('9:00 - 10:30')
+  await page.reload()
+  await expect(dialog).toBeVisible()
+  await expect(time).toHaveValue('10:00 - 11:30')
+  expect(commands).toHaveLength(1)
+  await time.fill('10:00 - 12:00')
+  await dialog.getByRole('button', { name: 'Save meeting' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(scan.getByRole('region', { name: 'IT 202 block A' })).toContainText('10:00 - 12:00')
+  expect(commands.at(-1)).toEqual({ action:'block.schedule',key,expected_instructor:'teacher-b',expected_updated_at:version,slot:0,days:'T',time:'10:00 - 12:00',room:'Lab 1' })
+})
 
 test('an instructor’s course cards open the course with its blocks, and the Dean adds a block with home-block and irregular students', async ({ page }) => {
   const fixture = await deanManagementUI(page)
   // A course load read from a teaching-load file: IT 202 A is block A; the unprinted IT 202 row takes the next free letter.
   fixture.records.institutional!.push({ kind: 'loads', record_key: 'course:IT 202:teacher-b', data: { CourseCode: 'IT 202', CourseTitle: 'Network foundations', InstructorID: 'teacher-b', InstructorName: 'Morgan Sample Instructor', Block: '', LoadType: 'course', AcademicYear: '2026-2027', Semester: '1st Semester',
     SourceRows: [{ subject_code: 'IT 202 A', days: 'TTH', time: '7:30 - 10:00', room: 'A310', units: 3 }, { subject_code: 'IT 202', days: 'MW', time: '1:00 - 2:30', room: 'A311', units: 3 }] as unknown as string } })
-  await page.goto('/#/instructors')
-  await page.getByRole('button', { name: 'View instructor Morgan Sample Instructor' }).click()
-  const instructor = page.getByRole('dialog', { name: 'Instructor Morgan Sample Instructor' })
-  const card = instructor.getByRole('button', { name: 'Open IT 202 of Morgan Sample Instructor' })
-  await expect(card).toContainText('Blocks A, B'); await expect(card).toContainText('Class lists not added')
-  await card.click()
+  await page.goto('/#/dashboard')
+  await page.getByRole('button', { name: 'View IT 202 syllabus and delivery' }).click()
   const course = page.getByRole('dialog', { name: 'Syllabus and teaching contents' })
   await expect(course.getByRole('heading', { name: 'Uploaded syllabus' })).toBeVisible()
   await expect(course.getByRole('region', { name: 'IT 202 block A' })).toContainText('TTH · 7:30 - 10:00 · Room A310')
@@ -50,12 +64,14 @@ test('the course page lists each block section independently with its class list
       Students: [{ StudentID: 'SYN-003', Email: 'taylor@example.invalid', Name: 'Taylor Example' }] as unknown as string } },
     { kind: 'loads', record_key: 'IT 202|B|1st Semester|2026-2027', data: { CourseCode: 'IT 202', InstructorID: 'teacher-b', InstructorName: 'Morgan Sample Instructor', Block: 'B', LoadType: 'class', ParentLoadKey: 'course:IT 202:teacher-b', AcademicYear: '2026-2027', Semester: '1st Semester', ScheduleDays: 'MW', ScheduleTime: '1:00 - 2:30' } })
   await page.goto('/#/records?tab=loads')
-  await page.getByRole('button', { name: /^IT 202 Network foundations,/ }).click()
-  const course = page.getByRole('dialog', { name: 'IT 202 — Network foundations' })
-  const rows = course.locator('table').nth(1).locator('tbody tr')
-  await expect(rows).toHaveCount(2)
-  await expect(rows.nth(0)).toContainText('IT 202 A'); await expect(rows.nth(0)).toContainText('TTH · 7:30 - 10:00 · Room A310'); await expect(rows.nth(0)).toContainText('1 student')
-  await expect(rows.nth(1)).toContainText('IT 202 B'); await expect(rows.nth(1)).toContainText('Class list not added')
-  await rows.nth(1).getByRole('button', { name: 'Add students to IT 202 B' }).click()
+  await page.getByRole('button', { name: 'Course actions for IT 202 Morgan Sample Instructor' }).click()
+  await page.getByRole('menuitem', { name: 'View syllabus and contents' }).click()
+  const course = page.getByRole('dialog', { name: 'Syllabus and teaching contents' })
+  const first = course.getByRole('region', { name: 'IT 202 block A' })
+  const second = course.getByRole('region', { name: 'IT 202 block B' })
+  await expect(first).toContainText('TTH · 7:30 - 10:00 · Room A310')
+  await expect(first).toContainText('Taylor Example')
+  await expect(second).toContainText('Class list not added')
+  await second.getByRole('button', { name: 'Add students to IT 202 B' }).click()
   await expect(page.getByRole('dialog', { name: 'Add students to IT 202 B' })).toBeVisible()
 })

@@ -55,7 +55,7 @@ function valid(key:unknown,value:unknown):value is ViewValue {
     const hint=value as Record<string,unknown>
     return Object.keys(hint).sort().join(',')==='instructor,key'&&id(hint.instructor)&&id(hint.key)
   }
-  if(/^dean-(?:assign-course|scan-block):/.test(key))return value===null||id(value)
+  if(/^dean-(?:assign-course|scan-block|scan-meeting):/.test(key))return value===null||id(value)
   if(/^dean-(?:catalog-(?:action|menu)|instructor-(?:action|menu)|detail:records):20\d{2}-20\d{2}\|(1st Semester|2nd Semester|Summer)$/.test(key))return value===null||typeof value==='string'&&id(value)
   if(key==='ai-local-model')return id(value)
   if(/^dean-detail:(?:records|instructors|students)$/.test(key))return value===null||(typeof value==='string'&&id(value)&&(/^(?:block|course|instructor|student):.+$/.test(value)||['students','blocks','years','faculty'].includes(value)))

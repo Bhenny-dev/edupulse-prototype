@@ -460,3 +460,7 @@ The owner replaces the student's reading confirmation buttons with passive scrol
 ## 28 November 2026 · System Admin role access
 
 The owner reconfirms the Admin's ability to enter supported academic role views and use approved actions even when the actor's own role differs from the selected academic role. This is a standing regression requirement. Preserve the verified Admin, scoped delegation, existing learner demonstration attribution and current role-specific data permissions. Temporary availability failures preserve the selected account and offer a retry. Required management records can load in bounded pages without dropping rows or bypassing the gateway.
+
+## 29 November 2026 ? Instructor timetables
+
+An instructor may teach several classes on one day. Their meetings must occupy disjoint time intervals in the same academic term. An ending time may equal the next starting time. Existing conflicts and unreadable imported times need approved corrections. Management can correct a saved block meeting without rebuilding its roster.

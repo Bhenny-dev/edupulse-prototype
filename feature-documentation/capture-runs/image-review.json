@@ -5572,12 +5572,6 @@
       "reviewedAt": "2026-11-27T11:22:36.437Z"
     },
     {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/assign-course.png",
-      "sha256": "29dfe3d0972b898ff0370819f875692a3714a99548cb2ff502889364dfc0a6d8",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-27T11:22:36.438Z"
-    },
-    {
       "path": "feature-documentation/system-manual/36-dean-activity-records/coordinator-dashboard.png",
       "sha256": "499665c87827172169b6886dde371ce6eb9526f5b4ab93b04888c670f76b662e",
       "reviewer": "Codex agent",
@@ -5594,12 +5588,6 @@
       "sha256": "1b7a00a276f2d88a4284c944806af82582a498fc7f9c5d26db200c9f68bc1a24",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-11-27T11:22:36.442Z"
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-assign-course.png",
-      "sha256": "ef053db6df7030323958acf32bac3c01bdf42b4a19a308f125e6d8c47bf7f24d",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-27T11:22:36.444Z"
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-coordinator-dashboard.png",
@@ -6112,12 +6100,6 @@
       "reviewedAt": "2026-11-29T02:32:53.585Z"
     },
     {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/assign-course.png",
-      "sha256": "8fe4a4092aee6350bce4e93a354f3bca882262513c9613b7695ce06411375532",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-29T02:32:53.585Z"
-    },
-    {
       "path": "feature-documentation/system-manual/36-dean-activity-records/coordinator-dashboard.png",
       "sha256": "6ea8c6af2256d77238e63886671bdfe8677b8b8d5f9d652255986e8ea2cc9c0a",
       "reviewer": "Codex agent",
@@ -6156,12 +6138,6 @@
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-10-all-students.png",
       "sha256": "165b24e2197b15f32d704e7f931bb54e7d5834932e0813769297d7748ef193d3",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-29T02:32:53.585Z"
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-assign-course.png",
-      "sha256": "bcf3435b6fbdc814c1456f7268c93526e6336e4c0be3936fa069c161cf4e3ef4",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-11-29T02:32:53.585Z"
     },
@@ -6248,6 +6224,42 @@
       "sha256": "b86b2bac413b65b85bab464d3889c68d795e0142aef1988d23bee80f981d286d",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-11-29T05:24:18.264Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/36-dean-activity-records/assign-course.png",
+      "sha256": "5c484a606b5dc7b1f909ea467a2cde48c059443238de86af084ff6d9a76f8f8b",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-29T11:12:58.182486+00:00"
+    },
+    {
+      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-assign-course.png",
+      "sha256": "bcf3435b6fbdc814c1456f7268c93526e6336e4c0be3936fa069c161cf4e3ef4",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-29T11:12:58.182486+00:00"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/adjacent-class-meetings.png",
+      "sha256": "d3cdc64d2f647e8d5f4f8afba7e00730a2a0f8dd5556af3818b3dcb0184b1ac2",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-29T11:12:58.182486+00:00"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-adjacent-class-meetings.png",
+      "sha256": "90f4f7a2156b3043905ebfd523608c00aa68293f2e1ae974a2fcfc764607078d",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-29T11:12:58.182486+00:00"
+    },
+    {
+      "path": "feature-documentation/system-manual/46-course-load-workspace/class-meeting-conflict.png",
+      "sha256": "25483de5ab247d2fcd22171b6d579bd70742a8e8675328b486d469e9acd41310",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-29T11:12:58.182486+00:00"
+    },
+    {
+      "path": "feature-documentation/system-manual/46-course-load-workspace/phone-class-meeting-conflict.png",
+      "sha256": "93c0d1cb251d6fa9195bf59de053b7a4e618d083afc9ee91c4bcb6598894d1ba",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-29T11:12:58.182486+00:00"
     }
   ]
 }

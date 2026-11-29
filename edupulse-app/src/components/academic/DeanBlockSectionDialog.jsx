@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Layers } from 'lucide-react'
 import { DeanDialog } from './DeanCommon'
 import { isIrregular } from './deanRecordModel'
+import { scheduleHours } from '../../utils/teachingLoad'
 
 const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
 const lower = value => String(value || '').trim().toLowerCase()
@@ -27,6 +28,7 @@ export default function DeanBlockSectionDialog({ load, block = '', students, act
     event.preventDefault()
     if (!/^[A-Za-z0-9][A-Za-z0-9 .()/_-]{0,39}$/.test(name.trim())) return setError('Enter the block section, such as A.')
     if (!existing && days && !validMeetingDays(days)) return setError('Choose one or two days, Monday to Saturday.')
+    if (!existing && (days || time.trim()) && scheduleHours(time, days) === null) return setError('Enter meeting days and a valid start and end time, or leave both blank.')
     if (total > 35) return setError(`A block section holds up to 35 students; ${label} would have ${total}.`)
     if (existing && !chosen.length) return setError('Choose a home block or irregular students to add to this block.')
     setError('')
@@ -43,6 +45,7 @@ export default function DeanBlockSectionDialog({ load, block = '', students, act
       <label className="dean-field">Block section<input className="form-input" value={name} maxLength={40} disabled={Boolean(block)} onChange={event => setName(event.target.value)} /></label>
       {existing ? <p className="text-sm text-muted">{label} has {already.size} student{already.size === 1 ? '' : 's'} on its class list. Students already listed are not added twice.</p>
         : <div className="dean-form-row"><MeetingDaysPicker value={days} onChange={setDays}/><label className="dean-field">Time<input className="form-input" value={time} placeholder="7:30 - 10:00" maxLength={150} onChange={event => setTime(event.target.value)} /></label><label className="dean-field">Room<input className="form-input" value={room} maxLength={150} onChange={event => setRoom(event.target.value)} /></label></div>}
+      {!existing && <p className="text-sm text-muted">Choose a time that fits between {load.instructorName}’s other classes.</p>}
       <label className="dean-field">Students from a home block<select className="form-input" value={home} onChange={event => setHome(event.target.value)}><option value="">No home block</option>{homeBlocks.map(value => <option key={value} value={value}>{value} · {active.filter(s => !isIrregular(s) && s.block === value).length} students</option>)}</select></label>
       <fieldset className="dean-block-picker dean-block-irregular"><legend>Irregular students joining this course</legend>
         {irregular.length ? irregular.map(s => <label key={s.id} className="dean-check"><input type="checkbox" checked={picked.includes(s.id)} disabled={already.has(lower(s.email))} onChange={event => setPicked(old => event.target.checked ? [...old, s.id] : old.filter(id => id !== s.id))} /> {s.name}{s.student_number ? ` · ${s.student_number}` : ''}{already.has(lower(s.email)) ? ' · already listed' : ''}</label>) : <p className="text-sm text-muted">No irregular students are registered.</p>}

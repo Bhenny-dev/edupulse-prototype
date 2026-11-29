@@ -114,3 +114,5 @@ Pending dialog actions, reads and file operations use the shared themed spinner 
 ## System Admin support
 
 A verified Admin can open the instructor-centered Dashboard for a selected Dean or Program Coordinator. The role label identifies the active support view. Course assignment and inspection use the selected account and current term. [Desktop and phone examples](../../system-manual/36-dean-activity-records/README.md#open-as-system-admin).
+
+In the course scan, each saved block in an editable term offers **Edit meeting**. The conflict message identifies an instructor's existing class and time. [Correct a class meeting](../../system-manual/46-course-load-workspace/README.md#correct-a-class-meeting).

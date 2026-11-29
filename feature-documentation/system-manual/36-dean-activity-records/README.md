@@ -45,3 +45,5 @@ The selected term, filters and authorized course, assignment or reader view rest
 | Department sections by year | ![Department sections](07-students-by-year.png) | ![Department sections on a phone](mobile-07-students-by-year.png) |
 
 Current and next terms include authorized management controls. Previous and all-term views are read-only. The images use synthetic accounts, schedules and academic records.
+
+When assigning a course, enter the meeting days with its start and end time. A class may start at the minute another ends. An overlap keeps the assignment open for correction. To change a saved block, follow [Correct a class meeting](../46-course-load-workspace/README.md#correct-a-class-meeting).
