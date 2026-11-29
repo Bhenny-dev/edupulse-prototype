@@ -197,3 +197,4 @@ These captures use fictional academic records and controlled transport to exerci
 
 
 [Manual 54](../54-management-loaded-classes/README.md) shows current automatic classes, existing-class enrollment, invitation links and direct approved-file intake. Instructors no longer create classes or add block sections.
+Open a saved draft assessment in **Teaching Materials & Assessments** to ask Pulse to elaborate a question's explanation. Review the proposal before applying it to the form or saving the draft. [Assessment explanation steps](../09-pulse-actions/README.md#revise-an-assessment-explanation)

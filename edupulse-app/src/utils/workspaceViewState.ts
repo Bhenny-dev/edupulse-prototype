@@ -12,6 +12,7 @@ export const workspaceViewKey=(owner:string,role:string)=>`edupulse-view-v1:${en
 function valid(key:unknown,value:unknown):value is ViewValue {
   if(typeof key!=='string'||key.length>400)return false
   const id=(item:unknown)=>typeof item==='string'&&item.length<=200
+  if (key === 'pulse-class-list-review') return value === true
   if(key==='pulse-source'){
     if(value===null)return true
     if(!value||typeof value!=='object'||Array.isArray(value))return false

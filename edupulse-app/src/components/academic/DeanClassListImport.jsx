@@ -52,7 +52,8 @@ export default function DeanClassListImport({ files, data, students, action, ter
     let live = true
     Promise.all(files.map(async file => {
       try {
-        const report = readClassListReport(await readGrid(file))
+        // A list Pulse already read arrives as { name, report }; a dropped file is read here.
+        const report = file.report || readClassListReport(await readGrid(file))
         return report ? { file, report } : { file, error: 'This is not a registrar class list. Upload the "Class List for …" export that has a Student Name column.' }
       } catch (failure) { return { file, error: failure.message || 'The file could not be read.' } }
     })).then(list => { if (live) setRead(list) })

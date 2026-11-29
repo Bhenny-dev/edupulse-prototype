@@ -1,10 +1,11 @@
 import { Spinner } from '../ui/LoadingFeedback'
 import { useEffect, useRef, useState } from 'react'
-import { currentEditor } from '../../agents/editorTools'
+import { currentEditor, explanationPatch } from '../../agents/editorTools'
 import { fieldValue, scopedEditorPatch } from '../../agents/componentScope'
 import { sourceSyllabusPatch, rosterRevision } from '../../agents/workTools'
 import { studentKey } from '../../utils/rosterParser'
 import TeachingLoadImport from '../academic/TeachingLoadImport'
+import { PulseClassListCard } from '../academic/PulseClassListImport'
 
 const labels = { institutionalContext: 'Institutional context', courseDescription: 'Course description', programOutcomes: 'Program outcomes', courseOutline: 'Course outline', courseRequirements: 'Course requirements', gradingSystem: 'Grading system', coursePolicy: 'Course policy', books: 'Books', onlineReferences: 'Online references', sections: 'Content sections', questions: 'Assessment questions', title: 'Title' }
 function readable(value) {
@@ -87,6 +88,12 @@ function EditorCard({ proposal, ctx }) {
   if (state === 'done') return <p className="pulse-action-done" role="status">{receipt}</p>
   if (state === 'cancelled') return <p className="pulse-action-note">Edit cancelled. Nothing was changed.</p>
   const busy = state === 'preparing' || state === 'running'
+  const explanations = baseline && patch && explanationPatch(baseline, patch)?.questions
+  const explanationEdits = explanations ? explanations.flatMap((question, index) => {
+    const before = baseline.data.questions[index].explanation
+    return before === question.explanation ? [] : [{ index, before, after: question.explanation }]
+  }) : []
+  const explanationText = side => explanationEdits.map(edit => `Question ${edit.index + 1}\n${edit[side] || 'No explanation yet'}`).join('\n\n')
   return <section className="pulse-action" aria-label={imported ? 'Import syllabus sections' : 'Review content edit'}>
     <header><strong>{imported ? `Import syllabus sections from ${proposal.attachment.fileName}` : 'Review the proposed content change'}</strong></header>
     <p>{imported ? 'Only sections actually read from the file are offered. Course identity uses the selected curriculum record. Missing sections remain unchanged; approval is not inferred.' : `Target: ${baseline?.label || 'open an editor'}. Generated wording is a draft for review; no content has changed.`}</p>
@@ -97,8 +104,17 @@ function EditorCard({ proposal, ctx }) {
     {(!patch || !baseline) && <div className="ai-actions"><button className="btn btn-secondary btn-sm" onClick={() => ctx.navigate('/syllabus?tab=builder')}>Open Syllabus Builder</button><button aria-busy={Boolean(state === 'preparing')} className="btn btn-primary btn-sm" disabled={busy} onClick={prepare}>{state === 'preparing' && <Spinner />}{state === 'preparing' ? 'Preparing preview…' : 'Prepare edit preview'}</button></div>}
     {patch && baseline && <>
       {imported && !proposal.target && <><label className="form-label">Course for this syllabus<select className="form-input" value={course} onChange={event => setCourse(event.target.value)}><option value="">Choose a course</option>{ctx.catalog.map(item => <option key={item.code} value={item.code}>{item.code} — {item.title}</option>)}</select></label><label className="form-label">How to integrate sections<select className="form-input" value={operation} onChange={event => setOperation(event.target.value)}><option value="replace">Replace the selected sections</option><option value="append">Add to the selected sections</option></select></label></>}
-      <p className="pulse-action-note">{proposal.target ? 'Review the selected field below. A changed page invalidates this preview.' : 'Review the requested changes below. Targeted outline edits preserve other sections and shared links. A changed page invalidates this preview.'}</p>
-      {Object.keys(patch).filter(field => proposal.section === 'all' || !proposal.section || field === proposal.section).map(field => <details key={field} className="pulse-edit-preview" open={Object.keys(patch).length === 1}><summary><label><input type="checkbox" checked={chosen.includes(field)} onChange={event => setChosen(previous => event.target.checked ? [...previous, field] : previous.filter(key => key !== field))} /> {proposal.target?.label || labels[field] || field}</label></summary><strong>Before</strong><pre>{field==='courseOutline'&&!imported&&!proposal.target?outlineReview(baseline.data.courseOutline,patch.courseOutline,'before'):readable(proposal.target ? fieldValue(baseline.data, proposal.target.path) : baseline.data[field])}</pre><strong>Proposed</strong><pre>{field==='courseOutline'&&!imported&&!proposal.target?outlineReview(baseline.data.courseOutline,patch.courseOutline,'after'):readable(proposal.target ? fieldValue(patch, proposal.target.path) : mergedPatch(baseline, { [field]: patch[field] }, imported ? operation : 'replace')[field])}</pre></details>)}
+      <p className="pulse-action-note">{explanationEdits.length ? 'Review the explanation before applying or saving it.' : proposal.target ? 'Review the selected field below. A changed page invalidates this preview.' : 'Review the requested changes below. Targeted outline edits preserve other sections and shared links. A changed page invalidates this preview.'}</p>
+      {Object.keys(patch).filter(field => proposal.section === 'all' || !proposal.section || field === proposal.section).map(field => {
+        const showExplanation = field === 'questions' && explanationEdits.length > 0
+        const showOutline = field === 'courseOutline' && !imported && !proposal.target
+        const before = showExplanation ? explanationText('before') : showOutline ? outlineReview(baseline.data.courseOutline, patch.courseOutline, 'before') : readable(proposal.target ? fieldValue(baseline.data, proposal.target.path) : baseline.data[field])
+        const after = showExplanation ? explanationText('after') : showOutline ? outlineReview(baseline.data.courseOutline, patch.courseOutline, 'after') : readable(proposal.target ? fieldValue(patch, proposal.target.path) : mergedPatch(baseline, { [field]: patch[field] }, imported ? operation : 'replace')[field])
+        return <details key={field} className="pulse-edit-preview" open={Object.keys(patch).length === 1}>
+          <summary><label><input type="checkbox" checked={chosen.includes(field)} onChange={event => setChosen(previous => event.target.checked ? [...previous, field] : previous.filter(key => key !== field))} /> {showExplanation ? 'Answer explanations' : proposal.target?.label || labels[field] || field}</label></summary>
+          <strong>Before</strong><pre>{before}</pre><strong>Proposed</strong><pre>{after}</pre>
+        </details>
+      })}
       <div className="ai-actions"><button aria-busy={Boolean(busy)} className="btn btn-primary btn-sm" disabled={busy || !chosen.length || imported && !proposal.target && !course} onClick={() => apply(true)}>{Boolean(busy) && <Spinner />}{busy ? 'Saving…' : 'Confirm and save draft'}</button><button className="btn btn-secondary btn-sm" disabled={busy || !chosen.length || imported && !proposal.target && !course} onClick={() => apply(false)}>Apply to open form</button><button className="btn btn-ghost btn-sm" disabled={busy} onClick={prepare}>Refresh preview</button></div>
     </>}
     <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => { setState('cancelled'); ctx.finishTicket?.(proposal.ticketId, 'stopped') }}>Cancel edit</button>
@@ -136,6 +152,7 @@ function RosterCard({ proposal, ctx }) {
 }
 
 export default function PulseToolAction({ proposal, ctx }) {
+  if (proposal.type === 'class-list-import') return <PulseClassListCard attachments={proposal.attachments} onReview={files => ctx.reviewClassLists(proposal, files)} notice={ctx.classListReceipt?.proposal === proposal ? ctx.classListReceipt.notice : null} />
   if(proposal.type==='teaching-load-import')return <TeachingLoadImport file={proposal.file} openSignal={proposal.openSignal} summary={proposal.summary}/>
   if (proposal.type === 'syllabus-import' || proposal.type === 'editor-edit') return <EditorCard proposal={proposal} ctx={ctx} />
   if (proposal.type === 'roster-edit') return <RosterCard proposal={proposal} ctx={ctx} />

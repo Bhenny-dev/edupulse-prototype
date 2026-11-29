@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { readXlsWorkbook } from '../src/utils/xlsWorkbook'
-import { readClassListReport, rankClassListBlocks, bestClassListBlock, studentNumberKey, isEnrolled, type BlockCandidate, type ClassListReport } from '../src/utils/classListReport'
+import { registrarRoster, readClassListReport, rankClassListBlocks, bestClassListBlock, studentNumberKey, isEnrolled, type BlockCandidate, type ClassListReport } from '../src/utils/classListReport'
 import { sectionOf } from '../src/utils/blockSections'
+import { planOperator } from '../src/agents/operator.js'
 import { buildXls, classListRows } from './xls-fixture'
 
 const students: [string, string, string, string?][] = [['LEARNER, ANA', 'F', '2024-1-0001'], ['STUDENT, BEN', 'M', '2023-01-0702'], ['TRANSFEREE, CY', 'M', '192000014600'], ['DROPPED, DEE', 'F', '2024-1-0009', 'Dropped']]
@@ -68,4 +69,44 @@ test('the official class list exports are read in full and land on their teachin
     const best = bestClassListBlock(rankClassListBlocks(report, [block('A', 'MT', '2:00 - 4:30', 'A322', teacher), block('B', 'MT', '7:30 - 10:00', 'A322', teacher)]))
     assert.equal(best?.candidate.block, report.schedule[0].start === '07:30' ? 'B' : 'A', name)
   }
+})
+
+test('a class list dropped in Pulse goes to the block import for the Dean and to registration for the instructor', () => {
+  const report = readClassListReport(readXlsWorkbook(buildXls([{ name: 'Class List for WMADE 3 - 4', rows: classListRows({ students }) }]))[0].rows)!
+  const roster = registrarRoster(report)
+  assert.deepEqual([roster.courseValues, roster.block, roster.format], [['WMADE 3'], '', 'registrar class list'])
+  assert.equal(roster.students.length, report.students.filter(isEnrolled).length, 'only enrolled students are registered')
+  assert.ok(roster.students.every(student => student.StudentID && student.Name && student.Block === ''))
+  const attachment = { title: 'class-list.xls', fileName: 'class-list.xls', text: '', roster, classList: report, detectedCourse: 'WMADE 3' }
+  for (const role of ['dean', 'associate_dean', 'admin']) {
+    const plan = planOperator({ message: '', attachments: [attachment], role, catalog: [] })
+    assert.deepEqual(plan.proposals.map(p => p.type), ['class-list-import'], role)
+    assert.equal((plan.proposals[0] as { attachments: unknown[] }).attachments.length, 1)
+  }
+  const instructor = (message: string) => planOperator({ message, attachments: [attachment], role: 'instructor', catalog: [] }).proposals.map(p => [p.type, (p as { courseCode?: string }).courseCode])
+  assert.deepEqual(instructor(''), [['register', 'WMADE 3']])
+  assert.deepEqual(instructor('registr this class lsit'), instructor('register this class list'), 'a misspelled request reaches the same actions')
+  assert.equal(planOperator({ message: '', attachments: [attachment], role: 'student', catalog: [] }).proposals[0]!.type, 'notice')
+  const plain = { ...attachment, classList: undefined }
+  assert.equal(planOperator({ message: '', attachments: [plain], role: 'dean', catalog: [] }).proposals[0]!.type, 'notice', 'a plain roster still needs the Course page')
+})
+
+test('a syllabus file offers the approved intake, and misspelled requests reach the same actions', () => {
+  const syllabus = { title: 'IT 204 syllabus.pdf', fileName: 'IT 204 syllabus.pdf', text: 'Course Code: IT 204', syllabus: { sections: [{ parsed: { courseCode: 'IT 204' } }] } }
+  const kinds = (message: string, role = 'instructor', files: unknown[] = [syllabus]) => planOperator({ message, attachments: files as never[], role, catalog: [] }).proposals.map(p => p.type)
+  assert.deepEqual(kinds(''), ['approved-syllabus'])
+  assert.equal((planOperator({ message: '', attachments: [syllabus] as never[], role: 'instructor', catalog: [] }).proposals[0] as { courseCode: string }).courseCode, 'IT 204')
+  for (const typo of ['uplaod my aproved sylabus', 'upload the approved syllabus', 'imprt this syllabus', 'save this as my approved syllabi']) assert.deepEqual(kinds(typo), ['approved-syllabus'], typo)
+  assert.notDeepEqual(kinds('summarize this syllabus'), ['approved-syllabus'], 'a question about its contents is not an intake')
+  assert.notDeepEqual(kinds('use this syllabus to draft a study guide'), ['approved-syllabus'])
+  assert.notDeepEqual(kinds('', 'dean'), ['approved-syllabus'], 'only instructors keep approved syllabi in My Syllabus')
+  assert.notDeepEqual(kinds('', 'instructor', [{ ...syllabus, fileName: 'notes.txt' }]), ['approved-syllabus'], 'only a PDF or Word file is an approved copy')
+})
+
+test('action words are corrected only within a short vocabulary', async () => {
+  const { correctActionWords } = await import('../src/agents/typos.js')
+  assert.equal(correctActionWords('registr this class lsit'), 'register this class list')
+  assert.equal(correctActionWords('uplaod my aproved sylabus'), 'upload my approved syllabus')
+  assert.equal(correctActionWords('I lost the black roster sections'), 'I lost the black roster sections', 'real words and longer forms are kept')
+  assert.equal(correctActionWords('is Lisa Clark in Glass'), 'is Lisa Clark in class', 'the vocabulary is corrected wherever it appears; searches keep the original words')
 })

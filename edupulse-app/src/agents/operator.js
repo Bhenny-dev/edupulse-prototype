@@ -2,12 +2,14 @@ import { terms } from '../lib/rag/text.js'
 import { PERFORMANCE_ROLES } from '../lib/access.js'
 import { ROLE_TITLES } from '../lib/authRoles.js'
 import { WEB_REQUEST } from './workTools.js'
+import { correctActionWords } from './typos.js'
 
 // Operator: turns a Pulse conversation into proposed app actions. Rule-based and
 // deterministic, like the Planner and the Guardian: model output never decides
 // or runs an action. Every proposal that changes data waits for the user's
 // Confirm in the Pulse panel; searches and page changes only read or navigate.
 
+const APPROVED_INTAKE = /\b(?:approved|upload|import|save|register)\b[^.?!]{0,60}\bsyllab(?:us|i)\b|\bsyllab(?:us|i)\b[^.?!]{0,40}\b(?:approved|upload|import|save|register)\b/i
 const REGISTER = /\b(register|enrol+|enroll|import|add|upload|load|put)\b[^.?!]{0,50}\b(students?|class\s*lists?|rosters?|master\s*lists?|learners?|block|section)\b|\b(class\s*list|roster|master\s*list)\b/i
 const FILE = /\b(file|save|add|put|upload|store|keep|organi[sz]e|categori[sz]e|assign|tag|move|index)\b[^.?!]{0,50}\b(to|under|in|into|for|with)\b[^.?!]{0,40}\b(course|class|subject|library|folder|[A-Z]{2,5}\s?-?\d{1,3})/i
 const WHICH_COURSE = /\b(which|what)\s+(course|class|subject)\b|\b(belongs?|related|relevant)\s+to\b|\bthis\s+is\s+(?:for|from|in)\b/i
@@ -336,28 +338,42 @@ export function pageFor(message, role, { canSwitchRoles = false, history = [] } 
  * attachments: [{ title, fileName, text, roster }] where roster comes from parseRoster.
  */
 export function planOperator({ message, attachments = [], role, canSwitchRoles = false, catalog = [], currentCourse = null, history = [] }) {
-  const text = message.trim()
+  // Intent is read from the corrected words; names in searches and account requests keep the original spelling.
+  const spelled = message.trim(), text = correctActionWords(spelled)
   const rosters = attachments.filter(a => a.roster)
-  const materials = attachments.filter(a => !a.roster)
+  let materials = attachments.filter(a => !a.roster)
   const proposals = []
   let chat = Boolean(text)
   const mentioned = findCourseMentions(text, catalog)
   const canLibrary = role !== 'guest'
 
-  const account = !attachments.length && !mentioned.length && accountRequest(text)
+  const account = !attachments.length && !mentioned.length && accountRequest(spelled)
   if (account) return { proposals: [canSwitchRoles ? { type: 'open-account', ...account } : { type: 'notice', text: `Opening another person’s account view is limited to the verified System Admin, so I did not search for it. To see whether ${account.name} is in the records your role can open, ask “Who is ${account.name}?”.` }], chat: false, task: 'auto', mentioned }
 
   if (rosters.length) {
     const asksAbout = SEARCH.test(text) || /\b(how\s+many|who|count|list)\b/i.test(text)
     if (role === 'instructor') {
-      if (asksAbout) proposals.push({ type: 'search', query: searchQuery(text) || text })
+      if (asksAbout) proposals.push({ type: 'search', query: searchQuery(spelled) || spelled })
       if (!asksAbout || REGISTER.test(text)) for (const roster of rosters) proposals.push({ type: 'register', attachment: roster, courseCode: mentioned[0]?.code || roster.detectedCourse || '', block: roster.roster.block })
       chat = Boolean(text) && !REGISTER.test(text) && !asksAbout && CONTENT_QUESTION.test(text)
+    } else if (['dean', 'associate_dean', 'admin'].includes(role) && rosters.some(r => r.classList)) {
+      // A registrar class list goes to the block import, which matches it to an assigned block before anything is saved.
+      proposals.push({ type: 'class-list-import', attachments: rosters.filter(r => r.classList) })
+      if (asksAbout) proposals.push({ type: 'search', query: searchQuery(spelled) || spelled })
+      chat = Boolean(text) && !asksAbout && CONTENT_QUESTION.test(text)
     } else {
       proposals.push({ type: 'notice', text: `${rosters.map(r => r.fileName).join(', ')} looks like a class list. Only instructors register class lists, in Student Monitoring → Students.${role === 'student' ? ' Ask your instructor if your name is missing.' : ''}` })
-      if (asksAbout) proposals.push({ type: 'search', query: searchQuery(text) || text })
+      if (asksAbout) proposals.push({ type: 'search', query: searchQuery(spelled) || spelled })
       chat = Boolean(text) && !asksAbout && CONTENT_QUESTION.test(text)
     }
+  }
+
+  // An approved syllabus file goes to My Syllabus' approved intake, which reads, checks and saves it on confirmation.
+  const syllabi = role === 'instructor' ? materials.filter(a => a.syllabus && /\.(?:pdf|docx)$/i.test(a.fileName || '')) : []
+  if (syllabi.length && (!text || APPROVED_INTAKE.test(text))) {
+    for (const file of syllabi) proposals.push({ type: 'approved-syllabus', attachment: file, courseCode: file.syllabus.sections[0]?.parsed.courseCode || mentioned[0]?.code || '' })
+    materials = materials.filter(a => !syllabi.includes(a))
+    if (!materials.length) return { proposals, chat: false, task: 'auto', mentioned }
   }
 
   if (materials.length) {
@@ -407,7 +423,7 @@ export function planOperator({ message, attachments = [], role, canSwitchRoles =
     return { proposals, chat: false, task: 'auto', mentioned }
   }
   if (SEARCH.test(text) && !REFERENCES.test(text) && !WEB_REQUEST.test(text)) {
-    const query = searchQuery(text)
+    const query = searchQuery(spelled)
     if (query) proposals.push({ type: 'search', query, fallbackToChat: true })
     return { proposals, chat: !query, task: 'auto', mentioned }
   }

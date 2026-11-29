@@ -44,11 +44,15 @@ The catalog groups each course by its saved assignments. Select **Schedule** whe
 
 **Students** lists students and their recorded year, block and status. Department, year and block filters narrow the list. The Dean view also shows recorded assessment and material activity in scope.
 
+The page header offers **Course class lists** and, for the Dean, **View student performance**.
+
 ## 11. Pulse guidance
 
 ![Pulse on Course](11-pulse-on-course-loading.png)
 
 Selecting **Guide this page** in the Pulse options opens the current Course page as guidance context.
+
+When you attach a registrar `.xls`, Pulse offers **Review block matches** for the selected term. Confirm the list in **Class lists** after checking the assigned block. [Pulse official uploads](../../system-manual/09-pulse-actions/README.md#review-an-official-upload)
 
 ## 12. Program Coordinator dashboard
 

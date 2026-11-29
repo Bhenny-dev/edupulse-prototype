@@ -16,21 +16,18 @@ import TeachingLoadFacts from './TeachingLoadFacts'
 import { courseDelivery } from './deliveryOversight'
 import { deliveryTimeLabel } from '../../utils/blockDelivery'
 
-function DeliveryByBlock({ load, records }) {
-  if (!records) return null
-  const delivery = courseDelivery(records, load)
-  return (delivery.blocks.length > 0 && <>
+/** Each block section of the load with its schedule and class list; irregular students are marked. The retained
+ * teaching-load source rows (pages, schedules, instructor-form totals) stay readable below the blocks. */
+function BlockSectionList({ load, students, onAdd, records }) {
+  const sections = load.sections || [], irregular = new Set(students.filter(isIrregular).map(s => String(s.email || '').toLowerCase()))
+  const joined = new Set(sections.flatMap(s => s.students.map(p => p.email)).filter(email => irregular.has(email)))
+  const delivery = records && courseDelivery(records, load)
+  return <>
+    {records && sections.length > 0 && <>
       <h3 className="dean-subhead mt-24">Delivery by block</h3>
       <p className="text-sm text-muted mb-16">Each block counts a released week once. Delivered weeks have opened. Scheduled weeks have a future opening. Unscheduled weeks still need a class window.</p>
       <Table label={`${load.code} delivery by block`} headers={['Block', 'Students', 'Weeks planned', 'Weeks released', 'Delivered', 'Scheduled', 'Not scheduled', 'Next opening']} rows={delivery.blocks.map(row => [row.block, row.students, row.plannedWeeks, row.releasedWeeks, row.deliveredWeeks, row.scheduledWeeks, row.unscheduledWeeks, row.nextOpening ? deliveryTimeLabel(row.nextOpening) : 'None scheduled'])} />
-    </>)
-}
-/** Each block section of the load with its schedule and class list; irregular students are marked. The retained
- * teaching-load source rows (pages, schedules, instructor-form totals) stay readable below the blocks. */
-function BlockSectionList({ load, students, onAdd }) {
-  const sections = load.sections || [], irregular = new Set(students.filter(isIrregular).map(s => String(s.email || '').toLowerCase()))
-  const joined = new Set(sections.flatMap(s => s.students.map(p => p.email)).filter(email => irregular.has(email)))
-  return <>
+    </>}
     <div className="dean-toolbar mb-16 mt-24"><h3>Block sections and students</h3>{onAdd && <button className="btn btn-secondary" onClick={() => onAdd('')}>Add block section</button>}</div>
     <p className="text-sm text-muted mb-16">{sections.length} block section{sections.length === 1 ? '' : 's'} share this syllabus, each with its own schedule. {joined.size ? `${joined.size} irregular student${joined.size === 1 ? '' : 's'} joined this course.` : 'No irregular student has joined this course.'}</p>
     {sections.length ? <div className="dean-block-list">{sections.map(section => <section key={section.key} className="dean-block-section" aria-label={`${load.code} block ${section.block}`}>
@@ -47,7 +44,7 @@ export default function DeanCourseInspection({ load, onClose, students = [], act
   const [snapshot, setSnapshot] = useState(null), [error, setError] = useState(''), [retry, setRetry] = useState(0)
   const [adding, setAdding] = useWorkspaceViewState(`dean-scan-block:${load.key}:${load.instructorId}`, null)
   const [reader, setReader] = useWorkspaceViewState(`dean-course-reader:${load.key}:${load.instructorId}`, null)
-  const blocks = <BlockSectionList load={load} students={students} onAdd={manage && action ? setAdding : null} />
+  const blocks = <BlockSectionList load={load} students={students} records={records} onAdd={manage && action ? setAdding : null} />
   useEffect(() => {
     const controller = new AbortController()
     aiRequest('academic', 'POST', { operation: 'dean', command: { action: 'load.inspect', key: load.key, expected_instructor: load.instructorId } }, controller.signal)
@@ -67,15 +64,14 @@ export default function DeanCourseInspection({ load, onClose, students = [], act
             : item ? <>{item.type === 'assessment' ? <><button className="btn btn-ghost btn-sm mb-16" onClick={() => setReader(null)}>Back to syllabus and contents</button><h3>{item.content.title}</h3><ReadOnlyAssessment content={item.content} /></> : <DocumentViewer content={item.content} onBack={() => setReader(null)} isStudent readOnly />}</>
               : reader ? <><Empty>This file or content is no longer available in the course.</Empty><button className="btn btn-secondary" onClick={() => setReader(null)}>Back to syllabus and contents</button></>
                 : <>
-                  <div className="dean-toolbar mb-16"><h3>Uploaded syllabus</h3>{syllabus.approvedFile ? <button className="btn btn-secondary" onClick={() => setReader('original')}>View uploaded file</button> : <p className="text-sm text-muted">No approved file uploaded yet.</p>}</div>
-                  <DeliveryByBlock load={load} records={records} />
-                  <div className="mt-24"><DeanCards items={[
+                  <DeanCards items={[
                     { label: 'Outline weeks', value: syllabus.courseOutline.length, icon: BookOpen },
                     { label: 'Teaching materials', value: items.filter(entry => entry.type !== 'assessment').length, icon: Files },
                     { label: 'Assessments', value: items.filter(entry => entry.type === 'assessment').length, icon: ClipboardCheck },
                     { label: 'Published items', value: items.filter(entry => entry.status === 'published').length, icon: Send },
                     { label: 'Prepared, not delivered', value: items.filter(entry => ['draft', 'checked'].includes(entry.status)).length, icon: Clock },
-                  ]} /></div>
+                  ]} />
+                  <div className="dean-toolbar mb-16"><h3>Uploaded syllabus</h3>{syllabus.approvedFile ? <button className="btn btn-secondary" onClick={() => setReader('original')}>View uploaded file</button> : <p className="text-sm text-muted">No approved file uploaded yet.</p>}</div>
                   {blocks}
                   <h3 className="dean-subhead mt-24">Extracted course outline</h3>
                   <Table headers={['Week', 'Intended learning outcomes', 'Contents', 'Teaching-Learning Activities', 'Assessments']} rows={outlineSpans(syllabus.courseOutline).map(span => [span.label, span.section.ilos, span.section.contents.join('\n'), span.section.activities, span.section.assessments])} empty="No extracted outline is saved yet." />

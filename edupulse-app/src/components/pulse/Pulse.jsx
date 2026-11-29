@@ -42,6 +42,9 @@ import { useWorkspace,useWorkspaceViewState } from '../../context/WorkspaceConte
 import { useContentStore } from '../../context/ContentStoreContext'
 import { CURRICULUM_COURSES, STUDENT_RECORDS } from '../../data/mockData'
 import { applyRegistration, parseRoster, undoRegistration } from '../../utils/rosterParser'
+import { registrarRoster } from '../../utils/classListReport'
+import PulseClassListImport from '../academic/PulseClassListImport'
+import { useToast } from '../../context/ToastContext'
 import { generateWeekDraft } from '../../utils/aiCourseware'
 import usePulseInteraction, { DwellHelp, FocusSpotlight } from './usePulseInteraction'
 import usePulseFileDrop from './usePulseFileDrop'
@@ -80,6 +83,11 @@ export default function Pulse() {
   const [sourceReference, setSourceReference] = useWorkspaceViewState('pulse-source', null)
   const [syllabusReader,setSyllabusReader]=useWorkspaceViewState('syllabus-reader',null)
   const previousSyllabusTask=useRef(null)
+  // Each review card keeps its own file, even when two attachments have the same filename.
+  const droppedFiles = useRef(new WeakMap())
+  const [classListReview, setClassListReview] = useWorkspaceViewState('pulse-class-list-review', false)
+  const [classLists, setClassLists] = useState(null), [classListReceipt, setClassListReceipt] = useState(null)
+  const { addToast } = useToast()
   const syllabusScope=`${user?.accountId||user?.id}:${user?.id}:${user?.role}:${archive.contextKey}`
   const office = useOffice(user?.accountId || user?.id)
   const [officeOpen, setOfficeOpen] = useState(false)
@@ -303,18 +311,24 @@ export default function Pulse() {
       // Each file is read on its own: one unreadable file never discards the others, and it is named.
       const refs = [], failed = []
       for (const file of files) {
-        try { refs.push(await readReferenceFile(file, notice => { if (epoch === fileRead.current.epoch) setFileNotice(notice) })) }
+        try {
+          const ref = await readReferenceFile(file, notice => { if (epoch === fileRead.current.epoch) setFileNotice(notice) })
+          refs.push({ ref, file })
+        }
         catch (err) { failed.push(`${file.name}: ${err?.message || 'could not be read'}`) }
       }
       if (epoch !== fileRead.current.epoch) return
       if (failed.length) setError(`${refs.length} of ${files.length} file(s) attached. Not used: ${failed.join('; ')}`)
-      setAttachments(previous => [...previous, ...refs.map(ref => {
+      const attached = refs.map(({ ref, file }) => {
         // A class list keeps its rows; the course is read from the file name, a course column or the first lines.
-        const roster = ref.teachingLoad ? null : parseRoster(ref.raw ?? ref.text, ref.fileName)
+        const roster = ref.teachingLoad ? null : ref.classList ? registrarRoster(ref.classList) : parseRoster(ref.raw ?? ref.text, ref.fileName)
         const kept = { ...ref }
         delete kept.raw
-        return roster ? { ...kept, roster, detectedCourse: findCourseMentions(`${ref.fileName} ${roster.courseValues.join(' ')} ${ref.text.slice(0, 600)}`, catalog)[0]?.code || '' } : kept
-      })])
+        if (roster) return { ...kept, roster, detectedCourse: findCourseMentions(`${ref.fileName} ${roster.courseValues.join(' ')} ${ref.text.slice(0, 600)}`, catalog)[0]?.code || '' }
+        if (ref.syllabus && /\.(?:pdf|docx)$/i.test(ref.fileName)) droppedFiles.current.set(kept, file)
+        return kept
+      })
+      setAttachments(previous => [...previous, ...attached])
       office.finish(ticket, refs.length ? 'done' : 'error', failed.length ? `Read ${refs.length} of ${files.length} file(s); ${failed.length} could not be read. No records changed.` : `Read ${files.length} attached file(s); no records changed.`)
     } catch (err) { if (epoch === fileRead.current.epoch) { setError(err.message); office.finish(ticket, 'error', 'File reading failed; no records changed.') } }
     finally { if (epoch === fileRead.current.epoch) { fileRead.current.busy = false; setFileBusy(false); setFileNotice('') } }
@@ -446,7 +460,7 @@ export default function Pulse() {
   const prepareEdit = async (proposal, signal) => {
     const exact = proposal.editor && literalEdit(proposal.editor,proposal.request,proposal.section||'all')
     if(exact) return {patch:scopedEditorPatch(proposal.editor, exact, proposal.target?.path, proposal.scopeFields),generated:false,requiresConfirmation:true}
-    const editSources = (proposal.attachments || []).map(item => ({ title: item.title, text: sourceContext(item, proposal.section), kind: item.syllabus ? 'syllabus' : item.roster ? 'roster' : 'material' }))
+    const editSources = (proposal.attachments || []).filter(item => !item.classList).map(item => ({ title: item.title, text: sourceContext(item, proposal.section), kind: item.syllabus ? 'syllabus' : item.roster ? 'roster' : 'material' }))
     if (editSources.some(source => source.text.length > 18000)) throw new Error('The selected source is too long for this edit. Select a smaller section or supply a shorter excerpt; no source was silently cut.')
     const scheduled=scheduledSyllabusDraft({editor:proposal.editor,message:proposal.request,section:proposal.section||'all',context:proposal.target?.path?'Editable field path: '+proposal.target.path:''})
     const references=scheduled&&!planRequest({message:proposal.request}).sourceOnly?relatedSyllabi(syllabi,proposal.editor.data):[]
@@ -464,7 +478,12 @@ export default function Pulse() {
     return result.patch ? { ...result, patch: scopedEditorPatch(proposal.editor, result.patch, result.structural ? undefined : proposal.target?.path, proposal.scopeFields) } : result
   }
   const tracked = async (buddy, label, fn) => { const ticket=office.begin(buddy,label); try { const result=await fn();office.finish(ticket,'done',label+' completed. See its receipt in Pulse.');return result } catch(error) {office.finish(ticket,'error',label+' did not complete.');throw error} }
-  const actionContext = { role: user?.role, userId: user?.id, catalog, registrations, content, navigate: navigateAllowed, openAccount: openAccountView, runRegister: input=>tracked('ro','Save confirmed class list',()=>runRegister(input)), undoRegister: input=>tracked('ro','Undo registration',()=>undoRegister(input)), runFile: input=>tracked('luma','File material in library',()=>runFile(input)), runGenerate: (input,signal)=>tracked('quill','Generate and save courseware drafts',()=>runGenerate(input,signal)), similarity, prepareEdit,
+  const reviewClassLists = (proposal, files) => {
+    setClassLists({ scope: syllabusScope, proposal, files })
+    setClassListReceipt(null)
+    setClassListReview(true)
+  }
+  const actionContext = { reviewClassLists, classListReceipt, fileFor: attachment => droppedFiles.current.get(attachment), user, role: user?.role, userId: user?.id, catalog, registrations, content, navigate: navigateAllowed, openAccount: openAccountView, runRegister: input=>tracked('ro','Save confirmed class list',()=>runRegister(input)), undoRegister: input=>tracked('ro','Undo registration',()=>undoRegister(input)), runFile: input=>tracked('luma','File material in library',()=>runFile(input)), runGenerate: (input,signal)=>tracked('quill','Generate and save courseware drafts',()=>runGenerate(input,signal)), similarity, prepareEdit,
     openEditableSyllabus:id=>{const syllabus=syllabi.find(item=>item.id===id&&!item.sample&&!item.suspended);if(user?.role!=='instructor'||!syllabus)throw new Error('This editable syllabus is no longer available in your workspace.');setSyllabusReader(null);return navigateAllowed(editableSyllabusPath(id))},
     continueSyllabus:(reference,message)=>{const editor=currentEditor();if(user?.role!=='instructor'||editor?.kind!=='syllabus'||editor.data.id!==reference.id||editor.data.courseCode!==reference.courseCode)throw new Error('Open this editable syllabus before continuing.');return send(message)},
     finishTicket: (id,status='done') => office.finish(id,status,status==='done'?'Confirmed tool completed. Inspect its receipt in Pulse.':status==='working'?'Confirmed tool is running.':status==='error'?'Tool did not finish; inspect the error in Pulse.':'Tool cancelled; no change made.'),
@@ -527,7 +546,7 @@ export default function Pulse() {
     const pending = activeSources(supplied, currentEditorSources())
     const selectedSection = focusedSection(focus, instruction)
     const scopeFields = focusedFields(focus, instruction)
-    const sourceReferences = pending.map(item => ({ ...item, text: sourceContext(item, selectedSection) }))
+    const sourceReferences = pending.filter(item => !item.classList).map(item => ({ ...item, text: sourceContext(item, selectedSection) }))
     if (busy || fileBusy || requestRef.current || (!question && !pending.length)) return false
     const history = conversationWindow(messages.map(message => ({ ...message, text: message.text || message.proposals?.map(proposal => proposal.label || proposal.text || proposal.type).join('; ') })), 14000).history
     const controller = new AbortController(); requestRef.current = controller
@@ -643,7 +662,12 @@ export default function Pulse() {
   ]
   const lookAt = interaction.dragging ? interaction.hovered?.element : focus?.element
   const latestSyllabusAction=messages.findLast(message=>message.proposals?.some(proposal=>proposal.type==='syllabus-followups'))?.id
+  const review = classLists?.scope === syllabusScope ? classLists : null
   return <>
+    {classListReview && ['dean', 'associate_dean', 'admin'].includes(user?.role) && <PulseClassListImport key={viewKey}
+      files={review?.files || []} onFiles={files => reviewClassLists(null, files)}
+      onClose={() => { setClassListReview(false); setClassLists(null) }}
+      onSaved={notice => review?.proposal ? setClassListReceipt({ proposal: review.proposal, notice }) : addToast(notice.text)} />}
     {officeOpen&&<Suspense fallback={<div className="pulse-office-loading" role="status"><Spinner /> Opening the workspace…</div>}><WorkspaceOffice tasks={office.tasks} messages={messages} busy={busy||fileBusy} modelReady={ai.ready} error={error} onClose={()=>setOfficeOpen(false)} onTask={(question,buddy,conversational)=>void send(question,{...(conversational ? {skipOperator:true,task:'general'} : {}),scope:`${buddy.name} · ${buddy.title}`,buddy:buddy.id})}/></Suspense>}
     <DwellHelp role={user?.role} disabled={open || interaction.dragging} onTarget={focusTarget} />
     <FocusSpotlight target={interaction.dragging ? interaction.hovered : open ? focus : null} dragging={interaction.dragging} />

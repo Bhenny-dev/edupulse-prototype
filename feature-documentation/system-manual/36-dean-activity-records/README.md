@@ -27,13 +27,15 @@ From **Role coverage**, find **Dean** or **Program Coordinator**, choose **Open 
 
 **Syllabus & Delivery** and **Alerts** show term-wide oversight and recent activity. A released item can open on different dates for different blocks. Block delivery uses the saved class windows and the first scheduled class meeting when the term calendar supplies the dates. Assessment scores are available to the Dean within authorized Performance views.
 
+The instructor list is alphabetical. In **View course**, the syllabus summary and **View uploaded file** sit above **Delivery by block** and the class rosters. Scroll the delivery table horizontally on a phone to see later columns. The delivery table also appears for recorded blocks when the syllabus is missing.
+
 The selected term, filters and authorized course, assignment or reader view restore across reload. A course reassigned during the reload shows **Course load unavailable** for the former instructor's view. Unsaved schedule entries are cleared on reload, and saving always requires selecting **Load course** or **Save instructor**.
 
 ## Catalog and directories
 
 - **Course catalog** opens **Course** for catalog records, Excel course-load intake, class-list uploads, schedules and per-course Actions. Unassigned courses appear in **Not yet loaded**. **Student directory** opens the roster workspace in the same term. [Course and class-list tasks](../46-course-load-workspace/README.md)
 - **Instructor directory** opens **Instructors** for qualifications, account changes, and course-load and syllabus popovers. Select an instructor's name to open Dashboard filtered to their loads. Use **Show all instructors** to clear that selection.
-- **Students** shows registered students, their recorded blocks and class membership. Select **Department** to reveal blocks grouped by year. Select a block to filter the same **Student list**. **Download CSV** exports the filtered list. **Course class lists** returns to Course for per-course roster management.
+- **Students** shows registered students, their recorded blocks and class membership. Select **Department** to reveal blocks grouped by year. Select a block to filter the same **Student list**. **Download CSV** exports the filtered list. The page header has **Course class lists** and, for the Dean, **View student performance**.
 
 | Screen | Desktop | Phone |
 | --- | --- | --- |

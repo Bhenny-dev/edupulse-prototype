@@ -1,6 +1,6 @@
 # 9 · Ask Pulse to do it: register a class list, file a material, search, generate, open a page
 
-**Who:** instructors (class lists, generation), students and instructors (materials), every role (search, opening pages) · **Where:** the Pulse panel on any page · Requirements FR-GUIDE-31–36.
+**Who:** Dean and Program Coordinator (registrar lists), instructors (class lists, approved syllabi and generation), students and instructors (materials), all roles (search and navigation). Open the Pulse panel from any page. Requirements FR-GUIDE-31–36.
 
 Pulse can act on what you ask, not only answer it. It reads your message and any file you attach, then shows an **action card** that says exactly what it will do. Generated edits to an open Syllabus Builder are validated and placed directly in draft fields. Saving, checking and approval remain separate. File imports, class-list changes and courseware writes keep their confirmation cards; **Cancel** leaves those records unchanged. Searches and page changes only read or navigate, so they happen at once.
 
@@ -9,6 +9,29 @@ Pulse first matches familiar requests with fixed rules. Other requests can use a
 `PULSE-ACT-001` links this task to `tests/operator.test.ts` and `tests/browser/pulse-actions.spec.ts`. Role-scoped navigation is also exercised by `AUTH-001` in `tests/browser/access.spec.ts`: **Performance** remains available to Dean/student views; instructor performance requests open **Student Monitoring → Assessment Scores**, and Pulse declines it for Program Coordinator and the admin console view. Server courseware generation rechecks the verified role (`AUTH-002`); a role named in a message or request body grants no permission. **Undo** preserves a class list changed after confirmation and displays a notice instead of overwriting newer work. Command-completion guidance follows real saved results, not a model's claim of success.
 
 The class list in these screenshots is sample data: invented names with `example.edu` addresses, not real student records.
+
+## Review an official upload
+
+1. Attach a registrar **Class List** `.xls` in Pulse and ask to add it to its block. The Dean and Program Coordinator select **Review block matches**. Check **Add to block section**, the proposed match and the number of students, then select **Add** with the displayed count. After a reload, the **Class lists** dialog asks you to upload the files again. Recheck the match before confirming.
+2. Instructors choose an **Assigned block** on the registrar card and select **Register** with the displayed count. Only blocks assigned to the selected instructor for the file's course and term are offered. Existing memberships are kept. Each enrolled row must match an active student account by its student number.
+3. Attach an approved PDF or DOCX syllabus in Pulse and ask to upload it. Select **Review in the approved syllabus intake**. In **My Syllabus**, check the extracted outline, confirm that this is the approved copy and select **Save syllabus**. If the browser reloads before saving, choose the file again from the intake. [Approved syllabus intake](../30-approved-syllabus-intake/README.md)
+
+| Screen | Desktop | Phone |
+| --- | --- | --- |
+| Registrar list offer | ![Registrar list in Pulse](registrar-list-card.png) | ![Registrar list in Pulse on a phone](mobile-registrar-list-card.png) |
+| Matched block | ![Class-list review](registrar-block-review.png) | ![Class-list review on a phone](mobile-registrar-block-review.png) |
+| Reopen after reload | ![Class lists on reload](registrar-reload.png) | ![Class lists on a phone after reload](mobile-registrar-reload.png) |
+| Instructor block selection | ![Assigned block selection](instructor-registrar-card.png) | ![Assigned block selection on a phone](mobile-instructor-registrar-card.png) |
+| Approved syllabus offer | ![Syllabus card in Pulse](approved-syllabus-card.png) | ![Syllabus card in Pulse on a phone](mobile-approved-syllabus-card.png) |
+| Approved copy preview | ![My Syllabus upload review](approved-syllabus-review.png) | ![My Syllabus upload review on a phone](mobile-approved-syllabus-review.png) |
+
+## Revise an assessment explanation
+
+Open the assessment editor and ask Pulse to elaborate the explanation of a specific question. Review the proposed wording and choose **Apply to open form** or **Confirm and save draft**. An explanation-only request preserves the question, choices and answer key. The example uses a synthetic model reply.
+
+| Desktop | Phone |
+| --- | --- |
+| ![Assessment explanation proposal](assessment-explanation-proposal.png) | ![Assessment explanation proposal on a phone](mobile-assessment-explanation-proposal.png) |
 
 ## Register a class list (instructors)
 
@@ -54,7 +77,7 @@ Courseware now has one course list and weekly workspace. Pulse's page guidance o
 
 ## Use the class-list uploader directly
 
-In **Student Monitoring → Students**, expand **Import an EduSuite class list**. The uploader reads CSV, Excel `.xlsx`, PDF, Word `.docx` and text class lists. Review the students, course and block before **Register Course**. If a replacement file is refused, the previous preview is cleared so it cannot be registered by mistake. Click **Try Again**, then select the corrected file; the same filename can be selected again. Save legacy `.xls` workbooks as `.xlsx` first.
+In **Student Monitoring → Students**, expand **Import an EduSuite class list**. The uploader reads CSV, Excel `.xls` and `.xlsx`, PDF, Word `.docx` and text class lists. Review the students, course and block before **Register Course**. If a replacement file is refused, click **Try Again** and select the corrected file. The same filename can be selected again.
 
 ![Unsupported class-list replacement with Try Again](08-class-list-upload-error.png)
 

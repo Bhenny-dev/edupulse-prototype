@@ -4,6 +4,8 @@ import { operatorInput, planValidatedTool } from '../src/agents/toolPlanner.js'
 import { applyDirect } from '../src/agents/itemEdits.js'
 import { parseFrame } from '../src/agents/requestFrame.js'
 import { sectionFor, workProposal } from '../src/agents/workTools.js'
+import { applyEditorProposal, registerEditor } from '../src/agents/editorTools.js'
+import { scopedEditorPatch } from '../src/agents/componentScope.js'
 
 const question = (n: number) => ({ id: `q${n}`, text: `Question ${n}?`, type: 'multiple_choice', options: ['A', 'B', 'C', 'D'].map(label => ({ label, text: `${label} ${n}` })), correctIndex: 0, explanation: `Because ${n}.`, topic: 'Loops' })
 const assessment = (count = 5) => ({ instance: 'assessment-1', kind: 'content' as const, label: 'Loops quiz', data: { title: 'Loops quiz', questions: Array.from({ length: count }, (_, i) => question(i + 1)) } })
@@ -88,10 +90,37 @@ test('a rewrite returns new wording for the named questions only, and ids and ty
   await assert.rejects(run('make question 2 harder', assessment(), [JSON.stringify({ edits: [{ target: 1, value: same }] }), JSON.stringify({ edits: [{ target: 1, value: same }] })]), /repeats another question/)
 })
 
+test('elaborating an explanation changes only the explanation, never the question, its choices or its key', async () => {
+  const value = { text: 'A different stem?', type: 'multiple_choice', options: ['w', 'x', 'y', 'z'], correctIndex: 3, explanation: 'Option A is right because the loop runs once per item, so the count is known before it starts.' }
+  const { result, calls } = await run('elaborate the explanation of question 2', assessment(), [JSON.stringify({ edits: [{ target: 1, value }] })])
+  assert.equal(result.notes[0], 'Understood: rewrite the explanation of question 2 (more detailed).')
+  assert.equal(result.requiresConfirmation, true, 'the change is a proposal until it is accepted')
+  assert.deepEqual(result.patch.questions[1], { ...assessment().data.questions[1], explanation: value.explanation })
+  assert.match(calls[0]!.system, /Rewrite only the explanation/)
+  const selected = await run('make it more detailed', assessment(), [JSON.stringify({ edits: [{ target: 1, value }] })], { targetPath: 'questions.1.explanation' })
+  assert.deepEqual(selected.result.patch.questions[1], { ...assessment().data.questions[1], explanation: value.explanation })
+  const empty = { ...value, explanation: '' }
+  await assert.rejects(run('expand the explanation of question 2', assessment(), [JSON.stringify({ edits: [{ target: 1, value: empty }] }), JSON.stringify({ edits: [{ target: 1, value: empty }] })]), /write the explanation/)
+  assert.equal((parseFrame('rewrite the options and explanation of question 2', assessment()) as any).frame.part, null, 'a request about the choices is a whole-question rewrite')
+})
+
 test('a model that needs a fact asks for it, and more items than the list holds are refused', async () => {
   const { result } = await run('add a question about the lab handout', assessment(), [JSON.stringify({ needsClarification: 'Which lab handout do you mean?' })])
   assert.equal(result.clarification, 'Which lab handout do you mean?')
   assert.match((await run('add 3 questions', assessment(49))).result.clarification, /holds at most 50 items; this one has 49/)
+})
+
+test('an explanation edit preserves long assessment lists and format-specific fields through application', async () => {
+  const editor = assessment(60)
+  Object.assign(editor.data.questions[59]!, { type: 'short_answer', responseFormat: 'matching', options: [], matchingPairs: [{ left: 'Router', right: 'Connects networks' }] })
+  const { result } = await run('make it more detailed', editor, [JSON.stringify({ edits: [{ target: 1, value: { explanation: 'Match each device to its purpose.' } }] })], { targetPath: 'questions.59.explanation' })
+  const changes = scopedEditorPatch(editor, result.patch, 'questions.59.explanation')
+  let saved: unknown
+  const remove = registerEditor(editor.instance, { read: () => editor, apply() {}, save: async value => { saved = value.questions; return { persisted: true } } })
+  try {
+    await applyEditorProposal(editor, changes, 'instructor', true)
+    assert.deepEqual(saved, editor.data.questions.map((item, index) => index === 59 ? { ...item, explanation: 'Match each device to its purpose.' } : item))
+  } finally { remove() }
 })
 
 test('syllabus lists are edited the same way, and a model edit needs the selected course', async () => {

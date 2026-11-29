@@ -1,4 +1,6 @@
 import type { Roster, RosterStudent, Registration } from '../utils/rosterParser'
+import type { ClassListReport } from '../utils/classListReport'
+import type { ReferenceFile } from '../lib/aiClient'
 
 export type OutlineRow = { week: number; ilos?: string; contents?: string[]; activities?: string; assessments?: string }
 export type SyllabusRecord = { id: string; courseCode: string; courseTitle?: string; courseDescription?: string; status: string; version?: number; lastUpdated?: string; sample?: boolean; instructorId?: string | number; courseOutline?: OutlineRow[] }
@@ -6,9 +8,11 @@ export type CurriculumCourse = { code: string; title: string; description?: stri
 export type CatalogCourse = { code: string; title: string; description: string; outcomes: string[]; yearLevel?: number; syllabus: SyllabusRecord | null; yours: boolean }
 export type CourseMatch = { code: string; title: string; yours: boolean; named: boolean; lexical: number; score: number; semantic?: number; matched: { word: string; where: string }[]; strength: 'named' | 'strong' | 'possible' }
 export type Page = { path: string; label: string; words: RegExp; roles: string[] | 'all'; denied?: boolean; viewRole?: string }
-export type Attachment = { title: string; fileName: string; text: string; roster?: Roster | null; detectedCourse?: string; sourceType?: string }
+export type Attachment = Pick<ReferenceFile, 'title' | 'fileName' | 'text' | 'syllabus' | 'classList'> & { roster?: Roster | null; detectedCourse?: string; sourceType?: string }
 export type Proposal =
   | { type: 'register'; attachment: Attachment & { roster: Roster }; courseCode: string; block: string }
+  | { type: 'approved-syllabus'; attachment: Attachment; courseCode: string }
+  | { type: 'class-list-import'; attachments: (Attachment & { roster: Roster; classList: ClassListReport })[] }
   | { type: 'file'; attachment: Attachment; courseCode: string; compact: boolean; after?: boolean }
   | { type: 'study'; attachments: Attachment[] }
   | { type: 'generate-week'; courseCode: string; week: number | null; request: string }

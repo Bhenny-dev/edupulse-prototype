@@ -2,6 +2,8 @@ import { test, expect, type Page } from '@playwright/test'
 import { deanManagementUI } from '../dean-management-fixture'
 import { instructorCourseUI } from '../instructor-course-fixture'
 import { buildXls, classListRows } from '../xls-fixture'
+import { instructorRegistrarCard, registrarCard, registrarFile, registrarLoad } from '../pulse-official-documents-ui'
+import { managementSupportScene } from '../management-support-ui'
 
 // The registrar numbers sections (IT 202 - 7, IT 202 - 8); the teaching load letters the same blocks (IT 202 A, B).
 const classList = (section: string, meetings: [string, string, string][], students: [string, string, string, string?][], code = 'IT 202', title = 'Network foundations') => ({
@@ -45,6 +47,64 @@ test('the Dean uploads the registrar class lists and each one lands on its teach
   await expect(again.getByRole('button', { name: 'Nothing to add' })).toBeDisabled()
 })
 
+for (const role of ['dean', 'associate_dean']) test(`${role} reviews a registrar list from Pulse and confirms the matched block`, async ({ page }) => {
+  const fixture = await deanManagementUI(page, role)
+  fixture.records.institutional!.push(structuredClone(registrarLoad))
+  await page.goto('/#/records')
+  const { card } = await registrarCard(page)
+  expect(fixture.commands).toEqual([])
+  await card.getByRole('button', { name: 'Review block matches' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Class lists' })
+  await expect(dialog.getByRole('group', { name: /IT 202 - 7/ }).getByRole('combobox', { name: 'Add to block section' })).toHaveValue('course:IT 202:teacher-b|A')
+  if (role === 'associate_dean') {
+    await page.reload()
+    await expect(dialog).toContainText('Choose the registrar class list files again')
+    expect(fixture.commands).toEqual([])
+    await dialog.locator('input[type=file]').setInputFiles(registrarFile)
+  }
+  await dialog.getByRole('button', { name: 'Add 2 students' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(fixture.commands.at(-1)).toMatchObject({ action: 'block.add', assignment: 'course:IT 202:teacher-b', block: 'A', students: [{ StudentID: 'SYN-002' }, { StudentID: 'SYN-001' }] })
+  await expect(role === 'dean' ? card : page.locator('.toast')).toContainText('Class lists added: IT 202 A (2 students)')
+})
+
+test('verified Admin class-list review restores only for the same management subject', async ({ page }) => {
+  const { fixture, subject, directory, institutional } = await managementSupportScene(page, 'dean')
+  institutional.push(structuredClone(registrarLoad))
+  directory.students.push(...Array.from({ length: 2100 }, (_, index) => ({ id: `test-${index}`, student_number: `SYN-${String(index + 1).padStart(3, '0')}`, name: `Student ${index}`, email: `demo-${index}@example.invalid`, status: 'active' })))
+  const commands: Record<string, unknown>[] = []
+  await page.route('**/api/ai?action=academic', async route => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    const { command } = route.request().postDataJSON()
+    if (command?.action !== 'block.add') return route.fallback()
+    expect(route.request().headers()['x-edupulse-subject']).toBe(subject.id)
+    commands.push(command)
+    return route.fulfill({ json: { block: 'A', students: 2 } })
+  })
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Dean Dashboard', exact: true })).toBeVisible()
+  const { card } = await registrarCard(page)
+  await card.getByRole('button', { name: 'Review block matches' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Class lists', exact: true })
+  await expect(dialog.getByRole('button', { name: 'Add 2 students' })).toBeEnabled()
+  await page.reload()
+  await expect(dialog).toContainText('Choose the registrar class list files again')
+  expect(commands).toHaveLength(0)
+  await dialog.locator('input[type=file]').setInputFiles(registrarFile)
+  await dialog.getByRole('button', { name: 'Add 2 students' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(commands).toHaveLength(1)
+  const next = await registrarCard(page)
+  await next.card.getByRole('button', { name: 'Review block matches' }).click()
+  await expect(dialog).toBeVisible()
+  fixture.failResolve(403)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Could not restore your view' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Return to System Admin' })).toBeVisible()
+  await expect(dialog).toHaveCount(0)
+  expect(commands).toHaveLength(1)
+})
+
 test('an instructor reads the registrar .xls class list, keeps enrolled students in the existing block', async ({ page }) => {
   await instructorCourseUI(page)
   await page.goto('/#/courseware')
@@ -60,6 +120,27 @@ test('an instructor reads the registrar .xls class list, keeps enrolled students
   await expect(dialog.getByLabel('Block Section *')).toHaveValue('BSIT-2A')
   await dialog.locator('input[type=file]').setInputFiles(classList('7', meetings, [['EXAMPLE, CASEY', 'F', 'SYN-002']]))
   await expect(dialog).toContainText('This class list is for IT 202, not IT 201. Check that you chose the right file.')
+})
+
+test('an instructor confirms the Pulse registrar list through the assigned-block command', async ({ page }) => {
+  await instructorCourseUI(page)
+  const writes: Record<string, unknown>[] = []
+  await page.route('**/api/ai?action=academic', async route => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    const body = route.request().postDataJSON()
+    if (body.operation !== 'class-list') return route.fallback()
+    writes.push(body)
+    return route.fulfill({ json: { students: 2 } })
+  })
+  await page.goto('/#/courseware')
+  const card = await instructorRegistrarCard(page)
+  expect(writes).toEqual([])
+  await card.getByRole('button', { name: 'Register 2 students' }).click()
+  await expect(card).toContainText('IT 201 BSIT-2A: 2 registered students saved.')
+  expect(writes).toEqual([expect.objectContaining({ assignment: 'IT 201|BSIT-2A|1', block: 'BSIT-2A', mode: 'append', students: [{ StudentID: 'SYN-002' }, { StudentID: 'SYN-001' }] })])
+  await page.reload()
+  await expect(page.locator('.instructor-course-card').filter({ hasText: 'IT 201' })).toBeVisible()
+  expect(writes).toHaveLength(1)
 })
 
 test('a file that is not a class list, and a list whose course has no load, explain themselves and add nothing', async ({ page }) => {

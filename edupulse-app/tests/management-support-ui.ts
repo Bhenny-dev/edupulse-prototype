@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { accountSupportUI, supportAccounts } from './account-support-fixture'
 import { deanRecordData } from './dean-records-data'
+import type { AcademicData } from '../src/components/academic/academicData'
 
 const retryMessage = 'Academic records could not be loaded completely. Retry with the selected Admin view.'
 
@@ -9,8 +10,8 @@ export async function managementSupportScene(page: Page, role: 'dean' | 'associa
   const subject = supportAccounts.find(account => account.role === role)!
   const fixture = await accountSupportUI(page)
   const records = deanRecordData()
-  const directory = { instructors: [{ id: 'teacher-a', name: 'Alex Sample Instructor', status: 'active', email: 'teacher@example.invalid' }], students: [], irregular: [] }
-  const institutional = [
+  const directory = { instructors: [{ id: 'teacher-a', name: 'Alex Sample Instructor', status: 'active', email: 'teacher@example.invalid' }], students: [] as { id: string; student_number: string; name: string; email: string; status: string }[], irregular: [] }
+  const institutional: NonNullable<AcademicData['institutional']> = [
     { kind: 'course_terms', record_key: 'IT 102|1st Semester|2026-2027', data: { CourseCode: 'IT 102', CourseTitle: 'Programming foundations', Units: '3', AcademicYear: '2026-2027', Semester: '1st Semester' } },
     { kind: 'loads', record_key: 'course:IT 102:teacher-a', data: { CourseCode: 'IT 102', InstructorID: 'teacher-a', InstructorName: 'Alex Sample Instructor', LoadType: 'course', AcademicYear: '2026-2027', Semester: '1st Semester' } },
   ]
@@ -45,4 +46,5 @@ export async function managementSupportScene(page: Page, role: 'dean' | 'associa
   expect(writes()).toHaveLength(previousWrites)
   expect(fixture.calls.some(call => call.action === 'support' && call.method === 'GET' && call.lookupSubject === subject.id)).toBe(true)
   await shot(role === 'dean' ? 'admin-dean-dashboard' : 'admin-coordinator-dashboard')
+  return { fixture, subject, directory, institutional }
 }

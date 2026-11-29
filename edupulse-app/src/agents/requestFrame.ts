@@ -18,6 +18,8 @@ export type Frame = {
   moveTo: number
   count: number
   format: QuestionFormat | null; topic: string | null; qualities: string[]; language: string | null
+  /** A rewrite that may change only this part of each question; everything else is kept as it is. */
+  part?: 'explanation' | null
 }
 export type FrameResult = { frame: Frame } | { clarification: string } | null
 
@@ -33,7 +35,7 @@ const COMMANDS: [Command, RegExp][] = [
   ['add', /\b(?:add|insert|append|include|another|additional)\b|\b(?:create|generate|write|draft|make|compose)\s+(?:me\s+)?(?:(?:\d+|one|two|three|four|five|six|an?|some)\s+)?(?:more|new|additional|extra)\b/i],
   // "put" and "place" also appear in "add one and place it after question 2", so they count only when nothing above matched.
   ['move', /\b(?:put|place)\b/i],
-  ['rewrite', /\b(?:rewrite|reword|rephrase|revise|change|edit|update|improve|fix|correct|simplify|shorten|expand|make|replace|translate|polish|adjust|regenerate)\b/i],
+  ['rewrite', /\b(?:rewrite|reword|rephrase|revise|change|edit|update|improve|fix|correct|simplify|shorten|expand|elaborate|make|replace|translate|polish|adjust|regenerate)\b/i],
 ]
 /** Changes to the list itself. A message that asks for two of them is not guessed at. */
 const CHANGES: [Command, RegExp][] = [['remove', /\b(?:remove|delete|drop|discard|erase)\b/i], ['add', /\b(?:add|insert|append)\b|\b(?:create|generate|write|draft|make|compose)\s+(?:me\s+)?(?:(?:\d+|one|two|three|four|five|six|an?|some)\s+)?(?:more|new|additional|extra)\b/i], ['move', /\b(?:move|reorder|reposition)\b/i], ['swap', /\b(?:swap|switch|exchange)\b/i]]
@@ -91,17 +93,20 @@ function scan(text: string, field: ItemField, length: number): { hits: Hit[]; pr
  *  items of a list, so the ordinary whole-field path handles it. */
 export function parseFrame(message: string, editor: Pick<EditorSnapshot, 'kind' | 'data'> | null, targetPath?: string): FrameResult {
   if (!editor || message.length > 1500 || editor.kind === 'syllabus' && /\b(?:week|wk)\.?\s*\d+\b/i.test(message)) return null
-  const text = message.replace(/\s+/g, ' '), found = itemFields(editor).map(field => ({ field, at: text.search(field.word) })).filter(item => item.at >= 0).sort((a, b) => a.at - b.at)[0]
+  const text = message.replace(/\s+/g, ' ')
+  let found = itemFields(editor).map(field => ({ field, at: text.search(field.word) })).filter(item => item.at >= 0).sort((a, b) => a.at - b.at)[0]
   // The topic is subject matter ("how to remove duplicates"), never a command, so commands are read without it.
   const topicMatch = text.match(TOPIC), body = topicMatch ? text.replace(topicMatch[0], ' ') : text
   const command = COMMANDS.find(([, pattern]) => pattern.test(body))?.[0]
+  const selected = itemFromPath(editor, targetPath)
+  // "make it more detailed" on a selected item names no list; the selection supplies it, for rewrites only.
+  if (!found && command === 'rewrite' && selected && /\b(?:this|it|selected|current)\b/i.test(text)) found = { field: selected.field, at: 0 }
   if (!found || !command) return null
   const several = CHANGES.filter(([, pattern]) => pattern.test(body)).map(([name]) => name)
   if (several.length > 1) return { clarification: `That asks for more than one change (${several.join(' and ')}). I make one change at a time so each preview can be checked. Ask for one, then the next. Nothing changed.` }
   const { field } = found, list = itemList(editor, field), length = list.length
   const { hits, problem } = scan(text, field, length)
   if (problem) return { clarification: `${problem} Nothing changed.` }
-  const selected = itemFromPath(editor, targetPath)
   const own = hits.filter(hit => !hit.rel)
   const named = [...new Set(own.flatMap(hit => hit.positions))]
   const targets = named.length ? named : selected?.field.key === field.key && /\b(?:this|it|selected|current)\b/i.test(text) ? [selected.index] : []
@@ -142,11 +147,19 @@ export function parseFrame(message: string, editor: Pick<EditorSnapshot, 'kind' 
   }
   // Rewriting needs the items it applies to. Without them the request is about the whole list.
   if (!targets.length || targets.length > MAX_REWRITTEN) return null
-  return { frame: { ...frame, targets } }
+  return { frame: { ...frame, targets, part: explanationOnly(text, field, targetPath) } }
 }
 
 /** The frame of an operator request: the editor, the selected field path (given or named in the context) and
  *  the message. Requests that ask for web research keep the whole-field path, which does the research. */
+/** An explanation is elaborated on its own: the message names it, or the explanation field is selected and the
+ *  message does not also ask about the question, its choices or its key. */
+function explanationOnly(text: string, field: ItemField, targetPath?: string): 'explanation' | null {
+  if (field.key !== 'questions') return null
+  if (/\b(?:question text|stem|options?|choices?|answer key|correct answer|distractors?)\b/i.test(text)) return null
+  return /\b(?:explanations?|rationale)\b/i.test(text) || /\.explanation$/.test(targetPath || '') ? 'explanation' : null
+}
+
 export function operatorFrame(input: { message: string; editor: Pick<EditorSnapshot, 'kind' | 'data'> | null; targetPath?: string; context?: string }): FrameResult {
   if (!input.editor || WEB_REQUEST.test(input.message)) return null
   return parseFrame(input.message, input.editor, input.targetPath || input.context?.match(/Editable field path:\s*([\w.]+)/)?.[1])
@@ -162,6 +175,6 @@ export function describeFrame(frame: Frame) {
     : command === 'swap' ? `swap ${field.plural} ${listOf(shown)}`
     : command === 'move' ? `move ${field.noun} ${shown[0]} to position ${frame.moveTo + 1}`
     : command === 'add' ? `add ${frame.count} ${frame.format ? `${frame.format.label} ` : ''}${many(frame.count)}${frame.topic ? ` about ${frame.topic}` : ''} ${where}${[frame.qualities.length && `(${frame.qualities.join(', ')})`, frame.language && `in ${frame.language}`].filter(Boolean).map(part => ` ${part}`).join('')}`
-    : `rewrite ${many(targets.length)} ${listOf(shown)}${details ? ` ${details}` : ''}`
+    : `rewrite ${frame.part ? `the ${frame.part} of ` : ''}${many(targets.length)} ${listOf(shown)}${details ? ` ${details}` : ''}`
   return `Understood: ${line}.`
 }

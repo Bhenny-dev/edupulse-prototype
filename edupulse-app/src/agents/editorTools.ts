@@ -3,6 +3,7 @@ import {outlineSectionSchema} from '../utils/outlineSectionSchema.js'
 import { z } from 'zod'
 import {resolveOutlineEdit,outlineEditPrompt,mergeOutlineEdits} from './outlineEdits.js'
 import {rebaseSyllabusDraft} from './syllabusDraftEditing.js'
+import {jsonValue} from '../utils/jsonValue.js'
 
 const textList = z.array(z.string().max(4000)).max(60)
 const referenceUrl = z.string().max(2000).refine(value => !value || /^https?:\/\//i.test(value) && z.url().safeParse(value).success, 'Use an HTTP or HTTPS source URL.')
@@ -71,16 +72,34 @@ export function previewEditorOutline(expected:EditorSnapshot,progress:NonNullabl
  editor.previewOutline?.({...progress,rows},expected)
  return Boolean(editor.previewOutline)
 }
+/** Apply vetted wording without rebuilding the fields of the stored question. */
+export function explanationPatch(expected: EditorSnapshot, changes: Record<string, unknown>) {
+  const before = expected.data.questions, after = changes.questions
+  if (expected.kind !== 'content' || Object.keys(changes).length !== 1 || !Array.isArray(before) || !Array.isArray(after) || before.length !== after.length) return null
+  const narrative = z.string().trim().min(1).max(3000)
+  const questions = before.map((item, index) => {
+    const { explanation, ...other } = item || {}
+    const { explanation: proposed, ...rest } = after[index] || {}
+    if (jsonValue(other) !== jsonValue(rest)) return null
+    if (explanation === proposed) return item
+    const result = narrative.safeParse(proposed)
+    if (!result.success) return null
+    return { ...item, explanation: result.data }
+  })
+  return questions.every(Boolean) ? { questions } : null
+}
+
 export async function applyEditorProposal(expected: EditorSnapshot, changes: Record<string, unknown>, role: string, save = false, courseCode?: string) {
   if (role !== 'instructor') throw new Error('Switch to an authorized instructor view to edit academic content.')
   const editor = [...editors.values()].find(value => value.read().instance === expected.instance)
   if (!editor || JSON.stringify(editor.read()) !== JSON.stringify(expected)) throw new Error('The page or its content changed after this proposal. Ask Pulse to prepare a fresh preview.')
-  const patch = (expected.kind === 'syllabus' ? syllabusPatch : contentPatch).parse(changes)
+  const explanations = explanationPatch(expected, changes)
+  const patch = explanations || (expected.kind === 'syllabus' ? syllabusPatch : contentPatch).parse(changes)
   if (expected.kind === 'content') {
     if ('questions' in patch && !Array.isArray(expected.data.questions) || 'sections' in patch && !Array.isArray(expected.data.sections)) throw new Error('This patch does not match the open content type. Prepare a new preview.')
     if (!save && 'title' in patch) throw new Error('Use Confirm and save draft to update the title together with the content.')
   }
-  if ('questions' in patch && patch.questions) patch.questions = patch.questions.map(question => ({ ...question, options: question.options.map((option, index) => typeof option === 'string' ? { label: String.fromCharCode(65 + index), text: option } : option) }))
+  if (!explanations && 'questions' in patch && patch.questions) patch.questions = patch.questions.map(question => ({ ...question, options: question.options.map((option: string | { label: string; text: string }, index: number) => typeof option === 'string' ? { label: String.fromCharCode(65 + index), text: option } : option) }))
   const base = courseCode && editor.prepareCourse ? editor.prepareCourse(courseCode, expected.data) : expected.data
   const next: Record<string, unknown> = { ...base, ...patch, ...('courseOutline' in patch&&patch.courseOutline?{courseOutline:normalizeOutlineSections(patch.courseOutline)}:{}) }
   if ('institutionalContext' in patch && patch.institutionalContext) {

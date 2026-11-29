@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test'
 import { createHash } from 'node:crypto'
 import { approvedIntakeUI, approvedPdf, approvedDocx, approvedLines, openIntake, dropApprovedPdf } from '../approved-syllabus-fixture'
-import {makeRuledSyllabusPdf} from '../fixtures'
+import {makePdf,makeRuledSyllabusPdf} from '../fixtures'
+import { syllabusCard, syllabusExtraction } from '../pulse-official-documents-ui'
 
 test('approved file starts an empty course through drop, preview, explicit selection and retained save',async({page})=>{
  const fixture=await approvedIntakeUI(page);await openIntake(page)
@@ -66,6 +67,29 @@ test('missing identity or outline cannot be selected and students have no intake
 test('students cannot upload or select an approved syllabus',async({page})=>{
  await approvedIntakeUI(page,'student');await page.goto('/#/dashboard');await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible();await expect(page.getByRole('link',{name:'Upload syllabi',exact:true})).toHaveCount(0)
  await page.goto('/#/syllabus?tab=mine&upload=approved');await expect(page).toHaveURL(/dashboard/)
+})
+
+test('Pulse hands each approved syllabus card its own file and reload never saves', async ({ page }) => {
+ const fixture = await approvedIntakeUI(page)
+ await syllabusExtraction(page)
+ await page.goto('/#/courseware')
+ const first = approvedPdf()
+ await syllabusCard(page, first)
+ const card = page.getByRole('region', { name: 'Approved syllabus', exact: true }).first()
+ const second = { ...first, buffer: Buffer.from(makePdf([approvedLines.map(line => line.replace('Fundamentals of Networking', 'Other Networking Syllabus'))])) }
+ await syllabusCard(page, second)
+ await card.getByRole('button', { name: 'Review in the approved syllabus intake' }).click()
+ await expect(page.getByRole('heading', { name: 'IT 202 - Fundamentals of Networking', exact: true })).toBeVisible()
+ const save = page.getByRole('button', { name: 'Save syllabus', exact: true })
+ await expect(save).toBeDisabled()
+ expect(fixture.getWorkspace().syllabi).toEqual([])
+ await page.reload()
+ await expect(page).toHaveURL(/tab=mine&upload=approved/)
+ expect(fixture.getWorkspace().syllabi).toEqual([])
+ await page.getByLabel('Upload approved syllabus PDF or DOCX', { exact: true }).setInputFiles(first)
+ await page.getByRole('checkbox').check()
+ await save.click()
+ await expect.poll(() => fixture.getWorkspace().syllabi).toMatchObject([{ courseCode: 'IT 202', courseTitle: 'Fundamentals of Networking' }])
 })
 
 test('a larger scaled PDF reaches the real review, and an unnumbered continuation stays flagged',async({page})=>{

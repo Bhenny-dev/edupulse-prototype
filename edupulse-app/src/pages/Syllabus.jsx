@@ -26,6 +26,7 @@ import {
 import { useWorkspace, useWorkspaceViewState } from '../context/WorkspaceContext'
 import ApprovedSyllabusUpload from '../components/syllabus/ApprovedSyllabusUpload'
 import ApprovedSyllabusIntake from '../components/syllabus/ApprovedSyllabusIntake'
+import { approvedUploadScope } from '../lib/uploadHandoff'
 import { useAcademicRecords } from '../context/AcademicContext'
 import useAcademicTerm from '../components/academic/useAcademicTerm'
 import { recordsForLoadTerm } from '../utils/loadTerms'
@@ -1150,7 +1151,7 @@ export default function Syllabus({ courseContext }) {
             <p className="text-sm text-muted mb-16">Every syllabus you upload is saved here automatically, next to your drafts and the syllabi shared with you. Upload an approved PDF or DOCX below, import a draft to edit its extracted sections, or build a syllabus and download its PDF. An approved syllabus links to the class with the same course code.</p>
             <div className="academic-actions"><button className="btn btn-secondary" onClick={() => openBuilder(null,true)}><Upload size={16} />Upload draft PDF or DOCX</button><button className="btn btn-primary" onClick={() => openBuilder(null)}><Plus size={16} />Build a syllabus</button></div>
           </div></section>
-          <ApprovedSyllabusIntake focusUpload={searchParams.get('upload') === 'approved'} onUse={saveUploadedApproved} description="Upload an approved syllabus and review its extracted outline. It is saved to My Syllabus when you confirm." actionLabel="Save syllabus" actionHint="Saved to My Syllabus. It links to the class with the same course code." />
+          <ApprovedSyllabusIntake pulseUploadScope={searchParams.get('upload') === 'approved' ? approvedUploadScope(user) : null} focusUpload={searchParams.get('upload') === 'approved'} onUse={saveUploadedApproved} description="Upload an approved syllabus and review its extracted outline. It is saved to My Syllabus when you confirm." actionLabel="Save syllabus" actionHint="Saved to My Syllabus. It links to the class with the same course code." />
           {activeOnly && <div className="flex flex-wrap items-center gap-16 mb-16" role="status"><strong>Active syllabi</strong><button className="btn btn-secondary btn-sm" onClick={() => setSearchParams({ tab: 'mine' })}>Show all syllabi</button></div>}
 
           <div style={{ marginTop: '20px' }}>

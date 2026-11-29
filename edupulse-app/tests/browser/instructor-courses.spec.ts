@@ -90,7 +90,7 @@ test('topic AI assessment reads the covered teaching file before drafting and ne
   await page.route('**/api/ai?action=courseware', async route => {
     generations++
     const request = route.request().postDataJSON()
-    expect(request).toMatchObject({ topicAssessment: true, stepKey: 'assessment' })
+    expect(request).toMatchObject({ topicAssessment: true, stepKey: 'assessment', questionCount: 3 })
     expect(request.generatedTeaching).toContain(teaching)
     expect(request.generatedTeaching).not.toContain('Open the attached files.')
     const { draftCoursewareStep } = await import('../../src/lib/rag/courseware')
@@ -118,6 +118,7 @@ test('topic AI assessment reads the covered teaching file before drafting and ne
   readable = true
   await form.getByRole('combobox', { name: 'Add as' }).selectOption('generate')
   await form.getByRole('combobox', { name: 'Assessment type' }).selectOption('true_false')
+  await form.getByLabel('Number of questions').fill('3')
   await form.getByRole('button', { name: 'Generate draft' }).click()
   const assessment = () => Object.values((fixture.getWorkspace() as { content: Record<string, { status: string; content: { overallAssessment?: boolean; coverage: { materialIds: string[] }; questions: { text: string }[] } }> }).content).find(item => item.content.overallAssessment)
   await expect.poll(() => assessment()?.status, { timeout: 20000 }).toBe('draft')

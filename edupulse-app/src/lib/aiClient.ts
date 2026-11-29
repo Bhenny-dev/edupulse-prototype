@@ -60,7 +60,8 @@ export type ExtractionReport = {
 export const UPLOAD_ACCEPT = '.pdf,.docx,.pptx,.xlsx,.html,.htm,.txt,.md,.markdown,.csv'
 /** The chat also takes pictures: their text is read by OCR on this device (see imageReference.ts). */
 export const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp'
-export const CHAT_UPLOAD_ACCEPT = `${UPLOAD_ACCEPT},${IMAGE_ACCEPT}`
+/** The chat also takes the registrar's class list (.xls), read on this device. */
+export const CHAT_UPLOAD_ACCEPT = `${UPLOAD_ACCEPT},.xls,${IMAGE_ACCEPT}`
 export const isImageFile = (file: Pick<File, 'name' | 'type'>) => /^image\/(?:png|jpe?g|webp|gif|bmp)$/i.test(file.type) || /\.(?:png|jpe?g|webp|gif|bmp)$/i.test(file.name)
 /** Uploads raw bytes for sandboxed extraction. Nothing is stored until the text is indexed. */
 export async function extractDocument(file: File, signal?: AbortSignal) {
@@ -71,11 +72,12 @@ export async function extractDocument(file: File, signal?: AbortSignal) {
 
 /** Knowledge-library source type for an extraction (a workbook is indexed as its comma-separated rows). */
 export const sourceTypeFor = (kind: string) => kind === 'xlsx' ? 'csv' : ['pdf', 'docx', 'pptx', 'html', 'markdown', 'csv'].includes(kind) ? kind : 'text'
-export type ReferenceFile = { title: string; text: string; fileName: string; kind: string; sourceType: string; raw?: string; syllabus?: ReturnType<typeof import('../utils/syllabusParser.js').parseSyllabusText>; scannedPages?: number; ocr?: { confidence: number; low: boolean }; teachingLoad?: import('../utils/teachingLoad').TeachingLoadDocument }
+export type ReferenceFile = { classList?: import('../utils/classListReport').ClassListReport; title: string; text: string; fileName: string; kind: string; sourceType: string; raw?: string; syllabus?: ReturnType<typeof import('../utils/syllabusParser.js').parseSyllabusText>; scannedPages?: number; ocr?: { confidence: number; low: boolean }; teachingLoad?: import('../utils/teachingLoad').TeachingLoadDocument }
 /** Chat attachments use the same sandboxed extraction as the knowledge library. */
 export async function readReferenceFile(file: File, onProgress: (message: string) => void = () => {}, signal?: AbortSignal): Promise<ReferenceFile> {
   // A picture has no document structure to extract: its text is read by OCR on this device and the picture is not uploaded.
   if (isImageFile(file)) return (await import('./imageReference')).readImageReference(file, onProgress)
+  if (/\.xls$/i.test(file.name)) return (await import('./classListReference')).readClassListReference(file, onProgress)
   const report = await extractDocument(file, signal).catch(error => {
     // An image-only PDF has no server-extractable text. Continue into the bounded
     // local PDF/OCR reader; auth, rate, network and format errors still stop here.

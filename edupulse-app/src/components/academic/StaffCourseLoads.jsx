@@ -36,7 +36,7 @@ function LoadRow({ load, manage, canInspect, showTerm, onInspect, onEdit }) {
       <div className="staff-load-delivery">
         <span className="staff-load-caption">Delivery</span>
         <strong>{releasedItems} released {releasedItems === 1 ? 'item' : 'items'}</strong>
-        {blocks.length > 0 && <span>Block weeks · {opened} opened · {scheduled} scheduled{unscheduled > 0 && ` · ${unscheduled} unscheduled`}</span>}
+        {blocks.length > 0 && <span>{opened} opened · {scheduled} scheduled{unscheduled > 0 && ` · ${unscheduled} unscheduled`} block weeks</span>}
       </div>
       {canInspect && <div className="staff-load-actions">
         <button className="btn btn-secondary btn-sm" type="button" aria-label={`View ${load.code} syllabus and delivery`} onClick={onInspect}>View course <ArrowRight size={15} aria-hidden="true" /></button>
@@ -65,7 +65,7 @@ export default function StaffCourseLoads({ data, term, writable, academicYear, s
       if (!people.has(load.instructorId)) people.set(load.instructorId, { id: load.instructorId, name: load.instructorName, canAssign: false, loads: [] })
       people.get(load.instructorId).loads.push(load)
     }
-    return { directory, catalog, loads, people: [...people.values()].sort((a, b) => Number(Boolean(b.loads.length)) - Number(Boolean(a.loads.length)) || Number(b.canAssign) - Number(a.canAssign) || a.name.localeCompare(b.name)) }
+    return { directory, catalog, loads, people: [...people.values()].sort((a, b) => a.name.localeCompare(b.name)) }
   }, [data])
   const manage = writable && directory.managed && canInspect
   const search = (params.get('q') || '').slice(0, 160), filter = params.get('loads') || 'all', instructorId = params.get('instructor')

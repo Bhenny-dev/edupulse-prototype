@@ -119,3 +119,14 @@ export function bestClassListBlock(matches: BlockMatch[]): BlockMatch | null {
   if (!first || first.score < 2 || (second && second.score === first.score)) return null
   return first
 }
+
+/** The registrar's class list as a roster: enrolled students only, the course from the subject line. The
+ * registrar's section number (WMADE 3 - 4) is not a block letter, so the block is left for a person to choose. */
+export function registrarRoster(report: ClassListReport) {
+  const enrolled = report.students.filter(isEnrolled), skipped = report.students.length - enrolled.length
+  return {
+    students: enrolled.map(student => ({ StudentID: student.studentNumber, Name: student.name, Email: '', YearLevel: '', Block: '' })),
+    courseValues: report.courseCode ? [report.courseCode] : [], block: '', format: 'registrar class list', skipped, duplicates: 0,
+    warnings: [...report.warnings, ...(skipped ? [`${skipped} student${skipped === 1 ? '' : 's'} not enrolled with the registrar ${skipped === 1 ? 'was' : 'were'} left out.`] : [])],
+  }
+}

@@ -18,7 +18,7 @@ test('a student reviews the key and explanations of their own submitted attempt,
     const imp = (kind: string, rows: object[]) => db.query('SELECT public.edupulse_import_records($1,$2,$3)', [kind, JSON.stringify(rows), 'test.csv'])
     await imp('courses', [{ CourseCode: 'IT 102', CourseTitle: 'Programming' }])
     await imp('loads', [{ InstructorID: ids[0], CourseCode: 'IT 102', Block: 'BSIT-1A', Semester: '1' }])
-    await imp('rosters', [{ StudentID: 'S1', Name: 'Synthetic learner', Email: 'user1@example.invalid', Block: 'BSIT-1A' }])
+    await imp('rosters', [{ StudentID: 'S1', Name: 'Synthetic learner', Email: 'user1@example.invalid', Block: 'BSIT-1A' }, { StudentID: 'S3', Name: 'Synthetic classmate', Email: 'user3@example.invalid', Block: 'BSIT-1A' }])
     const content = { title: 'Reviewed quiz', assessmentPolicy: { maxAttempts: 2, durationSeconds: 0 }, questions: [
       { text: 'Which keyword declares a constant?', options: ['const', 'var', 'loop', 'print'], correctIndex: 0, topic: 'Variables', explanation: 'const binds a name that cannot be reassigned.' },
       { text: 'Functions can only be called once.', type: 'true_false', options: ['True', 'False'], correctIndex: 1, topic: 'Functions', explanation: 'A function can be called as many times as needed.' },
@@ -39,7 +39,12 @@ test('a student reviews the key and explanations of their own submitted attempt,
     assert.equal(first.questions[1].explanation, 'A function can be called as many times as needed.')
     assert.equal(first.questions[2].explanation, null, 'no explanation is invented for a question without one')
 
+    // T12.2: a classmate in the same block reads the published quiz without its key, and none of this learner's scores.
+    const rows = async (sql: string) => (await db.query<Record<string, any>>(sql)).rows
+    assert.equal((await rows('SELECT id FROM public.edupulse_attempts')).length, 1, 'the learner reads their own attempt')
     await as(3, 'student'); await assert.rejects(review(a1.id), { code: '42501' }, 'another student cannot read this attempt')
+    assert.deepEqual(await rows('SELECT id FROM public.edupulse_attempts'), [], 'a classmate reads none of these scores')
+    assert.deepEqual((await rows('SELECT content FROM public.edupulse_publications'))[0]!.content.questions.map((q: any) => q.correctIndex), [undefined, undefined, undefined], 'published copies carry no keys')
     await as(0, 'instructor'); await assert.rejects(review(a1.id), { code: '42501' }, 'the review is the learner\'s own view')
     await command({ operation: 'grade', attempt: a1.id, points: [1, 0, 1], reason: 'Written answer accepted.' })
 
@@ -56,5 +61,14 @@ test('a student reviews the key and explanations of their own submitted attempt,
     await as(1, 'student')
     const revised = await review(a2.id)
     assert.equal(revised.available, false); assert.match(revised.reason, /revised after your attempt/)
+    // T12.2: an assessment scheduled for later is not readable or startable before its release.
+    const current = (await db.query<{ source_version: string }>('SELECT source_version FROM public.edupulse_publications')).rows[0]!.source_version
+    const start = () => command({ operation: 'start', publication: p.id, version: current, retake: true })
+    await db.exec('RESET ROLE'); await db.query("UPDATE public.edupulse_publications SET release_at=now()+interval '2 days'")
+    await as(1, 'student')
+    assert.deepEqual((await db.query('SELECT id FROM public.edupulse_publications')).rows, [], 'nothing about it is readable before release')
+    await assert.rejects(start(), 'it cannot be started before release')
+    await db.exec('RESET ROLE'); await db.query('UPDATE public.edupulse_publications SET release_at=NULL'); await as(1, 'student')
+    assert.ok((await start()).id, 'the same start succeeds once released')
   } finally { await db.close() }
 })

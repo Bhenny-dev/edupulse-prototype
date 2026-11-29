@@ -8,10 +8,11 @@ import { parseSyllabusFile } from '../../utils/syllabusParser'
 import { APPROVED_FILE_LIMIT, downloadApprovedFile, retainApprovedFile } from '../../utils/syllabusFiles'
 import { approvedSyllabusCandidate } from '../../utils/approvedSyllabus'
 import './approved-syllabus-intake.css'
+import { receiveUploads } from '../../lib/uploadHandoff'
 
 // Approved copies can start a course without a pre-existing draft or roster.
 // Parsing is local; only the explicit selection below writes to the workspace.
-export default function ApprovedSyllabusIntake({ onUse, focusUpload = false, courseCode = '', description = 'Add an approved syllabus, review its extracted outline, then select it for your course.', actionLabel = 'Use syllabus for course', actionHint = 'Saves this copy and opens its course. Generate materials when ready.', busyLabel = 'Saving syllabus...' }) {
+export default function ApprovedSyllabusIntake({ onUse, focusUpload = false, pulseUploadScope = null, courseCode = '', description = 'Add an approved syllabus, review its extracted outline, then select it for your course.', actionLabel = 'Use syllabus for course', actionHint = 'Saves this copy and opens its course. Generate materials when ready.', busyLabel = 'Saving syllabus...' }) {
   const input = useRef(null), zone = useRef(null), locked = useRef(false)
   const heading = useId(), hint = useId()
   const [candidate, setCandidate] = useState(null), [warnings, setWarnings] = useState([]), [viewing, setViewing] = useState(false)
@@ -19,6 +20,8 @@ export default function ApprovedSyllabusIntake({ onUse, focusUpload = false, cou
   const [saving, setSaving] = useState(false), [error, setError] = useState('')
   const [progress, setProgress] = useState('Reading approved syllabus...'), [dragOver, setDragOver] = useState(false)
   useEffect(() => { if (focusUpload) zone.current?.focus() }, [focusUpload])
+  // A syllabus file dropped in Pulse arrives here and is read like a file chosen on this page.
+  const scanRef = useRef(null)
 
   const scan = async file => {
     if (!file || locked.current) return
@@ -34,6 +37,8 @@ export default function ApprovedSyllabusIntake({ onUse, focusUpload = false, cou
     } catch (failure) { setError(failure.message || 'The syllabus could not be read. Choose a readable PDF or DOCX and try again.') }
     finally { locked.current = false; setBusy(false) }
   }
+  useEffect(() => { scanRef.current = scan })
+  useEffect(() => pulseUploadScope ? receiveUploads(pulseUploadScope, file => scanRef.current?.(file)) : undefined, [pulseUploadScope])
   const handleUseSyllabus = async () => {
     if (!candidate || !attested || locked.current) return
     locked.current = true; setSaving(true); setError('')

@@ -227,3 +227,6 @@ Apply migration `20261128000000_automatic_material_reading_progress.sql` to the 
 ## Admin management paging
 
 Apply `20261128102811_page_management_admin_support.sql` before the matching app. The production API assembles bounded Supabase pages and streams the complete authorized response through the existing Node adapter. Check the verified Admin and selected management role on the canonical alias. [Release verification](../versions/2026-11-28-admin-management-access.md).
+## Pulse official uploads and assessment explanations
+
+This release uses the existing academic block commands, workspace saves and Operator endpoint. The linked migration history already contains the required migrations. Deploy the reviewed remote `main` archive using the school-account command and verify the production alias against the Ready deployment. [Release validation](../versions/2026-11-29-pulse-official-uploads/validation/results.md)

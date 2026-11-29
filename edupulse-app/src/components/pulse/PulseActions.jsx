@@ -5,6 +5,11 @@ import { rankCourses, refineCourses } from '../../agents/operator'
 import PulseToolAction from './PulseToolActions'
 import SyllabusFollowups from './SyllabusFollowups'
 import { ROLE_TITLES } from '../../lib/authRoles'
+import { approvedUploadScope, handOffUpload } from '../../lib/uploadHandoff'
+import { useAcademicRecords } from '../../context/AcademicContext'
+import { useWorkspace } from '../../context/WorkspaceContext'
+import { instructorCourses, sameCourseCode } from '../../utils/instructorCourses'
+import { isWritableLoadTerm, loadTerm } from '../../utils/loadTerms'
 
 // Action cards for the Operator's proposals (src/agents/operator.js). A card that
 // changes data shows exactly what will happen and runs only when the user presses
@@ -247,11 +252,71 @@ function AccountChoices({ proposal, ctx }) {
   </section>
 }
 
+/** A syllabus file goes to My Syllabus' approved intake, which reads it, shows the extracted outline and saves it
+ *  only after the instructor confirms it is the approved copy. */
+function ApprovedSyllabusCard({ proposal, ctx }) {
+  const scope = approvedUploadScope(ctx.user)
+  const file = ctx.fileFor?.(proposal.attachment)
+  const open = async () => {
+    if (!scope) return
+    await ctx.navigate('/syllabus?tab=mine&upload=approved', undefined, 'Syllabus → My Syllabus')
+    if (file) handOffUpload(scope, file)
+  }
+  return <section className="pulse-action" aria-label="Approved syllabus">
+    <p>{proposal.attachment.fileName} reads as the syllabus{proposal.courseCode ? ` for ${proposal.courseCode}` : ''}. The approved syllabus intake shows its extracted outline; nothing is saved until you confirm it is the approved copy.</p>
+    <div className="ai-actions"><button className="btn btn-primary btn-sm" disabled={!scope} onClick={open}>{file ? 'Review in the approved syllabus intake' : 'Open the approved syllabus intake'}</button></div>
+    {!file && <p className="pulse-action-note">This conversation no longer holds the file. Upload it again in the intake.</p>}
+  </section>
+}
+
+function RegistrarRegisterCard({ attachment, ctx }) {
+  const { loaded, data, command } = useAcademicRecords()
+  const workspace = useWorkspace()
+  const { classList: report, fileName, roster } = attachment
+  const [selection, setSelection] = useState(''), [busy, setBusy] = useState(false)
+  const [receipt, setReceipt] = useState(''), [error, setError] = useState('')
+  const lock = useRef(false)
+  const choices = useMemo(() => loaded && ctx.role === 'instructor' ? instructorCourses(data, ctx.userId, workspace.syllabi).flatMap(course => {
+    const term = loadTerm(course.academicYear, course.semester)
+    if (!course.assignmentKey || !sameCourseCode(course.code, report.courseCode) || !isWritableLoadTerm(term)) return []
+    if ((report.academicYear && course.academicYear !== report.academicYear) || (report.semester && term !== loadTerm(course.academicYear, report.semester))) return []
+    const semester = term.split('|')[1]
+    return course.blocks.map(block => ({ course, block, semester, key: JSON.stringify([course.assignmentKey, block]) }))
+  }) : [], [ctx.role, ctx.userId, data, loaded, report, workspace.syllabi])
+  const selected = choices.find(choice => choice.key === selection)
+  const ready = selected && roster.students.length && !workspace.loading && !workspace.saving && !workspace.dirty
+  const confirm = async () => {
+    if (!ready || lock.current) return
+    lock.current = true
+    setBusy(true); setError('')
+    try {
+      const { block, course } = selected
+      const saved = await command({ operation: 'class-list', assignment: course.assignmentKey, revision: workspace.revision, block, filename: fileName, mode: 'append', students: roster.students.map(student => ({ StudentID: student.StudentID })) })
+      setReceipt(`${course.code} ${block}: ${saved.students} registered students saved.`)
+      await workspace.refresh()
+    } catch (failure) { setError(failure.message) }
+    finally { lock.current = false; setBusy(false) }
+  }
+  return <section className="pulse-action" aria-label="Register registrar class list">
+    <p><strong>{report.label}</strong> · {roster.students.length} enrolled · {fileName}</p>
+    {receipt ? <p role="status">{receipt}</p> : <>
+      {roster.warnings.map(warning => <p key={warning} className="pulse-action-note">{warning}</p>)}
+      {choices.length ? <label className="form-label">Assigned block<select className="form-input" value={selection} onChange={event => setSelection(event.target.value)} disabled={busy}>
+        <option value="">Choose a block section</option>
+        {choices.map(({ key, course, block, semester }) => <option value={key} key={key}>{course.code} · {block} · {semester} {course.academicYear}</option>)}
+      </select></label> : <p className="pulse-action-note">{loaded ? 'There is no assigned block for this course and term.' : 'Reading assigned blocks…'}</p>}
+      <button type="button" className="btn btn-primary btn-sm" disabled={!ready || busy} onClick={confirm}>{busy ? 'Registering…' : `Register ${roster.students.length} students`}</button>
+      {error && <p role="alert" className="connected-pulse-warning">{error}</p>}
+    </>}
+  </section>
+}
+
 export default function PulseAction({ proposal, ctx }) {
   if (proposal.type === 'confirm-navigation') return <section className="pulse-action"><p>{proposal.text}</p><button className="btn btn-secondary btn-sm" onClick={() => ctx.navigate(proposal.path, proposal.viewRole)}>Open {proposal.label}</button></section>
   if(['syllabus-followups','open-editable-syllabus'].includes(proposal.type))return <SyllabusFollowups proposal={proposal} ctx={ctx}/>
-  if (['guide', 'syllabus-import', 'editor-edit', 'roster-edit', 'recall','teaching-load-import'].includes(proposal.type)) return <PulseToolAction proposal={proposal} ctx={ctx} />
-  if (proposal.type === 'register') return <RegisterCard proposal={proposal} ctx={ctx} />
+  if (['guide', 'syllabus-import', 'editor-edit', 'roster-edit', 'recall','teaching-load-import','class-list-import'].includes(proposal.type)) return <PulseToolAction proposal={proposal} ctx={ctx} />
+  if (proposal.type === 'approved-syllabus') return <ApprovedSyllabusCard proposal={proposal} ctx={ctx} />
+  if (proposal.type === 'register') return proposal.attachment.classList ? <RegistrarRegisterCard attachment={proposal.attachment} ctx={ctx} /> : <RegisterCard proposal={proposal} ctx={ctx} />
   if (proposal.type === 'file') return <FileCard proposal={proposal} ctx={ctx} />
   if (proposal.type === 'generate-week') return <GenerateCard proposal={proposal} ctx={ctx} />
   if (proposal.type === 'search') return <SearchResults proposal={proposal} ctx={ctx} />
