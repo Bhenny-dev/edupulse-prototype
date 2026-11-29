@@ -101,8 +101,27 @@ export async function matchingResponseScene(page: Page) {
   await page.getByRole('button', { name: 'Open assessment', exact: true }).nth(1).click()
   const dialog = page.getByRole('dialog', { name: fixture.application.title })
   await dialog.getByRole('button', { name: 'Start assessment' }).click()
-  const response = dialog.getByRole('textbox', { name: 'Written response for question 1' })
-  await response.fill('1-B\n2-A')
-  await expect(dialog.getByRole('table')).toBeVisible()
+  await connectMatchingPairs(dialog, true)
   await page.screenshot({ path: '../feature-documentation/system-manual/41-student-learning/14-matching-response-phone.png', animations: 'disabled' })
+}
+
+async function connectMatchingPairs(dialog: ReturnType<Page['getByRole']>, mobile = false) {
+  const pairs = dialog.getByRole('group', { name: 'Matching pairs' })
+  await pairs.getByRole('button', { name: 'Question 1: Parameter', exact: true }).click()
+  await pairs.getByRole('button', { name: 'Answer B: Names an input', exact: true }).click()
+  await pairs.getByRole('button', { name: 'Question 2: Variable', exact: true }).click()
+  await pairs.getByRole('button', { name: 'Answer A: Stores a value', exact: true }).click()
+  await expect(pairs.locator('svg path')).toHaveCount(2)
+  if (mobile) await pairs.evaluate(group => group.scrollIntoView({ block: 'center' }))
+}
+
+export async function instructorMatchingScene(page: Page) {
+  await page.setViewportSize({ width: 1440, height: 980 })
+  const fixture = await deliveredAssessmentUI(page, 'instructor')
+  await page.goto('/#/courseware?course=baseline-syllabus&tab=stream')
+  await page.getByRole('button', { name: 'Open ' + fixture.application.title, exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: fixture.application.title, exact: true })
+  await connectMatchingPairs(dialog)
+  await page.mouse.move(30, 30)
+  await page.screenshot({ path: folder + '/28-delivered-matching-form.png', animations: 'disabled' })
 }

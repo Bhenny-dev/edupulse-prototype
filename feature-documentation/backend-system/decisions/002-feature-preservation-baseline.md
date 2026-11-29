@@ -445,6 +445,10 @@ Student classes combine announcements and weekly resources in **Stream**. **Perf
 
 The Week 1 backfill adds format-specific publications grounded in existing seeded readings. It keeps prior assessment versions and records and uses the revision-checked checked-to-published workspace path. It does not create learner attempts. [Release verification](../../versions/2026-11-28-student-stream/validation/results.md).
 
+### 29 November 2026 · Connected matching responses
+
+The owner requires separate question and answer columns with visible links between selected nodes. The shared instructor and student form derives them from the published numbered and lettered labels. The existing instructor-marked response stores those pairs as text and keeps earlier written responses readable. Restore the authorized assessment and any recorded attempt on reload. Keep links in progress local to the form and keep test attempts local to the instructor.
+
 ### 27 November 2026 - Instructor-first management dashboard
 
 The Dean and Program Coordinator open their academic term's instructor course loads from Dashboard. Assign and edit loads from each instructor, and inspect the bound syllabus and delivery per assigned block. Class windows use the saved schedule or the term calendar and class meeting defaults. Institution-wide syllabus and delivery charts, alerts and recent activity live on the linked oversight tabs. Course handles catalog, schedules and class-list intake. Instructors remains the account directory and links each name to their workload. The Dean reaches the student directory from Course. The existing instructor handover, read-only inspection and learner-score boundaries apply to the new entry points. [Manual 36](../../system-manual/36-dean-activity-records/README.md).

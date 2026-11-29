@@ -17,10 +17,10 @@ Students in open classes have recorded reading progress and graded work, with fu
 ![Student Home with Join Class, enrolled course cards and recorded progress](student-home.png)
 ![Student Stream filtered to Week 1](student-stream.png)
 ![Student Performance with marked scores and material access](student-scores.png)
-![Matching type assessment with a response box for each set of pairs](student-matching.png)
+![Matching type assessment before starting, with the Questions and Answers columns](student-matching.png)
 ![Scores inside a student assessment with submitted answers](student-assessment-scores.png)
 
-All current loaded courses have Week 1 assessments in multiple choice, true or false, enumeration, identification, essay, matching type and step-by-step documentation. They follow the Week 1 material they cover. Objective formats use radio choices. The remaining formats are marked by the instructor.
+All current loaded courses have Week 1 assessments in multiple choice, true or false, enumeration, identification, essay, matching type and step-by-step documentation. They follow the Week 1 material they cover. Objective formats use radio choices. In matching, select **Start assessment** and connect each question to an answer. The instructor marks matching and other written formats.
 
 New answers are scored by the backend, and written answers require instructor review. Delivering a checked item makes its publication available only to its enrolled students under the class opening schedule. Reload restores the selected authorized view and does not submit answers, enroll students or deliver content again. A real score of zero and missing or pending marks retain their normal meaning.
 
@@ -31,6 +31,7 @@ The generated population history is recorded in private batch provenance, includ
 ![Instructor class scores on a phone](phone-instructor-scores.png)
 ![Student Home with Join Class on a phone](phone-student-home.png)
 ![Student results on a phone](phone-student-scores.png)
+![Matching type assessment with two columns on a phone](phone-student-matching.png)
 
 These documentation images use fictional identities and controlled account transports with actual authored PDF bytes. They illustrate the populated interface while protecting real names and student records. They do not prove hosted sign-in, delivery or grading; the release validation records those checks separately.
 

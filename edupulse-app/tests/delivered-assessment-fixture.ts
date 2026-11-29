@@ -43,9 +43,11 @@ export async function deliveredAssessmentUI(page: Page, role: 'instructor' | 'st
   }))]
   if (instructor) {
     const workspace = fixture.getWorkspace() as { content: Record<string, unknown> }
-    workspace.content[check.id] = { syllabusId: instructor.syllabus.id, week: 1, status: 'published', position: 1400, type: 'assessment',
-      content: { title: check.title, courseItemId: check.id, courseTopicId: 'variables', questions: check.questions } }
-    records.publications[1]!.workspace_item_id = check.id
+    for (const [index, item] of assessments.entries()) {
+      workspace.content[item.id] = { syllabusId: instructor.syllabus.id, week: 1, status: 'published', position: 1400 + index * 100, type: 'assessment',
+        content: { title: item.title, courseItemId: item.id, courseTopicId: 'variables', questions: item.questions } }
+      records.publications[index + 1]!.workspace_item_id = item.id
+    }
     fixture.setWorkspace(workspace)
   }
   const attempt = (id: string, email: string, score: number, attempt_no: number, grading_status = 'graded') => ({
@@ -83,7 +85,11 @@ export async function deliveredAssessmentUI(page: Page, role: 'instructor' | 'st
       records.attempts = records.attempts.map(item => item.id === bea.id ? saved : item)
       return route.fulfill({ json: saved })
     }
-    if (command.operation === 'start' && role === 'student' && assessment) return route.fulfill({ json: { id: sessionId, started_at: new Date().toISOString(), attempt_no: 1 } })
+    if (command.operation === 'start' && role === 'student' && assessment) {
+      const session = { id: sessionId, publication_id: assessment.id, source_version: version, student_id: 'fe67b9d2-719b-4b10-91cd-76031ab115fe', started_at: new Date().toISOString(), attempt_no: 1 }
+      records.sessions = [...(records.sessions || []), session]
+      return route.fulfill({ json: session })
+    }
     if (command.operation === 'respond' && role === 'student' && assessment) {
       const saved = { ...bea, id: assessment.id === check.id ? bea.id : 'aaaaaaaa-0000-4000-8000-000000000006', publication_id: assessment.id, student_email: 'ui.fixture@example.invalid', score: assessment.id === check.id ? 2 : 0, answers: command.responses, max_score: assessment.questions.length }
       records.attempts = [...records.attempts, saved]

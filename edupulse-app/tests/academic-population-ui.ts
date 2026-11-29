@@ -75,13 +75,16 @@ export async function academicPopulationScene(page:Page,role:string,shot:(name:s
   const firstMaterial = weekly.locator('[data-kind="material"]').first()
   const firstAssessment = weekly.locator('[data-kind="assessment"]').first()
   expect(await firstMaterial.evaluate((material,assessment)=>Boolean(material.compareDocumentPosition(assessment)&Node.DOCUMENT_POSITION_FOLLOWING),await firstAssessment.elementHandle())).toBe(true)
-  for(const [format,control] of [['True or false','input[type="radio"]'],['Identification','input[type="text"]'],['Matching type','textarea']] as const){
+  for(const [format,control] of [['True or false','input[type="radio"]'],['Identification','input[type="text"]'],['Matching type','.matching-item']] as const){
    const card=weekly.locator('article[data-kind="assessment"]').filter({has:page.getByRole('heading',{name:format,exact:true})})
    await card.getByRole('button',{name:'Open assessment',exact:true}).click()
    const dialog=page.getByRole('dialog').filter({has:page.getByRole('navigation',{name:'Assessment sections'})})
    await expect(dialog.getByRole('heading',{name:format,exact:true})).toBeVisible()
    await expect(dialog.locator('.academic-question '+control).first()).toBeVisible()
-   if(format==='Matching type')await shot('student-matching')
+   if(format==='Matching type'){
+    if((page.viewportSize()?.width??1024)<600)await dialog.getByRole('group',{name:'Matching pairs'}).first().evaluate(group=>group.scrollIntoView({block:'center'}))
+    await shot('student-matching')
+   }
    await dialog.getByRole('button',{name:'Close assessment',exact:true}).click()
   }
   await tabs.getByRole('button',{name:'Performance',exact:true}).click()

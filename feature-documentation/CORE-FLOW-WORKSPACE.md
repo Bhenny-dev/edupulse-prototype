@@ -606,6 +606,7 @@ T6.1 is Ready (see G6): 579-test gate and `VERCEL=1 npm test` passed before the 
 | T26.1 | Open the published form from both instructor class tabs and use the same controls for all seven response formats. | Desktop and phone cases in delivered-assessments.spec.ts submit both choice types and every written format. | Complete |
 | T26.2 | Show the exact published key, current block student scores and individual response review. Preserve grade confirmation and authorized reload. | block-delivery.test.ts and delivered-assessments.spec.ts check ownership, role support, pending and zero results, version scope, marking and reload. | Complete |
 | T26.3 | Record the instructor and student steps with current captures. | Manual 41 and 44, walkthroughs, backend contract and class-stream capture scenes. | Complete |
+| T26.4 | Display matching prompts in Questions and Answers columns. Connect selected nodes in the student form and instructor trial. Keep the labelled response available for instructor marking. | `npm run verify` passed 596 tests. The 22 targeted desktop and phone browser checks cover keyboard linking, alignment, correction, submission, Admin student attribution and reload. Manual 41, 44 and 56 show the current control. | Tested |
 
 ## 27 November 2026 - Remaining work scan
 
@@ -659,3 +660,7 @@ The initial work added document recognition and intake cards. [Manual 9](system-
 ## 29 November 2026 · Pending-work completion
 
 The Dean dashboard and Students header changes are reconciled with the current Student Stream and Admin support release. Pulse registrar imports use the authorized block commands, and syllabus cards retain the correct original file by card and account view. The current assessment draft editor shows the old and proposed explanation before accepting an edit. The assessment database test checks same-block learner isolation and scheduled release. Source `606da020` is Ready on the canonical production alias. T12.1 is the next combined scenario. [Release validation](versions/2026-11-29-pulse-official-uploads/validation/results.md)
+
+## 29 November 2026 · Matching question and answer nodes (T26.4)
+
+The delivered form reads labels from both published lists and Markdown tables. Selecting a question and answer joins their nodes. All question nodes need a match before the student can submit. The instructor trial keeps its links local. Browser checks cover incomplete responses, saved pairs awaiting marking, and restoration without replaying start or submit. The linked database migration history was current at `20261128102811`. [Student phone capture](system-manual/41-student-learning/README.md#enter-assessment-responses) and [instructor example](system-manual/44-instructor-course-workspace/README.md#open-a-delivered-assessment-and-review-scores).

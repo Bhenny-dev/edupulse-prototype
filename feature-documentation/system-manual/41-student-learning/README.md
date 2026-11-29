@@ -59,9 +59,13 @@ The routine **Records up to date** indicator and page-header **Export authorized
 
 ## Enter assessment responses
 
-Select **Start assessment** to enable the answer controls. **Multiple choice** and **True or false** offer one selection per question. **Identification** uses a single-line answer. **Enumeration** takes one entry per line. For **Matching type**, read the pairs in the question and enter one answer pair per line. **Essay** and **Follow-along / Step-by-step documentation guide or criteria** provide space for a written response. After **Confirm and submit responses**, open your **Answer review** to read the recorded feedback. Written responses remain pending until the instructor marks them.
+Select **Start assessment** to enable the answer controls. **Multiple choice** and **True or false** offer one selection per question. **Identification** uses a single-line answer. **Enumeration** takes one entry per line. **Essay** and **Follow-along / Step-by-step documentation guide or criteria** provide space for a written response.
 
-![A matching prompt and the student's matching pairs on a phone](14-matching-response-phone.png)
+For **Matching type**, select a numbered item under **Questions**, then a lettered item under **Answers**. A line joins their nodes. To change a match, select the question again and choose a different answer. Select the same pair again to remove its line. Use touch, a mouse, or Tab and Enter or Space. Link each question before submitting. Some older prompts use a response box where you enter one labelled pair per line.
+
+![The Questions and Answers columns joined by two matching lines on a phone](14-matching-response-phone.png)
+
+After **Confirm and submit responses**, open your **Answer review** to read the recorded feedback. Matching and other written responses remain pending until the instructor marks them. Reloading an in-progress assessment restores the authorized form and saved session. Unsaved links clear along with other unsaved responses.
 
 ## Content filters and complete assessment view
 

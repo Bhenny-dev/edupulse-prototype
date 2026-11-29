@@ -1,6 +1,6 @@
 # 05 · Student
 
-Delivered assessments use radio choices for multiple choice and true or false, a single-line identification answer, and labeled response fields for enumeration, matching, essay and step-by-step documentation. Objective answer feedback is available through the student's submitted attempt. Written scores appear after instructor review. [Student answer formats](../../system-manual/41-student-learning/README.md#enter-assessment-responses).
+Delivered assessments use radio choices for multiple choice and true or false, a single-line identification answer, and labeled response fields for enumeration, essay and step-by-step documentation. In matching, select a question and then an answer to connect their nodes. Matching and other written scores appear after instructor review. Objective answer feedback is available through the student's submitted attempt. [Student answer formats and phone capture](../../system-manual/41-student-learning/README.md#enter-assessment-responses).
 
 Signed-in students use **Home**, **Schedule**, **Practice Assessments** and **Performance**. Students see only what is published to their block, and Pulse guides them without answering assessment items.
 

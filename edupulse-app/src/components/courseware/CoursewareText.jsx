@@ -17,8 +17,9 @@ const components = {
 }
 
 /** Safe Markdown display only; editors and saved content retain the original text. */
-export default function CoursewareText({ children, inline = false }) {
+export default function CoursewareText({ children, inline = false, allowLinks = true }) {
   const text = prepareCoursewareMarkdown(children)
-  const formatted = <Markdown remarkPlugins={plugins} components={components} allowedElements={inline ? inlineElements : undefined} unwrapDisallowed>{text}</Markdown>
+  const renderers = allowLinks ? components : { ...components, a: ({ children }) => <span>{children}</span> }
+  const formatted = <Markdown remarkPlugins={plugins} components={renderers} allowedElements={inline ? inlineElements : undefined} unwrapDisallowed>{text}</Markdown>
   return inline ? <span className="courseware-text courseware-text-inline">{formatted}</span> : <div className="courseware-text">{formatted}</div>
 }

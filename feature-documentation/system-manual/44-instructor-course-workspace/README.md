@@ -124,11 +124,12 @@ Delivered or hidden content keeps its published questions and teaching text prot
 
 ### Open a delivered assessment and review scores
 
-From **Stream** or **Teaching Materials & Assessments**, choose **Open** on a delivered assessment. **Assessment form** lets you try the same radio buttons and written response fields students use. Select **Check my answers** to check objective responses locally. Test responses and test scores stay in the form for that session.
+From **Stream** or **Teaching Materials & Assessments**, choose **Open** on a delivered assessment. **Assessment form** lets you try the same controls students use. In a **Matching type** question with numbered questions and lettered answers, select one node from each column to draw a link. Select the question again to choose a new answer or select the same pair again to remove the link. Select **Check my answers** to check objective responses locally. Matching responses require instructor marking. Test responses, links and test scores stay in the form for that session and clear when you reload.
 
 In **Stream**, delivered assessment headings show the question format and their assessment titles appear below. Material, assessment, announcement and attachment cards use distinct accents. Current loaded courses include all seven Week 1 formats after their teaching material.
 
 ![Instructor testing the delivered form with multiple choice and true or false selections](22-delivered-assessment-form.png)
+![Instructor test attempt with the question and answer nodes joined by matching lines](28-delivered-matching-form.png)
 
 Select **Answer key** for the published version's correct choices and any saved explanations or written marking guides. If the key cannot be loaded, choose **Retry answer key**.
 

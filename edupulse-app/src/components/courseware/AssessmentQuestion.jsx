@@ -1,7 +1,9 @@
-import { useId } from 'react'
+import { useId, useMemo } from 'react'
 import { assessmentLabel, questionOptionText } from '../../data/assessmentFormats'
 import { isWrittenQuestion } from '../../utils/assessmentTrial'
+import { matchingLinks, matchingPrompt } from '../../utils/matching'
 import CoursewareText from './CoursewareText'
+import MatchingResponse from './MatchingResponse'
 import './assessment-question.css'
 
 const instructions = {
@@ -13,6 +15,9 @@ const instructions = {
 export default function AssessmentQuestion({ question, index, answer, onAnswer, disabled, showTopic = false, children }) {
   const name = useId()
   const written = isWrittenQuestion(question)
+  const { text, responseFormat } = question
+  const matching = useMemo(() => written && matchingPrompt({ text, responseFormat }), [written, text, responseFormat])
+  const links = matching && matchingLinks(matching, answer)
   const identification = question.responseFormat === 'identification'
   const hint = instructions[question.responseFormat]
   const response = {
@@ -26,9 +31,9 @@ export default function AssessmentQuestion({ question, index, answer, onAnswer, 
   }
   return <fieldset className="academic-question assessment-question-form">
     <legend>Question {index + 1} · {assessmentLabel(question.responseFormat || question.type || 'multiple_choice')}</legend>
-    <CoursewareText>{question.text}</CoursewareText>
+    <CoursewareText>{links ? matching.instructions : question.text}</CoursewareText>
     {showTopic && question.topic && <p className="text-sm text-muted">Syllabus topic: {question.topic}</p>}
-    {written ? <div className="assessment-written">
+    {links ? <MatchingResponse prompt={matching} links={links} onAnswer={onAnswer} disabled={disabled} /> : written ? <div className="assessment-written">
       <label>
         <span>{identification ? 'Your answer' : 'Your response'} <small className="text-muted">· Instructor marked</small></span>
         {identification ? <input type="text" {...response} /> : <textarea rows={question.responseFormat === 'essay' || question.responseFormat === 'follow_along' ? 5 : 3} {...response} />}
