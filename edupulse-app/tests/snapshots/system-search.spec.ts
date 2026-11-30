@@ -84,5 +84,7 @@ test('public research follow-up carries the session topic', async ({ page }) => 
   expect(history).toHaveLength(2)
   expect(history[0].content).toMatch(/Albert Einstein/)
   expect(JSON.stringify(history)).not.toMatch(/publsih/)
+  await panel.locator('.connected-pulse-message').last().getByRole('button', { name: 'Open source 1', exact: true }).first().click()
+  await expect(panel.locator('.connected-pulse-message').last()).toContainText('Publisher abstract deposited with Crossref')
   await panel.screenshot({ path: `${folder}/13-public-research-follow-up.png`, animations: 'disabled' })
 })

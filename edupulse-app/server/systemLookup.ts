@@ -10,10 +10,10 @@ import { keywordSearch } from './rag/keyword.js'
 import { searchWeb } from './external/web.js'
 import { findReferences } from './external/references.js'
 import { keywordMatch, words, informationalQuestion } from '../src/lib/rag/lookup.js'
-import { clarifiedPublicQuestion, conversationSubject, priorPublicResearchTopic, resolvePublicReference, respondsToClarification, selfAccountQuestion } from '../src/lib/rag/conversation.js'
+import { clarifiedPublicQuestion, conversationSubject, priorPublicResearchTopic, publicResearchSubject, resolvePublicReference, respondsToClarification, selfAccountQuestion } from '../src/lib/rag/conversation.js'
 import { planRequest, allowsPublicResearch, casualConversation } from '../src/lib/rag/plan.js'
 import { checkAppropriateUse } from '../src/lib/rag/policy.js'
-import { explicitWebRequest, webTopic } from '../src/lib/systemChatPolicy.js'
+import { explicitWebRequest } from '../src/lib/systemChatPolicy.js'
 import { quickReply } from '../src/agents/quickReplies.js'
 import { extractiveAnswer, runAgents, type AgentAnswer } from '../src/lib/rag/agents.js'
 import { verifyAnswer } from '../src/lib/rag/verify.js'
@@ -107,7 +107,7 @@ export async function lookupAnswer(input: ChatInput, sources: Evidence[], signal
 const PRONOUN_TOPIC=/^(?:him|her|them|it|this|that|those|these)(?:\s+(?:one|person|people|topic))?$/i
 /** An Internet search the person asked for goes straight to public search: no system search first. */
 async function requestedWebSearch(input:ChatInput,signal:AbortSignal):Promise<AgentAnswer|null> {
-  const topic=webTopic(input.message)
+  const topic=publicResearchSubject(input.message)
   if(!topic||PRONOUN_TOPIC.test(topic))return lookupAnswer(input,[],signal,'web',undefined,'What should I search the Internet for? Name the person or topic, for example “Search the Internet for Jose Rizal”.',true)
   // Account, class and student details never leave EduPulse; those questions use System Search.
   if(accountQuestion(topic)||/\b(?:my|our|mine)\b|@|\b\d{4}-\d-\d{4}\b/i.test(topic))return null
@@ -123,7 +123,11 @@ async function continuedPublicSearch(input:ChatInput,topic:string,signal:AbortSi
   if (!question) return null
   const message=resolvePublicReference(question,topic)
   if(accountQuestion(message)||/@|\b\d{4}-\d-\d{4}\b|\b(?:my|our|registered|enrolled|student|learner|user|class|course|account|profile|grade|score|roster)\b/i.test(message))return null
-  const query=`${topic} ${message.replace(/^(?:can|could|would) you\s+/i,'')}`.slice(0,300)
+  const focus = question
+    .replace(/^(?:(?:can|could|would) you\s+)?(?:cite|list|give|name|provide|describe|explain)(?:\s+me)?(?:\s+\d+(?:\s+of)?)?\s+/i, '')
+    .replace(/\b(?:he|his|him|she|her|hers|they|them|their|it|its|this|that|the|most|best|valuable|important)\b/gi, ' ')
+    .replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ').trim()
+  const query = `${topic} ${focus}`.trim().slice(0, 300)
   const web=await searchWeb(query,signal)
   const result=await lookupAnswer({...input,message},web.evidence.slice(0,4),signal,'web',undefined,web.warning||(!web.evidence.length?'No trusted scholarly or institutional web sources were found for this follow-up.':''),true)
   result.plan=planRequest(input)

@@ -42,7 +42,7 @@ System citation numbers now open a separate **Source reference** dialog with fre
 
 ## Read public research citations
 
-Ask explicitly to **search online**, **search the web** or browse the Internet when that is the intended task. A related follow-up in the same conversation can reuse the topic from that earlier user prompt, including short corrections that answer a clarification. Pulse compacts the session to relevant exchanges and drops unrelated turns. Provider search citations are limited to HTTPS academic, government, research and selected reference domains. Without provider web search, Pulse uses readable scholarly abstracts indexed by OpenAlex. Wikipedia, Wikimedia, social media, forums and personal blogs are excluded; when trusted source text is unavailable, Pulse says so rather than claiming findings. Private identifiers, private-record failures and source-only/no-web scope do not become public identity searches.
+Ask explicitly to **search online**, **search the web** or browse the Internet when that is the intended task. A related follow-up in the same conversation can reuse the topic from that earlier user prompt, including short corrections that answer a clarification. Pulse compacts the session to relevant exchanges and drops unrelated turns. Provider search citations are limited to HTTPS academic, government, research and selected reference domains. Pulse uses readable scholarly abstracts from OpenAlex and can fall back to publisher abstracts deposited with Crossref. Wikipedia, Wikimedia, social media, forums and personal blogs are excluded. When the sources have no usable text, Pulse reports that it found no findings. Private identifiers, private-record failures and source-only requests stay within their original scope.
 
 ![Public research answer with a citation to a trusted scholarly source](03-trusted-public-research.png)
 
@@ -52,7 +52,7 @@ The source control opens the indexed abstract or provider excerpt, and its link 
 
 ![Trusted public research citations in the phone chat panel](05-mobile-trusted-public-research.png)
 
-![A follow-up about contributions retains the earlier public research topic](13-public-research-follow-up.png)
+![The follow-up keeps Albert Einstein as its topic and opens a sample Crossref abstract citation](13-public-research-follow-up.png)
 
 ## Evidence behind these screenshots
 

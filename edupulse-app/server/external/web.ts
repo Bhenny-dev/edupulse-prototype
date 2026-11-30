@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { isFreeOpenRouterModel, type Connection } from '../connections.js'
 import { openRouterOutput, openRouterReasoning, reasoningAllowance } from '../reasoning.js'
 import type { Evidence, WebResearch } from '../../src/lib/rag/types.js'
+import { lexicalRelevance } from '../../src/lib/rag/rank.js'
 import { findReferences } from './references.js'
 
 // Searches use fixed API origins. Only a public topic is sent: never editor JSON,
@@ -10,6 +11,11 @@ import { findReferences } from './references.js'
 const citation = z.object({ url: z.string().max(2000), title: z.string().max(500).optional(), content: z.string().optional(), start_index: z.number().optional(), end_index: z.number().optional() })
 const message = z.object({ content: z.string().nullable().optional(), annotations: z.array(z.object({ type: z.string(), url_citation: citation.optional() })).optional() })
 const openAlex = z.object({ results: z.array(z.object({ id: z.string(), doi: z.string().nullable().optional(), display_name: z.string().nullable(), abstract_inverted_index: z.record(z.string(), z.array(z.number().int().nonnegative())).nullable().optional() }).loose()).max(20) }).loose()
+const crossref = z.object({
+  message: z.object({ items: z.array(z.object({
+    DOI: z.string(), title: z.array(z.string()).optional(), abstract: z.string().optional(),
+  })).max(20) }),
+})
 const clean = (text: string) => text.replace(/<[^>]*>/g, '').replace(/\[[^\]]*\]\(https?:\/\/[^)]+\)/g, '').trim()
 const TRUSTED_SUFFIXES = ['.gov', '.edu', '.ac.uk', '.ac.nz', '.ac.au', '.ac.ph', '.edu.ph', '.gov.uk', '.gov.au', '.gov.ph', '.int', '.europa.eu']
 const TRUSTED_DOMAINS = ['britannica.com', 'nobelprize.org', 'openalex.org', 'doi.org', 'crossref.org', 'aps.org', 'pnas.org', 'nature.com', 'science.org', 'sciencedirect.com', 'springer.com', 'wiley.com', 'royalsocietypublishing.org', 'plos.org', 'pubmed.ncbi.nlm.nih.gov', 'pmc.ncbi.nlm.nih.gov', 'nationalacademies.org', 'si.edu', 'who.int', 'unesco.org', 'einsteinpapers.press.princeton.edu']
@@ -41,7 +47,7 @@ async function requestJson(url: string | URL, init: RequestInit, transport: type
       if (bytes > 1_500_000) throw new Error('Search response too large')
       chunks.push(next.value)
     }
-  } finally { await reader.cancel() }
+  } finally { await reader.cancel().catch(() => {}) }
   return JSON.parse(Buffer.concat(chunks).toString('utf8'))
 }
 function annotatedEvidence(query: string, text: string, annotations: z.infer<typeof citation>[]) {
@@ -80,6 +86,29 @@ async function searchScholarlyAbstracts(query: string, signal: AbortSignal, tran
   }).slice(0, 6)
 }
 
+async function searchPublisherAbstracts(query: string, signal: AbortSignal, transport: typeof fetch) {
+  const url = new URL('https://api.crossref.org/works')
+  url.search = new URLSearchParams({ 'query.title': query, filter: 'has-abstract:true,type:journal-article', rows: '10', select: 'DOI,title,abstract' }).toString()
+  const data = crossref.parse(await requestJson(url, {
+    headers: { Accept: 'application/json', 'User-Agent': 'EduPulse/0.4 (public scholarly research)' },
+    signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
+  }, transport))
+  return data.message.items.flatMap(row => {
+    const title = clean(row.title?.[0] || '').replace(/\s+/g, ' ')
+    const abstract = clean((row.abstract || '').replace(/<\/?(?:[\w.-]+:)?(?:p|title|sec)(?:\s[^>]*)?>/gi, ' ')).replace(/\s+/g, ' ')
+    const doi = /^10\.\d{4,9}\/[\w.()/:;+-]+$/i.test(row.DOI) ? publicSourceUrl(`https://doi.org/${row.DOI}`) : null
+    if (!title || abstract.length < 50 || !doi || lexicalRelevance(query, `${title} ${abstract}`) < 0.18) return []
+    return [passage(query, title, doi, abstract, 'Publisher abstract deposited with Crossref; check the linked paper')]
+  }).slice(0, 6)
+}
+
+function reportIndexFailure(index: string, failure: unknown) {
+  if (process.env.VERCEL !== '1') return
+  const error = failure instanceof Error ? failure : new Error()
+  const status = /^Search HTTP (\d{3})$/.exec(error.message)?.[1]
+  console.warn(JSON.stringify({ event: 'scholarly_index_unavailable', index, status, errorType: error.name }))
+}
+
 /** Native provider research plus a keyless scholarly-index fallback. */
 export async function searchWeb(query: string, signal: AbortSignal, connection?: Connection, transport: typeof fetch = fetch): Promise<WebResearch> {
   const topic = query.trim().slice(0, 300)
@@ -108,11 +137,16 @@ export async function searchWeb(query: string, signal: AbortSignal, connection?:
       else warning = 'The provider returned no usable web citations. '
     } catch { signal.throwIfAborted(); warning = 'Provider web search was unavailable for this model or account. ' }
   }
-  try {
-    const scholarly = await searchScholarlyAbstracts(topic, signal, transport)
-    const evidence = [...providerEvidence, ...scholarly].filter((item, index, all) => all.findIndex(other => other.url === item.url) === index).slice(0, 6)
-    return { evidence, warning: evidence.length ? warning || undefined : `${warning} No trusted institutional web results or scholarly abstracts were found; no public findings are claimed.`.trim() }
-  } catch { signal.throwIfAborted(); return { evidence: providerEvidence, warning: `${warning}${providerEvidence.length?'The scholarly index was unavailable; trusted provider citations remain available.':'Trusted public research was unavailable. No web findings are claimed.'}` } }
+  let scholarly: Evidence[] = []
+  let unavailable = 0
+  try { scholarly = await searchScholarlyAbstracts(topic, signal, transport) }
+  catch (failure) { signal.throwIfAborted(); reportIndexFailure('openalex', failure); unavailable++ }
+  if (!scholarly.length && !providerEvidence.length) {
+    try { scholarly = await searchPublisherAbstracts(topic, signal, transport) }
+    catch (failure) { signal.throwIfAborted(); reportIndexFailure('crossref', failure); unavailable++ }
+  }
+  const evidence = [...providerEvidence, ...scholarly].filter((item, index, all) => all.findIndex(other => other.url === item.url) === index).slice(0, 6)
+  return { evidence, warning: evidence.length ? warning || undefined : `${warning}${unavailable === 2 ? 'The scholarly indexes were unavailable.' : 'No trusted institutional results or scholarly abstracts were found.'} No public findings are claimed.`.trim() }
 }
 
 /** Draft references need catalog metadata as well as topical research. */

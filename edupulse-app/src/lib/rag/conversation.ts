@@ -48,6 +48,11 @@ export function clarifiedPublicQuestion(input: ConversationInput, topic: string)
 const privateResearchPrompt = /\b(?:my|our|registered|enrolled|student|learner|user|class|course|account|profile|grade|score|roster)\b|@|\b\d{4}-\d-\d{4}\b/i
 const publicQuestionLead = /^(?:(?:do you know|what do you know)\s+about|tell me about|who is|what is|what are|explain)\s+/i
 
+export function publicResearchSubject(prompt: string) {
+  const question = prompt.split(/[.!?](?=\s*(?:search|browse|look\s*up|research|google)\b)/i)[0] || prompt
+  return webTopic(question).replace(publicQuestionLead, '').replace(/^(?:about|regarding|on)\s+/i, '').trim()
+}
+
 /** Resolve a public-research follow-up from the latest explicit public-search request in this thread.
  * Only earlier user prompts establish the topic; retrieved pages and assistant text never do. */
 export function priorPublicResearchTopic(input: ConversationInput) {
@@ -56,8 +61,7 @@ export function priorPublicResearchTopic(input: ConversationInput) {
     if (turn.role !== 'user') continue
     if (explicitWebRequest(turn.content)) {
       if (privateResearchPrompt.test(turn.content)) return ''
-      const firstQuestion = turn.content.split(/[.!?](?=\s*(?:search|browse|look\s*up|research|google)\b)/i)[0] || turn.content
-      const topic = webTopic(firstQuestion).replace(publicQuestionLead, '').replace(/^(?:about|regarding|on)\s+/i, '').replace(/[?!.,:;\s]+$/, '').replace(/\s+/g, ' ').trim()
+      const topic = publicResearchSubject(turn.content)
       return topic.length >= 3 && !privateResearchPrompt.test(topic) ? topic.slice(0, 200) : ''
     }
     if (!contextualFollowUp(turn.content)) return ''

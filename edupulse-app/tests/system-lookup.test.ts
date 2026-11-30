@@ -6,7 +6,8 @@ import { nameMatch, keywordMatch, wordMatch } from '../src/lib/rag/lookup.js'
 import { profileQuery } from '../server/domains/accountContext.js'
 import { simpleLookup, systemLookup } from '../server/systemLookup.js'
 import { runAgents } from '../src/lib/rag/agents.js'
-import { publicSourceUrl } from '../server/external/web.js'
+import { publicSourceUrl, searchWeb } from '../server/external/web.js'
+import { publicResearchSubject } from '../src/lib/rag/conversation.js'
 import type { Evidence } from '../src/lib/rag/types.js'
 import { localDb, closeLocalDb } from '../server/database.js'
 import { keywordSearch } from '../server/rag/keyword.js'
@@ -142,6 +143,28 @@ test('public research citations require trusted HTTPS academic or institutional 
   assert.equal(publicSourceUrl('http://nobelprize.org/prizes/physics/1921/einstein/'),null)
   assert.equal(publicSourceUrl('https://nobelprize.org/prizes/physics/1921/einstein/'),'https://nobelprize.org/prizes/physics/1921/einstein/')
   assert.equal(publicSourceUrl('https://fake-news.example.com/einstein'),null)
+})
+
+test('public research resumes through publisher abstracts when the scholarly index refuses the request', async () => {
+  const hosts: string[] = []
+  const result = await searchWeb('Albert Einstein contributions', AbortSignal.timeout(5000), undefined, async value => {
+    const url = new URL(String(value))
+    hosts.push(url.hostname)
+    if (url.hostname === 'api.openalex.org') return new Response(null, { status: 503 })
+    assert.equal(url.searchParams.get('query.title'), 'Albert Einstein contributions')
+    assert.match(url.searchParams.get('filter') || '', /has-abstract:true/)
+    return Response.json({ message: { items: [
+      { DOI: '10.1234/sample', title: ['Albert Einstein and relativity'], abstract: '<jats:p>Albert Einstein introduced special relativity in 1905. His scientific contributions influenced subsequent work in physics.</jats:p>' },
+      { DOI: 'https://en.wikipedia.org/wiki/Albert_Einstein', title: ['Invalid link'], abstract: 'This abstract cannot make an untrusted link a valid DOI for publication.' },
+      { DOI: '10.1234/unrelated', title: ['A study of algae'], abstract: 'Algae produce oxygen and capture atmospheric carbon through photosynthesis.' },
+    ] } })
+  })
+  assert.deepEqual(hosts, ['api.openalex.org', 'api.crossref.org'])
+  assert.equal(result.warning, undefined)
+  assert.deepEqual(result.evidence.map(item => item.url), ['https://doi.org/10.1234/sample'])
+  assert.match(result.evidence[0]!.section || '', /Publisher abstract deposited with Crossref/)
+  assert.doesNotMatch(result.evidence[0]!.text, /<[^>]+>/)
+  assert.equal(publicResearchSubject('Do you know about Albert Einstein? Search on the internet.'), 'Albert Einstein')
 })
 
 test('local keyword retrieval skips stale-model reindexing and enforces owner and selected document scope',async t=>{
