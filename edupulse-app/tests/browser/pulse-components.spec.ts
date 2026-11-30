@@ -22,6 +22,24 @@ test('manual changes during inference reject placement atomically; an explicit w
  await expect(page.getByPlaceholder('Contents...',{exact:true}).first()).toHaveValue('Research questions and evidence');await expect(pulse.getByRole('button',{name:'Apply to open form',exact:true})).toHaveCount(0)
 })
 
+test('dropping Pulse on Course Outline generates every editable outline field while keeping other syllabus sections intact',async({page},info)=>{
+ await componentBuilder(page)
+ let input:{section?:string;targetPath?:string}|undefined
+ await page.route('**/api/ai?action=operator',async route=>{input=route.request().postDataJSON();await route.fulfill({json:{patch:researchMethodsDraft,generated:true}})})
+ const pulse=await focusComponent(page,page.locator('[data-section="5"] h3'),info.project.name==='mobile')
+ await pulse.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill('Generate all fields using the selected course')
+ await pulse.getByRole('button',{name:'Send',exact:true}).click()
+ await expect.poll(()=>input?.section).toBe('courseOutline')
+ expect(input?.targetPath).toBeUndefined()
+ await expect(page.locator('[data-pulse-field="courseOutline.0.sections.0.ilos"]')).toHaveValue('Evaluate research questions and justify an appropriate method.')
+ await expect(page.locator('[data-pulse-field="courseOutline.0.sections.0.contents"]')).toHaveValue('Research questions and evidence')
+ await expect(page.locator('[data-pulse-field="courseOutline.0.sections.0.activities"]')).toHaveValue('Critique a sample research question with a partner.')
+ await expect(page.locator('[data-pulse-field="courseOutline.0.sections.0.assessments"]')).toHaveValue('Submit a question and a justified study design.')
+ await expect(page.locator('[data-pulse-field="courseOutline.0.sections.0.assessmentTypes"]')).toHaveValue('Essay')
+ await expect(page.locator('[data-pulse-field="programOutcomes.0"]')).toHaveValue('Original first outcome')
+ await expect(pulse.getByRole('button',{name:'Apply to open form',exact:true})).toHaveCount(0)
+})
+
 test('files drop onto the closed mascot or chat without sending, while invalid batches preserve attachments', async ({ page }) => {
   await componentBuilder(page)
   const csv = await fileTransfer(page, [{ name: 'IT104-class-list.csv', type: 'text/csv', text: 'StudentID,Name,Email,Block\nSYN-1,Synthetic Learner,learner@example.invalid,BSIT-1A' }])

@@ -277,6 +277,8 @@ typing dates; an instructor can still save other dates for a block.
 | T11.2 | An instructor's PDF or DOCX syllabus with an upload request or no message offers **Review in the approved syllabus intake**. Each card hands its original file to **My Syllabus** in the same tab and account view. The instructor checks the outline, attests to the approved copy and explicitly saves | `class-list-report.test.ts` covers syllabus intent. `approved-syllabus.spec.ts` verifies same-filename files, handoff, reload and explicit saving | Ready (`606da020`) |
 | T11.3 | Misspelled or composed requests for these actions reach the same actions. `agents/typos.ts` corrects a short vocabulary of action words (register, upload, import, approved, syllabus, class, list, roster, students, section) before the Operator reads intent: one edit for words of 5 to 7 letters, two from 8, and only a swap of two letters for 4-letter words, so "lost" stays; words that start with a vocabulary word are kept. Searches and account requests keep the original spelling | `class-list-report.test.ts` ("registr this class lsit" plans what "register this class list" plans; "uplaod my aproved sylabus" offers the intake; real words kept) | Ready (`606da020`) |
 
+| T11.4 | Drag Pulse onto an editable syllabus section and ask it to generate all fields. Keep generation within the dropped section and discard model changes to unrelated syllabus sections. Explicit whole-syllabus wording broadens the scope | `component-scope.test.ts`; `pulse-components.spec.ts` (actual desktop and phone drag, all five editable Course Outline controls, unrelated-field preservation and explicit whole-syllabus request) | Complete |
+
 ### G12. End-to-end scenarios
 
 | Task | Work | Acceptance | Stage |
@@ -625,7 +627,7 @@ Scan of this file, the 23 November supporting specification (`versions/supportin
 | T8.1, T8.2 Instructor change continuity | G8, R-D3 | Tested: former-instructor revocation and syllabus copy asserted; Dean browser flow repaired | K4 timetable conflicts next |
 | T9.1 to T9.4 Source-grounded generation | G9, R-I6, R-C3 | T9.1 to T9.4 Tested; T9.2 Ready (`17724cbf`), T9.1 deploying (`328eb78d`) | Release T9.3/T9.4 |
 | T10.1 to T10.3 Large assessment generation | G10, R-I7 | T10.1 and T10.2 Tested (50+ items in checked batches; publishing bound raised to 200); T10.3 Tested (explanation-only rewrite enforced in code) | Release T10.2, then T10.3 |
-| T11.1 to T11.3 Pulse and official documents | G11, R-C4 | Tested: registrar `.xls` class lists and syllabus files routed from Pulse to the existing intakes; misspelled action words corrected | Release with the next push |
+| T11.1 to T11.4 Pulse and official documents | G11, R-C2, R-C4 | T11.1 to T11.3 Ready. T11.4 Complete: dropped-section scope is preserved while all editable fields are generated; explicit whole-syllabus wording still broadens | Finish release gate, push and deploy |
 | T12.1, T12.2 End-to-end scenarios | G12 | T12.1 Draft. T12.2 Tested for learner isolation, scheduled answer-key release and former instructor revocation | Run the combined scenario in T12.1 after the pending work ships |
 | T21.4 Workbook conflicts | G21 | Owner: source precedence for overlapping course and block ownership | Wait |
 | K4 Reassignment conflicts | 23 Nov spec | Transfers reject overlapping assignments and identify the conflicting class | T8.3 |
@@ -673,6 +675,8 @@ The delivered form reads labels from both published lists and Markdown tables. S
 29 November 2026. The private timetable audit covered 11 instructors and 95 active sections. It identified 23 overlapping pairs across six instructors and six unreadable class records. Existing meeting times await an approved correction.
 
 30 November 2026. Added direct reference URL intake and verified excerpts for teaching and assessment drafts. Instructor edits hide a former excerpt once the bound content changes. The source notes and URL form restore the authorized view on reload.
+
+30 November 2026. T11.4 fixes Pulse dragging onto a syllabus section: “all fields” now fills that selected section and model changes outside it are discarded; naming the whole syllabus still broadens the request. Desktop and phone drag coverage verifies all five editable Course Outline controls and preserves other syllabus sections. The final scope-specific browser rerun passed 4/4; the Pulse component suite passed 10/10; component-scope and drafting tests passed 17/17; `npm run verify` passed with 603 native tests and a production build. The full serial browser gate reached 33 of 950 cases before an unrelated retained-PDF ink assertion failed (`0.349`, expected `> 0.4`) and was stopped. Release push and deployment remain pending.
 
 30 November 2026. Aligned the automatic-records browser fixture and manual to assigned-block student registration; targeted failed-save and delayed-read cases passed on desktop and phone (4/4). This preserves the current instructor boundary where class lists can only be added to assigned blocks.
 

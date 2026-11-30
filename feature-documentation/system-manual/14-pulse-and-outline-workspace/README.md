@@ -10,7 +10,7 @@ Open the Pulse avatar. The panel starts with **What would you like help with?**,
 
 ## Draft or improve a field
 
-Select a course, then drag the Pulse avatar onto an editable field or section. You can also click **Ask Pulse about this**, or focus the field and press **Alt+P**. Type a specific request, such as “Draft this field using the selected Research Methods course.” Pulse keeps the selected field in scope. A section request selects the corresponding editable fields; an explicit request for all fields selects the full editable form.
+Select a course, then drag the Pulse avatar onto an editable field or section. You can also click **Ask Pulse about this**, or focus the field and press **Alt+P**. Type a specific request, such as “Draft this field using the selected Research Methods course.” Pulse keeps the selected field in scope. A request for all fields fills the selected section and preserves other syllabus sections; name the whole syllabus to broaden the request to the full form.
 
 Generated syllabus wording goes directly into the selected draft field after validation. Optional **Review changes** displays Before and Now values. **Save as Drafted** saves explicitly and keeps the builder open. File imports and other content editors retain their own preview/confirmation controls. A target changed during generation rejects that chunk while preserving manual work; an explicit Week 2 request overrides a previously selected Week 1 field.
 
@@ -19,6 +19,10 @@ Generated syllabus wording goes directly into the selected draft field after val
 Only the first outcome changes in this example. The neighboring outcome stays intact. The same boundaries preserve other outline weeks, document sections and assessment questions, including question types, topic mappings and author answer settings.
 
 ![Selected outcome applied while its neighbor is preserved](03-field-applied.png)
+
+When Pulse is dropped on **Course Outline**, asking it to generate all fields fills the selected outline, including its learning outcome, contents, activities, assessment details and assessment type. Other syllabus sections stay unchanged.
+
+![All editable fields in the selected Course Outline are populated](17-generated-outline-fields.png)
 
 ## Drop references into chat
 

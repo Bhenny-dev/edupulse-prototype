@@ -45,8 +45,13 @@ test('multi-field sections keep their sibling fields while explicit all-fields r
  const fields=focusedFields(focus,'Draft this section')
  assert.deepEqual(fields,['courseRequirements','gradingSystem','coursePolicy'])
  assert.equal(focusedFields(focus,'Generate all fields in this syllabus'),undefined)
+ assert.equal(focusedSection({section:'5'},'Generate all fields'),'courseOutline')
+ assert.deepEqual(focusedFields({section:'6'},'Generate all fields'),['courseRequirements','gradingSystem','coursePolicy'])
+ assert.equal(focusedSection({section:'5'},'Generate all fields in this syllabus'),'all')
+ assert.equal(focusedSection({section:'5'},'Fill the entire syllabus outline'),'courseOutline')
  const snapshot:EditorSnapshot={instance:'section',kind:'syllabus',label:'Policy',data:{}}
  assert.deepEqual(scopedEditorPatch(snapshot,{programOutcomes:['Outside'],coursePolicy:['Proposed policy']},undefined,fields),{coursePolicy:['Proposed policy']})
+ assert.deepEqual(scopedEditorPatch(snapshot,{programOutcomes:['Outside'],courseOutline:[{week:1,contents:['Selected']} ]},undefined,undefined,'courseOutline'),{courseOutline:[{week:1,contents:['Selected']}]})
 })
 
 

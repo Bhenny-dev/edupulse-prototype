@@ -1,6 +1,7 @@
 import { test, expect } from './fixtures'
 import { mkdir } from 'node:fs/promises'
-import { componentBuilder, exampleFieldModel, fileTransfer } from '../pulse-component-fixture'
+import { componentBuilder, exampleFieldModel, fileTransfer, focusComponent } from '../pulse-component-fixture'
+import { researchMethodsDraft } from '../syllabus-draft-fixture'
 
 const root = '../feature-documentation/system-manual/14-pulse-and-outline-workspace'
 test.beforeEach(async () => { await mkdir(root, { recursive: true }) })
@@ -24,6 +25,29 @@ test('Pulse model proposal: clean chat, selected-field preview and preserved nei
   await expect(field).toHaveValue('Formulate a research question and justify an appropriate method.')
   await pulse.getByRole('button', { name: 'Close Pulse', exact: true }).click()
   await page.locator('[data-section="4"]').screenshot({ path: `${root}/03-field-applied.png`, animations: 'disabled' })
+})
+
+test('Pulse fills every editable field in the selected Course Outline section', async ({ page }) => {
+  await componentBuilder(page)
+  await page.route('**/api/ai?action=operator', async route => {
+    const input = route.request().postDataJSON()
+    expect(input.section).toBe('courseOutline')
+    expect(input.targetPath).toBeUndefined()
+    await route.fulfill({ json: { patch: researchMethodsDraft, generated: true } })
+  })
+  const pulse = await focusComponent(page, page.locator('[data-section="5"] h3'))
+  await pulse.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill('Generate all fields using the selected course')
+  await pulse.getByRole('button', { name: 'Send', exact: true }).click()
+  await expect(page.locator('[data-pulse-field="courseOutline.0.sections.0.ilos"]')).toHaveValue('Evaluate research questions and justify an appropriate method.')
+  await expect(page.locator('[data-pulse-field="courseOutline.0.sections.0.contents"]')).toHaveValue('Research questions and evidence')
+  await expect(page.locator('[data-pulse-field="courseOutline.0.sections.0.activities"]')).toHaveValue('Critique a sample research question with a partner.')
+  await expect(page.locator('[data-pulse-field="courseOutline.0.sections.0.assessments"]')).toHaveValue('Submit a question and a justified study design.')
+  await expect(page.locator('[data-pulse-field="courseOutline.0.sections.0.assessmentTypes"]')).toHaveValue('Essay')
+  await expect(page.locator('[data-pulse-field="programOutcomes.0"]')).toHaveValue('Original first outcome')
+  await pulse.getByRole('button', { name: 'Close Pulse', exact: true }).click()
+  const outline = page.locator('[data-section="5"]')
+  await outline.getByRole('combobox', { name: 'Outline week', exact: true }).selectOption('1')
+  await outline.screenshot({ path: `${root}/17-generated-outline-fields.png`, animations: 'disabled' })
 })
 
 test('Pulse native file drop preserves the unsent prompt and shows the extracted attachment', async ({ page }) => {

@@ -6368,6 +6368,14 @@
       "reviewedAt": "2026-11-30T06:39:21.579Z",
       "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
       "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
+    },
+    {
+      "path": "feature-documentation/system-manual/14-pulse-and-outline-workspace/17-generated-outline-fields.png",
+      "sha256": "2dde6f9baebd6b2c4e3d8b06f63e7328126879b6cb57861f8c00550ddb7f3db1",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T09:02:04Z",
+      "method": "Opened the exact image with view_image; its hash matches the previously inspected capture. Confirmed readable synthetic values in all five editable Course Outline controls and no private records.",
+      "captureRun": "2026-11-30T09-01-11-375Z-a938e860"
     }
   ]
 }

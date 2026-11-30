@@ -1,18 +1,26 @@
 import { ALL_FIELDS, sectionFor, sourceSyllabusPatch } from './workTools'
 import {explicitOutlineTask} from './syllabusConversation'
 
+const WHOLE_SYLLABUS = /\b(?:whole|entire|complete)\s+(?:(?:this|my|the)\s+)?syllabus\b(?!\s+(?:course\s+)?(?:outline|description|program\s+outcomes?|outcomes?|requirements?|grading|polic(?:y|ies)|references?|books?|section|field)\b)|\b(?:all|every)\s+(?:the\s+)?(?:fields?|sections?)\s+(?:in|of)\s+(?:(?:this|my|the)\s+)?syllabus\b(?!\s+(?:course\s+)?(?:outline|description|program\s+outcomes?|outcomes?|requirements?|grading|polic(?:y|ies)|references?|books?|section|field)\b)|\b(?:all|every)\s+(?:the\s+)?sections?\b(?!\s+(?:of|in)\s+(?:(?:the|my|this)\s+)?(?:course\s+)?outline\b)/i
+
 export function focusedSection(focus, message = '') {
-  if (ALL_FIELDS.test(message)) return 'all'
+  if (WHOLE_SYLLABUS.test(message)) return 'all'
   const explicit = sectionFor(message)
   if (explicit !== 'all') return explicit
   if(explicitOutlineTask(message))return 'courseOutline'
+  if (ALL_FIELDS.test(message)) {
+    if (focus?.field) return focus.field.split('.')[0]
+    if (['6', '7'].includes(String(focus?.section))) return 'all'
+    return ({ 2:'courseDescription', 3:'institutionalContext', 4:'programOutcomes', 5:'courseOutline' })[focus?.section] || sectionFor(focus?.label || '')
+  }
   if (focus?.field) return focus.field.split('.')[0]
   if (['6', '7'].includes(String(focus?.section))) return 'all'
   return ({ 2:'courseDescription', 3:'institutionalContext', 4:'programOutcomes', 5:'courseOutline' })[focus?.section] || sectionFor(focus?.label || '')
 }
 export function focusedFields(focus, message = '') {
   if(explicitOutlineTask(message))return undefined
-  if (focus?.field || ALL_FIELDS.test(message) || sectionFor(message) !== 'all') return undefined
+  if (WHOLE_SYLLABUS.test(message) || focus?.field || sectionFor(message) !== 'all') return undefined
+  if (ALL_FIELDS.test(message) && !['6', '7'].includes(String(focus?.section))) return undefined
   return ({ 6: ['courseRequirements', 'gradingSystem', 'coursePolicy'], 7: ['books', 'onlineReferences'] })[focus?.section]
 }
 export function sourceContext(file, section = 'all') {

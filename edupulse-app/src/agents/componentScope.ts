@@ -24,9 +24,13 @@ export function editableField(snapshot: EditorSnapshot, path: string) {
 }
 
 /** Rebuild the parent from the exact baseline, accepting only the selected field from model output. */
-export function scopedEditorPatch(snapshot: EditorSnapshot, changes: Record<string, unknown>, path?: string, fields?: string[]) {
+export function scopedEditorPatch(snapshot: EditorSnapshot, changes: Record<string, unknown>, path?: string, fields?: string[], section?: string) {
   if (fields?.length) {
     changes = Object.fromEntries(Object.entries(changes).filter(([key]) => fields.includes(key)))
+    if (!Object.keys(changes).length) throw new Error('The proposal did not include the selected section. Ask for a fresh preview.')
+  }
+  if (!path && section && section !== 'all') {
+    changes = Object.fromEntries(Object.entries(changes).filter(([key]) => key === section))
     if (!Object.keys(changes).length) throw new Error('The proposal did not include the selected section. Ask for a fresh preview.')
   }
   if (!path) return changes

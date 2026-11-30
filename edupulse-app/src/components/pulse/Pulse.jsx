@@ -459,7 +459,7 @@ export default function Pulse() {
   }
   const prepareEdit = async (proposal, signal) => {
     const exact = proposal.editor && literalEdit(proposal.editor,proposal.request,proposal.section||'all')
-    if(exact) return {patch:scopedEditorPatch(proposal.editor, exact, proposal.target?.path, proposal.scopeFields),generated:false,requiresConfirmation:true}
+    if(exact) return {patch:scopedEditorPatch(proposal.editor, exact, proposal.target?.path, proposal.scopeFields, proposal.editor.kind === 'syllabus' ? proposal.section : undefined),generated:false,requiresConfirmation:true}
     const editSources = (proposal.attachments || []).filter(item => !item.classList).map(item => ({ title: item.title, text: sourceContext(item, proposal.section), kind: item.syllabus ? 'syllabus' : item.roster ? 'roster' : 'material' }))
     if (editSources.some(source => source.text.length > 18000)) throw new Error('The selected source is too long for this edit. Select a smaller section or supply a shorter excerpt; no source was silently cut.')
     const scheduled=scheduledSyllabusDraft({editor:proposal.editor,message:proposal.request,section:proposal.section||'all',context:proposal.target?.path?'Editable field path: '+proposal.target.path:''})
@@ -480,7 +480,7 @@ export default function Pulse() {
     finally { if(field){delete field.dataset.generating;if(priorBusy===null)field.removeAttribute('aria-busy');else field.setAttribute('aria-busy',priorBusy)} }
     if(previewed&&proposal.section==='courseOutline')return {...result,previewed:true}
     // Adding, removing or moving items changes the list itself, so a selected field cannot narrow it.
-    return result.patch ? { ...result, patch: scopedEditorPatch(proposal.editor, result.patch, result.structural ? undefined : proposal.target?.path, proposal.scopeFields) } : result
+    return result.patch ? { ...result, patch: scopedEditorPatch(proposal.editor, result.patch, result.structural ? undefined : proposal.target?.path, proposal.scopeFields, proposal.editor.kind === 'syllabus' ? proposal.section : undefined) } : result
   }
   const tracked = async (buddy, label, fn) => { const ticket=office.begin(buddy,label); try { const result=await fn();office.finish(ticket,'done',label+' completed. See its receipt in Pulse.');return result } catch(error) {office.finish(ticket,'error',label+' did not complete.');throw error} }
   const reviewClassLists = (proposal, files) => {
