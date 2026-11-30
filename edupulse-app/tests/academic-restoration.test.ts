@@ -50,7 +50,9 @@ const {default:performanceGuide}=await import(new URL('../src/agents/performance
 test('account guidance distinguishes persisted records from preview and preserves role boundaries',()=>{
  const dean={role:'dean',authenticated:true},associate={role:'associate_dean',authenticated:true}
  assert.match(accountGreeting(recordsGuide,dean),/assign courses by instructor/);assert.match(accountGreeting(recordsGuide,{role:'dean'}),/sample/)
- const imported=prepareIntent(recordsGuide,recordsGuide.intents.find((i:any)=>i.key==='import'),associate);assert.match(imported.steps.at(-1).body,/saves shared records/)
+ const imported=prepareIntent(recordsGuide,recordsGuide.intents.find((i:any)=>i.key==='import'),associate)
+ assert.equal(imported.steps[0].path,'/records')
+ assert.match(imported.steps.at(-1).body,/Confirm the reviewed rows to save the course loads or class lists/)
  assert.equal(recordsGuide.intents.find((i:any)=>i.key==='import').roles.includes('dean'),true)
  const courses=prepareIntent(recordsGuide,recordsGuide.intents.find((i:any)=>i.key==='courses'),dean)
  assert.match(courses.steps[0].body,/read-only records/)
