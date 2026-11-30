@@ -5,7 +5,7 @@ import { teachingFiles, teachingFileInput } from './domains/teachingFiles.js'
 import { contentGenerationRequest, explicitWebRequest } from '../src/lib/systemChatPolicy.js'
 import { operatorFrame } from '../src/agents/requestFrame.js'
 import { sharingCommand, syllabusSharing } from './domains/syllabusSharing.js'
-import { executeSources } from './sources/service.js'
+import { executeSources, retainLibraryOriginal } from './sources/service.js'
 import { sourceCommand } from './sources/contracts.js'
 import { randomUUID } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
@@ -42,7 +42,7 @@ import { isSystemAdminEmail } from '../src/lib/authRoles.js'
 
 export const VERSION = '0.4.0'
 /** Request body limits per action (bytes). Uploads are raw file bytes. */
-export const BODY_LIMITS: Record<string, number> = { transcribe: AUDIO_BYTES, 'syllabus-sources': 2_800_000, workspace: WORKSPACE_BYTES, extract: EXTRACTION_LIMITS.bytes, documents: 1_000_000, conversations: 200_000, operator: 330_000, courseware:330_000,
+export const BODY_LIMITS: Record<string, number> = { transcribe: AUDIO_BYTES, 'syllabus-sources': 2_800_000, workspace: WORKSPACE_BYTES, extract: EXTRACTION_LIMITS.bytes, documents: 3_600_000, conversations: 200_000, operator: 330_000, courseware:330_000,
   // Four 18,000-character sources plus twelve 5,000-character history turns fit with room for JSON escaping.
   chat: 400_000, 'system-chat': 400_000, 'chat-context': 400_000 }
 export const bodyLimit = (action: string | null) => BODY_LIMITS[action || ''] ?? 100_000
@@ -198,8 +198,10 @@ export async function handleRequest(request: Request): Promise<Response> {
       if(!courseBody.stepKey||courseBody.planVersion!==COURSEWARE_PLAN_VERSION)throw new ApiError(409,'CLIENT_UPDATE_REQUIRED','Reload EduPulse before generating courseware to use the current resumable outline plan. Existing content was preserved.')
     }
     if (action === 'syllabus-sources') {
-      if (!['instructor','admin'].includes(effective.role) || !['instructor','admin'].includes(identity.role)) throw new ApiError(403,'FORBIDDEN','Use an instructor view to manage your private teaching sources.')
       const command=sourceCommand.parse(await readJson(request,bodyLimit(action))),key=`${identity.id}:source-reader`,now=Date.now()
+      const citationRead=command.operation==='indexed-citation'||command.operation==='open'
+      if (!citationRead&&(!['instructor','admin'].includes(effective.role) || !['instructor','admin'].includes(identity.role))) throw new ApiError(403,'FORBIDDEN','Use an instructor view to manage your private teaching sources.')
+      if (citationRead&&identity.role==='guest') throw new ApiError(401,'SIGN_IN_REQUIRED','Sign in to open a private source.')
       const bucket=buckets.get(key);if(bucket&&bucket.until>now&&bucket.count>=60)throw new ApiError(429,'RATE_LIMIT','Wait before reading more source requests. Retained copies remain available.',60)
       buckets.set(key,{count:bucket&&bucket.until>now?bucket.count+1:1,until:bucket&&bucket.until>now?bucket.until:now+60000})
       if(['read','attach','remove','import-link','import-file','index'].includes(command.operation)){if(active.has(key))throw new ApiError(429,'REQUEST_IN_PROGRESS','A source update is already running. Wait for it to finish.');active.add(key);activeId=key}
@@ -360,7 +362,11 @@ export async function handleRequest(request: Request): Promise<Response> {
       await deleteDocument(identity, id)
       return json({ deleted: true })
     }
-    if (action === 'documents') return json(await ingest(identity, documentInput.parse(body), signal), 201)
+    if (action === 'documents') {
+      const {original,...input}=documentInput.parse(body)
+      const source=original?await retainLibraryOriginal(identity,{...input,original},signal):undefined
+      return json({...await ingest(identity,{...input,source},signal),originalRetained:Boolean(source)},201)
+    }
     // Every agent run is recorded for the System Admin console (FR-AGENT-03), including failures.
     const workflow = action === 'courseware' ? 'courseware' as const : 'chat' as const, started = Date.now()
     try {

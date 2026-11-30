@@ -28,6 +28,7 @@ export const sourceTypes = ['text', 'pdf', 'docx', 'pptx', 'html', 'markdown', '
 export const documentInput = z.object({
   title: z.string().trim().min(1).max(160), text: z.string().trim().min(40).max(DOCUMENT_CHARACTERS),
   sourceType: z.enum(sourceTypes).default('text'), fileName: z.string().trim().min(1).max(255).optional(),
+  original: z.string().min(4).max(2_666_668).regex(/^[A-Za-z0-9+/]+={0,2}$/).optional(),
   // The course a document was filed under (for example "IT 102"), shown in the library and kept with its quality record.
   course: z.string().trim().min(1).max(80).optional(),
 })
@@ -37,7 +38,7 @@ export const referencesInput = z.object({ topic: z.string().trim().min(2).max(20
 export const courseInput = z.object({
   sections:z.array(z.object({id:z.string().max(120),ilos:z.string().max(5000),contents:z.array(z.string().max(2000)).max(40),activities:z.string().max(5000),assessments:z.string().max(5000),assessmentTypes:z.array(z.string().max(300)).max(10)})).max(12).optional(),
   generatedTeaching:z.string().max(18000).optional(),
-  teachingLocations:z.array(z.object({ start:z.number().int().min(0).max(18000),end:z.number().int().min(1).max(18000),title:z.string().max(500),section:z.string().max(500) })).max(500).optional(),
+  teachingLocations:z.array(z.object({ start:z.number().int().min(0).max(18000),end:z.number().int().min(1).max(18000),title:z.string().max(500),section:z.string().max(500),attachment:z.object({path:z.string().max(500).regex(/^[a-f0-9-]{36}\/[a-f0-9-]{36}\/[^/]{1,255}$/i),name:z.string().min(1).max(255)}).optional() })).max(500).optional(),
   requireSourcePassages:z.literal(true).optional(),
   topicAssessment:z.literal(true).optional(),
   // R-I6: the instructor confirmed generating with insufficient source context; the draft carries a warning.

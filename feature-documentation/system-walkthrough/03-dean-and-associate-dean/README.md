@@ -14,6 +14,8 @@ Both roles open **Dashboard** to assign courses and monitor instructors in the s
 
 **Course** lists catalog courses, their instructors and blocks, student counts and schedules. Its row Actions cover course assignment and class-list management. **Upload course load (Excel)** and **Upload class lists** open intake from the same page.
 
+Ask Pulse for help loading courses to get the current workflow and an **Open Course** button. It follows the selected Dean or Program Coordinator view, including a verified Admin support view. [Course-loading help in Pulse](../../system-manual/24-system-first-search/README.md#course-loading-help).
+
 ## 3. Instructors
 
 ![Instructor directory](03-course-loading-instructors.png)

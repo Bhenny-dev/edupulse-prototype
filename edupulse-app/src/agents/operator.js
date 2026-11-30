@@ -36,10 +36,9 @@ export const PAGES = [
   { path: '/dashboard', label: 'Home', words: /\b(my\s+courses|courseware|materials?|lessons?)\b/i, roles: ['student'] },
   { path: '/instructors', label: 'Instructors', words: /\b(instructors?|faculty|teachers?)\b/i, roles: ['dean', 'associate_dean'] },
   { path: '/students', label: 'Students', words: /\b(students?|class\s*lists?|blocks?|sections?)\b/i, roles: ['dean', 'associate_dean'] },
-  { path: '/records?tab=loads', label: 'Course → Course loads', words: /\b(course\s+loading|course\s+loads?|loading)\b/i, roles: ['dean', 'associate_dean'] },
+  { path: '/records', label: 'Course', words: /\b(?:(?:course|teaching)\s+load(?:s|ing)?|loading)\b/i, roles: ['dean', 'associate_dean'] },
   { path: '/records', label: 'Course', words: /\b(courses?|records?|edusuite)\b/i, roles: ['dean', 'associate_dean'] },
   { path: '/records', label: 'Records', words: /\b(records?|edusuite|class\s*lists?|blocks?)\b/i, roles: ['associate_dean'] },
-  { path: '/course-loading', label: 'Course Loading', words: /\b(course\s+loading|course\s+loads?|loading)\b/i, roles: ['associate_dean'] },
   { path: '/courseware', label: 'Course', words: /\b(my\s+courses|courses?|courseware|materials?|lessons?)\b/i, roles: ['instructor', 'dean', 'associate_dean'] },
   { path: '/monitor', label: 'Monitor', words: /\bmonitor(ing)?\b/i, roles: ['dean', 'associate_dean'] },
   { path: '/performance', label: 'Performance', words: /\b(performance|progress|scores?|grades?)\b/i, roles: PERFORMANCE_ROLES.filter(role=>role!=='instructor') },
@@ -235,7 +234,7 @@ export function searchRecords(query, { role, userId, catalog = [], registrations
   for (const course of catalog) {
     const score = matchScore(query, `${course.code} ${course.title}`)
     if (!score) continue
-    const path = role === 'student' ? '/courseware' : role === 'instructor' ? (course.syllabus ? '/syllabus?tab=mine' : '/syllabus?tab=builder') : ['dean', 'associate_dean'].includes(role) ? '/course-loading' : null
+    const path = role === 'student' ? '/courseware' : role === 'instructor' ? (course.syllabus ? '/syllabus?tab=mine' : '/syllabus?tab=builder') : ['dean', 'associate_dean'].includes(role) ? '/records' : null
     add('Courses', { score: score + (course.yours ? 0.5 : 0), title: `${course.code} — ${course.title}`, detail: course.syllabus ? `Syllabus: ${course.syllabus.status.replace(/_/g, ' ')}${course.syllabus.sample ? ' (sample)' : ''}` : role === 'student' ? (course.yours ? 'Enrolled' : 'Curriculum course') : 'No syllabus in your workspace', source: 'BSIT curriculum', path })
   }
   for (const [id, item] of Object.entries(content)) {

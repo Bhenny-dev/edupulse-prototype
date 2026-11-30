@@ -9,7 +9,7 @@ import {makePdf} from './fixtures.js'
 import {collectSyllabusReferences} from '../src/lib/rag/syllabusReferences.js'
 import {buildCourseInput} from '../src/utils/courseInput.js'
 import {downloadSource,isPublicAddress,sourceUrl} from '../server/sources/fetch.js'
-import {executeSources,retainedSourceEvidence,sourceManifest} from '../server/sources/service.js'
+import {executeSources,retainLibraryOriginal,retainedSourceEvidence,sourceManifest} from '../server/sources/service.js'
 import {readSnapshot} from '../server/sources/store.js'
 import {closeLocalDb} from '../server/database.js'
 import {handleRequest} from '../server/http.js'
@@ -59,6 +59,9 @@ test('real PDF snapshots persist privately, reuse cached text, preserve refreshe
   await assert.rejects(executeSources(other,{operation:'locate',ids:[snapshot.id],text:'network'},signal),{code:'SOURCE_NOT_FOUND'})
   const read=await readSnapshot(identity,snapshot.id,true);assert.equal(read.base64,bytes.toString('base64'));assert.match(read.text,/Network components/)
   await assert.rejects(readSnapshot(other,snapshot.id,true),{code:'SOURCE_NOT_FOUND'})
+  const original=await retainLibraryOriginal(identity,{title:'Reviewed file',fileName:'reviewed.pdf',original:bytes.toString('base64'),text:'[[Page 1]]\n'+lesson},signal)
+  assert.equal((await executeSources(identity,{operation:'open',id:original.id},signal) as {base64:string}).base64,bytes.toString('base64'))
+  await assert.rejects(executeSources(other,{operation:'open',id:original.id},signal),{code:'SOURCE_NOT_FOUND'})
   bytes=pdf(lesson+' A changed edition adds a second classroom network.')
   const refreshed=await executeSources(identity,{operation:'read',references:[reference],refresh:true},signal,download) as {sources:any[]}
   assert.notEqual(refreshed.sources[0].snapshot.id,snapshot.id);assert.equal(refreshed.sources[0].snapshot.versions,2)

@@ -1,4 +1,4 @@
-import { contentGenerationRequest, explicitWebRequest, webTopic } from '../lib/systemChatPolicy'
+import { contentGenerationRequest, courseLoadHelp, explicitWebRequest, webTopic } from '../lib/systemChatPolicy'
 import { accountRequest, pageFor } from './operator'
 
 /**
@@ -24,6 +24,7 @@ export function requestGoal(message: string, { attachments = 0, role = 'guest', 
     const topic = webTopic(text)
     return { kind: 'web-search', route: 'web', label: topic ? `Searching the Internet for “${topic}”` : 'Searching the Internet', ...(topic ? { topic } : {}) }
   }
+  if (courseLoadHelp(text)) return {kind:'answer',route:'system-search',label:'Finding the course-loading steps'}
   const account = accountRequest(text)
   if (account) return { kind: 'open-account', route: 'app', label: `Finding the account of ${account.name}` }
   const page = pageFor(text, role === 'admin' && canSwitchRoles ? 'instructor' : role, { canSwitchRoles })

@@ -1,6 +1,12 @@
 .retained-pages { display: flex; flex-direction: column; gap: 16px; align-items: center; }
 .retained-page { width: 100%; max-width: 900px; background: #fff; border: 1px solid var(--gray-200); border-radius: 4px; box-shadow: 0 6px 18px -10px rgba(15, 23, 42, .35); overflow: hidden; }
 .retained-page canvas { display: block; width: 100%; height: auto; }
+.cited-file { min-width: 0; }
+.cited-file-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-block: 8px; overflow-wrap: anywhere; }
+.cited-file-pages { max-height: min(58dvh, 560px); overflow: auto; overscroll-behavior: contain; padding: 8px; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-md); }
+.cited-file-status { position: sticky; top: -8px; z-index: 1; margin: 0 0 8px; padding: 6px 8px; background: var(--gray-50); }
+.cited-pdf-page { position: relative; }
+.cited-pdf-mark { position: absolute; pointer-events: none; background: #ffe74599; border-bottom: 2px solid #845200; mix-blend-mode: multiply; }
 .retained-word { width: 100%; min-height: 70dvh; border: 1px solid var(--gray-200); border-radius: var(--radius-md); background: #fff; }
 .retained-text { width: 100%; max-width: 900px; margin: 0; padding: 20px; overflow: auto; background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-md); font: 13px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--gray-800); }
 .retained-image { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; border: 1px solid var(--gray-200); border-radius: 4px; }

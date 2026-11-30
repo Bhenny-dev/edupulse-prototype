@@ -12,11 +12,14 @@ test('reference HTML preserves the article text while excluding site navigation,
 
 test('assessment quotations resolve within a single covered material and keep its heading and page',()=>{
   const text='Topic lesson\n\nAssigned reading\n[[Page 2]]\nA variable stores a value. Assignment updates it.'
-  const locations=[{start:text.indexOf('[['),end:text.length,title:'Topic lesson',section:'Assigned reading'}]
+  const attachment={path:'11111111-1111-4111-8111-111111111111/88888888-8888-4888-8888-888888888888/assigned.pdf',name:'assigned.pdf'}
+  const locations=[{start:text.indexOf('[['),end:text.length,title:'Topic lesson',section:'Assigned reading',attachment}]
   const item={text:'What does assignment do?',explanation:'Assignment updates the stored value.',sourceQuote:'A variable stores a value.'}
   const hit=draftPassage(item,[],text,locations)
   assert.equal(hit?.location,'Assigned reading · Page 2')
   assert.equal(hit?.title,'Topic lesson')
+  assert.equal(hit?.page,2)
+  assert.deepEqual(hit?.attachment,attachment)
   assert.equal(hit?.key,passageKey(item))
   assert.notEqual(hit?.key,passageKey({...item,explanation:'Changed answer'}))
   assert.equal(draftPassage({...item,sourceQuote:'This wording was invented.'},[],text,locations),undefined)

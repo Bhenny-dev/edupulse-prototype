@@ -6648,6 +6648,86 @@
       "reviewedAt": "2026-11-30T16:25:29.512Z",
       "method": "Opened the capture and verified the exact follow-up, publisher passage and link, and evidence-limit message.",
       "captureRun": "2026-11-30T16-24-38-200Z-f9d55199"
+    },
+    {
+      "path": "feature-documentation/system-manual/05-ask-pulse/06-built-in-product-guide.png",
+      "sha256": "db720ee43f76abf6500f6772ecec7c1a818d78d7454567c82a5b399f168f98cc",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T17:06:19.630Z",
+      "method": "Opened and visually checked the screenshot against the guide. Verified visible control labels, source provenance or highlighted original pages as applicable.",
+      "captureRun": "2026-11-30T17-04-25-924Z-acacb23c"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/assessment-source-passage.png",
+      "sha256": "31bca9f276bf526ff5fd974f353623b429ab6ccd248bbbedceb494a68d3ad3be",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T17:06:19.644Z",
+      "method": "Opened and visually checked the screenshot against the guide. Verified visible control labels, source provenance or highlighted original pages as applicable.",
+      "captureRun": "2026-11-30T17-04-25-924Z-acacb23c"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/attach-source-url.png",
+      "sha256": "63944154968b2761e0b2b0c15e28ca0dfdb7328126fd133452438f4011cc509e",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T17:06:19.645Z",
+      "method": "Opened and visually checked the screenshot against the guide. Verified visible control labels, source provenance or highlighted original pages as applicable.",
+      "captureRun": "2026-11-30T17-04-25-924Z-acacb23c"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-assessment-source-passage.png",
+      "sha256": "eb8b560cf7355bf66cf3757ed760c3ac1b3140ce6c82bda8e5da20716cd15346",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T17:06:19.647Z",
+      "method": "Opened and visually checked the screenshot against the guide. Verified visible control labels, source provenance or highlighted original pages as applicable.",
+      "captureRun": "2026-11-30T17-04-25-924Z-acacb23c"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-teaching-source-passage.png",
+      "sha256": "14a825d285d74848fdf45de0ffbad621fd4ddd0fbec12358840cf21d8c1e73fb",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T17:06:19.648Z",
+      "method": "Opened and visually checked the screenshot against the guide. Verified visible control labels, source provenance or highlighted original pages as applicable.",
+      "captureRun": "2026-11-30T17-04-25-924Z-acacb23c"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/teaching-source-passage.png",
+      "sha256": "7d4db6b616bf85b6134835c0db42dc92ab7a317cae10a4216341dff4985564a5",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T17:06:19.650Z",
+      "method": "Opened and visually checked the screenshot against the guide. Verified visible control labels, source provenance or highlighted original pages as applicable.",
+      "captureRun": "2026-11-30T17-04-25-924Z-acacb23c"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/14-course-loading-guidance.png",
+      "sha256": "594fc3d0d4c82399d1932a1265e81c2fb4219fceeddc33961514fadea61912e8",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T17:06:19.654Z",
+      "method": "Opened and visually checked the screenshot against the guide. Verified visible control labels, source provenance or highlighted original pages as applicable.",
+      "captureRun": "2026-11-30T17-04-25-924Z-acacb23c"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/15-original-cited-pdf.png",
+      "sha256": "5597f277ad43122cce067b020e34db36790759ce839a95356d3f02d0be3468f0",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T17:06:19.656Z",
+      "method": "Opened and visually checked the screenshot against the guide. Verified visible control labels, source provenance or highlighted original pages as applicable.",
+      "captureRun": "2026-11-30T17-04-25-924Z-acacb23c"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/assessment-original-source.png",
+      "sha256": "7f51ee721d87b9fac7dd273a5919759f0cccc48550fcb7a421998d80287c8c6c",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T17:06:19.657Z",
+      "method": "Opened and visually checked the screenshot against the guide. Verified visible control labels, source provenance or highlighted original pages as applicable.",
+      "captureRun": "2026-11-30T17-04-25-924Z-acacb23c"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-assessment-original-source.png",
+      "sha256": "0d24f8665838d4b8ed45666dda83ed53d97e68927b92d56d92c69be7fa3452b4",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T17:06:19.659Z",
+      "method": "Opened and visually checked the screenshot against the guide. Verified visible control labels, source provenance or highlighted original pages as applicable.",
+      "captureRun": "2026-11-30T17-04-25-924Z-acacb23c"
     }
   ]
 }

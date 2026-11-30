@@ -115,7 +115,7 @@ export async function chunkDocument(title: string, text: string, chunkSize = 900
   for (const [i, segment] of segments.entries()) {
     const body = `${carry}${segment.lines.join('\n')}`.trim()
     // Fragments shorter than a sentence join the next segment instead of becoming noise chunks.
-    if (body.length < 80 && i < segments.length - 1) { carry = body ? `${body}\n` : ''; continue }
+    if (body.length < 80 && segments[i + 1]?.page === segment.page) { carry = body ? `${body}\n` : ''; continue }
     carry = ''
     for (const piece of await splitter.splitText(body)) {
       const header = [title, segment.section].filter(Boolean).join(' › ')

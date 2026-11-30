@@ -10,7 +10,7 @@ import { publicSourceUrl, searchWeb } from '../server/external/web.js'
 import { publicResearchSubject } from '../src/lib/rag/conversation.js'
 import type { Evidence } from '../src/lib/rag/types.js'
 import { localDb, closeLocalDb } from '../server/database.js'
-import { keywordSearch } from '../server/rag/keyword.js'
+import { keywordSearch, readIndexedCitation } from '../server/rag/keyword.js'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve, dirname, basename } from 'node:path'
@@ -103,6 +103,18 @@ test('actual chat and on-device preflight answer system records and continue key
   workspaceHit=false
   privateHit=true
   const local=await ask('What is a zyglotron?');assert.equal(local.sources[0].origin,'private');assert.equal(web,0);assert.ok(library>0)
+  role='associate_dean'
+  const libraryBeforeGuide=library, workflowPrompt='can you help me load the course load'
+  const guide=await ask(workflowPrompt)
+  assert.match(guide.answer,/Upload course load \(Excel\)/)
+  assert.deepEqual(guide.lookup.destination,{path:'/records',label:'Open Course'})
+  assert.deepEqual(guide.sources,[])
+  const guideFollowup=await ask('Where do I upload it?','chat',[],[{role:'user',content:workflowPrompt},{role:'assistant',content:guide.answer}])
+  assert.equal(guideFollowup.lookup.destination.path,'/records')
+  assert.equal(library,libraryBeforeGuide,'workflow guidance does not read or cite the old library PDF')
+  const attached=await ask('What does the attached course load document say?','chat',[{title:'Course load document',text:'The course load document says the fictional Research Methods class meets on Wednesday.'}])
+  assert.match(attached.answer,/Wednesday/)
+  role='instructor'
   privateHit=false
   const absent=await ask('What is photosynthesis?');assert.equal(absent.lookup.scope,'system');assert.equal(web,0);assert.equal(providers,0)
   const external=await ask('Search online for photosynthesis','chat',[],history);assert.equal(external.lookup.scope,'web');assert.equal(external.lookup.requested,true);assert.doesNotMatch(external.answer,/Internet suggestions|did not find/,'an Internet search the person asked for has no "not found in the system" preamble');assert.match(external.sources[0].url,/^https:\/\/openalex\.org\//);assert.equal(providers,0);assert.equal(web,1)
@@ -185,5 +197,7 @@ test('local keyword retrieval skips stale-model reindexing and enforces owner an
   for(const id of ['own','other'])await pg.query('INSERT INTO ai_chunks(id,document_id,text,embedding) VALUES ($1,$2,$3,$4::vector)',[id,id,`${id} zyglotron stores botanical measurements.`,zero])
   const found=await keywordSearch({id:'owner',role:'instructor',local:true},'zyglotorn',[],AbortSignal.timeout(5000))
   assert.deepEqual(found.map(row=>row.id),['own']);assert.equal(found[0].method,'keyword')
+  assert.equal((await readIndexedCitation({id:'owner',role:'instructor',local:true},'own',AbortSignal.timeout(5000)))?.text,found[0].text)
+  assert.equal(await readIndexedCitation({id:'outsider',role:'instructor',local:true},'own',AbortSignal.timeout(5000)),null)
   assert.deepEqual(await keywordSearch({id:'owner',role:'instructor',local:true},'zyglotron',['other'],AbortSignal.timeout(5000)),[])
 })

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { LoadingStatus } from '../ui/LoadingFeedback'
 import useNearViewport from './useNearViewport'
+import { scrollToSource } from './sourceAnchors'
 import './file-pages.css'
 
 /* Draws the slides of an uploaded .pptx the way they were laid out: every shape, picture and table sits where the file puts it. */
@@ -128,8 +129,9 @@ function mediaOf(model) {
 }
 
 /** One slide, built and drawn only when it is near the visible area. */
-function SlidePage({ deck, index }) {
+function SlidePage({ deck, index, cited }) {
   const box = useRef(null), near = useNearViewport(box), [view, setView] = useState(null), [scale, setScale] = useState(0), [broken, setBroken] = useState(false)
+  useEffect(()=>{if(cited)scrollToSource(box.current)},[cited])
   useEffect(() => {
     const element = box.current, measure = () => setScale(element.clientWidth / deck.width)
     measure()
@@ -156,7 +158,7 @@ function SlidePage({ deck, index }) {
   </div>
 }
 
-export default function SlidePages({ bytes, onFail }) {
+export default function SlidePages({ bytes, onFail, citation }) {
   const [deck, setDeck] = useState(null)
   useEffect(() => {
     let cancelled = false, opened
@@ -168,5 +170,7 @@ export default function SlidePages({ bytes, onFail }) {
     return () => { cancelled = true; setDeck(null); opened?.dispose() }
   }, [bytes, onFail])
   if (!deck) return <LoadingStatus label="Opening the uploaded file..." />
-  return <div className="retained-pages">{Array.from({ length: deck.count }, (_, index) => <SlidePage key={index} deck={deck} index={index} />)}</div>
+  const slide=citation?.page>0&&citation.page<=deck.count?citation.page:null
+  return <>{citation&&<p className="cited-file-status text-sm" role="status">{slide?`Opened cited slide ${slide}`:'No slide number was recorded for this citation.'}</p>}
+    <div className="retained-pages">{Array.from({ length: deck.count }, (_, index) => <SlidePage key={index} deck={deck} index={index} cited={slide===index+1} />)}</div></>
 }

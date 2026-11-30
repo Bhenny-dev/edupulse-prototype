@@ -118,6 +118,8 @@ function FileCard({ proposal, ctx }) {
       <button type="button" className="btn btn-secondary btn-sm" onClick={() => ctx.ask(`Make a study guide from “${r.title}”: key terms, main ideas and three self-check questions, with citations.`, { documentIds: [r.id], task: 'draft', label: r.title })}><BookOpenCheck size={13} /> Make a study guide</button>
       </>}>
       {r.duplicate ? <><strong>Already in your library.</strong> “{r.title}” was indexed before; nothing was added.</> : <><strong>Added to your knowledge library.</strong> “{r.title}” · {r.chunks} passage{r.chunks === 1 ? '' : 's'}{r.pages ? ` from ${r.pages} page${r.pages === 1 ? '' : 's'}` : ''}{r.course ? `, filed under ${r.course}` : ''}. Pulse cites it by title{r.pages ? ' and page' : ''}.</>}
+      {r.originalRetained===true&&<p>The original file is available from its citations.</p>}
+      {r.originalRetained===false&&<p>This library entry contains searchable text. Its original file is unavailable from citations.</p>}
     </Done>
   }
   if (!open) return <div className="pulse-action pulse-action-compact"><FolderPlus size={14} aria-hidden="true" /><span>Keep <strong>{attachment.fileName}</strong> for later?{top ? <> Suggested course: <strong>{top.code}</strong> ({STRENGTH[top.strength].toLowerCase()}).</> : ''}</span><button type="button" className="btn btn-secondary btn-sm" onClick={() => setOpen(true)}>Review and add</button></div>

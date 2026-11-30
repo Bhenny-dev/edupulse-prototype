@@ -13,7 +13,7 @@ import { keywordMatch, words, informationalQuestion } from '../src/lib/rag/looku
 import { clarifiedPublicQuestion, conversationSubject, priorPublicResearchTopic, publicResearchSubject, resolvePublicReference, respondsToClarification, selfAccountQuestion } from '../src/lib/rag/conversation.js'
 import { planRequest, allowsPublicResearch, casualConversation } from '../src/lib/rag/plan.js'
 import { checkAppropriateUse } from '../src/lib/rag/policy.js'
-import { explicitWebRequest } from '../src/lib/systemChatPolicy.js'
+import { courseLoadHelp, explicitWebRequest } from '../src/lib/systemChatPolicy.js'
 import { quickReply } from '../src/agents/quickReplies.js'
 import { extractiveAnswer, runAgents, type AgentAnswer } from '../src/lib/rag/agents.js'
 import { verifyAnswer } from '../src/lib/rag/verify.js'
@@ -161,7 +161,22 @@ export async function systemLookup(input:ChatInput,owner:Identity,subject:Identi
   if(statusProvider&&options.providerStatus)return providerStatusAnswer(input,statusProvider,options.providerStatus,signal)
   if(selfAccountQuestion(input.message))return selfAccountAnswer(input,owner,subject,signal)
   const plan=planRequest(input), conversation=conversationSubject(input), candidates:Evidence[]=[], warnings:string[]=[]
-  const scoped=plan.sourceOnly && !/\bsystem\s+(?:sources?|records?|content)\b/i.test(input.message), selectedFiles=Boolean(input.documentIds.length||input.attachments.length&&scoped)
+  const scoped=plan.sourceOnly && !/\bsystem\s+(?:sources?|records?|content)\b/i.test(input.message)
+  const attachmentQuestion=Boolean(input.attachments.length&&/\b(?:attached|uploaded|shared)\b[^.?!]{0,45}\b(?:files?|documents?|pdfs?|forms?|workbooks?|spreadsheets?)\b/i.test(input.message))
+  const selectedFiles=Boolean(input.documentIds.length||input.attachments.length&&scoped||attachmentQuestion)
+  if(!selectedFiles&&!scoped&&!input.attachments.length&&courseLoadHelp(input.message,input.history)){
+    const manages=['dean','associate_dean'].includes(subject.role)
+    const guide=manages
+      ? 'To load courses from a workbook, open Course and select **Upload course load (Excel)** in the current or next term. Review the matched instructors, courses and blocks before confirming. For a single assignment, use **Actions → Add instructor** on its course row. If you have a signed teaching-load PDF, attach it here to review the extracted rows.'
+      : subject.role==='instructor'
+        ? 'The Dean or Program Coordinator assigns course loads. Open **Course** to see your assigned courses. If a course is missing, ask the Dean or Program Coordinator to check the selected term and your assignment.'
+        : subject.role==='admin'
+          ? 'Switch to a Dean or Program Coordinator view to load courses. Then open Course and select **Upload course load (Excel)**, or choose **Actions → Add instructor** on a course row.'
+          : 'The Dean or Program Coordinator assigns courses. Ask them to check your course and term.'
+    const result=await lookupAnswer(input,[],signal,'system',undefined,guide)
+    if(manages||subject.role==='instructor')result.lookup!.destination={path:manages?'/records':'/courseware',label:'Open Course'}
+    return result
+  }
   if (plan.task === 'references' && !plan.sourceOnly && !input.attachments.length && allowsPublicResearch(input.message) && !accountQuestion(input.message) && !/@|\b\d{4}-\d-\d{4}\b/.test(input.message)) {
     const catalogInput = { ...input, task: 'references' as const, context: '', history: [] }
     return runAgents(catalogInput, subject, signal, { provider: 'system-search', search: async () => ({ evidence: [] }), references: (topic, abort) => findReferences(topic, abort) })
@@ -191,7 +206,7 @@ export async function systemLookup(input:ChatInput,owner:Identity,subject:Identi
   if (live.evidence.length && (profileQuery(input.message)||! /\b(?:says?|about|covers?|topics?|outcomes?|requirements?|polic\w*|grading|references?|lessons?|concepts?|weeks?|activit\w*)\b/i.test(input.message))) return lookupAnswer(input,live.evidence,signal,'system',live.correction)
   candidates.push(...live.evidence)
   if (!input.documentIds.length) for (const [i,file] of input.attachments.entries()) candidates.push(evidence(`attachment-${i}`,file.title,file.text,'attachment'))
-  if (!scoped) candidates.push(...publicKnowledge.map(row=>evidence(row.id,row.title,row.text,'public-guide')))
+  if (!scoped&&!selectedFiles) candidates.push(...publicKnowledge.map(row=>evidence(row.id,row.title,row.text,'public-guide')))
   const records=!selectedFiles && subject.role!=='guest' && !profileQuery(input.message)
   const question=conversation.followUp?plan.queries[0]||input.message:input.message
   type Found={passages:Evidence[];warning?:string}
@@ -226,6 +241,7 @@ export async function systemLookup(input:ChatInput,owner:Identity,subject:Identi
     } catch { return {passages:[],warning:'Saved workspace content could not be searched completely.'} }
   }
   const indexed=async():Promise<Found>=>{
+    if(selectedFiles&&!input.documentIds.length)return {passages:[]}
     try { return {passages:await keywordSearch(owner,question,input.documentIds,signal)} }
     catch { signal.throwIfAborted();return {passages:[],warning:'The indexed knowledge library could not be searched completely.'} }
   }
@@ -238,7 +254,7 @@ export async function systemLookup(input:ChatInput,owner:Identity,subject:Identi
     return lookupAnswer(input,found,signal,'system',!exact&&ranked[0]!.score<1?found[0]!.title:undefined,warnings.join(' '))
   }
   const privateQuestion=accountQuestion(input.message)||/@|\b\d{4}-\d-\d{4}\b/.test(input.message)
-  if (!scoped && !privateQuestion && allowsPublicResearch(input.message) && (!options.force || options.allowWeb && explicitWebRequest(input.message))) {
+  if (!scoped && !selectedFiles && !privateQuestion && allowsPublicResearch(input.message) && (!options.force || options.allowWeb && explicitWebRequest(input.message))) {
     // Preserve the existing provider's broader/current web research on explicit requests.
     if (!options.force && /\b(?:latest|recent|today|news|breaking|up.to.date)\b|\b(?:search|browse)\s+(?:the\s+)?(?:broader?\s+)?(?:web|internet)\b/i.test(input.message)) return null
     const web=await searchWeb(plan.topic,signal)
