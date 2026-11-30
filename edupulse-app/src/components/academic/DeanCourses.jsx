@@ -1,7 +1,7 @@
 import { Spinner } from '../ui/LoadingFeedback'
 import { useMemo, useState } from 'react'
 import { BookOpen, ClipboardCheck, AlertTriangle, Layers, Plus, FileUp, Users } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useWorkspaceViewState } from '../../context/WorkspaceContext'
 import { Panel, Empty, Table, CsvButton } from './AcademicUI'
 import { deanRecords, courseCatalog, deanDirectory, loadRows, courseAssignments } from './deanRecordModel'
@@ -25,8 +25,10 @@ const groupLabel = course => course.semester || 'Courses'
 export const knownBlocks = (data, model) => [...new Set([...model.blocks.map(b => b.name), ...loadRows(data).map(l => l.block), ...(data.institutional || []).filter(r => r.kind === 'rosters').map(r => String(r.data.Block || ''))])].filter(b => b && b !== 'IRREGULAR').sort()
 
 export default function DeanCourses({ data:allData }) {
+  const location = useLocation()
   const [params, setParams] = useSearchParams()
   const {term,writable,academicYear,semester}=useAcademicTerm()
+  const homePath=location.pathname==='/dashboard'?'/dashboard':'/records'
   const data=useMemo(()=>recordsForLoadTerm(allData,term),[allData,term])
   const model = useMemo(() => deanRecords(data), [data])
   const catalog = useMemo(() => courseCatalog(data, model, curriculumCourse), [data, model])
@@ -79,12 +81,12 @@ export default function DeanCourses({ data:allData }) {
   return <>
     {!writable&&<p className="text-sm text-muted mb-16">This semester is view-only.</p>}
     <DeanCards items={[
-      { label: 'Courses', value: catalog.length, icon: BookOpen, to: '/records' },
-      { label: 'Loaded courses', value: loaded.length, icon: ClipboardCheck, to: '/records?show=loaded' },
-      { label: 'Not yet loaded', value: unloaded.length, icon: AlertTriangle, tone: 'amber', to: '/records?show=unloaded' },
-      { label: 'Instructor loads', value: courseAssignments(data).length, icon: Layers, tone: 'green', to: '/records?show=loaded' }]} />
+      { label: 'Courses', value: catalog.length, icon: BookOpen, to: homePath },
+      { label: 'Loaded courses', value: loaded.length, icon: ClipboardCheck, to: `${homePath}?show=loaded` },
+      { label: 'Not yet loaded', value: unloaded.length, icon: AlertTriangle, tone: 'amber', to: `${homePath}?show=unloaded` },
+      { label: 'Instructor loads', value: courseAssignments(data).length, icon: Layers, tone: 'green', to: `${homePath}?show=loaded` }]} />
     <DeanFeedback action={action} />
-    <Panel title="Courses" actions={<div className="academic-actions"><DeanTermCalendar records={allData.institutional||[]} semester={semester} academicYear={academicYear} writable={writable&&directory.managed} action={action}/>{directory.managed&&writable&&<button className="btn btn-primary btn-sm" disabled={Boolean(action.busy)} onClick={()=>setCatalogAction('add')}><Plus size={15} aria-hidden="true"/> Add Course</button>}{writable&&<UploadButton label={<><FileUp size={15} aria-hidden="true" /> Upload course load (Excel)</>} accept=".xlsx,.xls,.csv,.tsv,.txt" onFile={upload} disabled={!directory.managed || Boolean(action.busy)||Boolean(reading)} />}{writable&&<UploadButton label={<><Users size={15} aria-hidden="true" /> Upload class lists</>} accept=".xls,.xlsx,.csv,.tsv,.txt" onFiles={files=>{action.setError('');action.setNotice(null);setClassLists(files)}} disabled={!directory.managed || Boolean(action.busy)||Boolean(reading)} />}<CsvButton headers={['Course', 'Title', 'Units', 'Year and semester', 'Instructor', 'Block', 'Semester','Academic year','Days','Time','Room','Listed hours','Computed hours','Students listed']} rows={catalog.flatMap(c => (c.loads.length ? c.loads : [{}]).map(l => [c.code, c.title, c.units, groupLabel(c), l.instructorName || '', l.block || '', l.semester || '',l.academicYear||'',l.days||'',l.time||'',l.room||'',l.hours||'',l.computedHours||'',l.students||'']))} name="course-loads" /></div>}>
+    <Panel title={location.pathname==='/dashboard'?'Course loading':'Courses'} actions={<div className="academic-actions"><DeanTermCalendar records={allData.institutional||[]} semester={semester} academicYear={academicYear} writable={writable&&directory.managed} action={action}/>{directory.managed&&writable&&<button className="btn btn-primary btn-sm" disabled={Boolean(action.busy)} onClick={()=>setCatalogAction('add')}><Plus size={15} aria-hidden="true"/> Add Course</button>}{writable&&<UploadButton label={<><FileUp size={15} aria-hidden="true" /> Upload course load (Excel)</>} accept=".xlsx,.xls,.csv,.tsv,.txt" onFile={upload} disabled={!directory.managed || Boolean(action.busy)||Boolean(reading)} />}{writable&&<UploadButton label={<><Users size={15} aria-hidden="true" /> Upload class lists</>} accept=".xls,.xlsx,.csv,.tsv,.txt" onFiles={files=>{action.setError('');action.setNotice(null);setClassLists(files)}} disabled={!directory.managed || Boolean(action.busy)||Boolean(reading)} />}<CsvButton headers={['Course', 'Title', 'Units', 'Year and semester', 'Instructor', 'Block', 'Semester','Academic year','Days','Time','Room','Listed hours','Computed hours','Students listed']} rows={catalog.flatMap(c => (c.loads.length ? c.loads : [{}]).map(l => [c.code, c.title, c.units, groupLabel(c), l.instructorName || '', l.block || '', l.semester || '',l.academicYear||'',l.days||'',l.time||'',l.room||'',l.hours||'',l.computedHours||'',l.students||'']))} name="course-loads" /></div>}>
       <div className="staff-catalog-description mb-16">
         <p className="text-sm text-muted">Open a course’s Actions menu to assign an instructor, edit a load or manage class blocks.</p>
         <Link className="btn btn-secondary btn-sm" to={`/students?${new URLSearchParams({ term })}`}>Student directory</Link>
@@ -94,7 +96,7 @@ export default function DeanCourses({ data:allData }) {
       {writable&&document&&<TeachingLoadImport file={document} initialOpen onClose={()=>setDocument(null)}/>}
       {writable&&classLists&&<DeanClassListImport files={classLists} data={data} students={directory.students} action={action} term={{semester,academicYear}} onClose={()=>setClassLists(null)}/>}
       {filters}
-      <Table label="Course catalog and instructor loads" headers={['Course code','Course title','Units','Instructor','Block sections','Schedule','Students','Actions']} rows={catalog.filter(matches).flatMap(course=>(course.assignments.length?course.assignments:[null]).map(item=>[
+      <div className="dean-course-loading-table"><Table label="Course catalog and instructor loads" headers={['Course code','Course title','Units','Loaded instructor','Block sections','Schedule','Students','Actions']} rows={catalog.filter(matches).flatMap(course=>(course.assignments.length?course.assignments:[null]).map(item=>[
         course.code,course.title,course.units,item?.instructorName||'Not assigned',item?.blocks.join(', ')||'No block section yet',item?<LoadSchedulePopover key={item.key} load={item}/>:null,item?item.sections.reduce((sum,section)=>sum+section.students.length,0):0,
         <CourseCardActions key={item?.key||course.code} label={`Course actions for ${course.code}${item?` ${item.instructorName}`:''}`} course={course} open={catalogMenu===(item?.key||course.code)} onOpenChange={next=>setCatalogMenu((typeof next==='function'?next(catalogMenu===(item?.key||course.code)):next)?(item?.key||course.code):null)} disabled={Boolean(action.busy)} canEdit={directory.managed&&writable} onAction={setCatalogAction} extraActions={[
           ...(directory.managed&&writable&&course.status==='active'?[{label:'Add instructor',icon:Plus,onSelect:()=>setAssignmentCode(course.code)}]:[]),
@@ -104,7 +106,7 @@ export default function DeanCourses({ data:allData }) {
             ...(!item.legacy?[{label:'Add block section',onSelect:()=>setAdding({key:item.key,block:''})},...item.sections.map(section=>({label:`Add students to ${course.code} ${section.block}`,onSelect:()=>setAdding({key:item.key,block:section.block})}))]:[])
           ]:[])]:[])
         ]}/>
-      ]))} empty="No courses match the current filters."/>
+      ]))} empty="No courses match the current filters."/></div>
       {!groups.length && <Empty>{catalog.length ? 'No course matches this search.' : 'No courses are recorded yet. Add Course or upload the course load to begin.'}</Empty>}
     </Panel>
     {directory.managed&&writable&&catalogAction&&(catalogAction==='add'?<CourseCatalogForm academicYear={academicYear} semester={semester} action={action} onClose={()=>setCatalogAction(null)}/>:actionCourse?(actionKind==='edit'?<CourseCatalogForm academicYear={academicYear} semester={semester} key={catalogAction} course={actionCourse} action={action} onClose={()=>setCatalogAction(null)}/>:<CourseStatusDialog academicYear={academicYear} semester={semester} key={catalogAction} course={actionCourse} kind={actionKind} action={action} onClose={()=>setCatalogAction(null)}/>):<DeanDialog title="Course unavailable" size="narrow" onClose={()=>setCatalogAction(null)}><Empty>This course is no longer available. Close this dialog and choose a current course.</Empty></DeanDialog>)}

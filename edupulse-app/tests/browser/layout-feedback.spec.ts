@@ -18,7 +18,7 @@ test('syllabus dialog and assistant share space and Escape preserves the assista
 test('academic records show skeletons and respect reduced motion',async({page})=>{
  let release!:()=>void;const hold=new Promise<void>(r=>release=r);await academicUI(page,async()=>{await hold;return {json:{courses:[],publications:[],enrollments:[],attempts:[],accesses:[]}}})
  await page.goto('/#/dashboard');const loading=page.getByRole('region',{name:'Loading academic records'});await expect(loading).toBeVisible();await expect(loading.locator('.skeleton-line').first()).toBeVisible();await expect(page.getByRole('button',{name:'Export',exact:true})).toHaveCount(0);for(const button of await page.locator('.academic-actions > button').all())expect(await button.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
- await page.emulateMedia({reducedMotion:'reduce'});expect(await loading.locator('.skeleton-line').first().evaluate(e=>getComputedStyle(e).animationName)).toBe('none');release();await expect(loading).toHaveCount(0);await expect(page.getByRole('heading',{name:'No authorized academic records yet'})).toBeVisible();await expect(page.getByRole('button',{name:'Export',exact:true})).toHaveCount(0)
+ await page.emulateMedia({reducedMotion:'reduce'});expect(await loading.locator('.skeleton-line').first().evaluate(e=>getComputedStyle(e).animationName)).toBe('none');release();await expect(loading).toHaveCount(0);await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Export',exact:true})).toHaveCount(0)
 })
 
 test('student Home reports a connection error before showing an empty class list and retry succeeds',async({page})=>{
@@ -26,11 +26,11 @@ test('student Home reports a connection error before showing an empty class list
  await page.goto('/#/dashboard');await expect(page.getByRole('alert').filter({hasText:'Records are temporarily unavailable.'})).toBeVisible();await expect(page.getByText('Loading your classes...', {exact:true})).toHaveCount(0);await expect(page.getByRole('heading',{name:'No classes in this term'})).toHaveCount(0);retry=true;await page.getByRole('button',{name:'Retry loading classes',exact:true}).click();await expect(page.getByRole('heading',{name:'No classes in this term'})).toBeVisible()
 })
 
-test('unique Records and Assessments destinations remain in primary navigation',async({page},info)=>{
+test('unique Home and Assessments destinations remain in primary navigation',async({page},info)=>{
  test.setTimeout(90000) // Three sign-ins share this budget, each after two landing-page loads that now play the opening (it plays on every load at the top).
- for(const [persona,name,path] of [['Student','Assessments','assessment'],['Dean','Course','records'],['Assoc. Dean','Course','records']]){
-  await page.goto('/');await page.getByRole('button',{name:persona,exact:true}).click();await expect(page).toHaveURL(/#\/dashboard/);await expect(page.getByRole('heading',{name:persona==='Student'?'Student Dashboard':persona==='Dean'?'Dean Dashboard':'Program Coordinator Dashboard',exact:true})).toBeVisible();if(info.project.name==='mobile')await page.getByRole('button',{name:'Open menu',exact:true}).click();await page.getByRole('link',{name,exact:true}).click();await expect(page).toHaveURL(new RegExp('#/'+path));await expect(page.locator('.app-sidebar')).toHaveCount(0)
-  if(persona!=='Student'){await page.goto('/#/monitor');for(const [label,key] of [['Syllabus & Delivery','overview'],['Alerts','alerts']]){const button=page.getByRole('navigation',{name:'Monitor views'}).getByRole('button',{name:label,exact:true});await button.click();await expect(button).toHaveAttribute('aria-pressed','true');await expect(page).toHaveURL(new RegExp('tab='+key))}}
+ for(const [persona,name,path] of [['Student','Practice Assessments','assessment'],['Dean','Home','dashboard'],['Assoc. Dean','Home','dashboard']]){
+  await page.goto('/');await page.getByRole('button',{name:persona,exact:true}).click();await expect(page).toHaveURL(/#\/dashboard/);await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible();if(info.project.name==='mobile')await page.getByRole('button',{name:'Open menu',exact:true}).click();await page.getByRole('link',{name,exact:true}).click();await expect(page).toHaveURL(new RegExp('#/'+path));await expect(page.locator('.app-sidebar')).toHaveCount(0)
+  if(persona!=='Student'){await page.goto('/#/monitor');for(const [label,key] of [['Overview','overview'],['Alerts','alerts']]){const button=page.getByRole('navigation',{name:'Monitor views'}).getByRole('button',{name:label,exact:true});await button.click();await expect(button).toHaveAttribute('aria-pressed','true');await expect(page).toHaveURL(new RegExp('tab='+key));await expect(page).toHaveURL(/#\/syllabi-delivery/)}}
   await page.evaluate(()=>{localStorage.removeItem('edupulse_user')});await page.goto('/');await page.reload()
  }
 })

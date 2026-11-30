@@ -110,7 +110,7 @@ export default function StaffCourseLoads({ data, term, writable, academicYear, s
         </div>
         <div className="academic-actions">
           <Link className="btn btn-secondary btn-sm" to={`/instructors?${termQuery}`}>Instructor directory</Link>
-          <Link className="btn btn-secondary btn-sm" to={`/records?${termQuery}`}>Course catalog <ArrowRight size={15} aria-hidden="true" /></Link>
+          <Link className="btn btn-secondary btn-sm" to={`/dashboard?${termQuery}`}>Home · Course catalog <ArrowRight size={15} aria-hidden="true" /></Link>
         </div>
       </div>
       <div className="staff-load-filters academic-filters">

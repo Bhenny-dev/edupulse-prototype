@@ -94,7 +94,8 @@ function AppRoutes() {
         }
       >
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/schedule" element={<ProtectedRoute allowedRoles={['instructor','student']}><Schedule /></ProtectedRoute>} />
+        <Route path="/schedule" element={<ProtectedRoute allowedRoles={['dean','associate_dean','instructor','student']}><Schedule /></ProtectedRoute>} />
+        <Route path="/syllabi-delivery" element={<ProtectedRoute allowedRoles={['dean','associate_dean']}><AcademicPortal view="monitor" /></ProtectedRoute>} />
         <Route path="/syllabus" element={<ProtectedRoute allowedRoles={['instructor']}><Syllabus /></ProtectedRoute>} />
         <Route path="/courseware" element={<CourseEntry />} />
         <Route path="/assessment" element={<ProtectedRoute allowedRoles={['student']}><Assessment /></ProtectedRoute>} />
@@ -127,12 +128,12 @@ function CourseEntry() {
   return <Courseware />
 }
 
-// Older Monitor links still open oversight on the staff Dashboard.
+// Older Monitor links now open the dedicated staff oversight page.
 function MonitorRedirect() {
   const { search } = useLocation()
   const query = new URLSearchParams(search)
-  if (query.get('tab') !== 'alerts') query.set('tab', 'overview')
-  return <Navigate to={`/dashboard?${query}`} replace />
+  if (!['alerts', 'loads'].includes(query.get('tab') || '')) query.set('tab', 'overview')
+  return <Navigate to={`/syllabi-delivery?${query}`} replace />
 }
 
 export default function App() {

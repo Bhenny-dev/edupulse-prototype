@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CalendarClock, ChevronLeft, ChevronRight, List, CalendarDays } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useWorkspace } from '../context/WorkspaceContext'
@@ -11,6 +11,7 @@ import { loadTerm, recordsForLoadTerm } from '../utils/loadTerms'
 import { instructorCourses } from '../utils/instructorCourses'
 import { classTone } from '../utils/classroom'
 import { studentClassPath } from '../utils/studentClassPath'
+import { courseAssignments } from '../components/academic/deanRecordModel'
 import { clockLabel, hourSpan, layoutDay, meetingsOf, timeRange, weekOf } from '../utils/classSchedule'
 import '../components/classroom/classroom.css'
 import '../components/schedule/schedule.css'
@@ -20,6 +21,12 @@ const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() ==
 const dayName = date => date.toLocaleDateString(undefined, { weekday: 'long' })
 const dayShort = date => date.toLocaleDateString(undefined, { weekday: 'short' })
 const dateLabel = date => date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+const dateKey = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`
+function readDate(value) {
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null
+  const [year,month,day]=value.split('-').map(Number),date=new Date(year,month-1,day)
+  return date.getFullYear()===year&&date.getMonth()===month-1&&date.getDate()===day?date:null
+}
 
 /** The classes the signed-in instructor teaches or student is in, for the selected semester. */
 function useScheduleClasses(term) {
@@ -28,6 +35,13 @@ function useScheduleClasses(term) {
     if (user?.role === 'instructor') {
       const termData = recordsForLoadTerm(data, term)
       return instructorCourses(termData, user.id, workspace.syllabi).flatMap(course => (course.blocks.length ? course.blocks : ['']).map(block => ({ key: `${course.id}|${block}`, code: course.code, title: course.title, block, instructor: user.name, courseId: course.id, slots: course.slots?.[block] || [] })))
+    }
+    if (user?.role === 'dean' || user?.role === 'associate_dean') {
+      const termData=recordsForLoadTerm(data,term)
+      return courseAssignments(termData).flatMap(load=>{
+        const sections=load.sections.length?load.sections:[{key:load.key,block:'',slots:[]}]
+        return sections.map(section=>({key:`${load.key}|${section.key}`,code:load.code,title:load.title||load.code,block:section.block,instructor:load.instructorName,courseId:load.key,slots:section.slots}))
+      })
     }
     const assigned = (data.assignedCourses || []).filter(row => !row.suspended && (term === 'unspecified' || loadTerm(row.academic_year || '', row.semester || '') === term))
     const idOf = (code, block) => assigned.find(row => row.course_code === code && row.block_section === block)?.id
@@ -50,35 +64,40 @@ function nextMeeting(meetings, now) {
 
 export default function Schedule() {
   const { user } = useAuth(), records = useAcademicRecords(), navigate = useNavigate()
+  const [params,setParams]=useSearchParams()
   const { term } = useAcademicTerm()
   const classes = useScheduleClasses(term), { meetings, unscheduled } = useMemo(() => meetingsOf(classes), [classes])
-  const [now] = useState(() => new Date()), [anchor, setAnchor] = useState(() => new Date())
-  const [view, setView] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 700 ? 'agenda' : 'week'))
+  const [now] = useState(() => new Date())
+  const anchor=useMemo(()=>readDate(params.get('week'))||new Date(),[params])
+  const view=params.get('view')==='agenda'||params.get('view')==='week'?params.get('view'):(typeof window!=='undefined'&&window.innerWidth<700?'agenda':'week')
+  const setView=next=>setParams(previous=>{const query=new URLSearchParams(previous);query.set('view',next);return query})
   const week = weekOf(anchor), hasSunday = meetings.some(item => item.day === 0)
   const days = week.filter(date => date.getDay() !== 0 || hasSunday), span = hourSpan(meetings)
   const hours = Array.from({ length: (span.to - span.from) / 60 + 1 }, (_, index) => span.from + index * 60)
   const next = useMemo(() => nextMeeting(meetings, now), [meetings, now])
   const student = user?.role === 'student'
-  const open = meeting => { if (!meeting.courseId) return; navigate(student ? studentClassPath(meeting.courseId, { term, studentTab: 'announcements' }) : `/dashboard?${new URLSearchParams({ course: meeting.courseId, ...(meeting.block ? { block: meeting.block } : {}), term })}`) }
-  const shift = weeks => setAnchor(previous => new Date(previous.getFullYear(), previous.getMonth(), previous.getDate() + weeks * 7))
-  const label = meeting => `${meeting.code}${meeting.block ? ` block ${meeting.block}` : ''}, ${dayName(week.find(date => date.getDay() === meeting.day) || now)} ${timeRange(meeting)}${meeting.room ? `, room ${meeting.room}` : ''}`
+  const staff=user?.role==='dean'||user?.role==='associate_dean'
+  const open = meeting => { if (!meeting.courseId) return; navigate(student ? studentClassPath(meeting.courseId, { term, studentTab: 'announcements' }) : staff ? `/dashboard?${new URLSearchParams({ q: meeting.code, term })}` : `/dashboard?${new URLSearchParams({ course: meeting.courseId, ...(meeting.block ? { block: meeting.block } : {}), term })}`) }
+  const shift = weeks => { const date=new Date(anchor);date.setDate(date.getDate()+weeks*7);setParams(previous=>{const query=new URLSearchParams(previous);query.set('week',dateKey(date));return query}) }
+  const today=()=>setParams(previous=>{const query=new URLSearchParams(previous);query.delete('week');return query})
+  const label = meeting => `${meeting.code}${meeting.block ? ` block ${meeting.block}` : ''}, ${dayName(week.find(date => date.getDay() === meeting.day) || now)} ${timeRange(meeting)}${meeting.room ? `, room ${meeting.room}` : ''}${staff&&meeting.instructor?`, instructor ${meeting.instructor}`:''}`
   const range = `${dateLabel(days[0])} - ${dateLabel(days[days.length - 1])}, ${days[days.length - 1].getFullYear()}`
 
   const card = (meeting, style) => <button type="button" key={meeting.key} className="schedule-meeting" data-tone={classTone(meeting.code)} style={style} aria-label={label(meeting)} disabled={!meeting.courseId} onClick={() => open(meeting)}>
     <strong className="schedule-meeting-head"><span>{meeting.code}</span>{meeting.block && <span className="schedule-meeting-block">{meeting.block}</span>}</strong>
-    <span className="schedule-meeting-body"><span>{timeRange(meeting)}</span>{meeting.room && <span>{meeting.room}</span>}</span>
+    <span className="schedule-meeting-body"><span>{timeRange(meeting)}</span>{meeting.room && <span>{meeting.room}</span>}{staff&&meeting.instructor&&<span className="schedule-meeting-instructor">{meeting.instructor}</span>}</span>
   </button>
 
   return <div className="container schedule-page" data-pulse-zone="general" data-pulse-target="Schedule">
-    <div className="page-header"><div><h1>Schedule</h1><p className="text-muted">{student ? 'Your weekly class meetings for the classes you are enrolled in.' : 'Your weekly class meetings for the classes you teach.'}</p></div>
+    <div className="page-header"><div><h1>Schedule</h1><p className="text-muted">{staff?'All course schedules for the selected academic term.':student ? 'Your weekly class meetings for the classes you are enrolled in.' : 'Your weekly class meetings for the classes you teach.'}</p></div>
       <div className="schedule-header-tools"><LoadTermFilter data={records.data} /></div></div>
     {records.error && <p role="alert">{records.error}</p>}
     {records.data.scheduleError && <p role="status" className="connected-pulse-warning mb-16">{records.data.scheduleError}</p>}
-    {!records.loaded ? <LoadingStatus label="Loading your schedule..." /> : !classes.length ? <section className="class-empty" aria-label="No classes"><span className="class-empty-mark" aria-hidden="true"><CalendarDays size={36} /></span><h2>No classes in this semester</h2><p>{student ? 'Classes you join or are enrolled in appear here with their meeting days and times.' : 'Courses the Dean assigns to you appear here with their meeting days and times.'}</p></section> : <>
+    {!records.loaded ? <LoadingStatus label="Loading your schedule..." /> : !classes.length ? <section className="class-empty" aria-label="No classes"><span className="class-empty-mark" aria-hidden="true"><CalendarDays size={36} /></span><h2>No classes in this semester</h2><p>{staff?'Course loads recorded for this academic term appear here with their meeting days and times.':student ? 'Classes you join or are enrolled in appear here with their meeting days and times.' : 'Courses the Dean assigns to you appear here with their meeting days and times.'}</p></section> : <>
       <div className="schedule-bar">
         <div className="schedule-nav" role="group" aria-label="Choose the week">
           <button type="button" className="btn btn-secondary btn-sm" aria-label="Previous week" onClick={() => shift(-1)}><ChevronLeft size={16} aria-hidden="true" /></button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setAnchor(new Date())}>Today</button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={today}>Today</button>
           <button type="button" className="btn btn-secondary btn-sm" aria-label="Next week" onClick={() => shift(1)}><ChevronRight size={16} aria-hidden="true" /></button>
           <h2 className="schedule-range" aria-live="polite">{range}</h2>
         </div>
@@ -97,7 +116,7 @@ export default function Schedule() {
       </div>}
       {view === 'agenda' && meetings.length > 0 && <div className="schedule-agenda">{days.map(date => { const list = meetings.filter(item => item.day === date.getDay()); return <section key={date.toISOString()} className="schedule-agenda-day" aria-label={`${dayName(date)} ${dateLabel(date)}`} data-today={sameDay(date, now) || undefined}>
         <h3>{dayName(date)} <span className="text-muted">{dateLabel(date)}</span></h3>
-        {list.length ? list.map(meeting => <button type="button" key={meeting.key} className="class-work-row schedule-row" aria-label={label(meeting)} disabled={!meeting.courseId} onClick={() => open(meeting)}><strong>{meeting.code}{meeting.block ? ` · ${meeting.block}` : ''}</strong><span>{meeting.title}</span><time>{timeRange(meeting)}{meeting.room ? ` · ${meeting.room}` : ''}</time></button>) : <p className="text-sm text-muted">No classes.</p>}
+        {list.length ? list.map(meeting => <button type="button" key={meeting.key} className="class-work-row schedule-row" aria-label={label(meeting)} disabled={!meeting.courseId} onClick={() => open(meeting)}><strong>{meeting.code}{meeting.block ? ` · ${meeting.block}` : ''}</strong><span>{meeting.title}{staff&&meeting.instructor&&<small className="schedule-meeting-instructor">{meeting.instructor}</small>}</span><time>{timeRange(meeting)}{meeting.room ? ` · ${meeting.room}` : ''}</time></button>) : <p className="text-sm text-muted">No classes.</p>}
       </section> })}</div>}
 
       {unscheduled.length > 0 && <section className="card schedule-unscheduled" aria-label="Classes without a meeting time"><div className="card-header"><h2>No meeting time recorded</h2></div><div className="card-body">
