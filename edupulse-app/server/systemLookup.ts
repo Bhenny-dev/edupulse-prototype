@@ -118,7 +118,7 @@ async function requestedWebSearch(input:ChatInput,signal:AbortSignal):Promise<Ag
 }
 
 /** Continue an explicit public-search thread when a later question uses a pronoun or ellipsis. */
-async function continuedPublicSearch(input:ChatInput,topic:string,signal:AbortSignal):Promise<AgentAnswer|null> {
+export async function continuedPublicSearch(input:ChatInput,topic:string,signal:AbortSignal,research=searchWeb):Promise<AgentAnswer|null> {
   const question=respondsToClarification(input.message,input.history)?clarifiedPublicQuestion(input,topic):input.message
   if (!question) return null
   const message=resolvePublicReference(question,topic)
@@ -128,8 +128,15 @@ async function continuedPublicSearch(input:ChatInput,topic:string,signal:AbortSi
     .replace(/\b(?:he|his|him|she|her|hers|they|them|their|it|its|this|that|the|most|best|valuable|important)\b/gi, ' ')
     .replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ').trim()
   const query = `${topic} ${focus}`.trim().slice(0, 300)
-  const web=await searchWeb(query,signal)
-  const result=await lookupAnswer({...input,message},web.evidence.slice(0,4),signal,'web',undefined,web.warning||(!web.evidence.length?'No trusted scholarly or institutional web sources were found for this follow-up.':''),true)
+  const contributions = /\b(?:contributions?|accomplishments?|achievements?|discoveries|inventions?)\b/i.test(focus)
+  const web = await research(query, signal, undefined, undefined, contributions ? topic : undefined)
+  const sources = web.evidence.slice(0, 4)
+  const requested = Number(question.match(/\b(\d{1,3})\s+(?:of\s+)?(?:(?:his|her|their|its|the|most|valuable|important|best)\s+)*(?:contributions?|accomplishments?|achievements?|discoveries|inventions?)\b/i)?.[1])
+  const coverage = contributions && sources.length && requested > sources.length
+    ? `The cited abstracts provide ${sources.length === 1 ? 'one relevant excerpt' : `${sources.length} relevant excerpts`}. A ranked list of ${requested} contributions would need more evidence.`
+    : ''
+  const warning = [coverage, web.warning].filter(Boolean).join(' ')
+  const result=await lookupAnswer({...input,message},sources,signal,'web',undefined,warning,true)
   result.plan=planRequest(input)
   return result
 }

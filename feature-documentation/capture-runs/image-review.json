@@ -6640,6 +6640,14 @@
       "reviewedAt": "2026-11-30T16:07:29.115Z",
       "method": "Opened the image and verified the displayed follow-up, sample Crossref source label, DOI link control, and publisher abstract excerpt.",
       "captureRun": "2026-11-30T16-06-51-245Z-d7008513"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/13-public-research-follow-up.png",
+      "sha256": "2fe5ef6dfb805ab0585ff2c9f4fe195b665a5d4c7890e93df7dfe3bc28b7f253",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T16:25:29.512Z",
+      "method": "Opened the capture and verified the exact follow-up, publisher passage and link, and evidence-limit message.",
+      "captureRun": "2026-11-30T16-24-38-200Z-f9d55199"
     }
   ]
 }

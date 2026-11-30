@@ -110,6 +110,8 @@ test('actual chat and on-device preflight answer system records and continue key
   const directoryBeforePublicFollowup=directory
   const contributions=await ask('can you cite 10 of his most valuable contributions','chat',[],researchHistory)
   assert.equal(contributions.lookup.scope,'web');assert.equal(contributions.lookup.requested,true);assert.match(contributions.sources[0].url,/^https:\/\/openalex\.org\//);assert.match(contributions.answer,/Albert Einstein/i);assert.equal(web,2,'a public follow-up continues the earlier explicitly requested search topic');assert.equal(directory,directoryBeforePublicFollowup,'the public follow-up does not reinterpret the subject as a private directory lookup')
+  assert.match(contributions.answer, /developed special relativity/)
+  assert.match(contributions.warning, /A ranked list of 10 contributions would need more evidence/)
   const clarificationHistory=[...researchHistory,{role:'user',content:'Can you cite 10 of his most valuable contributions?'},{role:'assistant',content:'Who do you mean? Please give a name so I can check the accessible EduPulse records first.'}]
   const correctedFollowup=await ask('no albert eistein','chat',[],clarificationHistory)
   assert.equal(correctedFollowup.lookup.scope,'web');assert.match(correctedFollowup.answer,/Albert Einstein/i);assert.equal(web,3,'a short correction answers the prior clarification and keeps its public-search topic');assert.equal(directory,directoryBeforePublicFollowup,'a public clarification does not fall through to private identity lookup')
@@ -151,18 +153,22 @@ test('public research resumes through publisher abstracts when the scholarly ind
     const url = new URL(String(value))
     hosts.push(url.hostname)
     if (url.hostname === 'api.openalex.org') return new Response(null, { status: 503 })
-    assert.equal(url.searchParams.get('query.title'), 'Albert Einstein contributions')
+    assert.equal(url.searchParams.get('query.title'), 'Einstein')
+    assert.match(url.searchParams.get('query.bibliographic') || '', /^Albert Einstein contributions/)
     assert.match(url.searchParams.get('filter') || '', /has-abstract:true/)
     return Response.json({ message: { items: [
       { DOI: '10.1234/sample', title: ['Albert Einstein and relativity'], abstract: '<jats:p>Albert Einstein introduced special relativity in 1905. His scientific contributions influenced subsequent work in physics.</jats:p>' },
       { DOI: 'https://en.wikipedia.org/wiki/Albert_Einstein', title: ['Invalid link'], abstract: 'This abstract cannot make an untrusted link a valid DOI for publication.' },
       { DOI: '10.1234/unrelated', title: ['A study of algae'], abstract: 'Algae produce oxygen and capture atmospheric carbon through photosynthesis.' },
+      { DOI: '10.1234/website', title: ['Albert Einstein online'], abstract: 'The Albert Einstein website was launched to celebrate his birthday. The designers developed a new method for organizing historical photographs.' },
+      { DOI: '10.1234/empty', title: ['Albert Einstein theories'], abstract: 'Not available. Key words are relativity, physics and twentieth century research.' },
     ] } })
-  })
+  }, 'Albert Einstein')
   assert.deepEqual(hosts, ['api.openalex.org', 'api.crossref.org'])
   assert.equal(result.warning, undefined)
   assert.deepEqual(result.evidence.map(item => item.url), ['https://doi.org/10.1234/sample'])
   assert.match(result.evidence[0]!.section || '', /Publisher abstract deposited with Crossref/)
+  assert.equal(result.evidence[0]!.text, 'Albert Einstein introduced special relativity in 1905.')
   assert.doesNotMatch(result.evidence[0]!.text, /<[^>]+>/)
   assert.equal(publicResearchSubject('Do you know about Albert Einstein? Search on the internet.'), 'Albert Einstein')
 })

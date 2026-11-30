@@ -78,13 +78,17 @@ test('public research follow-up carries the session topic', async ({ page }) => 
   }
   await ask('How do I publsih a syllabus?', /Mark an item checked/)
   await ask('Do you know about Albert Einstein? Search on the internet.', /Albert Einstein explained/)
-  const request = page.waitForRequest(req => req.url().includes('action=system-chat') && req.postDataJSON()?.message === 'Can you cite his contributions?')
-  await ask('Can you cite his contributions?', /Albert Einstein explained/)
+  const followup = 'Can you cite 10 of his most valuable contributions?'
+  const request = page.waitForRequest(req => req.url().includes('action=system-chat') && req.postDataJSON()?.message === followup)
+  await ask(followup, /Albert Einstein explained/)
   const history = (await request).postDataJSON().history
   expect(history).toHaveLength(2)
   expect(history[0].content).toMatch(/Albert Einstein/)
   expect(JSON.stringify(history)).not.toMatch(/publsih/)
   await panel.locator('.connected-pulse-message').last().getByRole('button', { name: 'Open source 1', exact: true }).first().click()
   await expect(panel.locator('.connected-pulse-message').last()).toContainText('Publisher abstract deposited with Crossref')
+  const coverage = panel.locator('.connected-pulse-message').last().getByText('A ranked list of 10 contributions would need more evidence.', { exact: false })
+  await expect(coverage).toBeVisible()
+  await coverage.scrollIntoViewIfNeeded()
   await panel.screenshot({ path: `${folder}/13-public-research-follow-up.png`, animations: 'disabled' })
 })

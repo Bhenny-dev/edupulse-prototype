@@ -52,7 +52,9 @@ The source control opens the indexed abstract or provider excerpt, and its link 
 
 ![Trusted public research citations in the phone chat panel](05-mobile-trusted-public-research.png)
 
-![The follow-up keeps Albert Einstein as its topic and opens a sample Crossref abstract citation](13-public-research-follow-up.png)
+For a follow-up asking for someone's contributions, Pulse looks for source passages that attribute specific work to the subject. The citation opens the passage with its paper title and link. If the cited abstracts supply fewer relevant excerpts than requested, Pulse shows that limit alongside the answer.
+
+![Pulse retains Albert Einstein as the subject, opens a sample publisher excerpt and shows the evidence limit for a request for ten contributions](13-public-research-follow-up.png)
 
 ## Evidence behind these screenshots
 

@@ -3,6 +3,7 @@ import { isFreeOpenRouterModel, type Connection } from '../connections.js'
 import { openRouterOutput, openRouterReasoning, reasoningAllowance } from '../reasoning.js'
 import type { Evidence, WebResearch } from '../../src/lib/rag/types.js'
 import { lexicalRelevance } from '../../src/lib/rag/rank.js'
+import { sentences, terms } from '../../src/lib/rag/text.js'
 import { findReferences } from './references.js'
 
 // Searches use fixed API origins. Only a public topic is sent: never editor JSON,
@@ -75,7 +76,7 @@ function abstractText(index: Record<string, number[]>) {
 
 async function searchScholarlyAbstracts(query: string, signal: AbortSignal, transport: typeof fetch) {
   const url = new URL('https://api.openalex.org/works')
-  url.search = new URLSearchParams({ search: query, filter: 'type:article,is_paratext:false', 'per-page': '8', select: 'id,doi,display_name,abstract_inverted_index' }).toString()
+  url.search = new URLSearchParams({ search: query, filter: 'type:article,is_paratext:false', 'per-page': '12', select: 'id,doi,display_name,abstract_inverted_index' }).toString()
   const data = openAlex.parse(await requestJson(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]) }, transport))
   return data.results.flatMap(row => {
     if (!row.display_name || !row.abstract_inverted_index) return []
@@ -83,12 +84,17 @@ async function searchScholarlyAbstracts(query: string, signal: AbortSignal, tran
     const sourceUrl = row.doi || row.id
     if (text.length < 50 || !publicSourceUrl(sourceUrl)) return []
     return [passage(query, row.display_name, sourceUrl, text, 'Scholarly abstract indexed by OpenAlex; check the linked paper')]
-  }).slice(0, 6)
+  })
 }
 
-async function searchPublisherAbstracts(query: string, signal: AbortSignal, transport: typeof fetch) {
+async function searchPublisherAbstracts(query: string, signal: AbortSignal, transport: typeof fetch, subject?: string) {
   const url = new URL('https://api.crossref.org/works')
   url.search = new URLSearchParams({ 'query.title': query, filter: 'has-abstract:true,type:journal-article', rows: '10', select: 'DOI,title,abstract' }).toString()
+  if (subject) {
+    url.searchParams.set('query.title', subject.split(/\s+/).at(-1) || subject)
+    url.searchParams.set('query.bibliographic', `${query} scientific work theory discoveries`)
+    url.searchParams.set('rows', '20')
+  }
   const data = crossref.parse(await requestJson(url, {
     headers: { Accept: 'application/json', 'User-Agent': 'EduPulse/0.4 (public scholarly research)' },
     signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
@@ -97,9 +103,30 @@ async function searchPublisherAbstracts(query: string, signal: AbortSignal, tran
     const title = clean(row.title?.[0] || '').replace(/\s+/g, ' ')
     const abstract = clean((row.abstract || '').replace(/<\/?(?:[\w.-]+:)?(?:p|title|sec)(?:\s[^>]*)?>/gi, ' ')).replace(/\s+/g, ' ')
     const doi = /^10\.\d{4,9}\/[\w.()/:;+-]+$/i.test(row.DOI) ? publicSourceUrl(`https://doi.org/${row.DOI}`) : null
-    if (!title || abstract.length < 50 || !doi || lexicalRelevance(query, `${title} ${abstract}`) < 0.18) return []
+    if (!title || abstract.length < 50 || /^(?:abstract\s*)?(?:not available|no abstract)\b/i.test(abstract) || !doi || lexicalRelevance(subject || query, `${title} ${abstract}`) < 0.18) return []
     return [passage(query, title, doi, abstract, 'Publisher abstract deposited with Crossref; check the linked paper')]
-  }).slice(0, 6)
+  })
+}
+
+function contributionPassages(evidence: Evidence[], subject: string) {
+  const name = terms(subject).at(-1)
+  if (!name) return []
+  const seen = new Set<string>()
+  return evidence.flatMap(item => {
+    const excerpt = sentences(item.text).find(sentence => {
+      if (sentence.length > 400) return false
+      const mention = [...sentence.matchAll(/\p{L}+/gu)].find(word => terms(word[0])[0] === name)
+      if (!mention) return false
+      const attributed = sentence.slice(mention.index + mention[0].length)
+      const work = /\b(?:theor(?:y|ies)|principles?|methods?|equations?|experiments?|laws?|techniques?|models?|effects?|frameworks?|inventions?|predictions?|discoveries|motion|equivalence|relativity|proofs?|breakthroughs?)\b/i
+      const action = /^\s+(?:(?:first|also|had|independently|later|originally|then)\s+){0,3}(?:developed|discovered|introduced|demonstrated|formulated|proposed|explained|founded|invented|established|derived|predicted|proved|identified|contributed)\s+([^;.!?]+)/i.exec(attributed)
+      const possessive = /(?:^['’]s\s+|\b(?:his|her|their)\s+)(?:(?!(?:and|in|to|of|on|the|with)\b)[\p{L}-]+\s+){0,2}(?:theory|principle|method|equation|experiment|law|technique|model|effect|framework|invention|prediction|discovery|proof)\b/iu
+      return Boolean(action && work.test(action[1]!)) || possessive.test(attributed)
+    })
+    if (!excerpt || seen.has(excerpt.toLowerCase())) return []
+    seen.add(excerpt.toLowerCase())
+    return [{ ...item, text: excerpt }]
+  })
 }
 
 function reportIndexFailure(index: string, failure: unknown) {
@@ -110,7 +137,7 @@ function reportIndexFailure(index: string, failure: unknown) {
 }
 
 /** Native provider research plus a keyless scholarly-index fallback. */
-export async function searchWeb(query: string, signal: AbortSignal, connection?: Connection, transport: typeof fetch = fetch): Promise<WebResearch> {
+export async function searchWeb(query: string, signal: AbortSignal, connection?: Connection, transport: typeof fetch = fetch, contributionSubject?: string): Promise<WebResearch> {
   const topic = query.trim().slice(0, 300)
   let warning = '', providerEvidence:Evidence[]=[]
   // OpenRouter's web search tool is billed per search even with a free model, so a free connection uses the
@@ -139,10 +166,16 @@ export async function searchWeb(query: string, signal: AbortSignal, connection?:
   }
   let scholarly: Evidence[] = []
   let unavailable = 0
-  try { scholarly = await searchScholarlyAbstracts(topic, signal, transport) }
+  try {
+    scholarly = await searchScholarlyAbstracts(topic, signal, transport)
+    if (contributionSubject) scholarly = contributionPassages(scholarly, contributionSubject)
+  }
   catch (failure) { signal.throwIfAborted(); reportIndexFailure('openalex', failure); unavailable++ }
   if (!scholarly.length && !providerEvidence.length) {
-    try { scholarly = await searchPublisherAbstracts(topic, signal, transport) }
+    try {
+      scholarly = await searchPublisherAbstracts(topic, signal, transport, contributionSubject)
+      if (contributionSubject) scholarly = contributionPassages(scholarly, contributionSubject)
+    }
     catch (failure) { signal.throwIfAborted(); reportIndexFailure('crossref', failure); unavailable++ }
   }
   const evidence = [...providerEvidence, ...scholarly].filter((item, index, all) => all.findIndex(other => other.url === item.url) === index).slice(0, 6)

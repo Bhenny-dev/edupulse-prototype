@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { accountSupportUI } from './account-support-fixture'
-import { lookupAnswer, socialProfileAnswer, selfAccountAnswer } from '../server/systemLookup'
-import { conversationSubject, priorPublicResearchTopic, profileName, publicResearchSubject, resolvePublicReference, selfAccountQuestion } from '../src/lib/rag/conversation'
+import { continuedPublicSearch, lookupAnswer, socialProfileAnswer, selfAccountAnswer } from '../server/systemLookup'
+import { conversationSubject, priorPublicResearchTopic, profileName, publicResearchSubject, selfAccountQuestion } from '../src/lib/rag/conversation'
 import { searchWeb } from '../server/external/web'
 import { chatInput } from '../server/contracts'
 import type { Evidence } from '../src/lib/rag/types'
@@ -18,13 +18,12 @@ export async function systemSearchUI(page:Page) {
     const input=chatInput.parse(route.request().postDataJSON()),web=/photosynthesis/i.test(input.message),help=/publsih|How do I create/i.test(input.message)
     const topic=priorPublicResearchTopic(input)
     if (/Einstein/i.test(input.message) || /Einstein/i.test(topic)) {
-      const message = topic ? resolvePublicReference(input.message, topic) : input.message
-      const query = topic ? `${topic} contributions` : publicResearchSubject(input.message)
-      const { evidence } = await searchWeb(query, AbortSignal.timeout(5000), undefined, async url => new URL(String(url)).hostname === 'api.openalex.org'
+      const signal = AbortSignal.timeout(5000)
+      const research: typeof searchWeb = (query, signal, connection, _transport, subject) => searchWeb(query, signal, connection, async url => new URL(String(url)).hostname === 'api.openalex.org'
         ? new Response(null, { status: 503 })
         : Response.json({ message: { items: [{ DOI: '10.1234/synthetic-einstein', title: ['Albert Einstein and the photoelectric effect (sample)'],
-          abstract: '<jats:p>Albert Einstein explained the photoelectric effect by treating light energy as discrete quanta. That contribution helped establish quantum theory.</jats:p>' }] } }))
-      const answer = await lookupAnswer({ ...input, message }, evidence, AbortSignal.timeout(5000), 'web', undefined, undefined, true)
+          abstract: '<jats:p>Albert Einstein explained the photoelectric effect by treating light energy as discrete quanta. That contribution helped establish quantum theory.</jats:p>' }] } }), subject)
+      const answer = topic ? await continuedPublicSearch(input, topic, signal, research) : await lookupAnswer(input, (await research(publicResearchSubject(input.message), signal)).evidence, signal, 'web', undefined, undefined, true)
       return route.fulfill({ json: answer })
     }
     if(selfAccountQuestion(input.message)){
