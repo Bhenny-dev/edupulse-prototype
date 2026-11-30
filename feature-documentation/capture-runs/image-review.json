@@ -6324,6 +6324,14 @@
       "reviewedAt": "2026-11-30T02:39:22.000Z",
       "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
       "captureRun": "2026-11-30T02-35-17-673Z-baed8211"
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/14-pulse-connection-status.png",
+      "sha256": "eca30e145f96d28bd579e4821413752da82b1040c5ad56913d69fe2afa1becdd",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T04:28:23Z",
+      "method": "Codex agent opened the captured image and checked the visible Pulse status answer, provider-test instructions, no-credit label, layout and synthetic connection data against System Manual 8. No live provider request or credential is shown. This is not a human approval.",
+      "captureRun": "2026-11-30T04-27-32-253Z-a8187976"
     }
   ]
 }

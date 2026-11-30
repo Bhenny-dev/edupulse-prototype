@@ -28,6 +28,12 @@ Each provider card shows only its logo, name and **Connect** button. **Connect**
 
 After a successful save, **Saved provider credential** shows a fixed masked indicator, with **Replace API key** and **Refresh models**. The key remains encrypted in the account database; it is not repopulated into an editable field. Reopening the same account restores the active provider and saved indicator. Each provider retains its own selected model; select another saved provider and choose **Use saved connection** to activate it. **Sign Out** clears the device session; **Disconnect provider** removes that saved credential without selecting another. Refreshing models preserves an available selected model. Generation status below uses the same live connection state as Pulse. A returned model catalog is labelled **Model listed · not tested**; listing does not prove inference access or quota.
 
+Ask Pulse a direct question such as **Are you connected with Gemini?** It checks the saved connection for the signed-in account and reports whether Gemini is saved, active and generation-tested. If the model has not been tested, Pulse directs you to **Test selected model**. The reply uses System Search and does not make a Gemini request or use provider quota. In a System Admin support view, this connection check still reads the signed-in Admin's own provider account.
+
+This illustration uses synthetic account and connection status; it does not verify live Gemini access.
+
+![Pulse reports a saved active Gemini connection that has not been generation-tested](14-pulse-connection-status.png)
+
 ![Saved provider credential and active model](04-saved-provider-credential.png)
 
 Choose an **Available model**, then **Test selected model**. This sends a short generation request using provider quota. A successful reply records **Last successful generation** and changes the pipeline badge to **Generation verified**. Switching models, changing workspace or replacing the key requires a new test. **Check active connection** refreshes the catalog/status without sending a generation request.

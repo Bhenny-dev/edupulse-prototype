@@ -4,6 +4,7 @@
 
 | Folder | Covers | Contents |
 | --- | --- | --- |
+| [30 November Pulse provider status](versions/2026-11-30-pulse-provider-status/README.md) | Accurate Pulse answers for saved provider status and generation testing | [Validation](versions/2026-11-30-pulse-provider-status/validation/results.md) |
 | [30 November source passages](versions/2026-11-30-source-passages/README.md) | Reference intake and verified instructor citations | [Validation](versions/2026-11-30-source-passages/validation/results.md) |
 | [29 November instructor timetables](versions/2026-11-29-instructor-timetables/README.md) | Meeting conflicts, adjacent classes and audited corrections | [Validation](versions/2026-11-29-instructor-timetables/validation/results.md) |
 | [29 November Pulse official uploads](versions/2026-11-29-pulse-official-uploads/README.md) | Registrar and approved syllabus intake, assessment explanation previews and management oversight | [Validation](versions/2026-11-29-pulse-official-uploads/validation/results.md) |

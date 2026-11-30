@@ -12,13 +12,13 @@ import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { ApiError, chatInput, chatMemoryInput, courseInput, documentInput, referencesInput, researchInput, similarityInput, type Identity } from './contracts.js'
 import { COURSEWARE_PLAN_VERSION } from '../src/lib/rag/coursewarePlan.js'
-import { simpleLookup, systemLookup } from './systemLookup.js'
+import { providerStatusQuestion, simpleLookup, systemLookup } from './systemLookup.js'
 import { config } from './config.js'
 import { invokeModel, providerHealth } from './providers.js'
 import { MAX_DOCUMENTS, deleteDocument, ingest, listDocuments } from './database.js'
 import { runChat, runCoursewareStep, serverDeps, prepareChatContext } from './graph.js'
 import { readWorkspace, saveWorkspace, workspaceInput, WORKSPACE_BYTES } from './workspace.js'
-import { connectionCookie, connectionInput, createConnection, discoverModels, discoverWorkspaces, workspaceListInput, publicConnection, serverConnection, type Connection } from './connections.js'
+import { connectionCookie, connectionInput, createConnection, discoverModels, discoverWorkspaces, workspaceListInput, publicConnection, readConnection, serverConnection, type Connection } from './connections.js'
 import { extractUpload } from './ingest/prepare.js'
 import { SANDBOX_LIMITS } from './ingest/sandbox.js'
 import { LIMITS as EXTRACTION_LIMITS, SUPPORTED as EXTRACTION_FORMATS } from './ingest/formats.mjs'
@@ -137,16 +137,31 @@ export async function handleRequest(request: Request): Promise<Response> {
       if (slot.count >= 60) throw new ApiError(429, 'RATE_LIMIT', 'Please wait before repeating this search.')
       slot.count++; buckets.set(key, slot)
     }
+    const systemAnswer = async (input:ReturnType<typeof chatInput.parse>,allowWeb:boolean) => {
+      const providerStatus=providerStatusQuestion(input.message)
+      if(!providerStatus||input.attachments.length||input.documentIds.length) return systemLookup(input,identity,effective,AbortSignal.any([request.signal,AbortSignal.timeout(25000)]),{force:true,allowWeb})
+      // Provider status belongs to the signed-in account, including in an Admin
+      // support view. Pass display-safe metadata only; never send a key to chat.
+      const records=await loadProviders(identity)
+      const selected=records.find(row=>row.active)?.connection||(!identity.token&&!identity.local?readConnection(request,identity):undefined)
+      return systemLookup(input,identity,effective,AbortSignal.any([request.signal,AbortSignal.timeout(25000)]),{
+        force:true,allowWeb,
+        providerStatus:{
+          records:records.map(({connection,active})=>({provider:connection.provider,model:connection.model,...(connection.testedAt?{testedAt:connection.testedAt}:{}),active})),
+          ...(selected?{selected:{provider:selected.provider,model:selected.model,...(selected.testedAt?{testedAt:selected.testedAt}:{})}}:{}),
+        },
+      })
+    }
     if (action === 'system-chat') {
       searchLimit()
       const {allowWeb,...input}=chatInput.extend({allowWeb:z.boolean().default(false)}).parse(await readJson(request,bodyLimit(action)))
-      return json(await systemLookup(input,identity,effective,AbortSignal.any([request.signal,AbortSignal.timeout(25000)]),{force:true,allowWeb}))
+      return json(await systemAnswer(input,allowWeb))
     }
     if (action === 'chat' || action === 'chat-context') {
       chatBody=chatInput.parse(await readJson(request,bodyLimit(action)))
       if (!contentGenerationRequest(chatBody.message,chatBody.task)) {
         searchLimit()
-        const answer=await systemLookup(chatBody,identity,effective,AbortSignal.any([request.signal,AbortSignal.timeout(25000)]),{force:true,allowWeb:explicitWebRequest(chatBody.message)})
+        const answer=await systemAnswer(chatBody,explicitWebRequest(chatBody.message))
         return action==='chat'?json(answer):json({input:chatBody,evidence:answer?.sources||[],warnings:[],privateContext:true,answer,identity:{id:effective.id,role:effective.role,local:effective.local}})
       }
       if (simpleLookup(chatBody)) {

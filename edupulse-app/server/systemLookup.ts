@@ -1,6 +1,7 @@
 import { studentClassPath } from '../src/utils/studentClassPath.js'
 import { randomUUID } from 'node:crypto'
 import { ApiError, type ChatInput, type Identity } from './contracts.js'
+import type { Connection, ProviderName } from './connections.js'
 import { publicKnowledge } from './knowledge.js'
 import { authorizedAccountContext, accountQuestion, profileQuery } from './domains/accountContext.js'
 import { readAcademic } from './domains/academic.js'
@@ -34,6 +35,48 @@ const roleWork:Record<Identity['role'],string>={
   guest:'Sign in to access your assigned academic workspace.',
 }
 const roleName=(role:Identity['role'])=>role==='admin'?'System Admin':role==='associate_dean'?'Program Coordinator':role.charAt(0).toUpperCase()+role.slice(1)
+export type ProviderStatusRecord = Pick<Connection,'provider'|'model'|'testedAt'> & { active:boolean }
+export type ProviderStatusSnapshot = { records:ProviderStatusRecord[]; selected?:Pick<Connection,'provider'|'model'|'testedAt'> }
+const providerStatusAliases: [ProviderName,RegExp][] = [
+  ['gemini',/\b(?:google\s+)?gemini\b/i],['openai',/\bopenai\b/i],['anthropic',/\b(?:anthropic|claude)\b/i],
+  ['openrouter',/\bopen\s*router\b/i],['huggingface',/\b(?:hugging\s*face|hf\s+inference)\b/i],['deepseek',/\bdeep\s*seek\b/i],
+  ['hermes',/\bhermes\b/i],['groq',/\bgroq\b/i],['ollama',/\bollama\b/i],
+]
+const providerStatusVerb=/\b(?:connect(?:ed|ion)?|active|work(?:ing|s)?|test(?:ed|ing)?|verif(?:ied|ication)|ready|available|selected|using)\b/i
+const providerStatusQuestionShape=/(?:\?\s*$|^(?:are|is|am|do|does|did|has|have|can|could|would|which|what)\b)/i
+const providerLabels:Record<ProviderName,string>={ollama:'Ollama',gemini:'Google Gemini',openai:'OpenAI',groq:'Groq',anthropic:'Anthropic',openrouter:'OpenRouter',huggingface:'Hugging Face Inference',deepseek:'DeepSeek',hermes:'Hermes'}
+export function providerStatusQuestion(message:string):ProviderName|null {
+  const text=message.trim()
+  if(!text||/^(?:how|where|why)\b/i.test(text)||!providerStatusVerb.test(text)||!providerStatusQuestionShape.test(text))return null
+  const matched=providerStatusAliases.filter(([,alias])=>alias.test(text))
+  return matched.length===1?matched[0]![0]:null
+}
+export async function providerStatusAnswer(input:ChatInput,provider:ProviderName,snapshot:ProviderStatusSnapshot,signal:AbortSignal):Promise<AgentAnswer> {
+  const saved=snapshot.records.find(record=>record.provider===provider)
+  const selected=snapshot.selected?.provider===provider?snapshot.selected:undefined
+  const active=snapshot.selected||snapshot.records.find(record=>record.active)
+  const current=saved|| (selected?{...selected,active:true}:undefined)
+  const label=providerLabels[provider]
+  let answer:string,fact:string
+  if(!current) {
+    fact=`No saved ${label} connection is present for the signed-in account.`
+    answer=`I don't see a saved ${label} connection for your signed-in account. Open Settings → AI & Knowledge to connect it. This status reply used System Search and did not call a generation model.`
+  } else if(!(current.active||selected)) {
+    fact=`${label} is saved for the signed-in account but is not the active provider. ${active?`${providerLabels[active.provider]} is active.`:'No provider is active.'}`
+    answer=`${label} is saved for your signed-in account, but it isn't active. ${active?`${providerLabels[active.provider]} is the active provider.`:'No provider is currently active.'} Select ${label} in Settings → AI & Knowledge to use it. This status reply used System Search and did not call a generation model.`
+  } else if(current.testedAt) {
+    fact=`${label} is saved and active for the signed-in account. Selected model: ${current.model}. A generation test has succeeded.`
+    answer=`Yes. ${label} is saved and active for your signed-in account. The selected model is ${current.model}, and its generation test succeeded. Provider access and quota can change, so a previous test does not guarantee every later request. This status reply used System Search and did not call ${label}.`
+  } else {
+    fact=`${label} is saved and active for the signed-in account. Selected model: ${current.model}. No successful generation test is recorded.`
+    answer=`Yes. ${label} is saved and active for your signed-in account. The selected model is ${current.model}, but a generation request has not been tested yet. In Settings → AI & Knowledge, choose Test selected model; it sends one short request and uses provider quota. This status reply used System Search and did not call ${label}.`
+  }
+  const result=await lookupAnswer(input,[evidence('provider-status','Current account AI connection',fact)],signal,'system')
+  result.answer=`${answer} [1]`
+  result.verification=null
+  result.agentReport=agentReport(result.trace,{mode:result.mode,verification:null,sources:result.sources.length})
+  return result
+}
 export async function selfAccountAnswer(input:ChatInput,owner:Identity,subject:Identity,signal:AbortSignal){
   const signedIn=owner.role!=='guest'&&!owner.local
   const viewed=subject.supportActor?subject:owner
@@ -83,10 +126,12 @@ export async function socialProfileAnswer(input:ChatInput,sources:Evidence[],sig
 }
 
 /** Read-only System Search agent. Existing RLS helpers are the sole source of private data. */
-export async function systemLookup(input:ChatInput,owner:Identity,subject:Identity,signal:AbortSignal,options:{force?:boolean;allowWeb?:boolean}={}):Promise<AgentAnswer|null> {
+export async function systemLookup(input:ChatInput,owner:Identity,subject:Identity,signal:AbortSignal,options:{force?:boolean;allowWeb?:boolean;providerStatus?:ProviderStatusSnapshot}={}):Promise<AgentAnswer|null> {
   if (!options.force && !simpleLookup(input)) return null
   if (subject.role === 'guest' && (input.attachments.length || input.documentIds.length)) throw new ApiError(401, 'SIGN_IN_REQUIRED', 'Sign in to search private files. Public product guidance remains available.')
   if (!checkAppropriateUse(input.message,input.viewRole==='student'||input.viewRole==='guest'?input.viewRole:subject.role).allowed) return runAgents(input,subject,signal,{provider:'system-search',search:async()=>({evidence:[]})})
+  const statusProvider=!input.attachments.length&&!input.documentIds.length?providerStatusQuestion(input.message):null
+  if(statusProvider&&options.providerStatus)return providerStatusAnswer(input,statusProvider,options.providerStatus,signal)
   if(selfAccountQuestion(input.message))return selfAccountAnswer(input,owner,subject,signal)
   const friendly = options.force && !input.attachments.length && !input.documentIds.length ? quickReply(input.message) : null
   if (friendly) return lookupAnswer(input, [], signal, 'system', undefined, friendly)
