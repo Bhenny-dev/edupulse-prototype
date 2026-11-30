@@ -1,3 +1,4 @@
+import {draftPassagesScene} from './draft-passages-scenes'
 import { test, expect } from './fixtures'
 import { instructorCourseUI } from '../instructor-course-fixture'
 const folder = '../feature-documentation/system-manual/44-instructor-course-workspace'
@@ -56,3 +57,5 @@ test('assigned instructor dashboard and course topics with explicit content auth
   await page.screenshot({path:`${folder}/09-block-schedule.png`,animations:'disabled'})
   expect(fixture.forbidden).toEqual([])
 })
+
+test('source passages and direct reference URL',async({page})=>draftPassagesScene(page,false))

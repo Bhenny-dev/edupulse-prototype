@@ -393,15 +393,19 @@
     },
     {
       "path": "feature-documentation/system-manual/21-automatic-records-and-course-rosters/07-course-page.png",
-      "sha256": "49b9e5d1e1b17215ce6cdfe9fd021e2bd888d867af43380ce30334af728c9047",
+      "sha256": "49e226d20911f763cde8125786ddcc5605bae4ececde80ba61e8e95467071a4d",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-07T15:28:15.144502+00:00"
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-37-32-099Z-282256ae"
     },
     {
       "path": "feature-documentation/system-manual/21-automatic-records-and-course-rosters/06-syllabus-tabs.png",
-      "sha256": "ffb73fedee4d5e2abe4e6567cbfd55be4d75f5250934ddbf8436449876be4253",
+      "sha256": "b5ab2261afd8dcf6b0ff993445de9b04255a182c6f7baa7cef179d44beb8b3c1",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-07T15:28:15.150970+00:00"
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-37-32-099Z-282256ae"
     },
     {
       "path": "feature-documentation/system-walkthrough/09-restored-role-pages/01-instructor-dashboard.png",
@@ -579,9 +583,11 @@
     },
     {
       "path": "feature-documentation/system-manual/21-automatic-records-and-course-rosters/mobile-04-dashboard.png",
-      "sha256": "fa330a3367b7ba1fa8dab82c0969336ce023ae78ea274f1a841dc8ddb07429c8",
+      "sha256": "b5471dc0ca3136f8e77e91215330f97f5d9bf0850c08df65dfe50b1048e9fa39",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-07T15:41:38.067278+00:00"
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-37-32-099Z-282256ae"
     },
     {
       "path": "feature-documentation/system-walkthrough/02-shared-interface/02-search-overlay.png",
@@ -1191,15 +1197,19 @@
     },
     {
       "path": "feature-documentation/system-manual/21-automatic-records-and-course-rosters/04-background-update.png",
-      "sha256": "552b75d38c4be182637ad92f2907ecd210a81ad49897978bdcda8e2290e72d2c",
+      "sha256": "27cdbbd56768874ee2651d6d8108faf5b5a9853a0dfa59058d70ab77a0ea0b1a",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T07:04:40.119530+00:00"
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-37-32-099Z-282256ae"
     },
     {
       "path": "feature-documentation/system-manual/21-automatic-records-and-course-rosters/05-offline-cache.png",
-      "sha256": "2aa27e6518d30d92abc0610e3ae4106e497bcce7542c01ae7be5dfd98cf84167",
+      "sha256": "eda0f80537b9f86ac87f5690fe09780c9d4ab9f4a97e7c99c90c8f715c068d50",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T07:04:40.120569+00:00"
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-37-32-099Z-282256ae"
     },
     {
       "path": "feature-documentation/system-walkthrough/02-shared-interface/14-settings-data-and-privacy.png",
@@ -2830,45 +2840,51 @@
     },
     {
       "path": "feature-documentation/system-manual/21-automatic-records-and-course-rosters/01-course-students.png",
-      "sha256": "cac950359fc8b022bc2ed10fe3f2cd5cc1591903935aad52ce0a9711543a96ea",
+      "sha256": "3b178e96d8e06ee12276ccc62e9c8504f77dab181a8ee1fba182cf035e824e5f",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T02:35:38.983298+00:00",
-      "method": "Opened with view_image and checked current labels, course/block scope, score and section totals, confirmation controls, responsive layout and synthetic-data provenance. This is a Codex agent review, not human approval."
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-37-32-099Z-282256ae"
     },
     {
       "path": "feature-documentation/system-manual/21-automatic-records-and-course-rosters/02-change-block.png",
-      "sha256": "44520d48c0cb57960d840988733bb74f0983936dcce4698db0367fd997bdc56f",
+      "sha256": "62d00d3330a8b5d100646b881b6c0a3724d31b64afd7445907c6fbe28e8725d9",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T02:35:38.985536+00:00",
-      "method": "Opened with view_image and checked current labels, course/block scope, score and section totals, confirmation controls, responsive layout and synthetic-data provenance. This is a Codex agent review, not human approval."
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-37-32-099Z-282256ae"
     },
     {
       "path": "feature-documentation/system-manual/21-automatic-records-and-course-rosters/03-remove-membership.png",
-      "sha256": "2bad27a8be5ffec6f6cd1765bec64ca069bc4e5ffaa6c767a7ebe27b49778ee1",
+      "sha256": "e1652a70a0b62de2272ae6c19fddcc1d96ba099613d4946e1d834027aea9f8f9",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T02:35:38.987294+00:00",
-      "method": "Opened with view_image and checked current labels, course/block scope, score and section totals, confirmation controls, responsive layout and synthetic-data provenance. This is a Codex agent review, not human approval."
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-37-32-099Z-282256ae"
     },
     {
       "path": "feature-documentation/system-manual/21-automatic-records-and-course-rosters/mobile-01-course-students.png",
-      "sha256": "1de2eec7fde0a3c79df422c2ff81a13496542141af650b84931c9a9f031e6424",
+      "sha256": "9264bb0857e0deb270c2802ba7bf9cc73aecf2857418383e6dab45dfdc2ab7d9",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T02:35:38.988604+00:00",
-      "method": "Opened with view_image and checked current labels, course/block scope, score and section totals, confirmation controls, responsive layout and synthetic-data provenance. This is a Codex agent review, not human approval."
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-37-32-099Z-282256ae"
     },
     {
       "path": "feature-documentation/system-manual/21-automatic-records-and-course-rosters/mobile-02-change-block.png",
-      "sha256": "be08d5d22d0bfea64b9f38e8a28237cc2ed1d38bde2964b7f2730baaaeb7015f",
+      "sha256": "299649da2cc5b573fdaae25bec856cf7e33d1e0d2b3076ee4c8647f30acd825c",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T02:35:38.989738+00:00",
-      "method": "Opened with view_image and checked current labels, course/block scope, score and section totals, confirmation controls, responsive layout and synthetic-data provenance. This is a Codex agent review, not human approval."
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-37-32-099Z-282256ae"
     },
     {
       "path": "feature-documentation/system-manual/21-automatic-records-and-course-rosters/mobile-03-remove-membership.png",
-      "sha256": "24186d50811fff37c4d05cee1164a7eb3f6b49557ca4d0c5b82c5b7bc348c903",
+      "sha256": "c62ae7dfb88cc38b9145e4fdfc329a4ebf41aaf72f0bdcd8e2163acbbf9f7e83",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T02:35:38.991230+00:00",
-      "method": "Opened with view_image and checked current labels, course/block scope, score and section totals, confirmation controls, responsive layout and synthetic-data provenance. This is a Codex agent review, not human approval."
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-37-32-099Z-282256ae"
     },
     {
       "path": "feature-documentation/system-manual/37-instructor-monitoring/05-assessment-breakdown.png",
@@ -6260,6 +6276,54 @@
       "sha256": "93c0d1cb251d6fa9195bf59de053b7a4e618d083afc9ee91c4bcb6598894d1ba",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-11-29T11:12:58.182486+00:00"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/assessment-source-passage.png",
+      "sha256": "209c3f0f2deaca4f545af209caa6679fd8462596b7440b8c1ad82d3cb6373fe3",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-35-17-673Z-baed8211"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/attach-source-url.png",
+      "sha256": "13e75a17001862ec8906b51e339f1e5203d3b4c2fbf6f872c44a5e8a30091537",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-35-17-673Z-baed8211"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-assessment-source-passage.png",
+      "sha256": "661c0edc809bd455fc22db4fc313b14ddac13522df9f2119f9be3c6266e0a2a7",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-35-17-673Z-baed8211"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-attach-source-url.png",
+      "sha256": "3a77b0d39d35bcc3edb7afb99dd5f5f10f4f15395e136e5446bec7ee7b1052bb",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-35-17-673Z-baed8211"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-teaching-source-passage.png",
+      "sha256": "47d19e1bae3fd3659a3a908df6b476296999baa0fc10f971b52e8a02245294a9",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-35-17-673Z-baed8211"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/teaching-source-passage.png",
+      "sha256": "fc70a4f2840413c44e417a5a5b88cf1067792c15da5cdddd0378220752c722b6",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T02:39:22.000Z",
+      "method": "Codex agent opened the captured image and checked visible labels, role boundaries, layout and synthetic sample provenance against the matching System Manual guide. This is not a human approval.",
+      "captureRun": "2026-11-30T02-35-17-673Z-baed8211"
     }
   ]
 }

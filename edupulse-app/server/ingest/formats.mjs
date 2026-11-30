@@ -117,6 +117,37 @@ export function htmlToStructuredText(html) {
     .replace(/\n /g, '\n')
 }
 
+/** Select the publication body before converting HTML to structured text. @param {string} html */
+async function readablePage(html) {
+  const { parse, serialize } = await import('parse5')
+  const tree = parse(html)
+  const skip = new Set(['nav','footer','aside','form','dialog','script','style','noscript','template','iframe','svg'])
+  /** @type {import('parse5').DefaultTreeAdapterTypes.Element[]} */
+  const main = []
+  /** @type {typeof main} */
+  const articles = []
+  /** @param {import('parse5').DefaultTreeAdapterTypes.ParentNode} node */
+  function clean(node, insideContent = false) {
+    if (!node.childNodes) return
+    node.childNodes = node.childNodes.filter(child => {
+      if(!('tagName' in child))return true
+      const attrs = Object.fromEntries(child.attrs.map(attr => [attr.name, attr.value]))
+      const role = attrs.role || ''
+      if (skip.has(child.tagName) || (!insideContent && child.tagName==='header') || 'hidden' in attrs || attrs['aria-hidden'] === 'true' ||
+          /^(navigation|banner|contentinfo|complementary|dialog|advertisement)$/.test(role) ||
+          /(?:^|[\s_-])(?:cookie-banner|cookie-consent|advertisement|social-share|related-posts)(?:$|[\s_-])/i.test([attrs.class,attrs.id].join(' '))) return false
+      const isMain = child.tagName === 'main' || role === 'main'
+      const article = child.tagName === 'article'
+      if (!insideContent && (isMain || article)) (isMain ? main : articles).push(child)
+      clean(child, insideContent || isMain || article)
+      return true
+    })
+  }
+  clean(tree)
+  const roots = main.length ? main : articles.length ? articles : [tree]
+  return htmlToStructuredText(roots.map(node => serialize(node)).join('\n'))
+}
+
 /** @param {string} xml */
 const xmlText = xml => decodeEntities(xml)
 
@@ -287,7 +318,7 @@ export async function extractDocument(bytes, fileName) {
   else {
     const decoded = decodeText(bytes)
     meta = { encoding: decoded.encoding, ...citationMetadata(decoded.text, type.kind === 'html') }
-    text = type.kind === 'html' ? htmlToStructuredText(decoded.text) : decoded.text
+    text = type.kind === 'html' ? await readablePage(decoded.text) : decoded.text
   }
   if (pages) {
     const label = type.kind === 'pptx' ? 'Slide' : 'Page'

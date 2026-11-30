@@ -19,16 +19,15 @@ test('three syllabus tabs, Home destination and legacy roster link keep their wo
 test('directory registration, block editing and confirmed removal persist after reload', async ({ page }) => { await rosterWorkflow(page) })
 test('a failed confirmed save preserves selection and is never replayed automatically', async ({ page }) => {
   await page.clock.install(); const fixture = await automaticRecordsUI(page); fixture.failSave(true)
-  await page.goto('/#/student-monitoring'); await page.clock.runFor(400)
-  // Let the directory's intentional search debounce run on the controlled clock.
-  await page.getByText('Register course students',{exact:true}).click()
+  await page.goto('/#/student-monitoring')
+  await page.getByRole('button',{name:'Open IT 102 · BSIT-1A',exact:true}).click()
+  await page.getByText('Add students to this block',{exact:true}).click()
   await page.getByRole('button', { name: 'Choose students', exact: true }).click(); await page.clock.runFor(400)
   await page.getByRole('checkbox', { name: 'Select Riley Demo', exact: true }).check()
-  await page.getByLabel('Course for selected students', { exact: true }).selectOption('IT 102'); await page.getByRole('textbox', { name: 'Block section', exact: true }).fill('BSIT-1A')
   await page.getByRole('button', { name: 'Register selected students (1)', exact: true }).click()
   await expect(page.getByRole('alert').filter({ hasText: 'Synthetic save was not confirmed' })).toBeVisible()
   await page.clock.fastForward(180000)
-  expect(fixture.counts().puts).toBe(1); expect(fixture.counts().business).toBe(0)
+  expect(fixture.counts().classListCommands).toBe(1); expect(fixture.counts().puts).toBe(0); expect(fixture.counts().business).toBe(0)
   await expect(page.getByRole('checkbox', { name: 'Select Riley Demo', exact: true })).toBeChecked()
 })
 test('focus, timers and reconnect preserve cached records until manual refresh',async({page,context})=>{
@@ -41,8 +40,8 @@ test('focus, timers and reconnect preserve cached records until manual refresh',
   await page.evaluate(()=>{const channel=new BroadcastChannel('edupulse-records-fe67b9d2-719b-4b10-91cd-76031ab115fe');channel.postMessage('invalidate');channel.close()})
   await expect(page.getByText('Updates available',{exact:true})).toBeVisible();expect(fixture.counts().gets).toBe(before)
   const release=fixture.holdRead();await page.getByRole('button',{name:'Refresh records',exact:true}).click()
-  await expect.poll(()=>fixture.counts().gets).toBe(before+1);await expect(page.getByText('Synthetic saved activity',{exact:true})).toBeVisible()
-  release();await expect(page.locator('.academic-sync-status')).toHaveAttribute('data-records-state','ready');expect(fixture.counts().puts).toBe(0)
+  await expect.poll(()=>fixture.counts().gets).toBe(before+1);await expect(page.getByRole('button',{name:'Open course IT 102',exact:true})).toBeVisible()
+  release();await expect(page.locator('.academic-sync-status')).toHaveAttribute('data-records-state','ready');await expect(page.getByRole('button',{name:'Open course IT 102',exact:true})).toBeVisible();expect(fixture.counts().puts).toBe(0)
 })
 test('failed reads retain cache and retry only on explicit action',async({page})=>{
   await page.clock.install();const fixture=await automaticRecordsUI(page)
@@ -79,7 +78,7 @@ test('a delayed instructor read cannot populate the next admin role view', async
     await page.evaluate(()=>window.dispatchEvent(new CustomEvent('edupulse-records-change',{detail:{action:'academic',operation:'test-readback'}}))); await expect.poll(() => fixture.counts().gets).toBeGreaterThan(before)
     fixture.setRecords({ courses: [], enrollments: [], publications: [], attempts: [], accesses: [], events: [], notices: [] })
     await switchView('Student'); await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'No authorized academic records yet', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'No classes in this term', exact: true })).toBeVisible()
   } finally { release() }
   await expect(page.getByText('Synthetic saved activity', { exact: true })).toHaveCount(0)
   expect(fixture.counts().business).toBe(0)

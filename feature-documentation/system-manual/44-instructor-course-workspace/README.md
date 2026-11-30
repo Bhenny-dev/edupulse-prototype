@@ -207,3 +207,22 @@ Open a saved draft assessment in **Teaching Materials & Assessments** to ask Pul
 ![Two consecutive Monday classes in Week view](adjacent-class-meetings.png)
 
 ![Consecutive classes in the phone agenda](phone-adjacent-class-meetings.png)
+
+## Verify the sources of a generated draft
+
+1. Open **Teaching Materials & Assessments** and expand **Syllabus sources**. Open the actions for a reference. Use **Attach readable copy** for a local file or **Attach source link** to paste a public URL. Choose **Read and attach link** to save the readable text under the original citation. **Search and read sources** checks the listed citations. **Find other pages** lets you review a suggested alternative for an unreadable reference.
+2. Open the generated teaching material. Hover over **Source passage**, focus it with the keyboard, or tap it on a phone. The source note highlights the exact words that accompanied generation. It shows the reference title and available page or heading. Click to keep a passage open through a reload.
+3. Open a generated assessment draft. Each cited item offers **Source passage** beside its question number. The note identifies the preceding lesson and its section or uploaded filename. A topic assessment covers the materials since the previous assessment. An overall assessment covers the topic. A revised question or section needs fresh review when its wording changes.
+4. To change a question format, select the question for Pulse and ask for the desired format. Review the proposed edit, then apply or save it. A selected field shows a working outline while its edit is generated. The instructor reviews the draft before delivery.
+
+![Attach a public source URL to a citation](attach-source-url.png)
+
+![Attach a source URL on a phone](phone-attach-source-url.png)
+
+![Highlighted reference passage in a sample teaching section](teaching-source-passage.png)
+
+![Teaching source on a phone](phone-teaching-source-passage.png)
+
+![Highlighted lesson text for a sample assessment item](assessment-source-passage.png)
+
+![Assessment source on a phone](phone-assessment-source-passage.png)

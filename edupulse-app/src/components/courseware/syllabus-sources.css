@@ -26,3 +26,5 @@
 .syllabus-source-candidates ul { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
 .syllabus-source-candidates li { display:grid; gap:4px; }
 .syllabus-source-candidate-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.syllabus-source-candidates label { display:grid; gap:.3rem; }
+.syllabus-source-candidates input { width:100%; min-width:0; }

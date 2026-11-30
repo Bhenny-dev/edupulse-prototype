@@ -466,6 +466,10 @@ export default function Pulse() {
     const references=scheduled&&!planRequest({message:proposal.request}).sourceOnly?relatedSyllabi(syllabi,proposal.editor.data):[]
     let lastProgress=null,previewed=false,result
     const direct=proposal.editor.kind==='syllabus'
+    const path=proposal.target?.path
+    const field=path && focus?.field===path && focus.fieldElement?.isConnected ? focus.fieldElement : null
+    const priorBusy=field?.getAttribute('aria-busy')
+    if(field){field.dataset.generating='true';field.setAttribute('aria-busy','true')}
     try { result = await requestOperator({
     operation: 'revise', message: proposal.request, viewRole: user?.role || 'guest', editor: proposal.editor, section: proposal.section || 'all', context: `Page: ${location.pathname}. Selected component: ${proposal.target?.label || focus?.label || ''}. ${proposal.scopeFields ? `Selected section fields: ${proposal.scopeFields.join(', ')}. Only these fields are selected.` : ''} ${proposal.target ? `Editable field path: ${proposal.target.path}. Only this field is selected; retain the surrounding array and other fields.` : ''}`,
     history: conversationWindow(messages, 10000).history.slice(-8).map(item => ({ ...item, content: item.content.slice(0, 3000) })),
@@ -473,6 +477,7 @@ export default function Pulse() {
   }, signal,progress=>{lastProgress={...progress,references};if(direct){signal.throwIfAborted();const placed=applySyllabusDraft(proposal.editor,{courseOutline:progress.rows},user?.role);setDraftProgress(`${progress.rows.length} draft week${progress.rows.length===1?'':'s'} placed; continuing...`);previousSyllabusTask.current=syllabusTask(placed.after,syllabusScope,'courseOutline')}else previewed=previewEditorOutline(proposal.editor,{...lastProgress,phase:'working'},user?.role)})
       if(lastProgress&&!direct)previewEditorOutline(proposal.editor,{...lastProgress,phase:'complete'},user?.role)
     }catch(error){if(lastProgress&&!direct)try{previewEditorOutline(proposal.editor,{...lastProgress,phase:'stopped'},user?.role)}catch{/* The original editor may have unmounted. */}if(lastProgress&&direct)throw new Error(`${error.message} Completed draft weeks remain in the form. Save them, then ask Pulse to complete the remaining weeks.`);throw error}
+    finally { if(field){delete field.dataset.generating;if(priorBusy===null)field.removeAttribute('aria-busy');else field.setAttribute('aria-busy',priorBusy)} }
     if(previewed&&proposal.section==='courseOutline')return {...result,previewed:true}
     // Adding, removing or moving items changes the list itself, so a selected field cannot narrow it.
     return result.patch ? { ...result, patch: scopedEditorPatch(proposal.editor, result.patch, result.structural ? undefined : proposal.target?.path, proposal.scopeFields) } : result

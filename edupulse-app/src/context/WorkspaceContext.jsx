@@ -54,21 +54,21 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
       const remote = await aiRequest('workspace', 'GET', undefined, signal, background ? { query: { known: String(current.current.revision) } } : {})
       if (!mounted.current || signal?.aborted) return
       setMode(remote.mode); setRefreshAvailable(false)
-      if (remote.mode === 'preview') { setConflict(false); setJournal(previous => ({ ...previous, dirty: false })); return }
+      if (remote.mode === 'preview') { const next={...current.current,dirty:false};current.current=next;setConflict(false);setJournal(next);return }
       if (remote.unchanged && remote.revision === current.current.revision) { setConflict(false); return }
       const local = current.current
       if (remote.data && remote.revision === local.revision) base.current = remote.data
       if (!discard && local.dirty && remote.revision > local.revision && jsonValue(remote.data) === jsonValue(local.data)) {
-        base.current = remote.data; setConflict(false); setJournal({ data: local.data, revision: remote.revision, dirty: false }); return
+        const next={data:local.data,revision:remote.revision,dirty:false};base.current = remote.data;current.current=next;setConflict(false);setJournal(next);return
       }
       if (!discard && local.dirty && remote.revision !== local.revision) {
         if (remote.data && rosterOnlyChange(base.current, remote.data) && sameRoster(local.data, base.current)) {
-          base.current = remote.data; setConflict(false); setJournal({ data: withRoster(local.data, remote.data), revision: remote.revision, dirty: true }); return
+          const next={data:withRoster(local.data,remote.data),revision:remote.revision,dirty:true};base.current = remote.data;current.current=next;setConflict(false);setJournal(next);return
         }
         setConflict(true); setError('A newer saved workspace exists. Pending edits remain on this device. Export them before loading the latest copy.'); return
       }
       setConflict(false)
-      if (discard || !local.dirty) { base.current = remote.data || null; setJournal({ data: remote.data || local.data, revision: remote.revision, dirty: !remote.data && (local.data.syllabi.length > 0 || Object.keys(local.data.content).length > 0) }) }
+      if (discard || !local.dirty) { const next={data:remote.data||local.data,revision:remote.revision,dirty:!remote.data&&(local.data.syllabi.length>0||Object.keys(local.data.content).length>0)};base.current = remote.data || null;current.current=next;setJournal(next) }
     } catch (err) { if (mounted.current && !signal?.aborted) setError(err.message) }
     finally { if (mounted.current && !signal?.aborted) setLoading(false) }
   }, [])

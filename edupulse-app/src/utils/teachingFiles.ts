@@ -43,6 +43,7 @@ type AssessmentMaterial = { title?: string; content: { title?: string; readableT
 /** Resolve file text only for the authorized materials covered by an explicit assessment generation. */
 export async function readAssessmentMaterials(materials: AssessmentMaterial[], signal: AbortSignal) {
   const context: string[] = [], unavailable: string[] = []
+  const locations: {start:number;end:number;title:string;section:string}[]=[]
   const budget = 18000
   for (const [index, { content, title }] of materials.entries()) {
     signal.throwIfAborted()
@@ -50,16 +51,16 @@ export async function readAssessmentMaterials(materials: AssessmentMaterial[], s
     const limit = Math.floor((budget - context.join('\n\n').length) / (materials.length - index))
     const body = content.readableTeaching === false ? [] : (content.sections || []).flatMap(section => {
       const text = section.body?.replace(/^\s*\[[^\]]*\]\(https?:\/\/[^)]+\)\s*$/gim, '').trim()
-      return text && text !== 'Open the attached files.' && !/^(?:references|sources|bibliography)(?: \(continued\))?$/i.test(section.heading || '') ? [[section.heading, text].filter(Boolean).join('\n')] : []
+      return text && text !== 'Open the attached files.' && !/^(?:references|sources|bibliography)(?: \(continued\))?$/i.test(section.heading || '') ? [{label:section.heading||'',text}] : []
     })
-    const files: string[] = []
+    const files: {label:string;text:string}[] = []
     for (const file of content.attachments || []) {
       if (!file.path || !file.name || !canReadTeachingFile(file.name)) continue
-      if (files.join('\n\n').length >= limit) break
+      if (files.reduce((sum,file)=>sum+file.text.length,0) >= limit) break
       try {
         const bytes = await teachingFileBytes(file.path, signal)
         const text = (await readReferenceFile(new File([new Uint8Array(bytes)], file.name, { type: file.mime }), undefined, signal)).text.trim()
-        if (text) files.push(`${file.name}\n${text.slice(0, limit)}`)
+        if (text) files.push({label:file.name,text:text.slice(0,limit)})
         else unavailable.push(file.name)
       } catch (error) {
         signal.throwIfAborted()
@@ -68,7 +69,19 @@ export async function readAssessmentMaterials(materials: AssessmentMaterial[], s
       }
     }
     signal.throwIfAborted()
-    if (body.length || files.length) context.push([heading, ...files, ...body].join('\n\n').slice(0, Math.max(0, limit - 2)))
+    if (body.length || files.length) {
+      const offset=context.length ? context.join('\n\n').length+2 : 0
+      let block=heading
+      for(const part of [...files,...body]) {
+        const prefix='\n\n'+(part.label?part.label+'\n':'')
+        const text=part.text.slice(0,Math.max(0,limit-2-block.length-prefix.length))
+        if(!text)break
+        const start=offset+block.length+prefix.length
+        block+=prefix+text
+        locations.push({start,end:start+text.length,title:heading.slice(0,500),section:part.label.slice(0,500)})
+      }
+      if(locations.at(-1) && locations.at(-1)!.end>offset)context.push(block)
+    }
   }
-  return { text: context.join('\n\n'), unavailable }
+  return { text: context.join('\n\n'), unavailable, locations }
 }

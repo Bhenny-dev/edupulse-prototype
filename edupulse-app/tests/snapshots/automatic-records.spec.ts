@@ -17,5 +17,9 @@ test('automatic records: retained cache while updating and offline', async ({ pa
 })
 test('automatic records: focused syllabus tabs and Course page', async ({ page }) => {
   await automaticRecordsUI(page); await page.goto('/#/syllabus'); await expect(page.getByRole('button', { name: 'Syllabus Builder', exact: true })).toBeVisible(); await shot(page, '06-syllabus-tabs')
-  await unifiedCoursewareUI(page); await page.goto('/#/courseware'); await page.reload(); await expect(page.getByRole('table', { name: 'Courseware courses', exact: true })).toBeVisible(); await shot(page, '07-course-page')
+  await unifiedCoursewareUI(page); await page.goto('/#/courseware'); await page.reload()
+  const course = page.locator('.instructor-course-card').filter({ hasText: 'IT 102' }).first()
+  await expect(course).toBeVisible(); await course.click()
+  await page.getByRole('navigation', { name: 'Class sections' }).getByRole('button', { name: 'Teaching Materials & Assessments', exact: true }).click()
+  await expect(page.locator('[data-week="1"]')).toBeVisible(); await shot(page, '07-course-page')
 })

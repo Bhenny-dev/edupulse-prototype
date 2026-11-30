@@ -10,6 +10,7 @@ import { linkAttachment, linkProvider } from '../../utils/classroom'
 import { ASSESSMENT_FORMATS, requestedAssessmentFormat, writtenFormat } from '../../data/assessmentFormats'
 import { assessmentCoverage, topicEntries, weekTopics, teachingOrder, topicOverall } from '../../utils/instructorCourses'
 import AssessmentEditor from './AssessmentEditor'
+import { passageKey } from '../../lib/rag/draftPassages'
 import { LoadingStatus } from '../ui/LoadingFeedback'
 
 export default function TopicContentForm({ syllabus, week, topic, entries, type, afterId, overall = false, onSaved, onClose, onAttachSources }) {
@@ -62,7 +63,7 @@ export default function TopicContentForm({ syllabus, week, topic, entries, type,
         const source = type === 'assessment' ? await readAssessmentMaterials(covered, signal) : null
         if (source && !source.text.trim()) throw new Error('Add readable teaching text or a readable teaching file before generating this assessment.')
         const instruction = `${body.trim() || context}\n${source ? 'Write questions whose answers can be supported by the supplied teaching materials.' : 'Generate the teaching material from this topic and its teaching-learning activities.'}`
-        const options = { ...(allowLimited.current ? { allowLimitedSources: true } : {}), skipTypes: source ? ['material', 'activity'] : ['assessment', 'activity'], ...(source ? { topicAssessment: true, generatedTeaching: source.text } : {}) }
+        const options = { ...(allowLimited.current ? { allowLimitedSources: true } : {}), skipTypes: source ? ['material', 'activity'] : ['assessment', 'activity'], ...(source ? { topicAssessment: true, generatedTeaching: source.text, teachingLocations: source.locations } : {}) }
         const unread = source?.unavailable.length ? 'Some teaching attachments could not be read. Check that the draft can be answered from the readable materials.' : ''
         if (type !== 'assessment') {
           const result = await generateWeekDraft(scopedSyllabus, row.week, signal, instruction, options)
@@ -74,7 +75,7 @@ export default function TopicContentForm({ syllabus, week, topic, entries, type,
         }
         // R-I7 (G10): build the requested number of items in validated batches of up to 10. Each batch is told the
         // existing stems, duplicates are dropped, and the items already checked are kept if a later batch fails.
-        const target = Math.min(200, Math.max(3, Number(questionTotal) || 50)), seen = new Set(), questions = []
+        const target = Math.min(200, Math.max(3, Number(questionTotal) || 50)), seen = new Set(), questions = [], passages = []
         const stem = text => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
         let first = null, failure = null, stalled = 0
         while (questions.length < target && stalled < 2) {
@@ -89,6 +90,7 @@ export default function TopicContentForm({ syllabus, week, topic, entries, type,
           controller.current.signal.throwIfAborted()
           if (!created) { failure = new Error('A batch of questions was not completed.'); break }
           first ||= created
+          passages.push(...created.content.ai?.passages || [])
           const before = questions.length
           for (const question of created.content.questions || []) { const key = stem(question.text); if (key && !seen.has(key)) { seen.add(key); questions.push(question) } }
           stalled = questions.length === before ? stalled + 1 : 0
@@ -97,7 +99,7 @@ export default function TopicContentForm({ syllabus, week, topic, entries, type,
         if (kept.length < 3) throw failure || new Error('The requested draft was not completed. Existing content was preserved.')
         const short = kept.length < target ? `Generated ${kept.length} of ${target} questions${failure ? ` before an error: ${failure.message}` : ' before the model began repeating questions'}. Review these, then add more if needed.` : ''
         const warning = [first.content.ai?.warning, unread, short].filter(Boolean).join(' ')
-        await persist({ ...first.content, questions: kept, totalPoints: kept.length, title: heading, ai: { ...first.content.ai, ...(warning ? { warning } : {}) } }); return
+        await persist({ ...first.content, questions: kept, totalPoints: kept.length, title: heading, ai: { ...first.content.ai, passages: passages.filter(entry => kept.some(question => passageKey(question) === entry.key)), ...(warning ? { warning } : {}) } }); return
       }
       const attachments = []
       let extracted = ''

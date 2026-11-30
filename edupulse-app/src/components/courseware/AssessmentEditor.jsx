@@ -1,6 +1,7 @@
 import { Spinner } from '../ui/LoadingFeedback'
 import './contentEditing.css'
 import TeachingAttachments from './TeachingAttachments'
+import DraftSourceNote from './DraftSourceNote'
 import SourcePassageInspector from './SourcePassageInspector'
 import {ASSESSMENT_FORMATS,writtenFormat,assessmentLabel} from '../../data/assessmentFormats'
 import { useState } from 'react'
@@ -167,6 +168,7 @@ export default function AssessmentEditor({ content, onBack, isStudent = false, o
             <div key={q.id} className="assessment-question" data-source-section={qIdx}>
               <div className="assessment-question-header">
                 <span className="assessment-question-number">Question {qIdx + 1}</span>
+                {!isStudent&&<DraftSourceNote item={q} content={content}/>}
                 {!isStudent && (
                   <button
                     className="btn btn-ghost btn-sm"

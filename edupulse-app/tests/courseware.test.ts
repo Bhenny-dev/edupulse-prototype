@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { courseInput, courseOutput } from '../server/contracts.js'
-import { answerKeyCheck, draftCoursewareAgents, inventedLinks, keywordUse, outlineCoverage, repairDraft, withReferences } from '../src/lib/rag/courseware.js'
+import { answerKeyCheck, draftCoursewareAgents, draftCoursewareStep, inventedLinks, keywordUse, outlineCoverage, repairDraft, withReferences } from '../src/lib/rag/courseware.js'
 import { buildCourseInput } from '../src/utils/courseInput.js'
 import { tableOutline } from '../src/utils/syllabusParser.js'
 import type { AgentDeps, Evidence } from '../src/lib/rag/types.js'
@@ -237,4 +237,17 @@ test('section assessments use their teaching output, retain separate formats and
  const written=result.content.assessments?.[1]?.questions[0]
  assert.equal(written?.type,'short_answer');assert.ok(written&&'responseFormat' in written);assert.equal(written.responseFormat,'essay')
  for(const prompt of prompts.filter(value=>value.generationStep.startsWith('assessment')))assert.match(prompt.generatedTeaching||'',/Worked trace and practice/)
+ let attempts=0
+ const grounded=await draftCoursewareStep({...input,requireSourcePassages:true,stepKey:'lesson-1'},signal(),{...deps,
+   search:async()=>{throw Error('Unexpected library search')},
+   generate:async()=>{
+     const lesson=draft().material
+     const sourceQuote=++attempts===1?'A quotation absent from the file.':'A for loop repeats statements while a counter stays within a limit.'
+     return JSON.stringify({material:{...lesson,sections:lesson.sections.map(section=>({...section,sourceQuote}))}})
+   },
+ })
+ assert.equal(attempts,2)
+ assert.equal(grounded.passages?.length,3)
+ assert.equal(grounded.passages?.[0]?.location,'Page 1 · Loops')
+ assert.ok(grounded.content.material?.sections.every(section=>!('sourceQuote' in section)))
 })

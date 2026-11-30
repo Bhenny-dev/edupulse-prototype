@@ -19,6 +19,8 @@ export default function SyllabusSources({syllabus,defaultOpen=false,readOnly=fal
  const setSources=useCallback(rows=>setCache(previous=>({signature,rows:typeof rows==='function'?rows(previous?.signature===signature?previous.rows:[]):rows})),[signature,setCache])
  const [viewing,setViewing]=useWorkspaceViewState(`syllabus-source-reader:${syllabus.id}`,null)
  const [menu,setMenu]=useWorkspaceViewState(`syllabus-source-menu:${syllabus.id}`,null)
+ const [linkTarget,setLinkTarget]=useWorkspaceViewState(`syllabus-source-link:${syllabus.id}`,null)
+ const [link,setLink]=useState('')
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[removing,setRemoving]=useState(null)
  // T9.4: other public pages for a reference whose cited link or catalog record gave no readable text.
  const [candidates,setCandidates]=useState({})
@@ -52,6 +54,18 @@ export default function SyllabusSources({syllabus,defaultOpen=false,readOnly=fal
     <div className="syllabus-source-description"><strong>{title}</strong>{(authors||year||publisher)&&<span className="text-sm">{[authors,year?`(${year})`:'',publisher].filter(Boolean).join(' / ')}</span>}{row.metadataOnly&&<span className="text-sm">Possible catalog match; verify the edition.</span>}{row.metadataOnly&&<details><summary>Original syllabus citation</summary><p>{row.reference.title}</p></details>}{/^https?:\/\//i.test(row.snapshot?.url||row.reference.url)&&<a href={row.snapshot?.url||row.reference.url} target="_blank" rel="noreferrer" className="text-sm">Open source link</a>}
      <span className="text-sm text-muted">{row.metadataOnly?'Saved catalog/search listing - metadata only':row.snapshot?`Retained ${new Date(row.snapshot.created_at).toLocaleDateString()} · ${row.snapshot.versions} saved ${row.snapshot.versions===1?'version':'versions'}${row.snapshot.truncated?' · Partial searchable text':''}`:row.status==='unavailable'?'Source search or reading unavailable':row.status==='attachment-needed'?'Book metadata only · Attach a readable copy':'Link listed · Not read yet'}</span>
      {row.message&&(row.status==='unavailable'||row.snapshot)&&<span className="text-sm text-muted">{row.message}</span>}
+     {!readOnly&&row.key&&linkTarget===row.key&&<form className="syllabus-source-candidates" aria-label={`Attach link for ${title}`} onSubmit={event=>{
+       event.preventDefault()
+       void perform(async()=>{
+         const saved=await syllabusSources({operation:'attach-link',reference:row.reference,url:link.trim()})
+         setLinkTarget(null);setLink('')
+         const id=saved.sources?.[0]?.snapshot?.id
+         if(id)await indexSyllabusReference(id,syllabus.courseCode)
+       })
+     }}>
+       <label>Source URL<input className="form-input" type="url" required maxLength={2000} value={link} onChange={event=>setLink(event.target.value)} placeholder="https://" /></label>
+       <div className="ai-actions"><button className="btn btn-secondary btn-sm" type="button" disabled={busy} onClick={()=>{setLinkTarget(null);setLink('')}}>Cancel</button><button className="btn btn-primary btn-sm" disabled={busy}>Read and attach link</button></div>
+     </form>}
      {!readOnly&&candidates[row.key]&&<div className="syllabus-source-candidates" role="region" aria-label={`Other pages for ${title}`}>
       {candidates[row.key].candidates?.length?<><p className="text-sm text-muted">Open a page to check it. Using a page saves its text under this citation for your review; the syllabus citation stays as written.</p><ul>{candidates[row.key].candidates.map(page=><li key={page.url}><strong>{page.title}</strong>{page.snippet&&<span className="text-sm text-muted">{page.snippet}</span>}<span className="syllabus-source-candidate-actions"><a className="btn btn-ghost btn-sm" href={page.url} target="_blank" rel="noreferrer noopener">Open</a><button className="btn btn-secondary btn-sm" disabled={busy} onClick={()=>void perform(async()=>{await syllabusSources({operation:'attach-link',reference:row.reference,url:page.url});setCandidates(previous=>{const next={...previous};delete next[row.key];return next})})}>Use this page</button></span></li>)}</ul></>:<p className="text-sm text-muted">{candidates[row.key].message||'No other public page was found for this reference. Attach a readable copy instead.'}</p>}
      </div>}
@@ -59,7 +73,7 @@ export default function SyllabusSources({syllabus,defaultOpen=false,readOnly=fal
      ...(row.snapshot?[{label:'Download retained copy',icon:Download,onSelect:()=>void perform(()=>downloadRetainedSource(row.snapshot.id))}]:[]),
      ...(readOnly?[]:[{label:row.snapshot?'Search or read again':'Search or read source',icon:RefreshCw,onSelect:()=>void perform(()=>read(row.reference,true))}]),
      ...(!readOnly&&(!row.snapshot||row.metadataOnly)?[{label:'Find other pages',icon:Search,onSelect:()=>void perform(async()=>{const result=await syllabusSources({operation:'candidates',reference:row.reference});setCandidates(previous=>({...previous,[row.key]:result}))})}]:[]),
-     ...(!readOnly?[{label:'Attach readable copy',icon:Upload,onSelect:()=>{attachTarget.current=row.reference;fileInput.current?.click()}}]:[]),
+     ...(!readOnly?[{label:'Attach source link',icon:BookOpen,onSelect:()=>{setLink('');setLinkTarget(row.key)}},{label:'Attach readable copy',icon:Upload,onSelect:()=>{attachTarget.current=row.reference;fileInput.current?.click()}}]:[]),
      ...(!readOnly&&row.snapshot?[{label:'Remove retained version',icon:Trash2,onSelect:()=>setRemoving(row.snapshot)}]:[]),
     ]} /></div>
    </li>})}</ul>

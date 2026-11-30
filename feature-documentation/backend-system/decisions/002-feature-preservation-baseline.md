@@ -464,3 +464,7 @@ The owner reconfirms the Admin's ability to enter supported academic role views 
 ## 29 November 2026 ? Instructor timetables
 
 An instructor may teach several classes on one day. Their meetings must occupy disjoint time intervals in the same academic term. An ending time may equal the next starting time. Existing conflicts and unreadable imported times need approved corrections. Management can correct a saved block meeting without rebuilding its roster.
+
+## 30 November 2026 ? Verified source passages in instructor drafts
+
+Each new sourced section or assessment item carries an exact excerpt located in the evidence supplied to generation. Teaching citations identify the retained reference. Topic assessment citations identify a covered lesson section or readable file. Private AI metadata holds these excerpts so the learner projection retains its answer-review boundary. An explicit limited-source draft retains its coverage warning. A corrected or older draft may lack a verified excerpt.

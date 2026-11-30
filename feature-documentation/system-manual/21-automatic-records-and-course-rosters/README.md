@@ -8,7 +8,7 @@ The examples use synthetic account, directory, workspace and academic transports
 
 ![Three syllabus tabs](06-syllabus-tabs.png)
 
-The instructor navigation and page title now say **Course**. The existing course/week workspace, generated materials, assessments, review, publishing, document/presentation readers and three-dot action menus remain. The `/courseware` address and saved course/week links still work. Student navigation retains **My Courses**. An active approved syllabus is still required for generation and release.
+**Home** lists the instructor's assigned classes. Open a course card, then use **Teaching Materials & Assessments** to review the approved outline and its saved teaching materials and assessments. The former `/courseware` address returns instructors to **Home**; saved class links still open the matching class. Student navigation retains **My Courses**. An active approved syllabus is still required for generation and release.
 
 ![Course page](07-course-page.png)
 
@@ -18,7 +18,7 @@ Open **Student Monitoring**, then select the course/block card under its year-le
 
 ![Instructor course students](01-course-students.png)
 
-Use **Add students to this block → Choose students** to select registered accounts. The directory retains its search, year-level, department, program and pagination controls. The selected class locks **Course for selected students** and **Block section**. The outer **Register course students** control can register another class. **Register selected students** waits for a revision-checked save; failed saves retain the selection and require an explicit retry.
+Use **Add students to this block → Choose students** to select registered accounts for the selected assigned class. The directory retains its search, year-level, department, program and pagination controls. The selected course and block are locked so additions stay inside this class. To add students to another class, return to the handled classes and open that course/block first. **Register selected students** uses the confirmed class-list operation; failed saves retain the selection and require an explicit retry.
 
 **Import an EduSuite class list** expands the existing CSV, Excel, PDF, Word and text importer. It reads the actual file and previews rows before **Register Course**. Import failures leave the file/preview available. An email is required for account-based access; a name-only row does not create an account or grant access. Within a selected class, registration must match its course/block.
 

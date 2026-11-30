@@ -1,3 +1,4 @@
+import {draftPassagesScene} from './draft-passages-scenes'
 import { test, expect } from './fixtures'
 import { instructorCourseUI } from '../instructor-course-fixture'
 test('assigned instructor course topics on a phone', async ({ page }) => {
@@ -23,3 +24,5 @@ test('assigned instructor course topics on a phone', async ({ page }) => {
   await expect(page.getByRole('dialog',{name:'Delivery schedule for BSIT-1A'})).toBeVisible()
   await page.screenshot({path:'../feature-documentation/system-manual/44-instructor-course-workspace/10-mobile-block-schedule.png',animations:'disabled'})
 })
+
+test('source passages and direct reference URL on a phone',async({page})=>draftPassagesScene(page,true))

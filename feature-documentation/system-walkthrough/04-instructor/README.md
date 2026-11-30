@@ -241,3 +241,5 @@ The instructor class opens **Stream** at the latest opened week for its block. E
 Pulse offers an **Assigned block** selector for registrar `.xls` lists and **Review in the approved syllabus intake** for approved PDF or DOCX syllabi. In an open assessment editor, ask Pulse to elaborate a question's explanation and review its proposal before applying it. [Pulse actions](../../system-manual/09-pulse-actions/README.md)
 
 The weekly timetable places back-to-back classes at their recorded start and end times. **Agenda** lists their blocks and time ranges on the phone. [See the sample Monday timetable](../../system-manual/44-instructor-course-workspace/README.md#back-to-back-classes).
+
+Open **Syllabus sources** in the class drafting tab to attach a local file, supply a source URL or review a search result. **Source passage** opens the highlighted quotation behind a generated teaching section or assessment question. The instructor can pin the note and return to it on reload. [Verify the sources of a generated draft](../../system-manual/44-instructor-course-workspace/README.md#verify-the-sources-of-a-generated-draft).

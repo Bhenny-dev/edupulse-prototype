@@ -226,7 +226,7 @@ export async function generateCoursewareParts(input:CourseInput,signal?:AbortSig
     if(results.some(result=>result.step.key===part.key))continue
     options.onProgress?.(results.length,plan.length,part.key)
     const generatedTeaching=[input.generatedTeaching||'',...results.filter(result=>!part.sectionId||result.step.sectionId===part.sectionId).flatMap(result=>[...result.content.material?.sections||[],...result.content.activity?.sections||[]].map(section=>section.heading+'\n'+section.body))].join('\n\n').slice(0,18000)
-    const scoped={...input,...(part.type==='assessment'?{generatedTeaching}:{}),planVersion:COURSEWARE_PLAN_VERSION,stepKey:part.key}
+    const scoped={...input,requireSourcePassages:true as const,...(part.type==='assessment'?{generatedTeaching}:{}),planVersion:COURSEWARE_PLAN_VERSION,stepKey:part.key}
     try {
       if(aiPreference()!=='browser')results.push({...await aiRequest<Awaited<ReturnType<typeof draftCoursewareStep>>>('courseware','POST',scoped,signal),step:part})
       else {

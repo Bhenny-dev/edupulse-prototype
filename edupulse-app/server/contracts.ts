@@ -37,6 +37,8 @@ export const referencesInput = z.object({ topic: z.string().trim().min(2).max(20
 export const courseInput = z.object({
   sections:z.array(z.object({id:z.string().max(120),ilos:z.string().max(5000),contents:z.array(z.string().max(2000)).max(40),activities:z.string().max(5000),assessments:z.string().max(5000),assessmentTypes:z.array(z.string().max(300)).max(10)})).max(12).optional(),
   generatedTeaching:z.string().max(18000).optional(),
+  teachingLocations:z.array(z.object({ start:z.number().int().min(0).max(18000),end:z.number().int().min(1).max(18000),title:z.string().max(500),section:z.string().max(500) })).max(500).optional(),
+  requireSourcePassages:z.literal(true).optional(),
   topicAssessment:z.literal(true).optional(),
   // R-I6: the instructor confirmed generating with insufficient source context; the draft carries a warning.
   allowLimitedSources:z.literal(true).optional(),
@@ -62,10 +64,11 @@ export const courseInput = z.object({
     resources: z.array(z.object({ name: z.string().trim().min(1).max(300), url: z.string().max(500).default('') })).max(10).default([]),
   }).default({ activities: '', assessments: '', teachingMaterials: [], resources: [] }),
 })
-const section = z.object({ heading: z.string().min(1).max(160), body: z.string().min(20).max(8000) })
+const sourceQuote=z.string().max(400).optional()
+const section = z.object({ heading: z.string().min(1).max(160), body: z.string().min(20).max(8000),sourceQuote })
 export const courseDocument = z.object({ title: z.string().min(1).max(240), sections: z.array(section).min(2).max(8) })
 const doc=courseDocument
-const questionFields={text:z.string().min(10).max(1600),topic:z.string().max(2000).optional(),explanation:z.string().min(15).max(2000)}
+const questionFields={text:z.string().min(10).max(1600),topic:z.string().max(2000).optional(),explanation:z.string().min(15).max(2000),sourceQuote}
 const multipleChoice=z.object({...questionFields,type:z.literal('multiple_choice').optional(),options:z.array(z.string().min(1).max(600)).length(4).refine(values=>new Set(values.map(value=>value.trim().toLowerCase())).size===4,'Options must be distinct'),correctIndex:z.number().int().min(0).max(3)})
 const trueFalse=z.object({...questionFields,type:z.literal('true_false'),options:z.array(z.string()).length(2).refine(values=>values[0]==='True'&&values[1]==='False','True/false choices must be True, False in order'),correctIndex:z.number().int().min(0).max(1)})
 const writtenResponse=z.object({...questionFields,type:z.literal('short_answer'),responseFormat:z.enum(['enumeration','identification','essay','matching','follow_along']).optional(),options:z.array(z.string()).length(0).default([]),correctIndex:z.literal(0).optional()})

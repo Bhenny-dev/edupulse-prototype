@@ -2,6 +2,7 @@ import './contentEditing.css'
 import TeachingAttachments from './TeachingAttachments'
 import OriginalDocument from './OriginalDocument'
 import { teachingFileKind } from '../../utils/teachingFiles'
+import DraftSourceNote from './DraftSourceNote'
 import SourcePassageInspector from './SourcePassageInspector'
 import { downloadMaterialPdf } from '../../utils/pdfExport'
 import { Spinner } from '../ui/LoadingFeedback'
@@ -162,7 +163,7 @@ export default function DocumentViewer({ content, onBack, isStudent = false, rea
         )}
 
         {/* Sections */}
-        {!isStudent&&!editing?<SourcePassageInspector content={content}><div className="doc-viewer-body">{sections?.map((section,idx)=><div key={idx} className="doc-viewer-section" data-source-section={idx} data-pulse-field={`sections.${idx}.body`} data-pulse-target={`Section ${idx+1}: ${section.heading}`}><h2 className="doc-viewer-heading">{section.heading}</h2>{renderBody(section.body,idx,false)}</div>)}</div></SourcePassageInspector>:<div className="doc-viewer-body">
+        {!isStudent&&!editing?<SourcePassageInspector content={content}><div className="doc-viewer-body">{sections?.map((section,idx)=><div key={idx} className="doc-viewer-section" data-source-section={idx} data-pulse-field={`sections.${idx}.body`} data-pulse-target={`Section ${idx+1}: ${section.heading}`}><h2 className="doc-viewer-heading">{section.heading}</h2>{renderBody(section.body,idx,false)}<DraftSourceNote item={section} content={content}/></div>)}</div></SourcePassageInspector>:<div className="doc-viewer-body">
           {sections?.map((section, idx) => (
             <div key={idx} className="doc-viewer-section" data-source-section={idx} data-pulse-target={`Section ${idx + 1}: ${section.heading}`} data-pulse-field={`sections.${idx}.body`}>
               {editing ? (

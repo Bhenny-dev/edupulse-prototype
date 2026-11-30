@@ -6,7 +6,7 @@ test.setTimeout(60_000)
 test('assigned-only course cards, separate syllabus and an empty assigned course intake work on reload', async ({ page, isMobile }) => {
   const fixture = await instructorCourseUI(page)
   await page.goto('/#/dashboard')
-  await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible({timeout:20000})
   if (isMobile) await page.getByRole('button', { name: 'Open menu', exact: true }).click()
   await expect(page.getByRole('navigation', { name: isMobile ? 'Mobile navigation' : 'Main navigation' }).getByRole('link', { name: 'Syllabus', exact: true })).toBeVisible()
   if (isMobile) await page.getByRole('button', { name: 'Close menu', exact: true }).click()
@@ -97,7 +97,7 @@ test('topic AI assessment reads the covered teaching file before drafting and ne
     const result = await draftCoursewareStep(request, AbortSignal.timeout(10000), {
       provider: 'controlled teaching fixture',
       search: async () => { throw new Error('Unexpected unrelated research') },
-      generate: async () => JSON.stringify({ assessment: { title: 'Source-based check', questions: [1, 2, 3].map(index => ({ text: `Trace ${index} stops when marker 99 appears.`, type: 'true_false', topic: 'Variables and named values', options: ['True', 'False'], correctIndex: 0, explanation: 'Marker 99 ends the loop before the count changes.' })) } }),
+      generate: async () => JSON.stringify({ assessment: { title: 'Source-based check', questions: [1, 2, 3].map(index => ({ sourceQuote: teaching, text: `Trace ${index} stops when marker 99 appears.`, type: 'true_false', topic: 'Variables and named values', options: ['True', 'False'], correctIndex: 0, explanation: 'Marker 99 ends the loop before the count changes.' })) } }),
     })
     await route.fulfill({ json: result })
   })
@@ -120,11 +120,13 @@ test('topic AI assessment reads the covered teaching file before drafting and ne
   await form.getByRole('combobox', { name: 'Assessment type' }).selectOption('true_false')
   await form.getByLabel('Number of questions').fill('3')
   await form.getByRole('button', { name: 'Generate draft' }).click()
-  const assessment = () => Object.values((fixture.getWorkspace() as { content: Record<string, { status: string; content: { overallAssessment?: boolean; coverage: { materialIds: string[] }; questions: { text: string }[] } }> }).content).find(item => item.content.overallAssessment)
+  const assessment = () => Object.values((fixture.getWorkspace() as { content: Record<string, { status: string; content: { overallAssessment?: boolean; ai: {passages: {quote:string;location:string}[]}; coverage: { materialIds: string[] }; questions: { text: string }[] } }> }).content).find(item => item.content.overallAssessment)
   await expect.poll(() => assessment()?.status, { timeout: 20000 }).toBe('draft')
   const saved = assessment()!
   expect(saved.content.coverage.materialIds).toEqual(['lesson'])
   expect(saved.content.questions[0].text).toContain('marker 99')
+  expect(saved.content.ai.passages[0]).toMatchObject({quote:teaching, location:'loop-notes.txt'})
+  expect(saved.content.questions[0]).not.toHaveProperty('sourceQuote')
   expect(generations).toBe(1)
   await page.reload()
   await expect(page.getByRole('dialog', { name: /overall assessment/i })).toBeVisible()
@@ -305,7 +307,7 @@ const batchRun = async (page: any, total: string, failSecond: boolean) => {
     const call = calls
     const result = await draftCoursewareStep(request, AbortSignal.timeout(10000), {
       provider: 'controlled batch fixture', search: async () => ({ evidence: [] }),
-      generate: async () => JSON.stringify({ assessment: { title: 'Variables check', questions: Array.from({ length: request.questionCount }, (_, index) => ({ text: `Batch ${call} item ${index + 1}: a variable stores a value that later steps read.`, type: 'true_false', topic: 'Variables and named values', options: ['True', 'False'], correctIndex: 0, explanation: 'A variable stores a value for later steps.' })) } }),
+      generate: async () => JSON.stringify({ assessment: { title: 'Variables check', questions: Array.from({ length: request.questionCount }, (_, index) => ({ sourceQuote: 'A variable stores a value.', text: `Batch ${call} item ${index + 1}: a variable stores a value that later steps read.`, type: 'true_false', topic: 'Variables and named values', options: ['True', 'False'], correctIndex: 0, explanation: 'A variable stores a value for later steps.' })) } }),
     })
     await route.fulfill({ json: result })
   })
