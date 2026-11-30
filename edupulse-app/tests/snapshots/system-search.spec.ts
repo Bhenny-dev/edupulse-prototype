@@ -51,6 +51,21 @@ test('keyless system answers, spelling suggestions and sourced web images',async
   await page.getByTitle('Dark mode',{exact:true}).click();await expect(page.locator('html')).toHaveClass(/dark-mode/);await panel.screenshot({path:`${folder}/04-dark-web-images.png`,animations:'disabled'})
 })
 
+test('built-in product guide citation is labelled as general help, not course evidence',async({page})=>{
+ await systemSearchUI(page);await page.goto('/#/dashboard');await page.getByRole('button',{name:'Open Pulse assistant'}).click()
+ const panel=page.getByRole('dialog',{name:'Pulse',exact:true})
+ await panel.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill('How do I publsih a syllabus?')
+ await panel.getByRole('button',{name:'Send',exact:true}).click()
+ await panel.getByRole('button',{name:'Open source 1',exact:true}).first().click()
+ const reference=page.getByRole('dialog',{name:'System source reference',exact:true})
+ await expect(reference).toContainText('Built-in EduPulse product guide')
+ await expect(reference).toContainText('No file page or section was recorded')
+ await expect(reference).toContainText('general product help, not an attached course reference')
+ await expect(reference).not.toContainText('Current accessible source')
+ await expect(reference.getByRole('link')).toHaveCount(0)
+ await reference.screenshot({path:'../feature-documentation/system-manual/05-ask-pulse/06-built-in-product-guide.png',animations:'disabled'})
+})
+
 test('unavailable public image keeps its source and attribution links',async({page})=>{
   const fixture=await systemSearchUI(page);fixture.breakImages()
   await page.goto('/#/dashboard');await page.getByRole('button',{name:'Open Pulse assistant'}).click()

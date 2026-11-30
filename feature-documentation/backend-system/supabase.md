@@ -372,3 +372,7 @@ Migration `20261128000000_automatic_material_reading_progress.sql` adds nullable
 ## Admin management paging
 
 Migration `20261128102811_page_management_admin_support.sql` adds `academic.read.page` to the existing invoker support gateway. An explicit resource allowlist defines stable row order, and each call verifies the selected staff role before reading. The route uses the existing directory and faculty functions and retains the established scope of Dean-only activity records.
+
+## Admin student demonstration answer review
+
+Apply `20261130110000_admin_demonstration_answer_review.sql` before deploying the matching academic API and student UI. It adds only `feedback` to the existing Admin demonstration gateway. The function verifies the live Admin, current selected student, saved attempt, `is_test`, and matching `admin_actor_id`; it authorizes the exact publication version and writes the support/audit record under Admin claims. It temporarily switches to the selected student's claims only to read that student's own attempt and call the existing version-bound feedback RPC, restoring claims on every path. No key table grant or unlabelled feedback route is added. See [release validation](../versions/2026-11-30-source-provenance-admin-review/validation/results.md).

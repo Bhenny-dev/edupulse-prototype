@@ -6376,6 +6376,62 @@
       "reviewedAt": "2026-11-30T09:02:04Z",
       "method": "Opened the exact image with view_image; its hash matches the previously inspected capture. Confirmed readable synthetic values in all five editable Course Outline controls and no private records.",
       "captureRun": "2026-11-30T09-01-11-375Z-a938e860"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/04-material-form.png",
+      "sha256": "eee01bfc10743ff277ec82861812cc3ac4d798180131bfb972cf362878aaf8ea",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T11:13:46Z",
+      "method": "Opened with view_image; checked visible labels, source provenance, saved score, matching response and layout. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/06-source-popover.png",
+      "sha256": "0203d873fe7ae18edfa20fb66f0bdbdc80dbe54807e2446a5fd4c24cab6a0143",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T11:13:46Z",
+      "method": "Opened with view_image; checked visible labels, source provenance, saved score, matching response and layout. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/08-block-sections.png",
+      "sha256": "d0a5b948510ed36ce15a82064f13ed84f1129922c89b066e4d9394c31fcc3395",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T11:13:46Z",
+      "method": "Opened with view_image; checked visible labels, source provenance, saved score, matching response and layout. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/09-block-schedule.png",
+      "sha256": "623743e43e5924eaa43fd99c4a0e49be8e313ff181d230339422b1f8ac6b55d0",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T11:13:46Z",
+      "method": "Opened with view_image; checked visible labels, source provenance, saved score, matching response and layout. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/11-page-reader.png",
+      "sha256": "7b8220758acd9adce00a600b1f786b5607ebff998207a7d93d17c8d312dc15c9",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T11:13:46Z",
+      "method": "Opened with view_image; checked visible labels, source provenance, saved score, matching response and layout. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/20-ai-assessment-sources.png",
+      "sha256": "fbddac1962b5bedb88c139b92205eb2fc749429bc1d18f14177b93c5a160ad50",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T11:13:46Z",
+      "method": "Opened with view_image; checked visible labels, source provenance, saved score, matching response and layout. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/05-ask-pulse/06-built-in-product-guide.png",
+      "sha256": "fdfb72f22aa7232925f5af9e184910de7bd04294239c8f72746520518216dbdb",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T11:13:46Z",
+      "method": "Opened with view_image; checked visible labels, source provenance, saved score, matching response and layout. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/15-admin-assessment-review.png",
+      "sha256": "67885dc435d7f8a3b0465f10a40d4d26bea2eb82fc013db54d6b184dea391e1b",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T11:13:46Z",
+      "method": "Opened with view_image; checked visible labels, source provenance, saved score, matching response and layout. This is not a human approval."
     }
   ]
 }

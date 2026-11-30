@@ -4,6 +4,8 @@ Delivered assessments use radio choices for multiple choice and true or false, a
 
 Signed-in students use **Home**, **Schedule**, **Practice Assessments** and **Performance**. Students see only what is published to their block, and Pulse guides them without answering assessment items.
 
+In a verified Admin student support view, explicit assessment submissions are saved as attributed demonstrations. The **Scores** tab displays the saved result and authorized answer review after submission. Written formats such as matching remain pending instructor marking.
+
 The preview Performance captures display **Sample performance data · Preview only · Institutional grades remain in EduSuite.** Signed-in students see their own saved attempts and enrolled publications. [Authenticated records](../08-authenticated-records/README.md).
 
 ## 1. Student Home
@@ -20,7 +22,7 @@ Choose **Join Class** next to **Academic term** to enter the seven-character cod
 
 Authenticated students see enrollment summary cards and their own course cards, labelled with the handling instructor and recorded curriculum metadata. Selecting a card opens that course's delivered materials and assessments. Material reading is usable while its first-open recording saves. Scroll through **Document** to update the passive reading bar. The selected course shows the saved percentage, or **Done** after you reach the end. Pending subjects show assignment status without draft content. [Manual 41](../../system-manual/41-student-learning/README.md#open-an-enrolled-course) documents reading and reload.
 
-In the enrolled class, **Stream** combines posts and weekly learning resources. An announcement appears before or inside its assigned week or topic. The materials precede the assessments that cover them. **Performance** shows course-level scores, assessment status and material access. An assessment opens in a page modal with **Assessment** and **Scores**. [Student class steps](../../system-manual/41-student-learning/README.md#open-an-enrolled-course).
+In the enrolled class, **Stream** combines posts and weekly learning resources. An announcement appears before or inside its assigned week or topic. The materials precede the assessments that cover them. **Performance** shows course-level scores, assessment status and material access. An assessment opens in a page modal with **Assessment** and **Scores**. After the verified Admin submits a labelled student demonstration, this view shows its score and available answer feedback; written formats remain pending marking. [Student class steps](../../system-manual/41-student-learning/README.md#open-an-enrolled-course).
 
 ## 3. Practice Assessments
 

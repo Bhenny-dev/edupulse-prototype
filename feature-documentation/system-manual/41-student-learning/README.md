@@ -51,6 +51,10 @@ The current administrative allocation caps Years 1-3 at ten subjects each. Year 
 
 Select a student through the verified Admin account picker. The selected student learning pages provide material, assessment and practice actions directly; there is no additional checkbox or yellow demonstration panel. New opens, reading progress, assessment sessions/responses and practice attempts use the selected student's current enrollment and release rules, retain their test flag in storage and record the Admin actor, without a visible test badge. Real student work cannot be relabelled or replaced by a demonstration. Instructor attempt limits and marking still apply.
 
+An Admin can start and submit an assessment from this student view. The response is saved as a labelled demonstration for the selected student. The **Scores** tab shows the saved objective score and published answers immediately. For matching and other written questions, it shows the saved response and any published expected answer or marking guide; the score remains pending until an instructor marks it. Reload reads that saved attempt without submitting again. An Admin demonstration does not create a learner mark.
+
+![Admin student assessment demonstration with the saved score, submitted choice and published answer](15-admin-assessment-review.png)
+
 A reload restores the authorized course or reader without recreating an action. **Account menu > Switch view > System Admin** exits; the bottom support indicator and its return shortcut are removed. Ordinary students cannot enable an Admin delegation by posting a subject or actor ID; live Admin and selected-account verification remains on the database boundary.
 
 The owner-authorized data exercise covers one enrolled approved course per student in Weeks 1-3, plus allowed labelled retakes where needed for topic examples. All Weeks 4-5 assessments remain untouched for manual testing. Independent learner completion is never claimed. [Release validation](../../versions/2026-11-13-student-learning/validation/results.md) records the current aggregate evidence.

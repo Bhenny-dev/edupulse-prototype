@@ -96,8 +96,8 @@ export function OpenedPublication({ pageModal=false, adminTest=false, readingExi
         {' '}Attempt {latest.attempt_no || 1} of {policy.maxAttempts || 1}. {latest.attempt_no >= (policy.maxAttempts || 1) ? 'No attempts left.' : 'Your latest submitted attempt is shown.'}
       </div>}
       {scores&&latest&&<Table headers={['Submitted','Raw score','Version']} rows={[[new Date(latest.submitted_at).toLocaleString('en-PH',{timeZone:'Asia/Manila'})+' (Philippine time)',latest.grading_status==='pending_review'?'Pending Review':`${latest.score}/${latest.max_score}`,'Current published version']]}/>}
-      {scores&&latest&&(isStudent&&latest.id&&!adminTest&&attempt
-        ? <AnswerReview attempt={latest} questions={questions}/>
+      {scores&&latest&&(isStudent&&latest.id&&attempt
+        ? <AnswerReview attempt={latest} questions={questions} adminTest={adminTest}/>
         : <RecordedAnswers attempt={latest} questions={questions}/>)}
       {canRead&&canAttempt&&attempt&&attempt.grading_status!=='pending_review'&&(attempt.attempt_no || 1)<(policy.maxAttempts || 1)&&!expired&&<button aria-busy={Boolean(busy)} className="btn btn-secondary mt-16" disabled={busy} onClick={onRetake}>{busy && <Spinner />} Start next allowed attempt</button>}
       {scores&&canAttempt&&attempt&&<div className="mt-24"><label className="academic-filter">Appeal to instructor<textarea className="form-input" maxLength={2000} value={appeal} onChange={event=>setAppeal(event.target.value)}/></label><button aria-busy={Boolean(appealing)} className="btn btn-secondary mt-16" disabled={!appeal.trim()||busy||appealing} onClick={sendAppeal}>{appealing && <Spinner />} {appealing ? 'Saving appeal…' : 'Submit appeal'}</button>{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}</div>}

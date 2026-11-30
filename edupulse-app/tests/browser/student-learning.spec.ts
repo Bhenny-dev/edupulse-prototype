@@ -1,5 +1,5 @@
 ﻿import {test,expect} from '@playwright/test'
-import {studentLearningScene,studentLearningUI,courseContentDialogScene} from '../student-learning-ui'
+import {studentLearningScene,studentLearningUI,courseContentDialogScene,adminAssessmentDemoScene} from '../student-learning-ui'
 test('student enrolled course cards, reading, generated practice and repeat progress',async({page})=>{test.setTimeout(60000);await studentLearningScene(page)})
 test('Admin student actions keep attribution without the removed header controls and reload never replays writes',async({page})=>{
  test.setTimeout(60000);await studentLearningUI(page,true);const commands:any[]=[]
@@ -17,6 +17,8 @@ test('Admin student actions keep attribution without the removed header controls
  await quiz.getByRole('button',{name:'Start assessment',exact:true}).click()
  await expect.poll(()=>commands.some(c=>c.operation==='start'&&c.adminTest)).toBe(true)
 })
+
+test('Admin student assessment demonstrations save the response and reveal the score and answer review',async({page})=>{await adminAssessmentDemoScene(page)})
 
 test('course tabs and separate readers restore without replay and every question shares one view',async({page})=>{await courseContentDialogScene(page)})
 test('practice from a finished quiz lists only submitted quizzes, sends the quiz as its source and explains when none exist',async({page})=>{

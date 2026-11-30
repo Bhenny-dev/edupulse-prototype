@@ -23,7 +23,7 @@ export function RecordedAnswers({attempt, questions}) {
 
 /** The student's answer review for one recorded attempt (owner specification I3). The database releases the key only for
  *  the student's own submitted attempt and never while a later attempt is open, so this component only renders what it is given. */
-export default function AnswerReview({ attempt, questions }) {
+export default function AnswerReview({ attempt, questions, adminTest = false }) {
   const [state, setState] = useState({ loading: true, error: '', review: null })
   const pending = useRef(null)
   const load = useCallback(async () => {
@@ -32,12 +32,12 @@ export default function AnswerReview({ attempt, questions }) {
     pending.current = request
     setState({ loading: true, error: '', review: null })
     try {
-      const review = await aiRequest('academic', 'POST', { operation: 'feedback', attempt: attempt.id }, request.signal)
+      const review = await aiRequest('academic', 'POST', { operation: 'feedback', attempt: attempt.id, ...(adminTest ? { adminTest: true } : {}) }, request.signal)
       if (!request.signal.aborted) setState({ loading: false, error: '', review })
     } catch (failure) {
       if (!request.signal.aborted) setState({ loading: false, error: failure.message || 'The answer review could not be loaded.', review: null })
     }
-  }, [attempt.id])
+  }, [attempt.id, adminTest])
   // A re-marked attempt (new score or status) loads its review again.
   useEffect(() => { void load(); return () => pending.current?.abort() }, [load, attempt.score, attempt.grading_status])
   const { loading, error, review } = state
@@ -56,8 +56,9 @@ export default function AnswerReview({ attempt, questions }) {
           <p><strong>{question?.text ? `${item.index + 1}. ${question.text}` : `Question ${item.index + 1}`}</strong> <span className={`academic-answer-status ${item.status}`}>{STATUS[item.status] || item.status}</span></p>
           <p className="text-sm assessment-recorded-answer">Your answer: {written ? item.response : optionText(question, item.response) || 'No answer recorded'}</p>
           {!written && optionText(question, item.correctIndex) && <p className="text-sm">Correct answer: {optionText(question, item.correctIndex)}</p>}
+          {written && adminTest && attempt.is_test === true && item.explanation && <p className="text-sm">Expected answer and instructor marking guide: {item.explanation}</p>}
           {written && item.status === 'awaiting_review' && <p className="text-sm text-muted">Your instructor marks written responses; this question’s point is pending.</p>}
-          {item.explanation ? <p className="text-sm">Why: {item.explanation}</p> : item.status === 'incorrect' && <p className="text-sm text-muted">No explanation was added for this question.</p>}
+          {item.explanation && !(written && adminTest && attempt.is_test === true) ? <p className="text-sm">Why: {item.explanation}</p> : !item.explanation && item.status === 'incorrect' && <p className="text-sm text-muted">No explanation was added for this question.</p>}
         </li>
       })}</ol>
     </>}

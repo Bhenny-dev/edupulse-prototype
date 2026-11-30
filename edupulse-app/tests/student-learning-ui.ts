@@ -15,6 +15,59 @@ export async function studentLearningUI(page:Page,support=false){
  })
  return {store,sets,attempts,commands}
 }
+export async function adminAssessmentDemoScene(page:Page,shot:()=>Promise<unknown>=async()=>{}){
+ const fixture=await studentLearningUI(page,true),records=fixture.store.records
+ records.attempts=[];records.sessions=[]
+ const publication=records.publications.find((item:any)=>item.type==='assessment')!
+ const questions=(publication.content as any).questions
+ questions[2]={...questions[2],type:'short_answer',responseFormat:'matching',text:'Match terms to their roles.\n\n1. Criterion\n2. Observation\n3. Limitation\n\nA. A factor that restricts the conclusion\nB. The standard used to evaluate a result\nC. What actually happened during the application',options:[],explanation:'Expected pairs are 1-B, 2-C and 3-A.'}
+ const studentId='22222222-2222-4222-8222-222222222222',studentEmail='sample1@example.invalid'
+ const commands:any[]=[]
+ await page.route('**/api/ai?action=academic',async route=>{
+  if(route.request().method()==='GET')return route.fulfill({json:records})
+  const command=route.request().postDataJSON();commands.push(command)
+  if(command.operation==='start'){
+   const session={id:'88888888-1111-4111-8111-111111111111',publication_id:publication.id,source_version:String(publication.source_version),attempt_no:1,started_at:new Date().toISOString()}
+   records.sessions!.push({...session,student_id:studentId,student_email:studentEmail})
+   return route.fulfill({json:session})
+  }
+  if(command.operation==='respond'){
+   const questionScores=questions.map((question:any,index:number)=>question.type==='short_answer'?0:command.responses[index]===0?1:0)
+   const attempt={id:'99999999-1111-4111-8111-111111111111',publication_id:publication.id,source_version:publication.source_version,student_id:studentId,student_email:studentEmail,score:questionScores.reduce((total:number,score:number)=>total+score,0),max_score:questions.length,submitted_at:new Date().toISOString(),attempt_no:1,grading_status:questions.some((question:any)=>question.type==='short_answer')?'pending_review':'graded',answers:command.responses,question_scores:questionScores,is_test:true,admin_actor_id:'fe67b9d2-719b-4b10-91cd-76031ab115fe'}
+   records.attempts.push(attempt)
+   return route.fulfill({json:attempt})
+  }
+  if(command.operation==='feedback'){
+   const attempt=records.attempts.find(row=>row.id===command.attempt)!
+   return route.fulfill({json:{attempt:command.attempt,available:true,explanations:true,grading_status:attempt.grading_status,questions:questions.map((question:any,index:number)=>({index,type:question.type||'multiple_choice',response:attempt.answers?.[index],correctIndex:question.type==='short_answer'?null:0,status:question.type==='short_answer'?'awaiting_review':attempt.answers?.[index]===0?'correct':'incorrect',explanation:question.explanation||'The published key selects the first option.'}))}})
+  }
+  return route.fulfill({json:{opened:true}})
+ })
+ page.on('dialog',dialog=>dialog.accept())
+ await page.goto('/#/courseware');await page.getByRole('region',{name:'Your classes'}).getByRole('button',{name:/^Open IT 102 /}).click()
+ await page.getByRole('button',{name:'Open assessment',exact:true}).first().click()
+ const dialog=page.getByRole('dialog',{name:publication.title,exact:true})
+ await dialog.getByRole('button',{name:'Start assessment',exact:true}).click()
+ await dialog.getByLabel('Question 1: Option A',{exact:true}).check()
+ await dialog.getByLabel('Question 2: Option B',{exact:true}).check()
+ for(const [question,answer] of [['1','B'],['2','C'],['3','A']]){
+  await dialog.getByRole('button',{name:new RegExp(`^Question ${question}:`)}).click()
+  await dialog.getByRole('button',{name:new RegExp(`^Answer ${answer}:`)}).click()
+ }
+ await dialog.getByRole('button',{name:'Confirm and submit responses',exact:true}).click()
+ await expect(dialog.locator('.academic-result')).toContainText('Score pending review')
+ const review=dialog.getByRole('group',{name:'Answer review for attempt 1',exact:true})
+ await expect(review.getByRole('listitem').first()).toContainText('Correct answer: Option A')
+ await expect(review.getByRole('listitem').nth(1)).toContainText('Your answer: Option B')
+ await expect(review.getByRole('listitem').nth(2)).toContainText('Your answer: 1-B 2-C 3-A')
+ await expect(review.getByRole('listitem').nth(2)).toContainText('Expected answer and instructor marking guide: Expected pairs are 1-B, 2-C and 3-A.')
+ expect(commands.filter(command=>['start','respond','feedback'].includes(command.operation)).every(command=>command.adminTest===true)).toBe(true)
+ expect(commands.find(command=>command.operation==='respond').responses).toEqual([0,1,'1-B\n2-C\n3-A'])
+ expect(records.attempts).toHaveLength(1)
+ await dialog.locator('.page-modal-body').evaluate((element:any)=>{element.scrollTop=0})
+ await shot()
+ return {fixture,commands,publication,records}
+}
 export async function studentLearningScene(page:Page,shot:((name:string)=>Promise<void>)=async()=>{}){
  const fixture=await studentLearningUI(page)
  await page.goto('/#/courseware');await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible({timeout:20000});await expect(page.getByRole('region',{name:'Your classes'})).toContainText('Rowan Sample Instructor');await shot('01-course-cards')

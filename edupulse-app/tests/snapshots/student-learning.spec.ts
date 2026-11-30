@@ -1,5 +1,5 @@
 import {test,expect} from './fixtures'
-import {studentLearningScene,courseContentDialogScene} from '../student-learning-ui'
+import {studentLearningScene,courseContentDialogScene,adminAssessmentDemoScene} from '../student-learning-ui'
 test('student learning cards and repeatable practice',async({page})=>{test.setTimeout(90000);await studentLearningScene(page,async name=>{if(process.env.SNAPSHOT_SCENES&&!new RegExp(process.env.SNAPSHOT_SCENES).test(name))return;await page.screenshot({path:`../feature-documentation/system-manual/41-student-learning/${name}.png`,animations:'disabled',fullPage:!['03-material-reader','04-practice-questions'].includes(name),style:'.app-topbar{position:static !important}'})})})
 
 import {studentLearningUI} from '../student-learning-ui'
@@ -20,4 +20,7 @@ test('student topic summaries use dashboard cards',async({page})=>{
  await expect(page.getByRole('heading',{name:'Topics and assessment coverage',exact:true})).toBeVisible()
  await expect(page.locator('.kpi-card .glass-icon')).toHaveCount(7)
  await page.screenshot({path:'../feature-documentation/system-manual/41-student-learning/14-topic-summary-cards.png',animations:'disabled',fullPage:true})
+})
+test('Admin student assessment demonstration shows its saved answer review',async({page})=>{
+ await adminAssessmentDemoScene(page,async()=>{await page.setViewportSize({width:1440,height:1200});await page.screenshot({path:'../feature-documentation/system-manual/41-student-learning/15-admin-assessment-review.png',animations:'disabled',fullPage:false,style:'.app-topbar{position:static !important}'})})
 })

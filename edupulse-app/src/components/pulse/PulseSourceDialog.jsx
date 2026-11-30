@@ -7,6 +7,24 @@ import CoursewareText from '../courseware/CoursewareText'
 
 import { sourceDestination } from '../../lib/systemChatPolicy'
 
+const SOURCE_KIND = {
+  account: 'Authorized EduPulse record',
+  private: 'Retained library source',
+  attachment: 'Attached file',
+  'public-guide': 'Built-in EduPulse product guide',
+  web: 'Public web source',
+}
+
+function sourceLocation(source) {
+  const location = [source.page && `Page ${source.page}`, source.section && `Section: ${source.section}`].filter(Boolean).join(' · ')
+  if (location) return location
+  if (source.origin === 'private' && source.retained?.reference?.title) return `Retained copy: ${source.retained.reference.title}`
+  if (source.origin === 'web' && source.url) {
+    try { return `Website: ${new URL(source.url).hostname}` } catch { /* malformed URLs have no verified location */ }
+  }
+  return 'No file page or section was recorded'
+}
+
 /** Navigation references survive reload; source text and access decisions are fetched afresh. */
 export default function PulseSourceDialog({ reference, messages, role, onClose }) {
   const latestMessages = useRef(messages); latestMessages.current = messages
@@ -33,6 +51,10 @@ export default function PulseSourceDialog({ reference, messages, role, onClose }
     <div className="modal-header"><h2>Source reference</h2><button className="modal-close" aria-label="Close source reference" onClick={onClose}>×</button></div>
     {state.loading && <LoadingStatus label="Checking the current source..." />}
     {state.error && <p role="alert">{state.error}</p>}
-    {source && <><h3>{source.title}</h3><p className="text-sm text-muted">Current accessible source · {source.page ? `Page ${source.page}` : source.section || 'EduPulse records'}</p><blockquote><CoursewareText>{source.text}</CoursewareText></blockquote><p className="text-sm text-muted">Review this source before opening its page. The page verifies your current access again.</p>{destination && <Link className="btn btn-primary" to={destination.path} onClick={onClose}>{destination.label}</Link>}</>}
+    {source && <><h3>{source.title}</h3><p className="text-sm text-muted">{SOURCE_KIND[source.origin] || 'Retrieved source'} · {sourceLocation(source)}</p><blockquote><CoursewareText>{source.text}</CoursewareText></blockquote>
+      {source.origin === 'public-guide' && <p className="text-sm text-muted">This is general product help, not an attached course reference. It does not verify generated teaching material or assessment content.</p>}
+      {destination && <p className="text-sm text-muted">Open the linked record to review its current, authorized page.</p>}
+      {!destination && source.origin !== 'public-guide' && <p className="text-sm text-muted">No authorized page link is available for this source.</p>}
+      {destination && <Link className="btn btn-primary" to={destination.path} onClick={onClose}>{destination.label}</Link>}</>}
   </section></ModalLayer>
 }

@@ -143,6 +143,7 @@ test('system citations restore after reload and open readonly material without a
   await expect(page.getByRole('button', { name: 'Open source 1', exact: true }).first()).toBeVisible()
   await page.getByRole('button', { name: 'Open source 1', exact: true }).first().click()
   await expect(page.getByRole('dialog', { name: 'System source reference' })).toContainText('A variable stores a value')
+  await expect(page.getByRole('dialog', { name: 'System source reference' })).toContainText('Authorized EduPulse record · Section: Named values')
   await expect(page.locator('.pulse-context-status')).toHaveText('Conversation saved')
   const sourceHint = await page.evaluate(() => Object.values(sessionStorage).flatMap(value => { try { return JSON.parse(value).entries || [] } catch { return [] } }).find(entry => entry[0] === 'pulse-source')?.[1])
   expect(sourceHint?.threadId).toBeTruthy()

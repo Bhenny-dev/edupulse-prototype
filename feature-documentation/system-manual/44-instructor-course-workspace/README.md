@@ -86,6 +86,8 @@ Choose **Add teaching material**. The extracted activity or topic text is shown 
 | **Add a link** | A complete HTTP/HTTPS **Resource link**, with explanatory teaching text where needed |
 | **Generate content with AI** | Explicit **Generation instructions**, followed by **Generate draft** |
 
+Select **Advanced reading (students can take a mock quiz from it)** when this delivered reading should also be available as a source for student mock quizzes.
+
 ![Teaching-material form with the extracted activity as context](04-material-form.png)
 
 **Save material draft** creates a private draft and opens it in a separate reader. Binary uploads are private stored files, not public links or inline workspace blobs. A successful attachment does not mean every file type was read: unsupported or unreadable bytes remain downloadable but are not represented as source text for AI. Adding a teaching-resource link does not by itself establish that its contents were downloaded or read.
@@ -182,7 +184,7 @@ Use **Search and read sources** to read and index actual accessible reference co
 
 Ordinary greetings, application questions, record searches and navigation use system rules and currently authorized EduPulse content. Keyword and bounded spelling matching do not rewrite IDs or authorize a record change. A miss offers clearer keywords or a target; it does not silently invoke a connected text model or search the Internet. A suggested navigation correction offers a button for confirmation. Explicit educational drafting or revision can use the connected provider or on-device model; web research requires an explicit request outside those authoring workflows.
 
-Click a system-answer citation to open **Source reference**. The dialog checks the source again using the saved question and current authorization. Read the quoted passage and choose its **Open …** button to confirm navigation into EduPulse. Teaching-material references open a read-only reader; citation navigation does not record a learner open or start an assessment. A missing, changed or revoked source produces an unavailable explanation instead of displaying cached private text.
+Click a system-answer citation to open **Source reference**. The dialog checks the source again using the saved question and current authorization. Its label identifies the source type and recorded page or section. A built-in **EduPulse product guide** citation is general help, has no attached-file location, and does not verify generated course material. For that, use the generated item's **Source passage** note: it highlights the exact excerpt verified in the cited syllabus reference or preceding teaching file. Teaching-material links open a read-only reader; citation navigation does not record a learner open or start an assessment. A missing, changed or revoked source produces an unavailable explanation instead of displaying cached private text.
 
 ![Current authorized source in a separate dialog with confirmed navigation](06-source-popover.png)
 
@@ -211,8 +213,8 @@ Open a saved draft assessment in **Teaching Materials & Assessments** to ask Pul
 ## Verify the sources of a generated draft
 
 1. Open **Teaching Materials & Assessments** and expand **Syllabus sources**. Open the actions for a reference. Use **Attach readable copy** for a local file or **Attach source link** to paste a public URL. Choose **Read and attach link** to save the readable text under the original citation. **Search and read sources** checks the listed citations. **Find other pages** lets you review a suggested alternative for an unreadable reference.
-2. Open the generated teaching material. Hover over **Source passage**, focus it with the keyboard, or tap it on a phone. The source note highlights the exact words that accompanied generation. It shows the reference title and available page or heading. Click to keep a passage open through a reload.
-3. Open a generated assessment draft. Each cited item offers **Source passage** beside its question number. The note identifies the preceding lesson and its section or uploaded filename. A topic assessment covers the materials since the previous assessment. An overall assessment covers the topic. A revised question or section needs fresh review when its wording changes.
+2. Open the generated teaching material. Hover over **Source passage**, focus it with the keyboard, or tap it on a phone. The source note highlights the exact words that passed source-text matching, with the actual reference title and its page or section when available. A general description without a matching excerpt is not shown as source evidence. Click to keep a passage open through a reload.
+3. Open a generated assessment draft. Each item with an exact verified quotation offers **Source passage** beside its question number. The note identifies the preceding lesson or uploaded filename and its section/page where recorded. A topic assessment covers the materials since the previous assessment. An overall assessment covers the topic. A revised question or section needs fresh review when its wording changes.
 4. To change a question format, select the question for Pulse and ask for the desired format. Review the proposed edit, then apply or save it. A selected field shows a working outline while its edit is generated. The instructor reviews the draft before delivery.
 
 ![Attach a public source URL to a citation](attach-source-url.png)

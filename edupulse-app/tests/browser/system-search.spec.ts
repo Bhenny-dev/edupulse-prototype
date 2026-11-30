@@ -25,6 +25,21 @@ test('System Search answers typo/name queries with no provider and shows attribu
   expect(fixture.searchCalls).toHaveLength(4)
 })
 
+test('a built-in product guide citation is clearly marked as general help, not a course reference',async({page})=>{
+ await systemSearchUI(page)
+ await page.goto('/#/dashboard');await page.getByRole('button',{name:'Open Pulse assistant'}).click()
+ const panel=page.getByRole('dialog',{name:'Pulse',exact:true})
+ await panel.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill('How do I publsih a syllabus?')
+ await panel.getByRole('button',{name:'Send',exact:true}).click()
+ await panel.getByRole('button',{name:'Open source 1',exact:true}).first().click()
+ const reference=page.getByRole('dialog',{name:'System source reference',exact:true})
+ await expect(reference).toContainText('Built-in EduPulse product guide')
+ await expect(reference).toContainText('No file page or section was recorded')
+ await expect(reference).toContainText('general product help, not an attached course reference')
+ await expect(reference).not.toContainText('Current accessible source')
+ await expect(reference.getByRole('link')).toHaveCount(0)
+})
+
 test('a broken public image keeps its source/credits and a readable fallback',async({page})=>{
   const fixture=await systemSearchUI(page);fixture.breakImages()
   await page.goto('/#/dashboard');await page.getByRole('button',{name:'Open Pulse assistant'}).click()

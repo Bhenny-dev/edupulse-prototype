@@ -6,7 +6,7 @@
 
 Ordinary application questions, greetings, keyword searches and navigation use EduPulse records and system rules, even when a provider is connected. Bounded spelling matching can suggest a page or recorded name; it never corrects an ID or executes a guessed record action. A missing result asks for clearer keywords and does not silently become a model answer or Internet search. Ask explicitly to generate or revise educational content before the model is used. Explicit public web search remains separate from the default system lookup.
 
-A system-answer citation opens **Source reference** in a separate dialog. It searches the original question again under current authorization, shows the available quoted source, and offers a confirmed **Open ...** navigation button where a related application page exists. Teaching-material source links open a read-only reader without recording student access. A revoked/missing source explains why it cannot be shown. Reload restores only bounded source/conversation IDs and may repeat this read-only system lookup; it never repeats generation or learner actions. [Manual 44](../44-instructor-course-workspace/README.md#use-pulse-as-system-chat) shows the current source dialog.
+A system-answer citation opens **Source reference** in a separate dialog. It searches the original question again under current authorization, identifies the source type and any recorded page or section, and offers **Open ...** when a related application page exists. Built-in product-guide text is labeled as general help and is not evidence from a course reference. Teaching-material links open a read-only reader without recording student access. A revoked/missing source explains why it cannot be shown. Reload restores only bounded source/conversation IDs and may repeat this read-only system lookup; it never repeats generation or learner actions. Generated teaching sections and assessment items use their separate **Source passage** notes to show the exact source excerpt and location verified during generation. [Manual 44](../44-instructor-course-workspace/README.md#use-pulse-as-system-chat) shows the current source dialog.
 
 ## Steps
 
@@ -19,9 +19,11 @@ Ask **do you know me?**, **who am I?** or **kilala mo ba ako?** to see your veri
 
    ![Verified answer](01-verified-answer.png)
 
-3. Click a citation number. Current system answers open the separate **Source reference** dialog described above. Generated-content answers retain their source/evidence controls, including available page/section details. The earlier capture below illustrates the retained generated-answer source rendering.
+3. Click a citation number. Current system answers open the separate **Source reference** dialog described above. Generated-content answers retain their source/evidence controls, including available page/section details. A built-in product guide citation is explicitly labelled general help, with no file location, and cannot be mistaken for an attached course reference.
 
    ![Citation opens its source](02-citation-opens-source.png)
+
+   ![Built-in product guide citation labelled as general help, not course evidence](06-built-in-product-guide.png)
 
 4. Open **How Pulse worked on this** to see the actual steps used. Ordinary system responses show the role check and system lookup; they have no Writer/model step. A generated educational response can include the longer pipeline shown in this earlier capture:
    * the Guardian’s appropriate-use check, which always comes first;
