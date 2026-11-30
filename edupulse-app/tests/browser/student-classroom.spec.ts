@@ -57,6 +57,63 @@ test('student Home opens Stream and preserves Performance and outline tabs',asyn
  expect(commands.filter(c=>['respond','class-join'].includes(c.operation))).toHaveLength(0)
 })
 
+test('student Home alert circles group unanswered work and unopened materials by course and restore after reload',async({page,isMobile})=>{
+ const fixture=await baselineUI(page,'student'),records=fixture.records as any
+ const course=records.courses[0],member=records.enrollments.find((entry:any)=>entry.course_id===course.id)
+ const other={...structuredClone(course),id:'b'.repeat(32),course_code:'IT 201',course_title:'Data Structures'}
+ records.courses.push(other)
+ records.enrollments.push({...member,course_id:other.id})
+ const material=records.publications.find((item:any)=>item.type!=='assessment')
+ const assessment=records.publications.find((item:any)=>item.type==='assessment')
+ const publication=(source:any,id:string,title:string,courseId:string,due?:string)=>({
+  ...structuredClone(source),id,course_id:courseId,title,active:true,release_at:undefined,
+  delivery_mode:'legacy',delivery_open_at:null,delivery_close_at:null,due_at:due,week:2,
+ })
+ records.publications=[
+  publication(assessment,'quiz-critical','Variables quiz',course.id,new Date(Date.now()-86400000).toISOString()),
+  publication(assessment,'quiz-safe','Arrays quiz',other.id,new Date(Date.now()+10*86400000).toISOString()),
+  publication(material,'reading-soon','Variables reading',course.id,new Date(Date.now()+2*86400000).toISOString()),
+  publication(material,'reading-safe','Arrays reading',other.id),
+ ]
+ records.attempts=[];records.accesses=[];records.reading=[]
+ await page.goto('/#/dashboard')
+ const rail=page.getByRole('navigation',{name:'Student alerts',exact:true})
+ const assessments=rail.getByRole('button',{name:'Assessments, 2 unanswered',exact:true})
+ const materials=rail.getByRole('button',{name:'Learning materials, 2 unopened',exact:true})
+ await expect(assessments).toBeVisible();await expect(materials).toBeVisible()
+ const circle=await assessments.boundingBox(),grid=await page.getByRole('region',{name:'Your classes',exact:true}).boundingBox()
+ expect(Math.abs(circle!.width-circle!.height)).toBeLessThan(1)
+ if(!isMobile){expect(circle!.x).toBeLessThan(30);expect(circle!.x+circle!.width).toBeLessThanOrEqual(grid!.x)}
+
+ await assessments.click()
+ const assessmentPanel=page.getByRole('dialog',{name:'Assessment alerts',exact:true})
+ await expect(assessmentPanel).toContainText('Variables quiz')
+ await expect(assessmentPanel).toContainText('Arrays quiz')
+ await expect(page).toHaveURL(/panel=assessments/)
+ await assessmentPanel.getByRole('combobox',{name:'Urgency',exact:true}).selectOption('red')
+ await expect(assessmentPanel).toContainText('Variables quiz')
+ await expect(assessmentPanel).not.toContainText('Arrays quiz')
+ await assessmentPanel.getByRole('searchbox',{name:'Search assessments',exact:true}).fill('not found')
+ await expect(assessmentPanel.getByRole('status')).toContainText('No alerts match')
+ await page.reload()
+ await expect(assessmentPanel).toBeVisible()
+ await expect(assessmentPanel).toContainText('Variables quiz')
+ await expect(assessmentPanel).toContainText('Arrays quiz')
+ await assessmentPanel.getByRole('button',{name:'Close Assessment alerts and return to Home',exact:true}).click()
+ await expect(assessmentPanel).toHaveCount(0)
+
+ await materials.click()
+ const materialPanel=page.getByRole('dialog',{name:'Learning material access',exact:true})
+ await expect(materialPanel).toContainText('Variables reading')
+ await expect(materialPanel).toContainText('Arrays reading')
+ await expect(materialPanel.getByRole('region',{name:'IT 102 Computer Programming 1',exact:true})).toContainText('Due soon')
+ await expect(materialPanel.getByRole('region',{name:'IT 201 Data Structures',exact:true})).toContainText('Safe')
+ await materialPanel.getByRole('link',{name:'Go to IT 102, Week 2: Variables reading',exact:true}).click()
+ await expect(page).toHaveURL(/course=.*week=2/)
+ await expect(page.getByRole('dialog',{name:/IT 102/})).toBeVisible()
+ await expect(page.getByRole('region',{name:'Weekly teaching materials and assessments'})).toContainText('Variables reading')
+})
+
 test('class joining invalid codes give feedback and existing membership opens without a write',async({page})=>{
  const f=await baselineUI(page,'student');const commands:any[]=[]
  await page.route('**/api/ai?action=academic',async route=>{if(route.request().method()!=='POST')return route.fallback();const c=route.request().postDataJSON();if(c.operation!=='class-join')return route.fallback();commands.push(c);if(c.code==='BAD2345')return route.fulfill({status:400,json:{error:{code:'CLASSROOM_ACTION_FAILED',message:'Check the code with your instructor.'}}});return route.fulfill({json:{status:'member',course_open:true,course_id:f.records.courses[0].id,course_code:'IT 102',course_title:'Computer Programming 1',instructor_name:'Synthetic instructor',block:'BSIT-1A',academic_year:'2026-2027',semester:'1st Semester'}})})

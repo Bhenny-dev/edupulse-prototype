@@ -12,10 +12,12 @@ import JoinClassDialog from './JoinClassDialog'
 import {enrolledCourses} from './StudentClassDetail'
 import {KPIs} from './AcademicUI'
 import StudentProgressBar from './StudentProgressBar'
-import {courseProgress,isDelivered,pendingAssessments,recordsNow} from './studentProgress'
+import {courseProgress,isDelivered,pendingAssessments,pendingReminders,recordsNow} from './studentProgress'
 import StudentDueWork from './StudentDueWork'
+import { StudentAlertPanel, StudentAlertRail } from './StudentAlertPanels'
 import useAcademicTerm from './useAcademicTerm'
 import LoadTermFilter from './LoadTermFilter'
+import { deliveryState } from '../../utils/blockDelivery'
 import './student-classroom.css'
 
 const ClassPortal = lazy(() => import('./AcademicPortal'))
@@ -35,6 +37,7 @@ export default function StudentHome() {
   const [params,setParams] = useSearchParams()
   const {state} = useLocation()
   const classOpen = params.has('course')
+  const alertPanel = !classOpen && ['assessments','materials'].includes(params.get('panel')) ? params.get('panel') : null
   const classOpener = useRef(null)
   useEffect(() => {
     if (!classOpen) classOpener.current?.focus({preventScroll:true})
@@ -44,6 +47,24 @@ export default function StudentHome() {
     const next = new URLSearchParams(params)
     for (const key of ['course','studentTab','assessmentTab','item','publication','week','join']) next.delete(key)
     setParams(next,{replace:true})
+  }
+  const openAlertPanel = panel => {
+    const next = new URLSearchParams()
+    if (params.get('term')) next.set('term', params.get('term'))
+    next.set('panel', panel)
+    setParams(next, { state: { studentAlertEntry: true } })
+  }
+  const closeAlertPanel = () => {
+    if (state?.studentAlertEntry) {
+      navigate(-1)
+      return
+    }
+    const next = new URLSearchParams(params)
+    next.delete('panel')
+    setParams(next, { replace: true })
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.querySelector(`[data-panel="${CSS.escape(alertPanel || '')}"]`)?.focus({ preventScroll: true })
+    }))
   }
   const joining = !classOpen && params.get('join') === 'class'
   const setJoining = open => {
@@ -90,6 +111,21 @@ export default function StudentHome() {
   const delivered = data.publications.filter(item => isDelivered(item, now))
   const materialIds = new Set(delivered.filter(item => item.type !== 'assessment' && !item.content?.submissionOnly).map(item => item.id))
   const pending = pendingAssessments(data, now)
+  const reminders = pendingReminders(data, now, user.email).flatMap(reminder => {
+    const publication = delivered.find(item => item.id === reminder.id)
+    const course = courses.find(item => item.id === publication?.course_id)
+    if (!publication || !course) return []
+    const closed = deliveryState(publication, now) === 'closed'
+    return [{
+      ...reminder,
+      publication,
+      course,
+      urgency: closed ? 'red' : reminder.state,
+      when: closed ? 'Delivery window closed' : reminder.when,
+    }]
+  })
+  const assessmentAlerts = reminders.filter(item => item.kind === 'assessment')
+  const materialAlerts = reminders.filter(item => item.kind === 'material')
   const announcements = data.announcements.filter(post => courses.some(course => course.id === post.course_id))
     .sort((a,b) => b.created_at.localeCompare(a.created_at)).slice(0,5)
 
@@ -116,6 +152,8 @@ export default function StudentHome() {
         Number.isInteger(data.homeBlock.students) && data.homeBlock.students + ' students',
       ].filter(Boolean).join(' · ')}</p>
     </div></section>}
+    {!classOpen && courses.length > 0 && records.loaded && <StudentAlertRail
+      assessmentCount={assessmentAlerts.length} materialCount={materialAlerts.length} onOpen={openAlertPanel}/>}
     {records.loading && !records.loaded ? <LoadingStatus label="Loading your classes..." /> : <>
       {courses.length > 0 && <KPIs items={[
         ['Enrolled courses', courses.length],
@@ -171,5 +209,9 @@ export default function StudentHome() {
           <p>To use an instructor’s class code, sign in to your own student account and select <strong>Join Class</strong> on Home.</p>
         </PageModal>
       : <JoinClassDialog onClose={() => setJoining(false)} onJoined={joined}/>)}
+    {alertPanel && <StudentAlertPanel panel={alertPanel}
+      items={alertPanel === 'assessments' ? assessmentAlerts : materialAlerts}
+      courses={courses} term={term} loading={records.loading} loaded={records.loaded}
+      error={records.error || data.classroomError} onClose={closeAlertPanel}/>}
   </div>
 }
