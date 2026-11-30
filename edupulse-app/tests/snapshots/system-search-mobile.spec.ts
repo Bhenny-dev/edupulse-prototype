@@ -21,6 +21,16 @@ test('Filipino person follow-up retains the subject on a phone',async({page})=>{
   await expect(panel.getByRole('link',{name:'Search Facebook for ALEXANDRA BENLOR DAYSA SAMPLE'})).toBeVisible()
   await panel.screenshot({path:'../feature-documentation/system-manual/24-system-first-search/08-mobile-person-follow-up.png',animations:'disabled'})
 })
+test('a name correction retains the registered student on a phone',async({page})=>{
+  await systemSearchUI(page);await page.goto('/#/dashboard');await page.getByRole('button',{name:'Open Pulse assistant'}).click()
+  const panel=page.getByRole('dialog',{name:'Pulse',exact:true})
+  for(const message of ['Is there a user named Bhenny?','No, I mean Bhenny.']){
+    await panel.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill(message);await panel.getByRole('button',{name:'Send',exact:true}).click()
+    await expect(panel).toContainText('Did you mean BHENNNY RIVERA SAMPLE?');await expect(panel).toContainText('SYN-002')
+    await expect(panel.getByRole('button',{name:'Send',exact:true})).toBeDisabled()
+  }
+  await panel.screenshot({path:'../feature-documentation/system-manual/24-system-first-search/12-mobile-name-question-correction.png',animations:'disabled'})
+})
 test('system-first search images and credits fit a phone',async({page})=>{
   await systemSearchUI(page);await page.goto('/#/dashboard');await page.getByRole('button',{name:'Open Pulse assistant'}).click()
   const panel=page.getByRole('dialog',{name:'Pulse',exact:true})

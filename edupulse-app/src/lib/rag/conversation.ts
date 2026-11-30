@@ -5,7 +5,19 @@ type ConversationInput = { message: string; history?: Turn[] }
 export const selfAccountQuestion=(text:string)=>/^(?:please\s+)?(?:do you know me|(?:can you |do you )?recogni[sz]e me|who am i|(?:what is|what's|whats) my (?:name|username|login|role|account)|(?:tell me|what do you know) about (?:me|my account)|what can i do(?: here| in edupulse)?|sino (?:ba )?ako|kilala mo (?:ba )?ako|(?:ano|anong) (?:ang )?(?:pangalan|username|role|account)(?: (?:ko|ako))?)[\s?.!]*$/i.test(text.trim())
 
 export function profileName(text: string) {
-  return /^(?:who is|do you know|sino si|kilala mo (?:ba )?si|profile of|find (?:the )?student(?: named)?)\s+([\p{L}\p{N}\s.'’\-]{3,100})[?!]?$/iu.exec(text.trim())?.[1]?.replace(/[.?!]+$/, '').trim() || ''
+  const value=text.trim()
+  const patterns=[
+    /^(?:(?:is|are) there|do you (?:know|have)|can you (?:find|check)|find|look for)\s+(?:(?:any|a|an|the)\s+)?(?:registered\s+)?(?:users?|students?|learners?|people|person|someone)(?:\s+account)?\s+(?:named|called)\s+([\p{L}\p{N}\s.\u2019'-]{2,100})[?!]?$/iu,
+    /^(?:(?:no|actually|wait|correction)[,;:]?\s*)?(?:(?:i mean|i meant)\s+)?(?:(?:there (?:is|are)|there's)\s+)?(?:any|a|an|the|one)\s+(?:registered\s+)?(?:users?|students?|learners?|people|person|someone)(?:\s+account)?\s+(?:named|called)\s+([\p{L}\p{N}\s.\u2019'-]{2,100})[.!?]?$/iu,
+    /^(?:(?:no|actually|wait|correction)[,;:]?\s*)?(?:(?:i mean|i meant|the name is|(?:the\s+)?(?:student|user)(?:['\u2019]s)? name is)\s+)([\p{L}\p{N}][\p{L}\p{N}\s.\u2019'-]{1,99})[.!?]?$/iu,
+    /^(?:(?:no|actually|wait|correction)[,;:]?\s*)?([\p{L}\p{N}][\p{L}\p{N}\s.\u2019'-]{1,99})\s+(?:is|was)\s+(?:a|an|the)\s+(?:registered\s+)?(?:user|student|learner|person)\b[.!?]?$/iu,
+    /^(?:who is|do you know|sino si|kilala mo (?:ba )?si|profile of|find (?:the )?student(?: named)?)\s+([\p{L}\p{N}\s.\u2019'-]{2,100})[?!]?$/iu,
+  ]
+  for(const pattern of patterns){
+    const match=pattern.exec(value)
+    if(match?.[1])return match[1].replace(/[.?!,;:]+$/, '').trim()
+  }
+  return ''
 }
 const personPronoun = /\b(?:he|him|his|she|her|hers|they|them|their|siya|sya|niya|nya|kanya|sila|nila)\b/i
 const social = /\b(?:facebook|fb)\b/i

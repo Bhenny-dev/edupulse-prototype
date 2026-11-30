@@ -10,9 +10,11 @@ For your own account, ask **do you know me?**, **who am I?**, **what is my usern
 
 ![The same self-account question understood on a phone](10-mobile-self-account.png)
 
-Ask a name question such as **Do you know alexandra benlro d. sample?**. Initials, punctuation, partial names and small spelling mistakes can match authorized directory candidates. A single sufficiently close candidate starts with **Did you mean** and shows the recorded profile with its citation. Multiple matches stay a list; this never selects an account, changes enrollment or establishes that similarly named Internet people are the same person. Student numbers require exact matches and are never autocorrected.
+Ask a name question such as **Is there a user named Bhenny?**, **Is there a student called Bhenny?** or **Do you know alexandra benlro d. sample?**. If you clarify with **No, there is a student named Bhenny**, **No, I mean Bhenny** or **The student's name is Bhenny**, Pulse searches the corrected name directly. Initials, punctuation, partial names and small spelling mistakes can match authorized directory candidates, including a changed first letter. A single sufficiently close candidate starts with **Did you mean** and shows the recorded profile with its citation. Multiple matches stay a list; this never selects an account, changes enrollment or establishes that similarly named Internet people are the same person. Student numbers require exact matches and are never autocorrected.
 
 ![Synthetic profile suggestion with the recorded name and student number](01-profile-suggestion.png)
+
+![A user-name question and follow-up correction resolve the same synthetic student record](11-name-question-correction.png)
 
 Only the current account's permitted directory, course and faculty records are available. Student sessions retain their own-profile boundaries. Failed record reads are reported as unavailable, rather than no records. Candidate searches are bounded; refine a common name or use its exact student number. Admin support continues to use the selected person's academic permissions and the admin's own private library.
 
@@ -25,6 +27,8 @@ After a recorded person answer, ask **Do you know him on fb?** or **kilala mo ba
 The answer identifies the same recorded name and says when no verified Facebook link is available. **Search Facebook for ALEXANDRA BENLOR DAYSA SAMPLE** is a manual search link using only the name, not a discovered or verified account. Pulse does not attach unrelated public images or assign a groundedness percentage to that public identity. These lookups still need no model key.
 
 ![Filipino follow-up with the same recorded subject and readable search link on a phone](08-mobile-person-follow-up.png)
+
+![A corrected name remains a direct student lookup in the phone chat panel](12-mobile-name-question-correction.png)
 
 Private history is a search hint, not access evidence. A completed account switch resets its private conversation context. Retained follow-ups remain subject to current record access, and unavailable records do not become Internet identity claims. Inline answer links and emphasis use the existing safe Markdown renderer; citation numbers retain their source buttons.
 

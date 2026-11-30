@@ -20,13 +20,30 @@ export async function findStudentProfiles(identity: Identity, name: string, sign
   const queries=[name,...tokens,...tokens.filter(t=>t.length>=4).map(t=>t.slice(0,3))]
   const candidates=new Map<string,Record<string,any>>()
   let truncated=false
-  for (const q of [...new Set(queries)]) {
+  const seenQueries=new Set<string>()
+  const search=async(q:string)=>{
+    if(seenQueries.has(q))return
+    seenQueries.add(q)
     signal?.throwIfAborted()
     const url=new URL('https://edupulse.invalid/directory');url.searchParams.set('q',q)
     const found=await readStudents(identity,url,signal)
     truncated ||= found.total>found.students.length
     for (const row of found.students) candidates.set(String(row.student_number),row)
+  }
+  const hasCandidate=()=>[...candidates.values()].some(row=>nameMatch(name,String(row.full_name),String(row.student_number))>=0.82)
+  for (const q of queries) {
+    await search(q)
     if ([...candidates.values()].some(row=>nameMatch(name,String(row.full_name),String(row.student_number))>=0.9)) break
+  }
+  // A substring query cannot find a name when the typo is at its first or last
+  // character. If normal bounded queries find no plausible profile, search a
+  // small set of interior letter groups; nameMatch still decides every result.
+  if(!hasCandidate()){
+    const grams=[...new Set(tokens.flatMap(token=>{
+      const size=Math.min(4,token.length)
+      return size<3?[]:Array.from({length:token.length-size+1},(_,index)=>token.slice(index,index+size))
+    }))].slice(0,8)
+    for(const q of grams)await search(q)
   }
   const matches=[...candidates.values()].map(person=>({person,score:nameMatch(name,String(person.full_name),String(person.student_number))})).filter(hit=>hit.score>=0.82).sort((a,b)=>b.score-a.score||String(a.person.full_name).localeCompare(String(b.person.full_name)))
   return { matches:matches.slice(0,8), truncated:truncated||matches.length>8 }
@@ -84,7 +101,7 @@ export async function authorizedAccountContext(identity: Identity, question: str
           if(fullName && nameMatch(name,fullName,'')>=0.82) text+=`Recorded faculty: ${fullName}; department ${faculty.department||'not recorded'}; specialization ${faculty.specialization||'not recorded'}.\n`
         }
       }
-      if (!contextual && !text) return { evidence: [] }
+      if (!contextual && !text) return { evidence: [],warning:'No matching student or staff profile was found in the accessible records. Check the spelling or provide the exact student number.' }
     }
     if (contextual) {
       const records = await readAcademic(identity)

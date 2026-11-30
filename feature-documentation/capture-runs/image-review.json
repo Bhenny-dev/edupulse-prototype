@@ -1440,54 +1440,6 @@
       "reviewedAt": "2026-11-09T12:36:30.399211+00:00"
     },
     {
-      "path": "feature-documentation/system-manual/24-system-first-search/01-profile-suggestion.png",
-      "sha256": "470a684aa472b9b0ab65a225962339944c4ca74414a268e9d1a1c1a0935bfdbc",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T13:54:35.435428+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/24-system-first-search/02-keyless-help.png",
-      "sha256": "1ecd9e139d51645ee88be10adf502181274a2186ee53d5a0df3d8a49959383c5",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T13:54:35.435428+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/24-system-first-search/03-web-images.png",
-      "sha256": "ab38e196cb05e40bfca187ecf93447600787de9c8e0775275de0c78d56d5316f",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T13:54:35.435428+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/24-system-first-search/04-dark-web-images.png",
-      "sha256": "ed919fa9d3676c3c79676b023001df6602e943c991f7a91fb49489db1716dd64",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T13:54:35.435428+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/24-system-first-search/05-mobile-web-images.png",
-      "sha256": "a227067fcba6dcd18185c46df89a61de8ed052ab30cd331ffbc9b84cdfc481cb",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T13:54:35.435428+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/24-system-first-search/06-image-unavailable.png",
-      "sha256": "06a6675b2481743bcc8b565cc392d45c58597a4a6eeb00eaa085dccc584d43ac",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T13:54:35.435428+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/24-system-first-search/07-person-follow-up.png",
-      "sha256": "c3d2640d7893e651eae1eecf1ebbb36fc05c8d74cfad4c7a85000921f110ac67",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T13:54:35.435428+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/24-system-first-search/08-mobile-person-follow-up.png",
-      "sha256": "96d14d89f6a3e4bc58acabbba521a0724373b1223cc5e08f161c7b5bc86c1c46",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T13:54:35.435428+00:00"
-    },
-    {
       "path": "feature-documentation/system-manual/32-public-pulse-search/01-person-follow-up.png",
       "sha256": "db3f4962c4fecd1deea95ac649b158333926babafd125aed2acf43e086459598",
       "reviewer": "Codex agent",
@@ -1606,18 +1558,6 @@
       "sha256": "0ff765e8bc1c7c87ceb51a2e7c913856751c38f156b331c1129863b90695661c",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-11-09T21:49:47.401040Z"
-    },
-    {
-      "path": "feature-documentation/system-manual/24-system-first-search/09-verified-self-account.png",
-      "sha256": "2334a0d061af1ef85601ba63571d90b7a64bb0e148fd2ed40cf172632d7a4da1",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T22:09:14.303216Z"
-    },
-    {
-      "path": "feature-documentation/system-manual/24-system-first-search/10-mobile-self-account.png",
-      "sha256": "5bb5e8cd71e1109896f4e6a09580298539125d5901500d2b298e96e59c865ca6",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T22:09:14.303216Z"
     },
     {
       "path": "feature-documentation/system-manual/33-pipeline-progress/03-student-score.png",
@@ -6332,6 +6272,102 @@
       "reviewedAt": "2026-11-30T04:28:23Z",
       "method": "Codex agent opened the captured image and checked the visible Pulse status answer, provider-test instructions, no-credit label, layout and synthetic connection data against System Manual 8. No live provider request or credential is shown. This is not a human approval.",
       "captureRun": "2026-11-30T04-27-32-253Z-a8187976"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/01-profile-suggestion.png",
+      "sha256": "2de2d95102a011fb3362a0590dd76fad5274af13a75d06b032ae9e32ae60f273",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T06:39:21.564Z",
+      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
+      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/02-keyless-help.png",
+      "sha256": "b20a46582754a815b42998aaca729633cc4d7f97b700918d954690344f915dad",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T06:39:21.567Z",
+      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
+      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/03-web-images.png",
+      "sha256": "67ec30c9ca10ce4d6c667bf9bb09b8c2106792f2a146807854d3de29c4e7dd81",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T06:39:21.569Z",
+      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
+      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/04-dark-web-images.png",
+      "sha256": "f5d7ab8c6021d92a7e168341c17b861fafa5348fdf21b5144730baf082f3bd67",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T06:39:21.570Z",
+      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
+      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/05-mobile-web-images.png",
+      "sha256": "f02eb221f8b55854fa6db2280361465875c9bf5222ae877ecb24ebb051be2a6b",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T06:39:21.570Z",
+      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
+      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/06-image-unavailable.png",
+      "sha256": "02f8f3521716d48fa38d3e3e80d9456ca32ab6dbd5db6afb8483895b8d9e4560",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T06:39:21.571Z",
+      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
+      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/07-person-follow-up.png",
+      "sha256": "87633caf7c952c7599001890c4364cc760bb6a0e15acfbecca168dd4258609c7",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T06:39:21.572Z",
+      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
+      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/08-mobile-person-follow-up.png",
+      "sha256": "fa61a72ae969ff3573b1f05c59695984f4ee0268a48f7477a8877438106f66bf",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T06:39:21.573Z",
+      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
+      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/09-verified-self-account.png",
+      "sha256": "7e7a6ca607d1ea4419b2de70339995fcab104c7ef5de69e3a47ecc0fb941a576",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T06:39:21.574Z",
+      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
+      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/10-mobile-self-account.png",
+      "sha256": "0a1092a9da374ad402bec5f40cc3cd3946e7973f7930e9e049991471aed43b5c",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T06:39:21.576Z",
+      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
+      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/11-name-question-correction.png",
+      "sha256": "ac15476d683119b0d39a2ecd37b15f26d92220d23434918e812c366cebef4cb4",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T06:39:21.577Z",
+      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
+      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/12-mobile-name-question-correction.png",
+      "sha256": "feb1ad88f1cb416b331422d4e93ae63501a69364642b57d2bd91fea652cb6868",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T06:39:21.579Z",
+      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
+      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
     }
   ]
 }

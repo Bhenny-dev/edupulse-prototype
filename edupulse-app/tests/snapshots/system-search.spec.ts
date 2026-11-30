@@ -24,6 +24,18 @@ test('person follow-up retains the registered subject without claiming a public 
   await panel.screenshot({path:`${folder}/07-person-follow-up.png`,animations:'disabled'})
 })
 
+test('named student questions and corrections reach the registered profile lookup',async({page})=>{
+  const fixture=await systemSearchUI(page);await page.goto('/#/dashboard');await page.getByRole('button',{name:'Open Pulse assistant'}).click()
+  const panel=page.getByRole('dialog',{name:'Pulse',exact:true}),messages=['Is there a user named Bhenny?','No, there is a student named Bhenny.']
+  for(const message of messages){
+    await panel.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill(message);await panel.getByRole('button',{name:'Send',exact:true}).click()
+    await expect(panel).toContainText('Did you mean BHENNNY RIVERA SAMPLE?');await expect(panel).toContainText('SYN-002')
+    await expect(panel.getByRole('button',{name:'Send',exact:true})).toBeDisabled()
+  }
+  expect(fixture.searchCalls).toEqual(['system-chat','system-chat'])
+  await panel.screenshot({path:`${folder}/11-name-question-correction.png`,animations:'disabled'})
+})
+
 test('keyless system answers, spelling suggestions and sourced web images',async({page})=>{
   await systemSearchUI(page);await page.goto('/#/dashboard');await page.getByRole('button',{name:'Open Pulse assistant'}).click()
   const panel=page.getByRole('dialog',{name:'Pulse',exact:true})

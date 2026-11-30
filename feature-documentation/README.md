@@ -4,6 +4,7 @@
 
 | Folder | Covers | Contents |
 | --- | --- | --- |
+| [30 November Pulse person lookup](versions/2026-11-30-pulse-name-lookup/README.md) | Direct user/student name questions, correction phrasing and bounded first-letter typo retrieval | [Validation](versions/2026-11-30-pulse-name-lookup/validation/results.md) |
 | [30 November Pulse provider status](versions/2026-11-30-pulse-provider-status/README.md) | Accurate Pulse answers for saved provider status and generation testing | Live from `686a3774` (`dpl_6Xq3HwjYMteRK4jQEuFoZNVmYzVt` Ready); 602 native tests passed; browser suite stopped at 62/948 with four existing baseline UI failures. [Validation](versions/2026-11-30-pulse-provider-status/validation/results.md) |
 | [30 November source passages](versions/2026-11-30-source-passages/README.md) | Reference intake and verified instructor citations | [Validation](versions/2026-11-30-source-passages/validation/results.md) |
 | [29 November instructor timetables](versions/2026-11-29-instructor-timetables/README.md) | Meeting conflicts, adjacent classes and audited corrections | [Validation](versions/2026-11-29-instructor-timetables/validation/results.md) |

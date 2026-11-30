@@ -16,7 +16,7 @@ The source digest also includes shared syllabus-draft and role-restoration fixtu
 
 Account-support capture suites use `tests/account-support-fixture.ts`, which is included in the capture source digest and categorized as synthetic academic UI transport. They cover account lookup/filtering, an explicit support banner, light/dark/mobile layout and sample contextual/public/mixed-language replies. Native and rolled-back hosted tests independently establish RLS, delivery and memory persistence; screenshots do not claim real inference or private Google authentication.
 
-The System Search suites use synthetic account transports with the real keyless answer builder and an attributed, checked-in Wikimedia thumbnail. Live keyword/API routing is checked separately; image availability can change after capture.
+The System Search suites use synthetic account transports with the real keyless answer builder and an attributed, checked-in Wikimedia thumbnail. The registered-person scene uses a synthetic student record to exercise direct user/student name phrasing and name corrections in desktop and phone panels; it demonstrates authorized lookup rendering, not hosted student data. Live keyword/API routing and bounded first-letter typo candidate retrieval are checked separately; image availability can change after capture.
 
 The provider-status capture uses the real deterministic status-answer builder with synthetic connection metadata and controlled API responses. It demonstrates how Pulse distinguishes a saved active provider from a model that has passed a generation test; it contains no credential and makes no provider request.
 

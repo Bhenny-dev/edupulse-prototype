@@ -33,7 +33,7 @@ test('actual chat and on-device preflight answer system records without looking 
   process.env.SUPABASE_URL='https://synthetic.invalid';process.env.SUPABASE_PUBLISHABLE_KEY='sb_publishable_synthetic';process.env.AI_VECTOR_STORE='supabase';delete process.env.AI_LOCAL_MODE
   t.after(()=>{globalThis.fetch=oldFetch;for(const name of names){if(old[name]===undefined)delete process.env[name];else process.env[name]=old[name]}})
   let providers=0,web=0,library=0,directory=0,privateHit=false,workspaceHit=false,role='instructor',failDirectory=false,denyProfiles=false
-  const person={full_name:'ALEXANDRA BENLOR DAYSA SAMPLE',student_number:'SYN-001',year_level:4,department:'College of IT',program:'BSIT'}
+  let person={full_name:'ALEXANDRA BENLOR DAYSA SAMPLE',student_number:'SYN-001',year_level:4,department:'College of IT',program:'BSIT'}
   globalThis.fetch=async(value,init)=>{
     const url=new URL(String(value)),path=url.pathname
     if(path==='/auth/v1/user')return Response.json({id:'11111111-1111-4111-8111-111111111111',email:'synthetic@example.invalid',app_metadata:{role,provider:'email'},user_metadata:{full_name:'Synthetic account'}})
@@ -63,6 +63,18 @@ test('actual chat and on-device preflight answer system records without looking 
   }
   const found=await ask('do you know alexandra benlor d. sample')
   assert.match(found.answer,/Did you mean ALEXANDRA BENLOR DAYSA SAMPLE/);assert.match(found.answer,/SYN-001/);assert.equal(found.lookup.scope,'system');assert.equal(providers,0);assert.equal(web,0);assert.ok(directory>=2)
+  person={full_name:'BHENNNY RIVERA SAMPLE',student_number:'SYN-002',year_level:2,department:'College of IT',program:'BSIT'}
+  const bhenny=await ask('Is there a user named Bhenny?','system-chat')
+  assert.match(bhenny,/Did you mean BHENNNY RIVERA SAMPLE/);assert.match(bhenny,/SYN-002/);assert.equal(providers,0);assert.equal(web,0)
+  const corrected=await ask('No, there is a student named Bhenny.','system-chat',[],[{role:'user',content:'Is there a user named Bhenny?'},{role:'assistant',content:bhenny}])
+  assert.match(corrected,/BHENNNY RIVERA SAMPLE/);assert.match(corrected,/SYN-002/);assert.equal(providers,0);assert.equal(web,0)
+  person={full_name:'BHENNY RIVERA SAMPLE',student_number:'SYN-003',year_level:2,department:'College of IT',program:'BSIT'}
+  const firstLetterTypo=await ask('Is there a user named Shenny?')
+  assert.match(firstLetterTypo.answer,/Did you mean BHENNY RIVERA SAMPLE/);assert.match(firstLetterTypo.answer,/SYN-003/);assert.equal(providers,0);assert.equal(web,0)
+  person={full_name:'ALEXANDRA BENLOR DAYSA SAMPLE',student_number:'SYN-001',year_level:4,department:'College of IT',program:'BSIT'}
+  denyProfiles=true
+  const absentProfile=await ask('Is there a student named Unlisted Person?')
+  assert.match(absentProfile.answer,/accessible records/);assert.match(absentProfile.answer,/exact student number/);assert.equal(web,0);denyProfiles=false
   const history=[{role:'user',content:'do you know alexandra benlor d. sample'},{role:'assistant',content:found.answer}]
   const reads=directory
   const facebook=await ask('do you know him on fb?','chat',[],history)
@@ -73,7 +85,7 @@ test('actual chat and on-device preflight answer system records without looking 
   const missing=await ask('Do you know him on fb?');assert.match(missing.answer,/Who do you mean/);assert.equal(web,0)
   const ambiguous=await ask('Do you know him on fb?','chat',[],[{role:'assistant',content:'Registered student: ALEX SAMPLE; year 1.\nRegistered student: ALEX OTHER; year 2.'}]);assert.match(ambiguous.answer,/Which of the people/);assert.equal(web,0)
   denyProfiles=true
-  const revoked=await ask('Do you know him on fb?','chat',[],history);assert.match(revoked.answer,/currently accessible/);assert.doesNotMatch(revoked.answer,/SYN-001|ALEXANDRA BENLOR/);assert.equal(web,0);denyProfiles=false
+  const revoked=await ask('Do you know him on fb?','chat',[],history);assert.match(revoked.answer,/accessible records/);assert.doesNotMatch(revoked.answer,/SYN-001|ALEXANDRA BENLOR/);assert.equal(web,0);denyProfiles=false
   const typo=await ask('do you know alexandra benlro d. sample','chat-context');assert.match(typo.answer,/SYN-001/);assert.equal(providers,0)
   const retained=await ask('Do you know Alexandra Benlor D. Sample?','chat',[{title:'Unrelated earlier file',text:'An earlier attachment discusses another topic.'}]);assert.match(retained.answer,/SYN-001/);assert.equal(web,0)
   const help=await ask('How do I publsih a sylabus?');assert.equal(help.lookup.scope,'system');assert.match(help.answer,/Did you mean/);assert.equal(web,0)
