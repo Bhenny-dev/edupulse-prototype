@@ -14,4 +14,4 @@ The isolated `npm run test:browser -- --workers=1` run started 948 cases and was
 
 ## Production
 
-No migration or provider credential change is required. Production deployment and Ready/alias verification are pending the reviewed push to `main`; no live Gemini inference was performed. A saved model must still pass **Test selected model** to verify current provider access and quota.
+No migration or provider credential change was required. Commit `686a377434a7ae10c7c80682ad7f654eff8bec09` was deployed from the remote `main` archive as `dpl_6Xq3HwjYMteRK4jQEuFoZNVmYzVt`; Vercel independently reported **READY** and associated `edupulse-prototype.vercel.app` with that deployment. The canonical alias returned HTTP 200 with the configured security headers, and the public health endpoint returned version 0.4.0 in `public-guide` mode. Vercel's `npm run verify` build included both passing provider-status cases. No live Gemini inference was performed: the public health check has no signed-in account, and a saved model must still pass **Test selected model** to verify current provider access and quota.

@@ -230,3 +230,7 @@ Apply `20261128102811_page_management_admin_support.sql` before the matching app
 ## Pulse official uploads and assessment explanations
 
 This release uses the existing academic block commands, workspace saves and Operator endpoint. The linked migration history already contains the required migrations. Deploy the reviewed remote `main` archive using the school-account command and verify the production alias against the Ready deployment. [Release validation](../versions/2026-11-29-pulse-official-uploads/validation/results.md)
+
+## Pulse provider status — 30 November 2026
+
+Commit `686a377434a7ae10c7c80682ad7f654eff8bec09` was deployed from the reviewed remote `main` archive as `dpl_6Xq3HwjYMteRK4jQEuFoZNVmYzVt`. Vercel reported **READY** and listed `edupulse-prototype.vercel.app` as its production alias; the alias returned HTTP 200 and public health returned version 0.4.0. No migration, shared provider credential, billing or environment change was made. The provider-status path reads only the signed-in account's safe saved-connection metadata; no Gemini inference was run. Local and hosted native verification passed 602 tests; the broad local browser run was interrupted after 62 cases with four failures in existing baseline UI scenarios. See the [release validation](../versions/2026-11-30-pulse-provider-status/validation/results.md).
