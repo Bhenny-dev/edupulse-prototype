@@ -23,7 +23,7 @@ test('Pulse model proposal: researched learning draft has source links and a dra
   await page.route('**/api/ai?action=chat', route => route.fulfill({ json: {
     requestId: crypto.randomUUID(), mode: 'generated', task: 'draft', trace: [],
     answer: 'Sample lesson draft: qualitative interviews\n\nResearch uses systematic investigation to develop knowledge. [1]\n\nProposed activity: write an open-ended interview question, pilot it with a partner, and revise it to avoid leading the participant.',
-    sources: [{ id: 'sample-public-research', documentId: 'sample-public-research', citation: 1, title: 'Research — sample public source', url: 'https://en.wikipedia.org/wiki/Research', origin: 'web', method: 'web-search', text: 'Research uses systematic investigation to develop knowledge.', section: 'Public educational excerpt', page: null, flagged: false, relevance: null, similarity: null }],
+    sources: [{ id: 'sample-public-research', documentId: 'sample-public-research', citation: 1, title: 'Research — sample public source', url: 'https://openalex.org/W123', origin: 'web', method: 'web-search', text: 'Research uses systematic investigation to develop knowledge.', section: 'OpenAlex indexed abstract', page: null, flagged: false, relevance: null, similarity: null }],
   } }))
   await page.goto('/')
   await page.getByRole('button', { name: 'Instructor', exact: true }).click()

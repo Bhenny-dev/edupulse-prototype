@@ -684,4 +684,14 @@ The delivered form reads labels from both published lists and Markdown tables. S
 
 30 November 2026. Aligned the automatic-records browser fixture and manual to assigned-block student registration; targeted failed-save and delayed-read cases passed on desktop and phone (4/4). This preserves the current instructor boundary where class lists can only be added to assigned blocks.
 
+### 30 November 2026 · Class Stream, topic work and results
+
+| Task | Work | Acceptance | Stage |
+| --- | --- | --- | --- |
+| T13.12 | Start Instructor and Student Stream on the week and topic list. Open topic work and restore authorized topic and reader state. | Instructor classroom, student classroom, and delivered assessment browser scenarios. | Build |
+| T13.13 | Add AI entry points, draft removal, and submission bins after a material or for the whole topic. Keep the overall assessment last and reuse private file and link submissions. | Topic-work browser scenario checks saved placement, file selection and drops, and no submit replay. | Build |
+| T7.5 | Show score and material access matrices for the selected block, with personal views for students. Show the two overall rates in Performance. | Class Stream desktop and phone captures, student classroom and populated class checks. | Build |
+
+The existing publication and topic-work operations retain their authorization and storage rules. The results matrix uses current version marks and recorded material opens. It excludes submission bins from material access and instructor class aggregates omit Admin demonstrations.
+
 30 November 2026. The automatic-records snapshot exposed a workspace revision race after a confirmed class-list update: the next edit could use the revision from before the explicit refresh. Workspace loads now synchronously advance the confirmed snapshot used by an immediate follow-up save. The registration, reload, move and removal flow and automatic-refresh boundaries passed in the focused desktop/phone browser suites (42/42 across automatic-records and instructor courses). Source note captures passed 2/2 and automatic-records captures passed 5/5; all changed images were visually reviewed. `npm run verify` passed with 600 unit tests. `npm run docs:check` exits successfully but reports the owner-paused documentation policy since 14 November. The broad browser suite was stopped at 92/948 after seven failures in legacy `baseline-workflows`, `card-actions`, `citation-repair` and `course-seed` cases that still assert retired selectors, menus or routes; this broader gate did not pass. The changed instructor-course and automatic-records desktop/phone suites passed 42/42.

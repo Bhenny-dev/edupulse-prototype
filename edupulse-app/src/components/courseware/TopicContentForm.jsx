@@ -13,8 +13,8 @@ import AssessmentEditor from './AssessmentEditor'
 import { passageKey } from '../../lib/rag/draftPassages'
 import { LoadingStatus } from '../ui/LoadingFeedback'
 
-export default function TopicContentForm({ syllabus, week, topic, entries, type, afterId, overall = false, onSaved, onClose, onAttachSources }) {
-  const { commit } = useWorkspace(), [mode, setMode] = useState(type === 'assessment' ? 'manual' : 'document')
+export default function TopicContentForm({ syllabus, week, topic, entries, type, afterId, overall = false, generate = false, onSaved, onClose, onAttachSources }) {
+  const { commit } = useWorkspace(), [mode, setMode] = useState(generate && type !== 'submission' ? 'generate' : type === 'assessment' ? 'manual' : 'document')
   const [title, setTitle] = useState(''), [body, setBody] = useState(''), [url, setUrl] = useState(''), [files, setFiles] = useState([])
   const [submissionBin, setSubmissionBin] = useState(type === 'submission'), [advancedReading, setAdvancedReading] = useState(false)
   const uploaded = useRef(new WeakMap())
@@ -25,17 +25,17 @@ export default function TopicContentForm({ syllabus, week, topic, entries, type,
   const [questionTotal, setQuestionTotal] = useState('50'), [progress, setProgress] = useState('')
   const controller = useRef(null), mounted = useRef(true), locked = useRef(false)
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; controller.current?.abort() } }, [])
-  const regular = entries.filter(item => item !== topicOverall(entries))
+  const regular = entries.filter(item => item !== topicOverall(entries) && !item.content.overallSubmission)
   const insertAt = afterId ? regular.findIndex(item => item.id === afterId) + 1 : regular.length
   const prefix = regular.slice(0, insertAt)
-  const coveredIds = assessmentCoverage(prefix, undefined, overall)
+  const coveredIds = afterId ? [afterId] : assessmentCoverage(prefix, undefined, overall)
   const covered = (overall ? regular.filter(item => item.type !== 'assessment' && !item.content.submissionOnly) : regular.filter(item => coveredIds.includes(item.id)))
   const context = type === 'assessment' ? [topic.assessments, topic.assessmentTypes.join(', ')].filter(Boolean).join('\n') : topic.activities || topic.contents.join('\n')
   const persist = async content => {
     if (!mounted.current) throw new Error('The editor was closed. No new courseware was added.')
     if (type === 'assessment' && (!content.questions?.length || content.questions.some(question => !question.text?.trim() || !writtenFormat(question.responseFormat || question.type || 'multiple_choice') && question.options?.some(option => !(typeof option === 'string' ? option : option.text)?.trim())))) throw new Error('Complete every assessment question and its choices before saving.')
     const id = crypto.randomUUID(), before = prefix.length ? teachingOrder(prefix.at(-1)) : -1024, next = regular[insertAt] ? teachingOrder(regular[insertAt]) : before + 2048
-    const position = overall ? 1_000_000_000 : (before + next) / 2
+    const position = overall ? type === 'assessment' ? 1_000_000_000 : 999_999_999 : (before + next) / 2
     const expected = jsonValue(entries.map(item => ({ id: item.id, content: item.content, position: item.position })))
     await commit(data => {
       const current = data.syllabi.find(item => item.id === syllabus.id)
@@ -43,7 +43,11 @@ export default function TopicContentForm({ syllabus, week, topic, entries, type,
       const weekItems = Object.entries(data.content).filter(([, item]) => item.syllabusId === syllabus.id && item.week === week && item.content && !item.generationCheckpoint).map(([itemId,item]) => ({ ...item, id: itemId }))
       const existing = topicEntries(weekItems, topic.id, weekTopics(current.courseOutline.find(row => row.week === week)).length === 1).map(item => ({ id: item.id, content: item.content, position: item.position }))
       if (jsonValue(existing) !== expected) throw new Error('Teaching content changed while this draft was being prepared. Reopen the topic and review its current materials.')
-      return { ...data, content: { ...data.content, [id]: { syllabusId: syllabus.id, week, position, type: type === 'submission' ? 'material' : type, status: 'draft', title: content.title, content: { ...content, ...(submissionBin ? { submissionBin: true } : {}), ...(advancedReading && type === 'material' ? { advancedReading: true } : {}), ...(type === 'submission' ? { submissionOnly: true } : {}), courseItemId: id, courseTopicId: topic.id, outlineSectionId: topic.id, teachingOrder: position, ...(type === 'assessment' ? { overallAssessment: overall, coverage: { materialIds: covered.map(item => item.id) } } : {}) }, createdAt: new Date().toISOString() } } }
+      const linkedMaterialIds = afterId ? [afterId] : []
+      const placement = type === 'submission' ? { submissionOnly: true, overallSubmission: overall, coverage: { materialIds: overall ? covered.map(item => item.id) : linkedMaterialIds } }
+        : type === 'assessment' ? { overallAssessment: overall, coverage: { materialIds: covered.map(item => item.id) } } : {}
+      const draft = { ...content, ...placement, ...(afterId ? { afterMaterialId: afterId } : {}), ...(submissionBin ? { submissionBin: true } : {}), ...(advancedReading && type === 'material' ? { advancedReading: true } : {}), courseItemId: id, courseTopicId: topic.id, outlineSectionId: topic.id, teachingOrder: position }
+      return { ...data, content: { ...data.content, [id]: { syllabusId: syllabus.id, week, position, type: type === 'submission' ? 'material' : type, status: 'draft', title: content.title, content: draft, createdAt: new Date().toISOString() } } }
     })
     onSaved(id)
   }
@@ -53,6 +57,7 @@ export default function TopicContentForm({ syllabus, week, topic, entries, type,
     locked.current = true; setBusy(true); setError('')
     try {
       if (type === 'assessment' && !covered.length) throw new Error('Add teaching materials before an assessment so its coverage is clear.')
+      if (afterId && !regular.some(item => item.id === afterId && item.type !== 'assessment' && !item.content.submissionOnly)) throw new Error('The selected teaching material is no longer in this topic.')
       const heading = (title.trim() || `${topic.title}${type === 'assessment' ? overall ? ' — overall assessment' : ' — assessment' : type === 'submission' ? ' — submission bin' : ' — teaching material'}`).slice(0,240)
       if (mode === 'generate') {
         controller.current = new AbortController()
@@ -139,7 +144,7 @@ export default function TopicContentForm({ syllabus, week, topic, entries, type,
   return <form className="instructor-course-form" onSubmit={save} aria-label={type === 'submission' ? 'Add submission bin' : type === 'assessment' ? overall ? 'Add overall assessment' : 'Add topic assessment' : 'Add teaching material'}>
     <h2>{type === 'submission' ? 'Add submission bin' : type === 'assessment' ? overall ? 'Overall topic assessment' : 'Add assessment' : 'Add teaching material'}</h2>
     <p className="text-sm text-muted">{context || 'Use this topic and the approved syllabus as your context.'}</p>
-    {type === 'assessment' && <p>{overall ? 'Covers all' : 'Covers the materials since the previous assessment:'} {covered.map(item => item.content.title || item.title).join(' · ') || 'No teaching materials yet'}</p>}
+    {(type === 'assessment' || type === 'submission' && (afterId || overall)) && <p>{overall ? 'Covers all topic teaching materials:' : afterId ? 'After this teaching material:' : 'Covers the materials since the previous assessment:'} {covered.map(item => item.content.title || item.title).join(' · ') || 'No teaching materials yet'}</p>}
     {type === 'assessment' && mode === 'generate' && <p className="text-sm text-muted">AI uses readable text and uploaded files from these teaching materials to draft the questions and answers.</p>}
     {type === 'assessment' && mode === 'generate' && <label>Number of questions<input className="form-input" type="number" min={3} max={200} step={1} value={questionTotal} disabled={busy} onChange={event => setQuestionTotal(event.target.value)} /><small className="text-muted">Generated in checked batches of up to 10. Items already checked are kept if a later batch fails.</small></label>}
     <label>Title<input className="form-input" maxLength={240} value={title} disabled={busy} placeholder={topic.title} onChange={event => setTitle(event.target.value)} /></label>

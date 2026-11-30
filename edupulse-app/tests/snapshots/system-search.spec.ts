@@ -36,19 +36,19 @@ test('named student questions and corrections reach the registered profile looku
   await panel.screenshot({path:`${folder}/11-name-question-correction.png`,animations:'disabled'})
 })
 
-test('keyless system answers, spelling suggestions and sourced web images',async({page})=>{
+test('keyless system answers, spelling suggestions and trusted public research citations',async({page})=>{
   await systemSearchUI(page);await page.goto('/#/dashboard');await page.getByRole('button',{name:'Open Pulse assistant'}).click()
   const panel=page.getByRole('dialog',{name:'Pulse',exact:true})
   for(const [message,expected,file] of [
     ['Do you know alexandra benlro d. sample?','Did you mean ALEXANDRA BENLOR DAYSA SAMPLE?','01-profile-suggestion'],
     ['How do I publsih a sylabus?','Mark an item checked before publishing','02-keyless-help'],
-    ['What is photosynthesis?','These are Internet suggestions','03-web-images'],
+    ['Search online for photosynthesis.','These are Internet suggestions','03-trusted-public-research'],
   ]) {
     await panel.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill(message);await panel.getByRole('button',{name:'Send',exact:true}).click();await expect(panel).toContainText(expected)
-    if(file==='03-web-images')await expect.poll(()=>panel.getByRole('img',{name:'Photosynthesis',exact:true}).evaluate((node:HTMLImageElement)=>node.naturalWidth)).toBeGreaterThan(0)
+    if(file==='03-trusted-public-research'){await expect(panel.getByRole('img')).toHaveCount(0);await expect(panel.locator('a[href*="wikipedia.org"],a[href*="wikimedia.org"]')).toHaveCount(0)}
     await panel.screenshot({path:`${folder}/${file}.png`,animations:'disabled'})
   }
-  await page.getByTitle('Dark mode',{exact:true}).click();await expect(page.locator('html')).toHaveClass(/dark-mode/);await panel.screenshot({path:`${folder}/04-dark-web-images.png`,animations:'disabled'})
+  await page.getByTitle('Dark mode',{exact:true}).click();await expect(page.locator('html')).toHaveClass(/dark-mode/);await panel.screenshot({path:`${folder}/04-dark-trusted-public-research.png`,animations:'disabled'})
 })
 
 test('built-in product guide citation is labelled as general help, not course evidence',async({page})=>{
@@ -66,11 +66,23 @@ test('built-in product guide citation is labelled as general help, not course ev
  await reference.screenshot({path:'../feature-documentation/system-manual/05-ask-pulse/06-built-in-product-guide.png',animations:'disabled'})
 })
 
-test('unavailable public image keeps its source and attribution links',async({page})=>{
-  const fixture=await systemSearchUI(page);fixture.breakImages()
-  await page.goto('/#/dashboard');await page.getByRole('button',{name:'Open Pulse assistant'}).click()
-  const panel=page.getByRole('dialog',{name:'Pulse',exact:true})
-  await panel.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill('What is photosynthesis?');await panel.getByRole('button',{name:'Send',exact:true}).click()
-  await expect(panel).toContainText('Image unavailable');await expect(panel.getByRole('link',{name:'Image credits'})).toBeVisible()
-  await panel.screenshot({path:`${folder}/06-image-unavailable.png`,animations:'disabled'})
+test('public research follow-up carries the session topic', async ({ page }) => {
+  await systemSearchUI(page)
+  await page.goto('/#/dashboard')
+  await page.getByRole('button', { name: 'Open Pulse assistant' }).click()
+  const panel = page.getByRole('dialog', { name: 'Pulse', exact: true })
+  const ask = async (message: string, answer: RegExp) => {
+    await panel.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill(message)
+    await panel.getByRole('button', { name: 'Send', exact: true }).click()
+    await expect(panel.locator('.connected-pulse-message').last()).toContainText(answer)
+  }
+  await ask('How do I publsih a syllabus?', /Mark an item checked/)
+  await ask('Do you know about Albert Einstein? Search on the internet.', /Albert Einstein explained/)
+  const request = page.waitForRequest(req => req.url().includes('action=system-chat') && req.postDataJSON()?.message === 'Can you cite his contributions?')
+  await ask('Can you cite his contributions?', /Albert Einstein explained/)
+  const history = (await request).postDataJSON().history
+  expect(history).toHaveLength(2)
+  expect(history[0].content).toMatch(/Albert Einstein/)
+  expect(JSON.stringify(history)).not.toMatch(/publsih/)
+  await panel.screenshot({ path: `${folder}/13-public-research-follow-up.png`, animations: 'disabled' })
 })

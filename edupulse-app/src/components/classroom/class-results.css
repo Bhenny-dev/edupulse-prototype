@@ -1,0 +1,12 @@
+.class-result-scroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); }
+.class-result-scroll:focus-visible { outline: 2px solid var(--sky-500); outline-offset: 3px; }
+.class-result-table { width: 100%; text-align: left; border-collapse: separate; border-spacing: 0; }
+.class-result-table :is(th, td) { min-width: 7.25rem; max-width: 14rem; padding: .65rem .8rem; border-bottom: 1px solid var(--gray-200); overflow-wrap: anywhere; }
+.class-result-table th:first-child { position: sticky; left: 0; z-index: 1; min-width: 8rem; background: var(--surface, var(--gray-50)); border-right: 1px solid var(--gray-200); }
+.class-result-table thead th, .class-result-table tfoot :is(th, td) { background: var(--gray-50); }
+.class-result-table tfoot :is(th, td), .class-result-table tbody:last-child tr:last-child > * { border-bottom: 0; }
+.class-result-table th small { display: block; font-weight: 400; color: var(--gray-600); }
+.class-result-table th button { justify-content: flex-start; min-height: 44px; white-space: normal; text-align: left; }
+.class-result-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 12px; }
+.class-result-summary div { background: var(--gray-50); border: 1px solid var(--gray-200); padding: 1rem; border-radius: var(--radius-lg); }
+.class-result-summary dd { margin: .25rem 0 0; font-size: 1.55rem; font-weight: 700; }

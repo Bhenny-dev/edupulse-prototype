@@ -6290,38 +6290,6 @@
       "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
     },
     {
-      "path": "feature-documentation/system-manual/24-system-first-search/03-web-images.png",
-      "sha256": "67ec30c9ca10ce4d6c667bf9bb09b8c2106792f2a146807854d3de29c4e7dd81",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-30T06:39:21.569Z",
-      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
-      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
-    },
-    {
-      "path": "feature-documentation/system-manual/24-system-first-search/04-dark-web-images.png",
-      "sha256": "f5d7ab8c6021d92a7e168341c17b861fafa5348fdf21b5144730baf082f3bd67",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-30T06:39:21.570Z",
-      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
-      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
-    },
-    {
-      "path": "feature-documentation/system-manual/24-system-first-search/05-mobile-web-images.png",
-      "sha256": "f02eb221f8b55854fa6db2280361465875c9bf5222ae877ecb24ebb051be2a6b",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-30T06:39:21.570Z",
-      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
-      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
-    },
-    {
-      "path": "feature-documentation/system-manual/24-system-first-search/06-image-unavailable.png",
-      "sha256": "02f8f3521716d48fa38d3e3e80d9456ca32ab6dbd5db6afb8483895b8d9e4560",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-30T06:39:21.571Z",
-      "method": "Codex agent opened the image and checked visible text, controls, layout and synthetic sample provenance against System Manual 24.",
-      "captureRun": "2026-11-30T06-38-24-388Z-aa8e1e5a"
-    },
-    {
       "path": "feature-documentation/system-manual/24-system-first-search/07-person-follow-up.png",
       "sha256": "87633caf7c952c7599001890c4364cc760bb6a0e15acfbecca168dd4258609c7",
       "reviewer": "Codex agent",
@@ -6432,6 +6400,238 @@
       "reviewer": "Codex agent",
       "reviewedAt": "2026-11-30T11:13:46Z",
       "method": "Opened with view_image; checked visible labels, source provenance, saved score, matching response and layout. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/06-compare-and-references/04-open-catalog-references.png",
+      "sha256": "281079209d0e4c6ef94e49e788ca177e48d0fdbc0a4df1f68d3f031529c3e59d",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T13-59-07-501Z-ea1ac99b"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/03-trusted-public-research.png",
+      "sha256": "bd001e98af86c9b9d0fb03827ea441a724db591b90a9fc05c204d79e6b4de033",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/04-dark-trusted-public-research.png",
+      "sha256": "d97570405e513a838f0b5fe67ab62a38029f16f6a476f2c519a6b0d08876f56c",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/05-mobile-trusted-public-research.png",
+      "sha256": "7ccdc1cf93e4630b69c53c9f51fb72b01beffff8872cf1c46d40ec123fc42a08",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/08-mobile-person-follow-up.png",
+      "sha256": "6213a87dbd87d7aaaa5297ad17647730ec155710e98e834a64b0fbc3335af07f",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T13-59-07-501Z-ea1ac99b"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/11-name-question-correction.png",
+      "sha256": "030e9c5cd1ea02bc33898ddb59a362b26afc991b2f518a41354ddc55a0f80582",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T13-59-07-501Z-ea1ac99b"
+    },
+    {
+      "path": "feature-documentation/system-manual/24-system-first-search/13-public-research-follow-up.png",
+      "sha256": "a7159cc9000f933de8038604a3eddae4fc21b321a9c7268098c82603ac0194c6",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/10-teaching-materials-tab.png",
+      "sha256": "eee3a7d433ff9c3ff6d8c0fe3e6aedd0d2268c173d688e24724099e253834813",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/11-assessments-tab.png",
+      "sha256": "3a2f53f399f1bdc4b13a7c7afca37cc2e4405292787d411e7bf6f59ee57b4826",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/12-placed-announcements.png",
+      "sha256": "4d89af5329b11b806f050cb0d47cc9a1778679e7422a5c8d343980e3d7e8ca99",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/16-course-material-access.png",
+      "sha256": "696fc365ce12d5dcd97a8f2b79ed83adec12792b55990e355ebc2bc62b873f4b",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/17-course-performance.png",
+      "sha256": "592ae8113c61eb7732b100a1ff4c19f674544bf9b6bd56f30f009a5c37658024",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/03-weeks-topics.png",
+      "sha256": "6e5ace77fcb78be8e7c994f7ebe6fa362732399f6afc749fd0da977c7cb1f1a2",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T13-59-07-501Z-ea1ac99b"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/08-block-sections.png",
+      "sha256": "c85a83775bb645c910e465fe2f85a9c9c37ba605a66d1334c3d7fc51a106c160",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T13-59-07-501Z-ea1ac99b"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/12-mobile-page-reader.png",
+      "sha256": "b06775a88120d379f81fa8d0c0265ec63674f6bc26d52bab3ff76767ae083666",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T13-59-07-501Z-ea1ac99b"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/16-stream.png",
+      "sha256": "4eb0aae2316f29320ea0914014eaa292de5c05aa205523447a5dfa3e2611ac30",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/17-stream-phone.png",
+      "sha256": "c810a5b6d6b6a1f1eabe9ccea031aa3a94bf3bc682d87ddb00a9fb4e78530c6f",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/20-ai-assessment-sources.png",
+      "sha256": "4307a905322eae91c820c7567ebe18a03af0e6daf4b8ac03763898d6e72f22c4",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T13-59-07-501Z-ea1ac99b"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/21-shared-teaching-plan.png",
+      "sha256": "1fc38802b6201e35e0756585d075c1279f752c052cda510b8fbe2a30bda4e30d",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/22-delivered-assessment-form.png",
+      "sha256": "ea33969b77c3cfb79699feace17828712f221a33c191d62925fb3c244f89b9cd",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/23-delivered-answer-key.png",
+      "sha256": "8e625f29be02571e4e16263c8d567a03ddeec7bc7cf6c32b545b31cb2fa1107b",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/24-delivered-assessment-scores.png",
+      "sha256": "673ea1447fec96e5158036bae25120ffa8e146ea7edd2e5bf77f7cf5b5f7c7e5",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/28-delivered-matching-form.png",
+      "sha256": "ca00e09093286679555c8150115d3473243f54257511448db483a026522788b0",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/30-class-score-matrix.png",
+      "sha256": "36593abb57257ba11922e854d6bf10ab37278d8c59d9d92fdec169967076d49c",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/31-class-access-matrix.png",
+      "sha256": "c9e7ee219a7c802c6311cec8c0d5320484919cf82cee22bc7f5ab5076e538ec5",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/32-class-performance.png",
+      "sha256": "4e7eb70ca89b06f12f9e8f7186ba70fe745db74600493cbe78ad7e366b980d09",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T14-07-11-104Z-d276aa82"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/attach-source-url.png",
+      "sha256": "c09938f7174ba777476f672b93ccec08e40050edcfd31b94bc61d91f36995e10",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T13-59-07-501Z-ea1ac99b"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-assessment-source-passage.png",
+      "sha256": "4891eb61740f47306bd959d57ad9593e9712b6f083daab9f1ccb8626dc25d20e",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T13-59-07-501Z-ea1ac99b"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-attach-source-url.png",
+      "sha256": "5311336b37e9e3eb3983ccf28aabccf14881c84bde0e9a6567527ccb52fbdf5a",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-11-30T14:27:09+00:00",
+      "method": "Visually inspected the screenshot in a labelled review sheet and checked the visible controls, role context and synthetic results against the guides.",
+      "captureRun": "2026-11-30T13-59-07-501Z-ea1ac99b"
     }
   ]
 }

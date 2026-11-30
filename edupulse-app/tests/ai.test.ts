@@ -143,7 +143,7 @@ test('greetings and situational exchanges do not require or inherit unrelated up
       generate: async (_system, prompt) => {
         const context = JSON.parse(prompt)
         assert.equal(context.references.length, 0)
-        assert.deepEqual(context.history, history)
+        assert.deepEqual(context.history, message === 'hello' ? [] : history)
         return 'Try a short rehearsal, pause to breathe, and keep one reminder card nearby.'
       },
     }))

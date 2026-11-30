@@ -6,7 +6,7 @@ The former settings-library document selector and **Compare in Pulse** control w
 
 ## Find references from open catalogs
 
-1. Ask Pulse for references, for example *“Find references about data structures for my syllabus”*. The **Librarian** agent queries three open catalogs only (Open Library for books, OpenAlex for scholarly works, Wikipedia), with no API key, rebuilds every link from the catalog's own identifier, and lists real books and articles with author, year, publisher and link.
+1. Ask Pulse for references, for example *“Find references about data structures for my syllabus”*. The **Librarian** agent queries two open catalogs only (Open Library for books and OpenAlex for scholarly works), with no API key, rebuilds every link from the catalog's own identifier, and lists book and scholarly-work records with author, year, publisher and link. Wikipedia is excluded.
 
    ![References from open catalogs](04-open-catalog-references.png)
 

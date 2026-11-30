@@ -25,7 +25,7 @@ import '../classroom/classroom.css'
 
 // The class space of one assigned course: Stream, Teaching Materials & Assessments, Class List and Scores,
 // with Syllabus and Block sections as class actions. Home lists the classes; old ?view= links keep working.
-const TABS = [['stream', 'Stream'], ['materials', 'Teaching Materials & Assessments'], ['class-list', 'Class List'], ['scores', 'Scores']]
+const TABS = [['stream', 'Stream'], ['materials', 'Teaching Materials & Assessments'], ['scores', 'Scores'], ['access', 'Teaching Material Access'], ['class-list', 'Class List'], ['performance', 'Performance']]
 const MATERIAL_PARAMS = ['week', 'topic', 'item', 'publication', 'add', 'picker', 'moveFrom']
 
 /** The class as a page over Home (`/dashboard?course=`). `onClose` returns to Home. */
@@ -102,14 +102,14 @@ export default function InstructorCourses({ onClose }) {
       {!writable&&<p className="text-sm text-muted mb-16">This semester is view-only.</p>}
       {syllabus?.handedOverFrom?.instructorName&&<p className="text-sm text-muted mb-16">Continued from {syllabus.handedOverFrom.instructorName} for {selected.blocks.join(', ')}.</p>}
       <nav className="tabs class-tabs" aria-label="Class sections">{TABS.map(([key, label]) => <button type="button" key={key} className={`tab ${section === key ? 'active' : ''}`} aria-pressed={section === key} onClick={() => go(key)}>{label}</button>)}</nav>
-      {section === 'stream' && <ClassStream key={selected.id + ':' + selected.block} course={selected} syllabus={syllabus} plan={plan} data={scoped} readOnly={!writable} highlight={params.get('announcement')} onOpenMaterials={() => go('materials')} />}
+      {section === 'stream' && <ClassStream key={selected.id + ':' + selected.block} course={selected} syllabus={syllabus} plan={plan} data={scoped} readOnly={!writable} highlight={params.get('announcement')} onOpenMaterials={() => go('materials')} onManageTopic={(week, topic) => setParams({ ...own, term, tab: 'materials', week: String(week), filterWeek: String(week), ...(topic ? { focusTopic: topic } : {}) })} />}
       {section === 'materials' && <>
         {!ready && (writable ? <ApprovedSyllabusIntake key={selected.id} courseCode={selected.code} onUse={useApproved} /> : <p>No approved syllabus is recorded for this class.</p>)}
         {syllabus?.courseOutline?.length > 0 && !syllabus.suspended && <CourseTopicWeeks readOnly={!writable} syllabus={syllabus} plan={plan} data={scoped} course={selected} announcements={classAnnouncements(scoped, selected)} onOpenAnnouncement={id => setParams({ ...own, term, tab: 'stream', announcement: id })} onSchedule={() => go('blocks')} />}
       </>}
       {section === 'class-syllabus' && (syllabus?.approvedFile ? <ClassSyllabus course={selected} syllabus={syllabus} onOpenMaterials={() => go('materials')} /> : <p>No uploaded syllabus is recorded. Open Teaching Materials &amp; Assessments to add the approved file.</p>)}
       {section === 'class-list' && <ClassPeople course={selected} data={scoped} readOnly={!writable} />}
-      {section === 'scores' && <ClassScores course={selected} data={scoped} />}
+      {['scores', 'access', 'performance'].includes(section) && (records.projectionCurrent ? <ClassScores course={selected} data={scoped} view={section} /> : records.loading ? <LoadingStatus label="Loading class results..." /> : <button type="button" className="btn btn-secondary" disabled={!records.online} onClick={() => void records.load(true)}>Retry loading class results</button>)}
       {section === 'blocks' && <>
         <div className="class-section-heading"><h2>Block section</h2><button type="button" className="btn btn-ghost btn-sm" onClick={() => go('stream')}>Back to Stream</button></div>
         {schedules.length>0&&<section className="card mb-24"><div className="card-header"><h2>Teaching schedule and load</h2></div><div className="card-body">{schedules.map(load=><div key={load.key} className="mb-16"><strong>{load.block}</strong><TeachingLoadFacts load={load}/></div>)}<p className="text-sm text-muted">These are the reviewed load records. Set actual class dates and delivery times below.</p></div></section>}

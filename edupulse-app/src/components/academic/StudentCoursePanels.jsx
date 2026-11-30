@@ -2,14 +2,16 @@ import {Fragment,useEffect,useState} from 'react'
 import {useWorkspaceViewState} from '../../context/WorkspaceContext'
 import {isOutlineExam} from '../../utils/outlineSections'
 import {coversMaterial,teachingSequence,weekTopics} from '../../utils/instructorCourses'
+import {materialWorkGroups} from '../../utils/teachingCoverage'
 import ResourceLinks from './StudentResourceLinks'
 import {useLocation,useSearchParams} from 'react-router-dom'
 import {currentAttempts} from './academicData'
 import {deliveryState} from '../../utils/blockDelivery'
-import {dueOf,isDelivered,itemProgress,pendingAssessments,recordsNow} from './studentProgress'
+import {dueOf,itemProgress,pendingAssessments,recordsNow} from './studentProgress'
 import { assessmentTitle } from '../../data/assessmentFormats'
 import StudentProgressBar from './StudentProgressBar'
-import StudentCourseScores from './StudentCourseScores'
+import ClassResultMatrix, { classResults, ClassPerformanceSummary } from '../classroom/ClassResultMatrix'
+import { useAuth } from '../../context/AuthContext'
 import StudentDueWork from './StudentDueWork'
 import TeachingAttachments from '../courseware/TeachingAttachments'
 import {Table} from './AcademicUI'
@@ -28,18 +30,18 @@ function Announcement({post,instructor,topic}){
 }
 export default function StudentCoursePanels({course,data,onOpen,busy}){
  const {state:historyState}=useLocation()
+ const {user}=useAuth()
  const [resourceFilter,setResourceFilter]=useState('all')
  const [params,setParams]=useSearchParams()
- const tabs=[['stream','Stream'],['classlist','Class List'],['performance','Performance'],['outline','Syllabus / Course Outline']]
+ const tabs=[['stream','Stream'],['scores','Scores'],['access','Teaching Material Access'],['classlist','Class List'],['performance','Performance'],['outline','Syllabus / Course Outline']]
  const requestedTab=params.get('studentTab')
- const tab=requestedTab==='scores'?'performance':tabs.some(([id])=>id===requestedTab)?requestedTab:'stream'
+ const tab=tabs.some(([id])=>id===requestedTab)?requestedTab:'stream'
  const posts=(data.announcements||[]).filter(a=>a.course_id===course.id).sort((a,b)=>b.created_at.localeCompare(a.created_at))
  const items=data.publications.filter(p=>p.active&&p.course_id===course.id).sort((a,b)=>a.week-b.week)
  const now=recordsNow(data)
- const assessments=items.filter(item=>item.type==='assessment')
+ const results = tab === 'scores' || tab === 'access' || tab === 'performance' ? classResults({ ...data, publications: items }, { personal: true, includeDemonstrations: Boolean(user?.supportSubject) }) : null
  const attempts=new Map(currentAttempts(data).map(attempt=>[attempt.publication_id,attempt]))
  const attemptFor=item=>attempts.get(item.id)
- const relatedMaterials=assessment=>items.filter(item=>coversMaterial(assessment,item))
  const state=item=>{
   const attempt=attemptFor(item)
   if(attempt?.grading_status==='pending_review')return 'Pending Review'
@@ -77,8 +79,9 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
  }
  const keys=weeks.flatMap(week=>[String(week),...topicGroups(week).map(group=>`${week}:${group.id}`)])
  const [expanded,setExpanded]=useWorkspaceViewState(`course:student-${course.id}:topic-expanded`,null)
- const isExpanded=key=>expanded===null||expanded.has(key)
- const toggle=(key,open)=>setExpanded(previous=>{const next=new Set(previous??keys);if(next.has(key)===open)return previous;if(open)next.add(key);else next.delete(key);return next})
+ const initialKeys=new Set(weeks.map(String))
+ const isExpanded=key=>(expanded??initialKeys).has(key)
+ const toggle=(key,open)=>setExpanded(previous=>{const next=new Set(previous??initialKeys);if(next.has(key)===open)return previous;if(open)next.add(key);else next.delete(key);return next})
  const focusedPost=tab==='stream'?posts.find(post=>post.id===params.get('item')):null
  const requestedWeek=tab==='stream'?Number(focusedPost?.week||params.get('week')):0
  const focusedWeek=weeks.includes(requestedWeek)?requestedWeek:0
@@ -88,17 +91,22 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
  const matchesResource=item=>resourceFilter==='all'||kindOf(item)===resourceFilter
  const focusedPostId=focusedPost?.id
  const focusedTopic=focusedPost?.topic_id
+ const weekKeys=weeks.join(',')
+ const jumpToWeek=Boolean(focusedWeek && historyState?.focusWeek!==false && !focusedPost && !params.has('item') && !params.has('publication'))
+ const topicsAtJump=jumpToWeek?topicGroups(focusedWeek).map(group=>group.id).join('|'):''
  useEffect(()=>{
   if(focusedPostId)document.getElementById(`announcement-${focusedPostId}`)?.focus()
   else if(focusedWeek&&historyState?.focusWeek!==false&&!params.has('item')&&!params.has('publication'))document.getElementById(`week-${focusedWeek}-heading`)?.focus()
  },[focusedPostId,focusedWeek,params,historyState?.focusWeek,expanded])
  useEffect(()=>{
   if(focusedWeek)setExpanded(previous=>{
-   const required=[String(focusedWeek),...(focusedTopic?[focusedWeek+':'+focusedTopic]:[])]
-   return previous===null||required.every(key=>previous.has(key))?previous:new Set([...previous,...required])
+   const topicIds=focusedTopic?[focusedTopic]:topicsAtJump.split('|').filter(Boolean)
+   const required=[String(focusedWeek),...topicIds.map(id=>focusedWeek+':'+id)]
+   const keys=previous??new Set(weekKeys.split(',').filter(Boolean))
+   return required.every(key=>keys.has(key))?previous:new Set([...keys,...required])
   })
   if(focusedPostId)setResourceFilter('all')
- },[focusedWeek,focusedTopic,focusedPostId,setExpanded])
+ },[focusedWeek,focusedTopic,focusedPostId,setExpanded,topicsAtJump,weekKeys])
  const selectWeek=week=>{
   const next=new URLSearchParams(params)
   if(week)next.set('week',week)
@@ -107,7 +115,7 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
   setParams(next,{replace:true,state:{...historyState,focusWeek:false}})
  }
  const setVisibleTopics=open=>setExpanded(previous=>{
-  const next=new Set(previous??keys)
+  const next=new Set(previous??initialKeys)
   for(const key of visibleKeys)open?next.add(key):next.delete(key)
   return next
  })
@@ -174,18 +182,23 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
     {renderPosts(weekPosts,false)}
     {groups.map(group=>{
      const ordered=teachingSequence(group.items)
-     const materials=ordered.filter(p=>p.type!=='assessment')
+     const materials=ordered.filter(p=>kindOf(p)==='material')
      const key=week+':'+group.id
      return <Fragment key={key}>{showPosts&&renderPosts(group.posts,true,group.title)}<details className="student-subtopic" open={isExpanded(key)} onToggle={e=>{if(e.target===e.currentTarget)toggle(key,e.currentTarget.open)}}>
       <summary>{group.title}</summary>
       {showPosts&&renderPosts(group.posts,false,group.title)}
-      {ordered.filter(matchesResource).map(item=>{
-       const sources=item.type==='assessment'?materials.filter(material=>coversMaterial(item,material)):[]
-       if(!sources.length||item.content?.overallAssessment)return resource(item)
-       return <div key={item.id} className="student-related">
-        <p className="text-sm text-muted">Covers {sources.map(source=>source.title).join(', ')}</p>
-        {resource(item)}
-       </div>
+      {materialWorkGroups(ordered).map(({item, followUp})=>{
+       const sources=kindOf(item)!=='material'?materials.filter(material=>coversMaterial(item,material)):[]
+       const visibleFollowUp=followUp.filter(matchesResource)
+       if(!matchesResource(item)&&!visibleFollowUp.length)return null
+       if(item.content?.overallAssessment || item.content?.overallSubmission)return <section key={item.id} className="student-overall-work" aria-label={item.content.overallSubmission?'Overall submission bin':'Overall assessment'}>{resource(item)}</section>
+       if(sources.length>0)return <div key={item.id} className="student-related"><p className="text-sm text-muted">Covers {sources.map(source=>source.title).join(', ')}</p>{resource(item)}</div>
+       return <Fragment key={item.id}>
+        {matchesResource(item)&&resource(item)}
+        {visibleFollowUp.length>0&&<div className="student-related" aria-label={`Work after ${item.title}`}>
+         <p className="text-sm text-muted">After {item.title}</p>{visibleFollowUp.map(resource)}
+        </div>}
+       </Fragment>
       })}
      </details></Fragment>
     })}
@@ -199,8 +212,8 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
    <span className="text-sm text-muted">Week {item.week}</span>
   </>}/>
  </div>}
- {tab==='performance'&&<StudentCourseScores items={assessments} materials={items.filter(item=>kindOf(item)==='material'&&isDelivered(item,now))} data={data}
-  attemptFor={attemptFor} stateFor={state} relatedMaterials={relatedMaterials} onOpen={onOpen} busy={busy}/>}
+ {tab==='performance'&&<ClassPerformanceSummary results={results} personal/>}
+ {(tab==='scores'||tab==='access')&&<ClassResultMatrix results={results} kind={tab} personal onOpen={onOpen} busy={busy}/>}
  {tab==='classlist'&&<section><h2>Class List</h2><p>Instructor: {course.instructor_name||'Not recorded'}</p><Table label="Your class membership" headers={['Name','Section','Membership']} rows={data.enrollments.filter(e=>e.course_id===course.id).map(e=>[e.display_name||'Your membership',e.block_section||'Not recorded',e.suspended?'Suspended':'Active'])}/><p className="text-sm text-muted">Only membership information authorized for your account is shown. Classmate details are not shared by the student records service.</p></section>}
  {tab==='outline'&&<section><h2>Published Course Outline</h2>{course.active&&course.outline?.length?<Table label="Published outline" headers={['Week','Contents','Learning outcomes']} rows={course.outline.map(row=>[row.week,Array.isArray(row.contents)?row.contents.join('\n'):row.contents,row.ilos||'Not recorded'])}/>:<p>No approved course outline has been published for this class.</p>}
   {course.active&&course.source_links?.length>0&&<section aria-label="Recorded course sources">

@@ -10,8 +10,10 @@ import { Table } from '../academic/AcademicUI'
 import CourseClassList from '../courseware/CourseClassList'
 import { classStudents, studentCount } from '../../utils/classroom'
 import { loadTerm } from '../../utils/loadTerms'
+import { termCalendar, weekDeliveries } from '../../utils/blockCalendar'
 import { BlockCode, InviteStudents } from './ClassCodes'
 import { EmptyClasses } from './ClassCards'
+import ClassResultMatrix, { classResults, ClassPerformanceSummary } from './ClassResultMatrix'
 import '../academic/monitoring.css'
 import './classroom.css'
 
@@ -51,7 +53,7 @@ export default function ClassPeople({ course, data, readOnly = false }) {
 }
 
 /** Scores: each block's delivered-assessment scores (EduPulse scores, never official grades). */
-export function ClassScores({ course, data }) {
+export function ClassScores({ course, data, view = 'scores' }) {
   const cohorts = useClassCohorts(course, data)
   const [block, setBlock] = useWorkspaceViewState(`class:${course.id}:scores-block`, null)
   const cohort = cohorts.find(item => item.block === block) || cohorts[0], analytics = useRef(null)
@@ -59,11 +61,22 @@ export function ClassScores({ course, data }) {
   const pending = scoped ? currentAttempts(scoped).filter(attempt => attempt.grading_status === 'pending_review' && !attempt.is_test).length : 0
   const showReview = () => [...(analytics.current?.querySelectorAll('h2') || [])].find(heading => /Review responses/.test(heading.textContent))?.scrollIntoView({ block: 'start' })
   if (!cohort) return <EmptyClasses title="No scores yet">Scores appear here when students of a block submit delivered assessments. A block needs its class list and the approved syllabus of the course first.</EmptyClasses>
+  const calendar = termCalendar(data.institutional, course.semester, course.academicYear)
+  const schedules = (scoped.deliverySchedules || []).filter(schedule => schedule.course_id === cohort.course.id)
+  const publications = scoped.publications.map(item => {
+    if (item.delivery_mode !== 'block_schedule' || item.delivery_open_at) return item
+    const [window] = weekDeliveries(item.week, [cohort.block], course.slots || {}, schedules, calendar)
+    return window ? { ...item, delivery_open_at: window.opensAt, delivery_close_at: window.closesAt } : item
+  })
+  const results = classResults({ ...scoped, publications })
   return <>
-    {cohorts.length > 1 && <nav className="tabs mb-24" aria-label="Scores by block section">{cohorts.map(item => <button type="button" key={item.id} className={`tab ${item === cohort ? 'active' : ''}`} aria-pressed={item === cohort} onClick={() => setBlock(item.block)}>Block {item.block}</button>)}</nav>}
+    {cohorts.length > 1 && <nav className="tabs mb-24" aria-label="Results by block section">{cohorts.map(item => <button type="button" key={item.id} className={`tab ${item === cohort ? 'active' : ''}`} aria-pressed={item === cohort} onClick={() => setBlock(item.block)}>Block {item.block}</button>)}</nav>}
+    {view === 'performance' ? <ClassPerformanceSummary results={results}/> : <ClassResultMatrix results={results} kind={view}/>}
+    {view === 'scores' && <>
     <p className="text-sm text-muted mb-16">Block {cohort.block}: scores of delivered assessments. The latest submitted attempt counts. These are EduPulse assessment scores, not official grades.</p>
     {pending > 0 && <div className="class-mark-banner" role="status"><ClipboardCheck size={18} aria-hidden="true" /><span><strong>{pending}</strong> written {pending === 1 ? 'response is' : 'responses are'} waiting for your marking in block {cohort.block}.</span>
       <button type="button" className="btn btn-secondary btn-sm" onClick={showReview}>Go to review</button></div>}
     <div ref={analytics}><MonitoringAnalytics key={cohort.id} data={scoped} tab="assessments" scope={cohort.id} /></div>
+    </>}
   </>
 }

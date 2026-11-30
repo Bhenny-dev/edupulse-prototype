@@ -14,7 +14,7 @@ export const AGENTS: Record<AgentName, { title: string; task: string; goal: stri
   Writer: { title: 'Drafter', task: 'Writes the answer or draft from the evidence with citations', goal: 'A model-written answer or draft is produced', color: '#1d4ed8' },
   Verifier: { title: 'Fact checker', task: 'Checks every claim against its cited sources and counts corroboration', goal: 'Every claim shown to the user is supported', color: '#15803d' },
   Corrector: { title: 'Editor', task: 'Repairs citations and requests at most one revision', goal: 'No unverifiable statement reaches the user', color: '#b45309' },
-  Librarian: { title: 'Reference finder', task: 'Searches Open Library, OpenAlex and Wikipedia for real references', goal: 'Real references returned for the topic', color: '#be185d' },
+  Librarian: { title: 'Reference finder', task: 'Searches Open Library and OpenAlex for real references', goal: 'Real references returned for the topic', color: '#be185d' },
 }
 export const AGENT_ORDER = Object.keys(AGENTS) as AgentName[]
 

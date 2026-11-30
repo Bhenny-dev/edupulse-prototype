@@ -29,14 +29,18 @@ test('an OpenRouter 402 says which limit refused it instead of asking a free mod
 
 test('a free OpenRouter connection never uses the paid web search tool; the keyless search answers', async () => {
   const called: string[] = []
+  const filters: string[] = []
   const transport = (async (input: string | URL | Request) => {
     const url = String(input instanceof Request ? input.url : input)
-    called.push(new URL(url).hostname)
-    return Response.json({ query: { pages: { 1: { pageid: 1, index: 1, title: 'Photosynthesis', extract: 'Photosynthesis converts light energy into chemical energy in plants.' } } } })
+    const parsed=new URL(url);called.push(parsed.hostname);if(parsed.hostname==='api.openalex.org')filters.push(parsed.searchParams.get('filter')||'')
+    const text='Photosynthesis converts light energy into chemical energy in plants.'
+    return Response.json({ results: [{ id: 'https://openalex.org/W123', doi: null, display_name: 'Photosynthesis', abstract_inverted_index: Object.fromEntries(text.split(/\s+/).map((word,index)=>[word,[index]])) }] })
   }) as typeof fetch
   const free = { provider: 'openrouter', model: 'google/gemma-4-31b-it:free', apiKey: 'sk-or-test', owner: 'u', expires: Date.now() + 60000, id: 'c' } as const
   const result = await searchWeb('photosynthesis', AbortSignal.timeout(5000), free as never, transport)
-  assert.deepEqual(called, ['en.wikipedia.org'])
+  assert.deepEqual(called, ['api.openalex.org'])
+  assert.deepEqual(filters,['type:article,is_paratext:false'])
   assert.equal(result.evidence.length, 1)
+  assert.match(result.evidence[0]!.url || '', /^https:\/\/openalex\.org\//)
   assert.doesNotMatch(result.warning || '', /Provider web search was unavailable/, 'no paid search was attempted and failed')
 })

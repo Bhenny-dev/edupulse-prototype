@@ -31,7 +31,7 @@ export function serverDeps(identity: Identity, connection: Connection | undefine
 }
 
 export async function prepareChatContext(input: ChatInput, identity: Identity, effective = identity) {
-  input = { ...input, history: conversationWindow(input.history, 14000).history }
+  input = { ...input, history: conversationWindow(input.history, 14000, input.message).history }
   const role = input.viewRole === 'student' || input.viewRole === 'guest' ? input.viewRole : effective.role
   if (!checkAppropriateUse(input.message, role).allowed) return { input, evidence: [], warnings: [], privateContext: true }
   const requestedContext = accountQuestion(input.message) || accountQuestion(input.history.filter(item => item.role === 'user').at(-1)?.content || '') && /^(?:what|which|who|how many|and|those|their|sino|ilan)\b/i.test(input.message)

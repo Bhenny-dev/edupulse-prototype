@@ -93,9 +93,10 @@ test('an Internet search the person asked for goes straight to the web, with no 
   t.after(() => { globalThis.fetch = oldFetch })
   globalThis.fetch = async value => {
     const url = new URL(String(value))
-    if (url.hostname !== 'en.wikipedia.org') throw new Error(`Only public search may run: ${url.href}`)
-    queries.push(url.searchParams.get('gsrsearch') || '')
-    return Response.json({ query: { pages: { '1': { pageid: 1, index: 1, title: 'Donald Trump', extract: 'Donald John Trump is an American politician and businessman. He served as the 45th president of the United States.' } } } })
+    if (url.hostname !== 'api.openalex.org') throw new Error(`Only scholarly public search may run: ${url.href}`)
+    queries.push(url.searchParams.get('search') || '')
+    const text='Donald John Trump is an American politician and businessman. He served as the 45th president of the United States.'
+    return Response.json({ results: [{ id: 'https://openalex.org/W123', doi: null, display_name: 'Donald Trump in political research', abstract_inverted_index: Object.fromEntries(text.split(/\s+/).map((word,index)=>[word,[index]])) }] })
   }
   const guest = { id: 'guest', role: 'guest' as const, local: true }
   const found = await systemLookup(chatInput.parse({ message: 'search for donald trump on the internet' }), guest, guest, AbortSignal.timeout(5000), { force: true, allowWeb: true })
@@ -106,7 +107,7 @@ test('an Internet search the person asked for goes straight to the web, with no 
   assert.equal(found?.trace.at(-1)?.action, 'search the public web')
   const blank = await systemLookup(chatInput.parse({ message: 'please search the internet' }), guest, guest, AbortSignal.timeout(5000), { force: true, allowWeb: true })
   assert.match(blank?.answer || '', /What should I search the Internet for/); assert.equal(queries.length, 1)
-  globalThis.fetch = async () => Response.json({ query: { pages: {} } })
+  globalThis.fetch = async () => Response.json({ results: [] })
   const empty = await systemLookup(chatInput.parse({ message: 'search the web for zxqv plorb' }), guest, guest, AbortSignal.timeout(5000), { force: true, allowWeb: true })
   assert.match(empty?.answer || '', /No Internet results were found for “zxqv plorb”/); assert.equal(empty?.warning, null, 'the reason is said once, not repeated as a warning')
 })

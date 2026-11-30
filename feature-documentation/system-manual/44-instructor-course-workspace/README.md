@@ -20,7 +20,7 @@ The signed-in Instructor navigation is **Home**, **Schedule**, **Syllabus** and 
 
 ## Deliver and announce in Stream
 
-**Stream** starts with the latest week that has opened for the selected block. Earlier opened weeks follow in descending order, then upcoming weeks in opening order. When a class has no recorded schedule, weeks with released work or a posted announcement appear first. **Teaching Materials & Assessments** follows the syllabus from the first week. Readings and worked examples come before the assessments that cover them. **Open** displays a teaching material or submission bin in its reader. For an assessment it opens the assessment form, answer key and student scores. A scheduled item shows the opening from the selected block's saved schedule. Class announcements appear above the weeks.
+**Stream** starts with the latest week that has opened for the selected block. Earlier opened weeks follow in descending order, then upcoming weeks in opening order. When a class has no recorded schedule, weeks with released work or a posted announcement appear first. Select a topic to see its delivered work. **Manage teaching materials and assessments** opens that topic in the drafting tab. Readings and worked examples come before the assessments and submission bins that work with them. **Open** displays the reader. For an assessment it opens the assessment form, answer key and student scores. A scheduled item shows the opening from the selected block's saved schedule. Class announcements appear above the weeks.
 
 Both instructor tabs use the same class plan and item order within each week. **Teaching Materials & Assessments** shows editable drafts and saved work. **Stream** shows the delivered items in their matching topics. Delivering a draft adds it to Stream after the delivery is confirmed. **Hide** or **Prepare draft revision** withdraws it from Stream. If the latest delivery cannot be verified, select **Retry** to read it again. If the connection dropped during the update, select **Retry** when you are back online.
 
@@ -69,6 +69,8 @@ The weekly controls retain **Expand all**, **Collapse all**, **Show**, move acti
 
 ## Work through weeks and topics
 
+Open a topic to add or edit its teaching material in a dialog. **Generate teaching material with AI** opens the generation form for that topic. Use **Edit draft** or **Remove draft** on saved drafts and checked items. To remove delivered work from student view, select **Hide**. To edit it, select **Prepare draft revision**.
+
 **Teaching Materials & Assessments** starts from the approved outline and lists the current teaching plan chronologically. Open a topic to see its **Contents**, **Learning outcomes**, **Teaching-learning activities**, teaching materials and assessments. A topic corresponds to the outline's saved section. A week may have several sections, and a section can cover multiple weeks.
 
 ![A weekly topic with teaching materials, assessment coverage and progress pills](03-weeks-topics.png)
@@ -108,6 +110,8 @@ The same reader layout is used for student course materials/assessments and prac
 
 ### Add an assessment after the relevant materials
 
+After a teaching material, choose **Add assessment after this material**, **Generate assessment with AI**, or **Add submission bin after this material**. Single-material work is grouped under its reading. **Overall topic work** offers a form assessment or a submission bin for the whole topic. An overall assessment comes last. Students can choose or drop files, paste or drop a web link, or enter written work in an open bin. The upload limit is 30 files of up to 4 MB each.
+
 Save the reading or worked example first. Then use **Add assessment after this material** or **Add assessment**. The form names the covered materials from the current teaching cycle and shows the syllabus's assessment instructions. **Add overall assessment** uses every teaching material in the topic and appears after its teaching and practice sequence.
 
 An extracted assessment type preselects **Assessment type**. When generating without a specified type, leave **Choose automatically from the teaching content** or explicitly select Multiple choice, True or false, Enumeration, Identification, Essay, Matching type, or the single combined **Follow-along / Step-by-step documentation guide or criteria**. Manual authoring uses **Multiple choice (default)** when no type is selected. **Write assessment questions** opens the question editor; complete the question text and required choices, then **Save Assessment**. An incomplete assessment remains unsaved. Written formats retain instructor marking; they do not acquire automatic official grades.
@@ -142,6 +146,20 @@ Select **Student scores** to see the selected block's latest submitted attempt f
 ![The selected block with a recorded zero, a pending submission and students without a submitted result](24-delivered-assessment-scores.png)
 
 Reload restores the authorized assessment, its selected view and any authorized response review. In-progress test responses, unsaved marks and review reasons start fresh.
+
+## Read the class results
+
+**Scores** has one column per opened assessment and a final **Average score** column. The average uses the latest marked attempts for the current assessment version. A zero is shown as a score, while missing and pending work have separate labels. Use the review tools below the table to mark written responses.
+
+![The per-assessment score table for one class block](30-class-score-matrix.png)
+
+**Teaching Material Access** shows the recorded first open for each material. Each student has an access rate at the right. The footer shows the active class rate by material and the overall rate in the bottom right.
+
+![The material access table and class average](31-class-access-matrix.png)
+
+**Performance** shows overall material access and average score for the selected block.
+
+![The two class performance totals](32-class-performance.png)
 
 ## Schedule delivery by block section
 

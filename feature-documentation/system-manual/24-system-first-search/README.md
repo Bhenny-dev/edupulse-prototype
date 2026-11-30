@@ -1,4 +1,4 @@
-# 24 - System-first search without AI credits
+# 24 - System-first search and trusted public research
 
 Pulse searches accessible EduPulse records and content by default. Internet suggestions require an explicit web/online search request. The System Search agent uses keyword matching, spelling tolerance and quoted evidence. It does not call a generation or embedding model for ordinary lookups, even when an AI provider is connected. Only explicit educational drafting/revision uses a generation model. Detailed application explanations remain on the system-search path; a miss does not invoke a model.
 
@@ -40,20 +40,20 @@ Ask a workflow or content question. Product guidance, saved syllabi and material
 
 System citation numbers now open a separate **Source reference** dialog with fresh authorization and an explicit link into the related EduPulse page. [Manual 44](../44-instructor-course-workspace/README.md#use-pulse-as-system-chat) shows the dialog and no-activity source reader. Other source/verification details remain expandable. Quotes retain their provenance; keyword matching is not proof that a source is correct. Explicit selected-file and document-only scope stays local, and assessment-answer restrictions still apply before retrieval. A connected server is required for current hosted records; this feature does not claim that a signed-out or disconnected browser has a fresh copy of private records.
 
-## Read Internet suggestions and images
+## Read public research citations
 
-Ask explicitly to **search online**, **search the web** or browse the Internet when that is the intended task. After the authorized system lookup, permitted explicit public research can return **Internet suggestions**. The keyless lookup uses Wikipedia and reports its coverage limits; it does not invoke the generation provider to invent current-news coverage. Private identifiers, private-record failures and source-only/no-web scope do not become public identity searches. The retained images below demonstrate controlled Internet-suggestion rendering; they do not imply that every ordinary topic question automatically browses.
+Ask explicitly to **search online**, **search the web** or browse the Internet when that is the intended task. A related follow-up in the same conversation can reuse the topic from that earlier user prompt, including short corrections that answer a clarification. Pulse compacts the session to relevant exchanges and drops unrelated turns. Provider search citations are limited to HTTPS academic, government, research and selected reference domains. Without provider web search, Pulse uses readable scholarly abstracts indexed by OpenAlex. Wikipedia, Wikimedia, social media, forums and personal blogs are excluded; when trusted source text is unavailable, Pulse says so rather than claiming findings. Private identifiers, private-record failures and source-only/no-web scope do not become public identity searches.
 
-![Public suggestions with an actual source illustration and image credits](03-web-images.png)
+![Public research answer with a citation to a trusted scholarly source](03-trusted-public-research.png)
 
-Image cards use thumbnail URLs actually returned by the source API. The title opens the source, and **Image credits** opens the file's attribution page. Text results remain usable when no thumbnail is supplied. Failed image loads show **Image unavailable** while retaining source and credit links. Images illustrate a source; they do not identify a registered student or verify a claim.
+The source control opens the indexed abstract or provider excerpt, and its link opens the scholarly or institutional record. Citations identify the supporting passage; they do not guarantee that the claim is correct.
 
-![Unavailable image retains its source title and credit link](06-image-unavailable.png)
+![Trusted public research citations in the solid dark theme](04-dark-trusted-public-research.png)
 
-![Source images in the existing solid dark theme](04-dark-web-images.png)
+![Trusted public research citations in the phone chat panel](05-mobile-trusted-public-research.png)
 
-![Image source and credit links on a phone](05-mobile-web-images.png)
+![A follow-up about contributions retains the earlier public research topic](13-public-research-follow-up.png)
 
 ## Evidence behind these screenshots
 
-Account records and response transports are synthetic; the real deterministic answer builder renders these examples. The image is an unmodified Wikimedia thumbnail of *Photosynthesis_en.svg* by At09kg, Wattcle and Nefronus, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Original and attribution](https://commons.wikimedia.org/wiki/File:Photosynthesis_en.svg). Its checked-in fixture makes the browser capture repeatable. The live API probe and native authorization checks are separate from these interface captures; see the [release validation](../../versions/2026-11-09-system-first-search/validation/results.md).
+Account records, source excerpts and response transports are synthetic; the real deterministic answer builder renders these examples. They document the current citation controls and do not establish live search coverage. The source-domain rules and keyless OpenAlex path are implemented in the API; live authorization checks remain separate from the captures. See the [release validation](../../versions/2026-11-09-system-first-search/validation/results.md).

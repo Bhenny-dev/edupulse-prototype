@@ -65,13 +65,14 @@ function valid(key:unknown,value:unknown):value is ViewValue {
   if(key==='dean-instructor-action')return value===null||value==='add'||typeof value==='string'&&id(value)&&/^(?:edit|suspended|active|removed):.+$/.test(value)
   if(key==='dean-course-edit')return value===null||id(value)
   if(key==='layout-overlay')return value===null||['search','account','notifications','roles','language','mobile'].includes(value as string)
-  if(key==='course-location'||/^course:.+:(?:reader|delivery|revision|schedule-block|class-list|block-menu)$/.test(key)||/^academic-reader:.+$/.test(key))return value===null||id(value)
+  if(key==='course-location'||/^course:.+:(?:reader|delivery|revision|remove-draft|schedule-block|class-list|block-menu)$/.test(key)||/^academic-reader:.+$/.test(key))return value===null||id(value)
   if(/^course:.+:class-list-tab$/.test(key))return value==='upload'||value==='directory'
   // Classroom-style class space: the class last opened (the Course station reopens it), collapsed weeks, the Scores block.
   if(key==='class-location'||/^class:.+:scores-block$/.test(key))return value===null||id(value)
   if(/^class:.+:code-(?:display|menu)$/.test(key))return typeof value==='boolean'
   if(/^class:.+:code-confirm$/.test(key))return value===null||value==='regenerate'||value==='disable'
   if(/^class:.+:stream-(?:composer|menu|delete)$/.test(key)||/^course:.+:week-editor$/.test(key))return value===null||id(value)
+  if(/^class:.+:stream-topics$/.test(key))return value instanceof Set&&value.size<=200&&[...value].every(topic=>id(topic)&&/^(?:[1-9]|[1-4]\d|5[0-2]):.+$/.test(String(topic)))
   if(/^course:.+:weeks-collapsed$/.test(key))return value instanceof Set&&value.size<=52&&[...value].every(item=>Number.isInteger(item)&&Number(item)>=1&&Number(item)<=52)
   if(/^course:.+:expanded$/.test(key))return value instanceof Set&&value.size<=52&&[...value].every(item=>Number.isInteger(item)&&Number(item)>=1&&Number(item)<=52)
   if(/^course:.+:topic-expanded$/.test(key))return value instanceof Set&&value.size<=200&&[...value].every(id)

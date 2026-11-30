@@ -29,6 +29,27 @@ test('conversational redirects route to the builder and typed plans reject arbit
   const history = conversationWindow(Array.from({ length: 30 }, (_, i) => ({ role: 'user', content: `${i}:` + 'x'.repeat(3000) })), 10000)
   assert.equal(history.history.length, 3); assert.ok(history.characters <= 10000)
   assert.match(history.history.at(-1)!.content, /^29:/)
+  const compacted=conversationWindow([
+    {role:'user',content:'How many students are in my course?'},
+    {role:'assistant',content:'The selected course has 24 enrolled students.'},
+    {role:'user',content:'Do you know about Albert Einstein? Search on the internet.'},
+    {role:'assistant',content:'Albert Einstein developed special and general relativity.'},
+  ],14000,'can you cite 10 of his most valuable contributions')
+  assert.deepEqual(compacted.history.map(turn=>turn.content),['Do you know about Albert Einstein? Search on the internet.','Albert Einstein developed special and general relativity.'])
+  const clarified=conversationWindow([
+    {role:'user',content:'How many students are enrolled in my course?'},
+    {role:'assistant',content:'Your course has 24 enrolled students.'},
+    {role:'user',content:'Do you know about Albert Einstein? Search on the internet.'},
+    {role:'assistant',content:'Albert Einstein developed special and general relativity.'},
+    {role:'user',content:'Can you cite 10 of his most valuable contributions?'},
+    {role:'assistant',content:'Who do you mean? Please give a name so I can check the accessible EduPulse records first.'},
+  ],14000,'no Albert Einstein')
+  assert.deepEqual(clarified.history.map(turn=>turn.content),[
+    'Do you know about Albert Einstein? Search on the internet.',
+    'Albert Einstein developed special and general relativity.',
+    'Can you cite 10 of his most valuable contributions?',
+    'Who do you mean? Please give a name so I can check the accessible EduPulse records first.',
+  ])
 })
 test('quick replies never absorb real tasks and buddy achievements come only from session events',()=>{
   assert.ok(quickReply('Hello!'))

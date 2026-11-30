@@ -157,7 +157,7 @@ Select the curriculum course in **Syllabus Builder** or open your saved draft wi
 
 ![Direct course-aware draft and optional change review](17-course-aware-syllabus-draft.png)
 
-**Review changes** opens Before and Now values after placement. **Sources** lists supplied research links. These are synthetic model/research UI captures; they do not establish live provider accuracy. Provider web research may have separate billing; keyless research retains its existing catalog/Wikipedia coverage limits. File-only requests retain their source restrictions.
+**Review changes** opens Before and Now values after placement. **Sources** lists supplied research links. These are synthetic model/research UI captures; they do not establish live provider accuracy. Provider web research may have separate billing; keyless public research is limited to readable abstracts indexed by OpenAlex. Wikipedia is excluded. File-only requests retain their source restrictions.
 
 **Save as Drafted** saves and keeps the current syllabus open in the builder. **Mark as Checked**, offline approval, approved-file acknowledgment, activation and publication remain explicit separate actions. Generated content cannot perform them. File-import and courseware confirmation controls remain unchanged.
 

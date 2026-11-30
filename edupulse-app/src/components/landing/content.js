@@ -121,7 +121,7 @@ export const WORKSPACE_TALK = {
   guardian: { ask: 'Can you give me the quiz answers?', reply: 'No. That breaks the assessment rule, so I stop the request here and no other agent runs.' },
   planner: { ask: 'Summarize Week 3 from my syllabus.', reply: 'I’ll plan the searches: the Week 3 outline, your notes and the course outcomes.' },
   researcher: { ask: 'Where do you look?', reply: 'In the approved syllabus and your files, several searches at once. Public web sources only when a request needs them.' },
-  librarian: { ask: 'Any open readings on normalization?', reply: 'I’ll search Open Library, OpenAlex and Wikipedia, then rank what I find.' },
+  librarian: { ask: 'Any open readings on normalization?', reply: 'I’ll search Open Library and OpenAlex, then rank what I find.' },
   ranker: { ask: 'Which passages matter?', reply: 'The most relevant ones. I drop near-duplicates and stop if nothing relevant turns up.' },
   comparator: { ask: 'Compare my syllabus with last year’s.', reply: 'I’ll line them up: what is shared, what is related and what only one of them has.' },
   writer: { ask: 'Write the summary.', reply: 'Only from the ranked passages, and every sentence cites one, like this [2].' },

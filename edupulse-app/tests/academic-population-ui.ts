@@ -68,6 +68,7 @@ export async function academicPopulationScene(page:Page,role:string,shot:(name:s
   await expect(tabs.getByRole('button',{name:'Stream',exact:true})).toHaveAttribute('aria-pressed','true')
   const weekly=page.getByRole('region',{name:'Weekly teaching materials and assessments'})
   await weekly.getByRole('combobox',{name:'Week',exact:true}).selectOption('1')
+  await weekly.getByRole('button',{name:'Expand all topics'}).click()
   await expect(weekly.getByRole('heading',{name:'True or false',exact:true})).toBeVisible()
   await expect(weekly.getByRole('heading',{name:'Identification',exact:true})).toBeVisible()
   await expect(weekly.getByRole('heading',{name:'Matching type',exact:true})).toBeVisible()
@@ -87,12 +88,13 @@ export async function academicPopulationScene(page:Page,role:string,shot:(name:s
    }
    await dialog.getByRole('button',{name:'Close assessment',exact:true}).click()
   }
-  await tabs.getByRole('button',{name:'Performance',exact:true}).click()
-  const results=page.getByRole('region',{name:'Personal assessment results'})
+  await tabs.getByRole('button',{name:'Teaching Material Access',exact:true}).click()
+  await expect(page.getByRole('table').getByText('Opened',{exact:true}).first()).toBeVisible()
+  await tabs.getByRole('button',{name:'Scores',exact:true}).click()
+  const results=page.getByRole('region',{name:'Scores',exact:true})
   await expect(results).toBeVisible()
-  await expect(page.getByRole('region',{name:'Teaching material access'}).getByText('Opened',{exact:true}).first()).toBeVisible()
   await shot('student-scores')
-  await results.getByRole('button',{name:'Review attempt',exact:true}).first().click()
+  await results.getByRole('button',{name:/: concept check$/i}).first().click()
   const dialog=page.getByRole('dialog').filter({has:page.getByRole('navigation',{name:'Assessment sections'})})
   await expect(dialog.getByRole('button',{name:'Scores',exact:true})).toHaveAttribute('aria-pressed','true')
   await expect(dialog.getByRole('region',{name:'Submitted answers'})).toContainText('checkable result')
@@ -100,7 +102,7 @@ export async function academicPopulationScene(page:Page,role:string,shot:(name:s
   await dialog.getByRole('button',{name:'Close assessment',exact:true}).click()
  }
  await page.reload()
- const active=role==='student'?page.getByRole('navigation',{name:'Student course sections'}).getByRole('button',{name:'Performance',exact:true}):page.getByRole('button',{name:'Scores',exact:true})
+ const active=role==='student'?page.getByRole('navigation',{name:'Student course sections'}).getByRole('button',{name:'Scores',exact:true}):page.getByRole('button',{name:'Scores',exact:true})
  await expect(active).toHaveAttribute('aria-pressed','true',{timeout:20000})
  expect(fixture.writes).toEqual([])
 }

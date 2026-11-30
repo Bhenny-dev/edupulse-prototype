@@ -93,11 +93,10 @@ test('Librarian calls only allowlisted catalogs, rebuilds links and survives a f
   const transport: typeof fetch = async (input, init) => {
     const url = String(input); seen.push({ url, redirect: init?.redirect })
     if (url.startsWith('https://openlibrary.org/')) return Response.json({ docs: [{ key: '/works/OL3509435W', title: 'Data structures and algorithms', author_name: ['Alfred V. Aho'], first_publish_year: 1983, publisher: ['Addison-Wesley'], isbn: ['0201000237'] }, { key: 'javascript:alert(1)', title: 'Injected' }] })
-    if (url.startsWith('https://en.wikipedia.org/')) return Response.json({ pages: [{ key: 'Data_structure', title: 'Data structure', excerpt: 'A <span class="searchmatch">data</span> structure organizes data', description: 'Way of storing data' }] })
     return new Response('unavailable', { status: 503 })
   }
   const result = await findReferences('data structures', signal(), embedTexts, transport)
-  assert.ok(seen.every(s => /^https:\/\/(openlibrary\.org|api\.openalex\.org|en\.wikipedia\.org)\//.test(s.url) && s.redirect === 'error'))
+  assert.ok(seen.every(s => /^https:\/\/(openlibrary\.org|api\.openalex\.org)\//.test(s.url) && s.redirect === 'error'))
   assert.ok(result.references.some(r => r.url === 'https://openlibrary.org/works/OL3509435W' && r.identifier === 'ISBN 0201000237'))
   assert.ok(result.references.every(r => !/javascript:|<span/.test(r.url + r.summary + r.title)))
   assert.match(result.warning || '', /OpenAlex/); assert.ok(result.references.every(r => typeof r.relevance === 'number'))

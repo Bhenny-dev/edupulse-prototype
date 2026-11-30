@@ -209,7 +209,7 @@ export function buildAssistantGraph(input: ChatInput & { task?: Plan['task'] | '
       const answer = references.length
         ? `I found ${references.length} real references for “${s.plan!.topic}” from open catalogs. Check each one for fit and availability before adding it to Section 7:\n\n${references.map((r, i) => `${i + 1}. ${r.title}${r.authors.length ? ` — ${r.authors.slice(0, 3).join(', ')}` : ''}${r.year ? ` (${r.year})` : ''}${r.venue ? `, ${r.venue}` : ''}. ${r.source}: ${r.url}`).join('\n')}`
         : `No catalog results were found for “${s.plan!.topic}”. Try a shorter topic, such as the course subject.`
-      return { answer, references, mode: 'references' as const, warnings: warning ? [warning] : [], steps: [step('Librarian', 'librarian', 'search open catalogs', `Open Library, OpenAlex and Wikipedia → ${references.length} ranked references for “${s.plan!.topic.slice(0, 80)}”.`, started, 'done', { references: references.length })] }
+      return { answer, references, mode: 'references' as const, warnings: warning ? [warning] : [], steps: [step('Librarian', 'librarian', 'search open catalogs', `Open Library and OpenAlex → ${references.length} ranked references for “${s.plan!.topic.slice(0, 80)}”.`, started, 'done', { references: references.length })] }
     })
     .addEdge(START, 'guardian')
     .addConditionalEdges('guardian', s => s.policy?.allowed ? 'planner' : END, ['planner', END])

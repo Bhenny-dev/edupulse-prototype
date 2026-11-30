@@ -36,7 +36,7 @@ async function sessionUI(page: Page) {
       const body = route.request().postDataJSON(); chats.push({ action, ...body })
       if (holdChat) await new Promise<void>(resolve => { releaseChat = resolve })
       const input = chatInput.parse(body)
-      const web = { id: 'web:https://en.wikipedia.org/?curid=1', documentId: 'https://en.wikipedia.org/?curid=1', title: 'Donald Trump', url: 'https://en.wikipedia.org/?curid=1', text: 'Donald John Trump is an American politician and businessman.', page: null, section: 'Wikipedia introductory excerpt', flagged: false, origin: 'web', method: 'web-search', similarity: null, rrf: 1, relevance: null, query: 'donald trump' }
+      const web = { id: 'web:https://openalex.org/W123', documentId: 'https://openalex.org/W123', title: 'Donald Trump', url: 'https://openalex.org/W123', text: 'Donald John Trump is an American politician and businessman.', page: null, section: 'OpenAlex indexed abstract', flagged: false, origin: 'web', method: 'web-search', similarity: null, rrf: 1, relevance: null, query: 'donald trump' }
       const answer = /internet/i.test(input.message) ? await lookupAnswer({ ...input, message: 'donald trump' }, [web as never], AbortSignal.timeout(5000), 'web', undefined, undefined, true) : await lookupAnswer(input, [], AbortSignal.timeout(5000), 'system')
       return route.fulfill({ json: answer }).catch(() => {})
     }

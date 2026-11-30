@@ -419,6 +419,8 @@ An explicit AI topic assessment uses text from the covered teaching materials, i
 
 The owner requires Stream and Teaching Materials & Assessments to show the same class plan, with controls suited to each tab. Both share the current weeks, topics and item order within a week. Stream starts with the latest opened teaching week for the selected block, followed by earlier opened weeks and then upcoming weeks. The working plan retains chronological order. The display reads existing schedules or publication records. Stream displays the delivered subset with announcement controls and read-only readers. The drafting tab includes unpublished work and authoring controls. A published item follows the position of its matching saved teaching record. Existing publication-only records remain available as read-only work. Stream waits for the confirmed delivery read after a save. A failed read keeps the class and offers retry.
 
+The 30 November class layout lists weeks and topic names first in both roles. Opening a topic shows its work. The instructor can open that topic in the drafting tab, generate a draft, and remove a draft after explicit confirmation. Per-material work records the covered material ID. Overall submission bins follow regular work and overall assessments remain last. The existing authorized topic-work operation saves a version-bound private submission. Instructor score and access tables use selected-block data and exclude Admin demonstrations. Student tables use the account's own projection. Performance displays the two aggregates.
+
 
 ## Owner correction: minimal Class Code card, 25 November 2026
 

@@ -28,7 +28,7 @@ test('intent separates casual chat, public facts, private records, selected docu
 
 test('public factual chat actually calls web research while mixed-language conversation skips retrieval', async () => {
   let searched=0,web=0,written=''
-  const source: Evidence = {id:'public-source',documentId:null,title:'Photosynthesis',text:'Photosynthesis converts light energy into chemical energy in plants.',url:'https://en.wikipedia.org/wiki/Photosynthesis',page:null,section:null,flagged:false,origin:'web',method:'web-search',similarity:null,relevance:1,rrf:1,query:'photosynthesis'}
+  const source: Evidence = {id:'public-source',documentId:null,title:'Photosynthesis',text:'Photosynthesis converts light energy into chemical energy in plants.',url:'https://openalex.org/W123',page:null,section:null,flagged:false,origin:'web',method:'web-search',similarity:null,relevance:1,rrf:1,query:'photosynthesis'}
   const deps: AgentDeps={provider:'synthetic-model',search:async()=>{searched++;return {evidence:[]}},webSearch:async()=>{web++;return {evidence:[source]}},generate:async(system,prompt)=>{written=system+' '+prompt;return 'Photosynthesis converts light energy into chemical energy in plants. [1]'}}
   const answer=await runChat(chatInput.parse({message:'What is photosynthesis?'}),guest,AbortSignal.timeout(5000),deps)
   assert.equal(web,1);assert.equal(searched,1);assert.equal(answer.sources[0]?.url,source.url)

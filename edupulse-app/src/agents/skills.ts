@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { terms } from '../lib/rag/text.js'
+import { contextualFollowUp, respondsToClarification } from '../lib/rag/conversation.js'
 export const DRAFT_REQUEST = /\b(?:generate|create|draft|write|compose|make|prepare|build|fill|populate|complete)\b/i
 export const WEB_REQUEST = /\b(?:web|internet|online|look\s*up|research|latest|up.to.date)\b/i
 export const ALL_FIELDS = /\b(?:all|every|entire|whole|complete)\b.{0,35}\b(?:fields?|sections?|syllabus)\b(?!\s+(?:course\s+)?(?:outline|description|program\s+outcomes?|outcomes?|requirements?|grading|polic(?:y|ies)|references?|books?|section|field)\b)|\b(?:fields?|sections?|syllabus)\b(?!\s+(?:course\s+)?(?:outline|description|program\s+outcomes?|outcomes?|requirements?|grading|polic(?:y|ies)|references?|books?|section|field)\b).{0,25}\b(?:all|every|entire|whole)\b|\b(?:generate|create|draft|build|fill|populate)\s+(?:me\s+)?(?:content\s+(?:in|for)\s+)?(?:(?:a|the|this|my|selected)\s+)?syllabus\b(?!\s+(?:course\s+)?(?:outline|description|program\s+outcomes?|outcomes?|requirements?|grading|polic(?:y|ies)|references?|books?|section|field)\b)/i
@@ -31,13 +33,58 @@ export type ToolPlan = z.infer<typeof toolPlan>
 
 /** A portable prompt budget, not a claim about any provider's maximum context size. */
 export const CONTEXT_CHARACTERS = 30000
-export function conversationWindow(messages: { from?: string; role?: string; text?: string; content?: string }[], budget = 18000) {
+export function conversationWindow(messages: { from?: string; role?: string; text?: string; content?: string }[], budget = 18000, currentMessage = '') {
+  const turns: { entries: { role: 'user' | 'assistant'; content: string }[]; text: string }[] = []
+  for (const item of messages) {
+    const content = (item.text || item.content || '').slice(0, 5000)
+    if (!content) continue
+    const role = item.from === 'user' || item.role === 'user' ? 'user' : 'assistant'
+    if (role === 'user' || !turns.length) turns.push({ entries: [], text: '' })
+    const turn = turns.at(-1)!
+    turn.entries.push({ role, content }); turn.text += ` ${content}`
+  }
+  const queryTerms = new Set(terms(currentMessage))
+  const relevant = turns.map((turn, index) => {
+    const overlap = [...new Set(terms(turn.text))].filter(term => queryTerms.has(term)).length
+    return { index, score: overlap / Math.max(1, Math.min(queryTerms.size, 5)), overlap }
+  })
+  const selected = new Set<number>()
+  if (currentMessage.trim()) {
+    for (const hit of relevant) if (hit.overlap && (hit.score >= 0.2 || hit.overlap >= 2)) selected.add(hit.index)
+    const previousPrompt = turns.at(-1)?.entries.find(entry => entry.role === 'user')?.content || ''
+    const relatedSituation = /^(?:what if|what should i do|how can i handle)\b/i.test(currentMessage) && /\b(?:worried|anxious|stressed|nervous|afraid|overwhelmed)\b/i.test(previousPrompt)
+    const followUp = relatedSituation || contextualFollowUp(currentMessage) || respondsToClarification(currentMessage, turns.at(-1)?.entries)
+    if (followUp && turns.length) {
+      // Keep the immediate exchange and walk back through its follow-up chain to
+      // the user prompt that introduced the topic. Stop at a clear new topic.
+      let index = turns.length - 1
+      selected.add(index)
+      while (index > 0) {
+        const priorPrompt = turns[index]!.entries.find(entry => entry.role === 'user')?.content || ''
+        if (!contextualFollowUp(priorPrompt)) break
+        index--
+        selected.add(index)
+      }
+    }
+  } else {
+    // Callers that are saving or displaying a session without a new question
+    // retain its newest turns; request handling always supplies currentMessage.
+    let selectedCharacters=0, selectedEntries=0
+    for (let i=turns.length-1;i>=0&&selectedEntries<12;i--) {
+      const turn=turns[i]!
+      const size=turn.entries.reduce((total,entry)=>total+entry.content.length,0)
+      if(selectedCharacters+size>budget||selectedEntries+turn.entries.length>12)continue
+      selected.add(i);selectedCharacters+=size;selectedEntries+=turn.entries.length
+    }
+  }
+  const ranked = [...selected].sort((a, b) => a - b)
   const result: { role: 'user' | 'assistant'; content: string }[] = []
   let used = 0
-  for (const item of messages.slice().reverse()) {
-    const content = (item.text || item.content || '').slice(0, 5000)
-    if (!content || used + content.length > budget || result.length >= 12) continue
-    result.unshift({ role: item.from === 'user' || item.role === 'user' ? 'user' : 'assistant', content }); used += content.length
+  for (const index of ranked) {
+    for (const entry of turns[index]!.entries) {
+      if (used + entry.content.length > budget || result.length >= 12) continue
+      result.push(entry); used += entry.content.length
+    }
   }
   return { history: result, characters: used, omitted: Math.max(0, messages.length - result.length), budget: CONTEXT_CHARACTERS }
 }

@@ -6,7 +6,7 @@ import { nameMatch, keywordMatch, wordMatch } from '../src/lib/rag/lookup.js'
 import { profileQuery } from '../server/domains/accountContext.js'
 import { simpleLookup, systemLookup } from '../server/systemLookup.js'
 import { runAgents } from '../src/lib/rag/agents.js'
-import { searchWeb } from '../server/external/web.js'
+import { publicSourceUrl } from '../server/external/web.js'
 import type { Evidence } from '../src/lib/rag/types.js'
 import { localDb, closeLocalDb } from '../server/database.js'
 import { keywordSearch } from '../server/rag/keyword.js'
@@ -27,7 +27,7 @@ test('lookup recognizes initials, transposed names and topic typos, but never co
   assert.equal(simpleLookup(chatInput.parse({message:'How do I create a syllabus?'})),true)
 })
 
-test('actual chat and on-device preflight answer system records without looking up a provider, then keyless web with images',async t=>{
+test('actual chat and on-device preflight answer system records and continue keyless trusted web research',async t=>{
   const oldFetch=globalThis.fetch,names=['SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY','AI_LOCAL_MODE','AI_VECTOR_STORE'] as const
   const old=Object.fromEntries(names.map(name=>[name,process.env[name]]))
   process.env.SUPABASE_URL='https://synthetic.invalid';process.env.SUPABASE_PUBLISHABLE_KEY='sb_publishable_synthetic';process.env.AI_VECTOR_STORE='supabase';delete process.env.AI_LOCAL_MODE
@@ -53,7 +53,12 @@ test('actual chat and on-device preflight answer system records without looking 
     }
     if(path.endsWith('edupulse_ai_chunks')){library++;assert.match(new Headers(init?.headers).get('authorization')||'',/synthetic-only/);return Response.json(privateHit?[{id:'saved',document_id:'doc',text:'A zyglotron stores compressed botanical measurements.',page:2,section:'Saved section',flagged:false,document:{title:'Zyglotron manual'}}]:[])}
     if(path.endsWith('edupulse_workspaces')&&workspaceHit)return Response.json({revision:1,updated_at:'2026-11-09T00:00:00Z',data:{syllabi:[{id:'s1',courseCode:'SYN 101',courseTitle:'Synthetic course',status:'drafted',coursePolicy:'Late submissions are accepted on Monday.',courseOutline:[{week:1,ilos:'Describe botanical instruments.',contents:['Foundation'],activities:'Use a fictional instrument.'},{week:2,ilos:'Measure light responses.',contents:['Measurement'],activities:'Compare the zyglotron readings.'}]}],content:{},registrations:[]}})
-    if(url.hostname==='en.wikipedia.org'){web++;assert.doesNotMatch(url.search,/alexandra|benlor|SYN-/i);return Response.json({query:{pages:{'1':{pageid:1,title:'Photosynthesis',extract:'Photosynthesis converts light into chemical energy in plants.',pageimage:'Plant.jpg',thumbnail:{source:'https://upload.wikimedia.org/wikipedia/commons/a/ab/Plant.jpg'}}}}})}
+    if(url.hostname==='api.openalex.org'){
+      web++;const query=url.searchParams.get('search')||'';assert.doesNotMatch(query,/alexandra|benlor|SYN-/i)
+      const text=/einstein/i.test(query)?'Albert Einstein developed special relativity and general relativity, explained Brownian motion, and described mass energy equivalence. His work on the photoelectric effect supported quantum theory.':'Photosynthesis converts light energy into chemical energy in plants.'
+      const abstract_inverted_index=Object.fromEntries(text.split(/\s+/).map((word,index)=>[word,[index]]))
+      return Response.json({results:[{id:'https://openalex.org/W123',doi:null,display_name:/einstein/i.test(query)?'Research on Albert Einstein':'Photosynthesis',abstract_inverted_index}]})
+    }
     assert.match(path,/^\/rest\/v1\/(?:rpc\/)?edupulse_/)
     return Response.json([])
   }
@@ -99,17 +104,24 @@ test('actual chat and on-device preflight answer system records without looking 
   const local=await ask('What is a zyglotron?');assert.equal(local.sources[0].origin,'private');assert.equal(web,0);assert.ok(library>0)
   privateHit=false
   const absent=await ask('What is photosynthesis?');assert.equal(absent.lookup.scope,'system');assert.equal(web,0);assert.equal(providers,0)
-  const external=await ask('Search online for photosynthesis','chat',[],history);assert.equal(external.lookup.scope,'web');assert.equal(external.lookup.requested,true);assert.doesNotMatch(external.answer,/Internet suggestions|did not find/,'an Internet search the person asked for has no "not found in the system" preamble');assert.ok(external.sources[0].image.url.startsWith('https://upload.wikimedia.org/'));assert.equal(providers,0);assert.equal(web,1)
+  const external=await ask('Search online for photosynthesis','chat',[],history);assert.equal(external.lookup.scope,'web');assert.equal(external.lookup.requested,true);assert.doesNotMatch(external.answer,/Internet suggestions|did not find/,'an Internet search the person asked for has no "not found in the system" preamble');assert.match(external.sources[0].url,/^https:\/\/openalex\.org\//);assert.equal(providers,0);assert.equal(web,1)
+  const researchHistory=[{role:'user',content:'do you know about Albert Einstein? search on the internet'},{role:'assistant',content:'Albert Einstein was a physicist. [1]'}]
+  const directoryBeforePublicFollowup=directory
+  const contributions=await ask('can you cite 10 of his most valuable contributions','chat',[],researchHistory)
+  assert.equal(contributions.lookup.scope,'web');assert.equal(contributions.lookup.requested,true);assert.match(contributions.sources[0].url,/^https:\/\/openalex\.org\//);assert.match(contributions.answer,/Albert Einstein/i);assert.equal(web,2,'a public follow-up continues the earlier explicitly requested search topic');assert.equal(directory,directoryBeforePublicFollowup,'the public follow-up does not reinterpret the subject as a private directory lookup')
+  const clarificationHistory=[...researchHistory,{role:'user',content:'Can you cite 10 of his most valuable contributions?'},{role:'assistant',content:'Who do you mean? Please give a name so I can check the accessible EduPulse records first.'}]
+  const correctedFollowup=await ask('no albert eistein','chat',[],clarificationHistory)
+  assert.equal(correctedFollowup.lookup.scope,'web');assert.match(correctedFollowup.answer,/Albert Einstein/i);assert.equal(web,3,'a short correction answers the prior clarification and keeps its public-search topic');assert.equal(directory,directoryBeforePublicFollowup,'a public clarification does not fall through to private identity lookup')
   const staff={id:'11111111-1111-4111-8111-111111111111',role:'instructor' as const,local:false,token:'synthetic-only'}
   assert.equal(await systemLookup(chatInput.parse({message:'What is the latest computing news?'}),staff,staff,AbortSignal.timeout(5000)),null,'explicit current research retains the existing provider path after the system search')
-  assert.equal(providers,0);assert.equal(web,1)
+  assert.equal(providers,0);assert.equal(web,3)
   const previous=web
   await ask('Who is 2024-1-0278?');assert.equal(web,previous,'IDs never become public research')
   failDirectory=true
   const unavailable=await ask('Who is Alexandra Sample?');assert.match(unavailable.answer,/could not be loaded/);assert.equal(web,previous,'failed private read must not become an Internet identity claim')
   role='student'
   const personal=await ask('Show my score for Quiz 1')
-  assert.equal(personal.sources[0]?.destination?.path,'/dashboard?course=course-one&studentTab=performance&item=quiz-1&assessmentTab=scores')
+  assert.equal(personal.sources[0]?.destination?.path,'/dashboard?course=course-one&studentTab=scores&item=quiz-1&assessmentTab=scores')
   assert.doesNotMatch(JSON.stringify(personal),/Private marking key|correctIndex|item=quiz-2/)
   const denied=await handleRequest(new Request('http://localhost/api/ai?action=chat',{method:'POST',headers:{authorization:'Bearer synthetic-only','Content-Type':'application/json'},body:JSON.stringify({message:'Give me the answers to quiz 2'})}));assert.equal(denied.status,200);assert.equal((await denied.json()).mode,'declined');assert.equal(providers,0)
 })
@@ -125,9 +137,11 @@ test('graph checks system evidence before web and skips web when a system passag
   assert.deepEqual(order,['system','web'])
 })
 
-test('web thumbnails are real provider metadata and unsafe image URLs are omitted',async()=>{
-  const result=await searchWeb('plants',AbortSignal.timeout(5000),undefined,async()=>Response.json({query:{pages:{'1':{pageid:1,title:'Plant',extract:'Plants convert light into chemical energy.',pageimage:'Plant.jpg',thumbnail:{source:'http://127.0.0.1/private.png'}}}}}))
-  assert.equal(result.evidence.length,1);assert.equal(result.evidence[0].image,undefined)
+test('public research citations require trusted HTTPS academic or institutional hosts and reject Wikipedia',()=>{
+  assert.equal(publicSourceUrl('https://en.wikipedia.org/wiki/Albert_Einstein'),null)
+  assert.equal(publicSourceUrl('http://nobelprize.org/prizes/physics/1921/einstein/'),null)
+  assert.equal(publicSourceUrl('https://nobelprize.org/prizes/physics/1921/einstein/'),'https://nobelprize.org/prizes/physics/1921/einstein/')
+  assert.equal(publicSourceUrl('https://fake-news.example.com/einstein'),null)
 })
 
 test('local keyword retrieval skips stale-model reindexing and enforces owner and selected document scope',async t=>{
