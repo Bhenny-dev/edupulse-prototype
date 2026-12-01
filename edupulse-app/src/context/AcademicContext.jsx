@@ -6,6 +6,40 @@ import { aiRequest } from '../lib/aiClient'
 const EMPTY_ACADEMIC = { classSchedule: [], announcements: [], classCodes: [], classJoins: [], courses: [],assignedCourses:[], publications: [], deliverySchedules: [], enrollments: [], attempts: [], accesses: [],reading:[],sessions:[], institutional: [], faculty: [], events: [], notices: [] }
 const AcademicContext = createContext(null)
 
+const ACADEMIC_CACHE_MAX_AGE = 5 * 60 * 1000
+
+function academicCacheKey(user, role) {
+  return `edupulse-academic-snapshot:v1:${user?.accountId || user?.id || 'anonymous'}:${role || 'unknown'}`
+}
+
+function readAcademicCache(user, role) {
+  try {
+    const raw = sessionStorage.getItem(academicCacheKey(user, role))
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed?.savedAt || !parsed?.data || Date.now() - parsed.savedAt > ACADEMIC_CACHE_MAX_AGE) return null
+    return parsed.data
+  } catch {
+    return null
+  }
+}
+
+function writeAcademicCache(user, role, data) {
+  try {
+    sessionStorage.setItem(academicCacheKey(user, role), JSON.stringify({ savedAt: Date.now(), data }))
+  } catch {
+    // Storage can be unavailable or full; the live request remains authoritative.
+  }
+}
+
+function clearAcademicCache(user, role) {
+  try {
+    sessionStorage.removeItem(academicCacheKey(user, role))
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
 // Load on identity entry and after this tab's confirmed mutations. Focus, timers and
 // reconnects preserve the loaded snapshot; other tabs announce updates for manual refresh.
 
@@ -26,8 +60,9 @@ function AcademicSession({ children, user,authLoading }) {
   const timing = useRef({ invalidation: 0 })
   const [refreshAvailable,setRefreshAvailable]=useState(false)
   const seenRevision = useRef(null)
-  const [snapshot, setSnapshot] = useState({ role, data: EMPTY_ACADEMIC, loaded: false })
-  const [loading, setLoading] = useState(enabled), [error, setError] = useState('')
+  const cachedData = readAcademicCache(user, role)
+  const [snapshot, setSnapshot] = useState({ role, data: cachedData || EMPTY_ACADEMIC, loaded: Boolean(cachedData) })
+  const [loading, setLoading] = useState(enabled && !cachedData), [error, setError] = useState('')
   const [online, setOnline] = useState(navigator.onLine !== false)
   useEffect(() => { alive.current = true; return () => { alive.current = false; request.current?.controller.abort() } }, [])
 
@@ -51,19 +86,26 @@ function AcademicSession({ children, user,authLoading }) {
           const records = await aiRequest('academic', 'GET', undefined, controller.signal)
           if (!valid()) return
           // A mutation arriving during a GET invalidates that response; read the newer projection.
-          if (version === timing.current.invalidation) {setSnapshot({ role, projectionVersion, data: { ...Object.fromEntries(Object.keys(EMPTY_ACADEMIC).map(key => [key, Array.isArray(records[key]) ? records[key] : []])), homeBlock:role==='student'&&records.homeBlock&&typeof records.homeBlock.code==='string'?records.homeBlock:null,
-            // The server's clock, kept as an offset from this device's, so due dates and reminders do not depend on the device clock.
-            clockOffset:Number.isFinite(Date.parse(records.serverNow))?Date.parse(records.serverNow)-Date.now():0,
-            // Dean-only account directory (object) and its unavailable notice travel with the records.
-            ...(records.directory && typeof records.directory === 'object' && !Array.isArray(records.directory) ? { directory: records.directory } : {}),
-            ...(Array.isArray(records.deliveryParticipation)?{deliveryParticipation:records.deliveryParticipation}:{}),
-            ...(typeof records.classroomError==='string'?{classroomError:records.classroomError}:{}),
-            ...(typeof records.scheduleError==='string'?{scheduleError:records.scheduleError}:{}),
-            ...(typeof records.directoryError === 'string' ? { directoryError: records.directoryError } : {}) }, loaded: true });setRefreshAvailable(false)}
+          if (version === timing.current.invalidation) {
+            const nextData = { ...Object.fromEntries(Object.keys(EMPTY_ACADEMIC).map(key => [key, Array.isArray(records[key]) ? records[key] : []])), homeBlock:role==='student'&&records.homeBlock&&typeof records.homeBlock.code==='string'?records.homeBlock:null,
+              // The server's clock, kept as an offset from this device's, so due dates and reminders do not depend on the device clock.
+              clockOffset:Number.isFinite(Date.parse(records.serverNow))?Date.parse(records.serverNow)-Date.now():0,
+              // Dean-only account directory (object) and its unavailable notice travel with the records.
+              ...(records.directory && typeof records.directory === 'object' && !Array.isArray(records.directory) ? { directory: records.directory } : {}),
+              ...(Array.isArray(records.deliveryParticipation)?{deliveryParticipation:records.deliveryParticipation}:{}),
+              ...(typeof records.classroomError==='string'?{classroomError:records.classroomError}:{}),
+              ...(typeof records.scheduleError==='string'?{scheduleError:records.scheduleError}:{}),
+              ...(typeof records.directoryError === 'string' ? { directoryError: records.directoryError } : {}) }
+            setSnapshot({ role, projectionVersion, data: nextData, loaded: true });setRefreshAvailable(false)
+            writeAcademicCache(user, role, nextData)
+          }
         } while (valid() && version !== timing.current.invalidation)
       } catch (failure) {
         if (valid()) {
-          if ([401, 403].includes(failure.status)) setSnapshot({ role, data: EMPTY_ACADEMIC, loaded: false })
+          if ([401, 403].includes(failure.status)) {
+            setSnapshot({ role, data: EMPTY_ACADEMIC, loaded: false })
+            clearAcademicCache(user, role)
+          }
           setError(failure.message)
         }
       } finally {
@@ -71,7 +113,7 @@ function AcademicSession({ children, user,authLoading }) {
       }
     })()
     return entry.promise
-  }, [enabled, role])
+  }, [enabled, role, user])
 
   useEffect(() => {
     if (enabled) void load(true)
@@ -83,7 +125,10 @@ function AcademicSession({ children, user,authLoading }) {
   }, [enabled, load, workspace.loading, workspace.saving, workspace.dirty, workspace.error, workspace.conflict, workspace.revision])
 
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled) {
+      clearAcademicCache(user, role)
+      return
+    }
     const wake = () => {
       setOnline(navigator.onLine !== false)
     }
