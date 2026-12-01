@@ -32,7 +32,7 @@ export function ReviewPanel({ classes, named, onOpenClass, onClose }) {
 export function UpcomingPanel({ items, named, onOpenClass, onClose }) {
   return <PageModal title="Upcoming" subtitle="Saved due dates and week openings across your classes" label="Upcoming" closeLabel="Close Upcoming and return to Home" onClose={onClose} className="class-modal" bodyClassName="classroom">
     {items.length ? <section className="class-section" aria-label="Upcoming across classes">
-      {items.map(item => <button type="button" key={`${item.key}|${item.course.block}`} className="class-work-row" onClick={() => onOpenClass(item.course, { tab: 'materials' })}><strong>{named(item.course)}</strong><span>{item.text}</span><time dateTime={item.at}>{when(item.at)}</time></button>)}
+      {items.map(item => <button type="button" key={`${item.key}|${item.course.block}`} className="class-work-row" onClick={() => onOpenClass(item.course, { tab: 'stream' })}><strong>{named(item.course)}</strong><span>{item.text}</span><time dateTime={item.at}>{when(item.at)}</time></button>)}
     </section> : <p className="text-muted" role="status">No saved openings or due dates soon. Blocks without saved dates follow their class schedule (open a class and choose Block section to set dates).</p>}
   </PageModal>
 }

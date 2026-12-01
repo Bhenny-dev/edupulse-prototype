@@ -6994,6 +6994,150 @@
       "sha256": "2913a9d7ab011ec944c8b5de78b487799b22ffc95cd0f611979158ee8ab84a82",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-01T12:55:57.903Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/03-weeks-topics.png",
+      "sha256": "37a5a70ecfec616cbe1c7721c2581b48da8227bc8f85876f54c682165c98d261",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.665Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/04-material-form.png",
+      "sha256": "0108d0cca1909a1401f273d734404e7dbcd50c9c76b66ea58ea76b29e3e4be92",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.670Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/05-sources.png",
+      "sha256": "13ac159c726a6c175b33fb6f3c2c2d5b4671b05a8d24410ea37701c68ea4bc9f",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.675Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/07-mobile-course.png",
+      "sha256": "46d3708c4871de26e3c46ff78f98c7618071d4520f5580dc45527dc4d8eb3043",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.679Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/08-block-sections.png",
+      "sha256": "025a090c8318d2c7562138285e1ffe15248f8dbf9f8fb13798a7c1af17363d21",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.683Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/09-block-schedule.png",
+      "sha256": "ad962a2b2a62323a40dc875b50f819c4b386f6b802a1bffbddf6362672e05803",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.688Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/10-mobile-block-schedule.png",
+      "sha256": "b05c7987f9f749924dfd66e8b6df1d4e9326b7472dfd5549d8503243424caa5a",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.693Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/11-page-reader.png",
+      "sha256": "d2310bf8d39d6cc6cad967b968a80ea13a965c715dd1d3233ecbf199efcf4903",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.696Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/16-stream.png",
+      "sha256": "4e788062dd5516b104142172d61cc9f34e3ff1b65c9145ef6d03d4e4ac151c71",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.702Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/17-stream-phone.png",
+      "sha256": "774c141475b2cdc635886284d39ae8d841be674563202c2b5421bd3bed36dcc0",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.707Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/18-announcement-placement.png",
+      "sha256": "950615f2ddd8cbbcba4fb0dcd22933b2c5a5fc9da589262ac8742910c2055318",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.711Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/20-ai-assessment-sources.png",
+      "sha256": "183cf4631e7e974638a1a53f69fa849d418e1887b5b3a114fb615f5fa92d62c0",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.713Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/21-shared-teaching-plan.png",
+      "sha256": "ea2be37e499f616c73e288f5758699e99aa522bd5c07c8465e2b953ce57f6e27",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.717Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/30-class-score-matrix.png",
+      "sha256": "294aa114057bbd6513a65fbcf7af23be6de8429935f0e1493bd07d947efa633c",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.719Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/31-class-access-matrix.png",
+      "sha256": "38578d9aa6ad62f616fc0ce556b81f8064106fa6a437b0de708552b2b2342815",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.724Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/32-class-performance.png",
+      "sha256": "ab1068a5ab547da48c3255ca42d9ef0045015678e8174fd9ea8a1bb412a46227",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.727Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/54-management-loaded-classes/02-empty-course-upload.png",
+      "sha256": "6e263f5bfefcd196405fac6acf92edf209abb472b824c9019b590b08d942ad74",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.731Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/54-management-loaded-classes/03-approved-outline.png",
+      "sha256": "39364c9029b5d34732f8be003418afaa289a8f43f613c9d279120684d9eaaa49",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.733Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/54-management-loaded-classes/04-original-syllabus.png",
+      "sha256": "31fc233c4b056898122efe4cc42ba073c8923bef7ad1255ae87a122be4277f1e",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.736Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/54-management-loaded-classes/05-existing-class-list.png",
+      "sha256": "1453e989f2e60b1d038b16f7a929410b1495a1fb4ac7a76ba7fd57e413598569",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.739Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/54-management-loaded-classes/08-phone-upload.png",
+      "sha256": "2eb655cb440709c7f88f3065e4cbc5b69496573802276aebc5dd4ff7456e2e52",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.742Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/54-management-loaded-classes/09-phone-class-list.png",
+      "sha256": "354633ed01d33527fd80a75beaa1c8e994a8bb7fd1104590af82cd82e901d615",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.744Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/33-stream-item-actions.png",
+      "sha256": "a23344415597b85eaa262ddab5d59e5411e740d6bd06bd8412937a7ec0469078",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.749Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/34-stream-progress-phone.png",
+      "sha256": "ab2fce7acb2e285a78f177fee9451568119a3e3708e0d7e5e9cc6a9fac409d72",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T14:44:18.751Z"
     }
   ]
 }

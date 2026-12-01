@@ -23,10 +23,7 @@ import ApprovedSyllabusIntake from '../syllabus/ApprovedSyllabusIntake'
 import './instructor-courses.css'
 import '../classroom/classroom.css'
 
-// The class space of one assigned course: Stream, Teaching Materials & Assessments, Class List and Scores,
-// with Syllabus and Block sections as class actions. Home lists the classes; old ?view= links keep working.
-const TABS = [['stream', 'Stream'], ['materials', 'Teaching Materials & Assessments'], ['scores', 'Scores'], ['access', 'Teaching Material Access'], ['class-list', 'Class List'], ['performance', 'Performance']]
-const MATERIAL_PARAMS = ['week', 'topic', 'item', 'publication', 'add', 'picker', 'moveFrom']
+const TABS = [['stream', 'Stream'], ['scores', 'Scores'], ['access', 'Teaching Material Access'], ['class-list', 'Class List'], ['performance', 'Performance']]
 
 /** The class as a page over Home (`/dashboard?course=`). `onClose` returns to Home. */
 export default function InstructorCourses({ onClose }) {
@@ -46,10 +43,10 @@ export default function InstructorCourses({ onClose }) {
   const ready = Boolean(syllabus)
   const schedules=selected?loadRows(records.data,true).filter(load=>load.instructorId===user.id&&sameCourseCode(load.code,selected.code)&&(load.loadType==='course'||selected.blocks.includes(load.block))&&load.academicYear===selected.academicYear&&load.semester===selected.semester&&(load.time||load.source||load.sourceRows?.length)):[]
   const rawView = params.get('view') || ''
-  const tab = params.get('tab'), section = rawView === 'blocks' ? 'blocks' : rawView === 'class-syllabus' ? 'class-syllabus' : tab === 'announcements' ? 'stream' : TABS.some(([key]) => key === tab) ? tab : rawView === 'topics' || MATERIAL_PARAMS.some(key => params.has(key)) ? 'materials' : 'stream'
+  const tab = params.get('tab'), section = rawView === 'blocks' ? 'blocks' : rawView === 'class-syllabus' ? 'class-syllabus' : TABS.some(([key]) => key === tab) ? tab : 'stream'
   const own = selected ? { course: selected.id, ...(selected.block ? { block: selected.block } : {}) } : {}
   const go = next => { setError(''); setNotice(''); setParams({ ...own, term, ...(next === 'blocks' || next === 'class-syllabus' ? { view: next } : { tab: next }) }) }
-  const scoped = instructorRecords(termData, selected ? [selected] : courses)
+  const scoped = useMemo(() => instructorRecords(termData, course ? [classOf(course, block)] : courses), [termData, course, block, courses])
   const plan = selected && classTeachingPlan(syllabus, workspace.content, records.projectionCurrent ? scoped : { ...scoped, publications: [] })
   const useApproved = async candidate => {
     if (!writable || !selected || !sameCourseCode(candidate.courseCode, selected.code)) throw new Error('Choose the approved syllabus for this editable assigned course.')
@@ -60,6 +57,7 @@ export default function InstructorCourses({ onClose }) {
       return { ...data, syllabi: [...data.syllabi, teaching] }
     })
     await records.load(true)
+    go('stream')
     setNotice('Approved syllabus saved. The extracted outline is ready for this class.')
   }
   if (rawView === 'syllabus' || ['mine', 'repository', 'builder', 'register'].includes(tab)) {
@@ -69,6 +67,13 @@ export default function InstructorCourses({ onClose }) {
   }
   if (selected && ['review','drafts'].includes(rawView)) {
     const query = new URLSearchParams(params); query.set('view', 'blocks')
+    return <Navigate replace to={`/dashboard?${query}`} />
+  }
+  if (selected && workspace.mode && !workspace.loading && (tab === 'materials' || rawView === 'topics')) {
+    const query = new URLSearchParams(params)
+    query.set('tab', 'stream')
+    query.delete('view')
+    if (!['item', 'publication', 'add'].some(key => query.has(key))) query.set(ready ? 'plan' : 'intake', '1')
     return <Navigate replace to={`/dashboard?${query}`} />
   }
   // A link to a course with several blocks (older links, Pulse, notifications) lands on one class: name its block in the address.
@@ -81,6 +86,9 @@ export default function InstructorCourses({ onClose }) {
   const counts = selected ? classStudents(selected, workspace.registrations, termData.enrollments) : new Map()
   const title = !records.loaded ? 'Opening class' : selected ? `${selected.code} ${selected.title}` : 'Class unavailable'
   const facts = selected ? [selected.block && `Block ${selected.block}`, selected.semester, selected.academicYear && `AY ${selected.academicYear}`, selected.units && `${selected.units} units`].filter(Boolean).join(' · ') : ''
+  const openAnnouncement = id => setParams({ ...own, term, tab: 'stream', announcement: id })
+  const openIntake = () => setParams({ ...own, term, tab: 'stream', intake: '1' })
+  const renderStream = authoring => <ClassStream key={selected.id + ':' + selected.block} course={selected} syllabus={syllabus} plan={plan} data={scoped} readOnly={!writable} highlight={params.get('announcement')} onOpenIntake={openIntake} authoring={authoring} />
   return <PageModal title={title} subtitle={facts} label={selected ? `Class ${selected.code}${selected.block ? ` block ${selected.block}` : ''}` : title} closeLabel="Close class and return to Home" onClose={onClose} className="class-modal" bodyClassName="classroom">
     <div data-pulse-zone="courseware" data-pulse-target={selected ? `${selected.code} course` : 'Loaded courses'}>
     {!records.loaded ? <LoadingStatus label="Loading your class..." /> : !selected ? <section className="class-empty" aria-label="Class unavailable">
@@ -102,12 +110,12 @@ export default function InstructorCourses({ onClose }) {
       {!writable&&<p className="text-sm text-muted mb-16">This semester is view-only.</p>}
       {syllabus?.handedOverFrom?.instructorName&&<p className="text-sm text-muted mb-16">Continued from {syllabus.handedOverFrom.instructorName} for {selected.blocks.join(', ')}.</p>}
       <nav className="tabs class-tabs" aria-label="Class sections">{TABS.map(([key, label]) => <button type="button" key={key} className={`tab ${section === key ? 'active' : ''}`} aria-pressed={section === key} onClick={() => go(key)}>{label}</button>)}</nav>
-      {section === 'stream' && <ClassStream key={selected.id + ':' + selected.block} course={selected} syllabus={syllabus} plan={plan} data={scoped} readOnly={!writable} highlight={params.get('announcement')} onOpenMaterials={() => go('materials')} onManageTopic={(week, topic) => setParams({ ...own, term, tab: 'materials', week: String(week), filterWeek: String(week), ...(topic ? { focusTopic: topic } : {}) })} />}
-      {section === 'materials' && <>
-        {!ready && (writable ? <ApprovedSyllabusIntake key={selected.id} courseCode={selected.code} onUse={useApproved} /> : <p>No approved syllabus is recorded for this class.</p>)}
-        {syllabus?.courseOutline?.length > 0 && !syllabus.suspended && <CourseTopicWeeks readOnly={!writable} syllabus={syllabus} plan={plan} data={scoped} course={selected} announcements={classAnnouncements(scoped, selected)} onOpenAnnouncement={id => setParams({ ...own, term, tab: 'stream', announcement: id })} onSchedule={() => go('blocks')} />}
-      </>}
-      {section === 'class-syllabus' && (syllabus?.approvedFile ? <ClassSyllabus course={selected} syllabus={syllabus} onOpenMaterials={() => go('materials')} /> : <p>No uploaded syllabus is recorded. Open Teaching Materials &amp; Assessments to add the approved file.</p>)}
+      {section === 'stream' && (workspace.loading && !workspace.mode ? <LoadingStatus label="Loading the teaching plan..." /> : ready && syllabus.courseOutline?.length > 0
+        ? <CourseTopicWeeks key={selected.id + ':' + selected.block} readOnly={!writable} syllabus={syllabus} plan={plan} data={scoped} course={selected} announcements={classAnnouncements(scoped, selected)} onOpenAnnouncement={openAnnouncement} onSchedule={() => go('blocks')} renderStream={renderStream} />
+        : <>{renderStream(null)}{!ready && writable && params.get('intake') === '1' && <PageModal title="Upload approved syllabus" onClose={() => go('stream')}>
+          <ApprovedSyllabusIntake key={selected.id} courseCode={selected.code} onUse={useApproved} />
+        </PageModal>}</>)}
+      {section === 'class-syllabus' && (syllabus?.approvedFile ? <ClassSyllabus course={selected} syllabus={syllabus} onOpenStream={() => go('stream')} /> : <p>No uploaded syllabus is recorded for this class.</p>)}
       {section === 'class-list' && <ClassPeople course={selected} data={scoped} readOnly={!writable} />}
       {['scores', 'access', 'performance'].includes(section) && (records.projectionCurrent ? <ClassScores course={selected} data={scoped} view={section} /> : records.loading ? <LoadingStatus label="Loading class results..." /> : <button type="button" className="btn btn-secondary" disabled={!records.online} onClick={() => void records.load(true)}>Retry loading class results</button>)}
       {section === 'blocks' && <>

@@ -17,7 +17,7 @@ test('assigned-only course cards, separate syllabus and an empty assigned course
   await expect(page.locator('.instructor-course-card')).toHaveCount(2)
   await page.locator('.instructor-course-card').filter({ hasText: 'IT 201' }).click()
   await expect(page.getByRole('heading', { name: 'Add the approved syllabus', exact: true })).toBeVisible()
-  await page.getByRole('navigation', { name: 'Class sections' }).getByRole('button', { name: 'Teaching Materials & Assessments', exact: true }).click()
+  await page.getByRole('button', { name: 'Upload approved syllabus', exact: true }).click()
   // The empty class accepts an approved file directly; drafts remain on the Syllabus page.
   await expect(page.getByRole('heading', { name: 'Upload syllabi', exact: true })).toBeVisible()
   await page.reload(); await expect(page.getByRole('heading', { name: 'Upload syllabi', exact: true })).toBeVisible({ timeout: 20000 })

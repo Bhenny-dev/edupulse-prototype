@@ -475,3 +475,7 @@ Each new sourced section or assessment item carries an exact excerpt located in 
 ### 1 December 2026 - Course delivery progress table
 
 Syllabi & Delivery uses one course table with assessment participation, material access and combined progress. It replaces the Overview, Instructor course loads and Alerts tabs. Staff retain load management through Home and Instructors.
+
+## 1 December 2026 ? Stream authoring and delivery
+
+The instructor uses **Stream** for delivery and authoring. Row actions reuse existing draft, check, publication and attachment commands. The existing plan opens as a dialog for outline edits, AI generation and syllabus sources. Legacy teaching-tab and source links resolve from Stream. Participation uses the selected block?s active roster and verified projection, and counts current-version assessment submissions including pending review. Student visibility continues to use the existing publication and schedule rules. [Instructor guide](../../system-manual/44-instructor-course-workspace/README.md#deliver-and-announce-in-stream).

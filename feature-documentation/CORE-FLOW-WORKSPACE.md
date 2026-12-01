@@ -715,3 +715,9 @@ The existing publication and topic-work operations retain their authorization an
 ### 1 December 2026 class syllabus originals
 
 T16.4 keeps the original PDF page reader and restores it on reload for the current authorized syllabus. Local historical originals retain their source year. The teaching population gate now requires a matched approved file for the teaching term. See `class-syllabus.spec.ts`, the managed-class capture, and the Supabase migration and operating notes.
+
+## 1 December 2026 ? Instructor Stream authoring
+
+| Task | Acceptance | Evidence | Stage |
+| --- | --- | --- | --- |
+| Stream courseware | Existing weekly Stream with course progress and contextual edit, add and remove actions. The teaching plan, syllabus intake and original deep links remain reachable from Stream. | `stream-courseware.spec.ts`, desktop and phone captures | Complete |

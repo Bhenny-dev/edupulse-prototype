@@ -14,7 +14,7 @@ test('instructor creates a submission bin and saves multiple topic files togethe
   })
   await page.route('**/storage/v1/object/upload/sign/**', route => route.fulfill({ json: { Key: 'fixture' } }))
   await page.goto('/#/courseware?course=' + fixture.syllabus.id)
-  await page.getByRole('button', { name: 'Teaching Materials & Assessments', exact: true }).click()
+  await page.getByRole('button', { name: 'Manage teaching plan', exact: true }).click()
   const topic = page.locator('[data-topic="variables"]')
   await topic.locator('summary').click()
   await topic.getByRole('button', { name: 'Add submission bin after this material', exact: true }).click()

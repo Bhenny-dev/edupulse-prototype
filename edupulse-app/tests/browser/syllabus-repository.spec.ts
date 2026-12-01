@@ -61,7 +61,7 @@ test('Course has a single approved teaching basis and legacy nested builder link
   const fixture = await instructorCourseUI(page)
   await page.goto(`/#/courseware?course=${fixture.syllabus.id}`)
   const views = page.getByRole('navigation', { name: 'Class sections' })
-  await expect(views.getByRole('button', { name: 'Teaching Materials & Assessments', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Manage teaching plan', exact: true })).toBeVisible()
   await expect(views.getByRole('button', { name: 'Syllabus', exact: true })).toHaveCount(0)
   await expect(page.getByLabel('Upload approved syllabus PDF or DOCX')).toHaveCount(0)
   const before = fixture.commands.length

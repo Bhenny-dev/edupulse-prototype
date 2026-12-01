@@ -4,7 +4,7 @@
 
 ## Class codes and announcements in an Admin support view
 
-Open a loaded class from **Home**. **Stream** shows **Class Code** and **Upcoming** beside the delivered work and announcements on desktop. On a phone, the sidebar follows the feed. The class also has **Teaching Materials & Assessments**, **Class List** and **Scores**. The class header has **Block section** and shows **Syllabus** after an approved file is saved.
+Open a loaded class from **Home**. **Stream** shows **Class Code** and **Upcoming** beside the delivered work and announcements on desktop. On a phone, the sidebar follows the feed. The class also has **Scores**, **Teaching Material Access**, **Class List** and **Performance**. The class header has **Block section** and shows **Syllabus** after an approved file is saved.
 
 A System Admin viewing a selected instructor sees the same active class codes as that instructor. The **Class Code** card shows only the code and an enlarge icon. Select it to open the code, QR and **Invitation link**, with **Copy code**, **Copy link** and the existing code-management menu inside the popover. Codes are generated when management loads the class; this card does not ask the instructor to create a block or a code. [Manual 55](../55-class-code-invitations/README.md) shows the current popover in both themes and on a phone.
 
@@ -20,13 +20,19 @@ The signed-in Instructor navigation is **Home**, **Schedule**, **Syllabus** and 
 
 ## Deliver and announce in Stream
 
-**Stream** starts with the latest week that has opened for the selected block. Earlier opened weeks follow in descending order, then upcoming weeks in opening order. When a class has no recorded schedule, weeks with released work or a posted announcement appear first. Select a topic to see its delivered work. **Manage teaching materials and assessments** opens that topic in the drafting tab. Readings and worked examples come before the assessments and submission bins that work with them. **Open** displays the reader. For an assessment it opens the assessment form, answer key and student scores. A scheduled item shows the opening from the selected block's saved schedule. Class announcements appear above the weeks.
+**Stream** starts with the latest week that has opened for the selected block. Earlier opened weeks follow in descending order, then upcoming weeks in opening order. When a class has no recorded schedule, weeks with released work or a posted announcement appear first. Select a topic to see course items in teaching order. Readings and worked examples come before the assessments and submission bins that use them. **Open** displays the reader. For a delivered assessment it opens the assessment form, answer key and student scores.
 
-Both instructor tabs use the same class plan and item order within each week. **Teaching Materials & Assessments** shows editable drafts and saved work. **Stream** shows the delivered items in their matching topics. Delivering a draft adds it to Stream after the delivery is confirmed. **Hide** or **Prepare draft revision** withdraws it from Stream. If the latest delivery cannot be verified, select **Retry** to read it again. If the connection dropped during the update, select **Retry** when you are back online.
+For delivered items, the progress bar between the title and **Open** counts students in the selected block. Materials count recorded opens. Assessments count submitted work, including work awaiting marking. Scheduled rows show the opening time. Draft, checked and hidden items are labelled for instructors.
+
+Use the three-dot button after **Open** to add teaching material, edit a draft, or remove a draft. For delivered work, **Edit (prepare draft revision)** opens the confirmation to revise. **Remove from delivery** hides the item for students and preserves recorded scores and reading history. **Manage topic** opens the current week in the teaching plan. **Manage teaching plan** shows all teaching weeks, their controls and syllabus sources. If the latest delivery could not be verified, select **Retry**.
 
 ![Instructor Stream showing Week 2 before Week 1](16-stream.png)
 
-![The same teaching material and concept check in Teaching Materials & Assessments with authoring controls](21-shared-teaching-plan.png)
+![Stream topic with material and assessment progress and an open item actions menu](33-stream-item-actions.png)
+
+![Topic with progress bars and item actions on a phone](34-stream-progress-phone.png)
+
+![Manage teaching plan opened from a Stream topic](21-shared-teaching-plan.png)
 
 1. Choose **Announce something to your class** for a class announcement. To start from a specific week or topic, choose **Announce** beside its heading.
 2. For a weekly announcement, choose a **Week** and optionally a **Topic**. In **Placement**, choose whether the post appears before the heading or inside the selected week or topic.
@@ -54,7 +60,7 @@ A same-class instructor switch can provide a continued teaching copy, labelled *
 
 ## Add the approved syllabus for a loaded course
 
-1. Open an assigned course. When no approved, unsuspended retained syllabus is available, **Teaching Materials & Assessments** shows **Upload syllabi**. A repository draft is not the course's teaching outline. Drop an approved PDF or DOCX, or activate the browse area. The retained approved-file limit is 750 KB; this is separate from the teaching-file limit below.
+1. Open an assigned course. When no approved, unsuspended retained syllabus is available, choose **Upload approved syllabus** in **Stream** to open **Upload syllabi**. A repository draft is not the course's teaching outline. Drop an approved PDF or DOCX, or activate the browse area. The retained approved-file limit is 750 KB; this is separate from the teaching-file limit below.
 2. Review the extracted course identity, weekly contents and warnings. **View syllabus** and the retained original allow comparison. The uploaded course code must match the selected loaded course. Reading and OCR do not verify signatures or invent missing weekly mappings.
 3. Confirm the approved-copy acknowledgment and choose **Use syllabus for course**. Wait for the revision-checked save. The retained original and extracted outline are saved; use the source panel for explicit reference reading/indexing. An unread or inaccessible source remains disclosed.
 4. The upload area disappears after save. The header?s **Syllabus** button appears only when the class has its approved uploaded file, and opens that original and its extracted outline. Personal drafts and shared copies remain on the separate **Syllabus** page.
@@ -71,7 +77,7 @@ The weekly controls retain **Expand all**, **Collapse all**, **Show**, move acti
 
 Open a topic to add or edit its teaching material in a dialog. **Generate teaching material with AI** opens the generation form for that topic. Use **Edit draft** or **Remove draft** on saved drafts and checked items. To remove delivered work from student view, select **Hide**. To edit it, select **Prepare draft revision**.
 
-**Teaching Materials & Assessments** starts from the approved outline and lists the current teaching plan chronologically. Open a topic to see its **Contents**, **Learning outcomes**, **Teaching-learning activities**, teaching materials and assessments. A topic corresponds to the outline's saved section. A week may have several sections, and a section can cover multiple weeks.
+**Manage teaching plan** starts from the approved outline and lists the current teaching plan chronologically. Open a topic to see its **Contents**, **Learning outcomes**, **Teaching-learning activities**, teaching materials and assessments. A topic corresponds to the outline's saved section. A week may have several sections, and a section can cover multiple weeks.
 
 ![A weekly topic with teaching materials, assessment coverage and progress pills](03-weeks-topics.png)
 
@@ -122,7 +128,7 @@ To use AI, choose **Generate content with AI** from **Add as**, review the cover
 
 ### Check and deliver from the topic
 
-Choose **Block section** from the class header to manage its calendar. Former review links open **Block section**. Draft authoring, review and delivery are available inside topics in **Teaching Materials & Assessments**.
+Choose **Block section** from the class header to manage its calendar. Former review links open **Block section**. Draft authoring, review and delivery are available inside topics in **Manage teaching plan**.
 
 Open and review an item, then **Mark checked**. **Deliver to students** opens a separate dialog. For assessments, **Assessment settings** retains allowed attempts and the time limit; changing these rules returns the item to Draft for checking again. **Deliver checked content** requires an active approved syllabus and a saved opening for that week in at least one currently assigned block. The server rechecks the current load, schedule and checked-before-publication rules. A block without a matching saved schedule cannot access a new scheduled publication.
 
@@ -130,7 +136,7 @@ Delivered or hidden content keeps its published questions and teaching text prot
 
 ### Open a delivered assessment and review scores
 
-From **Stream** or **Teaching Materials & Assessments**, choose **Open** on a delivered assessment. **Assessment form** lets you try the same controls students use. In a **Matching type** question with numbered questions and lettered answers, select one node from each column to draw a link. Select the question again to choose a new answer or select the same pair again to remove the link. Select **Check my answers** to check objective responses locally. Matching responses require instructor marking. Test responses, links and test scores stay in the form for that session and clear when you reload.
+From **Stream**, choose **Open** on a delivered assessment. **Assessment form** lets you try the same controls students use. In a **Matching type** question with numbered questions and lettered answers, select one node from each column to draw a link. Select the question again to choose a new answer or select the same pair again to remove the link. Select **Check my answers** to check objective responses locally. Matching responses require instructor marking. Test responses, links and test scores stay in the form for that session and clear when you reload.
 
 In **Stream**, delivered assessment headings show the question format and their assessment titles appear below. Material, assessment, announcement and attachment cards use distinct accents. Current loaded courses include all seven Week 1 formats after their teaching material.
 
@@ -168,7 +174,7 @@ Reload restores the authorized assessment, its selected view and any authorized 
 3. In **Weekly class pattern**, choose the first outlined week's class date and required class start. For example, Friday 20 November 2026 at **07:30**. Add **10:00** as the close if desired, then choose **Fill weekly dates**. This fills one date every seven days by the actual week number; examination slots and gaps keep their chronological dates.
 4. Review the table and adjust individual dates for holidays or class changes. Every week needs a date and opening time. A closing time is optional and must follow the opening on the same day. Leaving it blank keeps that week's content available after opening.
 5. Choose **Save delivery schedule** explicitly. Filling the pattern or reloading does not save. A stale save reports a conflict and keeps the entered form available; close/reopen the block to read the current saved revision before retrying. Unsaved date edits are not restored after a reload.
-6. Return to **Teaching Materials & Assessments** and deliver checked content. The saved per-block windows govern newly delivered teaching materials and assessments for that week. Separate blocks can have different dates and times.
+6. Return to **Manage teaching plan** and deliver checked content. The saved per-block windows govern newly delivered teaching materials and assessments for that week. Separate blocks can have different dates and times.
 
 ![Block section with class delivery scheduling and a link back to Stream](08-block-sections.png)
 
@@ -180,7 +186,7 @@ Students can see scheduled item titles and their own saved results outside a cla
 
 ### Move teaching weeks
 
-**Teaching Materials & Assessments** is the editing view. Select **Add teaching week**, choose an unused week, enter a **Topic title** and **Learning outcomes**, and choose **Save teaching week**. **Edit week** lets you update the title, outcomes and activities. An edited shared topic applies to its covered weeks. **Remove week** removes an empty teaching week after confirmation. Weeks with saved work and examination slots are protected. Open **Syllabus** in the class header to see the original uploaded file and extracted outline.
+**Manage teaching plan** opens the weekly planning dialog from **Stream**. Select **Add teaching week**, choose an unused week, enter a **Topic title** and **Learning outcomes**, and choose **Save teaching week**. **Edit week** lets you update the title, outcomes and activities. An edited shared topic applies to its covered weeks. **Remove week** removes an empty teaching week after confirmation. Weeks with saved work and examination slots are protected. Open **Syllabus** in the class header to see the original uploaded file and extracted outline.
 
 ![Add teaching week dialog](19-add-teaching-week.png)
 
@@ -218,7 +224,7 @@ These captures use fictional academic records and controlled transport to exerci
 
 
 [Manual 54](../54-management-loaded-classes/README.md) shows current automatic classes, existing-class enrollment, invitation links and direct approved-file intake. Instructors no longer create classes or add block sections.
-Open a saved draft assessment in **Teaching Materials & Assessments** to ask Pulse to elaborate a question's explanation. Review the proposal before applying it to the form or saving the draft. [Assessment explanation steps](../09-pulse-actions/README.md#revise-an-assessment-explanation)
+Open a saved draft assessment in **Manage teaching plan** to ask Pulse to elaborate a question's explanation. Review the proposal before applying it to the form or saving the draft. [Assessment explanation steps](../09-pulse-actions/README.md#revise-an-assessment-explanation)
 
 ## Back-to-back classes
 
@@ -230,7 +236,7 @@ Open a saved draft assessment in **Teaching Materials & Assessments** to ask Pul
 
 ## Verify the sources of a generated draft
 
-1. Open **Teaching Materials & Assessments** and expand **Syllabus sources**. Open the actions for a reference. Use **Attach readable copy** for a local file or **Attach source link** to paste a public URL. Choose **Read and attach link** to save the readable text under the original citation. **Search and read sources** checks the listed citations. **Find other pages** lets you review a suggested alternative for an unreadable reference.
+1. Open **Manage teaching plan** and expand **Syllabus sources**. Open the actions for a reference. Use **Attach readable copy** for a local file or **Attach source link** to paste a public URL. Choose **Read and attach link** to save the readable text under the original citation. **Search and read sources** checks the listed citations. **Find other pages** lets you review a suggested alternative for an unreadable reference.
 2. Open the generated teaching material. Hover over **Source passage**, focus it with the keyboard, or tap it on a phone. The source note highlights the exact words that passed source-text matching, with the actual reference title and its page or section when available. A general description without a matching excerpt is not shown as source evidence. Click to keep a passage open through a reload.
 3. Open a generated assessment draft. Each item with an exact verified quotation offers **Source passage** beside its question number. The note identifies the preceding lesson or uploaded filename and its section or page when recorded. A topic assessment covers the materials since the previous assessment. An overall assessment covers the topic. A revised question or section needs fresh review when its wording changes.
 4. Choose **Open original at passage** when the note identifies a saved reference or original teaching file. The original PDF opens at the matching words. Use **Download original** to inspect the retained file outside EduPulse. The dialog can reopen at the cited location after a reload.

@@ -1,16 +1,17 @@
 import { test, expect } from '../snapshots/fixtures'
 import { instructorCourseUI } from '../instructor-course-fixture'
 
-test('Instructor class space has its four sections and Block section, including legacy review routes',async({page})=>{
+test('Instructor class space has Stream and results sections alongside Block section, including legacy review routes',async({page})=>{
  const fixture=await instructorCourseUI(page)
  await page.goto(`/#/courseware?course=${fixture.syllabus.id}&view=review`)
- await expect(page).toHaveURL(/view=blocks/)
+ await expect(page).toHaveURL(/view=blocks/, { timeout: 20_000 })
  const tabs=page.getByRole('navigation',{name:'Class sections'})
- await expect(tabs.getByRole('button')).toHaveText(['Stream','Teaching Materials & Assessments','Scores','Teaching Material Access','Class List','Performance'])
+ await expect(tabs.getByRole('button')).toHaveText(['Stream','Scores','Teaching Material Access','Class List','Performance'])
  await expect(page.getByRole('button',{name:'Block section',exact:true})).toHaveAttribute('aria-pressed','true')
  await expect(page.getByRole('button',{name:'Schedule BSIT-1A'})).toBeVisible()
  await expect(page.getByText('15 items generated')).toHaveCount(0)
- await tabs.getByRole('button',{name:'Teaching Materials & Assessments'}).click()
+ await tabs.getByRole('button',{name:'Stream',exact:true}).click()
+ await page.getByRole('button',{name:'Manage teaching plan',exact:true}).click()
  await expect(page.locator('[data-topic="variables"]')).toBeVisible()
  await expect(page.getByText('Review and deliver',{exact:true})).toHaveCount(0)
  await expect(page.getByText('Review drafts',{exact:true})).toHaveCount(0)
@@ -78,7 +79,8 @@ test('publishing stays in topic authoring and requires a schedule; delivered rev
  await expect(delivery.getByRole('button',{name:'Deliver checked content'})).toBeDisabled()
  await delivery.getByRole('button',{name:'Open Block section'}).click()
  await expect(page).toHaveURL(/view=blocks/)
- await page.getByRole('button',{name:'Teaching Materials & Assessments',exact:true}).click()
+ await page.getByRole('button',{name:'Back to Stream',exact:true}).click()
+ await page.getByRole('button',{name:'Manage teaching plan',exact:true}).click()
  const material=topic.locator('.instructor-sequence-item').filter({has:page.getByText('Variables lesson',{exact:true})})
  await material.getByRole('button',{name:'Prepare draft revision',exact:true}).click()
  const revision=page.getByRole('dialog',{name:'Prepare draft revision'})

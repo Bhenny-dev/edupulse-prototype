@@ -43,19 +43,32 @@ export async function classStreamScene(page: Page, mobile = false) {
   await expect(week.getByRole('article', { name: 'Worked example reminder' })).toBeVisible()
   const delivered = ['Variables lesson', 'Assignment concept check', 'Assignment reflection']
   const streamItems = week.getByRole('region', { name: 'Variables and named values' }).locator('.class-stream-item')
-  await expect(streamItems.locator('h4')).toHaveText(['Variables lesson', 'True or false', 'True or false'])
+  await expect(streamItems.locator('h4')).toHaveText(['Variables lesson', 'True or false', 'True or false', 'True or false'])
   await expect(streamItems.nth(1)).toContainText(delivered[1])
   await expect(streamItems.nth(2)).toContainText(delivered[2])
+  if (mobile) {
+    await expect(week.getByRole('progressbar', { name: 'Material access for Variables lesson' })).toBeVisible()
+    await streamItems.first().evaluate(item => {
+      const body = item.closest('.page-modal-body')
+      if (body) body.scrollTop += item.getBoundingClientRect().top - body.getBoundingClientRect().top - 72
+    })
+    await page.screenshot({ path: `${folder}/34-stream-progress-phone.png`, animations: 'disabled' })
+  }
   if (!mobile) {
     await week.getByRole('button', { name: /Announce for Variables and named values/ }).click()
     const composer = page.getByRole('dialog', { name: 'New announcement' })
     await composer.getByLabel('Placement').selectOption('before')
     await composer.screenshot({ path: `${folder}/18-announcement-placement.png`, animations: 'disabled' })
     await composer.getByRole('button', { name: 'Cancel' }).click()
-    await week.getByRole('button', { name: 'Manage teaching materials and assessments', exact: true }).click()
+    await week.getByRole('button', { name: 'Actions for Variables lesson', exact: true }).click()
+    await expect(page.getByRole('menuitem', { name: 'Remove from delivery', exact: true })).toBeVisible()
+    await page.screenshot({ path: `${folder}/33-stream-item-actions.png`, animations: 'disabled' })
+    await page.keyboard.press('Escape')
+    await week.getByRole('button', { name: 'Manage topic', exact: true }).click()
     const topic = page.locator('[data-topic="variables"]')
     await expect(topic.locator('.instructor-sequence-heading > strong')).toHaveText([...delivered, 'Variable check'])
     await page.screenshot({ path: `${folder}/21-shared-teaching-plan.png`, animations: 'disabled' })
+    await page.getByRole('button', { name: 'Close teaching plan', exact: true }).click()
     const tabs = page.getByRole('navigation', { name: 'Class sections' })
     for (const [tab, file] of [['Scores', '30-class-score-matrix'], ['Teaching Material Access', '31-class-access-matrix'], ['Performance', '32-class-performance']]) {
       await tabs.getByRole('button', { name: tab, exact: true }).click()

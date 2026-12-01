@@ -68,7 +68,7 @@ test('a class without an approved syllabus opens an in-class upload and hides it
   const classPage = page.getByRole('dialog', { name: /^Class IT 201/ })
   await expect(classPage.getByRole('button', { name: 'Syllabus', exact: true })).toHaveCount(0)
   await classPage.getByRole('button', { name: 'Upload approved syllabus', exact: true }).click()
-  await expect(page).toHaveURL(/tab=materials/)
+  await expect(page).toHaveURL(/tab=stream.*intake=1/)
   await expect(page.getByLabel('Upload approved syllabus PDF or DOCX')).toHaveCount(1)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Upload syllabi', exact: true })).toBeVisible({ timeout: 20000 })

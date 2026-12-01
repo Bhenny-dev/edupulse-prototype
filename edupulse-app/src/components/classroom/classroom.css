@@ -117,7 +117,17 @@
 .class-stream-heading h2 { font-size: 1.125rem; }
 .class-stream-heading h3, .class-stream-item h4 { font-size: 1rem; }
 .class-stream-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 0; border-top: 1px solid var(--gray-200); }
-.class-stream-item > div { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.class-stream-item-copy { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
+.class-stream-progress { flex: 0 1 clamp(115px, 24%, 250px); display: grid; gap: 4px; }
+.class-stream-progress progress { display: block; width: 100%; height: 8px; accent-color: var(--sky-500); }
+.class-stream-item[data-kind="assessment"] progress { accent-color: var(--purple-500); }
+.class-stream-item-actions { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+.class-stream-item-actions .cw-more { width: 44px; min-height: 44px; }
+@media (max-width: 640px) {
+  .class-stream-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .class-stream-progress { grid-column: 2 / 3; }
+  .class-stream-item-actions { grid-column: 3; grid-row: 1 / span 2; }
+}
 .class-stream-item[data-kind] { border-inline-start: 3px solid var(--sky-500); padding-inline-start: 10px; }
 .class-stream-item[data-kind="assessment"] { border-inline-start-color: var(--purple-500); }
 .class-stream .class-post { border-inline-start: 4px solid var(--amber-500); }

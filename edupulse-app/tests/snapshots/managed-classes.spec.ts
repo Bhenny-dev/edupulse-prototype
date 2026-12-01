@@ -25,7 +25,7 @@ test('management-loaded Home and in-class approved syllabus intake',async({page}
  await page.goto('/#/dashboard');await expect(page.locator('.instructor-course-card')).toHaveCount(2)
  await page.screenshot({path:`${folder}/01-instructor-home.png`,animations:'disabled'})
  await page.locator('.instructor-course-card').filter({hasText:'IT 201'}).click()
- await page.getByRole('button',{name:'Teaching Materials & Assessments',exact:true}).click()
+ await page.getByRole('button',{name:'Upload approved syllabus',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Upload syllabi',exact:true})).toBeVisible()
  await page.screenshot({path:`${folder}/02-empty-course-upload.png`,animations:'disabled'})
  await uploadInClass(page)

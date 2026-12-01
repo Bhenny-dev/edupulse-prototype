@@ -17,7 +17,7 @@ test('in-class drag and drop saves one approved original, hides intake, and relo
  expect(saved.status).toBe('active');expect(saved.approvedFile.approvalAttested).toBe(true)
  expect(saved.approvedFile.name).toBe('algorithms-approved.pdf')
  expect(saved.courseOutline.length).toBeGreaterThan(0)
- expect(page.url()).toContain('tab=materials');expect(page.url()).not.toContain('/syllabus')
+ expect(page.url()).toContain('tab=stream');expect(page.url()).not.toContain('/syllabus')
  const writes=fixture.commands.filter(c=>c.action==='workspace').length
  await page.reload()
  await expect(page.getByRole('heading',{name:'Upload syllabi',exact:true})).toHaveCount(0)

@@ -20,6 +20,6 @@ test('automatic records: focused syllabus tabs and Course page', async ({ page }
   await unifiedCoursewareUI(page); await page.goto('/#/courseware'); await page.reload()
   const course = page.locator('.instructor-course-card').filter({ hasText: 'IT 102' }).first()
   await expect(course).toBeVisible(); await course.click()
-  await page.getByRole('navigation', { name: 'Class sections' }).getByRole('button', { name: 'Teaching Materials & Assessments', exact: true }).click()
+  await page.getByRole('button', { name: 'Manage teaching plan', exact: true }).click()
   await expect(page.locator('[data-week="1"]')).toBeVisible(); await shot(page, '07-course-page')
 })

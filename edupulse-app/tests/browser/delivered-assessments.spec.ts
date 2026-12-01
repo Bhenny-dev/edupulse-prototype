@@ -48,7 +48,7 @@ test('a delivered assessment shows its form, verified key and the selected block
   ])
 
   await dialog.getByRole('button', { name: 'Close delivered content' }).click()
-  await page.getByRole('navigation', { name: 'Class sections' }).getByRole('button', { name: 'Teaching Materials & Assessments' }).click()
+  await page.getByRole('button', { name: 'Manage teaching plan' }).click()
   const topic = page.locator('[data-topic="variables"]')
   await topic.locator('summary').click()
   await topic.locator('.instructor-sequence-item').filter({ hasText: fixture.check.title }).getByRole('button', { name: 'Open', exact: true }).click()

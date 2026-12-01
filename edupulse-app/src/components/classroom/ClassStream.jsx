@@ -1,6 +1,6 @@
 import { LoadingStatus, Spinner } from '../ui/LoadingFeedback'
-import { Fragment, useEffect, useId, useState } from 'react'
-import { CalendarClock, ChevronDown, ClipboardCheck, FileText, Megaphone, Pencil, Trash2, X } from 'lucide-react'
+import { Fragment, useEffect, useId, useMemo, useState } from 'react'
+import { CalendarClock, ChevronDown, ClipboardCheck, FileText, Megaphone, Pencil, Plus, Trash2, X } from 'lucide-react'
 import ModalLayer from '../ui/ModalLayer'
 import PageModal from '../ui/PageModal'
 import CoursewareActions from '../courseware/CoursewareActions'
@@ -17,6 +17,8 @@ import { deliveryTimeLabel } from '../../utils/blockDelivery'
 import ClassCodesCard from './ClassCodes'
 import { classUpcoming } from './classWork'
 import { classStreamWeekOrder } from '../../utils/classStreamOrder'
+import { percent } from '../academic/academicData'
+import { streamParticipation } from '../../utils/streamParticipation'
 import { recordsNow } from '../academic/studentProgress'
 import { LinkCard, LinkForm } from './LinkAttachments'
 import { assessmentTitle } from '../../data/assessmentFormats'
@@ -80,15 +82,17 @@ function Upcoming({ course, syllabus, data }) {
 }
 
 /** Saved class publications and announcements, with the latest opened teaching week first. */
-export default function ClassStream({ course, syllabus, plan, data, readOnly = false, highlight, onOpenMaterials, onManageTopic }) {
+export default function ClassStream({ course, syllabus, plan, data, readOnly = false, highlight, onOpenIntake, authoring }) {
   const { user } = useAuth(), records = useAcademicRecords(), heading = useId()
   const scope = `class:${course.id}:${course.block}`
   const posts = classAnnouncements(data, course)
   const { rows, weeks: plannedWeeks, hasDeliveries } = plan
   const weeks = classStreamWeekOrder({ weeks: plannedWeeks, posts, data, course, syllabus, now: recordsNow(data) })
   const current = records.projectionCurrent
+  const progress = useMemo(() => streamParticipation(data), [data])
   const [composer, setComposer] = useWorkspaceViewState(`${scope}:stream-composer`, null)
   const [menu, setMenu] = useWorkspaceViewState(`${scope}:stream-menu`, null)
+  const [itemMenu, setItemMenu] = useWorkspaceViewState(`${scope}:stream-item-menu`, null)
   const [removeId, setRemoveId] = useWorkspaceViewState(`${scope}:stream-delete`, null)
   const [readerId, setReaderId] = useWorkspaceViewState(`course:stream-${course.id}:${course.block}:reader`, null)
   const [openTopics, setOpenTopics] = useWorkspaceViewState(`${scope}:stream-topics`, () => new Set())
@@ -123,19 +127,37 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
     {post.body && <p className="class-post-body">{post.body}</p>}
     {post.attachments?.length > 0 && <div className="class-links">{post.attachments.map((link, index) => <LinkCard key={link.url + index} link={link} />)}</div>}
   </article>
-  const renderItem = entry => {
-    const item = entry.publication
-    if (!current || !item) return null
-    const window = data.deliverySchedules?.find(schedule => schedule.course_id === item.course_id && schedule.block_section === course.block)?.windows.find(window => window.week === entry.week)
-    const opens = item.delivery_mode === 'block_schedule' ? window?.opens_at : item.release_at
-    return <article key={item.id} className="class-stream-item" data-kind={item.type==='assessment'?'assessment':'material'}>
-      {item.type === 'assessment' ? <ClipboardCheck size={18} aria-hidden="true" /> : <FileText size={18} aria-hidden="true" />}
-      <div>{item.type==='assessment'
-        ? <><h4>{assessmentTitle(item.content?.questions)}</h4><p className="class-stream-item-title">{item.title}</p></>
-        : <><p className="text-sm text-muted">{itemKind(item)}</p><h4 className="class-stream-item-title">{item.title}</h4></>}
-        {(opens || item.delivery_mode === 'block_schedule') && <p className="text-sm text-muted">{opens ? `Opens ${deliveryTimeLabel(opens)}` : 'Awaiting this block’s schedule'}</p>}
+  const visibleEntry = entry => current && entry.publication || !readOnly && entry.saved && entry.saved.status !== 'published'
+  const renderItem = (entry, topic) => {
+    if (!visibleEntry(entry)) return null
+    const publication = current ? entry.publication : null
+    const item = publication || entry.saved
+    const title = publication?.title || item.content.title
+    const assessment = item.type === 'assessment'
+    const window = publication && data.deliverySchedules?.find(schedule => schedule.course_id === publication.course_id && schedule.block_section === course.block)?.windows.find(window => window.week === entry.week)
+    const opens = publication?.delivery_open_at || (publication?.delivery_mode === 'block_schedule' ? window?.opens_at : publication?.release_at)
+    const stats = publication && progress(publication, opens)
+    const rate = stats ? percent(stats.completed, stats.expected) : null
+    const actions = !readOnly && authoring ? authoring.itemActions(entry, topic) : []
+    const draftLabel = { draft: 'Draft', checked: 'Checked', hidden: 'Hidden' }[item.status]
+    return <article key={entry.id} className="class-stream-item" data-kind={assessment ? 'assessment' : 'material'}>
+      {assessment ? <ClipboardCheck size={18} aria-hidden="true" /> : <FileText size={18} aria-hidden="true" />}
+      <div className="class-stream-item-copy">{assessment
+        ? <><h4>{assessmentTitle(item.content?.questions)}</h4><p className="class-stream-item-title">{title}</p></>
+        : <><p className="text-sm text-muted">{itemKind(item)}</p><h4 className="class-stream-item-title">{title}</h4></>}
+        {publication && (opens || publication.delivery_mode === 'block_schedule') && <p className="text-sm text-muted">{opens ? `Opens ${deliveryTimeLabel(opens)}` : 'Awaiting this block?s schedule'}</p>}
+        {!publication && draftLabel && <p className="text-sm text-muted">{draftLabel}</p>}
       </div>
-      {item.content && <button type="button" className="btn btn-secondary btn-sm" aria-label={`Open ${item.title}`} onClick={() => setReaderId(item.id)}>Open</button>}
+      {publication && !publication.content?.submissionOnly && <div className="class-stream-progress">
+        {rate === null ? <span className="text-sm text-muted">{stats ? 'No enrolled students' : 'Progress available after opening'}</span> : <>
+          <span className="text-sm">{stats.completed}/{stats.expected} {assessment ? 'submitted' : 'opened'}</span>
+          <progress aria-label={`${assessment ? 'Assessment submissions' : 'Material access'} for ${title}`} value={stats.completed} max={stats.expected} />
+        </>}
+      </div>}
+      <div className="class-stream-item-actions">
+        {item.content && <button type="button" className="btn btn-secondary btn-sm" aria-label={`Open ${title}`} onClick={() => publication ? setReaderId(publication.id) : authoring?.openDraft(entry.id)}>Open</button>}
+        {actions.length > 0 && <CoursewareActions label={`Actions for ${title}`} actions={actions} open={itemMenu === entry.id} onOpenChange={value => setItemMenu((typeof value === 'function' ? value(itemMenu === entry.id) : value) ? entry.id : null)} />}
+      </div>
     </article>
   }
   return <div className="class-stream">
@@ -144,7 +166,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
       <Upcoming course={course} syllabus={syllabus} data={data} />
     </aside>
     <div className="class-feed">
-      {!ready && <section className="class-post" aria-label="Next step"><h3>Add the approved syllabus</h3><div className="class-composer-actions"><button className="btn btn-primary btn-sm" onClick={onOpenMaterials}>Upload approved syllabus</button></div></section>}
+      {!ready && !readOnly && <section className="class-post" aria-label="Next step"><h3>Add the approved syllabus</h3><div className="class-composer-actions"><button className="btn btn-primary btn-sm" onClick={onOpenIntake}>Upload approved syllabus</button></div></section>}
       {notice && <p role="status">{notice}</p>}
       {data.classroomError && <p role="status" className="connected-pulse-warning">{data.classroomError}</p>}
       {!readOnly && <button type="button" className="class-composer-open" onClick={() => compose('new')}><span className="class-avatar" aria-hidden="true">{user?.name?.charAt(0)}</span><span>Announce something to your class</span></button>}
@@ -152,6 +174,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
       {!current && (records.error || !records.online || !records.loading
         ? <p className="text-sm">The latest delivery could not be verified. <button type="button" className="btn btn-secondary btn-sm" onClick={() => void records.load(true)} disabled={!records.online || records.loading}>Retry</button></p>
         : <LoadingStatus label="Updating delivered course content..." />)}
+      {authoring && <div className="class-section-tools"><button type="button" className="btn btn-secondary btn-sm" onClick={() => authoring.showPlan()}>Manage teaching plan</button></div>}
       {current && !hasDeliveries && <p className="text-sm text-muted">No teaching materials or assessments have been delivered for this class yet.</p>}
       {weeks.map(week => {
         const { row, groups = [], other = [] } = plannedWeeks.find(plan => plan.week === week) || {}
@@ -165,7 +188,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
             {weekPosts.filter(post => post.placement !== 'before').map(post => renderPost(post))}
             {groups.map(({ topic, entries }) => {
               const topicPosts = weekly.filter(post => post.topic_id === topic.id)
-              if (readOnly && !entries.some(item => item.publication) && !topicPosts.length) return null
+              if (readOnly && !entries.some(visibleEntry) && !topicPosts.length) return null
               const key = `${week}:${topic.id}`
               const open = openTopics.has(key)
               return <Fragment key={topic.id}>
@@ -177,16 +200,19 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
                   return next
                 })}><ChevronDown size={16} aria-hidden="true" />{topic.title}</button></h3></div>
                 {open && <div className="class-stream-group">
-                  <div className="class-section-tools">{announce(row, topic)}{!readOnly && row && <button type="button" className="btn btn-secondary btn-sm" onClick={() => onManageTopic(week, topic.id)}>Manage teaching materials and assessments</button>}</div>
+                  <div className="class-section-tools">{announce(row, topic)}{!readOnly && row && authoring && <>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => authoring.addMaterial(week, topic)}><Plus size={14} aria-hidden="true" />Add teaching material</button>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => authoring.showPlan(week, topic.id)}>Manage topic</button>
+                  </>}</div>
                   {topicPosts.filter(post => post.placement !== 'before').map(post => renderPost(post, topic))}
-                  {materialWorkGroups(entries.filter(entry => entry.publication)).map(({ item, followUp }) => <div key={item.id} className="class-stream-group">
-                    {renderItem(item)}
-                    {followUp.length > 0 && <div className="class-material-work" aria-label={`Work after ${item.title}`}>{followUp.map(renderItem)}</div>}
+                  {materialWorkGroups(entries.filter(visibleEntry)).map(({ item, followUp }) => <div key={item.id} className="class-stream-group">
+                    {renderItem(item, topic)}
+                    {followUp.length > 0 && <div className="class-material-work" aria-label={`Work after ${item.title}`}>{followUp.map(entry => renderItem(entry, topic))}</div>}
                   </div>)}
                 </div>}
               </section></Fragment>
             })}
-            {other.some(entry => entry.publication) && <details className="class-stream-topic"><summary>Other published content</summary>{other.map(renderItem)}</details>}
+            {other.some(visibleEntry) && <details className="class-stream-topic"><summary>Other course content</summary>{other.map(entry => renderItem(entry))}</details>}
           </section>
         </div>
       })}

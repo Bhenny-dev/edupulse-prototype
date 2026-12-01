@@ -19,7 +19,7 @@ const size = bytes => bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : 
  * Teaching Materials and Assessments are built from that outline. Uploading, sharing and drafting syllabi happen on
  * the Syllabus page; the links here only send the instructor there.
  */
-export default function ClassSyllabus({ course, syllabus, onOpenMaterials }) {
+export default function ClassSyllabus({ course, syllabus, onOpenStream }) {
   const { loading, mode } = useWorkspace()
   const [reader, setReader] = useWorkspaceViewState(`class-syllabus-file:${course.id}`, null)
   if (!syllabus) return <section className="class-empty" aria-label="No approved syllabus">
@@ -50,7 +50,7 @@ export default function ClassSyllabus({ course, syllabus, onOpenMaterials }) {
       {rows.length ? <div className="approved-intake-table" tabIndex={0} role="region" aria-label={generated ? 'Saved class course outline' : 'Course outline read from the uploaded syllabus'}><table className="approved-outline-table"><thead><tr><th>Week</th><th>Learning outcomes</th><th>Contents</th><th>Teaching-Learning Activities</th><th>Assessments</th></tr></thead><tbody>
         {rows.map(({ label, exam, section: row }) => <tr key={`${label}-${row.id}`}><td>{label}{exam && <span className="text-sm text-muted"> Exam</span>}</td><td>{row.ilos || 'Not extracted'}</td><td><ul>{row.contents?.map((text, index) => <li key={index}>{text}</li>)}</ul></td><td>{row.activities}<ul>{row.teachingMaterials?.map((text, index) => <li key={index}>{text}</li>)}</ul></td><td>{row.assessments}<ul>{row.assessmentTypes?.map((text, index) => <li key={index}>{text}</li>)}</ul></td></tr>)}
       </tbody></table></div> : <p className="text-sm text-muted">No course outline was extracted from this syllabus.</p>}
-      <div className="class-composer-actions mt-16"><button type="button" className="btn btn-primary btn-sm" onClick={onOpenMaterials}>Open Teaching Materials & Assessments</button></div>
+      <div className="class-composer-actions mt-16"><button type="button" className="btn btn-primary btn-sm" onClick={onOpenStream}>Open Stream</button></div>
     </div></section>
     {file && reader === readerKey && !loading && mode && <PageModal title={title} label="Uploaded syllabus" closeLabel="Close uploaded syllabus" onClose={closeReader} className="class-syllabus-reader" subtitle={uploaded ? undefined : `Original syllabus · Source AY ${reference.academicYear}`} bodyClassName="reader-page-body">
       {uploaded ? <RetainedFileViewer key={readerKey} file={uploaded} showTitle={false} title={title} onBack={closeReader} />
