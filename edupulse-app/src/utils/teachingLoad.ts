@@ -1,6 +1,7 @@
 import { pdfLines } from './pdfTableLayout'
 
 export type LoadEntry = {
+  sourceCourseCode?: string
   id: string; page: number; row: number; instructor: string; degree: string; semester: string; academicYear: string
   subjectCode: string; title: string; time: string; days: string; units: number | null; lecture: number | null; lab: number | null
   hours: number | null; computedHours: number | null; room: string; students: number | null; program: string; warnings: string[]

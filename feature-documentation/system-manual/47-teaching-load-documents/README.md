@@ -16,6 +16,14 @@ The owner requested a fresh course-loading start on 17 November: 129 old loads a
 
 The same PDF review is available from **Course → Upload course load**. Existing CSV/Excel intake remains available. Confirming a load does not approve a syllabus, generate courseware, publish materials, fabricate student activity or turn the source's headcount into student memberships. Current block rosters remain the source of actual students.
 
+## Review an official Excel schedule
+
+Open **Course → Upload course load (Excel)**, select the workbook and review the extracted faculty-load rows. The importer matches the printed `SC_ID` to the course catalog and reads the block separately. It uses the block timetable to check or fill details present elsewhere in the workbook.
+
+A placeholder instructor name, a suspended account or a name without a matching active instructor needs a manual assignment. Use the row's **Instructor** or **Course** picker to fix a mapping. To proceed with rows that already have the required mappings, use **Keep only ready rows** in the review footer. Check the selected rows against the approved source, then confirm. You can review the other rows once the assignments are known.
+
+![Excel review with a placeholder instructor and the option to keep the ready row](06-excel-rows-needing-mapping.png)
+
 ## Switch term records
 
 **Academic term** appears on Course, Instructors and the Instructor's course list. The owner confirmed these labels:

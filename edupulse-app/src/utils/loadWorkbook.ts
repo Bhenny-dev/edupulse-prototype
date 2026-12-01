@@ -197,7 +197,7 @@ export function readLoadWorkbook(sheets: Sheet[], fileName: string, fallback: { 
       if (time && days && scheduleHours(time, days) === null) entryWarnings.push('The weekly hours could not be computed from this time and day.')
       for (const shared of label.letters) covered.add(`${codeKey(`${code} ${shared}`)}|${year ? `BSIT ${year}` : ''}`)
       entries.push({ id: `x${index + 1}-${r + 1}`, page: index + 1, row: r + 1, instructor: name || 'Instructor not named', degree: '', semester, academicYear,
-        subjectCode: letter ? `${code} ${letter}` : code, title: title || code, time, days, units: number(cell('units')), lecture: null, lab: null,
+        sourceCourseCode: code, subjectCode: letter ? `${code} ${letter}` : code, title: title || code, time, days, units: number(cell('units')), lecture: null, lab: null,
         hours: number(cell('hours')), computedHours: time && days ? scheduleHours(time, days) : null, room: cell('room'), students: number(cell('students')),
         program: year ? `BSIT ${year}` : '', warnings: entryWarnings, sheet: sheet.name })
     })

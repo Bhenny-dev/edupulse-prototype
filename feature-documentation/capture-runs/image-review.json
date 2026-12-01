@@ -6784,6 +6784,38 @@
       "reviewedAt": "2026-12-01T08:35:54.554Z",
       "method": "Visually checked the table captures and their identical copies, and the calendar with seven simultaneous classes.",
       "captureRun": "2026-12-01T08-35-13-295Z-916fbc01"
+    },
+    {
+      "path": "feature-documentation/system-manual/47-teaching-load-documents/01-extracted-load.png",
+      "sha256": "7ecdd1d5f0bb1711cc85e160d91579e5d1eabaebeaee43697e2426b8d4120088",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T09:37:16.988Z",
+      "method": "Visually reviewed the Excel upload and mapping controls, confirmation footer, and previous-term view.",
+      "captureRun": "2026-12-01T09-36-39-194Z-dcb655f1"
+    },
+    {
+      "path": "feature-documentation/system-manual/47-teaching-load-documents/02-reviewed-mapping.png",
+      "sha256": "0d704e7a46535e9f9f77a6430ae77a9eeabbb6c7f085d82e252fa4b1905b7b75",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T09:37:16.990Z",
+      "method": "Visually reviewed the Excel upload and mapping controls, confirmation footer, and previous-term view.",
+      "captureRun": "2026-12-01T09-36-39-194Z-dcb655f1"
+    },
+    {
+      "path": "feature-documentation/system-manual/47-teaching-load-documents/03-past-term.png",
+      "sha256": "3932df5966cf6427c9260f5a1acfff350ada2c20a1ba9afa83fc5c8d0bc083b3",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T09:37:16.990Z",
+      "method": "Visually reviewed the Excel upload and mapping controls, confirmation footer, and previous-term view.",
+      "captureRun": "2026-12-01T09-36-39-194Z-dcb655f1"
+    },
+    {
+      "path": "feature-documentation/system-manual/47-teaching-load-documents/06-excel-rows-needing-mapping.png",
+      "sha256": "3bc85e4d2a7351c651f1e1836f47b39b561079112238d3c485bc3a26ecf4c46c",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T09:37:16.990Z",
+      "method": "Visually reviewed the Excel upload and mapping controls, confirmation footer, and previous-term view.",
+      "captureRun": "2026-12-01T09-36-39-194Z-dcb655f1"
     }
   ]
 }

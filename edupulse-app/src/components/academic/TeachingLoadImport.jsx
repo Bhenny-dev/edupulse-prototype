@@ -17,6 +17,10 @@ import './teaching-load-import.css'
 const compact=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'')
 const personKey=value=>String(value||'').toUpperCase().replace(/[^A-Z\s-]/g,'').split(/[\s-]+/).filter(t=>t.length>1).sort().join(' ')
 function matchingCourse(entry,courses){
+ if(entry.sourceCourseCode){
+  const matches=courses.filter(c=>compact(c.code)===compact(entry.sourceCourseCode))
+  return matches.length===1?matches[0].code:''
+ }
  const wanted=compact(entry.subjectCode),withoutSection=compact(entry.subjectCode.replace(/(?:\s+[A-Z]|-\d+)$/i,''))
  const matches=courses.filter(c=>compact(c.code)===wanted||compact(c.code)===withoutSection)
  if(matches.length===1)return matches[0].code
@@ -26,7 +30,7 @@ function matchingCourse(entry,courses){
 /** A subject the recorded courses lack can be added as a new course: its printed code without the section letter, title and units. */
 const NEW='new:'
 const isNew=value=>String(value||'').startsWith(NEW)
-const newCourseCode=entry=>entry.subjectCode.replace(/(?:\s+[A-Z]|-\d+)$/i,'').trim().toUpperCase().replace(/\s+/g,' ')
+const newCourseCode=entry=>(entry.sourceCourseCode||entry.subjectCode.replace(/(?:\s+[A-Z]|-\d+)$/i,'')).trim().toUpperCase().replace(/\s+/g,' ')
 const validNewCourse=(code,entry)=>/^[A-Z0-9][A-Z0-9 .&()/_-]{0,39}$/.test(code)&&Boolean(entry.title.trim())&&Number.isFinite(entry.units)&&entry.units>=0&&entry.units<=30&&!(entry.units*2%1)
 /** Footer wording for each reason a selected row cannot be imported yet. */
 const NEEDS={instructor:'need a registered instructor',course:'need a recorded course',term:'are from another term',details:'need valid schedule/source numbers'}
@@ -46,7 +50,8 @@ export default function TeachingLoadImport({file,initialOpen=false,openSignal=0,
  const [person,setPerson]=useState(excel?'':doc.entries[0]?.instructor||''),[page,setPage]=useState(0),[busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(''),[receipt,setReceipt]=useState(null),[reviewed,setReviewed]=useState(false),[retry,setRetry]=useState(0)
  // Pulse can reopen the same extraction after a confirmed conversational follow-up.
  useEffect(()=>{if(openSignal)setOpen(true)},[openSignal])
- const instructors=(data?.directory?.instructors||[]).filter(i=>i.status==='active')
+ const directory=data?.directory?.instructors||[]
+ const instructors=directory.filter(i=>i.status==='active')
  const courses=useMemo(()=> (data?.institutional||[]).filter(r=>r.kind==='courses'&&!/^(suspended|removed)$/i.test(r.data.Status||'')).map(r=>({code:r.data.CourseCode,title:r.data.CourseTitle})),[data])
  useEffect(()=>{
   if(!open||!manage)return
@@ -56,12 +61,12 @@ export default function TeachingLoadImport({file,initialOpen=false,openSignal=0,
  },[open,manage,user?.id,retry,term])
  const mapping=entry=>{
   // The exact printed name first; otherwise the full name inside a longer one, then a surname only one instructor has.
-  const exact=instructors.filter(i=>personKey(i.name)===personKey(entry.instructor)),near=exact.length?null:matchInstructor(entry.instructor,instructors)
+  const exact=directory.filter(i=>personKey(i.name)===personKey(entry.instructor)),near=exact.length?null:matchInstructor(entry.instructor,directory)
   const people=exact.length?exact:near?.instructor?[near.instructor]:[]
   // A subject that is not recorded yet defaults to being added as a new course when the import is confirmed.
   const recorded=matchingCourse(entry,courses),fresh=!recorded&&validNewCourse(newCourseCode(entry),entry)?NEW+newCourseCode(entry):''
   const picked=Object.fromEntries(Object.entries(draft[entry.id]||{}).filter(([key])=>key!=='new_code'))
-  return {instructor_id:people.length===1?people[0].id:'',course_code:recorded||fresh,semester,academic_year:academicYear,...picked}
+  return {instructor_id:people.length===1&&people[0].status==='active'?people[0].id:'',course_code:recorded||fresh,semester,academic_year:academicYear,...picked}
  }
  /** The course a "new course" mapping will create, with the code as edited in the review. */
  const newCourse=source=>{const entry=reviewedEntry(source);const code=(draft[entry.id]?.new_code??newCourseCode(entry)).trim().toUpperCase().replace(/\s+/g,' ');return {code,title:entry.title.trim().slice(0,300),units:entry.units}}
@@ -83,9 +88,13 @@ export default function TeachingLoadImport({file,initialOpen=false,openSignal=0,
  const missing=entry=>{const m=mapping(entry);return [loadFieldErrors(entry).length>0&&'details',!instructors.some(i=>i.id===m.instructor_id)&&'instructor',!courseReady(entry,m)&&'course',loadTerm(entry.academicYear,entry.semester)!==term&&'term'].filter(Boolean)}
  const added=[...new Set(chosen.filter(e=>isNew(mapping(e).course_code)).map(e=>newCourse(e).code))]
  const invalid=chosen.filter(e=>missing(e).length)
+ const ready=chosen.filter(e=>!missing(e).length)
+ const keepReady=()=>{setSelected(ready.map(e=>e.id));setReviewed(false)}
  const needs=Object.keys(NEEDS).map(key=>[key,chosen.filter(e=>missing(e).includes(key)).length]).filter(([,count])=>count).map(([key,count])=>`${count} ${NEEDS[key]}`)
- const needText=entry=>{const gaps=missing(entry),picks=[gaps.includes('instructor')&&'a registered instructor',gaps.includes('course')&&'a recorded course'].filter(Boolean)
-  return [picks.length?`To import this row, choose ${picks.join(' and ')}.`:'',gaps.includes('course')&&!matchingCourse(entry,courses)?isNew(mapping(entry).course_code)?`Check the new course code for ${entry.subjectCode}: use letters, numbers and spaces, and a code that is not already recorded.`:`${entry.subjectCode} is not in the recorded courses, and its code or units could not be read to add it as a new course; choose a recorded course, or clear this row’s checkbox.`:'',gaps.includes('term')?`This row is from ${entry.semester} AY ${entry.academicYear}; switch the academic term to that term to import it, or clear its checkbox.`:''].filter(Boolean).join(' ')}
+ const needText=entry=>{const gaps=missing(entry),picks=[gaps.includes('instructor')&&'an active registered instructor',gaps.includes('course')&&'a recorded course'].filter(Boolean)
+  const unavailable=gaps.includes('instructor')&&matchInstructor(entry.instructor,directory).instructor
+  const instructorNote=!gaps.includes('instructor')?'':/^(?:instructor|faculty|teacher)\s*#?\s*\d+$/i.test(entry.instructor)?'The workbook uses a placeholder for this instructor.':unavailable?.status==='suspended'?'The matching instructor account is suspended.':'The printed name did not resolve to an active instructor account.'
+  return [instructorNote,picks.length?`To import this row, choose ${picks.join(' and ')}.`:'',gaps.includes('course')&&!matchingCourse(entry,courses)?isNew(mapping(entry).course_code)?`Check the new course code for ${entry.subjectCode}: use letters, numbers and spaces, and a code that is not already recorded.`:`Check the course code or choose a recorded course for ${entry.subjectCode}.`:'',gaps.includes('term')?`This row is from ${entry.semester} AY ${entry.academicYear}. Switch to that term to import it.`:''].filter(Boolean).join(' ')}
  const close=()=>{if(busy)return;setOpen(false);onClose?.()}
  const save=async()=>{
   if(!reviewed||invalid.length||!chosen.length||chosen.length>500||!data||busy)return
@@ -110,7 +119,7 @@ export default function TeachingLoadImport({file,initialOpen=false,openSignal=0,
  return <section className="pulse-action" aria-label="Extracted teaching loads">
   <strong>{file.fileName}</strong>{summary&&<p>{summary}</p>}<p>{excel?`${doc.entries.length} class loads · ${doc.totals.length} instructors · ${doc.pages} sheet${doc.pages===1?'':'s'}`:`${doc.entries.length} extracted class loads · ${doc.totals.length} instructor forms · ${doc.pages} pages`}. No loads are saved until you review and confirm.</p>
   <button className="btn btn-secondary btn-sm" onClick={()=>setOpen(true)}>{excel?'Review course loads':'Review extracted course loads'}</button>
-  {open&&<PageModal className="load-import-page" title="Review teaching loads" subtitle={file.fileName} onClose={close} closeLabel="Close teaching load review" footer={<><span role="status">{receipt?`${receipt.imported} loads saved.`:`${chosen.length} selected${manage&&data?` · ${added.length?`${added.length} new course${added.length===1?'':'s'} will be added · `:''}${needs.length?needs.join(' · '):'ready to import'}`:''}`}</span><button className="btn btn-secondary" onClick={close} disabled={busy}>Close</button>{manage&&!receipt&&<button aria-busy={Boolean(busy)} className="btn btn-primary" onClick={save} disabled={busy||loading||!data||!reviewed||!chosen.length||chosen.length>500||invalid.length>0}>{Boolean(busy) && <Spinner />}{busy?'Saving loads…':'Confirm selected loads'}</button>}</>}>
+  {open&&<PageModal className="load-import-page" title="Review teaching loads" subtitle={file.fileName} onClose={close} closeLabel="Close teaching load review" footer={<><span role="status">{receipt?`${receipt.imported} loads saved.`:`${chosen.length} selected${manage&&data?` · ${added.length?`${added.length} new course${added.length===1?'':'s'} will be added · `:''}${needs.length?needs.join(' · '):'ready to import'}`:''}`}</span>{manage&&!receipt&&invalid.length>0&&ready.length>0&&<button className="btn btn-secondary" onClick={keepReady} disabled={busy||loading}>Keep only ready rows ({ready.length})</button>}<button className="btn btn-secondary" onClick={close} disabled={busy}>Close</button>{manage&&!receipt&&<button aria-busy={Boolean(busy)} className="btn btn-primary" onClick={save} disabled={busy||loading||!data||!reviewed||!chosen.length||chosen.length>500||invalid.length>0}>{Boolean(busy) && <Spinner />}{busy?'Saving loads…':'Confirm selected loads'}</button>}</>}>
    <div className="load-import-summary">
     {[[excel?'Instructors':'Instructor forms',doc.totals.length,GraduationCap,'var(--purple-500)'],['Class loads',doc.entries.length,Layers,'var(--sky-500)'],['Source units',doc.entries.some(e=>e.units===null)?'Incomplete':doc.entries.reduce((n,e)=>n+(e.units||0),0),BookOpen,'var(--green-500)'],['Computed hours / week',doc.entries.some(e=>e.computedHours===null)?'Incomplete':doc.entries.reduce((n,e)=>n+(e.computedHours||0),0),Clock,'var(--amber-500)']].map(([label,value,icon,color])=><SummaryCard key={label} label={label} value={value} icon={icon} color={color}/>)}
    </div>
@@ -122,7 +131,7 @@ export default function TeachingLoadImport({file,initialOpen=false,openSignal=0,
    {loading&&<LoadingStatus label="Verifying instructor accounts and course records…"/>}
    {error&&<div role="alert"><p>{error}</p>{!data&&manage&&<button className="btn btn-secondary" onClick={()=>setRetry(n=>n+1)}>Retry records</button>}</div>}
    {receipt?<p role="status">Saved {receipt.imported} selected loads ({receipt.created} new, {receipt.updated} reassigned). Instructor course access follows the recorded term. No syllabus was approved, no courseware was generated and no student activity was recorded.</p>:<>
-    <div className="load-import-tools"><label>{excel?'Instructor':'Instructor form'}<select className="form-input" value={person} onChange={e=>{setPerson(e.target.value);setPage(0)}}><option value="">{excel?'All instructors':'All instructor forms'}</option>{[...new Set(doc.entries.map(e=>e.instructor))].map(name=><option key={name}>{name}</option>)}</select></label>{manage&&<><button className="btn btn-secondary" onClick={()=>{setSelected(old=>[...new Set([...old,...shown.map(e=>e.id)])]);setReviewed(false)}}>Select visible rows</button><button className="btn btn-secondary" onClick={()=>{setSelected([]);setReviewed(false)}}>Clear selection</button>{data&&invalid.length>0&&invalid.length<chosen.length&&<button className="btn btn-secondary" onClick={()=>{setSelected(chosen.filter(e=>!missing(e).length).map(e=>e.id));setReviewed(false)}}>Keep only ready rows ({chosen.length-invalid.length})</button>}</>}</div>
+    <div className="load-import-tools"><label>{excel?'Instructor':'Instructor form'}<select className="form-input" value={person} onChange={e=>{setPerson(e.target.value);setPage(0)}}><option value="">{excel?'All instructors':'All instructor forms'}</option>{[...new Set(doc.entries.map(e=>e.instructor))].map(name=><option key={name}>{name}</option>)}</select></label>{manage&&<><button className="btn btn-secondary" onClick={()=>{setSelected(old=>[...new Set([...old,...shown.map(e=>e.id)])]);setReviewed(false)}}>Select visible rows</button><button className="btn btn-secondary" onClick={()=>{setSelected([]);setReviewed(false)}}>Clear selection</button></>}</div>
     <p role="status">Showing {matching.length?page*20+1:0}–{Math.min(page*20+20,matching.length)} of {matching.length} rows in this view. {doc.entries.length} rows retained in the document.</p>
     {shown.map(entry=>{const m=mapping(entry);return <article className="load-import-row" key={entry.id}>
      <header>{manage&&<input type="checkbox" aria-label={`Select ${origin(entry)}`} checked={selected.includes(entry.id)} onChange={e=>{setSelected(old=>e.target.checked?[...old,entry.id]:old.filter(id=>id!==entry.id));setReviewed(false)}}/>}<div><h3>{entry.subjectCode} — {entry.title}</h3><p>{entry.instructor} · {origin(entry)}{entry.program?` · ${entry.program}`:''} · {entry.semester} · AY {entry.academicYear}</p></div></header>

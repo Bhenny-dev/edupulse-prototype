@@ -1,8 +1,34 @@
 import {test,expect} from './fixtures'
 import {teachingLoadUI} from '../teaching-load-fixture'
-import {teachingLoadXlsx,xlsxMime} from '../xlsx-fixture'
+import {buildXlsx,teachingLoadXlsx,xlsxMime} from '../xlsx-fixture'
 import {historicalLoadsScene} from '../historical-loads-ui'
 const folder='../feature-documentation/system-manual/47-teaching-load-documents'
+test('Excel review uses the printed course code and lets staff keep ready rows',async({page})=>{
+ const fixture=await teachingLoadUI(page,'associate_dean')
+ fixture.records.institutional!.push({kind:'course_terms',record_key:'IT 102 A .|2026-2027|1st Semester',data:{CourseCode:'IT 102 A .',CourseTitle:'Legacy catalog row',AcademicYear:'2026-2027',Semester:'1st Semester'}})
+ const buffer=Buffer.from(await buildXlsx([{name:'Faculty load',rows:[
+  ['ALEX SAMPLE'],['SC_ID','Descriptive Title','Hour','Day','Room','Block','Units','Hours'],
+  ['IT 102','Programming foundations','7:30 - 10:00','TTH','A310','BLOCK A-1',3,5],
+  ['INSTRUCTOR 1'],['IT 102','Programming foundations','7:30 - 10:00','MW','A310','BLOCK B-1',3,5],
+ ]}]))
+ await page.goto('/#/records')
+ await page.locator('label.dean-upload',{hasText:'Upload course load'}).locator('input[type=file]').setInputFiles({name:'CIT-SCHEDULE-First-Semester-S.Y-2026-2027.xlsx',mimeType:xlsxMime,buffer})
+ const review=page.getByRole('dialog',{name:'Review teaching loads',exact:true})
+ await expect(review.getByRole('combobox',{name:'Course',exact:true}).first()).toHaveValue('IT 102')
+ const keep=review.getByRole('button',{name:'Keep only ready rows (1)',exact:true})
+ await expect(keep).toBeVisible()
+ await expect(review).toContainText('The workbook uses a placeholder for this instructor.')
+ await review.locator('.load-import-needs').last().scrollIntoViewIfNeeded()
+ await review.screenshot({path:`${folder}/06-excel-rows-needing-mapping.png`,animations:'disabled'})
+ await keep.click()
+ await expect(review.getByRole('checkbox',{name:/Select.*Faculty load.*5/})).not.toBeChecked()
+ await review.getByRole('checkbox',{name:/I compared/}).check()
+ await review.getByRole('button',{name:'Confirm selected loads'}).click()
+ await expect(review).toContainText('Saved 1 selected loads')
+ expect(fixture.commands).toHaveLength(1)
+ expect(fixture.commands[0].entries).toHaveLength(1)
+ expect(fixture.commands[0].entries[0]).toMatchObject({course_code:'IT 102',block:'A',row:3})
+})
 test('teaching-load PDF review keeps source columns, explicit mapping and term filters',async({page})=>{
  const fixture=await teachingLoadUI(page)
  await page.goto('/#/records');await expect(page.locator('footer')).toHaveCount(0);await expect(page.locator('.page-header').getByLabel('Academic term',{exact:true})).toBeVisible()

@@ -115,4 +115,5 @@ test('the College sample schedule reads every instructor class with no unreadabl
   assert.ok(doc.warnings.some(w => w.startsWith('The Year 3 timetable on Sheet3 lists block B twice')))
   assert.ok(doc.warnings.includes('LIBBY TEOFILO: the printed units total is 27, the rows add up to 15.'))
   assert.equal(doc.entries.find(e => e.subjectCode === 'WMAD 302 C')?.program, 'BSIT 3')
+  assert.equal(doc.entries.find(e => e.subjectCode === 'WMAD 303 B')?.sourceCourseCode, 'WMAD 303')
 })
