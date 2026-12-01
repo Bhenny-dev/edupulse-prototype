@@ -59,7 +59,6 @@ test('built-in product guide citation is labelled as general help, not course ev
  await panel.getByRole('button',{name:'Open source 1',exact:true}).first().click()
  const reference=page.getByRole('dialog',{name:'System source reference',exact:true})
  await expect(reference).toContainText('Built-in EduPulse product guide')
- await expect(reference).toContainText('No file page or section was recorded')
  await expect(reference).toContainText('general product help, not an attached course reference')
  await expect(reference).not.toContainText('Current accessible source')
  await expect(reference.getByRole('link')).toHaveCount(0)

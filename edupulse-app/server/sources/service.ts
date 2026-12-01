@@ -4,6 +4,7 @@ import {discoverReference} from './discovery.js'
 import {createHash,randomUUID} from 'node:crypto'
 import {ApiError,type Identity} from '../contracts.js'
 import {sandboxedExtract} from '../ingest/sandbox.js'
+import {sniff} from '../ingest/formats.mjs'
 import type {Extracted} from '../ingest/sandbox.js'
 import {ingest,listDocuments,deleteDocument} from '../database.js'
 import {chunkDocument,cleanText,evaluateQuality} from '../ingest/prepare.js'
@@ -13,6 +14,7 @@ import {sourceCommand,SOURCE_BYTES,SOURCE_TEXT,type SourceReference,type SourceS
 import {latestSnapshotForUrl,listSnapshots,readSnapshot,removeSnapshot,saveSnapshot,sourceKey} from './store.js'
 import {catalogSourceUrl,downloadSource,sourceUrl} from './fetch.js'
 import {searchWeb} from '../external/web.js'
+import {readIndexedCitation} from '../rag/keyword.js'
 import type {WebSearch} from '../../src/lib/rag/types.js'
 
 export async function sourceManifest(identity:Identity,refs:SourceReference[]):Promise<SourceStatus[]>{
@@ -36,6 +38,24 @@ async function retain(identity:Identity,reference:SourceReference,bytes:Uint8Arr
 }
 const fileExtension=(mime:string)=>mime==='application/pdf'?'pdf':mime.includes('wordprocessingml')?'docx':mime.includes('html')?'html':'txt'
 function decodeUpload(base64:string){const bytes=Buffer.from(base64,'base64');if(bytes.toString('base64')!==base64)throw new ApiError(400,'SOURCE_FORMAT','The uploaded file encoding is invalid.');return bytes}
+
+/** Keep the bytes that produced a reviewed library extract, including client-reviewed OCR. */
+export async function retainLibraryOriginal(identity:Identity,input:{title:string;fileName?:string;text:string;original:string},signal:AbortSignal){
+ if(!['admin','instructor'].includes(identity.role))throw new ApiError(403,'FORBIDDEN','This account cannot archive original library files.')
+ if(!input.fileName)throw new ApiError(400,'SOURCE_FORMAT','An original file name is required.')
+ const bytes=decodeUpload(input.original),name=input.fileName.replace(/[\\/]/g,'_')
+ if(bytes.length>SOURCE_BYTES)throw new ApiError(413,'SOURCE_TOO_LARGE','Original library files must be 2 MB or smaller.')
+ let mime
+ try{mime=sniff(bytes,name).mime}catch{throw new ApiError(400,'SOURCE_FORMAT','The retained file does not match a supported original document format.')}
+ const text=cleanText(input.text).text
+ if(text.length<80||evaluateQuality(text).grade==='unusable')throw new ApiError(422,'SOURCE_UNREADABLE','The file needs at least 80 characters of usable reviewed text to keep its original citation.')
+ const pages=[...text.matchAll(/^\[\[(?:Page|Slide) (\d+)\]\]$/gm)].length
+ const reference:SourceReference={kind:'book',title:input.title,url:'',authors:'',year:'',publisher:''}
+ const sha256=createHash('sha256').update(bytes).digest('hex')
+ signal.throwIfAborted()
+ const snapshot=await saveSnapshot(identity,{id:randomUUID(),reference_key:sourceKey(reference),reference,url:'',sha256,name,mime,size:bytes.length,text,base64:input.original,pages:Math.min(pages,300),truncated:false,created_at:new Date().toISOString(),warnings:[]})
+ return {id:snapshot.id,sha256:snapshot.sha256,readAt:snapshot.created_at,reference:snapshot.reference,truncated:snapshot.truncated,url:''}
+}
 export function extractedReference(extracted:Extracted,name:string,url=''):SourceReference {
  const field=(key:string,max=500)=>typeof extracted.meta[key]==='string'?(extracted.meta[key] as string).trim().slice(0,max):''
  return {kind:url?'link':'book',title:field('title')||name.replace(/\.[^.]+$/,'').slice(0,500),authors:field('author',1000),year:field('year',40),publisher:field('publisher'),url,...(field('doi')?{doi:field('doi',300)}:{}),...(field('isbn')?{isbn:field('isbn',80)}:{})}
@@ -49,8 +69,17 @@ export async function referenceCandidates(reference:SourceReference,signal:Abort
  return {candidates,...(result.warning?{warning:result.warning}:{}),...(candidates.length?{}:{message:'No other public page was found for this reference. Attach a readable copy instead.'})}
 }
 export async function executeSources(identity:Identity,body:unknown,signal:AbortSignal,download=downloadSource,discover=discoverReference,search?:WebSearch){
- if(!['instructor','admin'].includes(identity.role))throw new ApiError(403,'FORBIDDEN','Only instructors and the system admin can manage retained teaching sources.')
  const command=sourceCommand.parse(body)
+ if(command.operation==='indexed-citation'){
+  const source=await readIndexedCitation(identity,command.id,signal)
+  if(!source)throw new ApiError(404,'SOURCE_NOT_FOUND','This cited passage is no longer available for the current account.')
+  return {source}
+ }
+ if(command.operation==='open'){
+  if(identity.role==='guest')throw new ApiError(401,'SIGN_IN_REQUIRED','Sign in to open a private source.')
+  const snapshot=await readSnapshot(identity,command.id,true);return {name:snapshot.name,mime:snapshot.mime,base64:snapshot.base64,sha256:snapshot.sha256}
+ }
+ if(!['instructor','admin'].includes(identity.role))throw new ApiError(403,'FORBIDDEN','Only instructors and the system admin can manage retained teaching sources.')
  if(command.operation==='index'){
   const snapshot=await readSnapshot(identity,command.id)
   if(catalogSnapshot(snapshot))throw new ApiError(422,'SOURCE_METADATA_ONLY','Catalog and search listings cannot be indexed as teaching content. Attach a readable source instead.')
@@ -84,7 +113,6 @@ export async function executeSources(identity:Identity,body:unknown,signal:Abort
   }
   return {matches:matches.sort((a,b)=>b.score-a.score).slice(0,3),message:'Passages are retrieved from your retained copies. Similarity indicates a possible basis, not proof that every generated claim is supported.'}
  }
- if(command.operation==='open'){const snapshot=await readSnapshot(identity,command.id,true);return {name:snapshot.name,mime:snapshot.mime,base64:snapshot.base64,sha256:snapshot.sha256}}
  if(command.operation==='review'){const {base64:_base64,...snapshot}=await readSnapshot(identity,command.id);return snapshot}
  if(command.operation==='remove'){
   await readSnapshot(identity,command.id)

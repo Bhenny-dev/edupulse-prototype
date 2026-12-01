@@ -218,6 +218,12 @@ body:has(.overlay-backdrop):not(.pulse-panel-open) .overlay-backdrop > * { max-h
 }
 
 .pulse-source-dialog{width:min(760px,calc(100vw - 32px));max-height:88dvh;overflow:auto;overflow-wrap:anywhere}.pulse-source-dialog blockquote{margin:16px 0;padding:16px;border-left:3px solid var(--primary-500);background:var(--bg-secondary);white-space:normal}
+@media (max-width: 1199px) {
+  body:has(.cited-original-overlay) .connected-pulse { visibility: hidden; }
+  body .overlay-backdrop.cited-original-overlay { padding: 12px !important; }
+  body .overlay-backdrop.cited-original-overlay > .pulse-source-dialog { max-height: calc(100dvh - 24px) !important; display: flex; flex-direction: column; }
+  .cited-original-overlay .cited-file { display: flex; flex-direction: column; min-height: 0; }
+}
 
 /* Session header: title, session name, history, options, new chat. */
 .connected-pulse-header { gap: 4px; padding: 12px 12px 12px 16px; position: relative; }

@@ -2,6 +2,8 @@ import { z } from 'zod'
 import { isFreeOpenRouterModel, type Connection } from '../connections.js'
 import { openRouterOutput, openRouterReasoning, reasoningAllowance } from '../reasoning.js'
 import type { Evidence, WebResearch } from '../../src/lib/rag/types.js'
+import { lexicalRelevance } from '../../src/lib/rag/rank.js'
+import { sentences, terms } from '../../src/lib/rag/text.js'
 import { findReferences } from './references.js'
 
 // Searches use fixed API origins. Only a public topic is sent: never editor JSON,
@@ -41,7 +43,7 @@ async function requestJson(url: string | URL, init: RequestInit, transport: type
       if (bytes > 1_500_000) throw new Error('Search response too large')
       chunks.push(next.value)
     }
-  } finally { await reader.cancel() }
+  } finally { await reader.cancel().catch(() => {}) }
   return JSON.parse(Buffer.concat(chunks).toString('utf8'))
 }
 function annotatedEvidence(query: string, text: string, annotations: z.infer<typeof citation>[]) {
@@ -108,6 +110,8 @@ export async function searchWeb(query: string, signal: AbortSignal, connection?:
       else warning = 'The provider returned no usable web citations. '
     } catch { signal.throwIfAborted(); warning = 'Provider web search was unavailable for this model or account. ' }
   }
+  let scholarly: Evidence[] = []
+  let unavailable = 0
   try {
     const scholarly = await searchScholarlyAbstracts(topic, signal, transport)
     const evidence = [...providerEvidence, ...scholarly].filter((item, index, all) => all.findIndex(other => other.url === item.url) === index).slice(0, 6)

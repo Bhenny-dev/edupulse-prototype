@@ -1,5 +1,5 @@
 type SourceSelection={section:number;start:number;end:number;signature:string}
-type ChatSourceView={threadId:string|null;messageId:string;sourceId:string}
+type ChatSourceView={threadId:string|null;messageId:string;sourceId:string;indexed?:true;start?:number;end?:number}
 type StaffLoadView={kind:'assign';instructor:string;course?:string}|{kind:'edit'|'inspect';instructor:string;load:string}
 type LoadInspection={key:string;instructor:string}
 type ViewValue=ChatSourceView|SourceSelection|StaffLoadView|LoadInspection|string|number|boolean|null|Set<string|number>
@@ -17,9 +17,13 @@ function valid(key:unknown,value:unknown):value is ViewValue {
     if(value===null)return true
     if(!value||typeof value!=='object'||Array.isArray(value))return false
     const hint=value as Record<string,unknown>
-    return Object.keys(hint).sort().join(',')==='messageId,sourceId,threadId'&&(hint.threadId===null||id(hint.threadId))&&id(hint.messageId)&&id(hint.sourceId)
+    const keys=Object.keys(hint).sort().join(',')
+    const base=(hint.threadId===null||id(hint.threadId))&&id(hint.messageId)&&id(hint.sourceId)
+    if(keys==='messageId,sourceId,threadId')return base
+    if(!base||hint.indexed!==true||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(String(hint.sourceId)))return false
+    return keys==='indexed,messageId,sourceId,threadId'||keys==='end,indexed,messageId,sourceId,start,threadId'&&Number.isInteger(hint.start)&&Number.isInteger(hint.end)&&Number(hint.start)>=0&&Number(hint.end)<=150000&&Number(hint.end)>Number(hint.start)&&Number(hint.end)-Number(hint.start)<=400
   }
-  if(/^source-inspector:.+:retained$/.test(key))return value===null||id(value)
+  if(/^source-inspector:.+:(?:retained|original)$/.test(key))return value===null||id(value)
   if(/^source-inspector:.+/.test(key)){
    if(value===null)return true
    if(!value||typeof value!=='object'||Array.isArray(value))return false

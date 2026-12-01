@@ -4,6 +4,7 @@
 
 | Folder | Covers | Contents |
 | --- | --- | --- |
+| [1 December Pulse course loading and original-file citations](versions/2026-12-01-pulse-course-loads-and-citations.md) | Course-loading guidance and original-file passage verification | Focused server, desktop and phone checks. No migration. |
 | [30 November source provenance and Admin answer review](versions/2026-11-30-source-provenance-admin-review/README.md) | Distinguish product help from course sources and save/review attributed Admin student demonstrations | Feature commit `9812c89e`; migration `20261130110000` applied; verified production deployment `dpl_FvVikaX79xkqcYwbbVYXtn5BYkmU` READY on the canonical alias |
 | [30 November Pulse outline generation scope](versions/2026-11-30-pulse-outline-drag-scope/README.md) | Drag Pulse to a syllabus section and generate only that section's fields | Live from `e65b6a3a` (`dpl_G5ZEtp1koc34pAKhQYo6K7TVv8P8` Ready); targeted desktop/phone drag cases passed; full browser gate stopped at an unrelated PDF ink threshold. [Validation](versions/2026-11-30-pulse-outline-drag-scope/validation/results.md) |
 | [30 November Pulse person lookup](versions/2026-11-30-pulse-name-lookup/README.md) | Direct user/student name questions, correction phrasing and bounded first-letter typo retrieval | [Validation](versions/2026-11-30-pulse-name-lookup/validation/results.md) |

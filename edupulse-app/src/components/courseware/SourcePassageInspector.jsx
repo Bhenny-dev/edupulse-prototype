@@ -5,8 +5,11 @@ import {aiRequest} from '../../lib/aiClient'
 import {pulse} from '../pulse/pulseBus'
 import {useWorkspaceViewState} from '../../context/WorkspaceContext'
 import RetainedSourceReview from '../ai/RetainedSourceReview'
+import {CitedSourceFileDialog} from '../documents/CitedSourceFile'
 
 const signature=text=>{let hash=2166136261;for(const char of text||'')hash=Math.imul(hash^char.charCodeAt(0),16777619);return String(hash>>>0)}
+const hitKey=hit=>`${hit.id}:${signature(hit.text)}:${hit.highlight?.start||0}`
+const excerpt=hit=>hit.highlight?hit.text.slice(hit.highlight.start,hit.highlight.end):hit.text
 const sourceCandidates=(sources,text)=>{
  const citations=[...text.matchAll(/\[(\d+)\]/g)].map(match=>Number(match[1])),words=[...new Set(text.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu)||[])].slice(0,100)
  const ranked=sources.map((source,index)=>({id:source.retained?.id,score:(citations.includes(source.citation||index+1)?100:0)+words.filter(word=>(source.text||'').toLowerCase().includes(word)).length})).sort((a,b)=>b.score-a.score)
@@ -17,6 +20,7 @@ export default function SourcePassageInspector({content,children}) {
  const sections=useMemo(()=>content.sections||content.questions?.map(question=>({body:question.text}))||[],[content.sections,content.questions])
  const key=`source-inspector:${content._storeId||content.title}`
  const [nav,setNav]=useWorkspaceViewState(key,null),[viewing,setViewing]=useWorkspaceViewState(key+':retained',null)
+ const [original,setOriginal]=useWorkspaceViewState(key+':original',null)
  const sources=useMemo(()=>content.sourceEvidence||content.ai?.sources||[],[content.sourceEvidence,content.ai?.sources]),ids=[...new Set(sources.map(source=>source.retained?.id).filter(Boolean))],idsKey=ids.join(',')
 
  const capture=event=>{
@@ -43,12 +47,14 @@ export default function SourcePassageInspector({content,children}) {
   return()=>abort.abort()
  },[nav,idsKey,sources,sections,setNav])
  const find=()=>{if(reference&&!busy)setNav(reference)}
- const close=()=>{setNav(null);trigger.current?.focus({preventScroll:true})}
+ const close=()=>{setNav(null);setOriginal(null);trigger.current?.focus({preventScroll:true})}
  useEffect(()=>{if(nav)popover.current?.focus({preventScroll:true})},[nav])
  const explain=hit=>pulse.ask('Explain how this generated passage relates to its retained source. Distinguish supported ideas, original examples and any unsupported claim. Generated passage: '+basisSelection,{task:'summarize',label:'Selected teaching content and retained source',attachments:[{title:`${hit.title}${hit.page?' · page '+hit.page:''}`,fileName:'retained-source-excerpt.txt',text:hit.text,kind:'material'}]})
+ const originalHit=original&&result?.matches.find(hit=>hitKey(hit)===original)
  return <><div ref={root} onMouseUp={capture} onKeyUp={capture} onTouchEnd={capture}>{children}</div>
  {ids.length>0&&<div className="source-selection-toolbar"><span className="text-sm">Select a passage to inspect its source basis.</span><button aria-busy={Boolean(busy)} ref={trigger} type="button" className="btn btn-secondary btn-sm" disabled={selection.length<3||busy} onClick={find}><Search size={14}/>{Boolean(busy) && <Spinner />}{busy?'Finding source…':'Find source for selection'}</button></div>}
- {nav&&<section ref={popover} className="source-passage-popover" role="dialog" aria-label="Source basis for selected passage" tabIndex={-1} onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();close()}}}><header><strong>Source basis</strong><button className="btn btn-ghost btn-sm" aria-label="Close source basis" onClick={close}><X size={16}/></button></header><blockquote>{basisSelection}</blockquote>{busy&&<p role="status"><Spinner /> Searching retained copies…</p>}{error&&<p role="alert">{error}</p>}{result&&<><p className="text-sm">{result.message}</p>{!result.matches.length&&<p>No matching passage was found in these retained copies. The selected text has no verified source basis here.</p>}{result.matches.map((hit,index)=><article key={`${hit.id}-${index}`}><strong>{hit.title}{hit.page?` · page ${hit.page}`:hit.section?` · ${hit.section}`:' · unpaginated'}</strong><p>{hit.text.slice(0,hit.highlight?.start||0)}<mark>{hit.text.slice(hit.highlight?.start||0,hit.highlight?.end||hit.text.length)}</mark>{hit.highlight&&hit.text.slice(hit.highlight.end)}</p><p className="text-sm">{hit.exact?'Exact wording found':'Related passage — review the connection'}{hit.truncated?' · Partial searchable copy':''}</p><div className="ai-actions"><button className="btn btn-secondary btn-sm" onClick={()=>setViewing(hit.id)}>Open retained copy</button><button className="btn btn-secondary btn-sm" onClick={()=>explain(hit)}><MessageSquare size={14}/>Explain in Pulse</button></div></article>)}</>}</section>}
+ {nav&&<section ref={popover} className="source-passage-popover" role="dialog" aria-label="Source basis for selected passage" tabIndex={-1} onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();close()}}}><header><strong>Source basis</strong><button className="btn btn-ghost btn-sm" aria-label="Close source basis" onClick={close}><X size={16}/></button></header><blockquote>{basisSelection}</blockquote>{busy&&<p role="status"><Spinner /> Searching retained copies…</p>}{error&&<p role="alert">{error}</p>}{result&&<><p className="text-sm">{result.message}</p>{!result.matches.length&&<p>No matching passage was found in these retained copies. The selected text has no verified source basis here.</p>}{result.matches.map((hit,index)=><article key={`${hit.id}-${index}`}><strong>{hit.title}{hit.page?` · page ${hit.page}`:hit.section?` · ${hit.section}`:' · unpaginated'}</strong><p>{hit.text.slice(0,hit.highlight?.start||0)}<mark>{hit.text.slice(hit.highlight?.start||0,hit.highlight?.end||hit.text.length)}</mark>{hit.highlight&&hit.text.slice(hit.highlight.end)}</p><p className="text-sm">{hit.exact?'Exact wording found':'Related passage — review the connection'}{hit.truncated?' · Partial searchable copy':''}</p><div className="ai-actions"><button type="button" className="btn btn-secondary btn-sm" onClick={()=>setOriginal(hitKey(hit))}>Open original at passage</button><button className="btn btn-secondary btn-sm" onClick={()=>setViewing(hit.id)}>Open retained copy</button><button className="btn btn-secondary btn-sm" onClick={()=>explain(hit)}><MessageSquare size={14}/>Explain in Pulse</button></div></article>)}</>}</section>}
  {viewing&&ids.includes(viewing)&&<RetainedSourceReview id={viewing} onClose={()=>setViewing(null)}/>}
+ {originalHit&&<CitedSourceFileDialog title={originalHit.title} location={originalHit.page?`Page ${originalHit.page}`:originalHit.section} retained={{id:originalHit.id,sha256:originalHit.sha256}} page={originalHit.page} quote={excerpt(originalHit)} onClose={()=>setOriginal(null)}/>}
  </>
 }

@@ -38,7 +38,7 @@ Ask a workflow or content question. Product guidance, saved syllabi and material
 
 ![Spelling-tolerant publishing help without a connected provider](02-keyless-help.png)
 
-System citation numbers now open a separate **Source reference** dialog with fresh authorization and an explicit link into the related EduPulse page. [Manual 44](../44-instructor-course-workspace/README.md#use-pulse-as-system-chat) shows the dialog and no-activity source reader. Other source/verification details remain expandable. Quotes retain their provenance; keyword matching is not proof that a source is correct. Explicit selected-file and document-only scope stays local, and assessment-answer restrictions still apply before retrieval. A connected server is required for current hosted records; this feature does not claim that a signed-out or disconnected browser has a fresh copy of private records.
+System citation numbers open **Source reference**. An indexed citation checks the saved passage and original-file access directly. For a retained PDF, the reader opens the uploaded document and scrolls to the matching words. A scanned page with no matching text layer opens at its recorded page when available. An index entry with no retained original shows a short excerpt and the file's availability. Authorized EduPulse records offer their own page link. Explicit selected-file and document-only questions stay scoped to their sources. [Instructor source verification](../44-instructor-course-workspace/README.md#verify-the-sources-of-a-generated-draft).
 
 ## Read public research citations
 

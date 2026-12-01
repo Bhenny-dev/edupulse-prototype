@@ -4,6 +4,9 @@ import { lookupAnswer, socialProfileAnswer, selfAccountAnswer } from '../server/
 import { conversationSubject, priorPublicResearchTopic, profileName, resolvePublicReference, selfAccountQuestion } from '../src/lib/rag/conversation'
 import { chatInput } from '../server/contracts'
 import type { Evidence } from '../src/lib/rag/types'
+import { courseLoadHelp } from '../src/lib/systemChatPolicy'
+import { makePdf } from './fixtures'
+import { createHash } from 'node:crypto'
 
 /** Synthetic records and transport, with the deterministic answer builder. */
 export async function systemSearchUI(page:Page) {
@@ -11,7 +14,15 @@ export async function systemSearchUI(page:Page) {
   const calls:string[]=[]
   await page.route('**/api/ai?*',async route=>{
     const action=new URL(route.request().url()).searchParams.get('action')||''
-    if(action==='health')return route.fulfill({json:{ready:false,provider:'none',model:null,connection:null,database:{ready:true,kind:'synthetic'},identity:{mode:'account',role:'instructor'},message:'System Search available; no generation provider connected'}})
+    const supportSubject=route.request().headers()['x-edupulse-subject']
+    if(action==='health')return route.fulfill({json:{ready:false,provider:'none',model:null,connection:null,database:{ready:true,kind:'synthetic'},identity:{mode:'account',role},message:'System Search available; no generation provider connected'}})
+    if(action==='syllabus-sources'){
+      const {operation,id}=route.request().postDataJSON()
+      calls.push(operation)
+      if(operation==='indexed-citation'&&id===originalSource.id)return route.fulfill(fileStatus===200?{json:{source:originalSource}}:{status:fileStatus,json:{error:{code:'SOURCE_NOT_FOUND',message:'The original file is unavailable for this account.'}}})
+      if(operation==='open'&&id===retained.id)return route.fulfill({json:{sha256,name:'ground-station-handbook.pdf',mime:'application/pdf',base64:original.toString('base64')}})
+      return route.fallback()
+    }
     if(action!=='chat'&&action!=='chat-context'&&action!=='system-chat')return route.fallback()
     calls.push(action)
     const input=chatInput.parse(route.request().postDataJSON()),web=/photosynthesis/i.test(input.message),help=/publsih|How do I create/i.test(input.message)

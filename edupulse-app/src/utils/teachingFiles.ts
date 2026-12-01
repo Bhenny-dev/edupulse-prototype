@@ -43,7 +43,7 @@ type AssessmentMaterial = { title?: string; content: { title?: string; readableT
 /** Resolve file text only for the authorized materials covered by an explicit assessment generation. */
 export async function readAssessmentMaterials(materials: AssessmentMaterial[], signal: AbortSignal) {
   const context: string[] = [], unavailable: string[] = []
-  const locations: {start:number;end:number;title:string;section:string}[]=[]
+  const locations: {start:number;end:number;title:string;section:string;attachment?:Pick<TeachingAttachment,'path'|'name'>}[]=[]
   const budget = 18000
   for (const [index, { content, title }] of materials.entries()) {
     signal.throwIfAborted()
@@ -53,14 +53,14 @@ export async function readAssessmentMaterials(materials: AssessmentMaterial[], s
       const text = section.body?.replace(/^\s*\[[^\]]*\]\(https?:\/\/[^)]+\)\s*$/gim, '').trim()
       return text && text !== 'Open the attached files.' && !/^(?:references|sources|bibliography)(?: \(continued\))?$/i.test(section.heading || '') ? [{label:section.heading||'',text}] : []
     })
-    const files: {label:string;text:string}[] = []
+    const files: {label:string;text:string;attachment?:Pick<TeachingAttachment,'path'|'name'>}[] = []
     for (const file of content.attachments || []) {
       if (!file.path || !file.name || !canReadTeachingFile(file.name)) continue
       if (files.reduce((sum,file)=>sum+file.text.length,0) >= limit) break
       try {
         const bytes = await teachingFileBytes(file.path, signal)
         const text = (await readReferenceFile(new File([new Uint8Array(bytes)], file.name, { type: file.mime }), undefined, signal)).text.trim()
-        if (text) files.push({label:file.name,text:text.slice(0,limit)})
+        if (text) files.push({label:file.name,text:text.slice(0,limit),attachment:{path:file.path,name:file.name}})
         else unavailable.push(file.name)
       } catch (error) {
         signal.throwIfAborted()
@@ -72,13 +72,13 @@ export async function readAssessmentMaterials(materials: AssessmentMaterial[], s
     if (body.length || files.length) {
       const offset=context.length ? context.join('\n\n').length+2 : 0
       let block=heading
-      for(const part of [...files,...body]) {
+      for(const part of [...files,...body.map(section=>({...section,attachment:undefined}))]) {
         const prefix='\n\n'+(part.label?part.label+'\n':'')
         const text=part.text.slice(0,Math.max(0,limit-2-block.length-prefix.length))
         if(!text)break
         const start=offset+block.length+prefix.length
         block+=prefix+text
-        locations.push({start,end:start+text.length,title:heading.slice(0,500),section:part.label.slice(0,500)})
+        locations.push({start,end:start+text.length,title:heading.slice(0,500),section:part.label.slice(0,500),...(part.attachment?{attachment:part.attachment}:{})})
       }
       if(locations.at(-1) && locations.at(-1)!.end>offset)context.push(block)
     }

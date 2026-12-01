@@ -13,7 +13,7 @@ import { keywordMatch, words, informationalQuestion } from '../src/lib/rag/looku
 import { clarifiedPublicQuestion, conversationSubject, priorPublicResearchTopic, resolvePublicReference, respondsToClarification, selfAccountQuestion } from '../src/lib/rag/conversation.js'
 import { planRequest, allowsPublicResearch, casualConversation } from '../src/lib/rag/plan.js'
 import { checkAppropriateUse } from '../src/lib/rag/policy.js'
-import { explicitWebRequest, webTopic } from '../src/lib/systemChatPolicy.js'
+import { courseLoadHelp, explicitWebRequest } from '../src/lib/systemChatPolicy.js'
 import { quickReply } from '../src/agents/quickReplies.js'
 import { extractiveAnswer, runAgents, type AgentAnswer } from '../src/lib/rag/agents.js'
 import { verifyAnswer } from '../src/lib/rag/verify.js'
@@ -107,7 +107,7 @@ export async function lookupAnswer(input: ChatInput, sources: Evidence[], signal
 const PRONOUN_TOPIC=/^(?:him|her|them|it|this|that|those|these)(?:\s+(?:one|person|people|topic))?$/i
 /** An Internet search the person asked for goes straight to public search: no system search first. */
 async function requestedWebSearch(input:ChatInput,signal:AbortSignal):Promise<AgentAnswer|null> {
-  const topic=webTopic(input.message)
+  const topic=publicResearchSubject(input.message)
   if(!topic||PRONOUN_TOPIC.test(topic))return lookupAnswer(input,[],signal,'web',undefined,'What should I search the Internet for? Name the person or topic, for example “Search the Internet for Jose Rizal”.',true)
   // Account, class and student details never leave EduPulse; those questions use System Search.
   if(accountQuestion(topic)||/\b(?:my|our|mine)\b|@|\b\d{4}-\d-\d{4}\b/i.test(topic))return null
@@ -180,7 +180,7 @@ export async function systemLookup(input:ChatInput,owner:Identity,subject:Identi
   if (live.evidence.length && (profileQuery(input.message)||! /\b(?:says?|about|covers?|topics?|outcomes?|requirements?|polic\w*|grading|references?|lessons?|concepts?|weeks?|activit\w*)\b/i.test(input.message))) return lookupAnswer(input,live.evidence,signal,'system',live.correction)
   candidates.push(...live.evidence)
   if (!input.documentIds.length) for (const [i,file] of input.attachments.entries()) candidates.push(evidence(`attachment-${i}`,file.title,file.text,'attachment'))
-  if (!scoped) candidates.push(...publicKnowledge.map(row=>evidence(row.id,row.title,row.text,'public-guide')))
+  if (!scoped&&!selectedFiles) candidates.push(...publicKnowledge.map(row=>evidence(row.id,row.title,row.text,'public-guide')))
   const records=!selectedFiles && subject.role!=='guest' && !profileQuery(input.message)
   const question=conversation.followUp?plan.queries[0]||input.message:input.message
   type Found={passages:Evidence[];warning?:string}
@@ -215,6 +215,7 @@ export async function systemLookup(input:ChatInput,owner:Identity,subject:Identi
     } catch { return {passages:[],warning:'Saved workspace content could not be searched completely.'} }
   }
   const indexed=async():Promise<Found>=>{
+    if(selectedFiles&&!input.documentIds.length)return {passages:[]}
     try { return {passages:await keywordSearch(owner,question,input.documentIds,signal)} }
     catch { signal.throwIfAborted();return {passages:[],warning:'The indexed knowledge library could not be searched completely.'} }
   }
@@ -227,7 +228,7 @@ export async function systemLookup(input:ChatInput,owner:Identity,subject:Identi
     return lookupAnswer(input,found,signal,'system',!exact&&ranked[0]!.score<1?found[0]!.title:undefined,warnings.join(' '))
   }
   const privateQuestion=accountQuestion(input.message)||/@|\b\d{4}-\d-\d{4}\b/.test(input.message)
-  if (!scoped && !privateQuestion && allowsPublicResearch(input.message) && (!options.force || options.allowWeb && explicitWebRequest(input.message))) {
+  if (!scoped && !selectedFiles && !privateQuestion && allowsPublicResearch(input.message) && (!options.force || options.allowWeb && explicitWebRequest(input.message))) {
     // Preserve the existing provider's broader/current web research on explicit requests.
     if (!options.force && /\b(?:latest|recent|today|news|breaking|up.to.date)\b|\b(?:search|browse)\s+(?:the\s+)?(?:broader?\s+)?(?:web|internet)\b/i.test(input.message)) return null
     const web=await searchWeb(plan.topic,signal)

@@ -14,6 +14,17 @@ const WEB_PLACE = String.raw`(?:web|internet(?!\s+(?:connection|access|speed|set
 const WEB_VERB = String.raw`(?:search|browse|look\s*up|look\s+(?:for|on|in)|find|research|check|google|hanapin|i-?search)`
 const WEB_REQUEST = new RegExp(String.raw`\b${WEB_VERB}\b.{0,45}\b${WEB_PLACE}\b|\b(?:web|internet|online|google)\s+(?:search|research)\b|^\s*(?:please\s+)?google\s+\S`, 'i')
 export const explicitWebRequest = (text: string) => WEB_REQUEST.test(text)
+
+/** Workflow requests and questions about a document are different intents. */
+export function courseLoadHelp(message: string, history: { role: string; content: string }[] = []) {
+  if (explicitWebRequest(message) || /\b(?:according to|in|from|of|about|summari[sz]e|extract|scan|find|search)\b.{0,35}\b(?:pdf|file|document|form|spreadsheet|workbook|confirmation)\b/i.test(message)) return false
+  const question = message.trim()
+  const action = /\b(?:load(?:ing)?|upload(?:ing)?|import(?:ing)?|assign(?:ing)?|i-load|mag-load)\s+(?:(?:the|a|an|my|our|new|these|this|ng|mga|ang)\s+)*\b(?:courses?|subjects?|(?:course|teaching|faculty)\s+loads?)\b/i
+  if (action.test(question)) return true
+  if (!/^(?:(?:and\s+)?(?:how|where)\s+(?:(?:do|can|should)\s+i\s+)?(?:do|upload|import|start|assign|go)|(?:open|show|take me|go)\s+(?:it|that|there))\b/i.test(question)) return false
+  const previous = [...history].reverse().find(turn => turn.role === 'user')
+  return Boolean(previous && action.test(previous.content))
+}
 /** The subject of an explicit Internet search, without the request words ("search for X on the internet" is X). */
 export function webTopic(text: string) {
   return text
