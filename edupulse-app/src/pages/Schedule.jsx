@@ -12,10 +12,11 @@ import { instructorCourses } from '../utils/instructorCourses'
 import { classTone } from '../utils/classroom'
 import { studentClassPath } from '../utils/studentClassPath'
 import { courseAssignments } from '../components/academic/deanRecordModel'
-import { clockLabel, hourSpan, layoutDay, meetingsOf, timeRange, weekOf } from '../utils/classSchedule'
+import { clockLabel, hourSpan, layoutDay, meetingsOf, scheduleCodeKey, scheduleSubjectKind, timeRange, weekOf } from '../utils/classSchedule'
 import '../components/classroom/classroom.css'
 import '../components/schedule/schedule.css'
 
+const subjectOptions = [['all', 'All courses'], ['major', 'Major'], ['minor', 'Minor (GE)']]
 const HOUR = 108
 const LANE_WIDTH = 172
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
@@ -35,21 +36,24 @@ function useScheduleClasses(term) {
   return useMemo(() => {
     if (user?.role === 'instructor') {
       const termData = recordsForLoadTerm(data, term)
-      return instructorCourses(termData, user.id, workspace.syllabi).flatMap(course => (course.blocks.length ? course.blocks : ['']).map(block => ({ key: `${course.id}|${block}`, code: course.code, title: course.title, block, instructor: user.name, courseId: course.id, slots: course.slots?.[block] || [] })))
+      return instructorCourses(termData, user.id, workspace.syllabi).flatMap(course => (course.blocks.length ? course.blocks : ['']).map(block => ({ key: `${course.id}|${block}`, code: course.code, title: course.title, block, instructor: user.name, term: loadTerm(course.academicYear, course.semester), courseId: course.id, slots: course.slots?.[block] || [] })))
     }
     if (user?.role === 'dean' || user?.role === 'associate_dean') {
       const termData=recordsForLoadTerm(data,term)
       return courseAssignments(termData).flatMap(load=>{
         const sections=load.sections.length?load.sections:[{key:load.key,block:'',slots:[]}]
-        return sections.map(section=>({key:`${load.key}|${section.key}`,code:load.code,title:load.title||load.code,block:section.block,instructor:load.instructorName,courseId:load.key,slots:section.slots}))
+        return sections.map(section=>({key:`${load.key}|${section.key}`,code:load.code,title:load.title||load.code,block:section.block,instructor:load.instructorName,term:loadTerm(load.academicYear,load.semester),courseId:load.key,slots:section.slots}))
       })
     }
-    const assigned = (data.assignedCourses || []).filter(row => !row.suspended && (term === 'unspecified' || loadTerm(row.academic_year || '', row.semester || '') === term))
-    const idOf = (code, block) => assigned.find(row => row.course_code === code && row.block_section === block)?.id
-    const rows = (data.classSchedule || []).filter(row => term === 'unspecified' || loadTerm(row.academic_year, row.semester) === term)
-    const scheduled = rows.map(row => ({ key: row.load_key, code: row.course_code, title: row.course_title, block: row.block, instructor: row.instructor_name || '', courseId: idOf(row.course_code, row.block), slots: row.slots || [] }))
-    const known = new Set(rows.map(row => `${row.course_code}|${row.block}`))
-    return [...scheduled, ...assigned.filter(row => !known.has(`${row.course_code}|${row.block_section}`)).map(row => ({ key: `${row.id}|${row.block_section}`, code: row.course_code, title: row.course_title, block: row.block_section, instructor: row.instructor_name || '', courseId: row.id, slots: [] }))]
+    const termOf = row => loadTerm(row.academic_year || '', row.semester || '')
+    const inTerm = row => term === 'all' || termOf(row) === term
+    const assigned = (data.assignedCourses || []).filter(row => !row.suspended && inTerm(row))
+    const classKey = (row, block) => `${row.course_code}|${block}|${termOf(row)}`
+    const ids = new Map(assigned.map(row => [classKey(row, row.block_section), row.id]))
+    const rows = (data.classSchedule || []).filter(inTerm)
+    const scheduled = rows.map(row => ({ key: row.load_key, code: row.course_code, title: row.course_title, block: row.block, instructor: row.instructor_name || '', term: termOf(row), courseId: ids.get(classKey(row, row.block)), slots: row.slots || [] }))
+    const known = new Set(rows.map(row => classKey(row, row.block)))
+    return [...scheduled, ...assigned.filter(row => !known.has(classKey(row, row.block_section))).map(row => ({ key: `${row.id}|${row.block_section}`, code: row.course_code, title: row.course_title, block: row.block_section, instructor: row.instructor_name || '', term: termOf(row), courseId: row.id, slots: [] }))]
   }, [user, workspace.syllabi, data, term])
 }
 
@@ -67,7 +71,31 @@ export default function Schedule() {
   const { user } = useAuth(), records = useAcademicRecords(), navigate = useNavigate()
   const [params,setParams]=useSearchParams()
   const { term } = useAcademicTerm()
-  const classes = useScheduleClasses(term), { meetings, unscheduled } = useMemo(() => meetingsOf(classes), [classes])
+  const classes = useScheduleClasses(term)
+  const subject = ['major', 'minor'].includes(params.get('subject')) ? params.get('subject') : 'all'
+  const setSubject = next => setParams(previous => {
+    const query = new URLSearchParams(previous)
+    if (next === 'all') query.delete('subject')
+    else query.set('subject', next)
+    return query
+  })
+  const classifications = useMemo(() => {
+    const values = new Map()
+    for (const row of records.data.institutional || []) {
+      if (!['courses', 'course_terms'].includes(row.kind) || !row.data.Classification?.trim()) continue
+      const code = scheduleCodeKey(row.data.CourseCode || row.record_key)
+      const scope = loadTerm(row.data.AcademicYear || '', row.data.Semester || '')
+      const key = `${scope}|${code}`
+      if (row.kind === 'course_terms' || !values.has(key)) values.set(key, row.data.Classification)
+    }
+    return values
+  }, [records.data.institutional])
+  const displayed = useMemo(() => subject === 'all' ? classes : classes.filter(item => {
+    const code = scheduleCodeKey(item.code)
+    const classification = classifications.get(`${item.term}|${code}`) || classifications.get(`unspecified|${code}`)
+    return scheduleSubjectKind(item.code, classification) === subject
+  }), [classes, classifications, subject])
+  const { meetings, unscheduled } = useMemo(() => meetingsOf(displayed), [displayed])
   const [now] = useState(() => new Date())
   const anchor=useMemo(()=>readDate(params.get('week'))||new Date(),[params])
   const view=params.get('view')==='agenda'||params.get('view')==='week'?params.get('view'):(typeof window!=='undefined'&&window.innerWidth<700?'agenda':'week')
@@ -94,7 +122,11 @@ export default function Schedule() {
 
   return <div className="container schedule-page" data-pulse-zone="general" data-pulse-target="Schedule">
     <div className="page-header"><div><h1>Schedule</h1><p className="text-muted">{staff?'All course schedules for the selected academic term.':student ? 'Your weekly class meetings for the classes you are enrolled in.' : 'Your weekly class meetings for the classes you teach.'}</p></div>
-      <div className="schedule-header-tools"><LoadTermFilter data={records.data} /></div></div>
+      <div className="schedule-header-tools"><LoadTermFilter data={records.data} />
+        <label className="academic-filter schedule-subject-filter">Course type<select className="form-input" value={subject} onChange={event => setSubject(event.target.value)}>
+          {subjectOptions.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+        </select></label>
+      </div></div>
     {records.error && <p role="alert">{records.error}</p>}
     {records.data.scheduleError && <p role="status" className="connected-pulse-warning mb-16">{records.data.scheduleError}</p>}
     {!records.loaded ? <LoadingStatus label="Loading your schedule..." /> : !classes.length ? <section className="class-empty" aria-label="No classes"><span className="class-empty-mark" aria-hidden="true"><CalendarDays size={36} /></span><h2>No classes in this semester</h2><p>{staff?'Course loads recorded for this academic term appear here with their meeting days and times.':student ? 'Classes you join or are enrolled in appear here with their meeting days and times.' : 'Courses the Dean assigns to you appear here with their meeting days and times.'}</p></section> : <>
@@ -107,7 +139,10 @@ export default function Schedule() {
         </div>
         <div className="tabs schedule-views" role="group" aria-label="Schedule view"><button type="button" className={`tab ${view === 'week' ? 'active' : ''}`} aria-pressed={view === 'week'} onClick={() => setView('week')}><CalendarDays size={14} aria-hidden="true" /> Week</button><button type="button" className={`tab ${view === 'agenda' ? 'active' : ''}`} aria-pressed={view === 'agenda'} onClick={() => setView('agenda')}><List size={14} aria-hidden="true" /> Agenda</button></div>
       </div>
-      {next ? <p className="schedule-next" role="status"><CalendarClock size={16} aria-hidden="true" /><span>Next class: <strong>{next.meeting.code}{next.meeting.block ? ` block ${next.meeting.block}` : ''}</strong>, {next.today ? 'today' : `${dayName(next.date)} ${dateLabel(next.date)}`}, {timeRange(next.meeting)}{next.meeting.room ? `, room ${next.meeting.room}` : ''}</span></p>
+      {!displayed.length ? <p className="schedule-next text-muted" role="status">
+        No {subject === 'major' ? 'Major' : 'Minor (GE)'} courses in this semester.
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSubject('all')}>Show all courses</button>
+      </p> : next ? <p className="schedule-next" role="status"><CalendarClock size={16} aria-hidden="true" /><span>Next class: <strong>{next.meeting.code}{next.meeting.block ? ` block ${next.meeting.block}` : ''}</strong>, {next.today ? 'today' : `${dayName(next.date)} ${dateLabel(next.date)}`}, {timeRange(next.meeting)}{next.meeting.room ? `, room ${next.meeting.room}` : ''}</span></p>
         : <p className="schedule-next text-muted" role="status">{meetings.length ? 'No more class meetings are recorded.' : 'No class meeting times are recorded yet.'}</p>}
 
       {view === 'week' && meetings.length > 0 && <div className="schedule-scroll" tabIndex={0} role="region" aria-label="Scrollable weekly calendar"><div className="schedule-grid" role="group" aria-label={`Class meetings, week of ${dateLabel(days[0])}`} style={{ '--columns': columns, '--day-width': `${widths.reduce((sum,width)=>sum+width,0)}px`, '--hour': `${HOUR}px`, '--hours': hours.length - 1 }}>

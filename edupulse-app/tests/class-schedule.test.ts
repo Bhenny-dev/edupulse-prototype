@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { clockLabel, hourSpan, layoutDay, meetingsOf, timeRange, weekOf } from '../src/utils/classSchedule'
+import { clockLabel, hourSpan, layoutDay, meetingsOf, scheduleSubjectKind, timeRange, weekOf } from '../src/utils/classSchedule'
 
 const klass = (key: string, code: string, slots: { days?: string; time?: string; room?: string }[]) => ({ key, code, title: code, block: 'A', slots })
 
@@ -46,4 +46,18 @@ test('a week runs Monday to Sunday and clock labels use 12 hours', () => {
   assert.deepEqual(week.map(date => date.getDate()), [23, 24, 25, 26, 27, 28, 29])
   assert.deepEqual(week.map(date => date.getDay()), [1, 2, 3, 4, 5, 6, 0])
   assert.deepEqual([0, 7 * 60 + 5, 12 * 60, 13 * 60 + 30].map(clockLabel), ['12:00 AM', '7:05 AM', '12:00 PM', '1:30 PM'])
+})
+
+test('subject filters prefer recorded classifications and recognize older curriculum codes', () => {
+  assert.equal(scheduleSubjectKind('IT 201 - AD'), 'major')
+  assert.equal(scheduleSubjectKind('IT 102', 'Core'), 'major')
+  assert.equal(scheduleSubjectKind('GE 1', 'Core'), 'minor')
+  assert.equal(scheduleSubjectKind('WMAD303'), 'major')
+  assert.equal(scheduleSubjectKind('GE ELEC-IT'), 'minor')
+  assert.equal(scheduleSubjectKind('GE5'), 'minor')
+  assert.equal(scheduleSubjectKind('FL'), 'minor')
+  assert.equal(scheduleSubjectKind('CVE 1A'), 'other')
+  assert.equal(scheduleSubjectKind('PROF ED 16'), 'other')
+  assert.equal(scheduleSubjectKind('IT 102', ' General Education '), 'minor')
+  assert.equal(scheduleSubjectKind('GE 1', 'Institutional'), 'other')
 })

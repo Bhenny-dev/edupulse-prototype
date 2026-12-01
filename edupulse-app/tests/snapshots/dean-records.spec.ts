@@ -11,7 +11,8 @@ test('dense management calendar keeps readable meeting lanes', async ({page}) =>
   const source=records.institutional!.find(row=>row.kind==='loads'&&row.data.CourseCode==='IT 102')!
   Object.assign(source.data,{LoadType:'class',ScheduleDays:'M',ScheduleTime:'7:30 - 9:00',Room:'A310'})
   for(let i=1;i<=6;i++){
-    const code=`QA ${100+i}`,instructor=`sample-${i}`,key=`course:${code}:${instructor}`
+    const code=i<=3 ? `GE ${i}` : `QA ${100+i}`
+    const instructor=`sample-${i}`,key=`course:${code}:${instructor}`
     const fields={...source.data,CourseCode:code,CourseTitle:'Sample course',InstructorID:instructor,InstructorName:`Sample Instructor ${i}`}
     records.institutional!.push(
       {kind:'loads',record_key:key,data:{...fields,LoadType:'course'}},
@@ -25,5 +26,11 @@ test('dense management calendar keeps readable meeting lanes', async ({page}) =>
   const narrowest=await monday.getByRole('button').evaluateAll(items=>Math.min(...items.map(item=>item.getBoundingClientRect().width)))
   expect(narrowest).toBeGreaterThan(160)
   expect(await region.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true)
-  await page.screenshot({path:'../feature-documentation/system-manual/46-course-load-workspace/wide-week-calendar.png',animations:'disabled'})
+  const folder='../feature-documentation/system-manual/46-course-load-workspace'
+  await page.screenshot({path:`${folder}/wide-week-calendar.png`,animations:'disabled'})
+  await page.getByRole('combobox',{name:'Course type'}).selectOption('minor')
+  await expect(monday.getByRole('button')).toHaveCount(3)
+  await expect(monday.getByRole('button',{name:/^IT 102/})).toHaveCount(0)
+  expect(await monday.getByRole('button').evaluateAll(items=>Math.min(...items.map(item=>item.getBoundingClientRect().width)))).toBeGreaterThan(160)
+  await page.screenshot({path:`${folder}/filtered-ge-calendar.png`,animations:'disabled'})
 })

@@ -46,6 +46,8 @@ test('an instructor sees the classes they teach on a weekly calendar, opens one,
   await expect(range).not.toHaveText(first!)
   await page.getByRole('button', { name: 'Today', exact: true }).click()
   await expect(range).toHaveText(first!)
+  await page.getByRole('combobox', { name: 'Course type' }).selectOption('major')
+  await expect(apart).toContainText('IT 201')
   // A meeting opens its class as a page over Home.
   await page.getByRole('button', { name: /^IT 102 block BSIT-1A, Monday/ }).first().click()
   await expect(page).toHaveURL(/#\/dashboard\?course=/)
@@ -63,7 +65,14 @@ test('a student sees the classes they are enrolled in with the days and times th
   await expect(page.getByRole('button', { name: /^IT 102 block BSIT-1A, Tuesday 10:00 AM - 11:30 AM, room B204$/ }).first()).toBeVisible()
   await expect(page.getByRole('button', { name: /^IT 102 block BSIT-1A, Thursday 10:00 AM - 11:30 AM, room B204$/ }).first()).toBeVisible()
   // A class without a recorded schedule says so.
-  await expect(page.getByRole('region', { name: 'Classes without a meeting time' })).toContainText('IT 105')
+  const apart = page.getByRole('region', { name: 'Classes without a meeting time' })
+  await expect(apart).toContainText('IT 105')
+  await page.getByRole('combobox', { name: 'Course type' }).selectOption('minor')
+  await expect(page.getByRole('status').filter({ hasText: 'No Minor (GE) courses' })).toBeVisible()
+  await expect(apart).toHaveCount(0)
+  await page.getByRole('button', { name: 'Show all courses' }).click()
+  await page.getByRole('combobox', { name: 'Academic term' }).selectOption('all')
+  await expect(apart).toContainText('IT 105')
   await page.getByRole('button', { name: /^IT 102 block BSIT-1A, Tuesday/ }).first().click()
   await expect(page).toHaveURL(/#\/dashboard\?course=course-1/)
 })
@@ -82,6 +91,8 @@ test('Dean calendar aggregates instructor loads and restores its selected week a
   fixture.records.institutional!.push(
     { kind: 'loads', record_key: 'course:IT 202:teacher-b', data: { CourseCode: 'IT 202', CourseTitle: 'Network foundations', InstructorID: 'teacher-b', InstructorName: 'Morgan Sample Instructor', LoadType: 'course', AcademicYear: '2026-2027', Semester: '1st Semester' } },
     { kind: 'loads', record_key: 'IT 202|BSIT-2A|1st Semester|2026-2027', data: { CourseCode: 'IT 202', InstructorID: 'teacher-b', InstructorName: 'Morgan Sample Instructor', LoadType: 'class', ParentLoadKey: 'course:IT 202:teacher-b', Block: 'BSIT-2A', AcademicYear: '2026-2027', Semester: '1st Semester', ScheduleDays: 'T', ScheduleTime: '1:00 PM - 2:30 PM', Room: 'B204' } },
+    { kind: 'course_terms', record_key: 'ZZ 101|1st Semester|2026-2027', data: { CourseCode: 'ZZ 101', CourseTitle: 'Communication seminar', Classification: 'General Education', AcademicYear: '2026-2027', Semester: '1st Semester' } },
+    { kind: 'loads', record_key: 'ZZ 101|BSIT-1A|1st Semester|2026-2027', data: { ...existing.data, CourseCode: 'ZZ 101', CourseTitle: 'Communication seminar' } },
   )
   const term = encodeURIComponent('2026-2027|1st Semester')
   await page.goto(`/#/schedule?term=${term}`)
@@ -99,5 +110,20 @@ test('Dean calendar aggregates instructor loads and restores its selected week a
   await expect(dateRange).toHaveText(range!)
   await expect(page).toHaveURL(/view=agenda/)
   await expect(page).toHaveURL(/week=\d{4}-\d{2}-\d{2}/)
+  const filter = page.getByRole('combobox', { name: 'Course type' })
+  await expect(page.getByRole('button', { name: /^ZZ 101 block/ })).toBeVisible()
+  await filter.selectOption('major')
+  await expect(page.getByRole('button', { name: /^ZZ 101 block/ })).toHaveCount(0)
+  await filter.selectOption('minor')
+  await expect(page.getByRole('status').filter({hasText: 'Next class:'})).toContainText('ZZ 101')
+  await expect(page.getByRole('button', { name: /^IT 102 block/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Week', exact: true }).click()
+  await page.reload()
+  await expect(filter).toHaveValue('minor')
+  await expect(dateRange).toHaveText(range!)
+  const card = page.getByRole('button', { name: /^ZZ 101 block/ })
+  await expect(card).toContainText('A310')
+  expect((await card.boundingBox())!.width).toBeGreaterThan(160)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
   expect(fixture.commands).toEqual([])
 })

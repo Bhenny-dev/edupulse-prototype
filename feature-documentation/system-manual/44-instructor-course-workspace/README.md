@@ -222,7 +222,7 @@ Open a saved draft assessment in **Teaching Materials & Assessments** to ask Pul
 
 ## Back-to-back classes
 
-**Schedule** shows each class at its recorded time. In this sample Monday timetable, IT 102 ends at 8:15 AM and IT 201 begins at 8:15 AM. Choose **Agenda** to read the same meetings as a list.
+**Schedule** shows each class at its recorded time. In this sample Monday timetable, IT 102 ends at 8:15 AM and IT 201 begins at 8:15 AM. Choose **Agenda** to read the same meetings as a list. **Course type** narrows either view to **Major** or **Minor (GE)**. **All courses** restores the complete timetable.
 
 ![Two consecutive Monday classes in Week view](adjacent-class-meetings.png)
 

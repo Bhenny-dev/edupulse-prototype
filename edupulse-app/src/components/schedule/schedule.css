@@ -2,6 +2,8 @@
 .container.schedule-page { max-width: none; padding-bottom: 96px; }
 .schedule-scroll { overflow-x: auto; margin-bottom: 24px; border-radius: var(--radius-xl); box-shadow: var(--shadow-3d); }
 .schedule-header-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.schedule-header-tools .academic-filter { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; font-size: 0.875rem; font-weight: 600; }
+.schedule-header-tools .form-input { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .schedule-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .schedule-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .schedule-range { margin: 0 0 0 8px; font-size: 1.125rem; }
@@ -38,4 +40,4 @@
 .schedule-row { grid-template-columns: auto 1fr; }
 .schedule-row time { grid-column: 2; }
 .schedule-unscheduled .card-header h2 { font-size: 1.125rem; }
-@media (max-width: 640px) { .schedule-grid { --gutter: 48px; font-size: 0.75rem; } .schedule-range { margin-left: 0; } }
+@media (max-width: 640px) { .schedule-header-tools { width: 100%; } .schedule-grid { --gutter: 48px; font-size: 0.75rem; } .schedule-range { margin-left: 0; } }

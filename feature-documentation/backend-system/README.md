@@ -845,3 +845,7 @@ The dedicated Schedule page presents confirmed course meetings for the selected 
 ### Official Excel course-load review
 
 The course-loading workbook reader preserves the faculty sheet's printed `SC_ID` alongside the display code. The review uses the normalized printed code for catalog mapping and validates the class block separately. Instructor mapping checks the directory identity before requiring an active account. Keeping ready rows changes only the preview selection and clears the confirmation checkbox. Import still runs through the existing authorized course-load command and validates the selected rows.
+
+### Schedule course types
+
+The Schedule filter uses the existing authorized academic response. Where available, a term catalog classification takes precedence over the bundled curriculum and recognized legacy timetable codes. Filtering does not change access scope or write class records. The selected type is a URL parameter.

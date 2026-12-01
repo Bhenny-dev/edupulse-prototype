@@ -1,4 +1,21 @@
 import { scheduleDays } from './teachingLoad'
+import { CURRICULUM_COURSES } from '../data/curriculum'
+
+export const scheduleCodeKey = (code: string) => code.toUpperCase().replace(/[^A-Z0-9]/g, '')
+const curriculumKinds = new Map(CURRICULUM_COURSES.map(course => [scheduleCodeKey(course.code), course.classification]))
+
+/** Prefer the recorded classification. Recognize course code families used in older timetable imports. */
+export function scheduleSubjectKind(code: string, classification?: string) {
+  const declared = classification?.trim().toLowerCase()
+  const recorded = declared && declared !== 'core' ? declared : curriculumKinds.get(scheduleCodeKey(code))?.toLowerCase() || ''
+  if (/^(?:major|major course)$/.test(recorded)) return 'major'
+  if (/^(?:minor(?: course| \(ge\))?|ge(?: elective)?|general education(?: elective)?)$/.test(recorded)) return 'minor'
+  if (recorded) return 'other'
+  const printed = code.trim().toUpperCase()
+  if (/^GE[ ._-]*(?:\d|ELEC(?:TIVE)?(?:\W|$))/.test(printed)) return 'minor'
+  if (/^(?:IT|WMAD(?:E)?|CP)[ ._-]*\d/.test(printed)) return 'major'
+  return 'other'
+}
 
 /** One class as the Schedule page receives it: an instructor's block or a student's class, with its recorded meeting slots. */
 export type ScheduleClass = { key: string; code: string; title: string; block: string; instructor?: string; courseId?: string; slots: { days?: string; time?: string; room?: string }[] }

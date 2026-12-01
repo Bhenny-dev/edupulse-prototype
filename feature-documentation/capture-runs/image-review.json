@@ -6840,6 +6840,38 @@
       "reviewedAt": "2026-12-01T09:51:54.598Z",
       "method": "Visually checked the three-day selection, computed hours, confirmation and mapping warning.",
       "captureRun": "2026-12-01T09-51-19-600Z-9a9b6089"
+    },
+    {
+      "path": "feature-documentation/system-manual/46-course-load-workspace/wide-week-calendar.png",
+      "sha256": "927a0259e2ea2623777ac41250c94183b7846496dfd96b3c9b0f5b2720e9d2ca",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T10:13:47.414Z",
+      "method": "Checked the course type control, readable Week lanes and the phone Agenda.",
+      "captureRun": "2026-12-01T10-13-02-891Z-a76e892d"
+    },
+    {
+      "path": "feature-documentation/system-manual/46-course-load-workspace/filtered-ge-calendar.png",
+      "sha256": "6f27988a7d19f42c014c55a802ccf06c3bfa01e73fb8e2cce8524f3e8b4a46ae",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T10:13:47.416Z",
+      "method": "Checked the course type control, readable Week lanes and the phone Agenda.",
+      "captureRun": "2026-12-01T10-13-02-891Z-a76e892d"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/adjacent-class-meetings.png",
+      "sha256": "1c479dba08f94649758fdeffc8ddae5ec37d1bfe10408bb53da3f23651079a86",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T10:13:47.416Z",
+      "method": "Checked the course type control, readable Week lanes and the phone Agenda.",
+      "captureRun": "2026-12-01T10-13-02-891Z-a76e892d"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-adjacent-class-meetings.png",
+      "sha256": "0093a7e09f72a00ddc379296d24e9a963df80519adaf7d49853b50222a769ccc",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T10:13:47.417Z",
+      "method": "Checked the course type control, readable Week lanes and the phone Agenda.",
+      "captureRun": "2026-12-01T10-13-02-891Z-a76e892d"
     }
   ]
 }
