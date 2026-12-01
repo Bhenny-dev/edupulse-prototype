@@ -123,7 +123,7 @@ export default function Schedule() {
     <span className="schedule-meeting-body"><span>{timeRange(meeting)}</span>{meeting.room && <span>{meeting.room}</span>}{staff&&meeting.instructor&&<span className="schedule-meeting-instructor">{meeting.instructor}</span>}</span>
   </button>
 
-  return <div className="container schedule-page" data-pulse-zone="general" data-pulse-target="Schedule">
+  return <div className="container schedule-page" data-calendar-width={staff ? 'wide' : 'compact'} data-pulse-zone="general" data-pulse-target="Schedule">
     <div className="page-header"><div><h1>Schedule</h1><p className="text-muted">{staff?'All course schedules for the selected academic term.':student ? 'Your weekly class meetings for the classes you are enrolled in.' : 'Your weekly class meetings for the classes you teach.'}</p></div>
       <div className="schedule-header-tools"><LoadTermFilter data={records.data} onSelect={next => setFilter('term', next)} />
         <label className="academic-filter schedule-subject-filter">Course type<select className="form-input" value={subject} onChange={event => setSubject(event.target.value)}>

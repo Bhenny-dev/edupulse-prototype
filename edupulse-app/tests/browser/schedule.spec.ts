@@ -16,6 +16,9 @@ test('an instructor sees the classes they teach on a weekly calendar, opens one,
   for (const row of fixture.records.institutional as any[]) if (row.kind === 'loads' && row.data.CourseCode === 'IT 102') row.data.Schedules = [{ days: 'MW', time: '7:30 - 9:00', room: 'A310' }, { days: 'F', time: '1:00 - 4:00', room: 'Lab 2' }]
   await openSchedule(page, isMobile)
   await expect(page.getByText('Your weekly class meetings for the classes you teach.')).toBeVisible()
+  if (isMobile) await page.getByRole('button', { name: 'Week', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Scrollable weekly calendar' })).toHaveCSS('max-width', '1120px')
+  if (isMobile) await page.getByRole('button', { name: 'Agenda', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Next class:' })).toContainText('IT 102')
   if (isMobile) await expect(page.getByRole('button', { name: 'Agenda', exact: true })).toHaveAttribute('aria-pressed', 'true')
   else {
@@ -62,6 +65,9 @@ test('a student sees the classes they are enrolled in with the days and times th
   records.classSchedule = [{ load_key: 'IT 102|BSIT-1A|1st Semester|2026-2027', course_code: 'IT 102', course_title: 'Computer Programming 1', block: 'BSIT-1A', academic_year: '2026-2027', semester: '1st Semester', instructor_name: 'Morgan Sample Instructor', slots: [{ days: 'TTH', time: '10:00 - 11:30', room: 'B204' }] }]
   await openSchedule(page, isMobile)
   await expect(page.getByText('Your weekly class meetings for the classes you are enrolled in.')).toBeVisible()
+  if (isMobile) await page.getByRole('button', { name: 'Week', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Scrollable weekly calendar' })).toHaveCSS('max-width', '1120px')
+  if (isMobile) await page.getByRole('button', { name: 'Agenda', exact: true }).click()
   await expect(page.getByRole('button', { name: /^IT 102 block BSIT-1A, Tuesday 10:00 AM - 11:30 AM, room B204$/ }).first()).toBeVisible()
   await expect(page.getByRole('button', { name: /^IT 102 block BSIT-1A, Thursday 10:00 AM - 11:30 AM, room B204$/ }).first()).toBeVisible()
   // A class without a recorded schedule says so.
@@ -84,7 +90,7 @@ test('a student with no classes in the semester is told so', async ({ page, isMo
   await expect(page.getByRole('region', { name: 'No classes' })).toContainText('Classes you join or are enrolled in appear here')
 })
 
-test('Dean calendar aggregates instructor loads and restores its selected week and view', async ({ page }) => {
+test('Dean calendar aggregates instructor loads and restores its selected week and view', async ({ page, isMobile }) => {
   const fixture = await deanManagementUI(page)
   const existing = fixture.records.institutional!.find(row => row.kind === 'loads' && row.data.CourseCode === 'IT 102')!
   Object.assign(existing.data, { LoadType: 'class', ScheduleDays: 'M', ScheduleTime: '7:30 - 9:00', Room: 'A310' })
@@ -97,6 +103,9 @@ test('Dean calendar aggregates instructor loads and restores its selected week a
   const term = encodeURIComponent('2026-2027|1st Semester')
   await page.goto(`/#/schedule?term=${term}`)
   await expect(page.getByText('All course schedules for the selected academic term.')).toBeVisible()
+  if (isMobile) await page.getByRole('button', { name: 'Week', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Scrollable weekly calendar' })).toHaveCSS('max-width', 'none')
+  if (isMobile) await page.getByRole('button', { name: 'Agenda', exact: true }).click()
   await page.getByRole('button', { name: 'Agenda', exact: true }).click()
   await expect(page.getByRole('button', { name: /^IT 102 block BSIT-1A, Monday .*instructor Alex Sample Instructor$/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /^IT 202 block BSIT-2A, Tuesday .*instructor Morgan Sample Instructor$/ })).toBeVisible()
