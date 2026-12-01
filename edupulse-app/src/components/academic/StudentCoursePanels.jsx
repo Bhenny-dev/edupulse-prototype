@@ -33,7 +33,7 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
  const {user}=useAuth()
  const [resourceFilter,setResourceFilter]=useState('all')
  const [params,setParams]=useSearchParams()
- const tabs=[['stream','Stream'],['scores','Scores'],['access','Teaching Material Access'],['classlist','Class List'],['performance','Performance'],['outline','Syllabus / Course Outline']]
+ const tabs=[['stream','Stream'],['scores','Scores'],['access','Teaching Material Access'],['performance','Performance'],['outline','Syllabus / Course Outline']]
  const requestedTab=params.get('studentTab')
  const tab=tabs.some(([id])=>id===requestedTab)?requestedTab:'stream'
  const posts=(data.announcements||[]).filter(a=>a.course_id===course.id).sort((a,b)=>b.created_at.localeCompare(a.created_at))
@@ -214,7 +214,6 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
  </div>}
  {tab==='performance'&&<ClassPerformanceSummary results={results} personal/>}
  {(tab==='scores'||tab==='access')&&<ClassResultMatrix results={results} kind={tab} personal onOpen={onOpen} busy={busy}/>}
- {tab==='classlist'&&<section><h2>Class List</h2><p>Instructor: {course.instructor_name||'Not recorded'}</p><Table label="Your class membership" headers={['Name','Section','Membership']} rows={data.enrollments.filter(e=>e.course_id===course.id).map(e=>[e.display_name||'Your membership',e.block_section||'Not recorded',e.suspended?'Suspended':'Active'])}/><p className="text-sm text-muted">Only membership information authorized for your account is shown. Classmate details are not shared by the student records service.</p></section>}
  {tab==='outline'&&<section><h2>Published Course Outline</h2>{course.active&&course.outline?.length?<Table label="Published outline" headers={['Week','Contents','Learning outcomes']} rows={course.outline.map(row=>[row.week,Array.isArray(row.contents)?row.contents.join('\n'):row.contents,row.ilos||'Not recorded'])}/>:<p>No approved course outline has been published for this class.</p>}
   {course.active&&course.source_links?.length>0&&<section aria-label="Recorded course sources">
    <h3>Recorded sources</h3><ResourceLinks links={course.source_links}/>

@@ -2,7 +2,7 @@ import {SYLLABUS_STATUS_META} from '../../data/syllabusStatus'
 import { useMemo, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import PageModal from '../ui/PageModal'
-import { Settings2, BookOpen } from 'lucide-react'
+import { BookOpen } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useWorkspace } from '../../context/WorkspaceContext'
 import { useAcademicRecords } from '../../context/AcademicContext'
@@ -103,7 +103,6 @@ export default function InstructorCourses({ onClose }) {
           </div></div>
         <div className="class-banner-actions">
           {syllabus?.approvedFile && <button type="button" className={`btn btn-sm ${section === 'class-syllabus' ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={section === 'class-syllabus'} onClick={() => go('class-syllabus')}><BookOpen size={14} aria-hidden="true" />Syllabus</button>}
-          <button type="button" className={`btn btn-sm ${section === 'blocks' ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={section === 'blocks'} onClick={() => go('blocks')}><Settings2 size={14} aria-hidden="true" />Block section</button>
         </div>
       </header>
       {records.error && <p role="alert">{records.error}</p>}{error && <p role="alert">{error}</p>}{notice && <p role="status" className="mb-16">{notice}</p>}

@@ -105,6 +105,7 @@ test('a class card More menu opens the Class List, Scores and Block section dire
   await expect(page.getByRole('menuitem')).toHaveText(['Copy class code', 'Copy invitation link', 'Class List', 'Scores', 'Block section'])
   await page.getByRole('menuitem', { name: 'Class List', exact: true }).click()
   await expect(classPage).toBeVisible()
+  await expect(classPage.locator('.class-banner-actions').getByRole('button', { name: 'Block section', exact: true })).toHaveCount(0)
   await expect(page).toHaveURL(/tab=class-list/)
   await expect(page.getByRole('navigation', { name: 'Class sections' }).getByRole('button', { name: 'Class List', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('Escape')

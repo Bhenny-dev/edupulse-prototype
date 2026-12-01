@@ -7,7 +7,7 @@ test('Instructor class space has Stream and results sections alongside Block sec
  await expect(page).toHaveURL(/view=blocks/, { timeout: 20_000 })
  const tabs=page.getByRole('navigation',{name:'Class sections'})
  await expect(tabs.getByRole('button')).toHaveText(['Stream','Scores','Teaching Material Access','Class List','Performance'])
- await expect(page.getByRole('button',{name:'Block section',exact:true})).toHaveAttribute('aria-pressed','true')
+ await expect(page.getByRole('heading',{name:'Block section',exact:true})).toBeVisible()
  await expect(page.getByRole('button',{name:'Schedule BSIT-1A'})).toBeVisible()
  await expect(page.getByText('15 items generated')).toHaveCount(0)
  await tabs.getByRole('button',{name:'Stream',exact:true}).click()

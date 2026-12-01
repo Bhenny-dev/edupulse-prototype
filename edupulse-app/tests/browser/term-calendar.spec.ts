@@ -35,7 +35,7 @@ test('an instructor block without saved dates follows its class schedule from th
   await cards.filter({ hasText: 'BSIT-1B' }).click()
   await expect(page).toHaveURL(/block=BSIT-1B/)
   await expect(page.getByRole('dialog', { name: 'Class IT 102 block BSIT-1B' })).toBeVisible()
-  await page.getByRole('button', { name: 'Block section', exact: true }).click()
+  await page.goto(`/#/courseware?course=${fixture.syllabus.id}&block=BSIT-1B&view=blocks`)
   await expect(page.getByRole('note').filter({ hasText: 'Classes start' })).toContainText('Classes start Mon, Aug 10, 2026 · 18 teaching weeks. A block without saved dates opens each week\'s courseware at its first class meeting.')
   await expect(page.getByRole('button', { name: 'Schedule BSIT-1A' })).toHaveCount(0)
   const card = page.getByRole('button', { name: 'Schedule BSIT-1B' })
