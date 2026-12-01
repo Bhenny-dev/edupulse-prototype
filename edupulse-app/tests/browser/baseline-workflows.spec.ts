@@ -37,7 +37,7 @@ test('confirmed loading suggestions and block corrections update shared records'
  expect(fixture.records.institutional!.find(r=>r.kind==='rosters')!.data.Block).toBe('BSIT-1B')
 })
 test('removed Dean review link returns to oversight without correction controls',async({page})=>{
- await baselineUI(page,'dean');await page.goto('/#/monitor?tab=review');await expect(page).toHaveURL(/tab=overview/);await expect(page.getByRole('button',{name:'Review Inbox',exact:true})).toHaveCount(0);await expect(page.getByLabel('Correction request',{exact:true})).toHaveCount(0)
+ await baselineUI(page,'dean');await page.goto('/#/monitor?tab=review');await expect(page).toHaveURL(/#\/syllabi-delivery/);await expect(page.getByRole('heading',{name:'Course delivery progress'})).toBeVisible();await expect(page.getByRole('button',{name:'Review Inbox',exact:true})).toHaveCount(0);await expect(page.getByLabel('Correction request',{exact:true})).toHaveCount(0)
 })
 test('removed syllabus history actions leave saved versions untouched',async({page})=>{
  const fixture=await baselineUI(page);fixture.setWorkspace(structuredClone(baselineWorkspace));await page.goto('/#/syllabus?tab=mine')

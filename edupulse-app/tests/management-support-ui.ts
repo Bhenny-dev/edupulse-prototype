@@ -10,6 +10,10 @@ export async function managementSupportScene(page: Page, role: 'dean' | 'associa
   const subject = supportAccounts.find(account => account.role === role)!
   const fixture = await accountSupportUI(page)
   const records = deanRecordData()
+  records.deliveryParticipation = [
+    {publication_id:'p1',block:'bsit-1a',expected:2,completed:1},
+    {publication_id:'p2',block:'bsit-1a',expected:2,completed:2},
+  ]
   const directory = { instructors: [{ id: 'teacher-a', name: 'Alex Sample Instructor', status: 'active', email: 'teacher@example.invalid' }], students: [] as { id: string; student_number: string; name: string; email: string; status: string }[], irregular: [] }
   const institutional: NonNullable<AcademicData['institutional']> = [
     { kind: 'course_terms', record_key: 'IT 102|1st Semester|2026-2027', data: { CourseCode: 'IT 102', CourseTitle: 'Programming foundations', Units: '3', AcademicYear: '2026-2027', Semester: '1st Semester' } },
@@ -52,11 +56,14 @@ export async function managementSupportScene(page: Page, role: 'dean' | 'associa
   await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible()
-  await page.goto('/#/syllabi-delivery?tab=loads')
+  await page.goto('/#/syllabi-delivery')
   await expect(page.getByRole('heading', { name: 'Syllabi & Delivery', exact: true })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Instructor course loads', exact: true })).toBeVisible()
+  const delivery = page.getByRole('region', { name: 'Course delivery progress', exact: true })
+  await expect(delivery.getByRole('row').filter({hasText:'IT 102'})).toContainText('3 of 4')
+  await expect(delivery.getByRole('columnheader', {name:/Score|Grade/i})).toHaveCount(0)
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Instructor course loads', exact: true })).toBeVisible()
+  await expect(delivery.getByRole('row').filter({hasText:'IT 102'})).toContainText('3 of 4')
+  expect(writes()).toHaveLength(previousWrites)
   await expect(page.getByLabel('Switch admin view', { exact: true })).toHaveText('Admin · ' + title)
   await page.goto(savedPath)
   return { fixture, subject, directory, institutional }
