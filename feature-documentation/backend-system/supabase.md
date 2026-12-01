@@ -378,3 +378,7 @@ Migration `20261128102811_page_management_admin_support.sql` adds `academic.read
 ## Admin student demonstration answer review
 
 Migration `20261130110000_admin_demonstration_answer_review.sql` was applied and listed in the linked migration history before deployment. Production deployment `dpl_FvVikaX79xkqcYwbbVYXtn5BYkmU` is READY. The migration adds only `feedback` to the existing Admin demonstration gateway. The function verifies the live Admin, current selected student, saved attempt, `is_test`, and matching `admin_actor_id`; it authorizes the exact publication version and writes the support/audit record under Admin claims. It temporarily switches to the selected student's claims only to read that student's own attempt and call the existing version-bound feedback RPC, restoring claims on every path. No key table grant or unlabelled feedback route is added. See [release validation](../versions/2026-11-30-source-provenance-admin-review/validation/results.md).
+
+### Staff delivery participation
+
+Apply `20261201090000_staff_delivery_progress.sql` before deploying the course delivery table. Its public invoker calls a private aggregate with a live management-role check. The Admin gateway calls the same aggregate after verifying the selected management account. Raw attempts and opens retain their existing RLS policies.

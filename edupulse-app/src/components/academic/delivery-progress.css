@@ -1,0 +1,17 @@
+.delivery-progress-filters { margin-bottom: 12px; }
+.delivery-progress-filters .academic-filter:first-child { flex: 0 1 340px; }
+.delivery-progress-course { display: grid; gap: 3px; min-width: 160px; }
+.delivery-progress-course small, .delivery-progress-meter span { color: var(--gray-600); }
+.delivery-progress-meter { display: grid; gap: 6px; min-width: 125px; }
+.delivery-progress-meter div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.delivery-progress-meter span { font-size: .8125rem; }
+.delivery-progress-meter progress { display: block; width: 100%; height: 7px; accent-color: var(--sky-600); }
+
+@media (max-width: 640px) {
+  .academic-table-wrap[aria-label="Course delivery progress"] .data-table { table-layout: fixed; min-width: 336px; }
+  .academic-table-wrap[aria-label="Course delivery progress"] :is(th, td) { padding: 10px 5px; white-space: normal; overflow-wrap: anywhere; font-size: .75rem; }
+  .academic-table-wrap[aria-label="Course delivery progress"] th { text-transform: none; letter-spacing: normal; overflow-wrap: normal; font-size: .6875rem; line-height: 1.35; }
+  .academic-table-wrap[aria-label="Course delivery progress"] th:first-child { width: 27%; }
+  .delivery-progress-course, .delivery-progress-meter { min-width: 0; }
+  .delivery-progress-meter span { font-size: .6875rem; }
+}

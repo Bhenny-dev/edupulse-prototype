@@ -1,6 +1,6 @@
 import { LoadingStatus, Spinner } from '../ui/LoadingFeedback'
 import {Link,useLocation,useNavigate,useSearchParams} from 'react-router-dom'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useWorkspaceViewState } from '../../context/WorkspaceContext'
 import { useAuth } from '../../context/AuthContext'
 import { useAcademicRecords } from '../../context/AcademicContext'
@@ -9,6 +9,7 @@ import { SkeletonKPI, SkeletonTable } from '../ui/LoadingSkeleton'
 import AcademicPerformance from './AcademicPerformance'
 import InstructorMonitoring from './InstructorMonitoring'
 import AcademicManagement from './AcademicManagement'
+import MonitorOverview from './MonitorOverview'
 import { enrolledCourses, StudentClassDetail, studentClassSubtitle } from './StudentClassDetail'
 import StudentPractice from './StudentPractice'
 import AcademicLibrary, { OpenedPublication } from './AcademicLibrary'
@@ -30,7 +31,7 @@ const DEAN_HEADERS = {
   records: [BookOpen, 'var(--sky-500)', 'Review the course catalog and instructor loadings for the selected academic term.'],
   instructors: [GraduationCap, 'var(--purple-500)', 'Manage instructor accounts and qualifications. Select an instructor to open their course loads.'],
   students: [Users, 'var(--green-500)', 'Manage student accounts, find block rosters and check class membership.'],
-  monitor: [BookOpen, 'var(--sky-500)', 'Review active syllabi, released courseware, class delivery and learner access for the selected term.'],
+  monitor: [BookOpen, 'var(--sky-500)', 'Track assessment submissions and material access by course.'],
 }
 import './academic.css'
 
@@ -47,14 +48,14 @@ export default function AcademicPortal({ view, classModal = false, onCloseClass 
   const records = useAcademicRecords()
   const staff=['dean','associate_dean'].includes(user?.role)
   const preview=!user?.authenticated&&(staff||user?.role==='instructor'&&view==='monitoring')
-  const allData=preview?deanPreview():records.data
+  const allData=useMemo(()=>preview?deanPreview():records.data,[preview,records.data])
   const isStudent=user?.role==='student'
   const linkedCourse=isStudent&&view==='courseware'&&!pageParams.has('term')
     ? enrolledCourses(allData).find(course=>course.id===pageParams.get('course')) : null
   const linkedTerm=linkedCourse?.academic_year&&linkedCourse?.semester
     ? loadTerm(linkedCourse.academic_year,linkedCourse.semester) : null
   const {term,writable}=useAcademicTerm(linkedTerm)
-  const data=recordsForLoadTerm(allData,term), loadError=records.error, loading=records.loading, loaded=records.loaded||preview, execute=records.command
+  const data=useMemo(()=>recordsForLoadTerm(allData,term),[allData,term]), loadError=records.error, loading=records.loading, loaded=records.loaded||preview, execute=records.command
   const deanPage=staff&&['records','instructors','students','monitor'].includes(view)
   const title=user?.role==='student'&&view==='courseware'?'My Courses':user?.role==='student'&&view==='assessment'?'Practice Assessments':staff&&view==='records'?'Home':TITLES[view]
   const [readerId,setReaderId]=useWorkspaceViewState(`academic-reader:${view}`,null)
@@ -213,7 +214,7 @@ export default function AcademicPortal({ view, classModal = false, onCloseClass 
     {(loaded || (!loading && !loadError)) && <>
       {!deanPage && !loadError && !data.courses.length && !data.assignedCourses?.length && <div className="empty-state" role="status"><h2>No authorized academic records yet</h2><p>Instructors register confirmed class lists, activate an approved syllabus, review courseware and publish it. Students need a matching account email in the registered class list. Saved workspaces synchronize automatically.</p></div>}
       {view==='monitoring'&&user?.role==='instructor'?<InstructorMonitoring data={data} readOnly={!writable}/>:['performance', 'monitoring'].includes(view) && user?.role !== 'associate_dean' && <AcademicPerformance data={data} role={user?.role} monitoring={view === 'monitoring'} />}
-      {deanPage&&view!=='monitor'?<DeanRecords data={allData} view={view}/>:['records', 'courses', 'monitor'].includes(view) && <AcademicManagement data={data} role={user?.role} view={view} />}
+      {view==='monitor'?<MonitorOverview data={data} term={term}/>:deanPage?<DeanRecords data={allData} view={view}/>:['records', 'courses'].includes(view) && <AcademicManagement data={data} role={user?.role} view={view} />}
       {isStudent&&view==='assessment'&&writable?<StudentPractice data={data} onOpen={open} busy={busy} adminTest={adminTest}/>:['courseware', 'assessment'].includes(view) && <AcademicLibrary data={data} assessments={view === 'assessment'} onOpen={open} busy={busy} />}
       {isStudent&&loaded&&itemId&&!selected&&!linkedAnnouncement&&<p role="alert">This item is unavailable in your class.</p>}
       {reader}

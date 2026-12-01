@@ -191,33 +191,17 @@ test('the course scan shows delivery by block and prepared items without any wri
 
 for (const role of ['dean', 'associate_dean']) test(`${role} sees class delivery and learner access without scores`, async ({ page }) => {
   const fixture = await deanManagementUI(page, role)
-  const start = new Date()
-  start.setDate(start.getDate() - ((start.getDay() + 6) % 7))
-  const classesStart = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`
-  fixture.records.institutional!.push({ kind: 'term_calendar', record_key: '1st Semester|2026-2027', data: { ClassesStart: classesStart, Weeks: '18' } })
-  fixture.records.accesses.push({ publication_id: 'p1', student_email: 'riley@example.invalid', first_opened_at: new Date().toISOString() })
-  fixture.records.attempts.push(
-    { id: 'real-latest', publication_id: 'p2', source_version: 'v2', student_email: 'riley@example.invalid', score: 3, max_score: 4, submitted_at: new Date().toISOString() },
-    { id: 'admin-latest', publication_id: 'p2', source_version: 'v2', student_email: 'riley@example.invalid', score: 4, max_score: 4, is_test: true, submitted_at: '2999-01-01T00:00:00Z' },
-  )
+  fixture.records.deliveryParticipation = [
+    {publication_id:'p1',block:'bsit-1a',expected:2,completed:1},
+    {publication_id:'p2',block:'bsit-1a',expected:2,completed:1},
+  ]
   const term = encodeURIComponent('2026-2027|1st Semester')
   await page.goto(`/#/syllabi-delivery?term=${term}`)
-  await expect(page.getByRole('heading', { name: 'Syllabi & Delivery', exact: true })).toBeVisible()
-  const tabs = page.getByRole('navigation', { name: 'Monitor views' })
-  const overview = page.getByRole('region', { name: 'Syllabus and delivery by course', exact: true })
-  const overviewRow = overview.getByRole('row').filter({ hasText: 'IT 102' }).filter({ hasText: 'Alex Sample Instructor' })
-  await expect(overviewRow).toContainText('1')
-  const classes = page.getByRole('region', { name: 'Instructor delivery and access by class', exact: true })
-  const row = classes.getByRole('row').filter({ hasText: 'IT 102' }).filter({ hasText: 'Alex Sample Instructor' })
-  await expect(row).toContainText('Alex Sample Instructor')
-  await expect(row.getByRole('cell').nth(4)).toHaveText('1')
-  await expect(row.getByRole('cell').nth(6)).toHaveText('1')
-  await expect(row.getByRole('cell').nth(7)).toContainText(/Week \d+ of 18/)
-  await expect(classes.getByRole('columnheader', { name: 'Assessment attempts', exact: true })).toBeVisible()
-  await expect(classes.getByRole('columnheader', { name: /Score|Grade/i })).toHaveCount(0)
-  await tabs.getByRole('button', { name: 'Instructor course loads', exact: true }).click()
+  const table = page.getByRole('region', { name: 'Course delivery progress', exact: true })
+  await expect(table.getByRole('row').filter({hasText:'IT 102'})).toContainText('2 of 4')
+  await expect(table.getByRole('columnheader', { name: /Score|Grade/i })).toHaveCount(0)
+  await page.goto(`/#/dashboard?tab=loads&term=${term}`)
   await page.reload()
-  await expect(tabs.getByRole('button', { name: 'Instructor course loads', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('heading', { name: 'Instructor course loads', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
   expect(fixture.commands).toHaveLength(0)

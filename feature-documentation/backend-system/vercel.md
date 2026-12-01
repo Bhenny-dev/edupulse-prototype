@@ -234,3 +234,7 @@ This release uses the existing academic block commands, workspace saves and Oper
 ## Pulse provider status — 30 November 2026
 
 Commit `686a377434a7ae10c7c80682ad7f654eff8bec09` was deployed from the reviewed remote `main` archive as `dpl_6Xq3HwjYMteRK4jQEuFoZNVmYzVt`. Vercel reported **READY** and listed `edupulse-prototype.vercel.app` as its production alias; the alias returned HTTP 200 and public health returned version 0.4.0. No migration, shared provider credential, billing or environment change was made. The provider-status path reads only the signed-in account's safe saved-connection metadata; no Gemini inference was run. Local and hosted native verification passed 602 tests; the broad local browser run was interrupted after 62 cases with four failures in existing baseline UI scenarios. See the [release validation](../versions/2026-11-30-pulse-provider-status/validation/results.md).
+
+### Staff course delivery table
+
+Apply migration `20261201090000_staff_delivery_progress.sql` before deploying the matching application. The existing academic read path supplies the aggregate to the management page. Verify Ready and inspect the canonical alias after deploying remote main.

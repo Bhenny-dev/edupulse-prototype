@@ -471,3 +471,7 @@ An instructor may teach several classes on one day. Their meetings must occupy d
 ## 30 November 2026 ? Verified source passages in instructor drafts
 
 Each new sourced section or assessment item carries an exact excerpt located in the evidence supplied to generation. Teaching citations identify the retained reference. Topic assessment citations identify a covered lesson section or readable file. Private AI metadata holds these excerpts so the learner projection retains its answer-review boundary. An explicit limited-source draft retains its coverage warning. A corrected or older draft may lack a verified excerpt.
+
+### 1 December 2026 - Course delivery progress table
+
+Syllabi & Delivery uses one course table with assessment participation, material access and combined progress. It replaces the Overview, Instructor course loads and Alerts tabs. Staff retain load management through Home and Instructors.

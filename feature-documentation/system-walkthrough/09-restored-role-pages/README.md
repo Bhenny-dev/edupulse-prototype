@@ -34,8 +34,7 @@ Dates constrain recorded events; student search/progress filters affect the list
 
 | View | Capture | Sections |
 | --- | --- | --- |
-| **Syllabus & Delivery** | ![Combined syllabus and delivery](13-monitor-syllabus-status.png) | One set of saved stations and released courseware charts, consistent filtered counters, a combined readiness/coverage table with CSV, course details and an optional released-title list. Distinct course instances remain separate; approval stays offline. |
-| **Alerts** | ![Readiness alerts](16-monitor-alerts.png) | Actual inactive-syllabus, missing-roster or missing-publication gaps; no scheduled deadline is assumed. |
+| **Syllabi & Delivery** | ![Course delivery progress](13-monitor-syllabus-status.png) | Course rows with assessment participation, material access and combined progress. |
 | **Course loads** | ![Course loads](17-course-loading.png) | Course catalog, instructor assignments, block counts, schedule openings and row actions. |
 | **Instructors** | ![Instructor records](18-instructor-delivery.png) | Instructor account directory with links to the selected instructor's Dashboard loads. |
 
@@ -119,7 +118,7 @@ Academic records remain loaded across navigation and browser focus. Another-tab 
 
 ### Combined oversight and teaching-week accuracy
 
-The two former syllabus/delivery tabs now share one **Syllabus & Delivery** view. [Manual 29](../../system-manual/29-combined-oversight/README.md) explains released/planned coverage, filters, distinct course identities and retained role controls. Current monitor and Course Loading captures use controlled records. The refreshed offline-review image preserves its original sample correction; no request was sent or approved.
+**Syllabi & Delivery** presents one course progress table. [Manual 29](../../system-manual/29-combined-oversight/README.md) explains participation counts, course search and term selection. Current monitor and Course Loading captures use controlled records. The refreshed offline-review image preserves its original sample correction; no request was sent or approved.
 
 ### Radar coverage and roster labels
 

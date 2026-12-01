@@ -15,7 +15,7 @@ export default defineAgent({
     {
       key: 'syllabus-status', label: 'Which syllabi still need attention?',
       steps: [
-        { title: 'Open Syllabus & Delivery', body: 'Review the displayed example statuses by instructor. Confirm current institutional status with the syllabus owner.' },
+        { title: 'Open Syllabus & Delivery', body: 'Read assessment submissions and material access by course for the selected term.' },
         { title: 'Look for "not routed"', body: 'Those are still drafted or checked — they haven\'t even started the offline signatory route yet.' },
         { title: 'Follow up directly', body: 'The approval itself happens outside the system, so a nudge to the instructor is the next step, not an in-app action.' },
       ],
@@ -23,7 +23,7 @@ export default defineAgent({
     {
       key: 'delivery', label: 'How is delivery tracking?',
       steps: [
-        { title: 'Open Syllabus & Delivery', body: 'Compare saved syllabus stations and released courseware in the combined view. Preview charts illustrate sample records.' },
+        { title: 'Open Syllabus & Delivery', body: 'Read assessment submissions, material access and overall course progress by course.' },
         { title: 'Check outline-week coverage', body: 'Coverage counts planned teaching weeks with at least one released item. It does not prove every activity is complete or establish lateness without a confirmed schedule.' },
       ],
     },

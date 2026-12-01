@@ -278,8 +278,7 @@ test('dean and program coordinator', async ({ page }) => {
   await signIn(page, 'Dean')
   const f = '03-dean-and-associate-dean'
   await run(page, 'dean', [
-    { folder: f, name: '04-monitor-syllabus-status', title: 'Monitor - Syllabus & Delivery', path: '/monitor?tab=overview', fullPage: true },
-    { folder: f, name: '07-monitor-alerts', title: 'Monitor · Alerts', path: '/monitor?tab=alerts', fullPage: true },
+    { folder: f, name: '04-monitor-syllabus-status', title: 'Course delivery progress', path: '/syllabi-delivery', fullPage: true },
     { folder: f, name: '11-pulse-on-course-loading', title: 'Pulse focused on Course Loading', path: '/course-loading?tab=assign', act: async p => { await p.getByRole('button', { name: 'Open Pulse assistant' }).click(); await p.getByRole('button', { name: 'Pulse options', exact: true }).click(); await p.getByRole('button', { name: 'Guide this page' }).click() } },
   ])
 })

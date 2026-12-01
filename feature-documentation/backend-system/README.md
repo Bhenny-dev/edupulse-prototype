@@ -849,3 +849,7 @@ The course-loading workbook reader preserves the faculty sheet's printed `SC_ID`
 ### Schedule course types
 
 The Schedule filter uses the existing authorized academic response. Where available, a term catalog classification takes precedence over the bundled curriculum and recognized legacy timetable codes. Filtering does not change access scope or write class records. The selected type is a URL parameter.
+
+### Staff course delivery progress
+
+Migration `20261201090000_staff_delivery_progress.sql` adds publication/block participation totals for the Dean and Program Coordinator. The database counts current unsuspended enrollments and distinct learner actions, excludes Admin demonstrations and superseded assessment attempts, and emits counts without scores, answers or learner identities. Verified Admin support reads the same data through the current subject's management gateway. The table includes a scheduled block only once its delivery window opens.

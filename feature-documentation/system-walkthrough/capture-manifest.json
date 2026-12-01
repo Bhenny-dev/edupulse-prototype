@@ -798,15 +798,7 @@
       "role": "dean",
       "folder": "03-dean-and-associate-dean",
       "file": "04-monitor-syllabus-status.png",
-      "title": "Monitor - Syllabus & Delivery",
-      "route": "/dashboard",
-      "ok": true
-    },
-    {
-      "role": "dean",
-      "folder": "03-dean-and-associate-dean",
-      "file": "07-monitor-alerts.png",
-      "title": "Monitor · Alerts",
+      "title": "Course delivery progress",
       "route": "/dashboard",
       "ok": true
     },

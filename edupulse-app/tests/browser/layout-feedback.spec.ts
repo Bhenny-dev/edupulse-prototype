@@ -30,7 +30,7 @@ test('unique Home and Assessments destinations remain in primary navigation',asy
  test.setTimeout(90000) // Three sign-ins share this budget, each after two landing-page loads that now play the opening (it plays on every load at the top).
  for(const [persona,name,path] of [['Student','Practice Assessments','assessment'],['Dean','Home','dashboard'],['Assoc. Dean','Home','dashboard']]){
   await page.goto('/');await page.getByRole('button',{name:persona,exact:true}).click();await expect(page).toHaveURL(/#\/dashboard/);await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible();if(info.project.name==='mobile')await page.getByRole('button',{name:'Open menu',exact:true}).click();await page.getByRole('link',{name,exact:true}).click();await expect(page).toHaveURL(new RegExp('#/'+path));await expect(page.locator('.app-sidebar')).toHaveCount(0)
-  if(persona!=='Student'){await page.goto('/#/monitor');for(const [label,key] of [['Overview','overview'],['Alerts','alerts']]){const button=page.getByRole('navigation',{name:'Monitor views'}).getByRole('button',{name:label,exact:true});await button.click();await expect(button).toHaveAttribute('aria-pressed','true');await expect(page).toHaveURL(new RegExp('tab='+key));await expect(page).toHaveURL(/#\/syllabi-delivery/)}}
+  if(persona!=='Student'){await page.goto('/#/monitor');await expect(page.getByRole('heading',{name:'Course delivery progress'})).toBeVisible();await expect(page).toHaveURL(/#\/syllabi-delivery/)}
   await page.evaluate(()=>{localStorage.removeItem('edupulse_user')});await page.goto('/');await page.reload()
  }
 })

@@ -24,15 +24,9 @@ Ask Pulse for help loading courses to get the current workflow and an **Open Cou
 
 ## 4. Syllabus and delivery oversight
 
-![Syllabus and delivery overview](04-monitor-syllabus-status.png)
+![Course delivery progress](04-monitor-syllabus-status.png)
 
-**Syllabus & Delivery** retains the term-wide charts, course filters and coverage table. Open **View course** on the instructor dashboard for the selected course's block delivery, roster, retained syllabus file and teaching contents. [Course delivery detail](../../system-manual/36-dean-activity-records/README.md#assign-and-review-courses-from-dashboard)
-
-## 7. Alerts
-
-![Readiness and delivery alerts](07-monitor-alerts.png)
-
-The **Alerts** dashboard view lists course readiness gaps from the available records.
+**Syllabi & Delivery** shows one row per course and term, with assessments taken, materials accessed and overall course progress. Select a term, search the table or download the displayed counts. Open **Instructors** to review a particular instructor's load list and class details. [Course delivery guide](../../system-manual/29-combined-oversight/README.md)
 
 ## 8. Course records
 

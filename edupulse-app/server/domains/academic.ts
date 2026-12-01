@@ -153,6 +153,17 @@ export async function readAcademic(identity: Identity) {
     if (error || !Array.isArray(data)) throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Your class delivery times could not be verified. Retry when connected.')
     rows.push(['publications', data])
   }
+  let deliveryParticipation: unknown[] | undefined
+  if (identity.role === 'dean' || identity.role === 'associate_dean') {
+    try {
+      const counts = managementSupport
+        ? await managementSupport('delivery_participation')
+        : (await client.rpc('edupulse_delivery_participation')).data
+      if (Array.isArray(counts)) deliveryParticipation = counts
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 403) throw failure
+    }
+  }
   let faculty = []
   if (['dean','associate_dean','admin'].includes(identity.role)) {
     if (managementSupport) {
@@ -195,7 +206,7 @@ export async function readAcademic(identity: Identity) {
     if (meetings.error || !Array.isArray(meetings.data)) scheduleError = 'Your class schedule could not be loaded. Retry when connected.'
     else classSchedule = meetings.data
   }
-  const result={ mode: 'cloud', serverNow: new Date().toISOString(), attempts: [], accesses: [], enrollments:[] as Record<string,unknown>[], faculty, homeBlock:home?.data||null,assignedCourses:assigned?.data||[], classSchedule, ...(scheduleError ? { scheduleError } : {}), ...Object.fromEntries(rows), ...classroom, ...(directory ? { directory } : {}), ...(directoryError ? { directoryError } : {}) }
+  const result={ mode: 'cloud', serverNow: new Date().toISOString(), attempts: [], accesses: [], enrollments:[] as Record<string,unknown>[], faculty, homeBlock:home?.data||null,assignedCourses:assigned?.data||[], classSchedule, ...(scheduleError ? { scheduleError } : {}), ...Object.fromEntries(rows), ...(deliveryParticipation ? { deliveryParticipation } : {}), ...classroom, ...(directory ? { directory } : {}), ...(directoryError ? { directoryError } : {}) }
   if(['dean','associate_dean','instructor'].includes(identity.role))result.enrollments=await academicStudentYears(client,result.enrollments as Record<string,unknown>[])
   return result
 }

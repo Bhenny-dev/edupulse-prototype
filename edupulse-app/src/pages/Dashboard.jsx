@@ -7,10 +7,8 @@ import {recordsForLoadTerm} from '../utils/loadTerms'
 import AcademicSyncStatus from '../components/academic/AcademicSyncStatus'
 import SystemAdminDashboard from './SystemAdminDashboard'
 import InstructorHome from '../components/classroom/InstructorHome'
-import AcademicManagement from '../components/academic/AcademicManagement'
 import StaffCourseLoads from '../components/academic/StaffCourseLoads'
-import { useAcademicTabs } from '../components/academic/AcademicUI'
-import { accountManagementModel, accountStudentModel } from './dashboardModels'
+import { accountStudentModel } from './dashboardModels'
 import { previewInstructorModel, previewStudentModel } from './dashboardPreview'
 import { deanPreview } from '../components/academic/deanPreview'
 import AcademicPortal from '../components/academic/AcademicPortal'
@@ -72,21 +70,13 @@ function RecentActivity({ items }) {
   </div>
 }
 
-const STAFF_VIEWS = [['loads', 'Instructor course loads'], ['overview', 'Syllabus & Delivery'], ['alerts', 'Alerts']]
 function StaffDashboard({ data, loaded, actions, status, term }) {
   const { user } = useAuth()
-  const { key, nav } = useAcademicTabs({ items: STAFF_VIEWS, label: 'Monitor views', fallback: 'loads' })
   return (
-    <div className="container academic-portal" data-pulse-zone={key === 'loads' ? 'course-loading' : 'monitor'} data-pulse-target="Dashboard">
+    <div className="container academic-portal" data-pulse-zone="course-loading" data-pulse-target="Dashboard">
       <PageHeader title={`${user?.title} Dashboard`} subtitle={user.authenticated ? 'Course loading and instructor oversight' : 'Preview sample records'} actions={actions} />
       {status}
-      {loaded && <>
-        {nav}
-        {key === 'loads' ? <StaffCourseLoads data={data} {...term} canInspect={user.authenticated} /> : <>
-          <AcademicManagement data={data} view="monitor" monitorTab={key} />
-          <div className="mt-24"><RecentActivity items={accountManagementModel(data).activity} /></div>
-        </>}
-      </>}
+      {loaded && <StaffCourseLoads data={data} {...term} canInspect={user.authenticated} />}
     </div>
   )
 }
@@ -342,9 +332,10 @@ function StaffHomeRoute() {
   const [params] = useSearchParams()
   const oldTab = params.get('tab')
   const oldLoadsView = params.has('instructor') || params.has('loads')
-  if (['loads', 'overview', 'alerts'].includes(oldTab || '') || oldLoadsView) {
+  if (oldTab === 'loads' || oldLoadsView) return <AccountDashboard />
+  if (['overview', 'alerts'].includes(oldTab || '')) {
     const query = new URLSearchParams(params)
-    query.set('tab', ['overview', 'alerts'].includes(oldTab || '') ? oldTab : 'loads')
+    query.delete('tab')
     return <Navigate to={`/syllabi-delivery?${query}`} replace />
   }
   return <AcademicPortal view="records" />

@@ -6904,6 +6904,78 @@
       "reviewedAt": "2026-12-01T10:26:19.188Z",
       "method": "Rechecked the calendar and filter controls after the navigation correction.",
       "captureRun": "2026-12-01T10-25-20-764Z-95f4494c"
+    },
+    {
+      "path": "feature-documentation/system-manual/29-combined-oversight/associate_dean-overview.png",
+      "sha256": "3e95d4bdeda56512766b517e0c3be5bef573edf0ff830b0da812edd48f5036a9",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T11:40:59.436Z",
+      "method": "Visually checked course rows, participation columns and the phone light and dark layouts.",
+      "captureRun": "2026-12-01T11-39-48-243Z-86279916"
+    },
+    {
+      "path": "feature-documentation/system-manual/29-combined-oversight/dean-overview.png",
+      "sha256": "b95bf81c246f665abf50155f323be079ea0bbd3cdb27a653d3b2fd699fad3dad",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T11:40:59.441Z",
+      "method": "Visually checked course rows, participation columns and the phone light and dark layouts.",
+      "captureRun": "2026-12-01T11-39-48-243Z-86279916"
+    },
+    {
+      "path": "feature-documentation/system-manual/29-combined-oversight/mobile-associate_dean-overview.png",
+      "sha256": "78cdb4da5111158192717b56bf41ca3dc2f1c142ac9895aafd22d1134b24a5c3",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T11:40:59.442Z",
+      "method": "Visually checked course rows, participation columns and the phone light and dark layouts.",
+      "captureRun": "2026-12-01T11-39-48-243Z-86279916"
+    },
+    {
+      "path": "feature-documentation/system-manual/29-combined-oversight/mobile-dark-associate_dean-overview.png",
+      "sha256": "2f41c00549fc40026b0f4140bf878f4c62964ac34e450a7b723126e9235ca0e1",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T11:40:59.443Z",
+      "method": "Visually checked course rows, participation columns and the phone light and dark layouts.",
+      "captureRun": "2026-12-01T11-39-48-243Z-86279916"
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/04-monitor-syllabus-status.png",
+      "sha256": "5d1c509e9d95b1421ab915fc1d40bd01bd48d609eadf27e7be0799afe3be18a6",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T11:40:59.443Z",
+      "method": "Visually checked course rows, participation columns and the phone light and dark layouts.",
+      "captureRun": "2026-12-01T11-39-48-243Z-86279916"
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/08-authenticated-records/06-associate-dean-oversight.png",
+      "sha256": "3e95d4bdeda56512766b517e0c3be5bef573edf0ff830b0da812edd48f5036a9",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T11:40:59.444Z",
+      "method": "Visually checked course rows, participation columns and the phone light and dark layouts.",
+      "captureRun": "2026-12-01T11-39-48-243Z-86279916"
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/09-restored-role-pages/13-monitor-syllabus-status.png",
+      "sha256": "b95bf81c246f665abf50155f323be079ea0bbd3cdb27a653d3b2fd699fad3dad",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T11:40:59.445Z",
+      "method": "Visually checked course rows, participation columns and the phone light and dark layouts.",
+      "captureRun": "2026-12-01T11-39-48-243Z-86279916"
+    },
+    {
+      "path": "feature-documentation/system-manual/12-interface-and-loading/09-mobile-delivery-progress.png",
+      "sha256": "a8af99dd6cc68db6ee44292f55925e73a3a446989760cde206bb04cf579eace2",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T11:40:59.446Z",
+      "method": "Visually checked course rows, participation columns and the phone light and dark layouts.",
+      "captureRun": "2026-12-01T11-39-48-243Z-86279916"
+    },
+    {
+      "path": "feature-documentation/system-manual/29-combined-oversight/preview-combined.png",
+      "sha256": "790702e4c338deb499bf211e2642e7be4d8fc132d96807a67862e791791c258d",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T11:40:59.447Z",
+      "method": "Visually checked course rows, participation columns and the phone light and dark layouts.",
+      "captureRun": "2026-12-01T11-39-48-243Z-86279916"
     }
   ]
 }

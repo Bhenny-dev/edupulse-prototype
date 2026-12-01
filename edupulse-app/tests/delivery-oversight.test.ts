@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { courseDelivery } from '../src/components/academic/deliveryOversight.js'
+import { courseDelivery, deliveryProgressRows } from '../src/components/academic/deliveryOversight.js'
 import { courseAssignments } from '../src/components/academic/deanRecordModel.js'
 import type { AcademicData } from '../src/components/academic/academicData.js'
 
@@ -47,4 +47,21 @@ test('delivery uses the bound syllabus and excludes another teaching copy of the
   const separate = assignments.find(item => item.key === 'separate')!
   assert.equal(courseDelivery(data, separate, now).releasedItems, 1)
   assert.equal(courseDelivery(data, { ...separate, instructorId: 't2' }, now).syllabus, undefined)
+})
+
+test('course progress combines opened block windows and excludes future or hidden work', () => {
+  const rows = deliveryProgressRows({...data,deliveryParticipation:[
+    {publication_id:'p1',block:'a',expected:2,completed:1},
+    {publication_id:'p1-scheduled',block:'b',expected:2,completed:2},
+    {publication_id:'p2',block:'a',expected:2,completed:1},
+    {publication_id:'p3',block:'a',expected:4,completed:0},
+    {publication_id:'p2',block:'c',expected:4,completed:0},
+    {publication_id:'p4',block:'a',expected:4,completed:0},
+    {publication_id:'p5',block:'a',expected:4,completed:0},
+    {publication_id:'other-pub',block:'a',expected:1,completed:1},
+  ], publications:data.publications.map(item=>item.id === 'p2'?{...item,type:'assessment'}:item)}, null, '2026-2027|1st Semester',now)
+  assert.equal(rows.length,1)
+  assert.deepEqual(rows[0].assessments,{expected:2,completed:1})
+  assert.deepEqual(rows[0].materials,{expected:5,completed:4})
+  assert.deepEqual(rows[0].overall,{expected:7,completed:5})
 })

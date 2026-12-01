@@ -56,6 +56,7 @@ function AcademicSession({ children, user,authLoading }) {
             clockOffset:Number.isFinite(Date.parse(records.serverNow))?Date.parse(records.serverNow)-Date.now():0,
             // Dean-only account directory (object) and its unavailable notice travel with the records.
             ...(records.directory && typeof records.directory === 'object' && !Array.isArray(records.directory) ? { directory: records.directory } : {}),
+            ...(Array.isArray(records.deliveryParticipation)?{deliveryParticipation:records.deliveryParticipation}:{}),
             ...(typeof records.classroomError==='string'?{classroomError:records.classroomError}:{}),
             ...(typeof records.scheduleError==='string'?{scheduleError:records.scheduleError}:{}),
             ...(typeof records.directoryError === 'string' ? { directoryError: records.directoryError } : {}) }, loaded: true });setRefreshAvailable(false)}

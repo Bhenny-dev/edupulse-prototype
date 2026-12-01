@@ -132,7 +132,7 @@ function CourseEntry() {
 function MonitorRedirect() {
   const { search } = useLocation()
   const query = new URLSearchParams(search)
-  if (!['alerts', 'loads'].includes(query.get('tab') || '')) query.set('tab', 'overview')
+  query.delete('tab')
   return <Navigate to={`/syllabi-delivery?${query}`} replace />
 }
 
