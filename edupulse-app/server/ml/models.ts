@@ -62,10 +62,10 @@ async function download(spec: ModelSpec, file: string, target: string) {
 
 /** Returns verified model files, downloading pinned revisions only when absent. */
 export async function loadModelFiles(spec: ModelSpec): Promise<Record<string, Buffer>> {
-  const files: Record<string, Buffer> = {}
-  for (const [file, expected] of Object.entries(spec.files)) {
+  const entries = await Promise.all(Object.entries(spec.files).map(async ([file, expected]) => {
     const bundled = join(bundledDir(), spec.id, file), cached = join(cacheDir(), spec.id, file)
-    files[file] = await readVerified(bundled, expected) ?? await readVerified(cached, expected) ?? await download(spec, file, cached)
-  }
-  return files
+    const bytes = await readVerified(bundled, expected) ?? await readVerified(cached, expected) ?? await download(spec, file, cached)
+    return [file, bytes] as const
+  }))
+  return Object.fromEntries(entries)
 }
