@@ -1,5 +1,5 @@
 import { LoadingStatus, Spinner } from '../ui/LoadingFeedback'
-import { Fragment, useEffect, useId, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CalendarClock, ChevronDown, ClipboardCheck, FileText, Megaphone, Pencil, Plus, Trash2, X } from 'lucide-react'
 import ModalLayer from '../ui/ModalLayer'
 import PageModal from '../ui/PageModal'
@@ -31,11 +31,8 @@ const blank = { title: '', body: '', block: '', week: '', topic_id: '', placemen
 const topicsFor = row => row && !isOutlineExam(row) ? weekTopics(row) : []
 const itemKind = item => item.type === 'assessment' ? 'Assessment' : item.content?.submissionOnly ? 'Submission bin' : 'Teaching material'
 
-function Composer({ course, rows, initial, onCancel, onSaved }) {
+function Composer({ course, rows, draft, setDraft, authorName, onCancel, onSaved }) {
   const records = useAcademicRecords()
-  const [draft, setDraft] = useState(() => ({
-    ...blank, ...initial, block: initial.id ? initial.block || '' : course.block || '', week: initial.week ? String(initial.week) : '',
-  }))
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
   const topics = topicsFor(rows.find(row => row.week === Number(draft.week)))
   const topicId = topics.some(topic => topic.id === draft.topic_id) ? draft.topic_id : ''
@@ -51,8 +48,16 @@ function Composer({ course, rows, initial, onCancel, onSaved }) {
     } catch (failure) { setError(failure.message); setBusy(false) }
   }
   const label = draft.id ? 'Edit announcement' : 'New announcement'
-  return <ModalLayer onDismiss={() => { if (!busy) onCancel() }}><section className="modal-content class-dialog class-announcement-dialog" role="dialog" aria-modal="true" aria-label={label}>
-    <div className="modal-header"><h2>{label}</h2><button type="button" className="modal-close" aria-label="Close" disabled={busy} onClick={onCancel}><X size={20} aria-hidden="true" /></button></div>
+  const selectedTopic = topics.find(topic => topic.id === topicId)
+  const positionLabel = !draft.week ? 'At the top of the class Stream' : `${draft.placement === 'before' ? 'Before' : 'In'} ${selectedTopic ? `${selectedTopic.title}, Week ${draft.week}` : `Week ${draft.week}`}`
+  return <section className="class-announcement-editor" aria-label={label}>
+    <div className="class-announcement-editor-heading"><h3>{label}</h3><button type="button" className="btn btn-ghost btn-sm" aria-label="Close announcement editor" disabled={busy} onClick={onCancel}><X size={18} aria-hidden="true" /></button></div>
+    <p className="class-announcement-position"><strong>Display position</strong><span>{positionLabel}</span></p>
+    <article className="class-post class-announcement-preview" aria-label="Announcement preview">
+      <header className="class-post-header"><span className="class-avatar" aria-hidden="true"><Megaphone size={16} /></span><div><h3>{draft.title || 'Announcement preview'}</h3><span className="text-sm text-muted">{authorName} · Preview</span></div></header>
+      <div className="class-post-meta"><span className="class-chip">{draft.block ? `Block ${draft.block}` : 'All block sections'}</span>{draft.week && <span className="class-chip">{draft.placement === 'before' ? 'Before ' : ''}{selectedTopic ? `${selectedTopic.title} · Week ${draft.week}` : `Week ${draft.week}`}</span>}</div>
+      <p className="class-post-body">{draft.body || 'Your announcement will appear here after posting.'}</p>
+    </article>
     <form className="class-composer" onSubmit={save} aria-label={label}>
     <div className="form-row">
       {course.blocks.length !== 1 && <label className="form-label">For<select className="form-input" value={draft.block} disabled={busy} onChange={event => set('block', event.target.value)}><option value="">All block sections</option>{course.blocks.map(block => <option key={block} value={block}>Block {block}</option>)}</select></label>}
@@ -69,7 +74,7 @@ function Composer({ course, rows, initial, onCancel, onSaved }) {
     {error && <p role="alert">{error}</p>}
     <div className="class-composer-actions"><button type="button" className="btn btn-ghost" disabled={busy} onClick={onCancel}>Cancel</button><button aria-busy={Boolean(busy)} className="btn btn-primary" disabled={busy || !draft.title.trim()}>{Boolean(busy) && <Spinner />}{busy ? 'Saving...' : draft.id ? 'Save changes' : 'Post'}</button></div>
     </form>
-  </section></ModalLayer>
+  </section>
 }
 
 function Upcoming({ course, syllabus, data }) {
@@ -85,30 +90,68 @@ function Upcoming({ course, syllabus, data }) {
 export default function ClassStream({ course, syllabus, plan, data, readOnly = false, highlight, onOpenIntake, authoring }) {
   const { user } = useAuth(), records = useAcademicRecords(), heading = useId()
   const scope = `class:${course.id}:${course.block}`
-  const posts = classAnnouncements(data, course)
+  const posts = useMemo(() => classAnnouncements(data, course), [data, course])
   const { rows, weeks: plannedWeeks, hasDeliveries } = plan
-  const weeks = classStreamWeekOrder({ weeks: plannedWeeks, posts, data, course, syllabus, now: recordsNow(data) })
-  const current = records.projectionCurrent
-  const progress = useMemo(() => streamParticipation(data), [data])
   const [composer, setComposer] = useWorkspaceViewState(`${scope}:stream-composer`, null)
   const [menu, setMenu] = useWorkspaceViewState(`${scope}:stream-menu`, null)
   const [itemMenu, setItemMenu] = useWorkspaceViewState(`${scope}:stream-item-menu`, null)
   const [removeId, setRemoveId] = useWorkspaceViewState(`${scope}:stream-delete`, null)
   const [readerId, setReaderId] = useWorkspaceViewState(`course:stream-${course.id}:${course.block}:reader`, null)
   const [openTopics, setOpenTopics] = useWorkspaceViewState(`${scope}:stream-topics`, () => new Set())
+  const [draft, setDraft] = useState(blank)
+  const draftTarget = useRef(null)
+  const position = /^new:(\d{1,2}):(.*)$/.exec(composer || '')
+  const row = position && rows.find(row => row.week === Number(position[1]))
+  const editingPost = !position && composer && composer !== 'new' ? posts.find(post => post.id === composer) : null
+  const editing = !readOnly && (composer === 'new' ? draft : position
+    ? row && (!position[2] || topicsFor(row).some(topic => topic.id === position[2])) && { week: row.week, topic_id: position[2] }
+    : editingPost)
+  const isEditing = Boolean(editing)
+  const editingExisting = Boolean(editingPost && editing)
+  const draftRow = rows.find(item => item.week === Number(draft.week))
+  const draftTopicId = topicsFor(draftRow).some(topic => topic.id === draft.topic_id) ? draft.topic_id : ''
+  const draftTopicKey = draft.week && draftTopicId ? `${draft.week}:${draftTopicId}` : null
+  const weeks = classStreamWeekOrder({
+    weeks: plannedWeeks,
+    posts: editing && draft.week ? [...posts, { week: Number(draft.week) }] : posts,
+    data, course, syllabus, now: recordsNow(data),
+  })
+  const current = records.projectionCurrent
+  const progress = useMemo(() => streamParticipation(data), [data])
   const highlightedPost = posts.find(post => post.id === highlight)
   const highlightedKey = highlightedPost?.topic_id ? `${highlightedPost.week}:${highlightedPost.topic_id}` : null
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
   const readPublication = current && plannedWeeks.flatMap(week => week.entries).find(item => item.publication?.id === readerId && item.publication.content)?.publication
   const removing = !readOnly && posts.find(post => post.id === removeId)
-  const position = /^new:(\d{1,2}):(.*)$/.exec(composer || '')
-  const row = position && rows.find(row => row.week === Number(position[1]))
-  const editing = !readOnly && (composer === 'new' ? blank : position
-    ? row && (!position[2] || topicsFor(row).some(topic => topic.id === position[2])) && { week: row.week, topic_id: position[2] }
-    : posts.find(post => post.id === composer))
+  const draftForTarget = useCallback(target => {
+    if (target === 'new') return { ...blank, block: course.block || '' }
+    const targetPosition = /^new:(\d{1,2}):(.*)$/.exec(target || '')
+    if (targetPosition) return { ...blank, block: course.block || '', week: targetPosition[1], topic_id: targetPosition[2] }
+    const post = posts.find(item => item.id === target)
+    return post ? { ...blank, ...post, block: post.block || '', week: post.week ? String(post.week) : '', attachments: post.attachments || [] } : null
+  }, [course.block, posts])
+  const renderComposer = () => editing && <Composer key={composer} course={course} rows={rows} draft={draft} setDraft={setDraft} authorName={user?.name}
+    onCancel={() => setComposer(null)} onSaved={message => { setComposer(null); setNotice(message) }} />
+  const streamPosts = editingExisting ? posts.filter(post => post.id !== composer) : posts
   useEffect(() => {
     if (highlightedKey) setOpenTopics(previous => previous.has(highlightedKey) ? previous : new Set(previous).add(highlightedKey))
   }, [highlightedKey, setOpenTopics])
+  useEffect(() => {
+    if (draftTarget.current === composer) return
+    if (!composer) {
+      draftTarget.current = null
+      setDraft(blank)
+      return
+    }
+    const initial = draftForTarget(composer)
+    if (initial) {
+      draftTarget.current = composer
+      setDraft(initial)
+    }
+  }, [composer, draftForTarget])
+  useEffect(() => {
+    if (isEditing && draftTopicKey) setOpenTopics(previous => previous.has(draftTopicKey) ? previous : new Set(previous).add(draftTopicKey))
+  }, [isEditing, draftTopicKey, setOpenTopics])
   useEffect(() => {
     if (highlight) document.getElementById(`announcement-${highlight}`)?.focus()
   }, [highlight, posts.length, openTopics])
@@ -118,7 +161,11 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
     catch (failure) { setError(failure.message) } finally { setBusy(false) }
   }
   const ready = syllabus && ['active', 'approved_uploaded'].includes(syllabus.status) && !syllabus.suspended
-  const compose = target => { setComposer(target); setNotice('') }
+  const compose = target => {
+    const initial = draftForTarget(target)
+    if (initial) { draftTarget.current = target; setDraft(initial) }
+    setComposer(target); setNotice('')
+  }
   const announce = (weekRow, topic) => !readOnly && weekRow && <button type="button" className="btn btn-ghost btn-sm" aria-label={topic ? `Announce for ${topic.title}, Week ${weekRow.week}` : `Announce for Week ${weekRow.week}`} onClick={() => compose(`new:${weekRow.week}:${topic?.id || ''}`)}><Megaphone size={14} aria-hidden="true" />Announce</button>
   const renderPost = (post, topic) => <article key={post.id} tabIndex={-1} id={`announcement-${post.id}`} className={`class-post${highlight === post.id ? ' is-highlighted' : ''}`} aria-labelledby={`${heading}-${post.id}`}>
     <header className="class-post-header"><span className="class-avatar" aria-hidden="true"><Megaphone size={16} /></span><div><h3 id={`${heading}-${post.id}`}>{post.title}</h3><span className="text-sm text-muted">{user?.name} · {when(post.created_at)}{post.updated_at !== post.created_at ? ' (edited)' : ''}</span></div>
@@ -169,8 +216,9 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
       {!ready && !readOnly && <section className="class-post" aria-label="Next step"><h3>Add the approved syllabus</h3><div className="class-composer-actions"><button className="btn btn-primary btn-sm" onClick={onOpenIntake}>Upload approved syllabus</button></div></section>}
       {notice && <p role="status">{notice}</p>}
       {data.classroomError && <p role="status" className="connected-pulse-warning">{data.classroomError}</p>}
-      {!readOnly && <button type="button" className="class-composer-open" onClick={() => compose('new')}><span className="class-avatar" aria-hidden="true">{user?.name?.charAt(0)}</span><span>Announce something to your class</span></button>}
-      {posts.filter(post => !post.week).map(post => renderPost(post))}
+      {!readOnly && !(editing && !draft.week) && <button type="button" className="class-composer-open" onClick={() => compose('new')}><span className="class-avatar" aria-hidden="true">{user?.name?.charAt(0)}</span><span>Announce something to your class</span></button>}
+      {editing && !draft.week && renderComposer()}
+      {streamPosts.filter(post => !post.week).map(post => renderPost(post))}
       {!current && (records.error || !records.online || !records.loading
         ? <p className="text-sm">The latest delivery could not be verified. <button type="button" className="btn btn-secondary btn-sm" onClick={() => void records.load(true)} disabled={!records.online || records.loading}>Retry</button></p>
         : <LoadingStatus label="Updating delivered course content..." />)}
@@ -179,13 +227,15 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
       {weeks.map(week => {
         const { row, groups = [], other = [] } = plannedWeeks.find(plan => plan.week === week) || {}
         const topicIds = new Set(groups.map(group => group.topic.id))
-        const weekly = posts.filter(post => post.week === week)
+        const weekly = streamPosts.filter(post => post.week === week)
         const weekPosts = weekly.filter(post => !topicIds.has(post.topic_id))
         return <div key={week} className="class-stream-group">
           {weekPosts.filter(post => post.placement === 'before').map(post => renderPost(post))}
+          {editing && Number(draft.week) === week && !draftTopicId && draft.placement === 'before' && renderComposer()}
           <section className="class-stream-week" aria-labelledby={`${heading}-week-${week}`}>
             <header className="class-stream-heading"><h2 id={`${heading}-week-${week}`}>Week {week}{row && isOutlineExam(row) ? ' · Examination' : ''}</h2>{announce(row)}</header>
             {weekPosts.filter(post => post.placement !== 'before').map(post => renderPost(post))}
+            {editing && Number(draft.week) === week && !draftTopicId && draft.placement !== 'before' && renderComposer()}
             {groups.map(({ topic, entries }) => {
               const topicPosts = weekly.filter(post => post.topic_id === topic.id)
               if (readOnly && !entries.some(visibleEntry) && !topicPosts.length) return null
@@ -193,6 +243,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
               const open = openTopics.has(key)
               return <Fragment key={topic.id}>
               {open && topicPosts.filter(post => post.placement === 'before').map(post => renderPost(post, topic))}
+              {editing && Number(draft.week) === week && draftTopicId === topic.id && draft.placement === 'before' && renderComposer()}
               <section className="class-stream-topic" aria-label={topic.title}>
                 <div className="class-stream-heading"><h3><button type="button" className="class-topic-toggle" aria-expanded={open} onClick={() => setOpenTopics(previous => {
                   const next = new Set(previous)
@@ -205,6 +256,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => authoring.showPlan(week, topic.id)}>Manage topic</button>
                   </>}</div>
                   {topicPosts.filter(post => post.placement !== 'before').map(post => renderPost(post, topic))}
+                  {editing && Number(draft.week) === week && draftTopicId === topic.id && draft.placement !== 'before' && renderComposer()}
                   {materialWorkGroups(entries.filter(visibleEntry)).map(({ item, followUp }) => <div key={item.id} className="class-stream-group">
                     {renderItem(item, topic)}
                     {followUp.length > 0 && <div className="class-material-work" aria-label={`Work after ${item.title}`}>{followUp.map(entry => renderItem(entry, topic))}</div>}
@@ -223,7 +275,6 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
       {user?.authenticated && !user.supportSubject && <TopicWorkPanel publication={readPublication} teacher readOnly={readOnly}/>}
       {readPublication.type === 'assessment' ? <DeliveredAssessment key={readPublication.id + ":" + readPublication.source_version} publication={readPublication} course={course} data={data} readOnly={readOnly} /> : <DocumentViewer key={readPublication.id} content={{ ...readPublication.content, title: readPublication.title }} embedded readOnly />}
     </PageModal>}
-    {editing && <Composer key={composer} course={course} rows={rows} initial={editing} onCancel={() => setComposer(null)} onSaved={message => { setComposer(null); setNotice(message) }} />}
     {removing && <ModalLayer onDismiss={() => { if (!busy) setRemoveId(null) }}><section className="modal-content class-dialog" role="dialog" aria-modal="true" aria-label="Delete announcement">
       <div className="modal-header"><h2>Delete announcement</h2><button type="button" className="modal-close" aria-label="Close" disabled={busy} onClick={() => setRemoveId(null)}><X size={20} aria-hidden="true" /></button></div>
       <p>Delete "{removing.title}"? Students no longer see it. This cannot be undone.</p>{error && <p role="alert">{error}</p>}

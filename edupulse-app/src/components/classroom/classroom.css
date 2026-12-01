@@ -133,16 +133,20 @@
 .class-stream-item[data-kind="assessment"] { border-inline-start-color: var(--purple-500); }
 .class-stream .class-post { border-inline-start: 4px solid var(--amber-500); }
 .class-stream .class-link-card { border-inline-start: 3px solid var(--green-500); }
-.class-announcement-dialog .class-composer { border: 0; padding: 0; box-shadow: none; }
-.class-announcement-dialog .form-row { margin-bottom: 0; }
-.class-announcement-dialog .form-label { display: grid; gap: 6px; margin: 0; }
-.class-announcement-dialog .form-input { width: 100%; min-width: 0; }
 .class-composer-open { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border: 1px solid var(--gray-200); border-radius: var(--radius-xl); background: var(--white); color: var(--gray-500); cursor: pointer; text-align: left; font: inherit; box-shadow: var(--shadow-3d); }
 .class-composer-open:hover { color: var(--sky-600); }
+.class-announcement-editor { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--sky-200); border-radius: var(--radius-xl); background: var(--sky-50); }
+.class-announcement-editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.class-announcement-editor-heading h3 { font-size: 1rem; }
+.class-announcement-position { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; color: var(--sky-800); font-size: 0.8125rem; }
+.class-announcement-preview { box-shadow: none; border-style: dashed; }
+.class-announcement-editor .class-composer { padding: 0; border: 0; background: transparent; box-shadow: none; }
 .class-avatar { width: 36px; height: 36px; flex: 0 0 36px; border-radius: var(--radius-full); display: grid; place-items: center; font-weight: 700; color: white; background: linear-gradient(135deg, var(--sky-300), var(--sky-500)); }
 .class-composer { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--sky-200); border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--shadow-3d); }
 .class-composer .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .class-composer textarea { min-height: 120px; resize: vertical; }
+.class-composer .form-label { display: grid; gap: 6px; margin: 0; }
+.class-composer .form-input { width: 100%; min-width: 0; }
 .class-composer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .class-post { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--gray-200); border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--shadow-3d); }
 .class-post.is-highlighted { border-color: var(--sky-400); box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18); }
