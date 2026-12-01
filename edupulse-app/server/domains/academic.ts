@@ -16,10 +16,10 @@ async function collectAcademicRows(pageSize: number, readPage: (offset: number) 
 }
 
 export async function academicRows(client: ReturnType<typeof userDb>, table: string) {
-  return collectAcademicRows(500, async offset => {
+  return collectAcademicRows(1000, async offset => {
     let query = client.from(`edupulse_${table}`).select('*')
     for (const key of orderedKeys[table] || ['id']) query = query.order(key)
-    const { data, error } = await query.range(offset, offset + 499)
+    const { data, error } = await query.range(offset, offset + 999)
     if (error || !Array.isArray(data)) throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Academic records could not be loaded completely. Retry when connected; incomplete statistics are not shown.')
     return data
   })
@@ -83,8 +83,8 @@ export const deanCommand = z.discriminatedUnion('action', [
 export async function academicStudentYears(client: ReturnType<typeof userDb>, enrollments: Record<string,unknown>[]) {
   const emails=[...new Set(enrollments.map(row=>String(row.student_email||'').trim().toLowerCase()).filter(Boolean))]
   const years=new Map<string,number>()
-  for(let offset=0;offset<emails.length;offset+=200){
-    const {data,error}=await client.from('edupulse_students').select('email,year_level').eq('active',true).in('email',emails.slice(offset,offset+200))
+  for(let offset=0;offset<emails.length;offset+=500){
+    const {data,error}=await client.from('edupulse_students').select('email,year_level').eq('active',true).in('email',emails.slice(offset,offset+500))
     if(error)throw new ApiError(503,'ACADEMIC_UNAVAILABLE','Registered student year levels could not be verified. Retry when connected.')
     for(const row of data||[])if(Number.isInteger(row.year_level)&&row.year_level>=1&&row.year_level<=4)years.set(String(row.email).toLowerCase(),row.year_level)
   }

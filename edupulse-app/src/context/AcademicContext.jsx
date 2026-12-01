@@ -111,7 +111,7 @@ function AcademicSession({ children, user,authLoading }) {
     const result = await aiRequest('academic', 'POST', input, undefined, options)
     if (alive.current && currentRole.current === role) {
       if(input.operation==='read-publication')setSnapshot(previous=>({...previous,data:{...previous.data,publications:previous.data.publications.map(item=>item.id===result.id&&item.source_version===result.source_version?result:item)}}))
-      else if(input.operation!=='class-join'||input.action!=='lookup')await load(input.operation==='class-join')
+      else if(input.operation!=='class-join'||input.action!=='lookup')void load(input.operation==='class-join')
     }
     return result
   }, [load, role])
