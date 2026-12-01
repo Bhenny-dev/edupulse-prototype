@@ -13,7 +13,7 @@ import { keywordMatch, words, informationalQuestion } from '../src/lib/rag/looku
 import { clarifiedPublicQuestion, conversationSubject, priorPublicResearchTopic, resolvePublicReference, respondsToClarification, selfAccountQuestion } from '../src/lib/rag/conversation.js'
 import { planRequest, allowsPublicResearch, casualConversation } from '../src/lib/rag/plan.js'
 import { checkAppropriateUse } from '../src/lib/rag/policy.js'
-import { courseLoadHelp, explicitWebRequest } from '../src/lib/systemChatPolicy.js'
+import { courseLoadHelp, explicitWebRequest, webTopic } from '../src/lib/systemChatPolicy.js'
 import { quickReply } from '../src/agents/quickReplies.js'
 import { extractiveAnswer, runAgents, type AgentAnswer } from '../src/lib/rag/agents.js'
 import { verifyAnswer } from '../src/lib/rag/verify.js'
@@ -107,7 +107,7 @@ export async function lookupAnswer(input: ChatInput, sources: Evidence[], signal
 const PRONOUN_TOPIC=/^(?:him|her|them|it|this|that|those|these)(?:\s+(?:one|person|people|topic))?$/i
 /** An Internet search the person asked for goes straight to public search: no system search first. */
 async function requestedWebSearch(input:ChatInput,signal:AbortSignal):Promise<AgentAnswer|null> {
-  const topic=publicResearchSubject(input.message)
+  const topic=webTopic(input.message)
   if(!topic||PRONOUN_TOPIC.test(topic))return lookupAnswer(input,[],signal,'web',undefined,'What should I search the Internet for? Name the person or topic, for example “Search the Internet for Jose Rizal”.',true)
   // Account, class and student details never leave EduPulse; those questions use System Search.
   if(accountQuestion(topic)||/\b(?:my|our|mine)\b|@|\b\d{4}-\d-\d{4}\b/i.test(topic))return null
