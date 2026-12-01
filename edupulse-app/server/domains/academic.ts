@@ -154,43 +154,43 @@ export async function readAcademic(identity: Identity) {
     rows.push(['publications', data])
   }
   let deliveryParticipation: unknown[] | undefined
-  if (identity.role === 'dean' || identity.role === 'associate_dean') {
-    try {
-      const counts = managementSupport
-        ? await managementSupport('delivery_participation')
-        : (await client.rpc('edupulse_delivery_participation')).data
-      if (Array.isArray(counts)) deliveryParticipation = counts
-    } catch (failure) {
-      if (failure instanceof ApiError && failure.status === 403) throw failure
-    }
-  }
-  let faculty = []
-  if (['dean','associate_dean','admin'].includes(identity.role)) {
-    if (managementSupport) {
-      const records = await managementSupport('faculty')
-      if (!Array.isArray(records)) throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Faculty records could not be loaded. Retry when connected.')
-      faculty = records
-    } else {
-      const result = await client.rpc('edupulse_faculty')
-      if (result.error) throw new ApiError(503,'ACADEMIC_UNAVAILABLE','Shared faculty records need the baseline-workflow migration.')
-      faculty = result.data || []
-    }
-  }
-  // The Dean directory is additive: an unavailable directory leaves the records readable.
+  let faculty: unknown[] = []
   let directory: unknown, directoryError: string | undefined
   if (['dean', 'associate_dean', 'admin'].includes(identity.role)) {
     const unavailable = 'Instructor and student accounts could not be loaded. Retry when connected.'
-    if (managementSupport) {
-      try { directory = await managementSupport('directory') }
-      catch (failure) {
-        if (failure instanceof ApiError && failure.status === 403) throw failure
-        directoryError = unavailable
-      }
-    } else {
-      const listed = await client.rpc('edupulse_dean_command', { command: { action: 'directory' } })
-      if (listed.error) directoryError = unavailable
-      else directory = listed.data
-    }
+    const [deliveryResult, facultyResult, directoryResult] = await Promise.all([
+      (identity.role === 'dean' || identity.role === 'associate_dean')
+        ? Promise.resolve(managementSupport ? managementSupport('delivery_participation') : client.rpc('edupulse_delivery_participation').then(result => result.data))
+            .then(counts => (Array.isArray(counts) ? counts : undefined))
+            .catch(failure => {
+              if (failure instanceof ApiError && failure.status === 403) throw failure
+              return undefined
+            })
+        : Promise.resolve(undefined),
+      managementSupport
+        ? managementSupport('faculty').then(records => {
+            if (!Array.isArray(records)) throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Faculty records could not be loaded. Retry when connected.')
+            return records
+          })
+        : client.rpc('edupulse_faculty').then(result => {
+            if (result.error) throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Shared faculty records need the baseline-workflow migration.')
+            return result.data || []
+          }),
+      managementSupport
+        ? managementSupport('directory')
+            .then(result => ({ directory: result }))
+            .catch(failure => {
+              if (failure instanceof ApiError && failure.status === 403) throw failure
+              return { directoryError: unavailable }
+            })
+        : client.rpc('edupulse_dean_command', { command: { action: 'directory' } }).then(result =>
+            result.error ? { directoryError: unavailable } : { directory: result.data }
+          ),
+    ])
+    deliveryParticipation = deliveryResult
+    faculty = (facultyResult as unknown[]) || []
+    if (directoryResult && typeof directoryResult === 'object' && 'directory' in (directoryResult as Record<string, unknown>)) directory = (directoryResult as Record<string, unknown>).directory
+    if (directoryResult && typeof directoryResult === 'object' && 'directoryError' in (directoryResult as Record<string, unknown>)) directoryError = (directoryResult as Record<string, unknown>).directoryError as string
   }
   // Class codes and announcements are additive: when they cannot be read, the academic records stay readable.
   let classroom: { classCodes: unknown[]; classJoins: unknown[]; announcements: unknown[]; classroomError?: string } = { classCodes: [], classJoins: [], announcements: [] }
