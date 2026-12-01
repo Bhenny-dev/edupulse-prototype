@@ -707,3 +707,5 @@ The existing publication and topic-work operations retain their authorization an
 1 December 2026. Course-load review, manual loads and new blocks accept up to three meeting days from Monday through Saturday. The browser regression checks the fourth-day limit and hours for TThF. The timetable database test saves a three-day workbook row and checks overlap on the third day.
 
 1 December 2026. Schedule filters already authorized classes by Major or Minor (GE) before calculating Week lanes, Agenda entries, the next class, and classes without meeting times. All courses includes institutional and unclassified courses. Verified the filter, reload, empty state and seven-lane calendar in the Schedule browser and capture tests.
+
+1 December 2026. The hosted Schedule check exposed a race when clearing the course type and immediately changing the term. Schedule controls now preserve the latest search parameters from the current URL between consecutive changes.

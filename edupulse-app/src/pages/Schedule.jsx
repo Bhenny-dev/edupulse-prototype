@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { parsePath, useNavigate, useSearchParams } from 'react-router-dom'
 import { CalendarClock, ChevronLeft, ChevronRight, List, CalendarDays } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useWorkspace } from '../context/WorkspaceContext'
@@ -73,12 +73,15 @@ export default function Schedule() {
   const { term } = useAcademicTerm()
   const classes = useScheduleClasses(term)
   const subject = ['major', 'minor'].includes(params.get('subject')) ? params.get('subject') : 'all'
-  const setSubject = next => setParams(previous => {
-    const query = new URLSearchParams(previous)
-    if (next === 'all') query.delete('subject')
-    else query.set('subject', next)
-    return query
-  })
+  const setFilter = (key, value) => {
+    // Read the committed hash so rapid changes preserve the previous navigation,
+    // even before React Router has rendered that location.
+    const query = new URLSearchParams(parsePath(window.location.hash.slice(1)).search)
+    if (value) query.set(key, value)
+    else query.delete(key)
+    setParams(query)
+  }
+  const setSubject = next => setFilter('subject', next === 'all' ? '' : next)
   const classifications = useMemo(() => {
     const values = new Map()
     for (const row of records.data.institutional || []) {
@@ -99,7 +102,7 @@ export default function Schedule() {
   const [now] = useState(() => new Date())
   const anchor=useMemo(()=>readDate(params.get('week'))||new Date(),[params])
   const view=params.get('view')==='agenda'||params.get('view')==='week'?params.get('view'):(typeof window!=='undefined'&&window.innerWidth<700?'agenda':'week')
-  const setView=next=>setParams(previous=>{const query=new URLSearchParams(previous);query.set('view',next);return query})
+  const setView=next=>setFilter('view',next)
   const week = weekOf(anchor), hasSunday = meetings.some(item => item.day === 0)
   const days = week.filter(date => date.getDay() !== 0 || hasSunday), span = hourSpan(meetings)
   const dayMeetings = days.map(date => layoutDay(meetings.filter(item => item.day === date.getDay())))
@@ -110,8 +113,8 @@ export default function Schedule() {
   const student = user?.role === 'student'
   const staff=user?.role==='dean'||user?.role==='associate_dean'
   const open = meeting => { if (!meeting.courseId) return; navigate(student ? studentClassPath(meeting.courseId, { term, studentTab: 'announcements' }) : staff ? `/dashboard?${new URLSearchParams({ q: meeting.code, term })}` : `/dashboard?${new URLSearchParams({ course: meeting.courseId, ...(meeting.block ? { block: meeting.block } : {}), term })}`) }
-  const shift = weeks => { const date=new Date(anchor);date.setDate(date.getDate()+weeks*7);setParams(previous=>{const query=new URLSearchParams(previous);query.set('week',dateKey(date));return query}) }
-  const today=()=>setParams(previous=>{const query=new URLSearchParams(previous);query.delete('week');return query})
+  const shift = weeks => { const date=new Date(anchor);date.setDate(date.getDate()+weeks*7);setFilter('week',dateKey(date)) }
+  const today=()=>setFilter('week','')
   const label = meeting => `${meeting.code}${meeting.block ? ` block ${meeting.block}` : ''}, ${dayName(week.find(date => date.getDay() === meeting.day) || now)} ${timeRange(meeting)}${meeting.room ? `, room ${meeting.room}` : ''}${staff&&meeting.instructor?`, instructor ${meeting.instructor}`:''}`
   const range = `${dateLabel(days[0])} - ${dateLabel(days[days.length - 1])}, ${days[days.length - 1].getFullYear()}`
 
@@ -122,7 +125,7 @@ export default function Schedule() {
 
   return <div className="container schedule-page" data-pulse-zone="general" data-pulse-target="Schedule">
     <div className="page-header"><div><h1>Schedule</h1><p className="text-muted">{staff?'All course schedules for the selected academic term.':student ? 'Your weekly class meetings for the classes you are enrolled in.' : 'Your weekly class meetings for the classes you teach.'}</p></div>
-      <div className="schedule-header-tools"><LoadTermFilter data={records.data} />
+      <div className="schedule-header-tools"><LoadTermFilter data={records.data} onSelect={next => setFilter('term', next)} />
         <label className="academic-filter schedule-subject-filter">Course type<select className="form-input" value={subject} onChange={event => setSubject(event.target.value)}>
           {subjectOptions.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
         </select></label>
