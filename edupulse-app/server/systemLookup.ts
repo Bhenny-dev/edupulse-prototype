@@ -157,6 +157,11 @@ export async function systemLookup(input:ChatInput,owner:Identity,subject:Identi
   }
   const friendly = options.force && !input.attachments.length && !input.documentIds.length ? quickReply(input.message) : null
   if (friendly) return lookupAnswer(input, [], signal, 'system', undefined, friendly)
+  if (['dean','associate_dean'].includes(subject.role) && courseLoadHelp(input.message,input.history)) {
+    const result=await lookupAnswer(input,[],signal,'system',undefined,'Upload course load (Excel) from Course. Choose the loaded course, review its block sections, and confirm the import.')
+    result.lookup={scope:'system',...result.lookup,destination:{path:'/records',label:'Open Course'}}
+    return result
+  }
   const priorTopic=!plan.sourceOnly&&!input.attachments.length&&allowsPublicResearch(input.message)?priorPublicResearchTopic(input):''
   if(priorTopic){const continued=await continuedPublicSearch(input,priorTopic,signal);if(continued)return continued}
   if (options.allowWeb && explicitWebRequest(input.message) && !plan.sourceOnly && !input.attachments.length && allowsPublicResearch(input.message)) {
