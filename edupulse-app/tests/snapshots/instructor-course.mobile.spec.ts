@@ -9,7 +9,7 @@ test('assigned instructor course topics on a phone', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Syllabus', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Close menu', exact: true }).click()
   await page.goto(`/#/courseware?course=${fixture.syllabus.id}&tab=materials`)
-  await expect(page.getByRole('navigation',{name:'Class sections'}).getByRole('button')).toHaveText(['Stream','Teaching Materials & Assessments','Class List','Scores'])
+  await expect(page.getByRole('navigation',{name:'Class sections'}).getByRole('button')).toHaveText(['Stream','Teaching Materials & Assessments','Scores','Teaching Material Access','Class List','Performance'])
   await page.locator('[data-topic="variables"] > summary').click()
   await expect(page.getByRole('button', { name: 'Add overall assessment', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)

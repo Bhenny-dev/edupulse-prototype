@@ -41,11 +41,11 @@ export function extractedReference(extracted:Extracted,name:string,url=''):Sourc
  return {kind:url?'link':'book',title:field('title')||name.replace(/\.[^.]+$/,'').slice(0,500),authors:field('author',1000),year:field('year',40),publisher:field('publisher'),url,...(field('doi')?{doi:field('doi',300)}:{}),...(field('isbn')?{isbn:field('isbn',80)}:{})}
 }
 const metadataGaps=(reference:SourceReference)=>['authors','year','publisher'].filter(key=>!reference[key as keyof SourceReference])
-/** Candidate pages for a reference: public search results only (no Wikipedia, R-C3), never the unreadable link again. */
+/** Candidate pages for a reference: trusted academic and institutional results only; never the unreadable link again. */
 export async function referenceCandidates(reference:SourceReference,signal:AbortSignal,search:WebSearch=(query,abort)=>searchWeb(query,abort)){
  const query=[parseCitation(reference.title).title||reference.title,reference.authors].filter(Boolean).join(' ').slice(0,300)
  const result=await search(query,signal),seen=new Set<string>(),original=reference.url.trim()
- const candidates=result.evidence.filter(item=>item.url&&/^https?:\/\//i.test(item.url)&&item.url!==original&&!/(^|\.)wikipedia\.org$/i.test(new URL(item.url).hostname)&&!seen.has(item.url)&&seen.add(item.url)).slice(0,5).map(item=>({title:item.title.slice(0,300),url:item.url!,snippet:item.text.replace(/\s+/g,' ').trim().slice(0,280)}))
+ const candidates=result.evidence.filter(item=>item.url&&/^https:\/\//i.test(item.url)&&item.url!==original&&!/(^|\.)(?:wikipedia|wikimedia)\.org$/i.test(new URL(item.url).hostname)&&!seen.has(item.url)&&seen.add(item.url)).slice(0,5).map(item=>({title:item.title.slice(0,300),url:item.url!,snippet:item.text.replace(/\s+/g,' ').trim().slice(0,280)}))
  return {candidates,...(result.warning?{warning:result.warning}:{}),...(candidates.length?{}:{message:'No other public page was found for this reference. Attach a readable copy instead.'})}
 }
 export async function executeSources(identity:Identity,body:unknown,signal:AbortSignal,download=downloadSource,discover=discoverReference,search?:WebSearch){

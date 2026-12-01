@@ -82,9 +82,7 @@ function SubmitWork({ publication, send }) {
   const [files, setFiles] = useState([]), [link, setLink] = useState(''), [body, setBody] = useState('')
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [progress, setProgress] = useState('')
   const uploaded = useRef(new WeakMap()), locked = useRef(false)
-  const choose = event => {
-    const selected = [...event.target.files]
-    event.target.value = ''
+  const choose = selected => {
     setError('')
     if (files.length + selected.length > 30 || selected.some(file => !file.size || file.size > 4_000_000)) {
       setError('Choose up to 30 non-empty files, each up to 4 MB.')
@@ -113,9 +111,23 @@ function SubmitWork({ publication, send }) {
     } catch (failure) { setError(failure.message) }
     finally { locked.current = false; setBusy(false); setProgress('') }
   }
+  const drop = event => {
+    event.preventDefault()
+    if (busy) return
+    const transfer = event.dataTransfer
+    if (transfer.files.length) { choose([...transfer.files]); return }
+    const candidate = (transfer.getData('text/uri-list').split(/\r?\n/).find(line => line && !line.startsWith('#')) || transfer.getData('text/plain')).trim()
+    try {
+      const url = new URL(candidate)
+      if (!['https:', 'http:'].includes(url.protocol) || candidate.length > 2000) throw new Error('Unsupported link')
+      setLink(candidate); setError('')
+    } catch { setError('Drop a file or a valid web link.') }
+  }
   return <form className="topic-comment-form" onSubmit={submit}>
-    <label>Attach files<input className="form-input" type="file" multiple onChange={choose} disabled={busy}/></label>
-    <small>Up to 30 files, 4 MB each.</small>
+    <div className="topic-work-drop" onDragOver={event => event.preventDefault()} onDrop={drop}>
+      <label>Attach files<input className="form-input" type="file" multiple onChange={event => { choose([...event.target.files]); event.target.value = '' }} disabled={busy}/></label>
+      <small>Drop files or a web link here, or choose files. Up to 30 files, 4 MB each.</small>
+    </div>
     <ul className="topic-work-files">{files.map((file, index) => <li key={index}>
       <span>{file.name}</span><button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setFiles(current => current.filter((_, i) => i !== index))}>Remove</button>
     </li>)}</ul>

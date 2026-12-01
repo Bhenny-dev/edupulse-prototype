@@ -5,6 +5,7 @@ test('a delivered assessment shows its form, verified key and the selected block
   const fixture = await deliveredAssessmentUI(page, 'instructor')
   fixture.failKey(true)
   await page.goto('/#/courseware?course=baseline-syllabus&tab=stream')
+  await page.getByRole('button', { name: 'Variables and named values', exact: true }).click()
   await page.getByRole('button', { name: 'Open ' + fixture.check.title, exact: true }).click()
   const dialog = page.getByRole('dialog', { name: fixture.check.title, exact: true })
   await expect(dialog.getByRole('button', { name: 'Retry answer key' })).toBeVisible()
@@ -57,6 +58,7 @@ test('a delivered assessment shows its form, verified key and the selected block
 test('instructor matching links are local to the test attempt and clear on reload', async ({ page }) => {
   const fixture = await deliveredAssessmentUI(page, 'instructor')
   await page.goto('/#/courseware?course=baseline-syllabus&tab=stream')
+  await page.getByRole('button', { name: 'Variables and named values', exact: true }).click()
   await page.getByRole('button', { name: 'Open ' + fixture.application.title, exact: true }).click()
   const dialog = page.getByRole('dialog', { name: fixture.application.title, exact: true })
   const pairs = dialog.getByRole('group', { name: 'Matching pairs' })

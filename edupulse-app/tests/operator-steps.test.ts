@@ -84,7 +84,6 @@ test('encrypted steps cross client, real API, model adapter and final validation
     }
     if (address.startsWith('https://openlibrary.org/')) return Response.json({ docs: [] })
     if (address.startsWith('https://api.openalex.org/')) return Response.json({ results: [] })
-    if (address.startsWith('https://en.wikipedia.org/')) return Response.json({ pages: [] })
     throw new Error('Unexpected transport destination')
   }
   const result = await requestOperator(input(), AbortSignal.timeout(30000))

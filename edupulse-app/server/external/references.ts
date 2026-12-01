@@ -4,7 +4,7 @@ import type { Reference } from '../../src/lib/rag/types.js'
 // Librarian agent tools. Free, keyless public catalogs only. Requests go to
 // fixed origins, never follow redirects, time out, cap response size and are
 // schema-validated. Returned links are rebuilt from validated identifiers.
-const ORIGINS = new Set(['https://openlibrary.org', 'https://api.openalex.org', 'https://en.wikipedia.org'])
+const ORIGINS = new Set(['https://openlibrary.org', 'https://api.openalex.org'])
 const USER_AGENT = 'EduPulse-capstone/0.4 (education prototype; reference suggestions)'
 const MAX_BYTES = 1_500_000
 type CatalogStatus = { name: string; ok: boolean; count: number }
@@ -33,7 +33,6 @@ const year = (value: unknown) => typeof value === 'number' && value > 1400 && va
 
 const openLibrary = z.object({ docs: z.array(z.object({ key: z.string(), title: z.string(), author_name: z.array(z.string()).optional(), first_publish_year: z.number().optional(), publisher: z.array(z.string()).optional(), isbn: z.array(z.string()).optional() }).loose()).max(50) }).loose()
 const openAlex = z.object({ results: z.array(z.object({ id: z.string(), display_name: z.string().nullable(), publication_year: z.number().nullable().optional(), doi: z.string().nullable().optional(), authorships: z.array(z.object({ author: z.object({ display_name: z.string().nullable().optional() }).loose() }).loose()).optional(), primary_location: z.object({ source: z.object({ display_name: z.string().nullable().optional() }).loose().nullable().optional() }).loose().nullable().optional() }).loose()).max(50) }).loose()
-const wikipedia = z.object({ pages: z.array(z.object({ key: z.string(), title: z.string(), excerpt: z.string().nullable().optional(), description: z.string().nullable().optional() }).loose()).max(50) }).loose()
 
 async function searchOpenLibrary(topic: string, signal: AbortSignal, transport: typeof fetch): Promise<Reference[]> {
   const url = new URL('https://openlibrary.org/search.json')
@@ -56,16 +55,6 @@ async function searchOpenAlex(topic: string, signal: AbortSignal, transport: typ
   })
 }
 
-async function searchWikipedia(topic: string, signal: AbortSignal, transport: typeof fetch): Promise<Reference[]> {
-  const url = new URL('https://en.wikipedia.org/w/rest.php/v1/search/page')
-  url.search = new URLSearchParams({ q: topic, limit: '5' }).toString()
-  return wikipedia.parse(await getJson(url, signal, transport)).pages.map(p => ({
-    title: clean(p.title, 200), authors: ['Wikipedia contributors'], year: null, venue: 'Wikipedia (CC BY-SA 4.0)',
-    url: `https://en.wikipedia.org/wiki/${encodeURIComponent(p.key.replace(/ /g, '_'))}`, source: 'Wikipedia' as const, identifier: p.key.slice(0, 200), relevance: null,
-    summary: clean(p.description || p.excerpt, 300),
-  }))
-}
-
 /**
  * Searches open catalogs in parallel and ranks results by semantic similarity
  * to the topic. A failing catalog is reported, not fatal.
@@ -74,7 +63,7 @@ export async function findReferences(topic: string, signal: AbortSignal, embed?:
   const key = topic.toLowerCase().trim()
   const hit = cache.get(key)
   if (hit && Date.now() - hit.at < 600_000 && transport === fetch) return hit.value
-  const catalogs = [['Open Library', searchOpenLibrary], ['OpenAlex', searchOpenAlex], ['Wikipedia', searchWikipedia]] as const
+  const catalogs = [['Open Library', searchOpenLibrary], ['OpenAlex', searchOpenAlex]] as const
   const settled = await Promise.allSettled(catalogs.map(([, search]) => search(topic, signal, transport)))
   signal.throwIfAborted()
   const status: CatalogStatus[] = catalogs.map(([name], i) => ({ name, ok: settled[i]!.status === 'fulfilled', count: settled[i]!.status === 'fulfilled' ? (settled[i] as PromiseFulfilledResult<Reference[]>).value.length : 0 }))

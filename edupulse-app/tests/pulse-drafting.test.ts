@@ -15,7 +15,7 @@ import type { Evidence, WebSearch } from '../src/lib/rag/types.js'
 
 const identity = { id: 'draft-instructor', role: 'instructor' as const, local: true }
 const signal = () => AbortSignal.timeout(10000)
-const source: Evidence = { id: 'research', documentId: 'research', title: researchMethodsDraft.onlineReferences[0]!.title, url: 'https://en.wikipedia.org/wiki/Research', text: 'Research involves a systematic investigation to establish facts and reach new conclusions.', page: null, section: 'Public excerpt', flagged: false, origin: 'web', method: 'web-search', rrf: 1, relevance: null, similarity: null, query: 'Research Methods' }
+const source: Evidence = { id: 'research', documentId: 'research', title: researchMethodsDraft.onlineReferences[0]!.title, url: 'https://openalex.org/W123', text: 'Research involves a systematic investigation to establish facts and reach new conclusions.', page: null, section: 'Public excerpt', flagged: false, origin: 'web', method: 'web-search', rrf: 1, relevance: null, similarity: null, query: 'Research Methods' }
 const editor = { instance: 'research-methods', kind: 'syllabus' as const, label: 'IT 104 syllabus builder', data: { courseCode: 'IT 104', courseTitle: 'Research Methods', courseDescription: 'Introduction to academic research and methodologies.', programOutcomes: [''], courseOutline: researchMethodsDraft.courseOutline.map(row => ({ ...row, ilos: '', contents: [''], activities: '', assessments: row.week === 9 || row.week === 18 ? row.assessments : '', teachingMaterials: [], assessmentTypes: [] })) } }
 
 test('syllabus generation uses the selected editor, overrides incidental focus and retained import sources', () => {
@@ -100,19 +100,19 @@ test('OpenRouter web tool uses fixed origins, real annotations and a public topi
     calls.push({ url: String(url), body: typeof init?.body === 'string' ? init.body : undefined })
     assert.equal(init?.redirect, 'error')
     if (String(url).includes('openrouter.ai')) return Response.json({ choices: [{ message: { content: 'Research methods.', annotations: [{ type: 'url_citation', url_citation: { url: source.url, title: source.title, content: source.text } }, { type: 'url_citation', url_citation: { url: 'javascript:alert(1)', content: 'unsafe' } }] } }] })
-    return Response.json({ query: { pages: { '123': { pageid: 123, title: 'Research', extract: source.text } } } })
+    return Response.json({ results: [{ id: 'https://openalex.org/W123', doi: null, display_name: 'Research', abstract_inverted_index: Object.fromEntries(source.text.split(/\s+/).map((word,index)=>[word,[index]])) }] })
   }
   const connection = { id: 'test', owner: identity.id, provider: 'openrouter' as const, model: 'selected-model', apiKey: 'test-only', expires: Date.now() + 10000 }
   const result = await searchWeb('Research Methods', signal(), connection, transport)
-  assert.equal(result.evidence.length, 2); assert.equal(result.evidence[0]?.text, source.text)
+  assert.equal(result.evidence.length, 1); assert.equal(result.evidence[0]?.text, source.text)
   assert.equal(calls[0]!.url, 'https://openrouter.ai/api/v1/models', 'the model catalogue says how the model reasons')
   const body = JSON.parse(calls.find(call => call.url === 'https://openrouter.ai/api/v1/chat/completions')!.body!)
   assert.equal(body.tools[0].type, 'openrouter:web_search')
   assert.equal(body.messages[1].content, 'Research Methods')
   assert.equal(body.max_tokens, 2224); assert.deepEqual(body.reasoning, { max_tokens: 1024, exclude: true }, 'an unlisted model may reason: its thinking cannot use up the findings budget')
   const fallback = await searchWeb('Research Methods', signal(), undefined, transport)
-  assert.match(fallback.warning || '', /Wikipedia only/)
-  assert.ok(fallback.evidence[0]?.url?.startsWith('https://en.wikipedia.org/'))
+  assert.doesNotMatch(fallback.warning || '', /Wikipedia/)
+  assert.ok(fallback.evidence[0]?.url?.startsWith('https://openalex.org/'))
   assert.equal(planRequest({ message: 'Hi there' }).needsWeb, false)
 })
 

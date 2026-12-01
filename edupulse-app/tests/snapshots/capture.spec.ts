@@ -1,5 +1,8 @@
 import { test, expect, type Page, type Locator } from './fixtures.js'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { chatInput } from '../../server/contracts'
+import { findReferences } from '../../server/external/references'
+import { runAgents } from '../../src/lib/rag/agents'
 
 // Captures the System Manual screenshots for feature-documentation/system-manual.
 // Captures use the production build. Source-answer scenes retain real extraction,
@@ -111,9 +114,20 @@ test('Pulse model proposal: revision controls with labelled synthetic transport'
 
 test('find real references in open catalogs', async ({ page }) => {
   await signIn(page)
+  await page.route('**/api/ai?action=system-chat', async route => {
+    const input = chatInput.parse(route.request().postDataJSON())
+    const transport: typeof fetch = async url => new URL(String(url)).hostname === 'openlibrary.org'
+      ? Response.json({ docs: [{ key: '/works/OL45804W', title: 'Introduction to Algorithms', author_name: ['Thomas H. Cormen', 'Charles E. Leiserson', 'Ronald L. Rivest'], first_publish_year: 1990, publisher: ['MIT Press'] }] })
+      : Response.json({ results: [] })
+    const answer = await runAgents(input, { id: 'capture', role: 'instructor', local: true }, AbortSignal.timeout(5000), {
+      provider: 'system-search', search: async () => ({ evidence: [] }), references: (topic, signal) => findReferences(topic, signal, undefined, transport),
+    })
+    await route.fulfill({ json: answer })
+  })
   const panel = page.getByRole('dialog', { name: 'Pulse', exact: true })
-  const references = await ask(page, 'Find books and readings about data structures for my course.')
+  const references = await ask(page, 'Find books about algorithms.')
   await expect(references.locator('.aa-refs')).toBeVisible()
+  await expect(references.locator('.aa-refs')).toContainText('Open Library')
   await references.evaluate(el => el.scrollIntoView({ block: 'start' }))
   await shot(panel, '06-compare-and-references', '04-open-catalog-references')
 })

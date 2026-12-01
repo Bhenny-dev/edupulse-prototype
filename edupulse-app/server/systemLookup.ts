@@ -8,8 +8,9 @@ import { readAcademic } from './domains/academic.js'
 import { readWorkspace } from './workspace.js'
 import { keywordSearch } from './rag/keyword.js'
 import { searchWeb } from './external/web.js'
+import { findReferences } from './external/references.js'
 import { keywordMatch, words, informationalQuestion } from '../src/lib/rag/lookup.js'
-import { conversationSubject, selfAccountQuestion } from '../src/lib/rag/conversation.js'
+import { clarifiedPublicQuestion, conversationSubject, priorPublicResearchTopic, resolvePublicReference, respondsToClarification, selfAccountQuestion } from '../src/lib/rag/conversation.js'
 import { planRequest, allowsPublicResearch, casualConversation } from '../src/lib/rag/plan.js'
 import { checkAppropriateUse } from '../src/lib/rag/policy.js'
 import { explicitWebRequest, webTopic } from '../src/lib/systemChatPolicy.js'
@@ -19,6 +20,7 @@ import { verifyAnswer } from '../src/lib/rag/verify.js'
 import { agentReport } from '../src/lib/rag/registry.js'
 import type { Evidence, AgentStep } from '../src/lib/rag/types.js'
 import { coursePassages, evidence, materialPassages, syllabusPassages } from './systemIndex.js'
+import { conversationWindow } from '../src/agents/skills.js'
 
 export function simpleLookup(input: ChatInput) {
   if(['auto','answer'].includes(input.task)&&selfAccountQuestion(input.message))return true
@@ -115,6 +117,19 @@ async function requestedWebSearch(input:ChatInput,signal:AbortSignal):Promise<Ag
   return result
 }
 
+/** Continue an explicit public-search thread when a later question uses a pronoun or ellipsis. */
+async function continuedPublicSearch(input:ChatInput,topic:string,signal:AbortSignal):Promise<AgentAnswer|null> {
+  const question=respondsToClarification(input.message,input.history)?clarifiedPublicQuestion(input,topic):input.message
+  if (!question) return null
+  const message=resolvePublicReference(question,topic)
+  if(accountQuestion(message)||/@|\b\d{4}-\d-\d{4}\b|\b(?:my|our|registered|enrolled|student|learner|user|class|course|account|profile|grade|score|roster)\b/i.test(message))return null
+  const query=`${topic} ${message.replace(/^(?:can|could|would) you\s+/i,'')}`.slice(0,300)
+  const web=await searchWeb(query,signal)
+  const result=await lookupAnswer({...input,message},web.evidence.slice(0,4),signal,'web',undefined,web.warning||(!web.evidence.length?'No trusted scholarly or institutional web sources were found for this follow-up.':''),true)
+  result.plan=planRequest(input)
+  return result
+}
+
 /** No public identity is inferred from a registered name or an unverified history hint. */
 export async function socialProfileAnswer(input:ChatInput,sources:Evidence[],signal:AbortSignal) {
   const names=[...new Set(sources.flatMap(source=>[...source.text.matchAll(/(?:Registered student|Recorded instructor|Recorded faculty):\s*([^;\n]{3,100})/gi)].map(match=>match[1]!.trim())))]
@@ -127,20 +142,27 @@ export async function socialProfileAnswer(input:ChatInput,sources:Evidence[],sig
 
 /** Read-only System Search agent. Existing RLS helpers are the sole source of private data. */
 export async function systemLookup(input:ChatInput,owner:Identity,subject:Identity,signal:AbortSignal,options:{force?:boolean;allowWeb?:boolean;providerStatus?:ProviderStatusSnapshot}={}):Promise<AgentAnswer|null> {
+  input={...input,history:conversationWindow(input.history,14000,input.message).history}
   if (!options.force && !simpleLookup(input)) return null
   if (subject.role === 'guest' && (input.attachments.length || input.documentIds.length)) throw new ApiError(401, 'SIGN_IN_REQUIRED', 'Sign in to search private files. Public product guidance remains available.')
   if (!checkAppropriateUse(input.message,input.viewRole==='student'||input.viewRole==='guest'?input.viewRole:subject.role).allowed) return runAgents(input,subject,signal,{provider:'system-search',search:async()=>({evidence:[]})})
   const statusProvider=!input.attachments.length&&!input.documentIds.length?providerStatusQuestion(input.message):null
   if(statusProvider&&options.providerStatus)return providerStatusAnswer(input,statusProvider,options.providerStatus,signal)
   if(selfAccountQuestion(input.message))return selfAccountAnswer(input,owner,subject,signal)
+  const plan=planRequest(input), conversation=conversationSubject(input), candidates:Evidence[]=[], warnings:string[]=[]
+  const scoped=plan.sourceOnly && !/\bsystem\s+(?:sources?|records?|content)\b/i.test(input.message), selectedFiles=Boolean(input.documentIds.length||input.attachments.length&&scoped)
+  if (plan.task === 'references' && !plan.sourceOnly && !input.attachments.length && allowsPublicResearch(input.message) && !accountQuestion(input.message) && !/@|\b\d{4}-\d-\d{4}\b/.test(input.message)) {
+    const catalogInput = { ...input, task: 'references' as const, context: '', history: [] }
+    return runAgents(catalogInput, subject, signal, { provider: 'system-search', search: async () => ({ evidence: [] }), references: (topic, abort) => findReferences(topic, abort) })
+  }
   const friendly = options.force && !input.attachments.length && !input.documentIds.length ? quickReply(input.message) : null
   if (friendly) return lookupAnswer(input, [], signal, 'system', undefined, friendly)
-  if (options.allowWeb && explicitWebRequest(input.message) && !input.attachments.length && !input.documentIds.length && allowsPublicResearch(input.message)) {
+  const priorTopic=!plan.sourceOnly&&!input.attachments.length&&allowsPublicResearch(input.message)?priorPublicResearchTopic(input):''
+  if(priorTopic){const continued=await continuedPublicSearch(input,priorTopic,signal);if(continued)return continued}
+  if (options.allowWeb && explicitWebRequest(input.message) && !plan.sourceOnly && !input.attachments.length && allowsPublicResearch(input.message)) {
     const web=await requestedWebSearch(input,signal)
     if (web) return web
   }
-  const plan=planRequest(input), conversation=conversationSubject(input), candidates:Evidence[]=[], warnings:string[]=[]
-  const scoped=plan.sourceOnly && !/\bsystem\s+(?:sources?|records?|content)\b/i.test(input.message), selectedFiles=Boolean(input.documentIds.length||input.attachments.length&&scoped)
   if(!selectedFiles&&conversation.personFollowUp&&!conversation.person) return lookupAnswer(input,[],signal,'system',undefined,conversation.ambiguous?'Which of the people in the previous answer do you mean? Please give the full name or student number.':'Who do you mean? Please give a name so I can check the accessible EduPulse records first.')
   const contextualPerson=conversation.person&&(conversation.followUp||conversation.social)
   const lookupInput=contextualPerson?{...input,message:`Who is ${conversation.person}?`}:input
@@ -207,7 +229,7 @@ export async function systemLookup(input:ChatInput,owner:Identity,subject:Identi
   const privateQuestion=accountQuestion(input.message)||/@|\b\d{4}-\d-\d{4}\b/.test(input.message)
   if (!scoped && !privateQuestion && allowsPublicResearch(input.message) && (!options.force || options.allowWeb && explicitWebRequest(input.message))) {
     // Preserve the existing provider's broader/current web research on explicit requests.
-    if (!options.force && /\b(?:latest|recent|today|news|breaking|up.to.date)\b|\b(?:search|browse)\s+(?:the\s+)?(?:broader?\s+)?(?:web|internet)\b|\boutside Wikipedia\b/i.test(input.message)) return null
+    if (!options.force && /\b(?:latest|recent|today|news|breaking|up.to.date)\b|\b(?:search|browse)\s+(?:the\s+)?(?:broader?\s+)?(?:web|internet)\b/i.test(input.message)) return null
     const web=await searchWeb(plan.topic,signal)
     if (web.evidence.length) return lookupAnswer(input,web.evidence.slice(0,4),signal,'web',undefined,[...warnings,web.warning].filter(Boolean).join(' '))
     if(web.warning) warnings.push(web.warning)

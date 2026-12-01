@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { restorationUI } from '../role-restoration-fixture'
 
-const DASHBOARD_SECTION: Record<string, string> = { instructor: 'Home', student: 'Home', dean: 'Instructor course loads', associate_dean: 'Instructor course loads' }
+const DASHBOARD_SECTION: Record<string, string> = { instructor: 'Home', student: 'Home', dean: 'Home', associate_dean: 'Home' }
 for (const role of ['instructor', 'student', 'dean', 'associate_dean']) {
   test(`restored ${role} pages use account records and keep each authorized section reachable`, async ({ page }) => {
     test.setTimeout(90000)
@@ -16,7 +16,10 @@ for (const role of ['instructor', 'student', 'dean', 'associate_dean']) {
       await expect(page.getByRole('region', { name: 'Your classes' })).toContainText('IT 102')
       await expect(page.getByRole('heading', { name: 'Pending Assessments', exact: true })).toBeVisible()
     }
-    if (role === 'dean' || role === 'associate_dean') await expect(page.getByRole('article', { name: 'Synthetic instructor', exact: true })).toBeVisible()
+    if (role === 'dean' || role === 'associate_dean') {
+      await expect(page.getByRole('region', { name: 'Course catalog and instructor loads', exact: true })).toContainText('IT 102')
+      for (const label of ['Schedule','Syllabi & Delivery','Instructors','Students']) await expect(page.getByRole('link', { name: label, exact: true }).first()).toBeVisible()
+    }
     if (role === 'student' || role === 'dean') {
       await page.goto('/#/performance'); await expect(page.getByRole('img', { name: /^Assessment score radar:/ })).toBeVisible()
       await expect(page.locator('.recharts-radar-polygon')).toBeVisible()

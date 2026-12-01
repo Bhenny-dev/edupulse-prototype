@@ -30,7 +30,7 @@ export type Verification = {
 export type AlignmentPair = { left: string; right: string; score: number }
 export type Comparison = { leftTitle: string; rightTitle: string; shared: AlignmentPair[]; related: AlignmentPair[]; onlyLeft: string[]; onlyRight: string[]; coverage: number; method: 'semantic+lexical' | 'lexical' }
 
-export type Reference = { title: string; authors: string[]; year: number | null; venue: string; url: string; source: 'Open Library' | 'OpenAlex' | 'Wikipedia'; identifier: string; relevance: number | null; summary: string }
+export type Reference = { title: string; authors: string[]; year: number | null; venue: string; url: string; source: 'Open Library' | 'OpenAlex'; identifier: string; relevance: number | null; summary: string }
 
 /** One agent action. `metrics` carries the counts the goal checks in registry.ts use (never prompt or document text). */
 export type AgentStep = { agent: AgentName; node: string; action: string; detail: string; ms: number; status: 'done' | 'skipped' | 'fallback' | 'revised' | 'declined'; metrics?: Record<string, number> }

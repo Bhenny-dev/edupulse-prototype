@@ -10,7 +10,7 @@ test('assigned instructor dashboard and course topics with explicit content auth
   await expect(page.getByRole('button', { name: 'Refresh shared syllabi', exact: true })).toHaveCount(0)
   await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Syllabus', exact: true })).toBeVisible()
   await page.goto(`/#/courseware?course=${fixture.syllabus.id}&tab=materials`)
-  await expect(page.getByRole('navigation',{name:'Class sections'}).getByRole('button')).toHaveText(['Stream','Teaching Materials & Assessments','Class List','Scores'])
+  await expect(page.getByRole('navigation',{name:'Class sections'}).getByRole('button')).toHaveText(['Stream','Teaching Materials & Assessments','Scores','Teaching Material Access','Class List','Performance'])
   await page.locator('[data-topic="variables"] > summary').click()
   await expect(page.getByRole('button', { name: 'Add overall assessment', exact: true })).toBeVisible()
   await page.screenshot({ path: `${folder}/03-weeks-topics.png`, animations: 'disabled' })

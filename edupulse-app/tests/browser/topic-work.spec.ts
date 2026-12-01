@@ -17,7 +17,7 @@ test('instructor creates a submission bin and saves multiple topic files togethe
   await page.getByRole('button', { name: 'Teaching Materials & Assessments', exact: true }).click()
   const topic = page.locator('[data-topic="variables"]')
   await topic.locator('summary').click()
-  await topic.getByRole('button', { name: 'Add submission bin', exact: true }).click()
+  await topic.getByRole('button', { name: 'Add submission bin after this material', exact: true }).click()
   const create = page.getByRole('dialog', { name: 'Add submission bin', exact: true })
   await create.getByLabel('Title', { exact: true }).fill('Final project')
   await create.getByLabel('Submission instructions').fill('Attach the completed project.')
@@ -26,9 +26,10 @@ test('instructor creates a submission bin and saves multiple topic files togethe
   const reader = page.getByRole('dialog', { name: 'Final project', exact: true })
   await expect(reader).toBeVisible()
   expect(uploads).toEqual(files.map(file => file.name))
-  const workspace = fixture.getWorkspace() as { content: Record<string, { content: { title: string; submissionBin?: boolean; attachments?: { name: string }[] } }> }
+  const workspace = fixture.getWorkspace() as { content: Record<string, { content: { title: string; submissionBin?: boolean; afterMaterialId?: string; attachments?: { name: string }[] } }> }
   const draft = Object.values(workspace.content).find(item => item.content.title === 'Final project')
   expect(draft?.content.submissionBin).toBe(true)
+  expect(draft?.content.afterMaterialId).toBe('lesson')
   expect(draft?.content.attachments?.map(file => file.name)).toEqual(uploads)
   const privateComment = { id: crypto.randomUUID(), author: 'Synthetic learner', private: true, body: 'Please check the project.', postedAt: new Date().toISOString(), block: 'BSIT-1A' }
   const comments: (typeof privateComment & { replyTo?: string })[] = [privateComment]
@@ -48,6 +49,23 @@ test('instructor creates a submission bin and saves multiple topic files togethe
   await privateThread.getByLabel('Reply to Synthetic learner').fill('The introduction looks good.')
   await privateThread.getByRole('button', { name: 'Post comment' }).click()
   await expect(privateThread.getByText('The introduction looks good.', { exact: true })).toBeVisible()
+  await lesson.getByRole('button', { name: 'Close course content', exact: true }).click()
+  const bin = topic.locator('.instructor-sequence-item').filter({ hasText: 'Final project' })
+  await bin.getByRole('button', { name: 'Remove draft', exact: true }).click()
+  const removal = page.getByRole('dialog', { name: 'Remove course draft', exact: true })
+  await expect(removal).toContainText('Final project')
+  await page.reload()
+  await expect(removal).toBeVisible()
+  expect(JSON.stringify(fixture.getWorkspace())).toContain('Final project')
+  await removal.getByRole('button', { name: 'Remove draft', exact: true }).click()
+  await expect(bin).toHaveCount(0)
+  expect(JSON.stringify(fixture.getWorkspace())).not.toContain('Final project')
+  await topic.getByRole('button', { name: 'Generate teaching material with AI', exact: true }).click()
+  const generation = page.getByRole('dialog', { name: 'Add teaching material', exact: true })
+  await expect(generation.getByLabel('Add as', { exact: true })).toHaveValue('generate')
+  await page.reload()
+  await expect(generation.getByLabel('Add as', { exact: true })).toHaveValue('generate')
+  await expect(generation.getByRole('button', { name: 'Generate draft', exact: true })).toBeEnabled()
 })
 
 test('student submits files and writes separate class and private comments across reload', async ({ page }) => {
@@ -78,7 +96,19 @@ test('student submits files and writes separate class and private comments acros
   await expect(privateComments.getByText('Please check my outline.', { exact: true })).toBeVisible()
   await expect(classComments).not.toContainText('Please check my outline.')
   const submission = reader.getByRole('region', { name: 'Your work', exact: true })
-  await submission.getByLabel('Attach files').setInputFiles(files)
+  await submission.getByLabel('Attach files').setInputFiles(files.slice(0, 1))
+  const dropZone = submission.locator('.topic-work-drop')
+  await dropZone.dispatchEvent('drop', { dataTransfer: await page.evaluateHandle(() => {
+    const transfer = new DataTransfer()
+    transfer.items.add(new File(['examples.zip'], 'examples.zip', { type: 'application/zip' }))
+    return transfer
+  }) })
+  await dropZone.dispatchEvent('drop', { dataTransfer: await page.evaluateHandle(() => {
+    const transfer = new DataTransfer()
+    transfer.setData('text/uri-list', 'https://example.org/project')
+    return transfer
+  }) })
+  await expect(submission.getByLabel('Link', { exact: true })).toHaveValue('https://example.org/project')
   await submission.getByLabel('Written work').fill('Our completed work is attached.')
   page.once('dialog', dialog => dialog.accept())
   await submission.getByRole('button', { name: 'Submit work' }).click()
@@ -86,6 +116,7 @@ test('student submits files and writes separate class and private comments acros
   expect(writes).toEqual(['comment', 'comment', 'upload', 'upload', 'submit'])
   await page.reload()
   await expect(submission.getByText('Our completed work is attached.', { exact: true })).toBeVisible()
+  await expect(submission.getByRole('article', { name: 'Link: Submitted link' }).getByRole('link')).toHaveAttribute('href', 'https://example.org/project')
   await expect(privateComments.getByText('Please check my outline.', { exact: true })).toBeVisible()
   expect(writes).toEqual(['comment', 'comment', 'upload', 'upload', 'submit'])
 })

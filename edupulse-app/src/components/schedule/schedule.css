@@ -28,6 +28,7 @@
 /* In a narrow lane the code and the block stack, so the dot never lands at the end of a line. */
 @container (max-width: 130px) { .schedule-meeting-head { flex-direction: column; row-gap: 0; } .schedule-meeting-block::before { display: none; } .schedule-meeting-block { font-weight: 600; font-size: 0.75rem; } }
 .schedule-meeting-body { flex: 1; min-height: 0; display: grid; align-content: center; justify-items: center; gap: 1px; padding: 2px 6px; overflow: hidden; }
+.schedule-meeting-instructor { color: var(--gray-600); font-size: 0.6875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 /* Tone variables come from classroom.css (data-tone), so a meeting matches its Home class card. */
 .schedule-agenda { display: grid; gap: 12px; margin-bottom: 24px; }
 .schedule-agenda-day { padding: 12px 14px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); }

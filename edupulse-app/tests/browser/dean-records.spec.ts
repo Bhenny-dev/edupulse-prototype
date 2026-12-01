@@ -2,18 +2,23 @@ import {test,expect} from '@playwright/test'
 import {deanRecordsUI} from '../dean-records-fixture'
 import {readFile} from 'node:fs/promises'
 
-test('Dean dashboard links open the catalog and instructor directory',async({page})=>{
+test('Dean Home shows course loading and exposes the five staff pages',async({page})=>{
  await deanRecordsUI(page);await page.goto('/#/dashboard')
  const mobile=page.viewportSize()!.width<800
  if(mobile)await page.getByRole('button',{name:'Open menu',exact:true}).click()
- for(const label of ['Dashboard','Course','Instructors'])await expect(page.getByRole('link',{name:label,exact:true}).first()).toBeVisible()
+ const navigation=page.getByRole('navigation',{name:mobile?'Mobile navigation':'Main navigation'})
+ for(const label of ['Home','Schedule','Syllabi & Delivery','Instructors','Students'])await expect(navigation.getByRole('link',{name:label,exact:true})).toBeVisible()
  if(mobile)await page.getByRole('button',{name:'Close menu',exact:true}).click()
- await expect(page.getByRole('heading',{name:'Instructor course loads',exact:true})).toBeVisible()
- await page.getByRole('link',{name:'Course catalog',exact:true}).click()
- await expect(page.getByRole('heading',{name:'Courses',level:2,exact:true})).toBeVisible()
- for(const title of ['Student class lists','Syllabi','Course records'])await expect(page.getByRole('button',{name:title,exact:true})).toHaveCount(0)
- for(const title of ['Course list','Course loads'])await expect(page.getByRole('button',{name:title,exact:true})).toHaveCount(0)
+ await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'Course loading',exact:true})).toBeVisible()
+ const catalog=page.getByRole('region',{name:'Course catalog and instructor loads',exact:true})
+ await expect(catalog.getByRole('columnheader',{name:'Course code',exact:true})).toBeVisible()
+ await expect(catalog.getByRole('columnheader',{name:'Loaded instructor',exact:true})).toBeVisible()
+ await expect(catalog.getByRole('row').filter({hasText:'IT 102'})).toContainText('Programming foundations')
  await expect(page.locator('.kpi-card .glass-icon')).toHaveCount(4)
+ await page.reload()
+ await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible()
+ expect(await page.locator('.dean-course-loading-table thead th').first().evaluate(element=>getComputedStyle(element).borderBottomWidth)).toBe('3px')
  for(const upload of ['Upload course load','Upload class lists'])await expect(page.locator('label.dean-upload',{hasText:upload}).locator('input[type=file]')).toBeDisabled()
 })
 
@@ -21,8 +26,8 @@ test('Program Coordinator opens the same Course, Instructors and Students pages 
  await deanRecordsUI(page,'associate_dean');await page.goto('/#/dashboard')
  const mobile=page.viewportSize()!.width<800
  if(mobile)await page.getByRole('button',{name:'Open menu',exact:true}).click()
- for(const label of ['Dashboard','Course','Instructors','Students'])await expect(page.getByRole('link',{name:label,exact:true}).first()).toBeVisible()
- for(const label of ['Records','Course Loading','Monitor'])await expect(page.getByRole('link',{name:label,exact:true})).toHaveCount(0)
+ const navigation=page.getByRole('navigation',{name:mobile?'Mobile navigation':'Main navigation'})
+ for(const label of ['Home','Schedule','Syllabi & Delivery','Instructors','Students'])await expect(navigation.getByRole('link',{name:label,exact:true})).toBeVisible()
  if(mobile)await page.getByRole('button',{name:'Close menu',exact:true}).click()
  await page.goto('/#/records')
  await expect(page.getByRole('heading',{name:'Courses',level:2,exact:true})).toBeVisible()

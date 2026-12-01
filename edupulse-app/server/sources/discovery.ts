@@ -5,7 +5,7 @@ import type {Reference} from '../../src/lib/rag/types.js'
 const tokens=(s:string)=>new Set(s.toLowerCase().replace(/[^a-z0-9]+/g,' ').split(' ').filter(x=>x.length>2&&!['the','and','for','with','introduction'].includes(x)))
 export function matchingReference(reference:SourceReference,candidates:Reference[]){
  const parsed=parseCitation(reference.title),title=tokens(parsed.title),author=tokens(reference.authors||parsed.authors||'')
- return candidates.filter(c=>c.source!=='Wikipedia').map(candidate=>{
+ return candidates.map(candidate=>{
   const t=tokens(candidate.title),a=tokens(candidate.authors.join(' ')),hits=[...title].filter(x=>t.has(x)).length
   const score=title.size?hits/title.size:0,precision=t.size?hits/t.size:0
   const authorMatch=!author.size||[...author].some(x=>a.has(x))

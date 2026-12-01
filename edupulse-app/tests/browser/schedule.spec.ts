@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '../snapshots/fixtures'
 import { instructorCourseUI } from '../instructor-course-fixture'
 import { baselineUI } from '../baseline-fixture'
+import { deanManagementUI } from '../dean-management-fixture'
 
 // UI transport only: the meeting days, times and rooms below are fixture records, not real classes.
 const openSchedule = async (page: Page, isMobile: boolean) => {
@@ -72,4 +73,31 @@ test('a student with no classes in the semester is told so', async ({ page, isMo
   records.assignedCourses = []; records.classSchedule = []
   await openSchedule(page, isMobile)
   await expect(page.getByRole('region', { name: 'No classes' })).toContainText('Classes you join or are enrolled in appear here')
+})
+
+test('Dean calendar aggregates instructor loads and restores its selected week and view', async ({ page }) => {
+  const fixture = await deanManagementUI(page)
+  const existing = fixture.records.institutional!.find(row => row.kind === 'loads' && row.data.CourseCode === 'IT 102')!
+  Object.assign(existing.data, { LoadType: 'class', ScheduleDays: 'M', ScheduleTime: '7:30 - 9:00', Room: 'A310' })
+  fixture.records.institutional!.push(
+    { kind: 'loads', record_key: 'course:IT 202:teacher-b', data: { CourseCode: 'IT 202', CourseTitle: 'Network foundations', InstructorID: 'teacher-b', InstructorName: 'Morgan Sample Instructor', LoadType: 'course', AcademicYear: '2026-2027', Semester: '1st Semester' } },
+    { kind: 'loads', record_key: 'IT 202|BSIT-2A|1st Semester|2026-2027', data: { CourseCode: 'IT 202', InstructorID: 'teacher-b', InstructorName: 'Morgan Sample Instructor', LoadType: 'class', ParentLoadKey: 'course:IT 202:teacher-b', Block: 'BSIT-2A', AcademicYear: '2026-2027', Semester: '1st Semester', ScheduleDays: 'T', ScheduleTime: '1:00 PM - 2:30 PM', Room: 'B204' } },
+  )
+  const term = encodeURIComponent('2026-2027|1st Semester')
+  await page.goto(`/#/schedule?term=${term}`)
+  await expect(page.getByText('All course schedules for the selected academic term.')).toBeVisible()
+  await page.getByRole('button', { name: 'Agenda', exact: true }).click()
+  await expect(page.getByRole('button', { name: /^IT 102 block BSIT-1A, Monday .*instructor Alex Sample Instructor$/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^IT 202 block BSIT-2A, Tuesday .*instructor Morgan Sample Instructor$/ })).toBeVisible()
+  const dateRange = page.locator('.schedule-range')
+  const previousRange = await dateRange.textContent()
+  await page.getByRole('button', { name: 'Next week', exact: true }).click()
+  await expect(dateRange).not.toHaveText(previousRange!)
+  const range = await dateRange.textContent()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Agenda', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(dateRange).toHaveText(range!)
+  await expect(page).toHaveURL(/view=agenda/)
+  await expect(page).toHaveURL(/week=\d{4}-\d{2}-\d{2}/)
+  expect(fixture.commands).toEqual([])
 })

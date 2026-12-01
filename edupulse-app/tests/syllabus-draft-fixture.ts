@@ -14,5 +14,5 @@ export const researchMethodsDraft = {
   gradingSystem: 'Pending approved institutional grading formula.',
   coursePolicy: ['Proposed for instructor review: protect participant privacy and cite source material.'],
   books: [],
-  onlineReferences: [{ title: 'Research methods — sample retrieved source', url: 'https://en.wikipedia.org/wiki/Research' }],
+  onlineReferences: [{ title: 'Research methods — sample retrieved source', url: 'https://openalex.org/W123' }],
 }

@@ -31,10 +31,11 @@ test('a name correction retains the registered student on a phone',async({page})
   }
   await panel.screenshot({path:'../feature-documentation/system-manual/24-system-first-search/12-mobile-name-question-correction.png',animations:'disabled'})
 })
-test('system-first search images and credits fit a phone',async({page})=>{
+test('trusted public research citations fit the phone chat panel',async({page})=>{
   await systemSearchUI(page);await page.goto('/#/dashboard');await page.getByRole('button',{name:'Open Pulse assistant'}).click()
   const panel=page.getByRole('dialog',{name:'Pulse',exact:true})
-  await panel.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill('What is photosynthesis?');await panel.getByRole('button',{name:'Send',exact:true}).click()
-  await expect(panel.getByRole('link',{name:'Image credits'})).toBeVisible();await expect.poll(()=>panel.getByRole('img',{name:'Photosynthesis',exact:true}).evaluate((node:HTMLImageElement)=>node.naturalWidth)).toBeGreaterThan(0)
-  await panel.screenshot({path:'../feature-documentation/system-manual/24-system-first-search/05-mobile-web-images.png',animations:'disabled'})
+  await panel.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill('Search online for photosynthesis.');await panel.getByRole('button',{name:'Send',exact:true}).click()
+  await expect(panel).toContainText('These are Internet suggestions');await expect(panel.getByRole('img')).toHaveCount(0)
+  await expect(panel.locator('a[href*="wikipedia.org"],a[href*="wikimedia.org"]')).toHaveCount(0)
+  await panel.screenshot({path:'../feature-documentation/system-manual/24-system-first-search/05-mobile-trusted-public-research.png',animations:'disabled'})
 })

@@ -13,7 +13,8 @@ import { useAcademicTabs } from '../components/academic/AcademicUI'
 import { accountManagementModel, accountStudentModel } from './dashboardModels'
 import { previewInstructorModel, previewStudentModel } from './dashboardPreview'
 import { deanPreview } from '../components/academic/deanPreview'
-import { useNavigate } from 'react-router-dom'
+import AcademicPortal from '../components/academic/AcademicPortal'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { pulse as pulseBus } from '../components/pulse/pulseBus'
 import { SkeletonKPI, SkeletonTable } from '../components/ui/LoadingSkeleton'
 import '../components/academic/academic.css'
@@ -337,10 +338,23 @@ function AccountDashboard() {
   return <StudentDashboard model={loaded ? accountStudentModel(data, user) : null} actions={actions} status={status} />
 }
 
+function StaffHomeRoute() {
+  const [params] = useSearchParams()
+  const oldTab = params.get('tab')
+  const oldLoadsView = params.has('instructor') || params.has('loads')
+  if (['loads', 'overview', 'alerts'].includes(oldTab || '') || oldLoadsView) {
+    const query = new URLSearchParams(params)
+    query.set('tab', ['overview', 'alerts'].includes(oldTab || '') ? oldTab : 'loads')
+    return <Navigate to={`/syllabi-delivery?${query}`} replace />
+  }
+  return <AcademicPortal view="records" />
+}
+
 // The system admin has a separate operations console. Every other role uses the
 // same dashboard components for previews and accounts; only the data source differs.
 export default function Dashboard() {
   const { user } = useAuth()
+  if (user?.role === 'dean' || user?.role === 'associate_dean') return <StaffHomeRoute />
   if (user?.role === 'student' && user?.authenticated) return <StudentHome />
   if (user?.role === 'admin') return <SystemAdminDashboard />
   if (user?.authenticated || user?.role === 'dean' || user?.role === 'associate_dean') return <AccountDashboard />

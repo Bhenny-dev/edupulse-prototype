@@ -29,6 +29,7 @@
   display: grid;
   gap: .5rem;
 }
+.topic-work-drop { display: grid; gap: 6px; border: 1px dashed var(--gray-300); border-radius: var(--radius-md); padding: 12px; }
 .topic-comment-form {
   margin-top: .75rem;
   justify-items: start;

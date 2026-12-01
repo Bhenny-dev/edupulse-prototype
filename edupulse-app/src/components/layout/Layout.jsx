@@ -26,12 +26,12 @@ import { PERFORMANCE_ROLES } from '../../lib/access'
 // Student: Dashboard → My Courses (Phase 4) → My Performance.
 const SECTIONS = [
   ...[['dean','Dean'],['associate_dean','Program Coordinator'],['instructor','Instructor'],['student','Student']].map(([role,label]) => ({key:`admin-${role}`,path:`/dashboard?role=${role}`,label,icon:Users,roles:['admin'],monitorRole:role})),
-  { key: 'dashboard', path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: 'all' },
+  { key: 'dashboard', path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: 'all', relatedPaths: ['/records', '/course-loading'] },
   // Weekly class meetings: what an instructor teaches or a student is enrolled in.
-  { key: 'schedule', path: '/schedule', label: 'Schedule', icon: CalendarDays, roles: ['instructor','student'] },
-  { key: 'dean-course', path: '/records', label: 'Course', icon: BookOpen, roles: ['dean','associate_dean'], relatedPaths:['/course-loading'] },
+  { key: 'schedule', path: '/schedule', label: 'Schedule', icon: CalendarDays, roles: ['dean','associate_dean','instructor','student'] },
+  { key: 'dean-monitor', path: '/syllabi-delivery', label: 'Syllabi & Delivery', icon: BookOpen, roles: ['dean','associate_dean'], relatedPaths: ['/monitor'] },
   { key: 'dean-instructors', path: '/instructors', label: 'Instructors', icon: GraduationCap, roles: ['dean','associate_dean'] },
-  { key: 'dean-students', path: '/students', label: 'Students', icon: Users, roles: ['associate_dean'], relatedPaths:['/performance'] },
+  { key: 'dean-students', path: '/students', label: 'Students', icon: Users, roles: ['dean','associate_dean'], relatedPaths:['/performance'] },
 
 
   // ── Instructor ────────────────────────────────────────────────────────
@@ -59,7 +59,7 @@ function Breadcrumbs() {
   if (parts.length === 0 || (parts.length === 1 && parts[0] === 'dashboard')) return null
 
   const crumbs = parts.map((part, i) => ({
-    label: user?.role==='student'&&part==='courseware'?'My Courses':user?.role==='student'&&part==='assessment'?'Practice Assessments':part === 'courseware'||(part==='records'&&['dean','associate_dean'].includes(user?.role)) ? 'Course' : part.charAt(0).toUpperCase() + part.slice(1).replace(/-/g, ' '),
+    label: user?.role==='student'&&part==='courseware'?'My Courses':user?.role==='student'&&part==='assessment'?'Practice Assessments':['dean','associate_dean'].includes(user?.role)&&part==='records'?'Home':part==='syllabi-delivery'?'Syllabi & Delivery':part === 'courseware'||(part==='records'&&['dean','associate_dean'].includes(user?.role)) ? 'Course' : part.charAt(0).toUpperCase() + part.slice(1).replace(/-/g, ' '),
     path: '/' + parts.slice(0, i + 1).join('/'),
   }))
 
@@ -273,12 +273,13 @@ export default function Layout() {
           <nav className="app-primary-nav" style={{ display: 'flex', gap: '4px' }} role="navigation" aria-label="Main navigation">
             {sections.map(item => {
               const isActive = current?.key === item.key
+              const label = item.key === 'dashboard' && ['student','instructor','dean','associate_dean'].includes(user?.role) ? 'Home' : item.label
               return (
                 <NavLink
                   key={item.path}
                   to={item.path}
-                  title={['student','instructor'].includes(user?.role)&&item.key==='dashboard'?'Home':item.label}
-                  aria-label={['student','instructor'].includes(user?.role)&&item.key==='dashboard'?'Home':item.label}
+                  title={label}
+                  aria-label={label}
                   aria-current={isActive ? 'page' : false}
                   style={{
                     display: 'flex', alignItems: 'center', gap: '6px',
@@ -292,7 +293,7 @@ export default function Layout() {
                   }}
                 >
                   <item.icon size={18} />
-                  <span className="nav-label">{['student','instructor'].includes(user?.role)&&item.key==='dashboard'?'Home':item.label}</span>
+                  <span className="nav-label">{label}</span>
                 </NavLink>
               )
             })}
@@ -476,8 +477,9 @@ export default function Layout() {
           animation: 'slideIn 250ms cubic-bezier(0.4, 0, 0.2, 1)',
         }}>
           <nav aria-label="Mobile navigation" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            {sections.map(item => (
-              <NavLink key={item.path} to={item.path} aria-current={current?.key===item.key?'page':false} onClick={() => setOverlay(null)}
+            {sections.map(item => {
+              const label = item.key === 'dashboard' && ['student','instructor','dean','associate_dean'].includes(user?.role) ? 'Home' : item.label
+              return <NavLink key={item.path} to={item.path} aria-current={current?.key===item.key?'page':false} onClick={() => setOverlay(null)}
                 style={() => ({
                   display: 'flex', alignItems: 'center', gap: '12px',
                   padding: '14px 16px', borderRadius: 'var(--radius-md)',
@@ -487,9 +489,9 @@ export default function Layout() {
                   textDecoration: 'none',
                 })}
               >
-                <item.icon size={20} /> {['student','instructor'].includes(user?.role)&&item.key==='dashboard'?'Home':item.label}
+                <item.icon size={20} /> {label}
               </NavLink>
-            ))}
+            })}
 
           </nav>
         </div>

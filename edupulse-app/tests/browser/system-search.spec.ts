@@ -10,7 +10,7 @@ test('self questions show the account username, role and work without Internet s
  expect(fixture.calls.filter(call=>['operator','provider-test'].includes(call.action))).toHaveLength(0)
 })
 
-test('System Search answers typo/name queries with no provider and shows attributed web images',async({page})=>{
+test('System Search answers typo/name queries and cites trusted public research without Wikipedia images',async({page})=>{
   const fixture=await systemSearchUI(page)
   await page.goto('/#/dashboard');await page.getByRole('button',{name:'Open Pulse assistant'}).click()
   const panel=page.getByRole('dialog',{name:'Pulse',exact:true})
@@ -19,8 +19,8 @@ test('System Search answers typo/name queries with no provider and shows attribu
   await ask('How do I publsih a sylabus?');await expect(panel).toContainText('Mark an item checked before publishing')
   await ask('How do I create a syllabus?');await expect(panel.locator('.aa-lookup')).toHaveCount(3)
   await ask('What is photosynthesis?');await expect(panel).toContainText('These are Internet suggestions')
-  const image=panel.getByRole('img',{name:'Photosynthesis',exact:true});await expect(image).toBeVisible();await expect.poll(()=>image.evaluate((node:HTMLImageElement)=>node.naturalWidth)).toBeGreaterThan(0)
-  await expect(panel.getByRole('link',{name:'Image credits'})).toHaveAttribute('href',/wiki\/File:Photosynthesis_en.svg/)
+  await expect(panel.getByRole('img')).toHaveCount(0)
+  await expect(panel.locator('a[href*="wikipedia.org"],a[href*="wikimedia.org"]')).toHaveCount(0)
   expect(fixture.calls.filter(call=>['operator','provider-test'].includes(call.action))).toHaveLength(0)
   expect(fixture.searchCalls).toHaveLength(4)
 })
@@ -40,14 +40,6 @@ test('a built-in product guide citation is clearly marked as general help, not a
  await expect(reference.getByRole('link')).toHaveCount(0)
 })
 
-test('a broken public image keeps its source/credits and a readable fallback',async({page})=>{
-  const fixture=await systemSearchUI(page);fixture.breakImages()
-  await page.goto('/#/dashboard');await page.getByRole('button',{name:'Open Pulse assistant'}).click()
-  const panel=page.getByRole('dialog',{name:'Pulse',exact:true})
-  await panel.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill('What is photosynthesis?');await panel.getByRole('button',{name:'Send',exact:true}).click()
-  await expect(panel).toContainText('Image unavailable');await expect(panel.getByRole('link',{name:'Image credits'})).toBeVisible()
-})
-
 test('person follow-ups keep their system subject in English and Filipino before an explicit new topic',async({page})=>{
   const fixture=await systemSearchUI(page)
   await page.goto('/#/dashboard');await page.getByRole('button',{name:'Open Pulse assistant'}).click()
@@ -59,6 +51,6 @@ test('person follow-ups keep their system subject in English and Filipino before
   await expect(panel.getByRole('link',{name:'Search Facebook for ALEXANDRA BENLOR DAYSA SAMPLE'})).toHaveAttribute('href','https://www.facebook.com/search/top?q=ALEXANDRA%20BENLOR%20DAYSA%20SAMPLE')
   await expect(panel.getByRole('img')).toHaveCount(0)
   await ask('kilala mo ba siya sa fb?');await expect(panel.getByRole('link',{name:'Search Facebook for ALEXANDRA BENLOR DAYSA SAMPLE'})).toHaveCount(2)
-  await ask('What is photosynthesis?');await expect(panel).toContainText('These are Internet suggestions');await expect(panel.getByRole('img',{name:'Photosynthesis',exact:true})).toBeVisible()
+  await ask('What is photosynthesis?');await expect(panel).toContainText('These are Internet suggestions');await expect(panel.getByRole('img')).toHaveCount(0)
   expect(fixture.calls.filter(call=>['operator','provider-test'].includes(call.action))).toHaveLength(0)
 })

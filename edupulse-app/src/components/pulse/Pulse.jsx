@@ -553,7 +553,7 @@ export default function Pulse() {
     const scopeFields = focusedFields(focus, instruction)
     const sourceReferences = pending.filter(item => !item.classList).map(item => ({ ...item, text: sourceContext(item, selectedSection) }))
     if (busy || fileBusy || requestRef.current || (!question && !pending.length)) return false
-    const history = conversationWindow(messages.map(message => ({ ...message, text: message.text || message.proposals?.map(proposal => proposal.label || proposal.text || proposal.type).join('; ') })), 14000).history
+    const history = conversationWindow(messages.map(message => ({ ...message, text: message.text || message.proposals?.map(proposal => proposal.label || proposal.text || proposal.type).join('; ') })), 14000, question).history
     const controller = new AbortController(); requestRef.current = controller
     // The goal is decided first: it names the progress step and sends an Internet search straight to the web.
     const goal = requestGoal(instruction, { attachments: pending.length, role: user?.role || 'guest', canSwitchRoles: Boolean(user?.canSwitchRoles), editor: Boolean(editor), task: options.task })

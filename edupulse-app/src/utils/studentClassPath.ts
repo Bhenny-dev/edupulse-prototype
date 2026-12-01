@@ -1,6 +1,6 @@
 type ClassLocation = {
  term?: string
- studentTab?: 'stream' | 'announcements' | 'materials' | 'classlist' | 'performance' | 'scores' | 'outline'
+ studentTab?: 'stream' | 'announcements' | 'materials' | 'classlist' | 'performance' | 'scores' | 'access' | 'outline'
  assessmentTab?: 'questions' | 'scores'
  item?: string
  publication?: string
@@ -13,7 +13,6 @@ export function studentClassPath(courseId: string, location: ClassLocation = {})
  for(const [key,value] of Object.entries(location))if(value !== undefined && value !== '')params.set(key,String(value))
  if (location.studentTab === 'announcements' || location.studentTab === 'materials') params.set('studentTab', 'stream')
  if (location.studentTab === 'scores') {
-  params.set('studentTab', 'performance')
   if (location.item && !location.assessmentTab) params.set('assessmentTab', 'scores')
  }
  return '/dashboard?' + params
