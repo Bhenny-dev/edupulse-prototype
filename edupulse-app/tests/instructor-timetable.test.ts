@@ -23,7 +23,8 @@ test('management rejects overlapping slots on add, import, edit and transfer, pr
     const second = await assign('IT 102', ids[0])
     const third = await assign('IT 103', ids[1])
     const block = (assignment: string, teacher: string, name: string, days?: string, time?: string) => command({ action: 'block.add', assignment, expected_instructor: teacher, block: name, days, time, students: [] })
-    await block(first.key, ids[0], 'A', 'TTH', '08:00 - 10:00')
+    await block(first.key, ids[0], 'A', 'TThF', '08:00 - 10:00')
+    await assert.rejects(block(first.key, ids[0], 'B', 'Friday', '9:45 - 10:30'), /Schedule conflict.*IT 101 A.*Friday/)
     await assert.rejects(block(first.key, ids[0], 'B', 'Thursday', '9:45 - 10:30'), /Schedule conflict.*IT 101 A.*Thursday/)
     await assert.rejects(block(second.key, ids[0], 'A', 'T', '8:00 - 10:00'), /Schedule conflict.*Tuesday/)
     await assert.rejects(block(second.key, ids[0], 'A', 'W', '10:00'), /valid class meeting days/)
@@ -50,10 +51,14 @@ test('management rejects overlapping slots on add, import, edit and transfer, pr
     await assert.rejects(db.query('SELECT public.edupulse_support_action($1,$2,$3)', [ids[0], 'dean.command', JSON.stringify(delegatedEdit)]), { code: '42501' })
     await as(6)
     assert.equal((await lookup()).data.ScheduleTime, '11:30 - 12:30')
-    const row = { ...term, instructor_id: ids[0], course_code: 'IT 104', course_title: 'Course for IT 104', source_title: 'Course for IT 104', subject_code: 'IT 104 A', block: 'A', days: 'MW', time: '7:00 - 7:30 / 8:00 - 8:30', room: 'Lab', students: 24, units: 3, lecture: 3, lab: 0, hours: 1, computed_hours: 1, page: 1, row: 1 }
+    const row = { ...term, instructor_id: ids[0], course_code: 'IT 104', course_title: 'Course for IT 104', source_title: 'Course for IT 104', subject_code: 'IT 104 A', block: 'A', days: 'MWS', time: '7:00 - 7:30 / 8:00 - 8:30 / 8:00 - 8:30', room: 'Lab', students: 24, units: 3, lecture: 3, lab: 0, hours: 1.5, computed_hours: 1.5, page: 1, row: 1 }
     await assert.rejects(command({ action: 'load.import_document', filename: 'reviewed.xlsx', reviewed: true, entries: [row, { ...row, subject_code: 'IT 104 B', block: 'B', days: 'TH', time: '7:45 - 8:45', row: 2 }] }), /Schedule conflict.*Thursday/)
     const unwritten = await db.query("SELECT 1 FROM public.edupulse_institutional_records WHERE kind='loads' AND data->>'CourseCode'='IT 104'")
     assert.equal(unwritten.rows.length, 0, 'a rejected imported row rolls back the whole batch')
+    const importCommand = deanCommand.parse({ action: 'load.import_document', filename: 'reviewed.xlsx', reviewed: true, entries: [{ ...row, degree: '', source_instructor: 'Sample Instructor', source_year: term.academic_year, source_semester: term.semester, program: 'BSIT', expected_updated_at: null }] })
+    await command(importCommand)
+    const imported = await db.query<{ days: string }>("SELECT data->>'ScheduleDays' AS days FROM public.edupulse_institutional_records WHERE kind='loads' AND data->>'CourseCode'='IT 104' AND data->>'Block'='A'")
+    assert.deepEqual(imported.rows.map(entry => entry.days), ['MWS'])
     const retained = await db.query<{ teacher: string }>("SELECT data->>'InstructorID' teacher FROM public.edupulse_institutional_records WHERE kind='loads' AND data->>'CourseCode'='IT 103'")
     assert.deepEqual(retained.rows.map(row => row.teacher), [ids[1], ids[1]])
   } finally { await db.close() }

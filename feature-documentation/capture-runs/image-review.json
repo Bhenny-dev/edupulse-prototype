@@ -6816,6 +6816,30 @@
       "reviewedAt": "2026-12-01T09:37:16.990Z",
       "method": "Visually reviewed the Excel upload and mapping controls, confirmation footer, and previous-term view.",
       "captureRun": "2026-12-01T09-36-39-194Z-dcb655f1"
+    },
+    {
+      "path": "feature-documentation/system-manual/47-teaching-load-documents/01-extracted-load.png",
+      "sha256": "4688224c97c7e4d302c946e0a6e27438f4c325325377fbbfb31c49b614071880",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T09:51:54.596Z",
+      "method": "Visually checked the three-day selection, computed hours, confirmation and mapping warning.",
+      "captureRun": "2026-12-01T09-51-19-600Z-9a9b6089"
+    },
+    {
+      "path": "feature-documentation/system-manual/47-teaching-load-documents/02-reviewed-mapping.png",
+      "sha256": "0ee82cd2f686532240b22293c14b716c9a5af2d726b8627bfe36da0c904ec155",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T09:51:54.598Z",
+      "method": "Visually checked the three-day selection, computed hours, confirmation and mapping warning.",
+      "captureRun": "2026-12-01T09-51-19-600Z-9a9b6089"
+    },
+    {
+      "path": "feature-documentation/system-manual/47-teaching-load-documents/06-excel-rows-needing-mapping.png",
+      "sha256": "a275f17c26acd2c7329c0ad3bc2e4d81467c091bf11a5ee85230870d1faf8afb",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T09:51:54.598Z",
+      "method": "Visually checked the three-day selection, computed hours, confirmation and mapping warning.",
+      "captureRun": "2026-12-01T09-51-19-600Z-9a9b6089"
     }
   ]
 }

@@ -18,11 +18,13 @@ The same PDF review is available from **Course → Upload course load**. Existin
 
 ## Review an official Excel schedule
 
-Open **Course → Upload course load (Excel)**, select the workbook and review the extracted faculty-load rows. The importer matches the printed `SC_ID` to the course catalog and reads the block separately. It uses the block timetable to check or fill details present elsewhere in the workbook.
+Open **Course → Upload course load (Excel)**, select the workbook and review the extracted faculty-load rows. The importer matches the printed `SC_ID` to the course catalog and reads the block separately. It uses the block timetable to check or fill details present elsewhere in the workbook. The Days picker accepts up to three meeting days and recalculates weekly hours when you change them.
 
 A placeholder instructor name, a suspended account or a name without a matching active instructor needs a manual assignment. Use the row's **Instructor** or **Course** picker to fix a mapping. To proceed with rows that already have the required mappings, use **Keep only ready rows** in the review footer. Check the selected rows against the approved source, then confirm. You can review the other rows once the assignments are known.
 
 ![Excel review with a placeholder instructor and the option to keep the ready row](06-excel-rows-needing-mapping.png)
+
+![Three meeting days selected in the Excel review](01-extracted-load.png)
 
 ## Switch term records
 
@@ -79,7 +81,7 @@ The extraction and confirmation steps remain visible in these fictional PDF capt
 
 ### 19 November 2026 - Meeting-day selection
 
-Reviewed load rows, manual instructor loads and new block schedules use a Monday through Saturday checkbox dropdown. Select one or two days: M, T, W, Th, F, S. Tuesday and Thursday save as TTh; the same stored codes drive computed contact hours and weekly delivery dates. Existing imported source strings remain visible until deliberately corrected; never silently truncate a source schedule. Do not regress Thursday into Tuesday or allow a third selected day in these editors. Historical source facts stay unchanged.
+Reviewed load rows, manual instructor loads and new block schedules use a Monday through Saturday checkbox dropdown. Select one to three days from Monday through Saturday. Tuesday, Thursday and Friday save as TThF; the same stored codes drive computed contact hours and weekly delivery dates. Existing imported source strings remain visible until deliberately corrected; never silently truncate a source schedule. Once three days are selected, clear one to choose a different day. Historical source facts stay unchanged.
 
 
 ### 22 November 2026 - Course catalog table

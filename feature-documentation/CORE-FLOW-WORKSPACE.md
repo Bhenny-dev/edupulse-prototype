@@ -185,7 +185,7 @@ typing dates; an instructor can still save other dates for a block.
 
 | Task | Work | Acceptance | Stage |
 |---|---|---|---|
-| T2.1 | Meeting calendar per block from the load's days and time and the term calendar: each week's meetings and contact hours (MT 7:30 - 10:00 is 2 meetings, 5 hours); `src/utils/blockCalendar.ts` and the same rule in the database (`default_block_window`) | `tests/block-calendar.test.ts` (TTH, MT, lecture plus laboratory slots, afternoon times, classes starting mid-week) | Ready |
+| T2.1 | Meeting calendar per block from the load's days and time and the term calendar: each week's meetings and contact hours (MT 7:30 - 10:00 is 2 meetings, 5 hours); `src/utils/blockCalendar.ts` and the same rule in the database (`default_block_window`). Course-load review, manual loads and new blocks accept up to three meeting days | `tests/block-calendar.test.ts` (TTH, MT, lecture plus laboratory slots, afternoon times, classes starting mid-week) | Ready |
 | T2.2 | Block sections show each block's weekly contact hours and warn when the term's scheduled hours fall short of the syllabus's "No. of Hours"; topics are never dropped. The official syllabi print a total ("No. of Hours: 90 Hours") and no weekly hours, so the check is per term | `tests/block-calendar.test.ts` (`termHours`); `tests/browser/term-calendar.spec.ts` | Ready |
 | T2.3 | One syllabus per course serves all its blocks; blocks keep their own schedules | `tests/browser/term-calendar.spec.ts`: IT 102's one syllabus serves BSIT-1A (saved dates) and BSIT-1B (class schedule) | Ready |
 | T2.4 | A block without saved dates opens each week at its first class meeting with no manual save; a block the instructor customized keeps its dates; publishing no longer needs a saved schedule once the term calendar exists | `tests/term-calendar-delivery.test.ts`: refused before the calendar, week 1 open at Monday 7:30 Manila time, week 10 scheduled, a saved schedule replaces the default; `tests/browser/block-delivery.spec.ts` unchanged | Ready |
@@ -320,7 +320,7 @@ typing dates; an instructor can still save other dates for a block.
   mobile (56 passed; `courseware-unified` fails on `d94a52e0` too). Migration
   `20261119010000_term_calendar_default_delivery` applied with `npx supabase db push --linked`.
   Not yet Ready for the same reason as G1: no Vercel build since `d94a52e0`.
-- 2026-11-19: Owner correction: schedule editors use Monday-Saturday, one or two checked days (M, T, W, Th, F, S). Shared day picker used by document review, manual loads and block creation. Calendar regression covers TTh and Saturday; original imported source facts are preserved.
+- 2026-11-19: Owner correction: schedule editors use Monday-Saturday, one or two checked days (M, T, W, Th, F, S). Shared day picker used by document review, manual loads and block creation. Calendar regression covers TTh and Saturday; original imported source facts are preserved. The 1 December correction below expands the picker limit to three.
 - 2026-11-19: G3 Tested: `npm run verify` 505 of 505, `VERCEL=1 npm test` 505 of 505, browser specs
   term-calendar, block-delivery and teaching-original-file on desktop and mobile (22 passed).
   `outline-sources.spec.ts` (5 tests, desktop and mobile) fails on clean `main` too: its fixture course
@@ -703,3 +703,5 @@ The existing publication and topic-work operations retain their authorization an
 1 December 2026. Course loading now uses the dedicated Schedule page for meeting times. The Week view reserves readable lanes for simultaneous classes and keeps the time gutter visible. [Calendar guide and capture](system-manual/46-course-load-workspace/README.md#read-the-weekly-calendar).
 
 1 December 2026. Verified the College's official First Semester AY 2026–2027 Excel workbook extracts 55 load rows. The course review now matches the printed `SC_ID` separately from the block. The directory review accounted for 16 instructor warnings across three placeholder rows, seven suspended-account rows and six rows attributed to a Program Coordinator account. The footer can retain ready rows for explicit confirmation. No live loads were imported during verification. [Excel review guide and capture](system-manual/47-teaching-load-documents/README.md#review-an-official-excel-schedule).
+
+1 December 2026. Course-load review, manual loads and new blocks accept up to three meeting days from Monday through Saturday. The browser regression checks the fourth-day limit and hours for TThF. The timetable database test saves a three-day workbook row and checks overlap on the third day.

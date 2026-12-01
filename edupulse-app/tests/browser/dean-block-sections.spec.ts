@@ -24,8 +24,9 @@ test('an instructor’s course cards open the course with its blocks, and the De
   // A course load read from a teaching-load file: IT 202 A is block A; the unprinted IT 202 row takes the next free letter.
   fixture.records.institutional!.push({ kind: 'loads', record_key: 'course:IT 202:teacher-b', data: { CourseCode: 'IT 202', CourseTitle: 'Network foundations', InstructorID: 'teacher-b', InstructorName: 'Morgan Sample Instructor', Block: '', LoadType: 'course', AcademicYear: '2026-2027', Semester: '1st Semester',
     SourceRows: [{ subject_code: 'IT 202 A', days: 'TTH', time: '7:30 - 10:00', room: 'A310', units: 3 }, { subject_code: 'IT 202', days: 'MW', time: '1:00 - 2:30', room: 'A311', units: 3 }] as unknown as string } })
-  await page.goto('/#/dashboard')
-  await page.getByRole('button', { name: 'View IT 202 syllabus and delivery' }).click()
+  await page.goto('/#/records?tab=loads')
+  await page.getByRole('button', { name: 'Course actions for IT 202 Morgan Sample Instructor' }).click()
+  await page.getByRole('menuitem', { name: 'View syllabus and contents' }).click()
   const course = page.getByRole('dialog', { name: 'Syllabus and teaching contents' })
   await expect(course.getByRole('heading', { name: 'Uploaded syllabus' })).toBeVisible()
   await expect(course.getByRole('region', { name: 'IT 202 block A' })).toContainText('TTH · 7:30 - 10:00 · Room A310')
@@ -51,10 +52,13 @@ test('an instructor’s course cards open the course with its blocks, and the De
   await course.getByRole('button', { name: 'Add block section' }).click()
   const fresh = page.getByRole('dialog', { name: 'Add block section' })
   await expect(fresh.getByRole('textbox', { name: 'Block section' })).toHaveValue('C')
-  await fresh.getByText('Choose days', {exact:true}).click(); await fresh.getByRole('checkbox', {name:'Friday F',exact:true}).check(); await fresh.getByRole('textbox', { name: 'Time' }).fill('8:00 - 11:00')
+  await fresh.getByText('Choose days', {exact:true}).click()
+  for (const day of ['Monday M', 'Wednesday W', 'Friday F']) await fresh.getByRole('checkbox', {name:day,exact:true}).check()
+  await expect(fresh.getByRole('checkbox', {name:'Saturday S',exact:true})).toBeDisabled()
+  await fresh.getByRole('textbox', { name: 'Time' }).fill('8:00 - 11:00')
   await fresh.getByRole('button', { name: 'Add block without a class list' }).click()
-  expect(fixture.commands.at(-1)).toEqual({ action: 'block.add', assignment: 'course:IT 202:teacher-b', expected_instructor: 'teacher-b', block: 'C', days: 'F', time: '8:00 - 11:00', students: [] })
-  await expect(course.getByRole('region', { name: 'IT 202 block C' })).toContainText('F · 8:00 - 11:00')
+  expect(fixture.commands.at(-1)).toEqual({ action: 'block.add', assignment: 'course:IT 202:teacher-b', expected_instructor: 'teacher-b', block: 'C', days: 'MWF', time: '8:00 - 11:00', students: [] })
+  await expect(course.getByRole('region', { name: 'IT 202 block C' })).toContainText('MWF · 8:00 - 11:00')
 })
 
 test('the course page lists each block section independently with its class list', async ({ page }) => {

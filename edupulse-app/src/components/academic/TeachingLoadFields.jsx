@@ -1,9 +1,9 @@
-import MeetingDaysPicker,{validMeetingDays} from './MeetingDaysPicker'
+import MeetingDaysPicker,{meetingDaysError,validMeetingDays} from './MeetingDaysPicker'
 const fields=[['time','Time',150],['days','Days',80],['room','Room',150],['units','Units',50],['lecture','Lecture units',50],['lab','Lab units',50],['hours','Listed hours',168],['students','Students listed',2000],['program','Program',250],['degree','Degree on source',200]]
 const numeric=new Set(['units','lecture','lab','hours','students'])
 const display=value=>value===null||value===undefined||value===''?'Not recorded':value
 
-export const loadFieldErrors=entry=>[...(validMeetingDays(entry.days)?[]:[{key:'days',message:'Choose one or two days, Monday to Saturday.'}]),...fields.filter(([key,,max])=>numeric.has(key)&&entry[key]!==null&&entry[key]!==undefined&&(!Number.isFinite(entry[key])||entry[key]<0||entry[key]>max||(key==='students'&&!Number.isInteger(entry[key])))).map(([key,label,max])=>({key,message:`${label} must be ${key==='students'?'a whole number':'a number'} between 0 and ${max}.`}))]
+export const loadFieldErrors=entry=>[...(validMeetingDays(entry.days)?[]:[{key:'days',message:meetingDaysError}]),...fields.filter(([key,,max])=>numeric.has(key)&&entry[key]!==null&&entry[key]!==undefined&&(!Number.isFinite(entry[key])||entry[key]<0||entry[key]>max||(key==='students'&&!Number.isInteger(entry[key])))).map(([key,label,max])=>({key,message:`${label} must be ${key==='students'?'a whole number':'a number'} between 0 and ${max}.`}))]
 
 /** Reviewed corrections are local until the existing explicit import confirmation. */
 export default function TeachingLoadFields({entry,editable,disabled,block,onChange}){

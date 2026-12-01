@@ -347,7 +347,7 @@ Manual Add/Edit instructor loading collects schedule time/day, units, lecture/la
 
 ### 19 November 2026 - Meeting-day selection
 
-Reviewed load rows, manual instructor loads and new block schedules use a Monday through Saturday checkbox dropdown. Select one or two days: M, T, W, Th, F, S. Tuesday and Thursday save as TTh; the same stored codes drive computed contact hours and weekly delivery dates. Existing imported source strings remain visible until deliberately corrected; never silently truncate a source schedule. Do not regress Thursday into Tuesday or allow a third selected day in these editors. Historical source facts stay unchanged.
+Reviewed load rows, manual instructor loads and new block schedules use a Monday through Saturday checkbox dropdown. Select one to three days from Monday through Saturday. Tuesday, Thursday and Friday save as TThF; the same stored codes drive computed contact hours and weekly delivery dates. Existing imported source strings remain visible until deliberately corrected; never silently truncate a source schedule. Once three days are selected, clear one to choose a different day. Historical source facts stay unchanged.
 
 
 ### 22 November 2026 - Shared agent deployment after account transfer

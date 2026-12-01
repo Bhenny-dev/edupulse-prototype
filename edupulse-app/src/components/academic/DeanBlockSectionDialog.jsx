@@ -1,5 +1,5 @@
 import { Spinner } from '../ui/LoadingFeedback'
-import MeetingDaysPicker,{validMeetingDays} from './MeetingDaysPicker'
+import MeetingDaysPicker,{meetingDaysError,validMeetingDays} from './MeetingDaysPicker'
 import { useState } from 'react'
 import { Layers } from 'lucide-react'
 import { DeanDialog } from './DeanCommon'
@@ -27,7 +27,7 @@ export default function DeanBlockSectionDialog({ load, block = '', students, act
   const submit = async event => {
     event.preventDefault()
     if (!/^[A-Za-z0-9][A-Za-z0-9 .()/_-]{0,39}$/.test(name.trim())) return setError('Enter the block section, such as A.')
-    if (!existing && days && !validMeetingDays(days)) return setError('Choose one or two days, Monday to Saturday.')
+    if (!existing && days && !validMeetingDays(days)) return setError(meetingDaysError)
     if (!existing && (days || time.trim()) && scheduleHours(time, days) === null) return setError('Enter meeting days and a valid start and end time, or leave both blank.')
     if (total > 35) return setError(`A block section holds up to 35 students; ${label} would have ${total}.`)
     if (existing && !chosen.length) return setError('Choose a home block or irregular students to add to this block.')
