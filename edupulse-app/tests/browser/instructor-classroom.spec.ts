@@ -45,7 +45,8 @@ test('instructor Home lists the assigned courses as classes; classes open automa
   if (isMobile) await page.getByRole('button', { name: 'Close menu', exact: true }).click()
   const cards = page.locator('.instructor-course-card')
   await expect(cards).toHaveCount(2)
-  await expect(cards.filter({ hasText: 'IT 102' })).toContainText('Block BSIT-1A')
+  await expect(cards.filter({ hasText: 'IT 102' }).locator('.class-card-code')).toHaveText('IT 102 - BSIT-1A')
+  await expect(cards.filter({ hasText: 'IT 102' }).locator('.class-card-body')).not.toContainText('Block BSIT-1A')
   await expect(cards.filter({ hasText: 'IT 201' })).toContainText('Syllabus not added')
   // The coloured banner and the body span the whole card, whatever the title length (the legacy card class must not shrink-wrap them).
   for (const code of ['IT 102', 'IT 201']) {
@@ -68,6 +69,24 @@ test('instructor Home lists the assigned courses as classes; classes open automa
   await expect(tabs.getByRole('button', { name: 'Stream', exact: true })).toHaveAttribute('aria-pressed', 'true')
   expect(fixture.sent.map(command => [command.operation, command.action, command.block])).toEqual([])
   expect(fixture.forbidden).toEqual([])
+})
+
+test('each block card has a distinct course hue and shows its block beside the course code', async ({ page }) => {
+  const fixture = await classroomUI(page)
+  const records = fixture.records as any
+  const load = records.institutional.find((row: any) => row.kind === 'loads' && row.data.CourseCode === 'IT 102')
+  records.institutional.push({ kind: 'loads', record_key: 'IT 102|BSIT-1B|1', data: { ...load.data, Block: 'BSIT-1B' } })
+  await page.goto('/#/dashboard')
+
+  const sectionA = page.getByRole('button', { name: 'Open course IT 102 - BSIT-1A', exact: true })
+  const sectionB = page.getByRole('button', { name: 'Open course IT 102 - BSIT-1B', exact: true })
+  await expect(sectionA.locator('.class-card-code')).toHaveText('IT 102 - BSIT-1A')
+  await expect(sectionB.locator('.class-card-code')).toHaveText('IT 102 - BSIT-1B')
+  await expect(sectionA.locator('.class-card-body')).not.toContainText('Block BSIT-1A')
+  await expect(sectionB.locator('.class-card-body')).not.toContainText('Block BSIT-1B')
+  const hueA = await sectionA.evaluate(button => getComputedStyle(button.closest('.class-card')!).getPropertyValue('--course-hue'))
+  const hueB = await sectionB.evaluate(button => getComputedStyle(button.closest('.class-card')!).getPropertyValue('--course-hue'))
+  expect(hueA).not.toBe(hueB)
 })
 
 test('a class card More menu opens the Class List, Scores and Block section directly', async ({ page }) => {

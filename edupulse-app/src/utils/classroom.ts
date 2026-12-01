@@ -15,12 +15,12 @@ export const studentCount = (count: number) => `${count} ${count === 1 ? 'studen
 
 export const sameTerm =(left: { academicYear?: string; academic_year?: string; semester?: string }, right: { academicYear?: string; academic_year?: string; semester?: string }) =>
   loadTerm(left.academicYear ?? left.academic_year ?? '', left.semester ?? '') === loadTerm(right.academicYear ?? right.academic_year ?? '', right.semester ?? '')
-const TONES = ['sky', 'purple', 'green', 'amber'] as const
-/** A stable card colour per course code, so a class keeps its colour on Home and in its banner. */
-export function classTone(code: string) {
-  let hash = 0
-  for (const character of code.replace(/\s/g, '').toUpperCase()) hash = (hash * 31 + character.charCodeAt(0)) >>> 0
-  return TONES[hash % TONES.length]
+/** A stable hue per course block, shared by its Home card, class banner and schedule meetings. */
+export function classTone(code: string, block = '') {
+  const key = `${code.replace(/\s/g, '').toUpperCase()}|${block.replace(/\s/g, '').toUpperCase()}`
+  let hash = 2166136261
+  for (const character of key) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619) >>> 0
+  return hash % 360
 }
 
 /** A class is one block section of a course: the course narrowed to that block, so every list, score and code reads only that block. */

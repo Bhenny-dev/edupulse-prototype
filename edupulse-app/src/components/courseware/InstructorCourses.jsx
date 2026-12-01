@@ -87,7 +87,7 @@ export default function InstructorCourses({ onClose }) {
       <p role="alert">{matching.length>1?'Choose the block-labelled course you want to open from Home.':'This course is not in your current teaching load. Choose one of your assigned classes on Home.'}</p>
       <div className="class-empty-actions"><button type="button" className="btn btn-primary" onClick={onClose}>Back to Home</button></div>
     </section> : <>
-      <header className="class-banner" data-tone={classTone(selected.code)}>
+      <header className="class-banner" data-tone="course" style={{ '--course-hue': `${classTone(selected.code, selected.block)}deg` }}>
         <div>
           <div className="class-banner-meta">
             {selected.block ? <span className="class-chip">Block {selected.block} · {studentCount(counts.get(selected.block)?.size || 0)}</span> : <span className="class-chip">No block section yet</span>}

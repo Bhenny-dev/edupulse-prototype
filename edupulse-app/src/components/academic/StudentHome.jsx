@@ -171,20 +171,20 @@ export default function StudentHome() {
       <section id="your-classes" aria-label="Your classes" className="class-card-grid">
         {visibleCourses.map(course => {
           const progress = courseProgress(data,course.id,now)
-          return <ClassCard key={course.id} code={course.course_code} title={course.course_title}
-          label={'Open ' + course.course_code + ' ' + course.course_title}
+          const section = block(course)
+          return <ClassCard key={course.id} code={course.course_code} block={section || ''} title={course.course_title}
+          label={`Open ${course.course_code}${section ? ` - ${section}` : ''} ${course.course_title}`}
           onOpen={event => {
             classOpener.current = event.currentTarget
             navigate(studentClassPath(course.id,{term,studentTab:'announcements'}),{state:{classEntry:true}})
           }}
           lines={[course.instructor_name || 'Instructor not recorded',termLabel(course),course.units && course.units + ' units']}
-          chips={[block(course) || 'Section not recorded']}
           status={course.suspended ? 'Membership suspended' : !course.active ? 'Awaiting instructor release' : undefined}
           progress={progress.total > 0 && !course.suspended && <StudentProgressBar value={progress.done} total={progress.total} label={course.course_code+' items done'} text={progress.label}/>}/>
         })}
-        {visibleWaiting.map(join => <ClassCard key={join.load_key} waiting code={join.course_code} title={join.course_title}
-          label={join.course_code + ' ' + join.block + ', joined'}
-          lines={[join.instructor_name,termLabel(join)]} chips={[join.block]} status="Joined. Waiting for course materials." />)}
+        {visibleWaiting.map(join => <ClassCard key={join.load_key} waiting code={join.course_code} block={join.block} title={join.course_title}
+          label={`${join.course_code} - ${join.block}, joined`}
+          lines={[join.instructor_name,termLabel(join)]} status="Joined. Waiting for course materials." />)}
       </section>
       {!courses.length && !waiting.length && !records.error && <EmptyClasses title="No classes in this term">
         {supportView ? 'Students can join with a class code from their own account.' : 'Have a code from your instructor? Select Join Class to enter it.'}

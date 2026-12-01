@@ -42,7 +42,7 @@ export default function InstructorHome({ data, loaded, status, actions }) {
     // The keyboard goes back to the circle button that opened the page.
     requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-panel="${CSS.escape(name || '')}"]`)?.focus({ preventScroll: true })))
   }
-  const named = course => `${course.code}${course.block ? ` · ${course.block}` : ''}`
+  const named = course => `${course.code}${course.block ? ` - ${course.block}` : ''}`
   const [now] = useState(() => Date.now())
   const review = useMemo(() => courses.map(course => ({ course, count: pendingReview(data, course), assessments: pendingAssessments(data, course) })).filter(item => item.count > 0), [courses, data])
   const upcoming = useMemo(() => courses.flatMap(course => classUpcoming({ content: workspace.content, data, course, syllabus: syllabusForCourse(workspace.syllabi, course), now }).map(item => ({ ...item, course }))).sort((a, b) => a.at.localeCompare(b.at)).slice(0, 50), [courses, data, workspace.content, workspace.syllabi, now])
@@ -70,10 +70,10 @@ export default function InstructorHome({ data, loaded, status, actions }) {
         { label: 'Class List', icon: Users, onSelect: () => open(course, { tab: 'class-list' }) },
         { label: 'Scores', icon: BarChart3, onSelect: () => open(course, { tab: 'scores' }) },
         { label: 'Block section', icon: Settings2, onSelect: () => open(course, { view: 'blocks' }) }] }
-      return <ClassCard key={classKey(course)} code={course.code} title={course.title} buttonClassName="instructor-course-card" cardId={classKey(course)} onOpen={() => open(course)} menu={menu}
+      return <ClassCard key={classKey(course)} code={course.code} block={course.block} title={course.title} buttonClassName="instructor-course-card" cardId={classKey(course)} onOpen={() => open(course)} menu={menu}
         label={`Open course ${named(course)}`}
         lines={[[course.semester, course.academicYear && `AY ${course.academicYear}`, course.units && `${course.units} units`].filter(Boolean).join(' · ')]}
-        chips={course.block ? [`Block ${course.block} · ${studentCount(students.get(course.block)?.size || 0)}`] : ['No block section yet']}
+        chips={course.block ? [studentCount(students.get(course.block)?.size || 0)] : ['No block section yet']}
         status={syllabus ? `Syllabus: ${SYLLABUS_STATUS_META[syllabus.status]?.label || syllabus.status}` : 'Syllabus not added'} />
     })}</section>}
     {courses.length > 0 && <HomeRail reviewCount={review.reduce((sum, item) => sum + item.count, 0)} upcomingCount={upcoming.length} onOpen={openPanel} />}

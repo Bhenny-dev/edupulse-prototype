@@ -87,7 +87,7 @@ export default function Schedule() {
   const label = meeting => `${meeting.code}${meeting.block ? ` block ${meeting.block}` : ''}, ${dayName(week.find(date => date.getDay() === meeting.day) || now)} ${timeRange(meeting)}${meeting.room ? `, room ${meeting.room}` : ''}${staff&&meeting.instructor?`, instructor ${meeting.instructor}`:''}`
   const range = `${dateLabel(days[0])} - ${dateLabel(days[days.length - 1])}, ${days[days.length - 1].getFullYear()}`
 
-  const card = (meeting, style) => <button type="button" key={meeting.key} className="schedule-meeting" data-tone={classTone(meeting.code)} style={style} title={label(meeting)} aria-label={label(meeting)} disabled={!meeting.courseId} onClick={() => open(meeting)}>
+  const card = (meeting, style) => <button type="button" key={meeting.key} className="schedule-meeting" data-tone="course" style={{ ...style, '--course-hue': `${classTone(meeting.code, meeting.block)}deg` }} title={label(meeting)} aria-label={label(meeting)} disabled={!meeting.courseId} onClick={() => open(meeting)}>
     <strong className="schedule-meeting-head"><span>{meeting.code}</span>{meeting.block && <span className="schedule-meeting-block">{meeting.block}</span>}</strong>
     <span className="schedule-meeting-body"><span>{timeRange(meeting)}</span>{meeting.room && <span>{meeting.room}</span>}{staff&&meeting.instructor&&<span className="schedule-meeting-instructor">{meeting.instructor}</span>}</span>
   </button>

@@ -19,7 +19,7 @@
 .schedule-hours span:first-child { transform: none; }
 .schedule-day { position: relative; border-left: 1px solid var(--gray-100); background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hour) - 1px), var(--gray-100) calc(var(--hour) - 1px), var(--gray-100) var(--hour)); }
 .schedule-day[data-today] { background-color: var(--sky-50); }
-/* A meeting is a framed card like a class card on Home: a solid header band holding the centred course code, solid edges on the left, right and bottom, and a plain body for the time and room. The edge colours are fixed (not theme variables) so the white header text keeps 4.5:1 contrast in both themes. */
+/* A meeting is framed like its class card on Home, using the same stable course-block hue. */
 .schedule-meeting { position: absolute; display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 2px solid var(--tone-200, var(--sky-200)); border-top: 0; border-radius: 10px; background: var(--white); color: var(--gray-900); font: inherit; font-size: 0.8125rem; line-height: 1.25; text-align: center; cursor: pointer; }
 .schedule-meeting:disabled { cursor: default; }
 .schedule-meeting:hover:not(:disabled), .schedule-meeting:focus-visible { box-shadow: var(--shadow-3d-hover); z-index: 2; }

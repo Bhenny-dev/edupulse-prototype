@@ -69,4 +69,5 @@ test('each block counts its class list and its enrollments once, and terms compa
   assert.equal(sameTerm({ academicYear: '2026-2027', semester: '1' }, { academic_year: '2026-2027', semester: '1st Semester' }), true)
   assert.equal(sameTerm({ academicYear: '2026-2027', semester: '1' }, { academic_year: '2026-2027', semester: '2nd Semester' }), false)
   assert.equal(classTone('IT 101'), classTone('it101'), 'one colour per course code')
+  assert.notEqual(classTone('GE 2', 'BSIT-1-1'), classTone('GE 2', 'BSIT-1-2'), 'different blocks of the same course have different hues')
 })

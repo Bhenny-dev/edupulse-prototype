@@ -4,6 +4,8 @@
 [data-tone="green"] { --tone-50: var(--green-50); --tone-100: var(--green-100); --tone-200: var(--green-200); --tone-600: var(--green-700); }
 [data-tone="amber"] { --tone-50: var(--amber-50); --tone-100: var(--amber-100); --tone-200: var(--amber-200); --tone-600: var(--amber-700); }
 [data-tone="gray"] { --tone-50: var(--gray-50); --tone-100: var(--gray-100); --tone-200: var(--gray-200); --tone-600: var(--gray-700); }
+[data-tone="course"] { --tone-50: hsl(var(--course-hue) 82% 97%); --tone-100: hsl(var(--course-hue) 82% 92%); --tone-200: hsl(var(--course-hue) 70% 80%); --tone-600: hsl(var(--course-hue) 68% 34%); }
+.dark-mode [data-tone="course"] { --tone-50: hsl(var(--course-hue) 42% 16%); --tone-100: hsl(var(--course-hue) 48% 23%); --tone-200: hsl(var(--course-hue) 48% 37%); --tone-600: hsl(var(--course-hue) 72% 76%); }
 
 .classroom-home .page-header { flex-wrap: wrap; gap: 12px; }
 .class-home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -42,7 +44,7 @@
 .class-card .class-card-open.instructor-course-card { align-items: stretch; gap: 0; padding: 0; border: 0; border-radius: 0; }
 .class-card .class-card-open.instructor-course-card:hover { background: transparent; border-color: transparent; }
 .class-card-banner { display: grid; gap: 4px; padding: 18px 18px 20px; background: linear-gradient(135deg, var(--tone-100), var(--tone-50)); border-bottom: 1px solid var(--tone-200); min-height: 96px; }
-.class-card-code { font-family: var(--font-heading); font-size: 1.375rem; font-weight: 700; color: var(--gray-900); }
+.class-card-code { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; color: var(--gray-900); overflow-wrap: anywhere; }
 .class-card-title { font-size: 0.9375rem; color: var(--gray-700); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .class-card-body { display: grid; gap: 6px; padding: 14px 18px 18px; font-size: 0.8125rem; color: var(--gray-600); }
 .class-card-chips { display: flex; flex-wrap: wrap; gap: 6px; }

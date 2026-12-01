@@ -43,6 +43,8 @@ test('student support offers join guidance and restores it after verifying the s
 test('student Home opens Stream and preserves Performance and outline tabs',async({page},info)=>{
  const commands=trackCommands(page);await baselineUI(page,'student');await page.goto('/#/dashboard');await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible({timeout:20000});await expect(page.getByRole('button',{name:'Join Class',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Create Class',exact:true})).toHaveCount(0)
  const opener=page.getByRole('region',{name:'Your classes'}).getByRole('button').first()
+ await expect(opener.locator('.class-card-code')).toHaveText('IT 102 - BSIT-1A')
+ await expect(opener.locator('.class-card-body')).not.toContainText('BSIT-1A')
  await opener.click()
  const classPage=page.getByRole('dialog',{name:/IT 102/})
  await expect(classPage.getByRole('navigation',{name:'Student course sections'})).toBeVisible()
