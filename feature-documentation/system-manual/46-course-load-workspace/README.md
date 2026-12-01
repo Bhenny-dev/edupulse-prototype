@@ -68,3 +68,9 @@ In the course scan, find the block and choose **Edit meeting**. If the block has
 ![Overlapping Tuesday classes in a sample block](class-meeting-conflict.png)
 
 ![Sample conflict and meeting fields on a phone](phone-class-meeting-conflict.png)
+
+## Read the weekly calendar
+
+Open **Schedule** and select **Week**. Overlapping meetings stay side by side with enough space for the course code, block, time and room. Scroll horizontally inside the calendar when the week exceeds the available width. The time labels stay in view. **Agenda** lists the same meetings in chronological order.
+
+![Wider weekly calendar with seven simultaneous sample classes](wide-week-calendar.png)

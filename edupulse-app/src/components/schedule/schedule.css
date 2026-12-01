@@ -1,5 +1,6 @@
 /* Schedule: a week of class meetings. Hours run down the left, one column per day. */
-.schedule-page { padding-bottom: 96px; }
+.container.schedule-page { max-width: none; padding-bottom: 96px; }
+.schedule-scroll { overflow-x: auto; margin-bottom: 24px; border-radius: var(--radius-xl); box-shadow: var(--shadow-3d); }
 .schedule-header-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .schedule-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .schedule-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -7,19 +8,19 @@
 .schedule-views .tab { display: inline-flex; align-items: center; gap: 6px; }
 .schedule-next svg { flex: none; margin-top: 3px; }
 .schedule-next { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 16px; font-size: 0.9375rem; }
-.schedule-grid { --gutter: 64px; position: relative; display: grid; grid-template-columns: var(--gutter) repeat(var(--days), minmax(0, 1fr)); grid-template-rows: auto calc(var(--hour) * var(--hours)); background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-3d); margin-bottom: 24px; }
+.schedule-grid { --gutter: 64px; position: relative; display: grid; min-width: calc(var(--gutter) + var(--day-width)); grid-template-columns: var(--gutter) var(--columns); grid-template-rows: auto calc(var(--hour) * var(--hours)); background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-xl); isolation: isolate; }
 .schedule-corner, .schedule-dayhead { border-bottom: 1px solid var(--gray-200); background: var(--gray-50); }
 .schedule-dayhead { display: grid; justify-items: center; gap: 0; padding: 8px 4px; border-left: 1px solid var(--gray-100); font-size: 0.8125rem; color: var(--gray-600); }
 .schedule-dayhead strong { font-size: 1.125rem; color: var(--gray-900); }
 .schedule-dayhead[data-today] { color: var(--sky-600); }
 .schedule-dayhead[data-today] strong { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--sky-500); color: #fff; }
-.schedule-hours { position: relative; }
+.schedule-corner, .schedule-hours { position: sticky; left: 0; z-index: 3; background: var(--gray-50); }
 .schedule-hours span { position: absolute; right: 8px; transform: translateY(-50%); font-size: 0.75rem; color: var(--gray-500); white-space: nowrap; }
 .schedule-hours span:first-child { transform: none; }
 .schedule-day { position: relative; border-left: 1px solid var(--gray-100); background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hour) - 1px), var(--gray-100) calc(var(--hour) - 1px), var(--gray-100) var(--hour)); }
 .schedule-day[data-today] { background-color: var(--sky-50); }
 /* A meeting is a framed card like a class card on Home: a solid header band holding the centred course code, solid edges on the left, right and bottom, and a plain body for the time and room. The edge colours are fixed (not theme variables) so the white header text keeps 4.5:1 contrast in both themes. */
-.schedule-meeting { position: absolute; display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 2px solid var(--tone-200, var(--sky-200)); border-top: 0; border-radius: 10px; background: var(--white); color: var(--gray-900); font: inherit; font-size: 0.75rem; line-height: 1.25; text-align: center; cursor: pointer; }
+.schedule-meeting { position: absolute; display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 2px solid var(--tone-200, var(--sky-200)); border-top: 0; border-radius: 10px; background: var(--white); color: var(--gray-900); font: inherit; font-size: 0.8125rem; line-height: 1.25; text-align: center; cursor: pointer; }
 .schedule-meeting:disabled { cursor: default; }
 .schedule-meeting:hover:not(:disabled), .schedule-meeting:focus-visible { box-shadow: var(--shadow-3d-hover); z-index: 2; }
 .schedule-meeting { container-type: inline-size; }
@@ -28,7 +29,7 @@
 /* In a narrow lane the code and the block stack, so the dot never lands at the end of a line. */
 @container (max-width: 130px) { .schedule-meeting-head { flex-direction: column; row-gap: 0; } .schedule-meeting-block::before { display: none; } .schedule-meeting-block { font-weight: 600; font-size: 0.75rem; } }
 .schedule-meeting-body { flex: 1; min-height: 0; display: grid; align-content: center; justify-items: center; gap: 1px; padding: 2px 6px; overflow: hidden; }
-.schedule-meeting-instructor { color: var(--gray-600); font-size: 0.6875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.schedule-meeting-instructor { color: var(--gray-600); font-size: 0.75rem; overflow-wrap: anywhere; max-width: 100%; }
 /* Tone variables come from classroom.css (data-tone), so a meeting matches its Home class card. */
 .schedule-agenda { display: grid; gap: 12px; margin-bottom: 24px; }
 .schedule-agenda-day { padding: 12px 14px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); }

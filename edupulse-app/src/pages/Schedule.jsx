@@ -16,7 +16,8 @@ import { clockLabel, hourSpan, layoutDay, meetingsOf, timeRange, weekOf } from '
 import '../components/classroom/classroom.css'
 import '../components/schedule/schedule.css'
 
-const HOUR = 66
+const HOUR = 108
+const LANE_WIDTH = 172
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
 const dayName = date => date.toLocaleDateString(undefined, { weekday: 'long' })
 const dayShort = date => date.toLocaleDateString(undefined, { weekday: 'short' })
@@ -73,6 +74,9 @@ export default function Schedule() {
   const setView=next=>setParams(previous=>{const query=new URLSearchParams(previous);query.set('view',next);return query})
   const week = weekOf(anchor), hasSunday = meetings.some(item => item.day === 0)
   const days = week.filter(date => date.getDay() !== 0 || hasSunday), span = hourSpan(meetings)
+  const dayMeetings = days.map(date => layoutDay(meetings.filter(item => item.day === date.getDay())))
+  const widths = dayMeetings.map(items => items.reduce((max, item) => Math.max(max, item.lanes), 1) * LANE_WIDTH)
+  const columns = widths.map(width => `minmax(${width}px, 1fr)`).join(' ')
   const hours = Array.from({ length: (span.to - span.from) / 60 + 1 }, (_, index) => span.from + index * 60)
   const next = useMemo(() => nextMeeting(meetings, now), [meetings, now])
   const student = user?.role === 'student'
@@ -83,7 +87,7 @@ export default function Schedule() {
   const label = meeting => `${meeting.code}${meeting.block ? ` block ${meeting.block}` : ''}, ${dayName(week.find(date => date.getDay() === meeting.day) || now)} ${timeRange(meeting)}${meeting.room ? `, room ${meeting.room}` : ''}${staff&&meeting.instructor?`, instructor ${meeting.instructor}`:''}`
   const range = `${dateLabel(days[0])} - ${dateLabel(days[days.length - 1])}, ${days[days.length - 1].getFullYear()}`
 
-  const card = (meeting, style) => <button type="button" key={meeting.key} className="schedule-meeting" data-tone={classTone(meeting.code)} style={style} aria-label={label(meeting)} disabled={!meeting.courseId} onClick={() => open(meeting)}>
+  const card = (meeting, style) => <button type="button" key={meeting.key} className="schedule-meeting" data-tone={classTone(meeting.code)} style={style} title={label(meeting)} aria-label={label(meeting)} disabled={!meeting.courseId} onClick={() => open(meeting)}>
     <strong className="schedule-meeting-head"><span>{meeting.code}</span>{meeting.block && <span className="schedule-meeting-block">{meeting.block}</span>}</strong>
     <span className="schedule-meeting-body"><span>{timeRange(meeting)}</span>{meeting.room && <span>{meeting.room}</span>}{staff&&meeting.instructor&&<span className="schedule-meeting-instructor">{meeting.instructor}</span>}</span>
   </button>
@@ -106,14 +110,14 @@ export default function Schedule() {
       {next ? <p className="schedule-next" role="status"><CalendarClock size={16} aria-hidden="true" /><span>Next class: <strong>{next.meeting.code}{next.meeting.block ? ` block ${next.meeting.block}` : ''}</strong>, {next.today ? 'today' : `${dayName(next.date)} ${dateLabel(next.date)}`}, {timeRange(next.meeting)}{next.meeting.room ? `, room ${next.meeting.room}` : ''}</span></p>
         : <p className="schedule-next text-muted" role="status">{meetings.length ? 'No more class meetings are recorded.' : 'No class meeting times are recorded yet.'}</p>}
 
-      {view === 'week' && meetings.length > 0 && <div className="schedule-grid" role="group" aria-label={`Class meetings, week of ${dateLabel(days[0])}`} style={{ '--days': days.length, '--hour': `${HOUR}px`, '--hours': hours.length - 1 }}>
+      {view === 'week' && meetings.length > 0 && <div className="schedule-scroll" tabIndex={0} role="region" aria-label="Scrollable weekly calendar"><div className="schedule-grid" role="group" aria-label={`Class meetings, week of ${dateLabel(days[0])}`} style={{ '--columns': columns, '--day-width': `${widths.reduce((sum,width)=>sum+width,0)}px`, '--hour': `${HOUR}px`, '--hours': hours.length - 1 }}>
         <div className="schedule-corner" aria-hidden="true" />
         {days.map(date => <div key={date.toISOString()} className="schedule-dayhead" data-today={sameDay(date, now) || undefined}><span>{dayShort(date)}</span><strong>{date.getDate()}</strong></div>)}
         <div className="schedule-hours" aria-hidden="true">{hours.slice(0, -1).map(hour => <span key={hour} style={{ top: `${(hour - span.from) / 60 * HOUR}px` }}>{clockLabel(hour)}</span>)}</div>
-        {days.map(date => <div key={`day-${date.toISOString()}`} className="schedule-day" role="list" aria-label={`${dayName(date)} ${dateLabel(date)}`} data-today={sameDay(date, now) || undefined}>
-          {layoutDay(meetings.filter(item => item.day === date.getDay())).map(meeting => card(meeting, { top: `${(meeting.start - span.from) / 60 * HOUR}px`, height: `${Math.max(0, (meeting.end - meeting.start) / 60 * HOUR - 2)}px`, left: `calc(${meeting.lane / meeting.lanes * 100}% + 2px)`, width: `calc(${100 / meeting.lanes}% - 4px)` }))}
+        {days.map((date,index) => <div key={`day-${date.toISOString()}`} className="schedule-day" role="list" aria-label={`${dayName(date)} ${dateLabel(date)}`} data-today={sameDay(date, now) || undefined}>
+          {dayMeetings[index].map(meeting => card(meeting, { top: `${(meeting.start - span.from) / 60 * HOUR}px`, height: `${Math.max(0, (meeting.end - meeting.start) / 60 * HOUR - 2)}px`, left: `calc(${meeting.lane / meeting.lanes * 100}% + 2px)`, width: `calc(${100 / meeting.lanes}% - 4px)` }))}
         </div>)}
-      </div>}
+      </div></div>}
       {view === 'agenda' && meetings.length > 0 && <div className="schedule-agenda">{days.map(date => { const list = meetings.filter(item => item.day === date.getDay()); return <section key={date.toISOString()} className="schedule-agenda-day" aria-label={`${dayName(date)} ${dateLabel(date)}`} data-today={sameDay(date, now) || undefined}>
         <h3>{dayName(date)} <span className="text-muted">{dateLabel(date)}</span></h3>
         {list.length ? list.map(meeting => <button type="button" key={meeting.key} className="class-work-row schedule-row" aria-label={label(meeting)} disabled={!meeting.courseId} onClick={() => open(meeting)}><strong>{meeting.code}{meeting.block ? ` · ${meeting.block}` : ''}</strong><span>{meeting.title}{staff&&meeting.instructor&&<small className="schedule-meeting-instructor">{meeting.instructor}</small>}</span><time>{timeRange(meeting)}{meeting.room ? ` · ${meeting.room}` : ''}</time></button>) : <p className="text-sm text-muted">No classes.</p>}

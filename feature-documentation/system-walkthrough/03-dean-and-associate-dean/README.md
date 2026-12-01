@@ -38,7 +38,7 @@ The **Alerts** dashboard view lists course readiness gaps from the available rec
 
 ![Course records](08-course-records.png)
 
-The catalog groups each course by its saved assignments. Select **Schedule** when a load has recorded times. Course search and the load filter apply to the same table.
+The catalog groups each course by its saved assignments. Use **Schedule** in the main navigation to see recorded meeting times. Course search and the load filter apply to the same table.
 
 ## 9. Students
 

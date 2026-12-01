@@ -18,7 +18,6 @@ import DeanTermCalendar from './DeanTermCalendar'
 import useAcademicTerm from './useAcademicTerm'
 import {readWorkbookFile,readLoadWorkbook} from '../../utils/loadWorkbook'
 import {recordsForLoadTerm,loadTerm} from '../../utils/loadTerms'
-import LoadSchedulePopover from './LoadSchedulePopover'
 import {CourseCardActions,CourseCatalogForm,CourseStatusDialog} from './DeanCatalogActions'
 
 const groupLabel = course => course.semester || 'Courses'
@@ -96,8 +95,8 @@ export default function DeanCourses({ data:allData }) {
       {writable&&document&&<TeachingLoadImport file={document} initialOpen onClose={()=>setDocument(null)}/>}
       {writable&&classLists&&<DeanClassListImport files={classLists} data={data} students={directory.students} action={action} term={{semester,academicYear}} onClose={()=>setClassLists(null)}/>}
       {filters}
-      <div className="dean-course-loading-table"><Table label="Course catalog and instructor loads" headers={['Course code','Course title','Units','Loaded instructor','Block sections','Schedule','Students','Actions']} rows={catalog.filter(matches).flatMap(course=>(course.assignments.length?course.assignments:[null]).map(item=>[
-        course.code,course.title,course.units,item?.instructorName||'Not assigned',item?.blocks.join(', ')||'No block section yet',item?<LoadSchedulePopover key={item.key} load={item}/>:null,item?item.sections.reduce((sum,section)=>sum+section.students.length,0):0,
+      <div className="dean-course-loading-table"><Table label="Course catalog and instructor loads" headers={['Course code','Course title','Units','Loaded instructor','Block sections','Students','Actions']} rows={catalog.filter(matches).flatMap(course=>(course.assignments.length?course.assignments:[null]).map(item=>[
+        course.code,course.title,course.units,item?.instructorName||'Not assigned',item?.blocks.join(', ')||'No block section yet',item?item.sections.reduce((sum,section)=>sum+section.students.length,0):0,
         <CourseCardActions key={item?.key||course.code} label={`Course actions for ${course.code}${item?` ${item.instructorName}`:''}`} course={course} open={catalogMenu===(item?.key||course.code)} onOpenChange={next=>setCatalogMenu((typeof next==='function'?next(catalogMenu===(item?.key||course.code)):next)?(item?.key||course.code):null)} disabled={Boolean(action.busy)} canEdit={directory.managed&&writable} onAction={setCatalogAction} extraActions={[
           ...(directory.managed&&writable&&course.status==='active'?[{label:'Add instructor',icon:Plus,onSelect:()=>setAssignmentCode(course.code)}]:[]),
           ...(item?[{label:'View syllabus and contents',icon:BookOpen,onSelect:()=>setInspecting({key:item.key,instructor:item.instructorId})},...(directory.managed&&writable?[

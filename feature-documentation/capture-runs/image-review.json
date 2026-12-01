@@ -6728,6 +6728,62 @@
       "reviewedAt": "2026-11-30T17:06:19.659Z",
       "method": "Opened and visually checked the screenshot against the guide. Verified visible control labels, source provenance or highlighted original pages as applicable.",
       "captureRun": "2026-11-30T17-04-25-924Z-acacb23c"
+    },
+    {
+      "path": "feature-documentation/system-manual/36-dean-activity-records/02-course-records.png",
+      "sha256": "23aa0ecee000dee081fad3b073e1a9a2bbd93688e91a9f4142dd561017206f35",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T08:35:54.542Z",
+      "method": "Visually checked the table captures and their identical copies, and the calendar with seven simultaneous classes.",
+      "captureRun": "2026-12-01T08-35-13-295Z-916fbc01"
+    },
+    {
+      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-02-course-records.png",
+      "sha256": "4e1b9e835b76c57bbd4f0ffdfe753b4bfbc9c40efd88131ab3e8031dda50f1f9",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T08:35:54.545Z",
+      "method": "Visually checked the table captures and their identical copies, and the calendar with seven simultaneous classes.",
+      "captureRun": "2026-12-01T08-35-13-295Z-916fbc01"
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/02-course-loading-loaded-courses.png",
+      "sha256": "23aa0ecee000dee081fad3b073e1a9a2bbd93688e91a9f4142dd561017206f35",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T08:35:54.546Z",
+      "method": "Visually checked the table captures and their identical copies, and the calendar with seven simultaneous classes.",
+      "captureRun": "2026-12-01T08-35-13-295Z-916fbc01"
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/08-course-records.png",
+      "sha256": "23aa0ecee000dee081fad3b073e1a9a2bbd93688e91a9f4142dd561017206f35",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T08:35:54.548Z",
+      "method": "Visually checked the table captures and their identical copies, and the calendar with seven simultaneous classes.",
+      "captureRun": "2026-12-01T08-35-13-295Z-916fbc01"
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/09-restored-role-pages/17-course-loading.png",
+      "sha256": "23aa0ecee000dee081fad3b073e1a9a2bbd93688e91a9f4142dd561017206f35",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T08:35:54.550Z",
+      "method": "Visually checked the table captures and their identical copies, and the calendar with seven simultaneous classes.",
+      "captureRun": "2026-12-01T08-35-13-295Z-916fbc01"
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/09-restored-role-pages/20-record-courses.png",
+      "sha256": "23aa0ecee000dee081fad3b073e1a9a2bbd93688e91a9f4142dd561017206f35",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T08:35:54.552Z",
+      "method": "Visually checked the table captures and their identical copies, and the calendar with seven simultaneous classes.",
+      "captureRun": "2026-12-01T08-35-13-295Z-916fbc01"
+    },
+    {
+      "path": "feature-documentation/system-manual/46-course-load-workspace/wide-week-calendar.png",
+      "sha256": "67898abf8cede10571765d1119f6d74bf8331c4cd465b108bacab7f86b2bc52c",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T08:35:54.554Z",
+      "method": "Visually checked the table captures and their identical copies, and the calendar with seven simultaneous classes.",
+      "captureRun": "2026-12-01T08-35-13-295Z-916fbc01"
     }
   ]
 }

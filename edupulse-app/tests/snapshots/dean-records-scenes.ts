@@ -54,6 +54,14 @@ export async function deanRecordScenes(page: Page, mobile = false, role = 'dean'
   const staff = '03-dean-and-associate-dean'
   const restored = '09-restored-role-pages'
   const coordinator = role === 'associate_dean'
+  if(process.env.SNAPSHOT_SCENES==='^02-course-records$'){
+    await page.goto('/#/records')
+    const table=page.getByRole('region',{name:'Course catalog and instructor loads'})
+    await expect(table).toBeVisible()
+    await expect(table.getByRole('columnheader',{name:'Schedule',exact:true})).toHaveCount(0)
+    await shot('02-course-records', [`${staff}/08-course-records`, `${staff}/02-course-loading-loaded-courses`, `${restored}/17-course-loading`, `${restored}/20-record-courses`])
+    return
+  }
   await page.goto('/#/dashboard')
   await expect(page.getByRole('article', { name: 'Alex Sample Instructor', exact: true })).toContainText('1 opened · 1 scheduled block weeks')
   await shot(coordinator ? 'coordinator-dashboard' : '01-dashboard', coordinator ? [`${staff}/12-associate-dean-dashboard`, `${restored}/04-associate_dean-dashboard`] : [`${staff}/01-dashboard`, `${restored}/03-dean-dashboard`])
