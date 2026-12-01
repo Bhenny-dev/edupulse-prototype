@@ -1,7 +1,7 @@
 /* Schedule: a week of class meetings. Hours run down the left, one column per day. */
 .container.schedule-page { max-width: none; padding-bottom: 96px; }
 .schedule-scroll { overflow-x: auto; margin-bottom: 24px; border-radius: var(--radius-xl); box-shadow: var(--shadow-3d); }
-.schedule-page[data-calendar-width="compact"] .schedule-scroll { max-width: 1120px; }
+.schedule-page[data-calendar-width="compact"] .schedule-scroll { max-width: 1120px; margin-inline: auto; }
 .schedule-header-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .schedule-header-tools .academic-filter { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; font-size: 0.875rem; font-weight: 600; }
 .schedule-header-tools .form-input { flex: 0 1 auto; min-width: 0; max-width: 100%; }

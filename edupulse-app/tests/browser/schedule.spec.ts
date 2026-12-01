@@ -11,13 +11,21 @@ const openSchedule = async (page: Page, isMobile: boolean) => {
   await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible()
 }
 
+const expectCenteredCompactCalendar = async (page: Page) => {
+  const calendar = page.getByRole('region', { name: 'Scrollable weekly calendar' })
+  await expect(calendar).toHaveCSS('max-width', '1120px')
+  const calendarBox = (await calendar.boundingBox())!
+  const pageBox = (await page.locator('.schedule-page').boundingBox())!
+  expect(Math.abs(calendarBox.x + calendarBox.width / 2 - (pageBox.x + pageBox.width / 2))).toBeLessThanOrEqual(1)
+}
+
 test('an instructor sees the classes they teach on a weekly calendar, opens one, and sees classes without a time apart', async ({ page, isMobile }) => {
   const fixture = await instructorCourseUI(page)
   for (const row of fixture.records.institutional as any[]) if (row.kind === 'loads' && row.data.CourseCode === 'IT 102') row.data.Schedules = [{ days: 'MW', time: '7:30 - 9:00', room: 'A310' }, { days: 'F', time: '1:00 - 4:00', room: 'Lab 2' }]
   await openSchedule(page, isMobile)
   await expect(page.getByText('Your weekly class meetings for the classes you teach.')).toBeVisible()
   if (isMobile) await page.getByRole('button', { name: 'Week', exact: true }).click()
-  await expect(page.getByRole('region', { name: 'Scrollable weekly calendar' })).toHaveCSS('max-width', '1120px')
+  await expectCenteredCompactCalendar(page)
   if (isMobile) await page.getByRole('button', { name: 'Agenda', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Next class:' })).toContainText('IT 102')
   if (isMobile) await expect(page.getByRole('button', { name: 'Agenda', exact: true })).toHaveAttribute('aria-pressed', 'true')
@@ -66,7 +74,7 @@ test('a student sees the classes they are enrolled in with the days and times th
   await openSchedule(page, isMobile)
   await expect(page.getByText('Your weekly class meetings for the classes you are enrolled in.')).toBeVisible()
   if (isMobile) await page.getByRole('button', { name: 'Week', exact: true }).click()
-  await expect(page.getByRole('region', { name: 'Scrollable weekly calendar' })).toHaveCSS('max-width', '1120px')
+  await expectCenteredCompactCalendar(page)
   if (isMobile) await page.getByRole('button', { name: 'Agenda', exact: true }).click()
   await expect(page.getByRole('button', { name: /^IT 102 block BSIT-1A, Tuesday 10:00 AM - 11:30 AM, room B204$/ }).first()).toBeVisible()
   await expect(page.getByRole('button', { name: /^IT 102 block BSIT-1A, Thursday 10:00 AM - 11:30 AM, room B204$/ }).first()).toBeVisible()
