@@ -1,12 +1,11 @@
 import './contentEditing.css'
 import TeachingAttachments from './TeachingAttachments'
 import OriginalDocument from './OriginalDocument'
-import { teachingFileKind } from '../../utils/teachingFiles'
 import DraftSourceNote from './DraftSourceNote'
 import SourcePassageInspector from './SourcePassageInspector'
 import { downloadMaterialPdf } from '../../utils/pdfExport'
 import { Spinner } from '../ui/LoadingFeedback'
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import { ArrowLeft, Download, Printer, Save, Pencil, X } from 'lucide-react'
 import { useToast } from '../../context/ToastContext'
 import DraftEvidence from '../ai/DraftEvidence'
@@ -25,9 +24,7 @@ export default function DocumentViewer({ content, onBack, isStudent = false, rea
   const { addToast } = useToast()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(null)
-  const [saving, setSaving] = useState(false), [exporting, setExporting] = useState(false), [unreadable, setUnreadable] = useState([])
-  // An uploaded file is shown as itself. If it cannot be opened here, the extracted text below stands in for it.
-  const markUnreadable = useCallback(path => setUnreadable(list => list.includes(path) ? list : [...list, path]), [])
+  const [saving, setSaving] = useState(false), [exporting, setExporting] = useState(false)
   useContentEditorTool(content, { ...content, sections: editing ? draft : content?.sections }, next => { setDraft(next.sections); setEditing(true) }, isStudent || readOnly, onBack)
 
   if (!content) return null
@@ -35,7 +32,7 @@ export default function DocumentViewer({ content, onBack, isStudent = false, rea
   const sections = editing ? draft : content.sections
 
   const startEditing = () => {
-    setDraft(JSON.parse(JSON.stringify(content.sections || [])))
+    setDraft(JSON.parse(JSON.stringify(content.sections?.length ? content.sections : [{ heading: 'Instructions', body: '' }])))
     setEditing(true)
   }
 
@@ -107,17 +104,16 @@ export default function DocumentViewer({ content, onBack, isStudent = false, rea
     )
   }
 
-  const attachments = content.attachments || [], originals = attachments.filter(file => teachingFileKind(file) && !unreadable.includes(file.path))
+  const attachments = content.attachments || [], originals = attachments.filter(file => file?.path)
   if (originals.length && !editing) return (
     <div className="document-viewer">
-      <OriginalDocument content={content} files={originals} others={attachments.filter(file => !originals.includes(file))} isStudent={isStudent} canEdit={!isStudent && !readOnly} onBack={onBack} onEdit={startEditing} onFail={markUnreadable} trackReading={trackReading} embedded={embedded} onAttachFile={onAttachFile} onAttachLink={onAttachLink} attachBlocked={attachBlocked} />
+      <OriginalDocument content={content} files={originals} others={attachments.filter(file => !originals.includes(file))} isStudent={isStudent} canEdit={!isStudent && !readOnly} onBack={onBack} onEdit={startEditing} trackReading={trackReading} embedded={embedded} onAttachFile={onAttachFile} onAttachLink={onAttachLink} attachBlocked={attachBlocked} />
     </div>
   )
 
   return (
     <div className="document-viewer">
       <div className="document-attachments"><TeachingAttachments attachments={content.attachments} onAttachFile={onAttachFile} onAttachLink={onAttachLink} attachBlocked={attachBlocked} /></div>
-      {unreadable.length > 0 && <p role="alert" className="text-sm text-muted" style={{ maxWidth: '850px', margin: '8px auto', padding: '0 24px' }}>The original file could not be displayed here. Its extracted text is shown instead; download the original to see the file itself.</p>}
       {/* Toolbar */}
       <div className="document-viewer-toolbar" role="toolbar" aria-label="Document actions">
         {!embedded&&<button className="btn btn-ghost btn-sm" onClick={onBack}>
@@ -149,7 +145,7 @@ export default function DocumentViewer({ content, onBack, isStudent = false, rea
       </div>
 
       {/* A4 Document */}
-      <div className={`doc-viewer-page ${editing ? 'cw-wide-editor' : ''}`} data-reading-content={trackReading && (!unreadable.length || sections?.some(section => section.body?.trim())) ? '' : undefined}>
+      <div className={`doc-viewer-page ${editing ? 'cw-wide-editor' : ''}`} data-reading-content={trackReading ? '' : undefined}>
         {/* Header */}
         <div className="doc-viewer-header">
           <div className="doc-viewer-institution">King's College of the Philippines</div>

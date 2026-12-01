@@ -1,6 +1,6 @@
 import { LoadingStatus, Spinner } from '../ui/LoadingFeedback'
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { CalendarClock, ChevronDown, ClipboardCheck, FileText, Megaphone, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { CalendarClock, ClipboardCheck, FileText, Megaphone, Pencil, Plus, Trash2, X } from 'lucide-react'
 import ModalLayer from '../ui/ModalLayer'
 import PageModal from '../ui/PageModal'
 import CoursewareActions from '../courseware/CoursewareActions'
@@ -22,7 +22,6 @@ import { streamParticipation } from '../../utils/streamParticipation'
 import { recordsNow } from '../academic/studentProgress'
 import { LinkCard, LinkForm } from './LinkAttachments'
 import { assessmentTitle } from '../../data/assessmentFormats'
-import { materialWorkGroups } from '../../utils/teachingCoverage'
 import './classroom.css'
 
 const when = value => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
@@ -97,7 +96,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
   const [itemMenu, setItemMenu] = useWorkspaceViewState(`${scope}:stream-item-menu`, null)
   const [removeId, setRemoveId] = useWorkspaceViewState(`${scope}:stream-delete`, null)
   const [readerId, setReaderId] = useWorkspaceViewState(`course:stream-${course.id}:${course.block}:reader`, null)
-  const [openTopics, setOpenTopics] = useWorkspaceViewState(`${scope}:stream-topics`, () => new Set())
+  const [topicKey, setTopicKey] = useWorkspaceViewState(`${scope}:stream-topic-reader`, null)
   const [draft, setDraft] = useState(blank)
   const draftTarget = useRef(null)
   const position = /^new:(\d{1,2}):(.*)$/.exec(composer || '')
@@ -106,20 +105,16 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
   const editing = !readOnly && (composer === 'new' ? draft : position
     ? row && (!position[2] || topicsFor(row).some(topic => topic.id === position[2])) && { week: row.week, topic_id: position[2] }
     : editingPost)
-  const isEditing = Boolean(editing)
   const editingExisting = Boolean(editingPost && editing)
   const draftRow = rows.find(item => item.week === Number(draft.week))
   const draftTopicId = topicsFor(draftRow).some(topic => topic.id === draft.topic_id) ? draft.topic_id : ''
-  const draftTopicKey = draft.week && draftTopicId ? `${draft.week}:${draftTopicId}` : null
   const weeks = classStreamWeekOrder({
     weeks: plannedWeeks,
     posts: editing && draft.week ? [...posts, { week: Number(draft.week) }] : posts,
     data, course, syllabus, now: recordsNow(data),
   })
   const current = records.projectionCurrent
-  const progress = useMemo(() => streamParticipation(data), [data])
-  const highlightedPost = posts.find(post => post.id === highlight)
-  const highlightedKey = highlightedPost?.topic_id ? `${highlightedPost.week}:${highlightedPost.topic_id}` : null
+  const progress = useMemo(() => streamParticipation(data, course.block), [data, course.block])
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
   const readPublication = current && plannedWeeks.flatMap(week => week.entries).find(item => item.publication?.id === readerId && item.publication.content)?.publication
   const removing = !readOnly && posts.find(post => post.id === removeId)
@@ -134,9 +129,6 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
     onCancel={() => setComposer(null)} onSaved={message => { setComposer(null); setNotice(message) }} />
   const streamPosts = editingExisting ? posts.filter(post => post.id !== composer) : posts
   useEffect(() => {
-    if (highlightedKey) setOpenTopics(previous => previous.has(highlightedKey) ? previous : new Set(previous).add(highlightedKey))
-  }, [highlightedKey, setOpenTopics])
-  useEffect(() => {
     if (draftTarget.current === composer) return
     if (!composer) {
       draftTarget.current = null
@@ -150,11 +142,8 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
     }
   }, [composer, draftForTarget])
   useEffect(() => {
-    if (isEditing && draftTopicKey) setOpenTopics(previous => previous.has(draftTopicKey) ? previous : new Set(previous).add(draftTopicKey))
-  }, [isEditing, draftTopicKey, setOpenTopics])
-  useEffect(() => {
     if (highlight) document.getElementById(`announcement-${highlight}`)?.focus()
-  }, [highlight, posts.length, openTopics])
+  }, [highlight, posts.length])
   const remove = async () => {
     setBusy(true); setError('')
     try { await records.command({ operation: 'announcement', command: { action: 'delete', id: removing.id } }); setRemoveId(null); setNotice('Announcement deleted.') }
@@ -175,24 +164,36 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
     {post.attachments?.length > 0 && <div className="class-links">{post.attachments.map((link, index) => <LinkCard key={link.url + index} link={link} />)}</div>}
   </article>
   const visibleEntry = entry => current && entry.publication || !readOnly && entry.saved && entry.saved.status !== 'published'
-  const renderItem = (entry, topic) => {
+  const isAssessment = entry => entry.type === 'assessment' || Boolean(entry.content?.submissionOnly)
+  const openedTopic = plannedWeeks.flatMap(({ week, groups }) => groups.map(group => ({ ...group, week })))
+    .find(({ week, topic }) => topicKey === `${week}:${topic.id}`)
+  const openingFor = item => item.delivery_mode === 'block_schedule'
+    ? data.deliverySchedules?.find(schedule => schedule.course_id === item.course_id && schedule.block_section === course.block)?.windows.find(window => window.week === item.week)?.opens_at || item.delivery_open_at
+    : item.release_at
+  const topicProgress = (entries, assessment) => {
+    const counts = current ? entries.filter(entry => isAssessment(entry) === assessment && entry.publication && !entry.content?.submissionOnly)
+      .map(({ publication }) => progress(publication, openingFor(publication))).filter(Boolean) : []
+    return counts.reduce((sum, item) => ({ completed: sum.completed + item.completed, expected: sum.expected + item.expected }), { completed: 0, expected: 0 })
+  }
+  const renderItem = (entry, topic, topicItems = []) => {
     if (!visibleEntry(entry)) return null
     const publication = current ? entry.publication : null
     const item = publication || entry.saved
     const title = publication?.title || item.content.title
-    const assessment = item.type === 'assessment'
-    const window = publication && data.deliverySchedules?.find(schedule => schedule.course_id === publication.course_id && schedule.block_section === course.block)?.windows.find(window => window.week === entry.week)
-    const opens = publication?.delivery_open_at || (publication?.delivery_mode === 'block_schedule' ? window?.opens_at : publication?.release_at)
+    const assessment = isAssessment(item)
+    const opens = publication && openingFor(publication)
     const stats = publication && progress(publication, opens)
     const rate = stats ? percent(stats.completed, stats.expected) : null
     const actions = !readOnly && authoring ? authoring.itemActions(entry, topic) : []
+    const coverage = (item.content?.coverage?.materialIds || []).map(id => topicItems.find(candidate => candidate.id === id)?.content?.title).filter(Boolean)
     const draftLabel = { draft: 'Draft', checked: 'Checked', hidden: 'Hidden' }[item.status]
     return <article key={entry.id} className="class-stream-item" data-kind={assessment ? 'assessment' : 'material'}>
       {assessment ? <ClipboardCheck size={18} aria-hidden="true" /> : <FileText size={18} aria-hidden="true" />}
       <div className="class-stream-item-copy">{assessment
-        ? <><h4>{assessmentTitle(item.content?.questions)}</h4><p className="class-stream-item-title">{title}</p></>
+        ? <><h4>{item.content?.fileAssessment ? 'Uploaded assessment' : item.content?.submissionOnly ? 'Submission assessment' : assessmentTitle(item.content?.questions)}</h4><p className="class-stream-item-title">{title}</p></>
         : <><p className="text-sm text-muted">{itemKind(item)}</p><h4 className="class-stream-item-title">{title}</h4></>}
         {publication && (opens || publication.delivery_mode === 'block_schedule') && <p className="text-sm text-muted">{opens ? `Opens ${deliveryTimeLabel(opens)}` : 'Awaiting this block?s schedule'}</p>}
+        {assessment && (item.content?.overallAssessment || coverage.length > 0) && <p className="text-sm text-muted">{item.content?.overallAssessment ? 'Overall assessment' : coverage.join(', ')}</p>}
         {!publication && draftLabel && <p className="text-sm text-muted">{draftLabel}</p>}
       </div>
       {publication && !publication.content?.submissionOnly && <div className="class-stream-progress">
@@ -232,48 +233,48 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
         return <div key={week} className="class-stream-group">
           {weekPosts.filter(post => post.placement === 'before').map(post => renderPost(post))}
           {editing && Number(draft.week) === week && !draftTopicId && draft.placement === 'before' && renderComposer()}
-          <section className="class-stream-week" aria-labelledby={`${heading}-week-${week}`}>
-            <header className="class-stream-heading"><h2 id={`${heading}-week-${week}`}>Week {week}{row && isOutlineExam(row) ? ' · Examination' : ''}</h2>{announce(row)}</header>
+          <section className="class-stream-week" aria-label={`Week ${week}`}>
+            <header className="class-stream-heading">
+              <div>
+                <h2>{groups.length === 1 ? groups[0].topic.title : row && isOutlineExam(row) ? 'Examination' : `Week ${week}`}</h2>
+                {(groups.length === 1 || (row && isOutlineExam(row))) && <p className="text-sm text-muted">Week {week}</p>}
+              </div>
+              {announce(row)}
+            </header>
             {weekPosts.filter(post => post.placement !== 'before').map(post => renderPost(post))}
             {editing && Number(draft.week) === week && !draftTopicId && draft.placement !== 'before' && renderComposer()}
             {groups.map(({ topic, entries }) => {
               const topicPosts = weekly.filter(post => post.topic_id === topic.id)
               if (readOnly && !entries.some(visibleEntry) && !topicPosts.length) return null
               const key = `${week}:${topic.id}`
-              const open = openTopics.has(key)
               return <Fragment key={topic.id}>
-              {open && topicPosts.filter(post => post.placement === 'before').map(post => renderPost(post, topic))}
-              {editing && Number(draft.week) === week && draftTopicId === topic.id && draft.placement === 'before' && renderComposer()}
-              <section className="class-stream-topic" aria-label={topic.title}>
-                <div className="class-stream-heading"><h3><button type="button" className="class-topic-toggle" aria-expanded={open} onClick={() => setOpenTopics(previous => {
-                  const next = new Set(previous)
-                  if (open) next.delete(key); else next.add(key)
-                  return next
-                })}><ChevronDown size={16} aria-hidden="true" />{topic.title}</button></h3></div>
-                {open && <div className="class-stream-group">
-                  <div className="class-section-tools">{announce(row, topic)}{!readOnly && row && authoring && <>
-                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => authoring.addMaterial(week, topic)}><Plus size={14} aria-hidden="true" />Add teaching material</button>
-                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => authoring.showPlan(week, topic.id)}>Manage topic</button>
-                  </>}</div>
+                {topicPosts.filter(post => post.placement === 'before').map(post => renderPost(post, topic))}
+                {editing && Number(draft.week) === week && draftTopicId === topic.id && draft.placement === 'before' && renderComposer()}
+                <section className="class-stream-topic" aria-label={topic.title}>
+                  <div className="stream-topic-summary">
+                    <div>{groups.length > 1 && <h3>{topic.title}</h3>}{announce(row, topic)}</div>
+                    <TopicProgress title="Teaching materials" stats={topicProgress(entries, false)} action="opened" />
+                    <TopicProgress title="Assessments" stats={topicProgress(entries, true)} action="submitted" />
+                    <button type="button" className="btn btn-secondary btn-sm" aria-label={`Open topic ${topic.title}, Week ${week}`} onClick={() => setTopicKey(key)}>Open</button>
+                  </div>
                   {topicPosts.filter(post => post.placement !== 'before').map(post => renderPost(post, topic))}
                   {editing && Number(draft.week) === week && draftTopicId === topic.id && draft.placement !== 'before' && renderComposer()}
-                  {materialWorkGroups(entries.filter(visibleEntry)).map(({ item, followUp }) => <div key={item.id} className="class-stream-group">
-                    {renderItem(item, topic)}
-                    {followUp.length > 0 && <div className="class-material-work" aria-label={`Work after ${item.title}`}>{followUp.map(entry => renderItem(entry, topic))}</div>}
-                  </div>)}
-                </div>}
-              </section></Fragment>
+                </section>
+              </Fragment>
             })}
             {other.some(visibleEntry) && <details className="class-stream-topic"><summary>Other course content</summary>{other.map(entry => renderItem(entry))}</details>}
           </section>
         </div>
       })}
     </div>
-    {readPublication && <PageModal title={readPublication.type==='assessment'?assessmentTitle(readPublication.content.questions):readPublication.title}
+    {openedTopic && <TopicReader key={topicKey} scope={scope} group={openedTopic}
+      onClose={() => { setTopicKey(null); setItemMenu(null) }} authoring={readOnly ? null : authoring}
+      items={openedTopic.entries.filter(visibleEntry)} isAssessment={isAssessment} renderItem={renderItem} />}
+    {readPublication && <PageModal title={readPublication.type==='assessment'&&!readPublication.content.fileAssessment?assessmentTitle(readPublication.content.questions):readPublication.title}
       label={readPublication.title} subtitle={`Week ${readPublication.week} · ${readPublication.type==='assessment'?readPublication.title:itemKind(readPublication)}`}
       closeLabel="Close delivered content" onClose={() => setReaderId(null)} bodyClassName="reader-page-body" className={readPublication.type==='assessment'?'student-assessment-reader':''}>
       {user?.authenticated && !user.supportSubject && <TopicWorkPanel publication={readPublication} teacher readOnly={readOnly}/>}
-      {readPublication.type === 'assessment' ? <DeliveredAssessment key={readPublication.id + ":" + readPublication.source_version} publication={readPublication} course={course} data={data} readOnly={readOnly} /> : <DocumentViewer key={readPublication.id} content={{ ...readPublication.content, title: readPublication.title }} embedded readOnly />}
+      {readPublication.type === 'assessment' && !readPublication.content.fileAssessment ? <DeliveredAssessment key={readPublication.id + ":" + readPublication.source_version} publication={readPublication} course={course} data={data} readOnly={readOnly} /> : <DocumentViewer key={readPublication.id} content={{ ...readPublication.content, title: readPublication.title }} embedded readOnly />}
     </PageModal>}
     {removing && <ModalLayer onDismiss={() => { if (!busy) setRemoveId(null) }}><section className="modal-content class-dialog" role="dialog" aria-modal="true" aria-label="Delete announcement">
       <div className="modal-header"><h2>Delete announcement</h2><button type="button" className="modal-close" aria-label="Close" disabled={busy} onClick={() => setRemoveId(null)}><X size={20} aria-hidden="true" /></button></div>
@@ -281,4 +282,40 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
       <div className="modal-actions"><button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setRemoveId(null)}>Cancel</button><button aria-busy={Boolean(busy)} type="button" className="btn btn-primary" disabled={busy} onClick={() => void remove()}>{Boolean(busy) && <Spinner />}{busy ? 'Deleting...' : 'Delete'}</button></div>
     </section></ModalLayer>}
   </div>
+}
+
+
+function TopicProgress({ title, stats, action }) {
+  return <div className="stream-topic-progress">
+    <strong>{title}</strong>
+    {stats.expected ? <>
+      <span className="text-sm text-muted">{stats.completed}/{stats.expected} {action}</span>
+      <progress aria-label={`${title} ${action}`} value={stats.completed} max={stats.expected} />
+    </> : <span className="text-sm text-muted">No participation recorded yet</span>}
+  </div>
+}
+
+function TopicReader({ scope, group, items, isAssessment, authoring, renderItem, onClose }) {
+  const { topic, week } = group
+  const [tab, setTab] = useWorkspaceViewState(`${scope}:topic-tab:${week}:${topic.id}`, 'materials')
+  const assessments = tab === 'assessments'
+  const materials = items.filter(item => !isAssessment(item) && item.saved?.status !== 'hidden')
+  const visible = items.filter(item => isAssessment(item) === assessments)
+  return <PageModal title={topic.title} subtitle={`Week ${week}`} closeLabel="Close topic" onClose={onClose}>
+    <nav className="tabs" aria-label="Topic sections">
+      {[['materials', 'Teaching materials'], ['assessments', 'Assessments']].map(([id, title]) =>
+        <button type="button" key={id} className={`tab ${tab === id ? 'active' : ''}`} aria-pressed={tab === id} onClick={() => setTab(id)}>{title}</button>)}
+    </nav>
+    {authoring && <div className="class-section-tools stream-topic-actions">
+      {!assessments ? <button type="button" className="btn btn-primary btn-sm" onClick={() => authoring.addMaterial(week, topic)}><Plus size={14} aria-hidden="true" />Add teaching material</button> : <>
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => authoring.addAssessment(week, topic)}>Add assessment</button>
+        {materials.some(item => item.saved) && <label className="form-label">Per teaching material<select className="form-input" value="" onChange={event => {
+          if (event.target.value) authoring.addAssessment(week, topic, event.target.value)
+        }}><option value="">Choose a teaching material</option>{materials.filter(item => item.saved).map(item => <option key={item.id} value={item.id}>{item.content.title || item.title}</option>)}</select></label>}
+        {materials.length > 0 && !group.entries.some(item => item.content?.overallAssessment && item.saved?.status !== 'hidden') &&
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => authoring.addAssessment(week, topic, undefined, true)}>Add overall assessment</button>}
+      </>}
+    </div>}
+    {visible.length ? visible.map(entry => renderItem(entry, topic, group.entries)) : <p className="text-muted">{assessments ? 'No assessments in this topic yet.' : 'No teaching materials in this topic yet.'}</p>}
+  </PageModal>
 }

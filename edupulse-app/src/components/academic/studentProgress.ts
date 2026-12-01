@@ -60,10 +60,16 @@ export function materialHasReader(item: Publication) {
   )
 }
 
+export function assessmentSubmitted(data: AcademicData, item: Publication, email?: string) {
+  return item.content?.fileAssessment
+    ? Boolean(data.submissionReceipts?.some(row => row.publication_id === item.id && String(row.source_version) === String(item.source_version)))
+    : Boolean(studentAttempt(data, item, email))
+}
+
 export function itemProgress(data: AcademicData, item: Publication, email?: string): ItemProgress {
   const base = { id: item.id, week: item.week }
   if (item.type === 'assessment') {
-    const done = Boolean(studentAttempt(data, item, email))
+    const done = assessmentSubmitted(data, item, email)
     return { ...base, kind: 'assessment', done, percent: done ? 100 : 0, read: 0, total: 0 }
   }
   const row = (data.reading || []).find(entry => entry.publication_id === item.id && String(entry.source_version) === String(item.source_version) && mine(email)(entry))
@@ -86,7 +92,7 @@ export function courseProgress(data: AcademicData, courseId: string, now: number
 
 export function pendingAssessments(data: AcademicData, now: number, courseId?: string) {
   return data.publications.filter(item => item.type === 'assessment' && (!courseId || item.course_id === courseId) &&
-    isDelivered(item,now) && !studentAttempt(data,item)).map(item => {
+    isDelivered(item,now) && !assessmentSubmitted(data,item)).map(item => {
       const due = dueOf(item)
       const reminder = reminderState(due,false,now)
       const category: 'missing'|'upcoming'|'open' = reminder === 'red' || deliveryState(item,now) === 'closed' ? 'missing' : due ? 'upcoming' : 'open'
@@ -104,7 +110,7 @@ const RANK = { red: 0, orange: 1, blue: 2 } as const
 export function pendingReminders(data: AcademicData, now: number, email?: string): Reminder[] {
   return data.publications.filter(item => isDelivered(item, now)).flatMap((item): Reminder[] => {
     const assessment = item.type === 'assessment'
-    if (assessment ? studentAttempt(data, item, email) : opened(data, item, email)) return []
+    if (assessment ? assessmentSubmitted(data, item, email) : opened(data, item, email)) return []
     const state = reminderState(dueOf(item), false, now) as Reminder['state']
     return [{
       id: item.id,

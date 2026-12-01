@@ -479,3 +479,9 @@ Syllabi & Delivery uses one course table with assessment participation, material
 ## 1 December 2026 ? Stream authoring and delivery
 
 The instructor uses **Stream** for delivery and authoring. Row actions reuse existing draft, check, publication and attachment commands. The existing plan opens as a dialog for outline edits, AI generation and syllabus sources. Legacy teaching-tab and source links resolve from Stream. Participation uses the selected block?s active roster and verified projection, and counts current-version assessment submissions including pending review. Student visibility continues to use the existing publication and schedule rules. [Instructor guide](../../system-manual/44-instructor-course-workspace/README.md#deliver-and-announce-in-stream).
+
+## 2 December 2026 - Original teaching files and topic assessments
+
+Stream groups the class plan by week and opens authorized topic and tab references through the existing workspace navigation restore. Courseware readers use the stored original attachment. Upload and save do not extract teaching files. An explicit assessment generation request may read supported files from its covered materials as source evidence.
+
+An uploaded assessment uses the assessment publication type, original private attachments and a required submission bin. It records completion through a scoped submission receipt. System question assessments keep their form, marking and score history, and can enable a supplemental bin. Topic participation counts unique active students in the selected block. The week and block schedule determine delivery unless the instructor sets a manual opening date.

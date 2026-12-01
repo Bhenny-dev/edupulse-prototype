@@ -10,7 +10,7 @@ export function classResults(data, { personal = false, includeDemonstrations = f
   const now = recordsNow(data)
   const publications = data.publications.filter(item => item.active && isDelivered(item, now))
     .sort((a, b) => a.week - b.week || a.title.localeCompare(b.title))
-  const assessments = publications.filter(item => item.type === 'assessment')
+  const assessments = publications.filter(item => item.type === 'assessment' && !item.content?.fileAssessment)
   const materials = publications.filter(item => item.type !== 'assessment' && !item.content?.submissionOnly)
   const key = (id, email) => JSON.stringify([id, personal ? '' : emailKey(email)])
   const records = rows => rows.filter(row => includeDemonstrations || studentRecorded(row))

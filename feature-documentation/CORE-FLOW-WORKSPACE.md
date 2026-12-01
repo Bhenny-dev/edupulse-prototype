@@ -721,3 +721,9 @@ T16.4 keeps the original PDF page reader and restores it on reload for the curre
 | Task | Acceptance | Evidence | Stage |
 | --- | --- | --- | --- |
 | Stream courseware | Existing weekly Stream with course progress and contextual edit, add and remove actions. The teaching plan, syllabus intake and original deep links remain reachable from Stream. | `stream-courseware.spec.ts`, desktop and phone captures | Complete |
+
+## 2 December 2026 - Stream topics and uploaded assessments
+
+| Task | Acceptance | Evidence | Stage |
+| --- | --- | --- | --- |
+| Topic page and original uploads | Stream groups topics by week with participation and opens a topic page with separate material and assessment tabs. Uploaded materials open their originals. Uploaded assessments include a submission bin. Question assessments can opt in. | Desktop and phone Stream captures, `stream-courseware.spec.ts` and `topic-work.spec.ts` | Verified locally |

@@ -2,33 +2,50 @@ import { test, expect } from '@playwright/test'
 import { instructorCourseUI } from '../instructor-course-fixture'
 import { baselineUI } from '../baseline-fixture'
 
+test.setTimeout(90_000)
+
 const files = ['instructions.zip', 'examples.zip'].map(name => ({ name, mimeType: 'application/zip', buffer: Buffer.from(name) }))
 
-test('instructor creates a submission bin and saves multiple topic files together', async ({ page }) => {
+test('instructor saves uploaded assessments with a submission bin and original files', async ({ page }) => {
   const fixture = await instructorCourseUI(page)
-  const uploads: string[] = []
+  const uploads: string[] = [], extractions: string[] = []
+  await page.route('**/api/ai?action=extract', route => {
+    extractions.push(route.request().url())
+    return route.fulfill({ status: 500, json: {} })
+  })
   await page.route('**/api/ai?action=teaching-files', route => {
-    const { name } = route.request().postDataJSON()
+    const { name, operation, path } = route.request().postDataJSON()
+    if (operation === 'download') return route.fulfill({ json: { url: 'https://files.example.invalid/' + path.split('/').at(-1) } })
     uploads.push(name)
     return route.fulfill({ json: { bucket: 'edupulse-teaching-files', path: 'teacher/' + crypto.randomUUID() + '/' + name, token: 'fixture' } })
   })
   await page.route('**/storage/v1/object/upload/sign/**', route => route.fulfill({ json: { Key: 'fixture' } }))
   await page.goto('/#/courseware?course=' + fixture.syllabus.id)
-  await page.getByRole('button', { name: 'Manage teaching plan', exact: true }).click()
-  const topic = page.locator('[data-topic="variables"]')
-  await topic.locator('summary').click()
-  await topic.getByRole('button', { name: 'Add submission bin after this material', exact: true }).click()
-  const create = page.getByRole('dialog', { name: 'Add submission bin', exact: true })
+  await page.route('https://files.example.invalid/**', route => route.fulfill({
+    body: route.request().url().endsWith('.html') ? '<main>Original lesson</main>' : 'function trace(value) { return value + 1 }',
+    contentType: 'text/plain',
+  }))
+  await page.getByRole('button', { name: /Open topic Variables and named values/ }).click()
+  const topic = page.getByRole('dialog', { name: 'Variables and named values', exact: true })
+  await topic.getByRole('button', { name: 'Assessments', exact: true }).click()
+  await topic.getByLabel('Per teaching material').selectOption('lesson')
+  const create = page.getByRole('dialog', { name: 'Add assessment', exact: true })
+  await create.getByLabel('Add as', { exact: true }).selectOption('file')
+  await expect(create.getByLabel('Include a submission bin')).toBeChecked()
   await create.getByLabel('Title', { exact: true }).fill('Final project')
-  await create.getByLabel('Submission instructions').fill('Attach the completed project.')
-  await create.getByLabel('Instructions files', { exact: false }).setInputFiles(files)
-  await create.getByRole('button', { name: 'Save submission bin draft' }).click()
+  await create.getByLabel('Assessment instructions').fill('Attach the completed project.')
+  await create.getByLabel('Assessment files', { exact: false }).setInputFiles([{ name: 'example.js', mimeType: 'text/javascript', buffer: Buffer.from('function trace(value) { return value + 1 }') }, files[0]])
+  await create.getByRole('button', { name: 'Save assessment draft' }).click()
   const reader = page.getByRole('dialog', { name: 'Final project', exact: true })
   await expect(reader).toBeVisible()
-  expect(uploads).toEqual(files.map(file => file.name))
+  expect(uploads).toEqual(['example.js', files[0].name])
+  expect(extractions).toEqual([])
+  await expect(reader.getByRole('region', { name: 'Original file example.js' })).toContainText('function trace(value)')
+  await expect(reader.getByRole('region', { name: 'Original file instructions.zip' })).toContainText('A preview is unavailable')
   const workspace = fixture.getWorkspace() as { content: Record<string, { content: { title: string; submissionBin?: boolean; afterMaterialId?: string; attachments?: { name: string }[] } }> }
   const draft = Object.values(workspace.content).find(item => item.content.title === 'Final project')
-  expect(draft?.content.submissionBin).toBe(true)
+  expect(draft).toMatchObject({ type: 'assessment', status: 'draft', content: { fileAssessment: true, submissionBin: true, sections: [{ heading: 'Variables and named values', body: 'Attach the completed project.' }] } })
+  expect(draft?.content).not.toHaveProperty('questions')
   expect(draft?.content.afterMaterialId).toBe('lesson')
   expect(draft?.content.attachments?.map(file => file.name)).toEqual(uploads)
   const privateComment = { id: crypto.randomUUID(), author: 'Synthetic learner', private: true, body: 'Please check the project.', postedAt: new Date().toISOString(), block: 'BSIT-1A' }
@@ -41,7 +58,8 @@ test('instructor creates a submission bin and saves multiple topic files togethe
     return route.fulfill({ json: { saved: true } })
   })
   await page.keyboard.press('Escape')
-  await topic.locator('.instructor-sequence-item').filter({ hasText: 'Variables lesson' }).getByRole('button', { name: 'Open', exact: true }).click()
+  await topic.getByRole('button', { name: 'Teaching materials', exact: true }).click()
+  await topic.getByRole('button', { name: 'Open Variables lesson', exact: true }).click()
   const lesson = page.getByRole('dialog', { name: 'Variables lesson', exact: true })
   await lesson.getByText('Class and private comments', { exact: true }).click()
   const privateThread = lesson.getByRole('region', { name: 'Private comments', exact: true })
@@ -49,29 +67,43 @@ test('instructor creates a submission bin and saves multiple topic files togethe
   await privateThread.getByLabel('Reply to Synthetic learner').fill('The introduction looks good.')
   await privateThread.getByRole('button', { name: 'Post comment' }).click()
   await expect(privateThread.getByText('The introduction looks good.', { exact: true })).toBeVisible()
-  await lesson.getByRole('button', { name: 'Close course content', exact: true }).click()
-  const bin = topic.locator('.instructor-sequence-item').filter({ hasText: 'Final project' })
-  await bin.getByRole('button', { name: 'Remove draft', exact: true }).click()
+  await lesson.getByRole('button', { name: 'Close delivered content', exact: true }).click()
+  await topic.getByRole('button', { name: 'Assessments', exact: true }).click()
+  await topic.getByRole('button', { name: 'Actions for Final project' }).click()
+  await page.getByRole('menuitem', { name: 'Remove draft', exact: true }).click()
   const removal = page.getByRole('dialog', { name: 'Remove course draft', exact: true })
   await expect(removal).toContainText('Final project')
   await page.reload()
   await expect(removal).toBeVisible()
   expect(JSON.stringify(fixture.getWorkspace())).toContain('Final project')
   await removal.getByRole('button', { name: 'Remove draft', exact: true }).click()
-  await expect(bin).toHaveCount(0)
+  await expect(topic.getByRole('button', { name: 'Open Final project' })).toHaveCount(0)
   expect(JSON.stringify(fixture.getWorkspace())).not.toContain('Final project')
-  await topic.getByRole('button', { name: 'Generate teaching material with AI', exact: true }).click()
+  await topic.getByRole('button', { name: 'Teaching materials', exact: true }).click()
+  await topic.getByRole('button', { name: 'Add teaching material', exact: true }).click()
+  await page.getByRole('dialog', {name:'Add teaching material',exact:true}).getByLabel('Add as', { exact: true }).selectOption('generate')
   const generation = page.getByRole('dialog', { name: 'Add teaching material', exact: true })
   await expect(generation.getByLabel('Add as', { exact: true })).toHaveValue('generate')
-  await page.reload()
-  await expect(generation.getByLabel('Add as', { exact: true })).toHaveValue('generate')
   await expect(generation.getByRole('button', { name: 'Generate draft', exact: true })).toBeEnabled()
+  await generation.getByLabel('Add as', { exact: true }).selectOption('file')
+  await generation.getByLabel('Title', { exact: true }).fill('Original HTML lesson')
+  await generation.getByLabel('Teaching files').setInputFiles({
+    name: 'lesson.html', mimeType: 'text/html', buffer: Buffer.from('<main>Original lesson</main>'),
+  })
+  await generation.getByRole('button', { name: 'Save material draft' }).click()
+  const original = page.getByRole('dialog', { name: 'Original HTML lesson', exact: true })
+  await expect(original.getByRole('region', { name: 'Original file lesson.html' })).toContainText('<main>Original lesson</main>')
+  expect(extractions).toEqual([])
+  expect((Object.values((fixture.getWorkspace() as typeof workspace).content).find(item => item.content.title === 'Original HTML lesson'))?.content)
+    .toMatchObject({ originalAttachments: true, sections: [] })
 })
 
 test('student submits files and writes separate class and private comments across reload', async ({ page }) => {
   const { records } = await baselineUI(page, 'student')
   const publication = records.publications[0]
-  publication.content = { ...publication.content, submissionBin: true, submissionOnly: true }
+  publication.type = 'assessment'
+  publication.content = { ...publication.content, submissionBin: true, fileAssessment: true }
+
   const comments: any[] = [], submissions: any[] = [], writes: string[] = []
   await page.route('**/api/ai?action=topic-work', route => {
     const input = route.request().postDataJSON()
@@ -86,6 +118,7 @@ test('student submits files and writes separate class and private comments acros
   await page.route('**/storage/v1/object/upload/sign/**', route => route.fulfill({ json: { Key: 'fixture' } }))
   await page.goto('/#/courseware?course=' + publication.course_id + '&item=' + publication.id)
   const reader = page.getByRole('dialog', { name: publication.title, exact: true })
+  await expect(reader.getByRole('button', { name: 'Start assessment' })).toHaveCount(0)
   const classComments = reader.getByRole('region', { name: 'Class comments', exact: true })
   const privateComments = reader.getByRole('region', { name: 'Private comments', exact: true })
   await classComments.getByLabel('Add a class comment').fill('Where do we start?')

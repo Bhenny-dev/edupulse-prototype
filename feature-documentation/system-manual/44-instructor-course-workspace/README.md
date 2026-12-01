@@ -20,19 +20,17 @@ The signed-in Instructor navigation is **Home**, **Schedule**, **Syllabus** and 
 
 ## Deliver and announce in Stream
 
-**Stream** starts with the latest week that has opened for the selected block. Earlier opened weeks follow in descending order, then upcoming weeks in opening order. When a class has no recorded schedule, weeks with released work or a posted announcement appear first. Select a topic to see course items in teaching order. Readings and worked examples come before the assessments and submission bins that use them. **Open** displays the reader. For a delivered assessment it opens the assessment form, answer key and student scores.
+**Stream** starts with the latest week that has opened for the selected block. Each card shows the topic title above its week number. Topics in the same week share a card. Each topic shows the block's teaching material opens and assessment submissions, including uploaded work and responses awaiting marking. Select **Open** beside the topic to open its page modal.
 
-For delivered items, the progress bar between the title and **Open** counts students in the selected block. Materials count recorded opens. Assessments count submitted work, including work awaiting marking. Scheduled rows show the opening time. Draft, checked and hidden items are labelled for instructors.
+Use **Teaching materials** or **Assessments** inside the topic. The item menu beside **Open** contains the available editing, removal and delivery actions. Delivered work can be withdrawn or revised while preserving student history. **Manage teaching plan** opens the course outline and syllabus sources. If the latest delivery could not be verified, select **Retry**.
 
-Use the three-dot button after **Open** to add teaching material, edit a draft, or remove a draft. For delivered work, **Edit (prepare draft revision)** opens the confirmation to revise. **Remove from delivery** hides the item for students and preserves recorded scores and reading history. **Manage topic** opens the current week in the teaching plan. **Manage teaching plan** shows all teaching weeks, their controls and syllabus sources. If the latest delivery could not be verified, select **Retry**.
+![Instructor Stream showing topic titles and participation by week](16-stream.png)
 
-![Instructor Stream showing Week 2 before Week 1](16-stream.png)
+![Teaching materials in the topic modal with the item menu open](33-stream-item-actions.png)
 
-![Stream topic with material and assessment progress and an open item actions menu](33-stream-item-actions.png)
+![Topic summary and its Open button on a phone](34-stream-progress-phone.png)
 
-![Topic with progress bars and item actions on a phone](34-stream-progress-phone.png)
-
-![Manage teaching plan opened from a Stream topic](21-shared-teaching-plan.png)
+![Assessments tab in the topic page modal](21-shared-teaching-plan.png)
 
 1. Choose **Announce something to your class** for a class announcement. To start from a specific week or topic, choose **Announce** beside its heading.
 2. For a weekly announcement, choose a **Week** and optionally a **Topic**. In **Placement**, choose whether the post appears before the heading or inside the selected week or topic.
@@ -63,7 +61,7 @@ A same-class instructor switch can provide a continued teaching copy, labelled *
 1. Open an assigned course. When no approved, unsuspended retained syllabus is available, choose **Upload approved syllabus** in **Stream** to open **Upload syllabi**. A repository draft is not the course's teaching outline. Drop an approved PDF or DOCX, or activate the browse area. The retained approved-file limit is 750 KB; this is separate from the teaching-file limit below.
 2. Review the extracted course identity, weekly contents and warnings. **View syllabus** and the retained original allow comparison. The uploaded course code must match the selected loaded course. Reading and OCR do not verify signatures or invent missing weekly mappings.
 3. Confirm the approved-copy acknowledgment and choose **Use syllabus for course**. Wait for the revision-checked save. The retained original and extracted outline are saved; use the source panel for explicit reference reading/indexing. An unread or inaccessible source remains disclosed.
-4. The upload area disappears after save. The header?s **Syllabus** button appears only when the class has its approved uploaded file, and opens that original and its extracted outline. Personal drafts and shared copies remain on the separate **Syllabus** page.
+4. The upload area disappears after save. The header's **Syllabus** button appears only when the class has its approved uploaded file, and opens that original and its extracted outline. Personal drafts and shared copies remain on the separate **Syllabus** page.
 
 The course selects an attested retained syllabus with **Approved — Uploaded** or **Active** status, within its assigned course, term and teaching basis. Its extracted weekly outline appears without another upload area or **Continue editing draft** link. A newer repository draft does not replace that approved teaching copy. Use **Syllabus** for draft editing and approval preparation. If only a draft exists, the course offers approved intake and does not display that draft's outline. Delivery still requires activation; approval and publication remain separate.
 
@@ -90,7 +88,7 @@ Choose **Add teaching material**. The extracted activity or topic text is shown 
 | Option | What to add |
 | --- | --- |
 | **Write teaching content** | Instructor-written text in **Teaching content** |
-| **Upload a file** | An original **Teaching file**, any file type up to 4 MB; readable supported documents can contribute extracted text |
+| **Upload files** | Original **Teaching files**, up to 4 MB each |
 | **Add a link** | A complete HTTP/HTTPS **Resource link**, with explanatory teaching text where needed |
 | **Generate content with AI** | Explicit **Generation instructions**, followed by **Generate draft** |
 
@@ -98,11 +96,13 @@ Select **Advanced reading (students can take a mock quiz from it)** when this de
 
 ![Teaching-material form with the extracted activity as context](04-material-form.png)
 
-**Save material draft** creates a private draft and opens it in a separate reader. Binary uploads are private stored files, not public links or inline workspace blobs. A successful attachment does not mean every file type was read: unsupported or unreadable bytes remain downloadable but are not represented as source text for AI. Adding a teaching-resource link does not by itself establish that its contents were downloaded or read.
+**Save material draft** creates a private draft and opens it in a separate reader. Teaching files are stored privately as original bytes, with no extraction during upload or save. The reader opens the file from storage. An added link opens its original address.
 
 ### Read and attach files in the page modal
 
-**Open** displays a page-sized reader with a padded course-content heading, week/type context and a persistent close button. The document scrolls beneath that header; long titles and controls wrap on a phone. The reader uses larger teaching text and one document action toolbar. **Edit**, **Print** and **Download PDF** remain where applicable; an uploaded PDF, Word, PowerPoint, image or supported text file still displays its original contents. Unsupported files remain downloadable attachments rather than invented extracted text.
+**Open** displays a page-sized reader with a padded course-content heading, week/type context and a persistent close button. The document scrolls beneath that header; long titles and controls wrap on a phone. The reader uses larger teaching text and one document action toolbar. **Edit**, **Print** and **Download PDF** remain available where applicable. The reader displays original PDFs, DOCX, PPTX, images, the first worksheet from Excel files, and text, code or HTML as source. Use **Download original** to open files whose format needs a separate application or to see a workbook's other sheets or embedded charts.
+
+![Original HTML teaching file open as source](36-original-teaching-file.png)
 
 ![Delivered teaching material opened from the teaching tab](11-page-reader.png)
 
@@ -116,9 +116,11 @@ The same reader layout is used for student course materials/assessments and prac
 
 ### Add an assessment after the relevant materials
 
-After a teaching material, choose **Add assessment after this material**, **Generate assessment with AI**, or **Add submission bin after this material**. Single-material work is grouped under its reading. **Overall topic work** offers a form assessment or a submission bin for the whole topic. An overall assessment comes last. Students can choose or drop files, paste or drop a web link, or enter written work in an open bin. The upload limit is 30 files of up to 4 MB each.
+Open a topic's **Assessments** tab. Use **Add assessment** to choose a teaching material, select a custom set of materials, or add an overall assessment. You can save multiple assessments with different selected sets. The overall assessment uses all topic materials and appears last.
 
-Save the reading or worked example first. Then use **Add assessment after this material** or **Add assessment**. The form names the covered materials from the current teaching cycle and shows the syllabus's assessment instructions. **Add overall assessment** uses every teaching material in the topic and appears after its teaching and practice sequence.
+Choose **Upload assessment files** to add original instructions or questions as a file. The submission bin is included automatically. For system questions, use **Include a submission bin** if students can also submit supporting files, links or written work. Students can choose or drop files, paste or drop a web link, or enter written work in an open bin. The upload limit is 30 files of up to 4 MB each.
+
+![Upload assessment files with an included submission bin](35-upload-assessment.png)
 
 An extracted assessment type preselects **Assessment type**. When generating without a specified type, leave **Choose automatically from the teaching content** or explicitly select Multiple choice, True or false, Enumeration, Identification, Essay, Matching type, or the single combined **Follow-along / Step-by-step documentation guide or criteria**. Manual authoring uses **Multiple choice (default)** when no type is selected. **Write assessment questions** opens the question editor; complete the question text and required choices, then **Save Assessment**. An incomplete assessment remains unsaved. Written formats retain instructor marking; they do not acquire automatic official grades.
 
@@ -128,17 +130,17 @@ To use AI, choose **Generate content with AI** from **Add as**, review the cover
 
 ### Check and deliver from the topic
 
-Choose **Block section** from the class header to manage its calendar. Former review links open **Block section**. Draft authoring, review and delivery are available inside topics in **Manage teaching plan**.
+Choose **Block section** from the class header to manage its calendar. Former review links open **Block section**. Draft authoring, review and delivery are available in the topic's **Teaching materials** and **Assessments** tabs.
 
-Open and review an item, then **Mark checked**. **Deliver to students** opens a separate dialog. For assessments, **Assessment settings** retains allowed attempts and the time limit; changing these rules returns the item to Draft for checking again. **Deliver checked content** requires an active approved syllabus and a saved opening for that week in at least one currently assigned block. The server rechecks the current load, schedule and checked-before-publication rules. A block without a matching saved schedule cannot access a new scheduled publication.
+Open and review an item, then **Mark checked**. **Deliver to students** opens a separate dialog. For assessments, **Assessment settings** retains allowed attempts and the time limit; changing these rules returns the item to Draft for checking again. **Set delivery** lets you specify an opening and optional closing. With no manual opening, delivery uses the topic week in the class calendar and its block schedule. **Deliver checked content** requires an active approved syllabus. The server rechecks the current load, schedule and checked-before-publication rules. A block without a matching saved schedule cannot access a new scheduled publication.
 
 Delivered or hidden content keeps its published questions and teaching text protected. **Prepare draft revision** explains withdrawal and requires confirmation; it returns the item to Draft for editing/checking/redelivery while retaining recorded assessment scores and reading history. **Hide** withdraws the delivered item without deleting that history. Week moves retain the same protections below.
 
 ### Open a delivered assessment and review scores
 
-From **Stream**, choose **Open** on a delivered assessment. **Assessment form** lets you try the same controls students use. In a **Matching type** question with numbered questions and lettered answers, select one node from each column to draw a link. Select the question again to choose a new answer or select the same pair again to remove the link. Select **Check my answers** to check objective responses locally. Matching responses require instructor marking. Test responses, links and test scores stay in the form for that session and clear when you reload.
+From a **Stream** topic, select **Assessments** and choose **Open** on a delivered question assessment. **Assessment form** lets you try the same controls students use. In a **Matching type** question with numbered questions and lettered answers, select one node from each column to draw a link. Select the question again to choose a new answer or select the same pair again to remove the link. Select **Check my answers** to check objective responses locally. Matching responses require instructor marking. Test responses, links and test scores stay in the form for that session and clear when you reload.
 
-In **Stream**, delivered assessment headings show the question format and their assessment titles appear below. Material, assessment, announcement and attachment cards use distinct accents. Current loaded courses include all seven Week 1 formats after their teaching material.
+In the topic's **Assessments** tab, delivered assessment headings show the question format and their assessment titles appear below. Material, assessment, announcement and attachment cards use distinct accents. Current loaded courses include all seven Week 1 formats after their teaching material.
 
 ![Instructor testing the delivered form with multiple choice and true or false selections](22-delivered-assessment-form.png)
 ![Instructor test attempt with the question and answer nodes joined by matching lines](28-delivered-matching-form.png)

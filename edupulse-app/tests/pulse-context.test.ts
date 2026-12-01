@@ -48,9 +48,9 @@ test('live account summaries distinguish access from completion and include only
 test('academic read paginates beyond 1000 and fails rather than presenting partial statistics', async () => {
   const records=Array.from({length:1205},(_,id)=>({id}))
   let calls=0,fail=false
-  const query={select(){return this},order(){return this},async range(from:number,to:number){calls++;return from===500&&fail?{data:null,error:{message:'offline'}}:{data:records.slice(from,to+1),error:null}}}
+  const query={select(){return this},order(){return this},async range(from:number,to:number){calls++;return from===1000&&fail?{data:null,error:{message:'offline'}}:{data:records.slice(from,to+1),error:null}}}
   const client={from(){return query}} as unknown as Parameters<typeof academicRows>[0]
-  assert.equal((await academicRows(client,'attempts')).length,1205);assert.equal(calls,3)
+  assert.equal((await academicRows(client,'attempts')).length,1205);assert.equal(calls,2)
   fail=true;await assert.rejects(academicRows(client,'attempts'),/could not be loaded completely/)
 })
 

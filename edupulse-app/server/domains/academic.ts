@@ -130,6 +130,8 @@ export async function readAcademic(identity: Identity) {
   if (identity.supportActor && !managementSupport) {
     const data=await supportAction(identity, 'academic.read')
     if(['dean','associate_dean','instructor'].includes(identity.role))data.enrollments=await academicStudentYears(userDb(identity),data.enrollments||[])
+    if (identity.role === 'instructor') data.submissionParticipation = await supportAction(identity, 'submission_participation').catch(() => undefined)
+    if (identity.role === 'student') data.submissionReceipts = await supportAction(identity, 'submission_receipts').catch(() => undefined)
     data.serverNow=new Date().toISOString()
     return data
   }
@@ -206,7 +208,9 @@ export async function readAcademic(identity: Identity) {
     if (meetings.error || !Array.isArray(meetings.data)) scheduleError = 'Your class schedule could not be loaded. Retry when connected.'
     else classSchedule = meetings.data
   }
-  const result={ mode: 'cloud', serverNow: new Date().toISOString(), attempts: [], accesses: [], enrollments:[] as Record<string,unknown>[], faculty, homeBlock:home?.data||null,assignedCourses:assigned?.data||[], classSchedule, ...(scheduleError ? { scheduleError } : {}), ...Object.fromEntries(rows), ...(deliveryParticipation ? { deliveryParticipation } : {}), ...classroom, ...(directory ? { directory } : {}), ...(directoryError ? { directoryError } : {}) }
+  const submissionAction = identity.role === 'instructor' ? 'edupulse_submission_participation' : identity.role === 'student' ? 'edupulse_submission_receipts' : null
+  const submissions = submissionAction ? await client.rpc(submissionAction).then(result => Array.isArray(result.data) ? result.data : undefined) : undefined
+  const result={ ...(identity.role === 'instructor' ? { submissionParticipation: submissions } : { submissionReceipts: submissions }), mode: 'cloud', serverNow: new Date().toISOString(), attempts: [], accesses: [], enrollments:[] as Record<string,unknown>[], faculty, homeBlock:home?.data||null,assignedCourses:assigned?.data||[], classSchedule, ...(scheduleError ? { scheduleError } : {}), ...Object.fromEntries(rows), ...(deliveryParticipation ? { deliveryParticipation } : {}), ...classroom, ...(directory ? { directory } : {}), ...(directoryError ? { directoryError } : {}) }
   if(['dean','associate_dean','instructor'].includes(identity.role))result.enrollments=await academicStudentYears(client,result.enrollments as Record<string,unknown>[])
   return result
 }

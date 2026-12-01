@@ -11,6 +11,7 @@ import { AttemptMarking } from '../academic/AttemptReview'
 import StudentResourceLinks from '../academic/StudentResourceLinks'
 import AssessmentTrial from '../courseware/AssessmentTrial'
 import CoursewareText from '../courseware/CoursewareText'
+import DocumentViewer from '../courseware/DocumentViewer'
 import TeachingAttachments from '../courseware/TeachingAttachments'
 import './delivered-assessment.css'
 
@@ -109,7 +110,9 @@ export default function DeliveredAssessment({ publication, course, data, readOnl
       {view === 'key' ? (verified && <AnswerKey questions={questions} />) : <>
         {(content.instructions || content.description) && <CoursewareText>{content.instructions || content.description}</CoursewareText>}
         <StudentResourceLinks links={content.links || []} />
-        <TeachingAttachments attachments={content.attachments || []} />
+        {content.attachments?.some(file => file.path)
+          ? <DocumentViewer content={{ title: publication.title, attachments: content.attachments }} embedded readOnly />
+          : <TeachingAttachments attachments={content.attachments || []} />}
         {questions.length ? <AssessmentTrial content={{ ...content, questions }} canCheck={verified || questions.every(isWrittenQuestion)} /> : <p>No questions are available for this version.</p>}
       </>}
     </>}

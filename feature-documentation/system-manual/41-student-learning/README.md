@@ -20,6 +20,8 @@ Materials become readable in the separate dialog immediately while the explicit 
 
 The **Assessment** tab displays the questions in one scrollable page. Answer every question and select **Confirm and submit responses** to see **Scores**. **Scores** displays your saved raw score or **Score pending review**, your submitted answers, and any answer feedback for the published version. From the class **Scores** table, select a marked or pending assessment to open its saved attempt. **Close assessment** or Escape returns to the class. Reload restores the authorized dialog and its selected tab. The server resumes an already started session, and unsaved responses are cleared.
 
+An uploaded assessment opens the original assignment file. In **Your work and comments**, submit a file, a link, or a written response and confirm the saved submission. A question assessment may also include this area for supporting work alongside its question form. Uploaded teaching materials open in the original-file reader. Use **Download original** when the file requires a separate application.
+
 ## Practice Assessments
 
 ![Independent practice questions and instructor baseline](04-practice-questions.png)

@@ -3,7 +3,6 @@ import AssessmentQuestion from '../courseware/AssessmentQuestion'
 import { assessmentResponseComplete } from '../../utils/matching'
 import AnswerReview, { RecordedAnswers } from './AnswerReview'
 import StudentResourceLinks from './StudentResourceLinks'
-import TeachingAttachments from '../courseware/TeachingAttachments'
 import { useWorkspaceViewState } from '../../context/WorkspaceContext'
 import { Spinner } from '../ui/LoadingFeedback'
 import { useEffect, useRef, useState } from 'react'
@@ -52,7 +51,9 @@ export function OpenedPublication({ pageModal=false, adminTest=false, readingExi
   const latest=confirmed&&(confirmed.attempt_no||1)>(recorded?.attempt_no||0)?confirmed:recorded
   const attempt=session && session.attempt_no>(latest?.attempt_no || 1) ? null : latest
   const scores=assessmentTab==='scores'||(assessmentTab!=='questions'&&Boolean(attempt))
-  useAssessmentFocus(Boolean(canAttempt&&selected.type==='assessment'&&!attempt&&!scores))
+  useAssessmentFocus(Boolean(canAttempt&&selected.type==='assessment'&&!selected.content?.fileAssessment&&!attempt&&!scores))
+  const fileAssessment = Boolean(selected.content?.fileAssessment)
+  const hasOriginal = (selected.content?.attachments || []).some(file => file.path)
   const questions=selected.content?.questions || []
   const relatedMaterials=data.publications.filter(item=>item.active&&item.type!=='assessment'&&item.course_id===selected.course_id&&selected.content?.coverage?.materialIds?.includes(item.content?.courseItemId||item.id))
   const policy=selected.content?.assessmentPolicy || {}
@@ -62,7 +63,7 @@ export function OpenedPublication({ pageModal=false, adminTest=false, readingExi
   const classOpen=!isStudent||['legacy','open'].includes(deliveryState(selected,now))
   const canRead=classOpen&&Boolean(selected.content)
   const trackReading=canAttempt&&canRead&&selected.type!=='assessment'&&materialHasReader(selected)
-  const reading=useMaterialScroll({root:readerRoot,exit:readingExit,opening:materialOpening,enabled:trackReading&&mode==='document',publication:selected.id,version:selected.source_version,adminTest,saved:readingPercent(progress),command})
+  const reading=useMaterialScroll({root:readerRoot,exit:readingExit,opening:materialOpening,enabled:trackReading&&(mode==='document'||hasOriginal),publication:selected.id,version:selected.source_version,adminTest,saved:readingPercent(progress),command})
   const courseItems=data.publications.filter(item=>item.active&&item.course_id===selected.course_id).sort((a,b)=>a.week-b.week)
   const nextItem=courseItems.slice(courseItems.findIndex(item=>item.id===selected.id)+1).find(item=>item.content&&['legacy','open'].includes(deliveryState(item,now)))
   const expired=!classOpen||Boolean((selected.due_at&&now>new Date(selected.due_at).getTime()) || (duration>0&&elapsed>=duration))
@@ -70,14 +71,14 @@ export function OpenedPublication({ pageModal=false, adminTest=false, readingExi
   useEffect(()=>{if(!isStudent||selected.delivery_mode!=='block_schedule'&&(selected.type!=='assessment'||attempt))return;const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer)},[selected.type,selected.delivery_mode,attempt,isStudent])
   const sendAppeal=async()=>{setError('');setAppealing(true);try{await command({operation:'appeal',attempt:latest.id,reason:appeal});setMessage('Appeal saved for your instructor.');setAppeal('')}catch(failure){setError(failure.message)}finally{setAppealing(false)}}
   return <section className="card academic-publication" aria-label="Opened courseware" ref={readerRoot}>{!pageModal&&<div className="card-header"><h2>{selected.title}</h2><button className="btn btn-ghost btn-sm" onClick={onClose}>{selected.type==='assessment'?'Close assessment':'Close material'}</button></div>}<div className="card-body">
-    {selected.type==='assessment'&&onAssessmentTab&&<nav className="student-course-tabs mb-16" aria-label="Assessment sections">
+    {selected.type==='assessment'&&!fileAssessment&&onAssessmentTab&&<nav className="student-course-tabs mb-16" aria-label="Assessment sections">
       <button type="button" className={scores?'btn btn-ghost':'btn btn-primary'} aria-pressed={!scores} disabled={busy} onClick={()=>onAssessmentTab('questions')}>Assessment</button>
       <button type="button" className={scores?'btn btn-primary':'btn btn-ghost'} aria-pressed={scores} disabled={busy} onClick={()=>onAssessmentTab('scores')}>Scores</button>
     </nav>}
     {selected.delivery_mode==='block_schedule'&&<p className="text-sm text-muted mb-16">{availability({...selected,delivery_state:deliveryState(selected,now)})}</p>}
     {!canRead&&<p role="status">{classOpen?'Check the current availability of this item.':'Course content is available during your block’s class delivery window.'}</p>}
     {!canRead&&classOpen&&canAttempt&&onRecheck&&<button className="btn btn-secondary" disabled={busy} onClick={onRecheck}>Check availability</button>}
-    {selected.type==='assessment'?<>{!scores&&canRead&&<><StudentResourceLinks links={[...(selected.content?.links||[]),...(selected.content?.attachments||[]).filter(file=>file.url)]}/><TeachingAttachments attachments={(selected.content?.attachments||[]).filter(file=>file.path)} />
+    {fileAssessment ? canRead && <DocumentViewer embedded={pageModal} content={{ ...content, attachments: selected.content.attachments }} isStudent readOnly onBack={onClose} /> : selected.type==='assessment'?<>{!scores&&canRead&&<><StudentResourceLinks links={[...(selected.content?.links||[]),...(selected.content?.attachments||[]).filter(file=>file.url)]}/>{hasOriginal && <DocumentViewer embedded readOnly isStudent content={{ title: selected.title, attachments: content.attachments }} />}
       {relatedMaterials.length>0&&<p>Teaching materials: {relatedMaterials.map(item=>item.title).join(', ')}</p>}
       {selected.content?.instructions&&<p className="student-post">{selected.content.instructions}</p>}
       <p className="text-sm text-muted mb-16">{questions.length} questions / {questions.length} points · {policy.maxAttempts || 1} allowed attempt(s) · {duration?`${Math.ceil(duration/60)} minute time limit`:'No time limit'} · {selected.due_at?`Due ${new Date(selected.due_at).toLocaleString('en-PH',{timeZone:'Asia/Manila'})+' (Philippine time)'}`:'No deadline specified'}.</p>
@@ -101,7 +102,7 @@ export function OpenedPublication({ pageModal=false, adminTest=false, readingExi
         : <RecordedAnswers attempt={latest} questions={questions}/>)}
       {canRead&&canAttempt&&attempt&&attempt.grading_status!=='pending_review'&&(attempt.attempt_no || 1)<(policy.maxAttempts || 1)&&!expired&&<button aria-busy={Boolean(busy)} className="btn btn-secondary mt-16" disabled={busy} onClick={onRetake}>{busy && <Spinner />} Start next allowed attempt</button>}
       {scores&&canAttempt&&attempt&&<div className="mt-24"><label className="academic-filter">Appeal to instructor<textarea className="form-input" maxLength={2000} value={appeal} onChange={event=>setAppeal(event.target.value)}/></label><button aria-busy={Boolean(appealing)} className="btn btn-secondary mt-16" disabled={!appeal.trim()||busy||appealing} onClick={sendAppeal}>{appealing && <Spinner />} {appealing ? 'Saving appeal…' : 'Submit appeal'}</button>{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}</div>}
-    </>:canRead&&<>{trackReading&&<section className="academic-reading-progress" aria-label="Your reading progress"><StudentProgressBar value={reading.percent} total={100} label="Reading progress" text={reading.percent===100?'Done':`${reading.percent}% read`}/>{reading.error&&<p className="text-sm" role="status">{reading.error}</p>}</section>}<nav className="tabs academic-tabs mb-24" aria-label="Material reader views">{[['document','Document'],['presentation','Presentation']].map(([id,label])=><button key={id} className={`tab ${mode===id?'active':''}`} aria-pressed={mode===id} onClick={()=>setMode(id)}>{label}</button>)}</nav><StudentResourceLinks links={[...(selected.content?.links||[]),...(selected.content?.attachments||[]).filter(file=>file.url)]}/>{mode==='document'?<DocumentViewer embedded={pageModal} content={content} isStudent onBack={onClose} trackReading={trackReading}/>:<PresentationViewer cacheKey={selected.id} content={content} isStudent onBack={onClose} />}</>}
+    </>:canRead&&<>{trackReading&&<section className="academic-reading-progress" aria-label="Your reading progress"><StudentProgressBar value={reading.percent} total={100} label="Reading progress" text={reading.percent===100?'Done':`${reading.percent}% read`}/>{reading.error&&<p className="text-sm" role="status">{reading.error}</p>}</section>}{!hasOriginal && <nav className="tabs academic-tabs mb-24" aria-label="Material reader views">{[['document','Document'],['presentation','Presentation']].map(([id,label])=><button key={id} className={`tab ${mode===id?'active':''}`} aria-pressed={mode===id} onClick={()=>setMode(id)}>{label}</button>)}</nav>}<StudentResourceLinks links={[...(selected.content?.links||[]),...(selected.content?.attachments||[]).filter(file=>file.url)]}/>{(hasOriginal || mode==='document')?<DocumentViewer embedded={pageModal} content={content} isStudent onBack={onClose} trackReading={trackReading}/>:<PresentationViewer cacheKey={selected.id} content={content} isStudent onBack={onClose} />}</>}
     {isStudent&&canRead&&selected.type!=='assessment'&&onNext&&nextItem&&<nav className="mt-24" aria-label="Next course item"><button className="btn btn-secondary" disabled={busy} onClick={()=>onNext(nextItem)}>Next: {nextItem.title}</button></nav>}
   </div></section>
 }

@@ -97,3 +97,38 @@ test('topic work protects block comments, private replies, and immutable submiss
     assert.equal(await storageCount(), 0)
   } finally { await db.close() }
 })
+
+test('file assessments register a submission receipt and block-scoped participation without creating a scored attempt', async () => {
+  const { db, ids, as, email } = await semesterDatabase()
+  const publication = 'b'.repeat(32)
+  const rpc = async (sql: string, values: string[] = []) =>
+    (await db.query<{ result: unknown }>('SELECT ' + sql + ' AS result', values)).rows[0].result
+  try {
+    for (const migration of ['20261123231913_classroom_topic_work', '20261128102811_page_management_admin_support', '20261201230000_topic_assessment_uploads']) {
+      await db.exec(await readFile('supabase/migrations/' + migration + '.sql', 'utf8'))
+    }
+    await db.query("INSERT INTO public.edupulse_courses(id,instructor_id,syllabus_id,course_code,course_title,active,source_revision,academic_year,semester) VALUES('file-class',$1,'s1','IT 101','Programming',true,1,'2026-2027','1st Semester')", [ids[0]])
+    await db.query("INSERT INTO public.edupulse_publications(id,course_id,instructor_id,workspace_item_id,week,type,title,content,source_version,active) VALUES($1,'file-class',$2,'item',2,'assessment','Uploaded project',$3,'v1',true)", [
+      publication, ids[0], JSON.stringify({ fileAssessment: true, submissionBin: true }),
+    ])
+    await db.exec('ALTER TABLE public.edupulse_enrollments DISABLE TRIGGER edupulse_guard_roster_membership')
+    for (const [index, block] of [[3, 'A'], [5, 'B']] as const) {
+      await db.query("INSERT INTO public.edupulse_enrollments(course_id,instructor_id,student_email,display_name,block_section) VALUES('file-class',$1,$2,$3,$4)", [ids[0], email(index), 'Student ' + index, block])
+    }
+    await as(3)
+    await assert.rejects(rpc('public.edupulse_assessment_command($1)', [
+      JSON.stringify({ operation: 'start', publication, version: 'v1' }),
+    ]), { code: '42501' })
+    await rpc('public.edupulse_topic_work($1)', [
+      JSON.stringify({ operation: 'submit', publication, version: 'v1', link: 'https://example.invalid/my-project' }),
+    ])
+    assert.deepEqual(await rpc('public.edupulse_submission_receipts()'), [{ publication_id: publication, source_version: 'v1' }])
+    assert.deepEqual(await rpc('public.edupulse_submission_participation()'), [])
+    await as(5)
+    assert.deepEqual(await rpc('public.edupulse_submission_receipts()'), [])
+    await as(0)
+    assert.deepEqual(await rpc('public.edupulse_submission_participation()'), [{ publication_id: publication, block: 'a', completed: 1 }])
+    await as(1)
+    assert.deepEqual(await rpc('public.edupulse_submission_participation()'), [])
+  } finally { await db.close() }
+})

@@ -155,7 +155,7 @@ export default function AcademicPortal({ view, classModal = false, onCloseClass 
     showReader(item.id,assessmentTab); setAnswerDraft(null); setResult(null)
   }
   const startAssessment = async (retake = false) => {
-    if (!learnerControls || selected?.type !== 'assessment') return
+    if (!learnerControls || selected?.type !== 'assessment' || selected.content?.fileAssessment) return
     const started = await run({ operation: 'start', publication: selected.id, version: selected.source_version, ...(retake && { retake: true }) })
     if (!started) return
     setSession({ ...started, publication_id: selected.id, source_version: selected.source_version })
@@ -171,7 +171,7 @@ export default function AcademicPortal({ view, classModal = false, onCloseClass 
   }
   const assessment=selected?.type==='assessment'
   const reader = selected && <PageModal
-    title={assessment?assessmentTitle(selected.content?.questions):selected.title}
+    title={assessment&&!selected.content?.fileAssessment?assessmentTitle(selected.content?.questions):selected.title}
     label={assessment?selected.title:undefined}
     subtitle={`${data.courses.find(course=>course.id===selected.course_id)?.course_code||'Course'} / Week ${selected.week} · ${assessment?selected.title:selected.content?.submissionOnly?'Submission bin':'Teaching material'}`}
     closeLabel={assessment?'Close assessment':'Close material'} onClose={closeReader} bodyClassName="reader-page-body"

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, Download, Pencil } from 'lucide-react'
 import OriginalFile from './OriginalFile'
+import CoursewareText from './CoursewareText'
 import TeachingAttachments from './TeachingAttachments'
 import DraftEvidence from '../ai/DraftEvidence'
 import { Spinner } from '../ui/LoadingFeedback'
@@ -8,7 +9,7 @@ import { downloadTeachingFile } from '../../utils/teachingFiles'
 import '../documents/file-pages.css'
 
 /** A teaching material that came from an uploaded file: the file itself is the document, not the text read from it. */
-export default function OriginalDocument({ content, files, others, isStudent, canEdit, onBack, onEdit, onFail, trackReading, embedded, onAttachFile, onAttachLink, attachBlocked }) {
+export default function OriginalDocument({ content, files, others, isStudent, canEdit, onBack, onEdit, trackReading, embedded, onAttachFile, onAttachLink, attachBlocked }) {
   const [busy, setBusy] = useState(''), [error, setError] = useState('')
   const download = async file => {
     setBusy(file.path); setError('')
@@ -23,10 +24,13 @@ export default function OriginalDocument({ content, files, others, isStudent, ca
     </div>
     {error && <p role="alert">{error}</p>}
     <TeachingAttachments attachments={others} onAttachFile={onAttachFile} onAttachLink={onAttachLink} attachBlocked={attachBlocked} />
+    {content.originalAttachments && content.readableTeaching && content.sections?.length > 0 && <div className="doc-original-instructions">
+      {content.sections.map((section, index) => <section key={index}><h3>{section.heading}</h3><CoursewareText>{section.body}</CoursewareText></section>)}
+    </div>}
     <div className="doc-original-files" data-reading-content={trackReading ? '' : undefined}>
       {files.map(file => <section key={file.path} className="doc-original-file" aria-label={`Original file ${file.name}`}>
         {files.length > 1 && <h3>{file.name}</h3>}
-        <OriginalFile file={file} onFail={onFail} flow={trackReading} />
+        <OriginalFile file={file} flow={trackReading} />
       </section>)}
     </div>
     {!isStudent && <DraftEvidence metadata={content.ai} />}

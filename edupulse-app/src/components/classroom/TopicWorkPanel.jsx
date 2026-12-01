@@ -1,3 +1,4 @@
+import { useAcademicRecords } from '../../context/AcademicContext'
 import { LoadingStatus, Spinner } from '../ui/LoadingFeedback'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { aiRequest } from '../../lib/aiClient'
@@ -140,6 +141,7 @@ function SubmitWork({ publication, send }) {
 }
 
 export default function TopicWorkPanel({ publication, teacher = false, readOnly = false }) {
+  const records = useAcademicRecords()
   const [open, setOpen] = useWorkspaceViewState('topic-work:' + publication.id + ':expanded', Boolean(publication.content?.submissionBin))
   const [data, setData] = useState(null), [error, setError] = useState(''), [notice, setNotice] = useState('')
   const load = useCallback(async signal => {
@@ -162,6 +164,7 @@ export default function TopicWorkPanel({ publication, teacher = false, readOnly 
     if (!receipt.saved) throw new Error('The server did not confirm your update.')
     setNotice(command.operation === 'submit' ? 'Work submitted.' : 'Comment posted.')
     await load()
+    if (command.operation === 'submit' && publication.content?.fileAssessment) void records.load(true)
   }
   const deadline = [publication.due_at, publication.delivery_close_at].filter(Boolean).sort((a, b) => Date.parse(a) - Date.parse(b))[0]
   return <details className="topic-work" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
