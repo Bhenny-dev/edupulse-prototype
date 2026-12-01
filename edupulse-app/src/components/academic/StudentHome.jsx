@@ -5,8 +5,10 @@ import {lazy,Suspense,useEffect,useRef,useState} from 'react'
 import {Link,useLocation,useNavigate,useSearchParams} from 'react-router-dom'
 import {useAuth} from '../../context/AuthContext'
 import {useAcademicRecords} from '../../context/AcademicContext'
-import {recordsForLoadTerm,loadTerm,CURRENT_LOAD_TERM} from '../../utils/loadTerms'
+import {recordsForLoadTerm,loadTerm} from '../../utils/loadTerms'
 import {studentClassPath} from '../../utils/studentClassPath'
+import {classScheduleFor} from '../../utils/classroom'
+import {compactScheduleLabel} from '../../utils/classSchedule'
 import {ClassCard,EmptyClasses} from '../classroom/ClassCards'
 import JoinClassDialog from './JoinClassDialog'
 import {enrolledCourses} from './StudentClassDetail'
@@ -23,11 +25,6 @@ import './student-classroom.css'
 const ClassPortal = lazy(() => import('./AcademicPortal'))
 
 const searchWords = value => String(value || '').normalize('NFKD').replace(/\p{Mark}/gu,'').toLowerCase().replace(/[^\p{Letter}\p{Number}]+/gu,' ').trim()
-
-const termLabel = course => {
-  const [,semester] = loadTerm(course.academic_year || CURRENT_LOAD_TERM.split('|')[0],course.semester || '').split('|')
-  return [semester,course.academic_year && 'AY ' + course.academic_year].filter(Boolean).join(' · ')
-}
 
 export default function StudentHome() {
   const records = useAcademicRecords()
@@ -173,18 +170,20 @@ export default function StudentHome() {
           const progress = courseProgress(data,course.id,now)
           const section = block(course)
           return <ClassCard key={course.id} code={course.course_code} block={section || ''} title={course.course_title}
+          schedule={compactScheduleLabel(classScheduleFor(data,course,section || ''))}
           label={`Open ${course.course_code}${section ? ` - ${section}` : ''} ${course.course_title}`}
           onOpen={event => {
             classOpener.current = event.currentTarget
             navigate(studentClassPath(course.id,{term,studentTab:'announcements'}),{state:{classEntry:true}})
           }}
-          lines={[course.instructor_name || 'Instructor not recorded',termLabel(course),course.units && course.units + ' units']}
+          lines={[course.instructor_name || 'Instructor not recorded']}
           status={course.suspended ? 'Membership suspended' : !course.active ? 'Awaiting instructor release' : undefined}
           progress={progress.total > 0 && !course.suspended && <StudentProgressBar value={progress.done} total={progress.total} label={course.course_code+' items done'} text={progress.label}/>}/>
         })}
         {visibleWaiting.map(join => <ClassCard key={join.load_key} waiting code={join.course_code} block={join.block} title={join.course_title}
           label={`${join.course_code} - ${join.block}, joined`}
-          lines={[join.instructor_name,termLabel(join)]} status="Joined. Waiting for course materials." />)}
+          schedule={compactScheduleLabel(classScheduleFor(data,{course_code:join.course_code || '',academic_year:join.academic_year,semester:join.semester},join.block || ''))}
+          lines={[join.instructor_name]} status="Joined. Waiting for course materials." />)}
       </section>
       {!courses.length && !waiting.length && !records.error && <EmptyClasses title="No classes in this term">
         {supportView ? 'Students can join with a class code from their own account.' : 'Have a code from your instructor? Select Join Class to enter it.'}

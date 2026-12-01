@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { clockLabel, hourSpan, layoutDay, meetingsOf, scheduleSubjectKind, timeRange, weekOf } from '../src/utils/classSchedule'
+import { clockLabel, compactScheduleLabel, hourSpan, layoutDay, meetingsOf, scheduleSubjectKind, timeRange, weekOf } from '../src/utils/classSchedule'
+import { classScheduleFor } from '../src/utils/classroom'
 
 const klass = (key: string, code: string, slots: { days?: string; time?: string; room?: string }[]) => ({ key, code, title: code, block: 'A', slots })
 
@@ -9,6 +10,23 @@ test('a class meets on every printed day at its printed time, with afternoon hou
   assert.deepEqual(unscheduled, [])
   assert.deepEqual(meetings.map(m => [m.code, m.day, timeRange(m), m.room]), [
     ['IT 102', 1, '1:00 PM - 2:30 PM', ''], ['IT 101', 2, '7:30 AM - 9:00 AM', 'A310'], ['IT 102', 3, '1:00 PM - 2:30 PM', ''], ['IT 101', 4, '7:30 AM - 9:00 AM', 'A310']])
+})
+
+test('class cards compact matching day and time meetings and identify missing schedules', () => {
+  assert.equal(compactScheduleLabel([{ days: 'MWF', time: '7:30 - 10:00' }]), 'MWF 7:30-10:00 AM')
+  assert.equal(compactScheduleLabel([{ days: 'TTH', time: '1:00 PM - 2:30 PM' }]), 'TTh 1:00-2:30 PM')
+  assert.equal(compactScheduleLabel([]), 'Schedule not recorded')
+})
+
+test('student class cards only use the schedule for the matching course, block and term', () => {
+  const data = { classSchedule: [
+    { load_key: 'a', course_code: 'IT 102', course_title: 'Programming', block: 'A', academic_year: '2026-2027', semester: '1st Semester', slots: [{ days: 'M', time: '7:30 - 9:00' }] },
+    { load_key: 'b', course_code: 'IT 102', course_title: 'Programming', block: 'B', academic_year: '2026-2027', semester: '1st Semester', slots: [{ days: 'T', time: '7:30 - 9:00' }] },
+    { load_key: 'c', course_code: 'IT 102', course_title: 'Programming', block: 'A', academic_year: '2025-2026', semester: '1st Semester', slots: [{ days: 'W', time: '7:30 - 9:00' }] },
+  ] }
+  const course = { course_code: 'IT 102', academic_year: '2026-2027', semester: '1st Semester' }
+  assert.deepEqual(classScheduleFor(data, course, 'B'), [{ days: 'T', time: '7:30 - 9:00' }])
+  assert.deepEqual(classScheduleFor(data, course, 'C'), [])
 })
 
 test('a class without a recorded day or time is listed apart, never guessed onto the calendar', () => {

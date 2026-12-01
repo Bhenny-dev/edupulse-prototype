@@ -9,6 +9,7 @@ import useAcademicTerm from '../academic/useAcademicTerm'
 import { SYLLABUS_STATUS_META } from '../../data/syllabusStatus'
 import { instructorCourses, syllabusForCourse } from '../../utils/instructorCourses'
 import { classOf, classStudents, studentCount } from '../../utils/classroom'
+import { compactScheduleLabel } from '../../utils/classSchedule'
 import { ClassCard, EmptyClasses } from './ClassCards'
 import { codeFor } from './ClassCodes'
 import { classInvitationUrl } from '../../utils/classInvitation'
@@ -72,7 +73,7 @@ export default function InstructorHome({ data, loaded, status, actions }) {
         { label: 'Block section', icon: Settings2, onSelect: () => open(course, { view: 'blocks' }) }] }
       return <ClassCard key={classKey(course)} code={course.code} block={course.block} title={course.title} buttonClassName="instructor-course-card" cardId={classKey(course)} onOpen={() => open(course)} menu={menu}
         label={`Open course ${named(course)}`}
-        lines={[[course.semester, course.academicYear && `AY ${course.academicYear}`, course.units && `${course.units} units`].filter(Boolean).join(' · ')]}
+        schedule={compactScheduleLabel(course.slots?.[course.block] || [])}
         chips={course.block ? [studentCount(students.get(course.block)?.size || 0)] : ['No block section yet']}
         status={syllabus ? `Syllabus: ${SYLLABUS_STATUS_META[syllabus.status]?.label || syllabus.status}` : 'Syllabus not added'} />
     })}</section>}

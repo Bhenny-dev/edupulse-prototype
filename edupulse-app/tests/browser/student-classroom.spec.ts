@@ -41,9 +41,13 @@ test('student support offers join guidance and restores it after verifying the s
 })
 
 test('student Home opens Stream and preserves Performance and outline tabs',async({page},info)=>{
- const commands=trackCommands(page);await baselineUI(page,'student');await page.goto('/#/dashboard');await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible({timeout:20000});await expect(page.getByRole('button',{name:'Join Class',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Create Class',exact:true})).toHaveCount(0)
+ const commands=trackCommands(page),fixture=await baselineUI(page,'student');(fixture.records as any).classSchedule=[{load_key:'IT 102|BSIT-1A|1st Semester|2026-2027',course_code:'IT 102',course_title:'Computer Programming 1',block:'BSIT-1A',academic_year:'2026-2027',semester:'1st Semester',slots:[{days:'MWF',time:'7:30 - 10:00'}]}];await page.goto('/#/dashboard');await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible({timeout:20000});await expect(page.getByRole('button',{name:'Join Class',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Create Class',exact:true})).toHaveCount(0)
  const opener=page.getByRole('region',{name:'Your classes'}).getByRole('button').first()
  await expect(opener.locator('.class-card-code')).toHaveText('IT 102 - BSIT-1A')
+ await expect(opener.locator('.class-card-schedule')).toHaveText('MWF 7:30-10:00 AM')
+ await expect(opener.locator('.class-card-schedule')).toHaveCSS('font-weight','700')
+ await expect(opener).not.toContainText('1st Semester')
+ await expect(opener).not.toContainText('3 units')
  await expect(opener.locator('.class-card-body')).not.toContainText('BSIT-1A')
  await opener.click()
  const classPage=page.getByRole('dialog',{name:/IT 102/})

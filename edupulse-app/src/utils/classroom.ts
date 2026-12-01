@@ -1,4 +1,5 @@
 import { loadTerm } from './loadTerms'
+import type { AcademicData, Course } from '../components/academic/academicData'
 
 type Registration = { assignmentKey?: string; blockSection: string; status: string; students?: { Email?: string; StudentID?: string }[] }
 type Enrollment = { course_id: string; block_section?: string | null; student_email: string; suspended?: boolean | null }
@@ -15,6 +16,11 @@ export const studentCount = (count: number) => `${count} ${count === 1 ? 'studen
 
 export const sameTerm =(left: { academicYear?: string; academic_year?: string; semester?: string }, right: { academicYear?: string; academic_year?: string; semester?: string }) =>
   loadTerm(left.academicYear ?? left.academic_year ?? '', left.semester ?? '') === loadTerm(right.academicYear ?? right.academic_year ?? '', right.semester ?? '')
+export function classScheduleFor(data: Pick<AcademicData, 'classSchedule'>, course: Pick<Course, 'course_code' | 'academic_year' | 'semester'>, block: string) {
+  if (!block) return []
+  const code = course.course_code.trim().replace(/\s+/g, '').toUpperCase()
+  return data.classSchedule?.find(row => row.course_code.trim().replace(/\s+/g, '').toUpperCase() === code && row.block === block && sameTerm(course, row))?.slots || []
+}
 /** A stable hue per course block, shared by its Home card, class banner and schedule meetings. */
 export function classTone(code: string, block = '') {
   const key = `${code.replace(/\s/g, '').toUpperCase()}|${block.replace(/\s/g, '').toUpperCase()}`

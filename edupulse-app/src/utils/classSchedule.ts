@@ -76,6 +76,30 @@ export function meetingsOf(classes: ScheduleClass[]): { meetings: Meeting[]; uns
   return { meetings: meetings.sort((a, b) => a.day - b.day || a.start - b.start || a.code.localeCompare(b.code)), unscheduled }
 }
 
+/** A compact class-card label built from the same parsed meetings as the Schedule page. */
+export function compactScheduleLabel(slots: ScheduleClass['slots']) {
+  if (!slots.length) return 'Schedule not recorded'
+  const { meetings } = meetingsOf([{ key: 'class-card', code: '', title: '', block: '', slots }])
+  if (!meetings.length) return slots.map(slot => [slot.days?.trim(), slot.time?.trim()].filter(Boolean).join(' ')).filter(Boolean).join(' · ') || 'Schedule not recorded'
+  const days = ['Su', 'M', 'T', 'W', 'Th', 'F', 'Sa']
+  const groups = new Map<string, { start: number; end: number; days: Set<number> }>()
+  for (const meeting of meetings) {
+    const key = `${meeting.start}|${meeting.end}`
+    const group = groups.get(key) || { start: meeting.start, end: meeting.end, days: new Set<number>() }
+    group.days.add(meeting.day)
+    groups.set(key, group)
+  }
+  const compactTime = (start: number, end: number) => {
+    const startLabel = clockLabel(start), endLabel = clockLabel(end), meridiem = endLabel.slice(-2)
+    return startLabel.endsWith(meridiem)
+      ? `${startLabel.slice(0, -3)}-${endLabel.slice(0, -3)} ${meridiem}`
+      : `${startLabel}-${endLabel}`
+  }
+  return [...groups.values()].sort((a, b) => a.start - b.start || a.end - b.end)
+    .map(group => `${[...group.days].sort((a, b) => a - b).map(day => days[day]).join('')} ${compactTime(group.start, group.end)}`)
+    .join(' · ')
+}
+
 /** Meetings of one weekday placed side by side where they overlap, so none hides another. */
 export function layoutDay(meetings: Meeting[]): LaidOut[] {
   const sorted = [...meetings].sort((a, b) => a.start - b.start || b.end - a.end), placed: LaidOut[] = []

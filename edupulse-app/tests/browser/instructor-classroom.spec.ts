@@ -37,6 +37,8 @@ test.setTimeout(60_000)
 
 test('instructor Home lists the assigned courses as classes; classes open automatically without a creation control', async ({ page, isMobile }) => {
   const fixture = await classroomUI(page)
+  const load = (fixture.records as any).institutional.find((row: any) => row.kind === 'loads' && row.data.CourseCode === 'IT 102')
+  Object.assign(load.data, { ScheduleDays: 'MWF', ScheduleTime: '7:30 - 10:00' })
   ;(fixture.records as any).classCodes = [{ course_code: 'IT 102', block: 'BSIT-1A', academic_year: '2026-2027', semester: '1st Semester', code: 'K7M2QXP' }]
   await page.goto('/#/dashboard')
   await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
@@ -46,6 +48,10 @@ test('instructor Home lists the assigned courses as classes; classes open automa
   const cards = page.locator('.instructor-course-card')
   await expect(cards).toHaveCount(2)
   await expect(cards.filter({ hasText: 'IT 102' }).locator('.class-card-code')).toHaveText('IT 102 - BSIT-1A')
+  await expect(cards.filter({ hasText: 'IT 102' }).locator('.class-card-schedule')).toHaveText('MWF 7:30-10:00 AM')
+  await expect(cards.filter({ hasText: 'IT 102' }).locator('.class-card-schedule')).toHaveCSS('font-weight', '700')
+  await expect(cards.filter({ hasText: 'IT 102' })).not.toContainText('1st Semester')
+  await expect(cards.filter({ hasText: 'IT 102' })).not.toContainText('3 units')
   await expect(cards.filter({ hasText: 'IT 102' }).locator('.class-card-body')).not.toContainText('Block BSIT-1A')
   await expect(cards.filter({ hasText: 'IT 201' })).toContainText('Syllabus not added')
   // The coloured banner and the body span the whole card, whatever the title length (the legacy card class must not shrink-wrap them).
