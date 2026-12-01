@@ -2,8 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { PGlite } from '@electric-sql/pglite'
+import { createHash } from 'node:crypto'
+import { planTeaching } from '../scripts/lib/academic-population-teaching.js'
 import { populationPlan } from '../scripts/lib/academic-population-plan.js'
-import { commonCourses, learningOutline, teachingItems } from '../scripts/lib/population-content.js'
+import { commonCourses, learningOutline, populationTerm, populationVersion, syllabusPdf, teachingItems } from '../scripts/lib/population-content.js'
 import { ASSESSMENT_FORMATS } from '../src/data/assessmentFormats.js'
 import { academicRows } from '../server/domains/academic.js'
 
@@ -81,4 +83,36 @@ test('department population follows retained load programs and never uses unrela
   assert.deepEqual(members,course.code==='PROF ED 16'?['ctela']:['cit'])
   if(course.code==='PROF ED 16')assert.equal(course.teachingSyllabusId,'retained-outline')
  }
+})
+
+test('teaching seeds require a verified original for the teaching term and leave other workspace records intact', async () => {
+ const now = '2026-11-25T00:00:00Z'
+ const syllabus = {
+  id:'teaching-source', courseCode:'IT 102', courseTitle:'Computer Programming 1', status:'active',
+  courseInfo:{academicYear:populationTerm.academic_year,periodOffered:populationTerm.semester},
+  courseOutline:learningOutline('IT 102','Computer Programming 1').slice(0,1),
+ }
+ const pdf=await syllabusPdf(syllabus)
+ const sha256=createHash('sha256').update(pdf).digest('hex')
+ const approvedFile={name:'approved.pdf',sha256,size:pdf.length,base64:pdf.toString('base64'),uploadedAt:now,approvalAttested:true}
+ const reference={name:'approved.pdf',sha256,academicYear:populationTerm.academic_year}
+ const owner={id:'teacher'}
+ const courses=[{code:'IT 102',teachingSyllabusId:syllabus.id,blocks:[{block:'A'}]}]
+ const registrations=[{id:'retained-class-list'}]
+ const existing={syllabusId:syllabus.id,week:1,type:'activity',status:'draft',content:{title:'Existing activity'}}
+ const plan = (copy:unknown) => planTeaching(owner,{revision:4,data:{syllabi:[copy],content:{existing},registrations}},courses,now)
+ for (const copy of [
+  {...syllabus,approvedFile},
+  {...syllabus,approvedFile,localSyllabusReference:{...reference,academicYear:'2025-2026'}},
+  {...syllabus,approvedFile:{...approvedFile,name:'IT-102-course-syllabus.pdf'},localSyllabusReference:reference,provenance:{populationVersion}},
+ ]) {
+  const skipped=await plan(copy)
+  assert.deepEqual(skipped.created,[])
+  assert.deepEqual(skipped.checked,{syllabi:[copy],content:{existing},registrations})
+ }
+ const supported=await plan({...syllabus,approvedFile,localSyllabusReference:reference})
+ assert.ok(supported.created.length>0)
+ assert.equal(supported.prepared[0].syllabus,syllabus.id)
+ assert.deepEqual(supported.checked.content.existing,existing)
+ assert.deepEqual(supported.checked.registrations,registrations)
 })

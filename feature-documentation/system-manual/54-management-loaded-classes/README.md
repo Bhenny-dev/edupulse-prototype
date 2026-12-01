@@ -47,6 +47,14 @@ A browser reload never repeats automatic enrollment. An unfinished invitation st
 
 ![Syllabus presents the uploaded original and extracted course outline](04-original-syllabus.png)
 
+### Open a syllabus from the local collection
+
+When a matching historical original is available, choose **Syllabus** in the class header and **View original file**. The page shows the PDF and its source academic year. Choose **Download original PDF** to save the same file. If opening the file is interrupted, use **Retry**. Reloading the class restores the reader when the same file is still available.
+
+![Original syllabus PDF open in a page modal with the source academic year and download action](12-class-original-pdf.png)
+
+The class outline appears separately on the Syllabus tab. A class without an available original shows this beside its saved outline. A historical original can be used for reference while the current course plan and approval remain as recorded.
+
 Draft creation, draft editing, the personal library and sharing remain on the separate **Syllabus** page. A repository draft is never the class's approved teaching outline. Reload preserves the course/tab and reads the saved file without saving or enrolling again. Unsaved file previews and form contents are not navigation hints.
 
 ![Direct syllabus upload on a phone](08-phone-upload.png)

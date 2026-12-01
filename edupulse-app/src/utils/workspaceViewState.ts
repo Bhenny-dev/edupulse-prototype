@@ -33,6 +33,7 @@ function valid(key:unknown,value:unknown):value is ViewValue {
   if(/^topic-work:[a-f0-9]{32}:expanded$/.test(key))return typeof value==='boolean'
   if(/^delivered-assessment:.+:[a-f0-9]{32}:[a-f0-9]{32}:view$/.test(key))return value==='form'||value==='key'||value==='scores'
   if(/^delivered-assessment:.+:[a-f0-9]{32}:[a-f0-9]{32}:review$/.test(key))return value===null||(typeof value==='string'&&/^[a-f0-9-]{36}$/.test(value))
+  if(/^class-syllabus-file:.+$/.test(key))return value===null||id(value)&&/:[a-f0-9]{64}$/.test(String(value))
   if(/^syllabus-(?:reader|share|delete|suspend|adopt)$/.test(key))return value===null||id(value)
   if(/^record-popover:.{1,300}$/.test(key))return typeof value==='boolean'
   if(/^load-schedule:.{1,200}$/.test(key))return typeof value==='boolean'

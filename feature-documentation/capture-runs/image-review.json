@@ -6976,6 +6976,24 @@
       "reviewedAt": "2026-12-01T11:40:59.447Z",
       "method": "Visually checked course rows, participation columns and the phone light and dark layouts.",
       "captureRun": "2026-12-01T11-39-48-243Z-86279916"
+    },
+    {
+      "path": "feature-documentation/system-manual/54-management-loaded-classes/04-original-syllabus.png",
+      "sha256": "59b24088a03c5fa5a0102c05842fb5d4886b4e0013f35763be0069c819c948e5",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T12:53:37.901Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/54-management-loaded-classes/12-class-original-pdf.png",
+      "sha256": "bc1644ace6073aa94284ede0bdf88e0827fcb88906aeb66cce9c74ca70c23d13",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T12:53:37.903Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/54-management-loaded-classes/04-original-syllabus.png",
+      "sha256": "2913a9d7ab011ec944c8b5de78b487799b22ffc95cd0f611979158ee8ab84a82",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-01T12:55:57.903Z"
     }
   ]
 }

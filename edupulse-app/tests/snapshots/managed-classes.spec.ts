@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures'
 import { managedClassUI, uploadInClass } from '../managed-classes-ui'
+import { localSyllabusUI } from '../local-syllabus-ui'
 import { baselineUI } from '../baseline-fixture'
 const folder='../feature-documentation/system-manual/54-management-loaded-classes'
 test('student Home offers the class code form before the first enrollment', async ({page}) => {
@@ -50,4 +51,16 @@ test('signed-out invitation retains its class code for sign-in',async({page})=>{
  await page.route('https://*.supabase.co/auth/v1/settings',r=>r.fulfill({json:{external:{google:false}}}))
  await page.goto('/#/join/K7M2QXP');await expect(page.getByLabel('Email',{exact:true})).toBeVisible()
  await page.screenshot({path:`${folder}/07-invitation-sign-in.png`,animations:'disabled'})
+})
+
+test('class syllabus original opens in a full-page PDF reader', async ({ page }) => {
+ await localSyllabusUI(page)
+ await page.goto('/#/dashboard')
+ await page.locator('.instructor-course-card').filter({ hasText: 'IT 102' }).click()
+ await page.getByRole('button', { name: 'Syllabus', exact: true }).click()
+ await page.getByRole('button', { name: 'View original file', exact: true }).click()
+ const reader = page.getByRole('dialog', { name: 'Uploaded syllabus', exact: true })
+ await expect(reader.getByText('Original syllabus · Source AY 2025-2026')).toBeVisible()
+ await expect(reader.locator('.retained-page[data-drawn=true]').first()).toBeVisible()
+ await page.screenshot({ path: `${folder}/12-class-original-pdf.png`, animations: 'disabled' })
 })

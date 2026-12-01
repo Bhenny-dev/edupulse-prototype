@@ -11,7 +11,8 @@ import { supportAction } from './domains/support.js'
 export const WORKSPACE_BYTES = 3_000_000
 const outlineRow = z.looseObject({ week: z.number().int().min(1).max(52), ilos: z.string().max(5000).default(''), contents: z.array(z.string().max(2000)).max(40).default([]), sections:z.array(outlineSectionSchema).min(1).max(12).optional() })
 const approvedFile = z.object({ name: z.string().min(1).max(255), size: z.number().int().positive().max(APPROVED_FILE_LIMIT), base64: z.string().min(1).max(Math.ceil(APPROVED_FILE_LIMIT / 3) * 4).regex(/^[A-Za-z0-9+/]*={0,2}$/), sha256: z.string().regex(/^[a-f0-9]{64}$/), uploadedAt: z.string().datetime(), approvalAttested: z.literal(true) })
-const syllabus = z.looseObject({ id: z.string().min(1).max(120), courseCode: z.string().min(1).max(80), courseTitle: z.string().min(1).max(240), status: z.enum(['drafted', 'checked', 'downloaded_for_approval', 'approved_uploaded', 'active', 'archived']), courseOutline: z.array(outlineRow).max(52).default([]), extractedCourseOutline: z.array(outlineRow).max(52).optional(), sample: z.boolean().optional(), suspended:z.boolean().optional(), suspendedStatus:z.enum(['drafted','checked','downloaded_for_approval','approved_uploaded','active','archived']).optional(), approvedFile: approvedFile.optional() }).superRefine((value, ctx) => {
+const localSyllabusReference = z.object({ name: z.string().min(1).max(255), sha256: z.string().regex(/^[a-f0-9]{64}$/), academicYear: z.string().regex(/^\d{4}-\d{4}$/) })
+const syllabus = z.looseObject({ id: z.string().min(1).max(120), courseCode: z.string().min(1).max(80), courseTitle: z.string().min(1).max(240), status: z.enum(['drafted', 'checked', 'downloaded_for_approval', 'approved_uploaded', 'active', 'archived']), courseOutline: z.array(outlineRow).max(52).default([]), extractedCourseOutline: z.array(outlineRow).max(52).optional(), sample: z.boolean().optional(), suspended:z.boolean().optional(), suspendedStatus:z.enum(['drafted','checked','downloaded_for_approval','approved_uploaded','active','archived']).optional(), approvedFile: approvedFile.optional(), localSyllabusReference: localSyllabusReference.optional() }).superRefine((value, ctx) => {
   if(value.suspended&&value.status!=='archived')ctx.addIssue({code:'custom',message:'A suspended syllabus must remain inactive.'})
   if (new Set(value.courseOutline.map(row => row.week)).size !== value.courseOutline.length) ctx.addIssue({ code: 'custom', message: 'Outline weeks must be unique.' })
   if (!value.sample && ['active', 'approved_uploaded'].includes(value.status) && (!value.approvedFile || !value.courseOutline.some(row => row.ilos.trim() && row.contents.some(text => text.trim())))) ctx.addIssue({ code: 'custom', message: 'An approved file and extracted outline are required.' })
@@ -102,4 +103,16 @@ export async function saveWorkspace(identity: Identity, input: z.infer<typeof wo
   }
   if (!row) throw new ApiError(409, 'WORKSPACE_CONFLICT', 'A newer workspace exists. Export your pending edits, then load the latest server copy.')
   return { ...row, revision: Number(row.revision), mode: mode() }
+}
+
+export async function openLocalSyllabus(identity: Identity, syllabus: string, checksum: string) {
+  if (identity.local || !['instructor', 'admin'].includes(identity.role)) throw new ApiError(403, 'FORBIDDEN', 'Open this file from its instructor account.')
+  if (!syllabus || syllabus.length > 120 || !/^[a-f0-9]{64}$/.test(checksum)) throw new ApiError(400, 'INVALID_FILE', 'This syllabus file reference is invalid.')
+  const input = { syllabus, checksum }
+  const { data, error } = identity.supportActor
+    ? { data: await supportAction(identity, 'workspace.original_syllabus', input), error: null }
+    : await userDb(identity).rpc('edupulse_open_local_syllabus', input)
+  if (error) throw new ApiError(503, 'FILE_UNAVAILABLE', 'The original syllabus could not be loaded. Try again.')
+  if (!data) throw new ApiError(404, 'FILE_UNAVAILABLE', 'This original syllabus is unavailable for your current class access.')
+  return data
 }

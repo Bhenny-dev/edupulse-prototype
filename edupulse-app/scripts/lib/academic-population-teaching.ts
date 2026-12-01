@@ -1,27 +1,22 @@
-import { createHash } from 'node:crypto'
-import { mkdir, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { workspaceData, WORKSPACE_BYTES } from '../../server/workspace.js'
 import { weekSections } from '../../src/utils/outlineSections.js'
-import { populationVersion, populationTerm, populationId, learningOutline, syllabusPdf, teachingItems } from './population-content.js'
+import { populationVersion, populationTerm, populationId, teachingItems } from './population-content.js'
+import { populationSyllabusFile } from '../../src/utils/populationSyllabusFile.js'
 
 /** Build new, retained teaching records while preserving all pre-existing content. */
-export async function planTeaching(owner:any, workspace:any, courses:any[], dir:string, now=new Date().toISOString()) {
+export async function planTeaching(owner:any, workspace:any, courses:any[], now=new Date().toISOString()) {
  const data=structuredClone(workspace?.data||{syllabi:[],content:{},registrations:[]})
- const created:string[]=[], prepared:any[]=[], files:string[]=[]
- await mkdir(join(dir,'syllabi'),{recursive:true})
+ const created:string[]=[], prepared:any[]=[]
  for(const course of courses){
-  const retained=course.teachingSyllabusId?data.syllabi.find((s:any)=>s.id===course.teachingSyllabusId):null
-  let syllabus=data.syllabi.find((s:any)=>(!retained||s.id===retained.id)&&s.courseCode===course.code&&s.status==='active'&&!s.suspended&&s.approvedFile&&s.courseInfo?.academicYear===populationTerm.academic_year&&/^(1|first)/i.test(s.courseInfo?.periodOffered||''))
-  if(!syllabus){
-   syllabus={id:populationId(owner.id,course.code,'syllabus'),courseCode:course.code,courseTitle:course.title,status:'active',sample:false,instructorId:owner.id,instructorName:owner.user_metadata.full_name,version:1,courseInfo:{courseCode:course.code,courseTitle:course.title,academicYear:populationTerm.academic_year,periodOffered:populationTerm.semester,units:'3'},courseDescription:`${course.title} develops foundational concepts, practical applications and evidence-based explanations through guided readings, applied activities and instructor-reviewed assessments.`,courseOutline:learningOutline(course.code,course.title),onlineReferences:[],books:[],provenance:{populationVersion,approvalBasis:'Owner-directed interactive population; authored original without institutional signatures'},history:[{action:'Course teaching basis prepared under the owner population instruction',date:now}]}
-   if(retained){syllabus={...syllabus,...retained,id:retained.id,status:'active',courseOutline:retained.courseOutline?.length?retained.courseOutline:syllabus.courseOutline,provenance:{populationVersion,approvalBasis:'Owner-directed interactive population; original outline and identity retained'}}}
-   const bytes=await syllabusPdf(syllabus),name=`${course.code.replace(/[^a-z0-9-]/gi,'-')}-course-syllabus.pdf`
-   const path=join(dir,'syllabi',`${syllabus.id}.pdf`);await writeFile(path,bytes,{mode:0o600});files.push(path)
-   syllabus.approvedFile={name,size:bytes.length,base64:bytes.toString('base64'),sha256:createHash('sha256').update(bytes).digest('hex'),uploadedAt:now,approvalAttested:true}
-   const existing=data.syllabi.findIndex((s:any)=>s.id===syllabus.id)
-   if(existing>=0)data.syllabi[existing]=syllabus;else data.syllabi.push(syllabus)
-  }
+  const syllabus=data.syllabi.find((s:any)=>
+   (!course.teachingSyllabusId||s.id===course.teachingSyllabusId) &&
+   s.courseCode===course.code && s.status==='active' && !s.suspended &&
+   s.approvedFile && !populationSyllabusFile(s) &&
+   s.localSyllabusReference?.academicYear===populationTerm.academic_year &&
+   s.localSyllabusReference.sha256===s.approvedFile.sha256 &&
+   s.courseInfo?.academicYear===populationTerm.academic_year &&
+   /^(1|first)/i.test(s.courseInfo?.periodOffered||''))
+  if(!syllabus)continue
   const planningId=populationId(owner.id,course.code,'planning')
   if(!prepared.length&&!data.syllabi.some((s:any)=>s.id===planningId)){
    const {approvedFile:_file,history:_history,...draft}=structuredClone(syllabus)
@@ -51,5 +46,5 @@ export async function planTeaching(owner:any, workspace:any, courses:any[], dir:
  const published=structuredClone(data)
  for(const id of created)if(published.content[id].week<=5)published.content[id].status='published'
  workspaceData.parse(published)
- return {expectedRevision:Number(workspace?.revision||0),checked:data,published,created,prepared,files,bytes:Buffer.byteLength(serialized),populationVersion}
+ return {expectedRevision:Number(workspace?.revision||0),checked:data,published,created,prepared,bytes:Buffer.byteLength(serialized),populationVersion}
 }

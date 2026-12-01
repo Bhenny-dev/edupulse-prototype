@@ -79,9 +79,10 @@ END;`
   if(apply&&await readFile(receipt,'utf8').then(()=>true,()=>false)){console.log(JSON.stringify({phase,owner:index+1,retained:true}));continue}
   const owner=before.accounts.find((a:any)=>a.id===ownerId)
   const live=await query(`SELECT revision,data FROM public.edupulse_workspaces WHERE owner_id=${text(ownerId)}::uuid;`,`teaching-${index}-before`)
-  const teaching=await planTeaching(owner,live.rows[0],plan.courses.filter(c=>c.owner===ownerId),dir)
+  const teaching=await planTeaching(owner,live.rows[0],plan.courses.filter(c=>c.owner===ownerId))
   await writeFile(join(dir,`teaching-${index}.plan.json`),JSON.stringify(teaching),{mode:0o600})
-  if(!apply&&!rollback){console.log(JSON.stringify({phase,owner:index+1,dryRun:true,bytes:teaching.bytes,items:teaching.created.length,pdfs:teaching.files.length}));continue}
+  if(!apply&&!rollback){console.log(JSON.stringify({phase,owner:index+1,dryRun:true,bytes:teaching.bytes,items:teaching.created.length,eligibleCourses:teaching.prepared.length}));continue}
+  if(!teaching.prepared.length)continue
   const scheduleBody=`DECLARE course jsonb; block text; windows jsonb; prior bigint;
 BEGIN
  FOR course IN SELECT value FROM jsonb_array_elements(${json(teaching.prepared)}) LOOP
@@ -102,9 +103,9 @@ END;`
    revision=Number(saved.revision)
    if(step===0)await query(`BEGIN;\n${claims(owner)}\nDO ${text(scheduleBody)};\nRESET ROLE;\nCOMMIT;`,`teaching-${index}-schedules`)
   }
-  const sql=`BEGIN;\nINSERT INTO edupulse_private.population_batches(id,actor_id,provenance,manifest,completed_at) VALUES(${text(`${populationVersion}:teaching:${index}`)},${text(actor.id)}::uuid,'owner-authorized-generated-population',${json({owner:ownerId,items:teaching.created,syllabi:teaching.prepared.map(c=>c.syllabus),pdfs:teaching.files.length,beforeRevision:teaching.expectedRevision,afterRevision:revision})},now()) ON CONFLICT(id) DO NOTHING;\nCOMMIT;`
+  const sql=`BEGIN;\nINSERT INTO edupulse_private.population_batches(id,actor_id,provenance,manifest,completed_at) VALUES(${text(`${populationVersion}:teaching:${index}`)},${text(actor.id)}::uuid,'owner-authorized-generated-population',${json({owner:ownerId,items:teaching.created,syllabi:teaching.prepared.map(c=>c.syllabus),eligibleCourses:teaching.prepared.length,beforeRevision:teaching.expectedRevision,afterRevision:revision})},now()) ON CONFLICT(id) DO NOTHING;\nCOMMIT;`
   await query(sql,`teaching-${index}-${rollback?'rehearsal':'apply'}`)
-  if(apply)await writeFile(receipt,JSON.stringify({populationVersion,owner:ownerId,items:teaching.created.length,bytes:teaching.bytes,syllabi:teaching.prepared.length,pdfs:teaching.files.length}),{mode:0o600})
+  if(apply)await writeFile(receipt,JSON.stringify({populationVersion,owner:ownerId,items:teaching.created.length,bytes:teaching.bytes,syllabi:teaching.prepared.length,eligibleCourses:teaching.prepared.length}),{mode:0o600})
   console.log(JSON.stringify({phase,owner:index+1,items:teaching.created.length,bytes:teaching.bytes,rollback,applied:apply}))
  }
 }else if(phase==='activity'){
@@ -141,7 +142,7 @@ END;`
     PERFORM public.edupulse_announcement_command(jsonb_build_object('action','save','course_code',course->>'code','academic_year',${text(populationTerm.academic_year)},'semester',${text(populationTerm.semester)},'title','Weekly learning plan','body','Read the worked examples, complete the concept checks and submit your applied explanation in the topic activity. Check the class schedule for opening dates and use the feedback before another attempt.'));
     PERFORM public.edupulse_announcement_command(jsonb_build_object('action','save','course_code',course->>'code','academic_year',${text(populationTerm.academic_year)},'semester',${text(populationTerm.semester)},'week',2,'title','Consultation and feedback','body','Bring one question about your reading and one example from your applied work. Use the private discussion when your question concerns an individual submission or score.'));
    END LOOP;
-   PERFORM public.edupulse_syllabus_share(jsonb_build_object('operation','send','syllabus',${text(teaching.prepared[0].syllabus)},'recipient',${text(plan.owners[(index+1)%plan.owners.length])},'revision',(SELECT revision FROM public.edupulse_workspaces WHERE owner_id=auth.uid())));
+   ${teaching.prepared.length > 0 ? `PERFORM public.edupulse_syllabus_share(jsonb_build_object('operation','send','syllabus',${text(teaching.prepared[0].syllabus)},'recipient',${text(plan.owners[(index+1)%plan.owners.length])},'revision',(SELECT revision FROM public.edupulse_workspaces WHERE owner_id=auth.uid())));` : ''}
   END;`
   const sql=`BEGIN;\n${claims(owner)}\nDO ${text(body)};\nRESET ROLE;\nINSERT INTO edupulse_private.population_batches(id,actor_id,provenance,manifest,completed_at) VALUES(${text(`${populationVersion}:announcements:${index}`)},${text(actor.id)}::uuid,'owner-authorized-generated-population',${json({owner:ownerId,courses:courses.map(c=>c.code)})},now()) ON CONFLICT(id) DO NOTHING;\n${rollback?'ROLLBACK':'COMMIT'};`
   await query(sql,`announcements-${index}-${rollback?'rehearsal':'apply'}`)

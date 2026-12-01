@@ -1,6 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
 
 import { instructorCourseUI } from '../instructor-course-fixture'
+import { readFile } from 'node:fs/promises'
+import { localSyllabusUI } from '../local-syllabus-ui'
 import { makeRuledSyllabusPdf } from '../fixtures'
 
 // UI transport only: the uploaded files and loads are fixture records.
@@ -44,7 +46,10 @@ test('the Syllabus page saves an upload, and the class Syllabus view shows only 
   // The original file opens as a page over the class, and Download returns it.
   await file.getByRole('button', { name: 'View uploaded file', exact: true }).click()
   const viewer = page.getByRole('dialog', { name: 'Uploaded syllabus', exact: true })
-  await expect(viewer.locator('.retained-page').first()).toBeVisible()
+  await expect(viewer.locator('.retained-page[data-drawn=true]').first()).toBeVisible()
+  await page.reload()
+  await expect(viewer.locator('.retained-page[data-drawn=true]').first()).toBeVisible()
+  await expect(viewer.getByRole('region', { name: /course outline/i })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(viewer).toHaveCount(0)
   const download = page.waitForEvent('download')
@@ -90,4 +95,36 @@ test('an approved syllabus for a course that is not loaded to the instructor is 
   const saved = ((fixture.getWorkspace() as any).syllabi as any[]).find(item => item.courseCode === 'IT 301')
   expect(saved.status).toBe('approved_uploaded')
   await expect(page.locator(`[data-syllabus-id="${saved.id}"]`)).toContainText('IT 301')
+})
+
+test('the class opens the exact local original, retries and reloads through the authorized file link', async ({ page }) => {
+  const fixture = await localSyllabusUI(page)
+  fixture.setFail(true)
+  await page.goto('/#/dashboard')
+  await page.locator('.instructor-course-card').filter({ hasText: 'IT 102' }).click()
+  await page.getByRole('button', { name: 'Syllabus', exact: true }).click()
+  const course = page.getByRole('region', { name: 'Uploaded syllabus', exact: true })
+  await expect(course).toContainText('Source AY 2025-2026')
+  await expect(course).not.toContainText('IT-102-course-syllabus.pdf')
+  await course.getByRole('button', { name: 'View original file', exact: true }).click()
+  const reader = page.getByRole('dialog', { name: 'Uploaded syllabus', exact: true })
+  await expect(reader.getByRole('alert')).toContainText('could not be loaded')
+  fixture.setFail(false)
+  await reader.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect(reader.locator('canvas').first()).toBeVisible()
+  const download = page.waitForEvent('download')
+  await reader.getByRole('button', { name: 'Download original PDF', exact: true }).click()
+  const saved = await download
+  expect(saved.suggestedFilename()).toBe('IT-102-2.pdf')
+  expect(await readFile(await saved.path())).toEqual(fixture.bytes)
+  await page.reload()
+  await expect(reader.locator('.retained-page[data-drawn=true]').first()).toBeVisible()
+  const reads = fixture.requests.length
+  expect(reads).toBeGreaterThanOrEqual(3)
+  fixture.setReference(false)
+  await page.reload()
+  await expect(course).toContainText('No original file is available for this class')
+  await expect(reader).toHaveCount(0)
+  expect(fixture.requests).toEqual(Array(reads).fill('GET'))
+  expect(fixture.commands).toEqual([])
 })

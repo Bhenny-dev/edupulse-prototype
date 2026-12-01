@@ -17,7 +17,7 @@ import { config } from './config.js'
 import { invokeModel, providerHealth } from './providers.js'
 import { MAX_DOCUMENTS, deleteDocument, ingest, listDocuments } from './database.js'
 import { runChat, runCoursewareStep, serverDeps, prepareChatContext } from './graph.js'
-import { readWorkspace, saveWorkspace, workspaceInput, WORKSPACE_BYTES } from './workspace.js'
+import { openLocalSyllabus, readWorkspace, saveWorkspace, workspaceInput, WORKSPACE_BYTES } from './workspace.js'
 import { connectionCookie, connectionInput, createConnection, discoverModels, discoverWorkspaces, workspaceListInput, publicConnection, readConnection, serverConnection, type Connection } from './connections.js'
 import { extractUpload } from './ingest/prepare.js'
 import { SANDBOX_LIMITS } from './ingest/sandbox.js'
@@ -236,7 +236,10 @@ export async function handleRequest(request: Request): Promise<Response> {
     }
     if (action === 'workspace') {
       if (request.method === 'GET') {
-        const known = new URL(request.url).searchParams.get('known')
+        const query = new URL(request.url).searchParams
+        const source = query.get('originalSyllabus')
+        if (source !== null) return json(await openLocalSyllabus(effective, source, query.get('checksum') || ''))
+        const known = query.get('known')
         return json(await readWorkspace(effective, known !== null && /^\d{1,9}$/.test(known) ? Number(known) : undefined))
       }
       if (!['instructor', 'admin', 'dean', 'associate_dean'].includes(effective.role)) throw new ApiError(403, 'FORBIDDEN', 'Sign in with an academic account to save a workspace.')

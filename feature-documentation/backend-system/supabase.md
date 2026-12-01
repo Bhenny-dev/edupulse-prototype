@@ -382,3 +382,10 @@ Migration `20261130110000_admin_demonstration_answer_review.sql` was applied and
 ### Staff delivery participation
 
 Apply `20261201090000_staff_delivery_progress.sql` before deploying the course delivery table. Its public invoker calls a private aggregate with a live management-role check. The Admin gateway calls the same aggregate after verifying the selected management account. Raw attempts and opens retain their existing RLS policies.
+
+
+## Instructor class syllabus originals
+
+Migration `20261201120000_local_syllabus_originals` stores checksum-verified institutional PDFs in the private schema and links them to specific instructor workspaces and syllabus records. The class workspace contains a filename, source academic year and checksum. Its existing uploaded file and class outline are independent of the local reference. File bytes are read on demand using the current instructor authorization or the server-verified Admin support subject. The RPC requires a live workspace syllabus and a matching private link and checksum. Reload restores only the reader reference.
+
+The teaching population command requires an active class syllabus whose approved file matches a verified local source and the requested teaching term. It skips classes without eligible sources and leaves the separate class, roster and announcement phases available. Historical PDF links preserve their printed academic year. The scoped data repair hides unchanged generated materials and assessments for unsupported courses by matching prior batch content. Existing workspace records, activity items, learner submissions and scores remain stored.
