@@ -39,7 +39,7 @@ for (const role of ['instructor', 'student', 'dean', 'associate_dean']) {
       await page.goto('/#/scoring-sheet');await page.getByRole('button',{name:'Open IT 102 · BSIT-1A',exact:true}).click();await page.getByRole('button',{name:'Assessment Scores',exact:true}).click();await expect(page.getByRole('heading',{name:'Assessment scores by student',exact:true})).toBeVisible(); await page.getByRole('button', { name: 'Learning Material Access', exact: true }).click(); await expect(page.getByRole('heading', { name: 'Class access per material' })).toBeVisible()
     }
     if (role === 'student') {
-      await page.goto('/#/courseware');await page.getByRole('region',{name:'Your classes'}).getByRole('button',{name:/^Open IT 102 /}).click();await page.getByRole('button',{name:'Teaching Materials & Assessments',exact:true}).click(); await page.getByRole('button', { name: 'Open material', exact: true }).click(); await expect(page.getByRole('region', { name: 'Opened courseware' })).toContainText('A variable stores a value.'); await page.getByRole('button', { name: 'Presentation', exact: true }).click(); await expect(page.getByRole('button', { name: /Next/i }).first()).toBeVisible()
+      await page.goto('/#/courseware');await page.getByRole('region',{name:'Your classes'}).getByRole('button',{name:/^Open IT 102 /}).click();await page.getByRole('region',{name:'Week 1',exact:true}).getByRole('button',{name:/^Open topic/}).first().click(); await page.getByRole('button', { name: 'Open material', exact: true }).click(); await expect(page.getByRole('region', { name: 'Opened courseware' })).toContainText('A variable stores a value.'); await page.getByRole('button', { name: 'Presentation', exact: true }).click(); await expect(page.getByRole('button', { name: /Next/i }).first()).toBeVisible()
       await page.goto('/#/assessment'); await page.getByRole('button', { name: 'Open assessment', exact: true }).first().click(); await expect(page.getByRole('dialog').locator('.academic-question').first()).toBeVisible();await expect(page.getByRole('button',{name:'Next question',exact:true})).toHaveCount(0); await expect(page.getByRole('status').filter({ hasText: 'Saved score:' })).toBeVisible()
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
@@ -73,8 +73,7 @@ test('student sees assigned units and pending releases without draft content or 
  await card.click()
  await expect(page.getByRole('heading',{name:'IT 104 — Research Methods',exact:true})).toBeVisible()
  await expect(page.getByRole('status').filter({hasText:'Course assigned.'})).toBeVisible()
- await page.getByRole('button',{name:'Teaching Materials & Assessments',exact:true}).click()
- await expect(page.getByRole('button',{name:'Open material',exact:true})).toHaveCount(0)
+ await expect(page.getByRole('button',{name:/^Open topic/})).toHaveCount(0)
  await page.reload()
  await expect(page.getByRole('status').filter({hasText:'Course assigned.'})).toBeVisible()
 })

@@ -47,6 +47,8 @@ test('student document and slides format emphasis without exposing draft evaluat
   fixture.records.publications[0].title = formattedMaterial.title
   fixture.records.courses[0].course_title = 'Computer Networks'
   await page.goto('/#/courseware')
+  await page.getByRole('region', { name: 'Your classes' }).getByRole('button', { name: /^Open IT 102 / }).click()
+  await page.getByRole('region',{name:'Week 1',exact:true}).getByRole('button',{name:/^Open topic/}).first().click()
   await page.getByRole('button', { name: 'Open material', exact: true }).click()
   await expect(page.locator('.doc-viewer-text strong').first()).toHaveText('Network foundations')
   await expect(page.locator('.ai-draft-evidence')).toHaveCount(0)

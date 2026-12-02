@@ -2,12 +2,11 @@ import {Fragment,useEffect,useState} from 'react'
 import {useWorkspaceViewState} from '../../context/WorkspaceContext'
 import {isOutlineExam} from '../../utils/outlineSections'
 import {coversMaterial,teachingSequence,weekTopics} from '../../utils/instructorCourses'
-import {materialWorkGroups} from '../../utils/teachingCoverage'
 import ResourceLinks from './StudentResourceLinks'
 import {useLocation,useSearchParams} from 'react-router-dom'
 import {currentAttempts} from './academicData'
 import {deliveryState} from '../../utils/blockDelivery'
-import {dueOf,itemProgress,pendingAssessments,recordsNow} from './studentProgress'
+import {dueOf,isDelivered,itemProgress,pendingAssessments,recordsNow} from './studentProgress'
 import { assessmentTitle } from '../../data/assessmentFormats'
 import StudentProgressBar from './StudentProgressBar'
 import ClassResultMatrix, { classResults, ClassPerformanceSummary } from '../classroom/ClassResultMatrix'
@@ -15,6 +14,8 @@ import { useAuth } from '../../context/AuthContext'
 import StudentDueWork from './StudentDueWork'
 import TeachingAttachments from '../courseware/TeachingAttachments'
 import {Table} from './AcademicUI'
+import TopicReader from '../classroom/TopicReader'
+import '../classroom/classroom.css'
 import './student-classroom.css'
 
 const time=value=>value?new Date(value).toLocaleString('en-PH',{timeZone:'Asia/Manila'}):'No due date'
@@ -36,13 +37,14 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
  const tabs=[['stream','Stream'],['scores','Scores'],['access','Teaching Material Access'],['performance','Performance'],['outline','Syllabus / Course Outline']]
  const requestedTab=params.get('studentTab')
  const tab=tabs.some(([id])=>id===requestedTab)?requestedTab:'stream'
- const posts=(data.announcements||[]).filter(a=>a.course_id===course.id).sort((a,b)=>b.created_at.localeCompare(a.created_at))
+ const posts=(course.suspended ? [] : data.announcements||[]).filter(a=>a.course_id===course.id).sort((a,b)=>b.created_at.localeCompare(a.created_at))
  const items=data.publications.filter(p=>p.active&&p.course_id===course.id).sort((a,b)=>a.week-b.week)
  const now=recordsNow(data)
  const results = tab === 'scores' || tab === 'access' || tab === 'performance' ? classResults({ ...data, publications: items }, { personal: true, includeDemonstrations: Boolean(user?.supportSubject) }) : null
  const attempts=new Map(currentAttempts(data).map(attempt=>[attempt.publication_id,attempt]))
  const attemptFor=item=>attempts.get(item.id)
  const state=item=>{
+  if(item.content?.fileAssessment&&itemProgress(data,item).done)return 'Submitted'
   const attempt=attemptFor(item)
   if(attempt?.grading_status==='pending_review')return 'Pending Review'
   const delivery=deliveryState(item,now)
@@ -61,64 +63,65 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
   const progress=kindOf(item)==='material'?itemProgress(data,item):null
   return <article key={item.id} className="student-resource" data-kind={kindOf(item)}>
    {item.type==='assessment'?<><h3>{item.content?.fileAssessment ? 'Uploaded assessment' : assessmentTitle(item.content?.questions)}</h3><p className="student-resource-subtitle">{item.title}</p></>:<><p className="student-resource-kind">{item.content?.submissionOnly?'Submission bin':'Teaching material'}</p><h3>{item.title}</h3></>}
-   {item.type==='assessment'&&item.content?.fileAssessment ? <p className="text-sm text-muted">Submit a file or link using the submission bin.</p> : item.type==='assessment'?<p className="text-sm text-muted">{state(item)} · {item.content?.questions?.length??'Unspecified'} questions · {item.content?.totalPoints??item.content?.questions?.length??'Unspecified'} points · {time(item.due_at)}{item.due_at?' (Philippine time)':''}</p>:<p>{item.content?.description}</p>}{progress?.total>0&&<StudentProgressBar value={progress.percent} total={100} label={item.title+' reading progress'} text={progress.done?'Done':`${progress.percent}% read`}/>}<ResourceLinks links={[...(item.content?.links||[]),...(item.content?.attachments||[]).filter(f=>f.url)]}/><TeachingAttachments attachments={(item.content?.attachments||[]).filter(f=>f.path)}/><button className="btn btn-secondary" disabled={busy} data-student-open={item.id} onClick={event=>onOpen(item,event.currentTarget)}>{item.type==='assessment'?(state(item)==='In progress'?'Resume assessment':attemptFor(item)?'Review assessment':'Open assessment'):item.content?.submissionOnly?'Open submission bin':'Open material'}</button>{!['legacy','open'].includes(deliveryState(item,now))&&<p className="text-sm text-muted">{deliveryState(item,now)==='scheduled'?'Scheduled for a later class':deliveryState(item,now)==='closed'?'Class delivery window closed':'Delivery schedule not yet available'}</p>}</article>
+   {item.type==='assessment'&&item.content?.fileAssessment ? <p className="text-sm text-muted">{state(item)} ? Submit a file or link using the submission bin.</p> : item.type==='assessment'?<p className="text-sm text-muted">{state(item)} · {item.content?.questions?.length??'Unspecified'} questions · {item.content?.totalPoints??item.content?.questions?.length??'Unspecified'} points · {time(item.due_at)}{item.due_at?' (Philippine time)':''}</p>:<p>{item.content?.description}</p>}{progress?.total>0&&<StudentProgressBar value={progress.percent} total={100} label={item.title+' reading progress'} text={progress.done?'Done':`${progress.percent}% read`}/>}<ResourceLinks links={[...(item.content?.links||[]),...(item.content?.attachments||[]).filter(f=>f.url)]}/><TeachingAttachments attachments={(item.content?.attachments||[]).filter(f=>f.path)}/><button className="btn btn-secondary" disabled={busy} data-student-open={item.id} onClick={event=>onOpen(item,event.currentTarget)}>{item.type==='assessment'?(state(item)==='In progress'?'Resume assessment':attemptFor(item)?'Review assessment':'Open assessment'):item.content?.submissionOnly?'Open submission bin':'Open material'}</button>{!['legacy','open'].includes(deliveryState(item,now))&&<p className="text-sm text-muted">{deliveryState(item,now)==='scheduled'?'Scheduled for a later class':deliveryState(item,now)==='closed'?'Class delivery window closed':'Delivery schedule not yet available'}</p>}</article>
  }
- const weeks=[...new Set([...items.map(p=>p.week),...posts.filter(p=>p.week).map(p=>p.week)])].sort((a,b)=>a-b)
- const topicsOf=week=>{
-  const row=course.outline?.find(r=>r.week===week)
-  return row&&!isOutlineExam(row)?weekTopics(row):[]
- }
- const topicGroups=week=>{
-  const weekly=items.filter(p=>p.week===week)
-  const keyOf=p=>p.content?.courseTopicId||p.content?.outlineSectionId||''
-  const known=topicsOf(week).filter(section=>weekly.some(p=>keyOf(p)===section.id)||posts.some(post=>post.week===week&&post.topic_id===section.id))
-  const groups=known.map(section=>({id:section.id,title:section.title,items:weekly.filter(p=>keyOf(p)===section.id),posts:posts.filter(post=>post.week===week&&post.topic_id===section.id)}))
-  const remaining=weekly.filter(p=>!known.some(section=>section.id===keyOf(p)))
-  if(remaining.length)groups.push({id:'published',title:'Published content',items:remaining,posts:[]})
-  return groups
- }
- const keys=weeks.flatMap(week=>[String(week),...topicGroups(week).map(group=>`${week}:${group.id}`)])
- const [expanded,setExpanded]=useWorkspaceViewState(`course:student-${course.id}:topic-expanded`,null)
- const initialKeys=new Set(weeks.map(String))
- const isExpanded=key=>(expanded??initialKeys).has(key)
- const toggle=(key,open)=>setExpanded(previous=>{const next=new Set(previous??initialKeys);if(next.has(key)===open)return previous;if(open)next.add(key);else next.delete(key);return next})
- const focusedPost=tab==='stream'?posts.find(post=>post.id===params.get('item')):null
- const requestedWeek=tab==='stream'?Number(focusedPost?.week||params.get('week')):0
- const focusedWeek=weeks.includes(requestedWeek)?requestedWeek:0
- const matchingWeeks=weeks.filter(week=>(!focusedWeek||week===focusedWeek)&&
-  (resourceFilter==='all'||(resourceFilter==='announcement'?posts.some(post=>post.week===week):items.some(item=>item.week===week&&kindOf(item)===resourceFilter))))
- const visibleKeys=keys.filter(key=>matchingWeeks.includes(Number(key.split(':')[0])))
- const matchesResource=item=>resourceFilter==='all'||kindOf(item)===resourceFilter
- const focusedPostId=focusedPost?.id
- const focusedTopic=focusedPost?.topic_id
- const weekKeys=weeks.join(',')
- const jumpToWeek=Boolean(focusedWeek && historyState?.focusWeek!==false && !focusedPost && !params.has('item') && !params.has('publication'))
- const topicsAtJump=jumpToWeek?topicGroups(focusedWeek).map(group=>group.id).join('|'):''
- useEffect(()=>{
-  if(focusedPostId)document.getElementById(`announcement-${focusedPostId}`)?.focus()
-  else if(focusedWeek&&historyState?.focusWeek!==false&&!params.has('item')&&!params.has('publication'))document.getElementById(`week-${focusedWeek}-heading`)?.focus()
- },[focusedPostId,focusedWeek,params,historyState?.focusWeek,expanded])
- useEffect(()=>{
-  if(focusedWeek)setExpanded(previous=>{
-   const topicIds=focusedTopic?[focusedTopic]:topicsAtJump.split('|').filter(Boolean)
-   const required=[String(focusedWeek),...topicIds.map(id=>focusedWeek+':'+id)]
-   const keys=previous??new Set(weekKeys.split(',').filter(Boolean))
-   return required.every(key=>keys.has(key))?previous:new Set([...keys,...required])
-  })
-  if(focusedPostId)setResourceFilter('all')
- },[focusedWeek,focusedTopic,focusedPostId,setExpanded,topicsAtJump,weekKeys])
- const selectWeek=week=>{
-  const next=new URLSearchParams(params)
-  if(week)next.set('week',week)
+ const delivered = course.suspended ? [] : items.filter(item => isDelivered(item, now))
+ const weeks = [...new Set([...delivered.map(item => item.week), ...posts.filter(post => post.week).map(post => post.week)])].sort((a, b) => b - a)
+ const groupsByWeek = new Map(weeks.map(week => {
+  const row = course.outline?.find(entry => entry.week === week)
+  const topics = row && !isOutlineExam(row) ? weekTopics(row) : []
+  const weekly = delivered.filter(item => item.week === week)
+  const groups = topics.map(topic => ({ week, topic, entries: [], posts: posts.filter(post => post.week === week && post.topic_id === topic.id) }))
+  const other = { week, topic: { id: 'published', title: row && isOutlineExam(row) ? 'Examination' : 'Published content' }, entries: [], posts: [] }
+  for (const item of weekly) {
+   const topicId = item.content?.courseTopicId || item.content?.outlineSectionId
+   const group = groups.find(group => group.topic.id === topicId) || (groups.length === 1 ? groups[0] : other)
+   group.entries.push(item)
+  }
+  return [week, [...groups, other].filter(group => group.entries.length || group.posts.length)]
+ }))
+ const scope = `class:student:${course.id}`
+ const [topicKey, setTopicKey] = useWorkspaceViewState(`${scope}:stream-topic-reader`, null)
+ const focusedPost = tab === 'stream' ? posts.find(post => post.id === params.get('item')) : null
+ const requestedWeek = tab === 'stream' ? Number(focusedPost?.week || params.get('week')) : 0
+ const focusedWeek = weeks.includes(requestedWeek) ? requestedWeek : 0
+ const activeFilter = focusedPost ? 'all' : resourceFilter
+ const showPosts = ['all', 'announcement'].includes(activeFilter)
+ const visibleWeeks = weeks.filter(week => (!focusedWeek || week === focusedWeek) &&
+  (activeFilter === 'all' || (activeFilter === 'announcement' ? posts.some(post => post.week === week) : delivered.some(item => item.week === week && kindOf(item) === activeFilter))))
+ const groupKey = group => `${group.week}:${group.topic.id}`
+ const openedTopic = [...groupsByWeek.values()].flat().find(group => groupKey(group) === topicKey && group.entries.length)
+ useEffect(() => {
+  if (focusedPost) document.getElementById('announcement-' + focusedPost.id)?.focus()
+  else if (focusedWeek && historyState?.focusWeek !== false && !params.has('item') && !params.has('publication')) document.getElementById(`week-${focusedWeek}-heading`)?.focus()
+ }, [focusedPost, focusedWeek, params, historyState?.focusWeek])
+ const selectWeek = week => {
+  const next = new URLSearchParams(params)
+  if (week) next.set('week', week)
   else next.delete('week')
   next.delete('item')
-  setParams(next,{replace:true,state:{...historyState,focusWeek:false}})
+  setParams(next, { replace: true, state: { ...historyState, focusWeek: false } })
  }
- const setVisibleTopics=open=>setExpanded(previous=>{
-  const next=new Set(previous??initialKeys)
-  for(const key of visibleKeys)open?next.add(key):next.delete(key)
-  return next
- })
+ const renderPosts = (announcements, before, topic) => showPosts && announcements
+  .filter(post => (post.placement === 'before') === before)
+  .map(post => <Announcement key={post.id} post={post} instructor={course.instructor_name} topic={topic}/>)
+ const topicProgress = (entries, kind, label) => {
+  const relevant = entries.filter(item => kindOf(item) === kind)
+  const done = relevant.filter(item => itemProgress(data, item).done).length
+  return <div className="stream-topic-progress"><strong>{label}</strong>
+   {relevant.length ? <StudentProgressBar value={done} total={relevant.length} label={label + ' completed'} text={`${done}/${relevant.length} done`}/> : <span className="text-sm text-muted">None delivered</span>}
+  </div>
+ }
+ const topicResource = (item, _topic, entries) => {
+  if (kindOf(item) === 'material') return resource(item)
+  const sources = entries.filter(material => kindOf(material) === 'material' && coversMaterial(item, material))
+  const overall = item.content?.overallAssessment || item.content?.overallSubmission
+  if (!overall && !sources.length) return resource(item)
+  return <section key={item.id} className={overall ? 'student-overall-work' : 'student-related'} aria-label={overall ? 'Overall assessment' : undefined}>
+   {sources.length > 0 && <p className="text-sm text-muted">Covers {sources.map(source => source.title).join(', ')}</p>}
+   {resource(item)}
+  </section>
+ }
  const changeSection=id=>{
   if(id===tab)return
   const next=new URLSearchParams(params)
@@ -147,20 +150,19 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
  {tab==='stream'&&<div className="student-class-stream">
  <div>
   {data.classroomError&&<p role="alert">{data.classroomError}</p>}
-  {['all','announcement'].includes(resourceFilter)&&!focusedWeek&&posts.some(post=>!post.week)&&
-  <section aria-label="Class announcements">
-   {posts.filter(post=>!post.week).map(post=><Announcement key={post.id} post={post} instructor={course.instructor_name}/>)}
+  {showPosts && !focusedWeek && posts.some(post => !post.week) && <section aria-label="Class announcements">
+   {posts.filter(post => !post.week).map(post => <Announcement key={post.id} post={post} instructor={course.instructor_name}/>)}
   </section>}
- <section aria-label="Weekly teaching materials and assessments">
-  {weeks.length>0&&<div className="student-topic-filters">
+ <section aria-label="Weekly teaching materials and assessments" className="class-feed">
+  {weeks.length > 0 && <div className="student-topic-filters">
    <label className="form-label">Week
-    <select className="form-select" value={focusedWeek||''} onChange={event=>selectWeek(event.target.value)}>
+    <select className="form-input" value={focusedWeek || ''} onChange={event => selectWeek(event.target.value)}>
      <option value="">All weeks</option>
-     {weeks.map(week=><option key={week} value={week}>Week {week}</option>)}
+     {[...weeks].reverse().map(week => <option key={week} value={week}>Week {week}</option>)}
     </select>
    </label>
    <label className="form-label">Show resources
-    <select className="form-select" value={resourceFilter} onChange={event=>setResourceFilter(event.target.value)}>
+    <select className="form-input" value={activeFilter} onChange={event => { if (focusedPost) selectWeek(String(focusedWeek || '')); setResourceFilter(event.target.value) }}>
      <option value="all">All resources</option>
      <option value="material">Teaching materials</option>
      <option value="assessment">Assessments</option>
@@ -168,46 +170,42 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
      <option value="announcement">Announcements</option>
     </select>
    </label>
-   <button type="button" className="btn btn-secondary" onClick={()=>setVisibleTopics(true)} disabled={!matchingWeeks.length}>Expand all topics</button>
-   <button type="button" className="btn btn-secondary" onClick={()=>setVisibleTopics(false)} disabled={!matchingWeeks.length}>Collapse all topics</button>
   </div>}
-  {matchingWeeks.map(week=>{
-   const showPosts=['all','announcement'].includes(resourceFilter)
-   const groups=topicGroups(week).filter(group=>group.items.some(matchesResource)||showPosts&&group.posts.length)
-   const topicIds=new Set(topicsOf(week).map(topic=>topic.id))
-   const weekPosts=showPosts?posts.filter(post=>post.week===week&&!topicIds.has(post.topic_id)):[]
-   const renderPosts=(announcements,before,topic)=>announcements.filter(post=>(post.placement==='before')===before).map(post=><Announcement key={post.id} post={post} instructor={course.instructor_name} topic={topic}/>)
-   return <Fragment key={week}>{renderPosts(weekPosts,true)}<details className="student-topic" open={isExpanded(String(week))} onToggle={e=>{if(e.target===e.currentTarget)toggle(String(week),e.currentTarget.open)}}>
-    <summary id={'week-'+week+'-heading'}>Week {week}</summary>
-    {renderPosts(weekPosts,false)}
-    {groups.map(group=>{
-     const ordered=teachingSequence(group.items)
-     const materials=ordered.filter(p=>kindOf(p)==='material')
-     const key=week+':'+group.id
-     return <Fragment key={key}>{showPosts&&renderPosts(group.posts,true,group.title)}<details className="student-subtopic" open={isExpanded(key)} onToggle={e=>{if(e.target===e.currentTarget)toggle(key,e.currentTarget.open)}}>
-      <summary>{group.title}</summary>
-      {showPosts&&renderPosts(group.posts,false,group.title)}
-      {materialWorkGroups(ordered).map(({item, followUp})=>{
-       const sources=kindOf(item)!=='material'?materials.filter(material=>coversMaterial(item,material)):[]
-       const visibleFollowUp=followUp.filter(matchesResource)
-       if(!matchesResource(item)&&!visibleFollowUp.length)return null
-       if(item.content?.overallAssessment || item.content?.overallSubmission)return <section key={item.id} className="student-overall-work" aria-label={item.content.overallSubmission?'Overall submission bin':'Overall assessment'}>{resource(item)}</section>
-       if(sources.length>0)return <div key={item.id} className="student-related"><p className="text-sm text-muted">Covers {sources.map(source=>source.title).join(', ')}</p>{resource(item)}</div>
-       return <Fragment key={item.id}>
-        {matchesResource(item)&&resource(item)}
-        {visibleFollowUp.length>0&&<div className="student-related" aria-label={`Work after ${item.title}`}>
-         <p className="text-sm text-muted">After {item.title}</p>{visibleFollowUp.map(resource)}
-        </div>}
-       </Fragment>
-      })}
-     </details></Fragment>
-    })}
-   </details></Fragment>
+  {visibleWeeks.map(week => {
+   const groups = groupsByWeek.get(week).filter(group => (showPosts && group.posts.length) ||
+    group.entries.some(item => activeFilter === 'all' || kindOf(item) === activeFilter))
+   const topicIds = new Set(groupsByWeek.get(week).map(group => group.topic.id))
+   const weekPosts = posts.filter(post => post.week === week && !topicIds.has(post.topic_id))
+   const single = groups.length === 1 ? groups[0] : null
+   return <div key={week} className="class-stream-group">
+    {renderPosts(weekPosts, true)}
+    <section className="class-stream-week" aria-label={`Week ${week}`}>
+     <header className="class-stream-heading">
+      <div><h2 id={`week-${week}-heading`} tabIndex={-1}>{single?.topic.title || `Week ${week}`}</h2>{single && <p className="text-sm text-muted">Week {week}</p>}</div>
+     </header>
+     {renderPosts(weekPosts, false)}
+     {groups.map(group => <Fragment key={group.topic.id}>
+      {renderPosts(group.posts, true, group.topic.title)}
+      <section className="class-stream-topic" aria-label={group.topic.title}>
+       {(group.entries.length > 0 && activeFilter !== 'announcement') ? <div className={`stream-topic-summary${single ? ' student-single-topic' : ''}`}>
+        {!single && <h3>{group.topic.title}</h3>}
+        {topicProgress(group.entries, 'material', 'Teaching materials')}
+        {topicProgress(group.entries, 'assessment', 'Assessments')}
+        <button type="button" className="btn btn-secondary btn-sm" aria-label={`Open topic ${group.topic.title}, Week ${week}`} onClick={() => { if (focusedPost) selectWeek(String(week)); setTopicKey(groupKey(group)) }}>Open</button>
+       </div> : !single && <h3>{group.topic.title}</h3>}
+       {renderPosts(group.posts, false, group.topic.title)}
+      </section>
+     </Fragment>)}
+    </section>
+   </div>
   })}
-  {!matchingWeeks.length&&!(resourceFilter==='announcement'&&posts.some(post=>!post.week)&&!focusedWeek)&&<p role="status">{weeks.length?'No resources match these filters.':'No weekly resources have been published for this class.'}</p>}
+  {!visibleWeeks.length && !(showPosts && posts.some(post => !post.week) && !focusedWeek) && <p role="status">{weeks.length ? 'No resources match these filters.' : 'No weekly resources have been delivered for this class.'}</p>}
+  {!focusedPost && openedTopic && <TopicReader key={topicKey} scope={scope} group={openedTopic} items={teachingSequence(openedTopic.entries)}
+   isAssessment={item => kindOf(item) !== 'material'} renderItem={topicResource} onClose={() => setTopicKey(null)}
+   initialTab={['assessment', 'submission'].includes(activeFilter) || openedTopic.entries.every(item => kindOf(item) !== 'material') ? 'assessments' : 'materials'}/>}
  </section>
  </div>
-  <StudentDueWork title="Class assessments" work={pendingAssessments(data,now,course.id)} renderItem={item=><>
+  <StudentDueWork title="Class assessments" work={course.suspended ? [] : pendingAssessments(data,now,course.id)} renderItem={item=><>
    <button type="button" className="btn btn-secondary" disabled={busy} data-student-open={item.id} onClick={event=>onOpen(item,event.currentTarget)}>{item.title}</button>
    <span className="text-sm text-muted">Week {item.week}</span>
   </>}/>

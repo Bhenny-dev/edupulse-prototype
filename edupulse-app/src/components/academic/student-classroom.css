@@ -1,6 +1,6 @@
-.student-topic{margin:16px 0;border:1px solid var(--gray-200);border-radius:16px;padding:16px}.student-topic summary{cursor:pointer;min-height:44px;font-weight:700}.student-resource{padding:16px;margin:12px 0;border:1px solid var(--gray-200);border-radius:12px}.student-related{margin-left:20px;border-left:3px solid var(--sky-300);padding-left:16px}.student-resource a,.student-resource button{overflow-wrap:anywhere}.student-post{white-space:pre-wrap}.student-course-tabs .btn{min-height:44px}@media(max-width:600px){.student-related{margin-left:0;padding-left:10px}.student-home .academic-actions{width:100%;flex-wrap:wrap}.student-home .page-header{flex-wrap:wrap}}
+.student-resource{padding:16px;margin:12px 0;border:1px solid var(--gray-200);border-radius:12px}.student-related{margin-left:20px;border-left:3px solid var(--sky-300);padding-left:16px}.student-resource a,.student-resource button{overflow-wrap:anywhere}.student-post{white-space:pre-wrap}.student-course-tabs .btn{min-height:44px}@media(max-width:600px){.student-related{margin-left:0;padding-left:10px}.student-home .academic-actions{width:100%;flex-wrap:wrap}.student-home .page-header{flex-wrap:wrap}}
 
-.student-home-items li{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 0}.student-resource-links>div{margin:10px 0}.student-subtopic{margin:8px 0}.student-resource h3{margin:12px 0}.student-resource:target{outline:2px solid var(--sky-500)}
+.student-home-items li{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 0}.student-resource-links>div{margin:10px 0}.student-resource h3{margin:12px 0}.student-resource:target{outline:2px solid var(--sky-500)}
 
 
 .student-course-tabs {
@@ -92,8 +92,17 @@
   max-width: 240px;
   margin: 0;
 }
-.student-topic-filters select { min-height: 44px; }
-.student-topic > summary { scroll-margin-top: 150px; }
+.student-topic-filters select { min-height: 44px; width: 100%; }
+.student-class-stream .class-stream-heading h2 { scroll-margin-top: 150px; overflow-wrap: anywhere; }
+.student-class-stream .stream-topic-summary h3 { overflow-wrap: anywhere; }
+.stream-topic-summary.student-single-topic { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+.student-class-stream .stream-topic-progress .monitoring-progress { min-width: 0; }
+@media (max-width: 1100px) {
+  .student-class-stream .stream-topic-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .student-class-stream .stream-topic-summary > h3 { grid-column: 1; grid-row: 1; }
+  .student-class-stream .stream-topic-summary > button { grid-column: 2; grid-row: 1; justify-self: end; }
+  .student-class-stream .stream-topic-summary > .stream-topic-progress { grid-row: 2; }
+}
 .student-parent-material { font-weight: 650; }
 
 

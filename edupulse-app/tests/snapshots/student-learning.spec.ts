@@ -8,7 +8,7 @@ test('Admin student view keeps learner actions without the removed panel',async(
  await studentLearningUI(page,true)
  await page.goto('/#/courseware')
  await page.getByRole('region',{name:'Your classes'}).getByRole('button',{name:/^Open IT 102 /}).click()
- await expect(page.getByRole('region',{name:'Weekly teaching materials and assessments'}).getByText('Arrays quiz',{exact:true})).toBeVisible()
+ await expect(page.getByRole('region',{name:'Weekly teaching materials and assessments'}).getByRole('button',{name:/^Open topic/}).first()).toBeVisible()
  await expect(page.getByRole('button',{name:'Return to System Admin',exact:true})).toHaveCount(0)
  await page.screenshot({path:'../feature-documentation/system-manual/41-student-learning/09-admin-controls.png',animations:'disabled',fullPage:true,style:'.app-topbar{position:static !important}'})
 })

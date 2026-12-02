@@ -8,17 +8,27 @@ These screenshots use fictional student records, controlled provider/API respons
 
 **My Courses** starts with **Enrolled courses**, **Delivered materials**, **Delivered assessments** and **Materials opened**. **Search enrolled courses** matches course code, title or handling instructor. Cards show the course, instructor, recorded units/year/semester and delivery status. Only current authorized assignments appear; pending assignments do not expose draft files.
 
-![Weekly teaching and assessment items in a selected course](02-delivered-course.png)
+![Weekly topic cards in a selected course](02-delivered-course.png)
 
-Select a course card. The class header identifies its instructor. **Stream** shows class announcements and a list of weeks and topics. Select a topic to open its teaching materials, assessments and submission bins. Use **Week** and **Show resources** to filter the list. Read the teaching material before opening its assessment. The assessment format is the heading and its topic-specific name appears below it. **Open material** and **Open assessment** open separate page modals. **Close class and return to Home** returns to the cards.
+Select a course card. The class header shows your total completion. **Stream** displays class announcements and groups topics by week. Each topic shows your teaching material and assessment completion. Use **Week** and **Show resources** to narrow the list. The Stream lists work after its delivery starts, and the **Class assessments** panel lists pending assessments.
 
-![Student class with a week announcement, topic reminder, lesson and linked assessment](12-placed-announcements.png)
+![Student Stream with a week announcement and topic reminder](12-placed-announcements.png)
+
+Select **Open** beside a topic to see its **Teaching materials** and **Assessments** tabs. Use **Open material** to read the lesson. The **Assessments** tab shows each format, title and status, and identifies the material it covers when that relationship was recorded. Open or resume an assessment to answer it, or review a saved submission.
+
+![Teaching materials and individual reading progress in the topic modal](18-topic-teaching-materials.png)
+
+![Delivered assessments in the topic modal](19-topic-assessments.png)
+
+![Student topic progress on a phone](20-student-stream-phone.png)
+
+![Assessments in the phone topic modal](21-topic-assessments-phone.png)
 
 ![The material reader and automatic reading progress](03-material-reader.png)
 
-Materials become readable in the separate dialog immediately while the explicit first-open record saves. Close using **Close material**, **Back**, or Escape to return to the same course/tab. A recording failure is shown without replacing the readable document with a pending screen. **Document** and **Presentation** remain available. Scroll through **Document** to update the reading bar. Close halfway to keep the percentage reached or close after reaching the end to mark the material **Done**. The course list shows the saved progress, which is also available when the reader reopens or reloads. A short document visible in full counts as done when closed.
+Materials become readable in the separate dialog immediately while the explicit first-open record saves. Close using **Close material**, **Back**, or Escape to return to the same topic and tab. A recording failure is shown without replacing the readable document with a pending screen. **Document** and **Presentation** remain available. Scroll through **Document** to update the reading bar. Close halfway to keep the percentage reached or close after reaching the end to mark the material **Done**. The course list shows the saved progress, which is also available when the reader reopens or reloads. A short document visible in full counts as done when closed.
 
-The **Assessment** tab displays the questions in one scrollable page. Answer every question and select **Confirm and submit responses** to see **Scores**. **Scores** displays your saved raw score or **Score pending review**, your submitted answers, and any answer feedback for the published version. From the class **Scores** table, select a marked or pending assessment to open its saved attempt. **Close assessment** or Escape returns to the class. Reload restores the authorized dialog and its selected tab. The server resumes an already started session, and unsaved responses are cleared.
+The **Assessment** tab displays the questions in one scrollable page. Answer every question and select **Confirm and submit responses** to see **Scores**. **Scores** displays your saved raw score or **Score pending review**, your submitted answers, and any answer feedback for the published version. From the class **Scores** table, select a marked or pending assessment to open its saved attempt. **Close assessment** or Escape returns to the view that opened it. Reload restores the authorized topic and its selected tab, including an open reader. The server resumes an already started session, and unsaved responses are cleared.
 
 An uploaded assessment opens the original assignment file. In **Your work and comments**, submit a file, a link, or a written response and confirm the saved submission. A question assessment may also include this area for supporting work alongside its question form. Uploaded teaching materials open in the original-file reader. Use **Download original** when the file requires a separate application.
 
@@ -75,7 +85,7 @@ After **Confirm and submit responses**, open your **Answer review** to read the 
 
 ## Content filters and complete assessment view
 
-![Stream with the selected course's week and collapsed topic](10-teaching-materials-tab.png)
+![Student Stream with weekly topic cards and personal completion bars](10-teaching-materials-tab.png)
 ![Personal scores by assessment with an average column](11-assessments-tab.png)
 ![Personal teaching material access by material](16-course-material-access.png)
 ![Personal access and average score in Performance](17-course-performance.png)

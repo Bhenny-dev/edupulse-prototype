@@ -727,3 +727,9 @@ T16.4 keeps the original PDF page reader and restores it on reload for the curre
 | Task | Acceptance | Evidence | Stage |
 | --- | --- | --- | --- |
 | Topic page and original uploads | Stream groups topics by week with participation and opens a topic page with separate material and assessment tabs. Uploaded materials open their originals. Uploaded assessments include a submission bin. Question assessments can opt in. | Desktop and phone Stream captures, `stream-courseware.spec.ts` and `topic-work.spec.ts` | Verified locally |
+
+## 2 December 2026 - Student Stream topics
+
+| Task | Acceptance | Evidence | Stage |
+| --- | --- | --- | --- |
+| Student topic navigation | The Student Home Stream shows delivered topics in week cards with personal progress. The topic modal opens materials and assessments, and reload restores navigation without recording another open or submission. | Student classroom and delivery browser tests, desktop and phone topic captures | Verified locally |

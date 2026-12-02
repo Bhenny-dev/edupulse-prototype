@@ -54,7 +54,7 @@ test('Instructor page reader keeps its header visible and explicitly attaches an
  const writes=fixture.commands.filter(c=>c.action==='workspace').length
  await page.reload();await expect(dialog).toBeVisible();expect(uploads()).toBe(1)
  expect(fixture.commands.filter(c=>c.action==='workspace')).toHaveLength(writes)
- const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'guide.zip',exact:true}).click();expect((await download).suggestedFilename()).toBe('guide.zip')
+ const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'Download original',exact:true}).click();expect((await download).suggestedFilename()).toBe('guide.zip')
  await dialog.screenshot({path:`.data/page-reader-${info.project.name}-final.png`})
  await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0)
 })
@@ -115,7 +115,7 @@ test('failed attachment download releases its button and does not lock other fil
  store.records.publications[0].content!.attachments=[attachment,{...attachment,name:'other.zip',path:path.replace('guide.zip','other.zip')}]
  let requested=false, rejectDownload:()=>Promise<void>=async()=>{}
  await page.route('**/api/ai?action=teaching-files',route=>new Promise<void>(resolve=>{requested=true;rejectDownload=async()=>{await route.fulfill({status:403,json:{error:{message:'The file is unavailable. Retry when connected.'}}});resolve()}}))
- await page.goto('/#/courseware');await page.getByRole('region',{name:'Your classes'}).getByRole('button',{name:/^Open IT 102 /}).click();await page.getByRole('button',{name:'Teaching Materials & Assessments',exact:true}).click()
+ await page.goto('/#/courseware');await page.getByRole('region',{name:'Your classes'}).getByRole('button',{name:/^Open IT 102 /}).click();await page.getByRole('region',{name:'Week 1',exact:true}).getByRole('button',{name:/^Open topic/}).first().click()
  await page.getByRole('button',{name:'Open material',exact:true}).first().click()
  const dialog=page.getByRole('dialog',{name:'Advanced variables reading',exact:true})
  await dialog.getByRole('button',{name:'guide.zip',exact:true}).click()
@@ -130,11 +130,11 @@ for(const support of [false,true])test(`${support?'Admin support':'Student'} rea
  const {store}=await studentLearningUI(page,support),commands:string[]=[]
  store.records.publications[0].content!.attachments=[attachment];await files(page)
  page.on('request',request=>{if(request.method()==='POST'&&request.url().includes('action=academic'))commands.push(request.postDataJSON().operation)})
- await page.goto('/#/courseware');await page.getByRole('region',{name:'Your classes'}).getByRole('button',{name:/^Open IT 102 /}).click();await page.getByRole('button',{name:'Teaching Materials & Assessments',exact:true}).click()
+ await page.goto('/#/courseware');await page.getByRole('region',{name:'Your classes'}).getByRole('button',{name:/^Open IT 102 /}).click();await page.getByRole('region',{name:'Week 1',exact:true}).getByRole('button',{name:/^Open topic/}).first().click()
  await page.getByRole('button',{name:'Open material',exact:true}).first().click()
  const dialog=page.getByRole('dialog',{name:'Advanced variables reading',exact:true});await fits(page,dialog)
  await expect(dialog.getByRole('button',{name:'Attach file',exact:true})).toHaveCount(0)
- const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'guide.zip',exact:true}).click();expect((await download).suggestedFilename()).toBe('guide.zip')
+ const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'Download original',exact:true}).click();expect((await download).suggestedFilename()).toBe('guide.zip')
  const before=commands.length;await page.reload();await expect(dialog).toBeVisible();expect(commands).toHaveLength(before)
 })
 
@@ -146,6 +146,6 @@ for(const role of ['dean','associate_dean'])test(`${role} course inspection uses
  const dialog=page.getByRole('dialog',{name:'Syllabus and teaching contents',exact:true});await fits(page,dialog)
  await dialog.getByRole('button',{name:'View Function calls',exact:true}).click()
  await expect(dialog.getByRole('button',{name:'Attach file',exact:true})).toHaveCount(0)
- const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'guide.zip',exact:true}).click();expect((await download).suggestedFilename()).toBe('guide.zip')
+ const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'Download original',exact:true}).click();expect((await download).suggestedFilename()).toBe('guide.zip')
  expect(fixture.commands).toEqual([])
 })

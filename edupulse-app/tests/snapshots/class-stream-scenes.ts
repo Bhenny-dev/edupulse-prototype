@@ -103,7 +103,7 @@ export async function classStreamScene(page: Page, mobile = false) {
   }
 }
 
-export async function studentAnnouncementScene(page: Page) {
+export async function studentAnnouncementScene(page: Page, mobile = false) {
   const { records } = await baselineUI(page, 'student')
   const course = records.courses[0], material = records.publications[0], quiz = records.publications[1]
   course.outline = [{ week: 1, contents: ['Variables and named values'], ilos: 'Describe how a variable stores a value.' }]
@@ -115,17 +115,23 @@ export async function studentAnnouncementScene(page: Page) {
   const post = { id: 'orientation', course_id: course.id, course_code: course.course_code, academic_year: '2026-2027', semester: '1st Semester', block: 'BSIT-1A', week: 1, placement: 'before' as const, title: 'Before the first class', body: 'Bring your notes for the worked example and concept check.', attachments: [], created_at: '2026-11-25T01:00:00Z', updated_at: '2026-11-25T01:00:00Z' }
   records.announcements = [post, { ...post, id: 'variable-reminder', title: 'Worked example reminder', body: 'Trace the value after each assignment.', topic_id: 'week-1', placement: 'within' }]
   await page.goto(`/#/courseware?course=${course.id}&studentTab=materials`)
-  await expect(page.locator('#announcement-orientation + details.student-topic')).toBeVisible()
-  await page.setViewportSize({ width: 1440, height: 1180 })
+  if (!mobile) await page.setViewportSize({ width: 1440, height: 1180 })
+  await expect(page.locator('#announcement-orientation + .class-stream-week')).toBeVisible()
   const guide = '../feature-documentation/system-manual/41-student-learning'
-  await page.screenshot({ path: `${guide}/10-teaching-materials-tab.png`, animations: 'disabled' })
-  await page.locator('.student-subtopic summary').first().click()
-  await expect(page.locator('.student-subtopic #announcement-variable-reminder')).toBeVisible()
-  const topic = page.locator('.student-subtopic').filter({ has: page.locator('#announcement-variable-reminder') })
-  await expect(topic.locator('.student-resource:not(.student-announcement) h3')).toHaveText(['Variables lesson', 'Multiple choice'])
+  const summary = page.getByRole('region', { name: 'Variables and named values', exact: true })
+  await expect(summary.getByText('Worked example reminder', { exact: true })).toBeVisible()
+  if (mobile) await summary.getByRole('button', { name: /^Open topic/ }).scrollIntoViewIfNeeded()
+  await page.screenshot({ path: `${guide}/${mobile ? '20-student-stream-phone' : '10-teaching-materials-tab'}.png`, animations: 'disabled' })
+  if (!mobile) await page.screenshot({ path: `${guide}/12-placed-announcements.png`, animations: 'disabled' })
+  await summary.getByRole('button', { name: /^Open topic/ }).click()
+  const topic = page.getByRole('dialog', { name: 'Variables and named values', exact: true })
+  await expect(topic.getByRole('heading', { level: 3 })).toHaveText(['Variables lesson'])
+  if (!mobile) await page.screenshot({ path: `${guide}/18-topic-teaching-materials.png`, animations: 'disabled' })
+  await topic.getByRole('button', { name: 'Assessments', exact: true }).click()
   await expect(topic.locator('.student-resource-subtitle')).toHaveText('Variables quiz')
-  await page.setViewportSize({ width: 1440, height: 1180 })
-  await page.screenshot({ path: '../feature-documentation/system-manual/41-student-learning/12-placed-announcements.png', animations: 'disabled' })
+  await page.screenshot({ path: `${guide}/${mobile ? '21-topic-assessments-phone' : '19-topic-assessments'}.png`, animations: 'disabled' })
+  if (mobile) return
+  await topic.getByRole('button', { name: 'Close topic', exact: true }).click()
   const tabs = page.getByRole('navigation', { name: 'Student course sections' })
   for (const [tab, file] of [['Scores', '11-assessments-tab'], ['Teaching Material Access', '16-course-material-access'], ['Performance', '17-course-performance']]) {
     await tabs.getByRole('button', { name: tab, exact: true }).click()

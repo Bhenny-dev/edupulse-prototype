@@ -39,7 +39,7 @@ test('a single-section material saves halfway and completion on exit, and reload
  await monitoringUI(page,'student',store)
  await page.goto('/#/courseware')
  await page.getByRole('region',{name:'Your classes'}).getByRole('button',{name:/^Open IT 102 /}).click()
- await page.getByRole('button',{name:'Teaching Materials & Assessments',exact:true}).click()
+ await page.getByRole('region',{name:'Week 1',exact:true}).getByRole('button',{name:/^Open topic/}).first().click()
  const open=page.getByRole('button',{name:'Open material',exact:true}).first()
  const title=store.records.publications[0].title
  const dialog=page.getByRole('dialog',{name:title,exact:true})

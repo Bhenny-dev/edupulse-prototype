@@ -84,13 +84,18 @@ test('instructor matching links are local to the test attempt and clear on reloa
   expect(fixture.commands.filter(command => command.operation !== 'instructor-assessment-key')).toEqual([])
 })
 
-test('student forms submit the supported choice and written formats and show their own pending review', async ({ page }) => {
+test('student Stream submits choice and written formats and shows pending review', async ({ page }) => {
   const fixture = await deliveredAssessmentUI(page, 'student')
   page.on('dialog', prompt => prompt.accept())
   const submit = 'Confirm and submit responses'
+  await page.goto('/#/dashboard?course=' + fixture.course.id)
+  const week = page.getByRole('region', { name: 'Week 1', exact: true })
+  await week.getByRole('button', { name: /^Open topic/ }).click()
+  const topic = page.getByRole('dialog').filter({ has: page.getByRole('navigation', { name: 'Topic sections' }) })
+  await topic.getByRole('button', { name: 'Assessments', exact: true }).click()
   for (const [index, assessment] of [fixture.check, fixture.application].entries()) {
-    await page.goto('/#/assessment')
-    await page.getByRole('button', { name: 'Open assessment', exact: true }).nth(index).click()
+    const card = topic.locator('article[data-kind="assessment"]').filter({ hasText: assessment.title })
+    await card.getByRole('button', { name: 'Open assessment', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: assessment.title, exact: true })
     const first = dialog.getByRole('button', { name: 'Start assessment', exact: true })
     await expect(first).toBeEnabled()
@@ -148,7 +153,11 @@ test('student forms submit the supported choice and written formats and show the
     expect(fixture.commands.findLast(command => command.operation === 'respond')?.responses).toEqual(expected)
     await page.reload()
     await expect(dialog.getByRole('status').filter({ hasText: 'Score pending review' })).toBeVisible({ timeout: 15000 })
+    await dialog.getByRole('button', { name: 'Close assessment', exact: true }).click()
+    await expect(topic.getByRole('button', { name: 'Assessments', exact: true })).toHaveAttribute('aria-pressed', 'true')
   }
+  await topic.getByRole('button', { name: 'Close topic', exact: true }).click()
+  await expect(week.getByRole('progressbar', { name: 'Assessments completed' })).toHaveAttribute('value', '2')
   expect(fixture.commands.filter(command => command.operation === 'respond')).toHaveLength(2)
   expect(fixture.commands.filter(command => command.operation === 'start')).toHaveLength(2)
   expect(fixture.commands.some(command => command.operation === 'instructor-assessment-key')).toBe(false)
