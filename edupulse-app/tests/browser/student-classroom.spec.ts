@@ -316,7 +316,7 @@ test('class and item history return to the originating Home card',async({page})=
  const fixture=await baselineUI(page,'student')
  const material=fixture.records.publications.find(p=>p.type==='material')!
  await page.goto('/#/dashboard')
- const opener=page.getByRole('button',{name:/^Open IT 102 Computer Programming 1/})
+ const opener=page.getByRole('button',{name:'Open IT 102 - BSIT-1A Computer Programming 1',exact:true})
  await opener.click()
  const classPage=page.getByRole('dialog',{name:/IT 102/})
  await expect(classPage.getByRole('button',{name:'Stream',exact:true})).toHaveAttribute('aria-pressed','true')
@@ -362,9 +362,11 @@ test('class section navigation supports the keyboard and reflows at 320 pixels',
  expect(await nav.evaluate(element=>element.scrollWidth)).toBeLessThanOrEqual(await nav.evaluate(element=>element.clientWidth))
  await page.keyboard.press('Enter')
  await page.getByRole('combobox',{name:'Week',exact:true}).selectOption('1')
- await page.getByRole('combobox',{name:'Show resources'}).focus()
- await page.keyboard.press('Tab')
- await expect(page.getByRole('region',{name:'Week 1',exact:true}).getByRole('button',{name:/^Open topic/})).toBeFocused()
+ const openTopic=page.getByRole('region',{name:'Week 1',exact:true}).getByRole('button',{name:/^Open topic/})
+ await openTopic.press('Enter')
+ await expect(page.getByRole('navigation',{name:'Topic sections'})).toBeVisible()
+ await page.keyboard.press('Escape')
+ await expect(page.getByRole('navigation',{name:'Topic sections'})).toHaveCount(0)
 })
 
 
@@ -375,7 +377,7 @@ test('Home search keeps the class filter when the modal closes',async({page})=>{
  await page.goto('/#/dashboard')
  const search=page.getByRole('searchbox',{name:'Find a class'})
  await search.fill('tea   IT-102')
- const opener=page.getByRole('button',{name:/^Open IT 102 Computer Programming 1/})
+ const opener=page.getByRole('button',{name:'Open IT 102 - BSIT-1A Computer Programming 1',exact:true})
  await expect(opener).toBeVisible()
  await expect(page.getByRole('status').filter({hasText:'1 class matches'})).toBeVisible()
  await opener.click()

@@ -75,14 +75,16 @@ export default function AcademicPortal({ view, classModal = false, onCloseClass 
   useEffect(()=>{
     if(!classModal||selected||busy||!readerOpener.current)return
     const {element,id}=readerOpener.current
-    // The parent layer is hidden while a nested reader is in the modal stack.
-    // It may take another frame before the browser can focus its opener.
-    const deadline=performance.now()+400
+    const selector = `[data-student-open="${CSS.escape(id)}"]`
+    const deadline = performance.now() + 1000
     let frame
-    const restore=()=>{
-      const opener=element.isConnected?element:document.querySelector(`[data-student-open="${CSS.escape(id)}"]`)
-      opener?.focus({preventScroll:true})
-      if(document.activeElement===document.body&&performance.now()<deadline)frame=requestAnimationFrame(restore)
+    const restore = () => {
+      // The class and topic can both contain a shortcut to the same item.
+      // Restore focus in the current layer after the reader has left the stack.
+      const layer = [...document.querySelectorAll('.overlay-backdrop')].at(-1)
+      const opener = layer?.contains(element) ? element : layer?.querySelector(selector)
+      opener?.focus({ preventScroll: true })
+      if (document.activeElement !== opener && performance.now() < deadline) frame = requestAnimationFrame(restore)
     }
     frame=requestAnimationFrame(restore)
     return ()=>cancelAnimationFrame(frame)
