@@ -238,3 +238,8 @@ Commit `686a377434a7ae10c7c80682ad7f654eff8bec09` was deployed from the reviewed
 ### Staff course delivery table
 
 Apply migration `20261201090000_staff_delivery_progress.sql` before deploying the matching application. The existing academic read path supplies the aggregate to the management page. Verify Ready and inspect the canonical alias after deploying remote main.
+
+
+## Workbook course-load confirmation
+
+Apply migration `20261202020054_atomic_workbook_course_load_import.sql` before deploying the matching review dialog. The dialog sends a single authenticated command and keeps its receipt or failure visible. Verify the school-account deployment on the canonical alias and exercise retries without replaying a successful academic write.

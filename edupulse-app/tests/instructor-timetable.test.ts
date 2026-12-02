@@ -13,7 +13,7 @@ const details = {
 test('management rejects overlapping slots on add, import, edit and transfer, preserving an atomic timetable', async () => {
   const { db, ids, as, command } = await semesterDatabase()
   try {
-    for (const migration of ['20261118061807_historical_teaching_load_backfill', '20261118082233_instructor_load_details', '20261118090000_course_load_block_sections', '20261129105500_instructor_timetable_conflicts']) {
+    for (const migration of ['20261118061807_historical_teaching_load_backfill', '20261118082233_instructor_load_details', '20261118090000_course_load_block_sections', '20261129105500_instructor_timetable_conflicts', '20261202020054_atomic_workbook_course_load_import']) {
       await db.exec(await readFile(`supabase/migrations/${migration}.sql`, 'utf8'))
     }
     await as(2)
@@ -56,7 +56,21 @@ test('management rejects overlapping slots on add, import, edit and transfer, pr
     const unwritten = await db.query("SELECT 1 FROM public.edupulse_institutional_records WHERE kind='loads' AND data->>'CourseCode'='IT 104'")
     assert.equal(unwritten.rows.length, 0, 'a rejected imported row rolls back the whole batch')
     const importCommand = deanCommand.parse({ action: 'load.import_document', filename: 'reviewed.xlsx', reviewed: true, entries: [{ ...row, degree: '', source_instructor: 'Sample Instructor', source_year: term.academic_year, source_semester: term.semester, program: 'BSIT', expected_updated_at: null }] })
-    await command(importCommand)
+    if (importCommand.action !== 'load.import_document') throw new Error('Expected a workbook import')
+    const request_id = '99999999-1111-4111-8111-111111111111'
+    const catalog = { ...term, code: 'IT 105', title: 'Workbook course', units: 3 }
+    const newRow = { ...importCommand.entries[0], sheet: 'Faculty load', row: 5, course_code: catalog.code, subject_code: 'IT 105 A', source_title: catalog.title, course_title: catalog.title, days: 'TH', time: '8:00 - 9:00' }
+    const batch = { ...importCommand, request_id, new_courses: [catalog], entries: [...importCommand.entries, newRow] }
+    await assert.rejects(command(batch), /Faculty load row 5 \(IT 105 A\).*Schedule conflict/)
+    assert.equal((await db.query("SELECT 1 FROM public.edupulse_institutional_records WHERE data->>'CourseCode' IN ('IT 104','IT 105') AND kind IN ('loads','course_terms')")).rows.length, 1)
+    batch.entries[1] = { ...newRow, days: 'S', time: '9:00 - 10:00' }
+    await as(4)
+    const supportCommand = (input: object) => db.query('SELECT public.edupulse_support_action($1,$2,$3) result', [ids[6], 'dean.command', JSON.stringify(input)])
+    const receipt = await supportCommand(batch)
+    assert.deepEqual(receipt.rows, [{ result: { imported: 2, created: 2, unchanged: 0, updated: 0, courses_created: 1 } }])
+    assert.deepEqual((await supportCommand(batch)).rows, receipt.rows)
+    await assert.rejects(supportCommand({ ...batch, filename: 'different.xlsx' }), /already used for a different review/)
+    await as(6)
     const imported = await db.query<{ days: string }>("SELECT data->>'ScheduleDays' AS days FROM public.edupulse_institutional_records WHERE kind='loads' AND data->>'CourseCode'='IT 104' AND data->>'Block'='A'")
     assert.deepEqual(imported.rows.map(entry => entry.days), ['MWS'])
     const retained = await db.query<{ teacher: string }>("SELECT data->>'InstructorID' teacher FROM public.edupulse_institutional_records WHERE kind='loads' AND data->>'CourseCode'='IT 103'")

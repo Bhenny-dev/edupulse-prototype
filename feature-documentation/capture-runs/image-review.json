@@ -7138,6 +7138,62 @@
       "sha256": "ab2fce7acb2e285a78f177fee9451568119a3e3708e0d7e5e9cc6a9fac409d72",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-01T14:44:18.751Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/47-teaching-load-documents/01-extracted-load.png",
+      "sha256": "141b6ef603aa9655c0cd6c30334e5e61d1b48176b2ee1cc802e8df333c7f52f9",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T02:33:31+00:00",
+      "captureRun": "2026-12-02T02-31-34-219Z-32d6c4a0",
+      "method": "Opened the capture and checked the workbook controls, visible source fields, review feedback and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/47-teaching-load-documents/02-reviewed-mapping.png",
+      "sha256": "6d0cf17e7e433748c92bab1de6f3b94693f4e757c0cb2f00518344bbb95a1f89",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T02:33:31+00:00",
+      "captureRun": "2026-12-02T02-31-34-219Z-32d6c4a0",
+      "method": "Opened the capture and checked the workbook controls, visible source fields, review feedback and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/47-teaching-load-documents/03-past-term.png",
+      "sha256": "93d0cf853c6850a32af7903ba2c8c36ff411aa74c448a872151458bbfcc93d88",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T02:33:31+00:00",
+      "captureRun": "2026-12-02T02-31-34-219Z-32d6c4a0",
+      "method": "Opened the capture and checked the workbook controls, visible source fields, review feedback and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/47-teaching-load-documents/05-desktop-editable-details.png",
+      "sha256": "6415f3148f08ece718c8322c1e1e0474fddf7f1e6bbf38629890fa3113ffb87d",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T02:33:31+00:00",
+      "captureRun": "2026-12-02T02-31-34-219Z-32d6c4a0",
+      "method": "Opened the capture and checked the workbook controls, visible source fields, review feedback and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/47-teaching-load-documents/05-mobile-editable-details.png",
+      "sha256": "ef6f5f0a038306a5607477e52fbd0f896db926e5f1a1606c16b8e6251427e4bd",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T02:33:31+00:00",
+      "captureRun": "2026-12-02T02-31-34-219Z-32d6c4a0",
+      "method": "Opened the capture and checked the workbook controls, visible source fields, review feedback and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/47-teaching-load-documents/06-excel-rows-needing-mapping.png",
+      "sha256": "3f394b62996faf46d6d874505c42bdf595ca8dc9950fa97b95e887e9f3b79f94",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T02:33:31+00:00",
+      "captureRun": "2026-12-02T02-31-34-219Z-32d6c4a0",
+      "method": "Opened the capture and checked the workbook controls, visible source fields, review feedback and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/47-teaching-load-documents/07-save-receipt.png",
+      "sha256": "3135ddc632de7bbcb571d56a6e0282d654aefc8b77319686e249fa4ec5f3fc71",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T02:33:31+00:00",
+      "captureRun": "2026-12-02T02-31-34-219Z-32d6c4a0",
+      "method": "Opened the capture and checked the workbook controls, visible source fields, review feedback and synthetic sample data."
     }
   ]
 }

@@ -41,11 +41,11 @@ export async function teachingLoadPicture(page:Page){
  },{width,height,xs,ys,texts})
  return Buffer.from(encoded,'base64')
 }
-export async function teachingLoadUI(page:Page,role='dean'){
+export async function teachingLoadUI(page:Page,role='dean',loseFirstReceipt=false){
  const fixture=await deanManagementUI(page,role)
  fixture.records.institutional=fixture.records.institutional!.filter(r=>r.kind!=='loads')
  fixture.records.directory.instructors.push({id:teacher,name:'Alex Sample',email:'alex@example.invalid',status:'active',has_masters:true,degree:'Masters'})
- const commands:any[]=[],inference:string[]=[]
+ const commands:any[]=[],inference:string[]=[], receipts=new Map<string,object>()
  await page.route('**/api/ai?*',async route=>{
   const request=route.request(),action=new URL(request.url()).searchParams.get('action')
   if(['chat','chat-context','operator','courseware','web-search','system-chat'].includes(action||'')){inference.push(action!);return route.fulfill({status:500,json:{error:{message:'No model call is permitted for load extraction.'}}})}
@@ -56,8 +56,14 @@ export async function teachingLoadUI(page:Page,role='dean'){
   }
   if(action==='academic'&&request.method()==='POST'&&request.postDataJSON()?.command?.action==='load.import_document'){
    const command=request.postDataJSON().command;commands.push(command)
+   const previous=receipts.get(command.request_id)
+   if(previous)return route.fulfill({json:previous})
+   for(const course of command.new_courses||[])fixture.records.institutional!.push({kind:'course_terms',record_key:[course.code,course.semester,course.academic_year].join('|'),data:{CourseCode:course.code,CourseTitle:course.title,Units:String(course.units),Semester:course.semester,AcademicYear:course.academic_year}})
    for(const e of command.entries)fixture.records.institutional!.push({kind:'loads',record_key:'course:'+e.course_code+':'+e.instructor_id,data:{CourseCode:e.course_code,Block:'',LoadType:'course',Semester:e.semester,AcademicYear:e.academic_year,InstructorID:e.instructor_id,InstructorName:'Alex Sample',ScheduleTime:e.time,ScheduleDays:e.days,Room:e.room,Units:String(e.units),LectureUnits:String(e.lecture),LabUnits:String(e.lab),DeclaredHours:String(e.hours),ComputedHours:String(e.computed_hours),StudentCount:String(e.students),Program:e.program,SourceFile:command.filename,SourcePage:String(e.page)}})
-   return route.fulfill({json:{imported:command.entries.length,created:command.entries.length,updated:0,unchanged:0}})
+   const receipt={imported:command.entries.length,created:command.entries.length,updated:0,unchanged:0,courses_created:command.new_courses?.length||0}
+   receipts.set(command.request_id,receipt)
+   if(loseFirstReceipt&&commands.length===1)return route.fulfill({status:503,json:{error:{message:'Response lost'}}})
+   return route.fulfill({json:receipt})
   }
   return route.fallback()
  })

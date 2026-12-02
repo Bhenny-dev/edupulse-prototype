@@ -4,6 +4,7 @@
 
 | Folder | Covers | Contents |
 | --- | --- | --- |
+| [2 December workbook course loading](versions/2026-12-02-workbook-course-loads.md) | Workbook source matching and atomic course-load confirmation | Excel, database, browser and capture verification. |
 | [1 December course delivery progress](versions/2026-12-01-course-delivery-progress/README.md) | Course-level assessment submissions, material opens and combined progress | Staff browser, database authorization and capture checks. |
 | [1 December Pulse course loading and original-file citations](versions/2026-12-01-pulse-course-loads-and-citations.md) | Course-loading guidance and original-file passage verification | Focused server, desktop and phone checks. No migration. |
 | [30 November source provenance and Admin answer review](versions/2026-11-30-source-provenance-admin-review/README.md) | Distinguish product help from course sources and save/review attributed Admin student demonstrations | Feature commit `9812c89e`; migration `20261130110000` applied; verified production deployment `dpl_FvVikaX79xkqcYwbbVYXtn5BYkmU` READY on the canonical alias |

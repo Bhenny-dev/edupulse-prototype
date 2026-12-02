@@ -14,17 +14,21 @@ The owner requested a fresh course-loading start on 17 November: 129 old loads a
 5. Map each selected row to a verified active instructor, recorded course and actual block. Retired instructor accounts are excluded; a current account ban or suspension prevents load assignment. Source section suffixes are retained but are not invented block assignments. Unmatched names/codes require a choice; no instructor or curriculum course is created from OCR. A source degree is retained per load and does not replace a current staff qualification automatically.
 6. Check **I compared the selected rows…**, then **Confirm selected loads**. A Dean, Program Coordinator or System Admin can confirm; an Instructor can inspect an attached document but cannot assign a load. Invalid mappings, duplicate class/term targets or records changed since preview reject the transaction. At most 500 rows can be confirmed in one import.
 
-The same PDF review is available from **Course → Upload course load**. Existing CSV/Excel intake remains available. Confirming a load does not approve a syllabus, generate courseware, publish materials, fabricate student activity or turn the source's headcount into student memberships. Current block rosters remain the source of actual students.
+Use **Course → Upload course load (Excel)** for a workbook. Open Pulse for the PDF review. Confirming a load does not approve a syllabus, generate courseware, publish materials, fabricate student activity or turn the source's headcount into student memberships. Current block rosters remain the source of actual students.
 
 ## Review an official Excel schedule
 
-Open **Course → Upload course load (Excel)**, select the workbook and review the extracted faculty-load rows. The importer matches the printed `SC_ID` to the course catalog and reads the block separately. It uses the block timetable to check or fill details present elsewhere in the workbook. The Days picker accepts up to three meeting days and recalculates weekly hours when you change them.
+Open **Course → Upload course load (Excel)**, select the workbook and review the extracted faculty-load rows. The importer matches the printed `SC_ID` to the course catalog and reads the block separately. The block timetable can supply missing schedule cells when a single matching row agrees with the printed faculty schedule. Expand **Check schedule and source** to see the source sheet and row for recovered schedule values. Timetable-only classes appear in a reference list outside the import selection. Fields labelled **Not listed** can be left empty when the source omits them. The **Days** picker accepts up to three meeting days and recalculates weekly hours when you change them.
 
 A placeholder instructor name, a suspended account or a name without a matching active instructor needs a manual assignment. Use the row's **Instructor** or **Course** picker to fix a mapping. To proceed with rows that already have the required mappings, use **Keep only ready rows** in the review footer. Check the selected rows against the approved source, then confirm. You can review the other rows once the assignments are known.
 
 ![Excel review with a placeholder instructor and the option to keep the ready row](06-excel-rows-needing-mapping.png)
 
 ![Three meeting days selected in the Excel review](01-extracted-load.png)
+
+Use **Confirm selected loads** to save the reviewed batch. The footer reports the saved count or the reason the batch was rejected. A schedule conflict identifies the affected worksheet row and conflicting class. If the confirmation response is lost, keep the review open and use **Confirm selected loads** again to retrieve the result for the same batch.
+
+![Saved load count and catalog receipt](07-save-receipt.png)
 
 ## Switch term records
 
@@ -72,7 +76,7 @@ For selected rows in a writable term, **Schedule and source details** provides i
 ![Editable schedule and source fields](05-desktop-editable-details.png)
 ![Phone schedule and source fields](05-mobile-editable-details.png)
 
-The extraction and confirmation steps remain visible in these fictional PDF captures:
+The extraction and confirmation steps are shown with a fictional Excel workbook:
 
 ![Extracted teaching-load review](01-extracted-load.png)
 ![Reviewed mappings before confirmation](02-reviewed-mapping.png)

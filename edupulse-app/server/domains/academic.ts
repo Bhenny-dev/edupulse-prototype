@@ -33,7 +33,7 @@ const placement = z.enum(['block', 'irregular', 'none'])
 const academicYear = z.string().regex(/^20\d{2}-20\d{2}$/).refine(value=>Number(value.slice(5))===Number(value.slice(0,4))+1,'Use consecutive academic years')
 const loadEntry = z.object({
   course_code:field(40).min(1),course_title:field(300),instructor_id:z.string().uuid(),block:field(40).optional(),semester:z.enum(['1st Semester','2nd Semester','Summer']),academic_year:academicYear,
-  page:z.number().int().min(1).max(300),row:z.number().int().min(1).max(500),subject_code:field(80).min(1),source_title:field(300).min(1),source_instructor:field(250),source_year:field(20),source_semester:field(60),degree:field(200),
+  sheet:field(120).optional(),page:z.number().int().min(1).max(300),row:z.number().int().min(1).max(500),subject_code:field(80).min(1),source_title:field(300).min(1),source_instructor:field(250),source_year:field(20),source_semester:field(60),degree:field(200),
   time:field(150),days:field(80),room:field(150),program:field(250),units:z.number().min(0).max(50).nullable(),lecture:z.number().min(0).max(50).nullable(),lab:z.number().min(0).max(50).nullable(),
   hours:z.number().min(0).max(168).nullable(),computed_hours:z.number().min(0).max(168).nullable(),students:z.number().int().min(0).max(2000).nullable(),expected_updated_at:z.string().max(60).nullable(),
 })
@@ -63,7 +63,7 @@ export const deanCommand = z.discriminatedUnion('action', [
   z.object({ action: z.literal('account.create'), account: z.object({ role: z.enum(['instructor', 'student']), password: z.string().min(6).max(72), ...accountFields }) }),
   z.object({ action: z.literal('account.update'), account: z.object({ id: z.string().uuid(), ...accountFields }) }),
   z.object({ action: z.literal('account.status'), id: z.string().uuid(), status: z.enum(['suspended', 'active', 'removed']) }),
-  z.object({ action:z.literal('load.import_document'),filename:field(255).min(1),reviewed:z.literal(true),entries:z.array(loadEntry).min(1).max(500) }),
+  z.object({ action:z.literal('load.import_document'),filename:field(255).min(1),reviewed:z.literal(true),request_id:z.string().uuid().optional(),new_courses:z.array(z.object({code:field(40).min(1),title:field(300).min(1),units:z.number().min(0).max(30),academic_year:academicYear,semester:z.enum(['1st Semester','2nd Semester','Summer'])})).max(500).optional(),entries:z.array(loadEntry).min(1).max(500) }),
   z.object({ action: z.literal('load.assign'), filename: field(255).optional(), loads: z.array(z.object({ course_code: field(40).min(1), course_title: field(300).optional(), instructor_id: z.string().uuid(), block: field(40).optional(), semester: field(60),academic_year:academicYear })).min(1).max(500) }),
   z.object({ action: z.literal('load.remove'), keys: z.array(z.string().max(200)).min(1).max(500), expected_instructor:z.string().uuid().optional() }),
   z.object({ action: z.literal('load.update'), key: field(200).min(1), instructor_id: z.string().uuid(), block: field(40).min(1), semester: field(60), expected_instructor: z.string().uuid() }),
@@ -243,6 +243,7 @@ export async function executeAcademic(identity: Identity, input: z.infer<typeof 
     if (identity.supportActor) return supportAction(identity, 'dean.command', input.command)
     if (!['dean', 'associate_dean', 'admin'].includes(identity.role)) throw new ApiError(403, 'FORBIDDEN', 'Only the Dean, Program Coordinator or System Admin manages course loads and accounts.')
     const { data, error } = await userDb(identity).rpc('edupulse_dean_command', { command: input.command })
+    if (error?.code === '57014' && input.command.action === 'load.import_document') throw new ApiError(504, 'LOAD_CONFIRM_TIMEOUT', 'The database stopped this import before it finished.')
     if (error) throw new ApiError(error.code === '42501' ? 403 : error.code === '40001' ? 409 : error.code === '22023' ? 400 : 503, 'DEAN_ACTION_FAILED', ['22023', '40001'].includes(error.code) ? error.message : 'The course record could not be verified. Refresh and retry.')
     return data
   }

@@ -64,7 +64,7 @@ Direct Performance navigation returns the Program Coordinator to **Dashboard**. 
 
 ### Teaching-load PDF review and term records - 17 November 2026
 
-Course and Instructors include Academic term for current, next, previous and other recorded terms. Course PDF upload and Pulse attachments open a full page extraction review with source columns, checked totals, verified instructor/course/block mappings and explicit confirmation. Saved load details show schedules, units, lecture/lab, hours, room and source provenance. Student account selection/directory covers all six preserved departments. [Guide](../../system-manual/47-teaching-load-documents/README.md).
+Course and Instructors include Academic term for current, next, previous and other recorded terms. Course accepts the official Excel workbook. Pulse accepts teaching-load PDFs. Both open a full-page review with source columns, checked totals, verified mappings and explicit confirmation. Saved load details show schedules, units, lecture/lab, hours, room and source provenance. Student account selection/directory covers all six preserved departments. [Guide](../../system-manual/47-teaching-load-documents/README.md).
 
 
 ### Semester-scoped courses - 18 November 2026
@@ -112,3 +112,8 @@ Pending dialog actions, reads and file operations use the shared themed spinner 
 A verified Admin can open the instructor-centered Dashboard for a selected Dean or Program Coordinator. The role label identifies the active support view. Course assignment and inspection use the selected account and current term. [Desktop and phone examples](../../system-manual/36-dean-activity-records/README.md#open-as-system-admin).
 
 In the course scan, each saved block in an editable term offers **Edit meeting**. The conflict message identifies an instructor's existing class and time. [Correct a class meeting](../../system-manual/46-course-load-workspace/README.md#correct-a-class-meeting).
+
+
+### Confirm an Excel course load
+
+On **Course**, open **Upload course load (Excel)**. The full-page review displays faculty-load rows, workbook origins, and blank fields where the workbook omits values. The timetable reference list stays outside the selected rows. Confirm the reviewed selections and check the saved count or the error beside the confirmation controls. [Excel review and receipt](../../system-manual/47-teaching-load-documents/README.md#review-an-official-excel-schedule).

@@ -38,7 +38,7 @@ test('a Dean attaches a picture of a teaching load, says yes to review it, and l
   await expect(modal).toContainText('1 selected · ready to import')
   await modal.getByRole('checkbox', { name: /I compared/ }).check()
   await modal.getByRole('button', { name: 'Confirm selected loads' }).click()
-  await expect(modal).toContainText('Saved 1 selected loads')
+  await expect(modal).toContainText('Saved 1 selected load')
   expect(fixture.commands).toHaveLength(1)
   expect(fixture.commands[0].entries[0]).toMatchObject({ instructor_id: '22222222-2222-4222-8222-222222222222', course_code: 'IT 102', semester: '1st Semester', academic_year: '2026-2027', computed_hours: 5 })
   // The OCR read the printed code without its space ("IT102A"), so the block is the first free letter in schedule order.

@@ -733,3 +733,6 @@ T16.4 keeps the original PDF page reader and restores it on reload for the curre
 | Task | Acceptance | Evidence | Stage |
 | --- | --- | --- | --- |
 | Student topic navigation | The Student Home Stream shows delivered topics in week cards with personal progress. The topic modal opens materials and assessments, and reload restores navigation without recording another open or submission. | Student classroom and delivery browser tests, desktop and phone topic captures | Verified locally |
+
+
+2 December 2026. Course-load review preserves the official workbook's 55 faculty assignments and keeps the 72 unmatched timetable entries outside the selection. A matching workbook cell can fill a blank schedule field, with its sheet and row displayed. The import commits selected assignments and catalog additions together, reports conflicts by source row, and returns a saved count. Retrying an unchanged request retrieves the same receipt. [Excel review and receipt](system-manual/47-teaching-load-documents/README.md#review-an-official-excel-schedule).

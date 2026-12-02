@@ -101,6 +101,28 @@ test('a workbook without a faculty-load table is not read as loads, and a missin
   assert.equal(doc.entries[0].program, 'BSIT 1')
 })
 
+test('optional columns and matched workbook cells populate fields without adding timetable-only classes', async () => {
+  const sheets = await readWorkbookSheets(await buildXlsx([
+    { name: 'Timetable', rows: timetable },
+    { name: 'Faculty', rows: [
+      ['ALEX SAMPLE'],
+      ['SC_ID', 'Descriptive Title', 'Hour', 'Day', 'Room', 'Block', 'Units', 'Hours', 'Lecture units', 'Lab units', 'No. of students', 'Highest degree earned', 'Program'],
+      ['IT 101', null, null, 'WF', null, 'BLOCK A-1', 3, 5, 3, 0, 25, 'MSIT', 'BSIT 1'],
+      ['IT 102', 'Programming foundations', '1:00 - 3:30', 'WF', null, 'BLOCK A-1', 3, 5],
+    ] },
+  ]))
+  const result = readLoadWorkbook(sheets, 'official-workbook.xlsx', fallback)!
+  assert.equal(result.entries.length, 2)
+  const [matched, different] = result.entries
+  assert.equal(matched.title, 'Introduction to Computing')
+  assert.equal(matched.time, '1:00 - 3:30')
+  assert.equal(matched.room, 'A324')
+  assert.deepEqual([matched.lecture, matched.lab, matched.students, matched.degree], [3, 0, 25, 'MSIT'])
+  assert.ok(matched.warnings.some(w => w.includes('Timetable row 6')))
+  assert.deepEqual([different.time, different.room, different.lecture, different.students], ['1:00 - 3:30', '', null, null])
+  assert.ok(result.uncovered.some(row => row.code === 'NSTP 1'))
+})
+
 const official = 'C:/Users/Benny/OneDrive/Documents/EduPulse/Course Load/CIT Sample Schedule/CIT-TENTATIVE-SCHEDULE-FOR-First-Semester-S.Y-2026-2027.xlsx'
 test('the College sample schedule reads every instructor class with no unreadable rows', { skip: !existsSync(official) }, async () => {
   const bytes = readFileSync(official)

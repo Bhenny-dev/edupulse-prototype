@@ -76,3 +76,6 @@ Open **Schedule** and select **Week**. Overlapping meetings stay side by side wi
 ![Wider weekly calendar with seven simultaneous sample classes](wide-week-calendar.png)
 
 ![Week view filtered to three general education meetings](filtered-ge-calendar.png)
+
+
+On **Course**, use **Upload course load (Excel)** for the official workbook. Confirm the selected faculty-load rows and check the saved count or correction beside the review controls. [Excel course-load review](../47-teaching-load-documents/README.md#review-an-official-excel-schedule).

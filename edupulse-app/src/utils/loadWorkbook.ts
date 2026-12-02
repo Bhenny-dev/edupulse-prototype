@@ -131,7 +131,9 @@ const FIELDS = {
   subject: SUBJECT, title: ['descriptivetitle', 'title', 'description', 'coursetitle', 'subjecttitle', 'subjectdescription'],
   time: ['time', 'hour', 'timeschedule', 'classtime'], days: ['day', 'days'], room: ['room', 'rooom', 'venue', 'roomno'],
   block: ['block', 'section', 'blocksection', 'blk'], units: ['units', 'unit', 'credits', 'creditunits'], hours: ['hours', 'hrs', 'contacthours', 'hoursweek'],
-  instructor: ['instructor', 'instructorname', 'faculty', 'facultyname', 'teacher'], students: ['students', 'noofstudents', 'enrolled'],
+  instructor: ['instructor', 'instructorname', 'faculty', 'facultyname', 'teacher'], students: ['students', 'studentslisted', 'noofstudents', 'studentcount', 'enrolled'],
+  lecture: ['lec', 'lecture', 'lectureunits'], lab: ['lab', 'laboratory', 'labunits', 'laboratoryunits'],
+  degree: ['degree', 'highestdegree', 'highestdegreeearned'], program: ['program', 'programyear', 'programandyear'],
 } as const
 type Field = keyof typeof FIELDS
 const loadHeader = (row: string[]) => {
@@ -145,6 +147,10 @@ const loadHeader = (row: string[]) => {
 }
 const number = (value: string) => /^\d+(?:\.\d+)?$/.test(clean(value)) ? Number(clean(value)) : null
 const sameTime = (a: string, b: string) => a.replace(/\s+/g, '').replace(/^0/, '') === b.replace(/\s+/g, '').replace(/^0/, '')
+const uniqueValue = (values: string[]) => {
+  const distinct = [...new Set(values.filter(Boolean))]
+  return distinct.length === 1 ? distinct[0] : ''
+}
 const sameDays = (a: string, b: string) => { const x = scheduleDays(a), y = scheduleDays(b); return Boolean(x && y && x.length === y.length && x.every(d => y.includes(d))) }
 
 /** The workbook as reviewable teaching loads, or undefined when no faculty-load table is found. */
@@ -185,21 +191,29 @@ export function readLoadWorkbook(sheets: Sheet[], fileName: string, fallback: { 
       const yearsOf = (list: TimetableClass[]) => [...new Set(list.map(t => t.year).filter((y): y is number => y !== null))]
       const sameBlock = yearsOf(matches.filter(t => !letter || t.block === letter)), years = sameBlock.length ? sameBlock : yearsOf(matches)
       const year = label.year ?? (years.length === 1 ? years[0] : null)
-      const listed = letter ? matches.find(t => t.block === letter && (year === null || t.year === year)) : undefined
-      const title = cell('title') || listed?.title || matches[0]?.title || ''
-      const time = cell('time'), days = cell('days')
+      const candidates = letter ? matches.filter(t => t.block === letter && (year === null || t.year === year)) : []
+      const compatible = candidates.filter(t => (!cell('time') || !t.time || sameTime(t.time, cell('time'))) && (!cell('days') || !t.days || sameDays(t.days, cell('days'))))
+      const listed = compatible.length === 1 ? compatible[0] : undefined
+      const title = cell('title') || uniqueValue(candidates.map(t => t.title)) || uniqueValue(matches.map(t => t.title))
+      const time = cell('time') || listed?.time || '', days = cell('days') || listed?.days || '', room = cell('room') || listed?.room || ''
+      const recovered = ([['time', time], ['days', days], ['room', room]] as const)
+        .filter(([field, value]) => !cell(field) && value).map(([field]) => field)
+      if (listed && recovered.length) entryWarnings.push(`Filled ${recovered.join(', ')} from the matching block timetable (${listed.sheet} row ${listed.row}).`)
       if (!cell('block')) entryWarnings.push('No block is printed for this class; it takes the next free block letter of this course.')
       else if (!letter) entryWarnings.push(`The block "${cell('block')}" could not be read; it takes the next free block letter of this course.`)
       if (label.letters.length > 1) entryWarnings.push(`Blocks ${label.letters.join(' and ')} share this class; it is saved as block ${letter}. Add the other block's class list to the same class.`)
       if (!cell('title')) entryWarnings.push(title ? `No title is printed on this row; "${title}" is taken from the block timetable.` : 'No descriptive title is printed for this subject; check the course before importing.')
-      if (timetable.length && letter && !listed) entryWarnings.push(`${code} block ${letter}${year ? ` (Year ${year})` : ''} is not in the block timetable.`)
-      if (listed && ((listed.time && time && !sameTime(listed.time, time)) || (listed.days && days && !sameDays(listed.days, days)))) entryWarnings.push(`The block timetable lists ${listed.time || 'no time'} ${listed.days || ''} for this class.`.replace(/\s+\./, '.'))
+      if (timetable.length && letter && !candidates.length) entryWarnings.push(`${code} block ${letter}${year ? ` (Year ${year})` : ''} is not in the block timetable.`)
+      if (candidates.length === 1 && !compatible.length) {
+        const [other] = candidates
+        entryWarnings.push(`The block timetable lists ${other.time || 'no time'} ${other.days} for this class (${other.sheet} row ${other.row}).`)
+      }
       if (time && days && scheduleHours(time, days) === null) entryWarnings.push('The weekly hours could not be computed from this time and day.')
       for (const shared of label.letters) covered.add(`${codeKey(`${code} ${shared}`)}|${year ? `BSIT ${year}` : ''}`)
-      entries.push({ id: `x${index + 1}-${r + 1}`, page: index + 1, row: r + 1, instructor: name || 'Instructor not named', degree: '', semester, academicYear,
-        sourceCourseCode: code, subjectCode: letter ? `${code} ${letter}` : code, title: title || code, time, days, units: number(cell('units')), lecture: null, lab: null,
-        hours: number(cell('hours')), computedHours: time && days ? scheduleHours(time, days) : null, room: cell('room'), students: number(cell('students')),
-        program: year ? `BSIT ${year}` : '', warnings: entryWarnings, sheet: sheet.name })
+      entries.push({ id: `x${index + 1}-${r + 1}`, page: index + 1, row: r + 1, instructor: name || 'Instructor not named', degree: cell('degree'), semester, academicYear,
+        sourceCourseCode: code, subjectCode: letter ? `${code} ${letter}` : code, title: title || code, time, days, units: number(cell('units')), lecture: number(cell('lecture')), lab: number(cell('lab')),
+        hours: number(cell('hours')), computedHours: time && days ? scheduleHours(time, days) : null, room, students: number(cell('students')),
+        program: cell('program') || (year ? `BSIT ${year}` : ''), warnings: entryWarnings, sheet: sheet.name })
     })
   })
   if (!entries.length) return undefined

@@ -14,13 +14,13 @@ export class ApiRequestError extends Error {
   constructor(message: string, public status: number, public code?: string) { super(message) }
 }
 
-type RequestOptions = { keepalive?: boolean; raw?: Blob; headers?: Record<string, string>; query?: Record<string, string> }
+type RequestOptions = { timeoutMs?: number; keepalive?: boolean; raw?: Blob; headers?: Record<string, string>; query?: Record<string, string> }
 // Generation is bounded by the server's own budget (110 s hosted, up to 10 minutes in the local app),
 // so the browser waits for the server's answer or its timeout error instead of giving up first.
 const LONG_ACTIONS = new Set(['chat', 'courseware', 'references', 'operator', 'provider-test'])
 export async function aiRequest<T>(action: string, method = 'GET', body?: unknown, signal?: AbortSignal, options: RequestOptions = {}): Promise<T> {
   const requestToken = accessToken, version = sessionVersion
-  const abort = AbortSignal.any([AbortSignal.timeout(LONG_ACTIONS.has(action) ? 610000 : 125000), ...(signal ? [signal] : [])])
+  const abort = AbortSignal.any([AbortSignal.timeout(options.timeoutMs ?? (LONG_ACTIONS.has(action) ? 610000 : 125000)), ...(signal ? [signal] : [])])
   const transportError = (error: unknown): never => {
     if (signal?.aborted) throw error
     if (abort.aborted) throw new ApiRequestError('The server did not confirm this request before it timed out. Retry when the connection is available.', 504, 'TIMEOUT')

@@ -24,7 +24,7 @@ test('review corrections save selected load fields, calculate hours and require 
  await dialog.getByLabel('Program',{exact:true}).fill('BSIT')
  await dialog.getByRole('checkbox',{name:/I compared/}).check()
  await dialog.getByRole('button',{name:'Confirm selected loads'}).click()
- await expect(dialog).toContainText('Saved 1 selected loads')
+ await expect(dialog).toContainText('Saved 1 selected load')
  expect(fixture.commands[0].entries[0]).toMatchObject({time:'08:00 - 10:00',days:'MW',room:'A322',computed_hours:4,students:34,lecture:2.5,program:'BSIT',page:1})
  expect(fixture.inference).toEqual([])
 })
