@@ -22,10 +22,21 @@ test('the courseware builder says when Pulse AI is not set up and keeps a failed
   await expect(notice).toHaveAttribute('role', 'status')
   await expect(notice).toContainText('Pulse AI is not set up yet')
 
-  // A refused generation stays on the page as an alert, with the server's reason.
+  let generationRequests = 0, sourceReadRequests = 0
+  page.on('request', request => {
+    const url = new URL(request.url())
+    if (request.method() !== 'POST') return
+    const action = url.searchParams.get('action')
+    if (action === 'courseware') generationRequests++
+    if (action === 'syllabus-sources' && request.postDataJSON()?.operation === 'read') sourceReadRequests++
+  })
+
+  // An unavailable provider is reported before remote source reads or generation start.
   await page.getByRole('button', { name: 'Generate', exact: true }).first().click()
   const alert = page.getByRole('alert').filter({ hasText: 'Generation did not finish' })
-  await expect(alert).toContainText('Connect a provider')
+  await expect(alert).toContainText('Connect your own provider key')
+  expect(generationRequests).toBe(0)
+  expect(sourceReadRequests).toBe(0)
   await page.waitForTimeout(6000) // longer than a toast stays
   await expect(alert).toBeVisible()
 

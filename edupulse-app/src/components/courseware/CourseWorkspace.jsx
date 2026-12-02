@@ -40,6 +40,41 @@ export default function CourseWorkspace({ syllabusId, focusWeek, contentStore, o
   const ai = useAI()
   const navigate = useNavigate()
   const reportIssue = (err, saved = 0) => setGenerationIssue({ message: err.message, setup: SETUP_ERRORS.has(err.code), saved })
+  const generationAvailable = async () => {
+    if (ai.ready) return true
+    if (ai.preference === 'browser') {
+      const loading = ai.local.status === 'loading'
+      reportIssue({
+        code: loading ? 'AI_CONNECTION_UNAVAILABLE' : 'MODEL_UNAVAILABLE',
+        message: loading
+          ? 'The on-device model is still loading. Wait for it to finish, then retry.'
+          : ai.local.error || 'The on-device model is not ready. Finish setting it up or choose a connected provider in AI settings.',
+      })
+      return false
+    }
+    if (ai.checking) {
+      try {
+        const health = await ai.refresh()
+        if (health.ready) return true
+        reportIssue({ code: 'MODEL_UNAVAILABLE', message: health.message || 'Connect a provider or enable the free on-device model in AI settings.' })
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'The AI connection could not be verified.'
+        reportIssue({ code: 'AI_CONNECTION_UNAVAILABLE', message: `Could not verify the AI connection: ${message}` })
+      }
+      return false
+    }
+    if (ai.healthError) {
+      reportIssue({ code: 'AI_CONNECTION_UNAVAILABLE', message: `Could not verify the AI connection: ${ai.healthError}` })
+      return false
+    }
+    reportIssue({
+      code: 'MODEL_UNAVAILABLE',
+      message: ai.preference === 'browser'
+        ? 'The on-device model is not ready. Finish setting it up or choose a connected provider in AI settings.'
+        : ai.health?.message || 'Connect a provider or enable the free on-device model in AI settings.',
+    })
+    return false
+  }
 
   const { addToast } = useToast()
   const { saveContent, commitGenerationPart } = useContentStore()
@@ -123,6 +158,7 @@ export default function CourseWorkspace({ syllabusId, focusWeek, contentStore, o
   }
   const generateAll = async (missingOnly = false, restart = false) => {
     if (generationRef.current) return
+    if (!(await generationAvailable()) || generationRef.current) return
     const controller = new AbortController(); generationRef.current = controller
     setGeneratingAll(true); setGenerationIssue(null); pulseBus.expression('thinking')
     let count = 0
@@ -152,6 +188,7 @@ export default function CourseWorkspace({ syllabusId, focusWeek, contentStore, o
   }
   const generateSingleWeek = async (weekNum, missingOnly = false, restart = false) => {
     if (generationRef.current) return
+    if (!(await generationAvailable()) || generationRef.current) return
     const controller = new AbortController(); generationRef.current = controller
     setGeneratingWeek(weekNum); setGenerationProgress(`Generating week ${weekNum}`); setGenerationIssue(null)
     try { const count = await saveWeekDraft(weekNum, controller.signal, missingOnly, restart); if (!controller.signal.aborted) addToast(`Week ${weekNum}: ${count} AI drafts saved for review.`, 'success') }

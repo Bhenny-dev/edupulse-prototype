@@ -20,6 +20,7 @@ export function requestGoal(message: string, { attachments = 0, role = 'guest', 
   if (attachments) return { kind: 'files', route: 'app', label: `Working with your attached file${attachments === 1 ? '' : 's'}` }
   if (REMEMBER.test(text)) return { kind: 'remember', route: 'memory', label: 'Saving your preference' }
   if (RECALL.test(text)) return { kind: 'recall', route: 'memory', label: 'Checking your earlier conversations' }
+  if (contentGenerationRequest(text, task, editor)) return { kind: 'draft', route: 'model', label: editor ? 'Preparing the change for the open form' : 'Preparing educational content' }
   if (explicitWebRequest(text)) {
     const topic = webTopic(text)
     return { kind: 'web-search', route: 'web', label: topic ? `Searching the Internet for “${topic}”` : 'Searching the Internet', ...(topic ? { topic } : {}) }
@@ -31,6 +32,5 @@ export function requestGoal(message: string, { attachments = 0, role = 'guest', 
   if (page) return page.denied
     ? { kind: 'navigate', route: 'app', label: `Checking access to ${page.label}` }
     : { kind: GUIDE.test(text) ? 'guide' : 'navigate', route: 'app', label: `Opening ${page.label}` }
-  if (contentGenerationRequest(text, task, editor)) return { kind: 'draft', route: 'model', label: editor ? 'Preparing the change for the open form' : 'Preparing educational content' }
   return { kind: 'answer', route: 'system-search', label: 'Searching EduPulse' }
 }
