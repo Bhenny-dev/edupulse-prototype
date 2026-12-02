@@ -1,6 +1,5 @@
 import { UserRoundPlus } from 'lucide-react'
 import { LoadingStatus } from '../ui/LoadingFeedback'
-import PageModal from '../ui/PageModal'
 import {lazy,Suspense,useEffect,useRef,useState} from 'react'
 import {Link,useLocation,useNavigate,useSearchParams} from 'react-router-dom'
 import {useAuth} from '../../context/AuthContext'
@@ -93,7 +92,7 @@ export default function StudentHome() {
   function joined(result) {
     const joinedTerm = loadTerm(result.academic_year,result.semester)
     if (result.course_id) {
-      const message = result.status === 'member' ? 'You are already a member of this class.' : 'You joined the class.'
+      const message = supportView ? (result.status === 'member' ? user.name+' is already a member of this class.' : user.name+' joined the class.') : (result.status === 'member' ? 'You are already a member of this class.' : 'You joined the class.')
       navigate(studentClassPath(result.course_id,{term:joinedTerm,studentTab:'announcements'}),{replace:true,state:{joinNotice:message,classEntry:state?.joinEntry}})
       return
     }
@@ -101,7 +100,7 @@ export default function StudentHome() {
     next.delete('join')
     next.set('term',joinedTerm)
     setParams(next,{replace:true})
-    setNotice('Your membership is saved. The class will open when your instructor makes the course available.')
+    setNotice(supportView ? `${user.name}’s membership is saved. The class will open when the instructor makes the course available.` : 'Your membership is saved. The class will open when your instructor makes the course available.')
   }
 
   const now = recordsNow(data)
@@ -186,7 +185,7 @@ export default function StudentHome() {
           lines={[join.instructor_name]} status="Joined. Waiting for course materials." />)}
       </section>
       {!courses.length && !waiting.length && !records.error && <EmptyClasses title="No classes in this term">
-        {supportView ? 'Students can join with a class code from their own account.' : 'Have a code from your instructor? Select Join Class to enter it.'}
+        {supportView ? 'Have a class code? Select Join Class to enter it.' : 'Have a code from your instructor? Select Join Class to enter it.'}
       </EmptyClasses>}
       <section className="card mt-24"><div className="card-body">
         <StudentDueWork work={pending} renderItem={item=><>
@@ -203,11 +202,7 @@ export default function StudentHome() {
       </div></section>
     </>}
     {classOpen && <Suspense fallback={<LoadingStatus className="class-opening-status" label="Opening class..." />}><ClassPortal view="courseware" classModal onCloseClass={closeClass}/></Suspense>}
-    {joining && (supportView
-      ? <PageModal title="Join Class" className="student-join-dialog" onClose={() => setJoining(false)}>
-          <p>To use an instructor’s class code, sign in to your own student account and select <strong>Join Class</strong> on Home.</p>
-        </PageModal>
-      : <JoinClassDialog onClose={() => setJoining(false)} onJoined={joined}/>)}
+    {joining && <JoinClassDialog key={user.id} studentName={supportView ? user.name : undefined} onClose={() => setJoining(false)} onJoined={joined}/>}
     {alertPanel && <StudentAlertPanel panel={alertPanel}
       items={alertPanel === 'assessments' ? assessmentAlerts : materialAlerts}
       courses={courses} term={term} loading={records.loading} loaded={records.loaded}

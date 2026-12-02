@@ -215,11 +215,11 @@ export async function readAcademic(identity: Identity) {
   return result
 }
 type ClassroomInput = Extract<z.infer<typeof academicCommand>, { operation: 'class-code' | 'class-join' | 'announcement' }>
-/** Instructor support commands use the audited gateway and its freshly verified subject. */
+/** Classroom support commands run as the freshly verified selected account. */
 async function executeClassroom(identity: Identity, input: ClassroomInput) {
   const joining = input.operation === 'class-join'
   if (identity.supportActor) {
-    if (joining || identity.role !== 'instructor') throw new ApiError(403, 'FORBIDDEN', 'Sign in as the student to join a class.')
+    if (identity.role !== (joining ? 'student' : 'instructor')) throw new ApiError(403, 'FORBIDDEN', joining ? 'Select a student account to join a class.' : 'Select the assigned instructor to manage this class.')
     return supportAction(identity, 'classroom.command', input)
   }
   if (joining ? identity.role !== 'student' : identity.role !== 'instructor') throw new ApiError(403, 'FORBIDDEN', joining ? 'Only a student account joins a class with its code.' : 'Only the assigned instructor manages class codes and announcements.')

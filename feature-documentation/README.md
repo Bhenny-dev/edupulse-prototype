@@ -4,6 +4,7 @@
 
 | Folder | Covers | Contents |
 | --- | --- | --- |
+| [2 December Admin joins a class for a student](versions/2026-12-02-admin-student-class-join.md) | Verified Student Home lookup and enrollment | Audited enrollment and reload verification. |
 | [2 December workbook course loading](versions/2026-12-02-workbook-course-loads.md) | Workbook source matching and atomic course-load confirmation | Excel, database, browser and capture verification. |
 | [1 December course delivery progress](versions/2026-12-01-course-delivery-progress/README.md) | Course-level assessment submissions, material opens and combined progress | Staff browser, database authorization and capture checks. |
 | [1 December Pulse course loading and original-file citations](versions/2026-12-01-pulse-course-loads-and-citations.md) | Course-loading guidance and original-file passage verification | Focused server, desktop and phone checks. No migration. |

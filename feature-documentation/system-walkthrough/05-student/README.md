@@ -14,7 +14,7 @@ The preview Performance captures display **Sample performance data · Preview on
 
 **Home** shows classes for the selected academic term. Search by course, instructor or section, and select a course card to open the class. **Pending Assessments** and **Recent Announcements** show upcoming work and class posts.
 
-Choose **Join Class** next to **Academic term** to enter the seven-character code from your instructor, including when Home has no classes. In **Admin · Student**, the same button opens instructions on using the student’s own account. [Join with a class code](../../system-manual/54-management-loaded-classes/README.md#join-with-an-instructors-class-code).
+Choose **Join Class** next to **Academic term** to enter the seven-character code from your instructor, including when Home has no classes. In **Admin · Student**, the same button allows a verified Admin to look up a code and confirm enrollment for the named student. [Join with a class code](../../system-manual/54-management-loaded-classes/README.md#join-with-an-instructors-class-code).
 
 ## 2. My Courses
 

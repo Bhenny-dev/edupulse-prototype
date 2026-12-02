@@ -12,6 +12,11 @@ export async function supportAction(identity: Identity, operation: string, input
   if (error && (operation === 'academic.read' || operation === 'academic.read.page') && error.code !== '42501') {
     throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Academic records could not be loaded completely. Retry with the selected Admin view.')
   }
+  if (error && operation === 'classroom.command' && (input as {operation?:string})?.operation === 'class-join') {
+    if (error.code === '42501') throw new ApiError(403, 'CLASS_JOIN_UNAVAILABLE', 'The selected student account is no longer available for this action.')
+    if (error.code === '22023') throw new ApiError(400, 'CLASSROOM_ACTION_FAILED', error.message)
+    throw new ApiError(error.code === '40001' ? 409 : 503, 'CLASS_JOIN_UNCONFIRMED', 'The class action could not be confirmed. Check the code again or retry with this student.')
+  }
   if (error && operation === 'dean.command' && (input as {action?:string}).action === 'load.import_document') {
     if (error.code === '57014') throw new ApiError(504, 'LOAD_CONFIRM_TIMEOUT', 'The database stopped this import before it finished.')
     if (error.code === '40001') throw new ApiError(409, 'LOAD_REVIEW_CHANGED', error.message)

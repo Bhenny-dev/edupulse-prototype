@@ -22,7 +22,7 @@ Share the active class code, or use **Copy invitation link**. The class card's t
 
 ![Join Class dialog with the Class code field and Find class button](11-student-join-code.png)
 
-In **Admin · Student**, **Join Class** opens guidance directing students to their own accounts. Reloading restores an open dialog after account verification and clears any code typed in the student form.
+In **Admin · Student**, **Join Class** names the selected student and offers the same code lookup and confirmation. Confirming saves that student’s membership and records the Admin action. Reloading restores an open dialog after account verification and clears the code field.
 
 ### Use an invitation link
 

@@ -4,7 +4,7 @@ import {useAcademicRecords} from '../../context/AcademicContext'
 import {isClassCode,normalizeClassCode} from '../../utils/classroom'
 import PageModal from '../ui/PageModal'
 
-export default function JoinClassDialog({onClose,onJoined}) {
+export default function JoinClassDialog({onClose,onJoined,studentName}) {
   const records = useAcademicRecords()
   const [code,setCode] = useState('')
   const [found,setFound] = useState(null)
@@ -31,7 +31,9 @@ export default function JoinClassDialog({onClose,onJoined}) {
   }
 
   return <PageModal title="Join Class" className="student-join-dialog" onClose={() => !busy && onClose()}>
-    <p>Enter the seven-character code from your instructor. Joining adds class membership without changing your registrar enrollment.</p>
+    {studentName
+      ? <p>Enter the instructor’s seven-character code. Confirming adds <strong>{studentName}</strong> to the class and records this Admin action.</p>
+      : <p>Enter the seven-character code from your instructor. Joining adds class membership without changing your registrar enrollment.</p>}
     <form onSubmit={event => { event.preventDefault(); void request('lookup') }}>
       <label className="form-label">Class code
         <input className="form-input" value={code} maxLength={20} disabled={Boolean(busy)} autoFocus
@@ -48,7 +50,7 @@ export default function JoinClassDialog({onClose,onJoined}) {
       <p>{found.instructor_name} / {found.block}</p>
       <p>{found.semester} / AY {found.academic_year}</p>
       {found.status === 'member' && <>
-        <p>You are already a member of this class.</p>
+        <p>{studentName ? `${studentName} is already a member of this class.` : 'You are already a member of this class.'}</p>
         <button className="btn btn-primary" onClick={() => onJoined(found)}>{found.course_id ? 'Open class' : 'Done'}</button>
       </>}
       {found.status === 'joinable' && <>
@@ -58,7 +60,7 @@ export default function JoinClassDialog({onClose,onJoined}) {
         </button>
       </>}
       {found.status === 'full' && <p role="status">This class is full. Ask your instructor for help.</p>}
-      {found.status === 'other_block' && <p role="status">You belong to another block of this course. Ask your instructor to move you.</p>}
+      {found.status === 'other_block' && <p role="status">{studentName ? `${studentName} belongs to another block of this course. Ask the instructor to move them.` : 'You belong to another block of this course. Ask your instructor to move you.'}</p>}
     </section>}
   </PageModal>
 }

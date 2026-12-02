@@ -16,9 +16,9 @@ Choose a person's row to open their academic view. The top-bar account menu iden
 
 ![Sample Admin · Student Home with Join Class](03-selected-student-view.png)
 
-On Student Home, **Join Class** explains that the student enters the instructor’s code from their own account. An open guidance dialog reappears when the selected account is verified again after reload.
+On Student Home, select **Join Class**. The dialog names the selected student. Enter the instructor’s code and choose **Find class**. Review the course, instructor, section and term, then choose **Confirm Join Class** to save the student’s membership. The Admin action is recorded. A reload restores the verified student’s dialog with an empty code field.
 
-![Join Class guidance for the selected student's support view](20-student-join-guidance.png)
+![Join Class form for the selected student in Admin support](20-student-join.png)
 
 Support views can inspect released materials and assessment questions, but do not record student access, start attempts, submit responses or appeal as the student. This preserves actual student activity in instructor statistics. The selected person's password and sign-in session are never shared or replaced. Account profile and credential editing requires returning to the admin account.
 

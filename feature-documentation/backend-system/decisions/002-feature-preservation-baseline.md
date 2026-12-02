@@ -487,3 +487,8 @@ Stream groups the class plan by week and opens authorized topic and tab referenc
 An uploaded assessment uses the assessment publication type, original private attachments and a required submission bin. It records completion through a scoped submission receipt. System question assessments keep their form, marking and score history, and can enable a supplemental bin. Topic participation counts unique active students in the selected block. The week and block schedule determine delivery unless the instructor sets a manual opening date.
 
 The Student Home Stream uses the shared topic modal with student publication records scoped to the active class. It lists work that has reached its opening time, keeps closed items available for permitted review, and reads completion from the existing personal records. Restoring a topic and its tab is navigation only. Student reads, starts and submissions continue through the existing academic operations.
+
+
+### 2 December 2026 · Admin joins a class for a selected student
+
+The owner authorizes verified System Admins in the selected Student Home view to use the instructor’s current class code. The normal lookup and deliberate confirmation operate in the verified student’s scope and retain Admin audit attribution. Code validity, class limits, term rules and same-course block restrictions remain enforced. Direct invitation links retain their own-student flow.

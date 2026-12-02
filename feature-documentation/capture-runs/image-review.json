@@ -7194,6 +7194,46 @@
       "reviewedAt": "2026-12-02T02:33:31+00:00",
       "captureRun": "2026-12-02T02-31-34-219Z-32d6c4a0",
       "method": "Opened the capture and checked the workbook controls, visible source fields, review feedback and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/01-select-account.png",
+      "sha256": "141981c2afa852121bba876b96f0d0e95fe75912df3f6d213faa5baa7d430629",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T04:01:07+00:00",
+      "captureRun": "2026-12-02T03-56-16-538Z-3bc0743c",
+      "method": "Opened the capture and checked the account picker, selected student name, class-code controls, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/02-filtered-account.png",
+      "sha256": "e0b20024d90004062c3be724af95f83582baa66a429ab31e741cdd74f896989a",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T04:01:07+00:00",
+      "captureRun": "2026-12-02T03-56-16-538Z-3bc0743c",
+      "method": "Opened the capture and checked the account picker, selected student name, class-code controls, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/03-selected-student-view.png",
+      "sha256": "66f3055e4cc51458571d6d0f013500e3e59db03e36a95c6070f4bd95220c02e5",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T04:01:07+00:00",
+      "captureRun": "2026-12-02T03-56-16-538Z-3bc0743c",
+      "method": "Opened the capture and checked the account picker, selected student name, class-code controls, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/04-dark-account-picker.png",
+      "sha256": "8c73f1a5925d3c18d267175adee078a4e06d784fa5e63d781cd05f3f7d72bfb5",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T04:01:07+00:00",
+      "captureRun": "2026-12-02T03-56-16-538Z-3bc0743c",
+      "method": "Opened the capture and checked the account picker, selected student name, class-code controls, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/20-student-join.png",
+      "sha256": "e3c7b73603d886dd74b6d9161790c4c4001f04b76467d0ebe7e63a8be13d6f62",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T04:01:07+00:00",
+      "captureRun": "2026-12-02T03-56-16-538Z-3bc0743c",
+      "method": "Opened the capture and checked the account picker, selected student name, class-code controls, and synthetic sample data."
     }
   ]
 }

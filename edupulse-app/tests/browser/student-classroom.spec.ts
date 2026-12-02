@@ -8,20 +8,35 @@ function trackCommands(page:Page){
  return commands
 }
 
-test('student support offers join guidance and restores it after verifying the same account', async ({page}) => {
+test('student support restores the empty join form and explicitly enrolls the verified selected account', async ({page}) => {
+ test.setTimeout(90_000)
  const fixture = await accountSupportUI(page)
  const student = supportAccounts[0]!
+ const commands: {action:string,code:string,subject?:string}[] = []
+ await page.route('**/api/ai?action=academic', async route => {
+  const request = route.request()
+  const input = request.method() === 'POST' ? request.postDataJSON() : null
+  if(input?.operation !== 'class-join') return route.fallback()
+  const {action,code} = input
+  commands.push({action,code,subject:request.headers()['x-edupulse-subject']})
+  if(action === 'join' && commands.filter(item => item.action === 'join').length === 1)
+   return route.fulfill({status:503,json:{error:{message:'The class action could not be confirmed. Retry with this student.'}}})
+  return route.fulfill({json:{status:action === 'lookup' ? 'joinable' : 'joined', course_code:'IT 102',course_title:'Programming',block:'A',academic_year:'2026-2027',semester:'1st Semester',instructor_name:'Synthetic Instructor',course_open:false}})
+ })
  await page.goto('/#/dashboard')
- await page.getByRole('button', {name: 'Open view', exact: true}).last().click()
+ await page.getByRole('button',{name:'Account menu',exact:true}).click()
+ await page.getByRole('button',{name:'Switch view',exact:true}).click()
+ await page.locator('.popover-content').getByRole('button',{name:/^Student\b/}).click()
  const picker = page.getByRole('dialog', {name: 'Choose student account'})
  await picker.getByRole('button', {name: 'View ' + student.name, exact: true}).click()
  const empty = page.getByRole('region', {name: 'No classes in this term'})
- await expect(empty).toContainText('Students can join with a class code')
+ await expect(empty).toContainText('Have a class code?')
  const trigger = page.getByRole('button', {name: 'Join Class', exact: true})
  await trigger.click()
  const dialog = page.getByRole('dialog', {name: 'Join Class', exact: true})
- await expect(dialog).toContainText('sign in to your own student account')
- await expect(dialog.getByRole('textbox')).toHaveCount(0)
+ await expect(dialog).toContainText('Confirming adds '+student.name)
+ const input = dialog.getByRole('textbox',{name:'Class code'})
+ await input.fill('K7M2QXP')
  const release = fixture.holdResolve()
  try {
   await page.reload({waitUntil: 'domcontentloaded'})
@@ -30,13 +45,22 @@ test('student support offers join guidance and restores it after verifying the s
  } finally {
   release()
  }
- await expect(dialog).toContainText('sign in to your own student account')
+ await expect(dialog).toContainText('Confirming adds '+student.name)
  await expect(page.getByRole('button', {name: 'Account menu', exact: true})).toHaveAttribute('title', student.name)
- await expect(dialog.getByRole('textbox')).toHaveCount(0)
- await dialog.getByRole('button', {name: 'Close Join Class'}).click()
- await expect(page).toHaveURL(/#\/dashboard$/)
- await expect(trigger).toBeVisible()
- expect(fixture.calls.filter(call => call.operation === 'class-join')).toHaveLength(0)
+ await expect(input).toHaveValue('')
+ expect(commands).toHaveLength(0)
+ await input.fill('K7M2QXP')
+ await dialog.getByRole('button',{name:'Find class',exact:true}).click()
+ await expect(dialog.getByRole('region',{name:'Class found'})).toContainText('IT 102 Programming')
+ expect(commands).toEqual([{action:'lookup',code:'K7M2QXP',subject:student.id}])
+ const confirm = dialog.getByRole('button',{name:'Confirm Join Class',exact:true})
+ await confirm.click()
+ await expect(dialog.getByRole('alert')).toContainText('Retry with this student')
+ await expect(input).toHaveValue('K7M2QXP')
+ await confirm.click()
+ await expect(dialog).toHaveCount(0)
+ await expect(page.getByText(student.name+'’s membership is saved.',{exact:false})).toBeVisible()
+ expect(commands.slice(1)).toEqual(Array.from({length:2},()=>({action:'join',code:'K7M2QXP',subject:student.id})))
  expect(fixture.calls.filter(call => call.operation === 'enter')).toHaveLength(1)
 })
 

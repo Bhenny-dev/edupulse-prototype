@@ -137,6 +137,36 @@ test('Admin support reads and manages the selected instructor class codes and an
   } finally { await db.close() }
 })
 
+test('verified Admin enrolls only the selected active student through the ordinary class-code rules', async () => {
+  const { db, ids, as, rpc, maintenance, parent } = await classroomDatabase()
+  const support = async (subject: string, action: string, code: string) =>
+    (await db.query<{ result: any }>('SELECT public.edupulse_support_action($1,$2,$3) result',
+      [subject, 'classroom.command', JSON.stringify({ operation: 'class-join', action, code })])).rows[0].result
+  try {
+    await maintenance()
+    await db.exec(await readFile('supabase/migrations/20261202034227_admin_student_class_join.sql', 'utf8'))
+    await as(0)
+    const a = await rpc('edupulse_class_code_command', { action: 'create', assignment: parent.record_key, block: 'A' })
+    const b = await rpc('edupulse_class_code_command', { action: 'create', assignment: parent.record_key, block: 'B' })
+    await as(4)
+    assert.equal((await support(ids[3], 'lookup', a.code)).status, 'joinable')
+    assert.equal((await support(ids[3], 'join', a.code)).status, 'joined')
+    assert.equal((await support(ids[3], 'join', a.code)).status, 'member')
+    assert.equal((await support(ids[3], 'lookup', b.code)).status, 'other_block')
+    await assert.rejects(support(ids[3], 'join', b.code), /already in IT 101 block A/)
+    await assert.rejects(support(ids[0], 'join', a.code), { code: '42501' })
+    assert.equal((await db.query<{ uid: string }>('SELECT auth.uid()::text uid')).rows[0].uid, ids[4])
+    await as(5)
+    await assert.rejects(support(ids[3], 'join', a.code), { code: '42501' })
+    await maintenance()
+    assert.deepEqual((await db.query('SELECT student_id::text FROM edupulse_private.class_joins')).rows, [{ student_id: ids[3] }])
+    assert.deepEqual((await db.query("SELECT DISTINCT actor_id::text,subject_id::text FROM public.edupulse_support_events WHERE operation='classroom.command'")).rows, [{ actor_id: ids[4], subject_id: ids[3] }])
+    await db.query("UPDATE auth.users SET banned_until=now()+interval '1 day' WHERE id=$1", [ids[5]])
+    await as(4)
+    await assert.rejects(support(ids[5], 'join', b.code), { code: '42501' })
+  } finally { await db.close() }
+})
+
 test('an instructor manages an automatically loaded class code; a registered student joins that class list once, and only through the code', async () => {
   const { db, ids, as, rpc, records, maintenance, parent } = await classroomDatabase(['A', 'B', 'C'])
   try {

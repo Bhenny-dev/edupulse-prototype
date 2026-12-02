@@ -243,3 +243,8 @@ Apply migration `20261201090000_staff_delivery_progress.sql` before deploying th
 ## Workbook course-load confirmation
 
 Apply migration `20261202020054_atomic_workbook_course_load_import.sql` before deploying the matching review dialog. The dialog sends a single authenticated command and keeps its receipt or failure visible. Verify the school-account deployment on the canonical alias and exercise retries without replaying a successful academic write.
+
+
+### Admin support class-code joining
+
+Apply migration `20261202034227_admin_student_class_join.sql` before deploying the matching client. Verify the canonical deployment, selected-account lookup and enrollment receipt, and reload without a second command.
