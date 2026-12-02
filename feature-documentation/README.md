@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | [2 December custom practice sessions](versions/2026-12-02-custom-practice-sessions.md) | Practice-only generation, feedback and session history | Course-week material selection and regenerated attempts. |
 | [2 December student Stream](versions/2026-12-02-student-stream/README.md) | One-column student feed with teaching-first assessment visibility | Desktop and phone browser checks. |
+| [2 December course practice](versions/2026-12-02-course-practice/README.md) | Course cards, per-session trends, and cited practice feedback | Course and session progress with verified teaching passages. |
 | [2 December Admin joins a class for a student](versions/2026-12-02-admin-student-class-join.md) | Verified Student Home lookup and enrollment | Audited enrollment and reload verification. |
 | [2 December workbook course loading](versions/2026-12-02-workbook-course-loads.md) | Workbook source matching and atomic course-load confirmation | Excel, database, browser and capture verification. |
 | [1 December course delivery progress](versions/2026-12-01-course-delivery-progress/README.md) | Course-level assessment submissions, material opens and combined progress | Staff browser, database authorization and capture checks. |

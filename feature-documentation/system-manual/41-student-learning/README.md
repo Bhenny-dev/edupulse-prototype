@@ -34,21 +34,26 @@ An uploaded assessment opens the original assignment file. In **Your work and co
 
 ## Practice Assessments
 
-On **Practice Assessments**, choose a **Course**, **Week**, and **Assessment format**. Select up to six delivered **Teaching materials**, then choose **Generate practice**. Available formats are **Multiple choice**, **True or false**, and **Identification**. Generation uses the connected AI provider and the selected teaching. Find instructor assessments in the course’s **Stream** and official results under **Scores**.
+Open a course card on **Practice Assessments**. Choose **Generate your first practice assessment** to begin, or choose **New practice session** if the course has saved sessions. Choose a **Week**, up to six delivered **Teaching materials**, an **Assessment format**, and the **Number of questions** (3–10). Select **Generate practice**. The connected AI provider uses the selected teaching to generate multiple-choice, true-or-false, or identification questions.
 
-![Practice course, week, format and material selection](22-practice-builder.png)
+![Practice course cards](25-practice-course-cards.png)
+![Week, format, item count and material selection inside a course](22-practice-builder.png)
 
-Answer all of the generated questions and select **Save practice attempt**. Identification answers are checked against the AI-generated accepted terms, with case and punctuation normalized. The result shows the practice score, correct and incorrect responses, expected answers, explanations, strengths, and areas to improve.
+Answer all questions and select **Save practice attempt**. The system grades against the AI-generated key, including accepted terms for identification. The result shows the score, your answer, the expected answer, and an explanation. Select **View source for question** to open a popover that highlights the verified passage and names its section or file location.
 
 ![A true-or-false practice attempt](04-practice-questions.png)
 ![Score and answer feedback after a practice attempt](23-practice-feedback.png)
 ![Practice feedback on a phone](24-phone-practice-feedback.png)
+![Highlighted teaching material passage in the reference popover](26-practice-reference.png)
+![Teaching material reference on a phone](28-phone-practice-reference.png)
 
-Open **Review result** in **Practice sessions** to revisit saved feedback. **Regenerate and retry** makes new questions from the session’s saved materials and format and adds the next attempt to the same history. If a source is no longer available in that version, start a new session with currently delivered materials. Reload restores an authorized practice or result dialog without generating or submitting again. Unsubmitted answers are cleared.
+Select **Open session** to see its progress chart and prior attempts. Choose **Review result** for a saved answer review or **Regenerate and retry** for fresh questions with the same materials, format, and item count. The course chart uses the earliest scored practice as its baseline and shows later scores in order. The topic bars count correct answers and the strengths board uses a 75% cutoff. Related Stream assessments show the student's recorded official score when available and give a recommendation based on shared teaching materials.
 
-![Practice sessions with scores for two attempts](05-practice-improvement.png)
+![Session progress chart after two scored attempts](05-practice-improvement.png)
+![Progress across the selected course](27-practice-course-progress.png)
+![Related Stream assessments and study recommendations](29-practice-recommendations.png)
 
-**Practice from a finished quiz** and **Mock quiz from advanced reading** create self-practice from those shortcuts. Previously saved practice sets can still be opened, and earlier scores without item-level feedback remain available in history.
+Find **Practice from a finished quiz** and **Mock quiz from advanced reading** under **More ways to practise** for the selected course. Older scores remain in history. Reload restores an authorized course, session, result or reference without regenerating or submitting. Unsubmitted answers clear on reload. Official assessments and grades stay in **Stream** and **Scores**.
 
 ![Course summaries on a phone](06-phone-courses.png)
 

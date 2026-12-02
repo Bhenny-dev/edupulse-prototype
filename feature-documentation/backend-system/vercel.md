@@ -253,3 +253,5 @@ Apply migration `20261202034227_admin_student_class_join.sql` before deploying t
 ### Custom practice sessions
 
 Apply migration `20261202062938_custom_practice_sessions.sql` before deploying the matching practice page. The current AI provider generates structured questions with an explanation and private marking key. Verify delivery-aware generation, saved feedback and grouped retries from the canonical deployment.
+
+Apply `20261202075741_cited_course_practice.sql` before deploying the course-first practice view. Verify restored course and session dialogs, grading against private keys, and a highlighted citation opened from a saved attempt.

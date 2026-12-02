@@ -57,14 +57,16 @@ test('the practice generator sends only selected teaching to the provider and pe
  t.after(()=>env.forEach((key,index)=>{if(old[index]===undefined)delete process.env[key];else process.env[key]=old[index]}))
  process.env.SUPABASE_URL='https://practice.example.invalid'
  process.env.SUPABASE_PUBLISHABLE_KEY='sb_publishable_synthetic'
- const selected={format:'true_false' as const,materials:[reading,other].map(item=>({publication:item.id,version:item.source_version}))}
+ const selected={format:'true_false' as const,itemCount:6,materials:[reading,other].map(item=>({publication:item.id,version:item.source_version}))}
  const owner={id:'student',role:'student' as const,local:false,supportActor:'admin',token:'synthetic-admin'}
  let providerCalls=0
+ let invalidQuote=false
+ const uploaded={...other,content:{readableTeaching:false,attachments:[{path:'teacher/arrays.txt',name:'arrays.txt'}]}}
  t.mock.method(globalThis,'fetch',async (url:RequestInfo|URL,init?:RequestInit)=>{
   const target=String(url)
   const input=init?.body?JSON.parse(String(init.body)):null
   if(target.includes('/rpc/edupulse_support_action')){
-   if(input.operation==='academic.read')return Response.json({publications,attempts})
+   if(input.operation==='academic.read')return Response.json({publications:publications.map(item=>item===other?uploaded:item),attempts})
    if(input.operation==='submission_receipts')return Response.json([])
    assert.equal(input.operation,'practice.command')
    assert.equal(input.input.operation,'create')
@@ -72,17 +74,25 @@ test('the practice generator sends only selected teaching to the provider and pe
    assert.equal(input.input.adminTest,true)
    assert.deepEqual(input.input.questions[0].options,['True','False'])
    assert.equal(input.input.questions[0].correctIndex,1)
+   assert.equal(input.input.questions.length,6)
+   assert.deepEqual(input.input.questions[0].citation,{publication:reading.id,version:reading.source_version,title:'Loops',section:'Section 1 · Loops',quote:'A loop repeats while its condition holds.',before:'',after:''})
    return Response.json({id:'saved',title:'Loops and arrays'})
   }
+  if(target.includes('/storage/v1/object/') && target.endsWith('/arrays.txt'))return new Response('An array stores values by index.')
   assert.equal(target,'https://api.openai.com/v1/chat/completions')
   providerCalls++
   const prompt=JSON.parse(input.messages.find((message:{role:string})=>message.role==='user').content)
   assert.deepEqual(prompt.teaching.map((entry:{title:string})=>entry.title),['Loops','Arrays'])
+  assert.equal(prompt.teaching[1].passages[0].text,'An array stores values by index.')
   assert.ok(!JSON.stringify(prompt).includes(quiz.content.questions[0].text))
-  return Response.json({choices:[{message:{content:JSON.stringify({title:'Loops and arrays',questions:[0,1,2].map(i=>({text:'A distinct practice statement '+i,topic:'Loops',explanation:'Use the loop condition.',correct:i>0}))})}}]})
+  return Response.json({choices:[{message:{content:JSON.stringify({title:'Loops and arrays',questions:Array.from({length:6},(_,i)=>({text:'A distinct practice statement '+i,topic:'Loops',explanation:'Use the loop condition.',correct:i>0,
+   evidence:{passage:'1.1',quote:invalidQuote?'This quotation was invented.':'A loop repeats while its condition holds.'}}))})}}]})
  })
  const result=await practiceRequest(owner,{operation:'customize',context:selected,adminTest:true},
   {provider:'openai',model:'gpt-4o-mini',apiKey:'synthetic',id:'demo',owner:'admin',expires:Date.now()+60_000})
  assert.deepEqual(result,{id:'saved',title:'Loops and arrays'})
  assert.equal(providerCalls,1)
+ invalidQuote=true
+ await assert.rejects(practiceRequest(owner,{operation:'customize',context:selected,adminTest:true},
+  {provider:'openai',model:'gpt-4o-mini',apiKey:'synthetic',id:'demo',owner:'admin',expires:Date.now()+60_000}),/could not be found/)
 })

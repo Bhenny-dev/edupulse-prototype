@@ -399,3 +399,5 @@ Migration `20261202020054_atomic_workbook_course_load_import.sql` lets the manag
 ### Custom practice sessions
 
 Migration `20261202062938_custom_practice_sessions.sql` adds practice context, session grouping and submitted feedback to the existing practice tables. The database rechecks every material version against the student’s course and delivery window. Grading compares submitted answers with private AI-generated keys and persists the score and explanations in practice attempts. Regeneration verifies the same selections and session owner. Official attempts and scores use their existing tables.
+
+Migration `20261202075741_cited_course_practice.sql` validates the configured item count, stores per-item passage evidence with the private practice key, and reveals evidence on the saved attempt. The API matches quotes against the selected teaching text or isolated file extraction before saving. The student publication projection supplies eligible material IDs for scheduled or closed assessment comparisons while retaining its existing question and attachment boundaries.

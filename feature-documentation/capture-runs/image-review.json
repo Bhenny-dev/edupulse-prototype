@@ -7386,6 +7386,134 @@
       "reviewedAt": "2026-12-02T07:36:55+00:00",
       "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
       "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/04-practice-questions.png",
+      "sha256": "0c217a188a0be20b0ef0afaa82ed1872e850a3632bbbbe32306ec234fff22239",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:21:12+00:00",
+      "captureRun": "2026-12-02T08-19-45-019Z-7f675f58",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/05-practice-improvement.png",
+      "sha256": "23f00f6851977784896549e7354cfa0a39d141e39a898660a0a4cb384418dfe9",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:21:12+00:00",
+      "captureRun": "2026-12-02T08-19-45-019Z-7f675f58",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/22-practice-builder.png",
+      "sha256": "49456c28de10f9d51b2b1413e291b95c60fdba15c25b5d14362c56edf7d04678",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:21:12+00:00",
+      "captureRun": "2026-12-02T08-19-45-019Z-7f675f58",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/23-practice-feedback.png",
+      "sha256": "da50c2a6cbd9c18fb0fa856674bdfc7f7bfd9f70e2bc418648c2bb0a0b27d87c",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:21:12+00:00",
+      "captureRun": "2026-12-02T08-19-45-019Z-7f675f58",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/24-phone-practice-feedback.png",
+      "sha256": "392cf311b2d9788d7d743f92f549d9a5fefc5ad4e51cf2d412f48ef9000300c4",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:21:12+00:00",
+      "captureRun": "2026-12-02T08-19-45-019Z-7f675f58",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/25-practice-course-cards.png",
+      "sha256": "8cfeda47adf624c0daff9332fa644eccc521540bcdc7f5b2a45f2fb8e6d90dad",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:21:12+00:00",
+      "captureRun": "2026-12-02T08-19-45-019Z-7f675f58",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/26-practice-reference.png",
+      "sha256": "3265e5e98b15b26972563726d1d0e3d8006225729db6f2ef1a531b7b86bb9a76",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:21:12+00:00",
+      "captureRun": "2026-12-02T08-19-45-019Z-7f675f58",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/27-practice-course-progress.png",
+      "sha256": "b82b68a4b116b1810445ea47c4c19e3f2874d166ca87f684f755b736a9fe106b",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:21:12+00:00",
+      "captureRun": "2026-12-02T08-19-45-019Z-7f675f58",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/28-phone-practice-reference.png",
+      "sha256": "075b3e3b387ec06905e4f42e1261fa7d9e39cbe582573e26244434b3a6b26768",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:21:12+00:00",
+      "captureRun": "2026-12-02T08-19-45-019Z-7f675f58",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/29-practice-recommendations.png",
+      "sha256": "92d07c538a04f137fbd97267e97bc3f9cdde413990cba66f669fbeec5878c905",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:21:12+00:00",
+      "captureRun": "2026-12-02T08-19-45-019Z-7f675f58",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/04-practice-questions.png",
+      "sha256": "65c8600fa7287ed89831d9f77e9ee9ee12c7739dc688d5a24049a9296b8c8066",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:24:14+00:00",
+      "captureRun": "2026-12-02T08-22-40-745Z-41cce653",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/23-practice-feedback.png",
+      "sha256": "5f681ebdd3845f9fbf8d6d2c1db8bec91b30e10d6867a1066f67fc023be6ef79",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:24:14+00:00",
+      "captureRun": "2026-12-02T08-22-40-745Z-41cce653",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/25-practice-course-cards.png",
+      "sha256": "db526209be15be4af9ca7a444c782f6dc2d68effab44319a160933a3e972c126",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:24:14+00:00",
+      "captureRun": "2026-12-02T08-22-40-745Z-41cce653",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/26-practice-reference.png",
+      "sha256": "5c1374fdfe491e731cda8ed7747264a774a03fbb8737e23de7813244ef41a275",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:24:14+00:00",
+      "captureRun": "2026-12-02T08-22-40-745Z-41cce653",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/27-practice-course-progress.png",
+      "sha256": "4a010f7a3698512511efec1f81f2206ab9c86c1da7ac39c05a3d418ffc2947c6",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:24:14+00:00",
+      "captureRun": "2026-12-02T08-22-40-745Z-41cce653",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/29-practice-recommendations.png",
+      "sha256": "da497dd18d8c4d86f9f1cbca5a996e5aec6bc2aacd7cd2800d9fb733f958e83e",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T08:24:14+00:00",
+      "captureRun": "2026-12-02T08-22-40-745Z-41cce653",
+      "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
     }
   ]
 }

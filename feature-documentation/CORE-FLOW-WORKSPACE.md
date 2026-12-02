@@ -743,3 +743,7 @@ T16.4 keeps the original PDF page reader and restores it on reload for the curre
 
 
 2 December 2026. Practice Assessments holds self-practice only. Students select one course week, delivered materials and a format. Saved sessions retain the selection, private generated keys, scores and answer feedback. Regeneration writes a new variant into the same session. Official assessments remain in the course. [Manual 41](system-manual/41-student-learning/README.md#practice-assessments).
+
+| G6 task | Acceptance | Evidence | Stage |
+| --- | --- | --- | --- |
+| Course practice dashboard | Start from a course. Show scored baselines, course and session charts, topic progress, and feedback linked to the source passage. | Desktop and phone practice browser scenarios and captures, provider and database regression tests, and production-schema migration rehearsal | Complete |

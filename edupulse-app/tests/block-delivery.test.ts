@@ -58,13 +58,13 @@ test('block delivery persists with revision guards and enforces RLS, files, read
   const snapshot={syllabi:[{id:'s1',courseCode:'IT 102',courseTitle:'Programming',status:'active',courseInfo:{academicYear:'2026-2027',periodOffered:'1'},approvedFile:{approvalAttested:true},courseOutline:[1,2].map(week=>({week,contents:['Variables'],ilos:'Explain named values'}))}],content:{
    legacy:{syllabusId:'s1',week:1,type:'material',status:'checked',content:{title:'Legacy lesson',sections:[{heading:'Legacy',body:'Retained original delivery.'}]}},
    material:{syllabusId:'s1',week:1,type:'material',status:'draft',content:{title:'Scheduled lesson',attachments:[{path}],sections:[{heading:'Variables',body:'A variable stores a value.'}],ai:{private:'teacher-only'}}},
-   quiz:{syllabusId:'s1',week:1,type:'assessment',status:'draft',content:{title:'Scheduled quiz',assessmentPolicy:{maxAttempts:3,durationSeconds:600},questions:[1,2,3].map(i=>({text:`Variable statement ${i}`,type:'true_false',options:['True','False'],correctIndex:0,topic:'Variables'}))}},
+   quiz:{syllabusId:'s1',week:1,type:'assessment',status:'draft',content:{title:'Scheduled quiz',coverage:{materialIds:['legacy','material']},assessmentPolicy:{maxAttempts:3,durationSeconds:600},questions:[1,2,3].map(i=>({text:`Variable statement ${i}`,type:'true_false',options:['True','False'],correctIndex:0,topic:'Variables'}))}},
   },registrations:[]}
   let revision=0
   const save=async()=>{const r=await db.query('SELECT public.edupulse_save_workspace($1,$2)',[revision,JSON.stringify(snapshot)]);revision++;return r}
   await as(0);await save();snapshot.content.legacy.status='published';await save()
   const legacyBefore=(await db.query('SELECT to_jsonb(p) value FROM public.edupulse_publications p')).rows
-  await db.exec('RESET ROLE');await db.exec(await readFile('supabase/migrations/20261115220621_block_week_delivery_schedule.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261127090000_practice_from_finished_quiz.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261127090001_delivered_assessment_instructor_key.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261127100000_advanced_reading_mock_quiz.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261128000000_automatic_material_reading_progress.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261202062938_custom_practice_sessions.sql','utf8'));await as(0)
+  await db.exec('RESET ROLE');await db.exec(await readFile('supabase/migrations/20261115220621_block_week_delivery_schedule.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261127090000_practice_from_finished_quiz.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261127090001_delivered_assessment_instructor_key.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261127100000_advanced_reading_mock_quiz.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261128000000_automatic_material_reading_progress.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261202062938_custom_practice_sessions.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261202075741_cited_course_practice.sql','utf8'));await as(0)
   assert.deepEqual((await db.query("SELECT to_jsonb(p)-'delivery_mode' value FROM public.edupulse_publications p")).rows,legacyBefore,'DDL leaves all existing publications and versions intact')
   await save()
   snapshot.content.material.status='checked';snapshot.content.quiz.status='checked';await save()
@@ -131,6 +131,18 @@ test('block delivery persists with revision guards and enforces RLS, files, read
   const tfGrade=await rpc('edupulse_practice_action',{operation:'submit',set:tf.id,submission:'8a847126-11ed-4350-ae31-031e8e767002',responses:[0,1,0]})
   assert.equal(tfGrade.score,2)
   assert.deepEqual(tfGrade.feedback[1].expected,['True'])
+  const citation={...ref,title:material.title,section:'Section 1',quote:'A verified passage from the teaching material.',before:'',after:''}
+  const cited={...custom,context:{...custom.context,itemCount:6},
+    questions:Array.from({length:6},(_,i)=>({text:'Identify cited concept '+i,topic:'Teaching concept',explanation:'The passage explains the concept.',accepted:['Term '+i],citation}))}
+  await assert.rejects(rpc('edupulse_practice_action',{...cited,questions:cited.questions.slice(0,5)}),{code:'22023'})
+  await assert.rejects(rpc('edupulse_practice_action',{...cited,questions:cited.questions.map(q=>({...q,citation:{...citation,publication:quiz.id}}))}),{code:'22023'})
+  const citedSet=await rpc('edupulse_practice_action',cited)
+  assert.equal(citedSet.context.itemCount,6)
+  assert.equal(citedSet.questions[0].citation,undefined)
+  const citedGrade=await rpc('edupulse_practice_action',{operation:'submit',set:citedSet.id,submission:'8a847126-11ed-4350-ae31-031e8e767003',
+    responses:Array.from({length:6},(_,i)=>'Term '+i)})
+  assert.equal(citedGrade.score,6)
+  assert.deepEqual(citedGrade.feedback[0].citation,citation)
   assert.equal((await db.query('SELECT 1 FROM public.edupulse_attempts')).rows.length,0,'practice never creates an official attempt')
   const scroll=async(progress:number,version=material.source_version)=>
    (await db.query<{value:{scroll_percent:number;sections_read:number;completed_at:string|null}}>('SELECT public.edupulse_save_material_scroll($1,$2,$3) value',[material.id,version,progress])).rows[0].value
@@ -153,7 +165,11 @@ test('block delivery persists with revision guards and enforces RLS, files, read
   for(const [i,state] of [[5,'scheduled'],[6,'closed']] as const){
    await as(i)
    assert.equal((await db.query('SELECT * FROM public.edupulse_publications')).rows.length,1,'only legacy content is directly readable')
-   const locked=(await list()).find(p=>p.id===material.id);assert.equal(locked.delivery_state,state);assert.equal(locked.content,null)
+   const studentPublications=await list()
+   const locked=studentPublications.find(p=>p.id===material.id);assert.equal(locked.delivery_state,state);assert.equal(locked.content,null)
+   const lockedQuiz=studentPublications.find(p=>p.id===quiz.id)
+   assert.equal(lockedQuiz.content,null)
+   assert.deepEqual(lockedQuiz.practice_material_ids,[pubs.find(p=>p.title==='Legacy lesson').id])
    assert.equal((await db.query('SELECT * FROM storage.objects')).rows.length,0,'locked teaching bytes remain private')
    await assert.rejects(scroll(50),{code:'42501'});await assert.rejects(action('open'),{code:'42501'});await assert.rejects(assess('start'),{code:'42501'})
    await assert.rejects(db.query('SELECT public.edupulse_read_material_section($1,$2,0)',[material.id,material.source_version]),{code:'42501'})

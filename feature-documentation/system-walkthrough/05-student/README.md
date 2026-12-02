@@ -28,7 +28,7 @@ In the enrolled class, **Stream** lists announcements and weekly topics in one c
 
 ![Saved practice session and scores for two attempts](../../system-manual/41-student-learning/05-practice-improvement.png)
 
-**Practice Assessments** lets you select a course, week, format, and delivered materials. After completing a practice, review the score, answer key, strengths and areas to improve. Regenerate from the same session to compare attempts. Official assessments and scores are available in the enrolled class. [Manual 41](../../system-manual/41-student-learning/README.md#practice-assessments) shows generation, attempts and progress.
+**Practice Assessments** starts with course cards. Open a course and choose the week, materials, format, and question count. Course and session views show score charts and topic progress from completed practice. The answer review opens the exact teaching passage, and the course compares practice with Stream assessments that cover the same material. [Manual 41](../../system-manual/41-student-learning/README.md#practice-assessments) shows generation, references and progress.
 
 ## 4–7. My Performance
 

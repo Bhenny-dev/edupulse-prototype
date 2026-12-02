@@ -30,6 +30,8 @@ test('practice from a finished quiz lists only submitted quizzes, sends the quiz
  const fixture=await studentLearningUI(page),quiz=fixture.store.records.publications.find((p:any)=>p.id===fixture.store.records.attempts[0].publication_id)!
  expect(quiz.type).toBe('assessment')
  await page.goto('/#/assessment');await expect(page.getByRole('heading',{name:'Practice Assessments',exact:true})).toBeVisible()
+ await page.getByRole('button',{name:/^Open practice for IT 102/}).click()
+ await page.getByText('More ways to practise',{exact:true}).click()
  const picker=page.getByRole('combobox',{name:'Finished quiz',exact:true}),generate=page.getByRole('button',{name:'Generate practice on the same topics',exact:true})
  await expect(generate).toBeDisabled()
  await expect(picker.locator('option')).toHaveCount(2)
@@ -38,6 +40,7 @@ test('practice from a finished quiz lists only submitted quizzes, sends the quiz
  expect(fixture.commands.find((c:any)=>c.operation==='generate')).toEqual({operation:'generate',source:'assessment',publication:quiz.id,version:quiz.source_version})
  fixture.store.records.attempts.length=0
  await page.reload({waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Close practice',exact:true}).click()
+ await page.getByText('More ways to practise',{exact:true}).click()
  await expect(picker).toBeDisabled();await expect(generate).toBeDisabled()
  await expect(page.getByText('Submit an instructor quiz first. It then appears here for practice.',{exact:true})).toBeVisible()
 })
@@ -45,11 +48,14 @@ test('mock quizzes list only reading marked as advanced, send that source and ex
  const fixture=await studentLearningUI(page),readings=fixture.store.records.publications.filter((p:any)=>p.type!=='assessment'&&p.content)
  expect(readings.length).toBeGreaterThan(0)
  await page.goto('/#/assessment');await expect(page.getByRole('heading',{name:'Practice Assessments',exact:true})).toBeVisible()
+ await page.getByRole('button',{name:/^Open practice for IT 102/}).click()
+ await page.getByText('More ways to practise',{exact:true}).click()
  const picker=page.getByRole('combobox',{name:'Advanced reading',exact:true}),generate=page.getByRole('button',{name:'Generate mock quiz',exact:true})
  await expect(picker).toBeDisabled();await expect(generate).toBeDisabled()
  await expect(page.getByText('Your instructors have not delivered reading marked as advanced yet. Mock quizzes appear here when they do.',{exact:true})).toBeVisible()
  const marked=readings[0];marked.content={...marked.content,advancedReading:true}
  await page.reload({waitUntil:'domcontentloaded'})
+ await page.getByText('More ways to practise',{exact:true}).click()
  await expect(picker.locator('option')).toHaveCount(2)
  await picker.selectOption(marked.id);await generate.click()
  await expect(page.getByRole('button',{name:'Save practice attempt',exact:true})).toBeVisible()

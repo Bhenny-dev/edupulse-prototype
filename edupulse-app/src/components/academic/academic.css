@@ -134,3 +134,19 @@
 .practice-result-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: .65rem; }
 .practice-result-row progress { flex: 1 1 7rem; }
 .practice-feedback { display: grid; gap: 1rem; padding-inline-start: 1.5rem; margin: 1rem 0; }
+.practice-course-toolbar, .practice-trend-summary, .practice-session-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem;
+}
+.practice-course-toolbar { margin-bottom: 1rem; }
+.practice-session-row { justify-content: space-between; padding: .875rem 0; border-bottom: 1px solid var(--gray-200); }
+.practice-session-row:last-child { border-bottom: 0; }
+.practice-session-row h3 { margin: 0 0 .25rem; }
+.practice-chart { min-width: 0; width: 100%; }
+.practice-evaluation { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(19rem,100%),1fr)); gap: 1rem; }
+.practice-topic-list { display: grid; gap: .65rem; padding-inline-start: 1rem; }
+.practice-topic-list p { margin: .25rem 0; }
+.practice-topic-progress { display: grid; gap: .35rem; margin-bottom: .75rem; overflow-wrap: anywhere; }
+.practice-presets > summary { cursor: pointer; margin-bottom: 1rem; }
+.practice-reference { width: min(38rem,calc(100vw - 2rem)); padding: 1.25rem; }
+.practice-reference blockquote { margin: 1rem 0; padding: .75rem; border-inline-start: 3px solid var(--sky-500); overflow-wrap: anywhere; }
+.practice-reference mark { background: var(--amber-100); color: var(--amber-900); }

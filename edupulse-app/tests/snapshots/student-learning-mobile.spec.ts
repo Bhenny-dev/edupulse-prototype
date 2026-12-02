@@ -6,5 +6,8 @@ test('phone course tabs and full assessment dialog',async({page})=>{await course
 
 test('phone practice session result',async({page})=>{
  test.setTimeout(150000)
- await practiceSessionScene(page,async name=>{if(name==='23-practice-feedback')await page.screenshot({path:'../feature-documentation/system-manual/41-student-learning/24-phone-practice-feedback.png',animations:'disabled'})})
+ await practiceSessionScene(page,async name=>{
+  const file=name==='23-practice-feedback'?'24-phone-practice-feedback':name==='26-practice-reference'?'28-phone-practice-reference':null
+  if(file)await page.screenshot({path:`../feature-documentation/system-manual/41-student-learning/${file}.png`,animations:'disabled'})
+ })
 })
