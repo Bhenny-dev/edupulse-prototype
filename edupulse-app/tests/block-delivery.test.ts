@@ -64,7 +64,7 @@ test('block delivery persists with revision guards and enforces RLS, files, read
   const save=async()=>{const r=await db.query('SELECT public.edupulse_save_workspace($1,$2)',[revision,JSON.stringify(snapshot)]);revision++;return r}
   await as(0);await save();snapshot.content.legacy.status='published';await save()
   const legacyBefore=(await db.query('SELECT to_jsonb(p) value FROM public.edupulse_publications p')).rows
-  await db.exec('RESET ROLE');await db.exec(await readFile('supabase/migrations/20261115220621_block_week_delivery_schedule.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261127090000_practice_from_finished_quiz.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261127090001_delivered_assessment_instructor_key.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261127100000_advanced_reading_mock_quiz.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261128000000_automatic_material_reading_progress.sql','utf8'));await as(0)
+  await db.exec('RESET ROLE');await db.exec(await readFile('supabase/migrations/20261115220621_block_week_delivery_schedule.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261127090000_practice_from_finished_quiz.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261127090001_delivered_assessment_instructor_key.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261127100000_advanced_reading_mock_quiz.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261128000000_automatic_material_reading_progress.sql','utf8'));await db.exec(await readFile('supabase/migrations/20261202062938_custom_practice_sessions.sql','utf8'));await as(0)
   assert.deepEqual((await db.query("SELECT to_jsonb(p)-'delivery_mode' value FROM public.edupulse_publications p")).rows,legacyBefore,'DDL leaves all existing publications and versions intact')
   await save()
   snapshot.content.material.status='checked';snapshot.content.quiz.status='checked';await save()
@@ -107,6 +107,31 @@ test('block delivery persists with revision guards and enforces RLS, files, read
   await as(3)
   assert.equal((await db.query('SELECT * FROM public.edupulse_delivery_schedules')).rows.length,1)
   assert.equal((await list()).find(p=>p.id===material.id).delivery_state,'open')
+  const ref={publication:material.id,version:material.source_version}
+  const custom={operation:'create',...ref,title:'Identification practice',context:{format:'identification',materials:[ref]},
+    questions:[0,1,2].map(i=>({text:'Identify the concept '+i,topic:'Concept '+i,explanation:'A source-supported explanation.',accepted:['Topic '+i,'Term '+i]}))}
+  const set=await rpc('edupulse_practice_action',custom)
+  assert.ok(set.session_id)
+  assert.deepEqual(set.context.materials,[{...ref,title:material.title,week:material.week}])
+  assert.equal(set.questions[0].accepted,undefined)
+  assert.equal(set.questions[0].explanation,undefined)
+  const payload={operation:'submit',set:set.id,submission:'8a847126-11ed-4350-ae31-031e8e767000',responses:['TERM 0!','Unknown','Topic 2']}
+  const savedPractice=await rpc('edupulse_practice_action',payload)
+  assert.equal(savedPractice.score,2)
+  assert.deepEqual(savedPractice.feedback.map((row:any)=>row.correct),[true,false,true])
+  assert.deepEqual(savedPractice.feedback[1].expected,['Topic 1','Term 1'])
+  assert.deepEqual(await rpc('edupulse_practice_action',payload),savedPractice)
+  const variant=await rpc('edupulse_practice_action',{...custom,retry:set.id,questions:custom.questions.map(q=>({...q,text:'Try identifying '+q.text}))})
+  assert.equal(variant.session_id,set.session_id)
+  assert.notEqual(variant.id,set.id)
+  const otherRef={publication:quiz.id,version:quiz.source_version}
+  await assert.rejects(rpc('edupulse_practice_action',{...custom,context:{...custom.context,materials:[ref,otherRef]}}),{code:'42501'})
+  await assert.rejects(rpc('edupulse_practice_action',{...custom,context:{...custom.context,materials:[ref,ref]}}),{code:'42501'})
+  const tf=await rpc('edupulse_practice_action',{...custom,context:{...custom.context,format:'true_false'},questions:custom.questions.map(q=>({...q,options:['True','False'],correctIndex:0}))})
+  const tfGrade=await rpc('edupulse_practice_action',{operation:'submit',set:tf.id,submission:'8a847126-11ed-4350-ae31-031e8e767002',responses:[0,1,0]})
+  assert.equal(tfGrade.score,2)
+  assert.deepEqual(tfGrade.feedback[1].expected,['True'])
+  assert.equal((await db.query('SELECT 1 FROM public.edupulse_attempts')).rows.length,0,'practice never creates an official attempt')
   const scroll=async(progress:number,version=material.source_version)=>
    (await db.query<{value:{scroll_percent:number;sections_read:number;completed_at:string|null}}>('SELECT public.edupulse_save_material_scroll($1,$2,$3) value',[material.id,version,progress])).rows[0].value
   await assert.rejects(scroll(50),{code:'42501'})

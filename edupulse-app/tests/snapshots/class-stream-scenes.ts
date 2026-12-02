@@ -163,8 +163,7 @@ export async function deliveredAssessmentScene(page: Page) {
 
 export async function matchingResponseScene(page: Page) {
   const fixture = await deliveredAssessmentUI(page, 'student')
-  await page.goto('/#/assessment')
-  await page.getByRole('button', { name: 'Open assessment', exact: true }).nth(1).click()
+  await page.goto('/#/courseware?course='+fixture.course.id+'&item='+fixture.application.id)
   const dialog = page.getByRole('dialog', { name: fixture.application.title })
   await dialog.getByRole('button', { name: 'Start assessment' }).click()
   await connectMatchingPairs(dialog, true)

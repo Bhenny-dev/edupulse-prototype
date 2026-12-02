@@ -34,4 +34,4 @@ The Dean now uses **Course**, **Instructors** and **Students** for read-only cou
 
 ## Current authenticated student learning
 
-[Manual 41](../41-student-learning/README.md) supersedes the earlier flat courseware and assessment list instructions: My Courses has instructor-labelled enrollment cards, and Practice Assessments has separate repeatable self-practice and instructor baselines. Material reading no longer waits for its first-open receipt. The verified Admin can use labelled student actions directly, without a separate demonstration checkbox. Performance keeps raw assessment and material-access history.
+[Manual 41](../41-student-learning/README.md) supersedes the earlier flat courseware and assessment list instructions: My Courses has instructor-labelled enrollment cards, and Practice Assessments has AI-generated self-practice sessions, feedback and repeat progress. Material reading no longer waits for its first-open receipt. The verified Admin can use labelled student actions directly, without a separate demonstration checkbox. Performance keeps raw assessment and material-access history.

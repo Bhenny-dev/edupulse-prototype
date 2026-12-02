@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {finishedQuizSource,finishedQuizPrompt,repeatsOfficial} from '../server/domains/practice.js'
+import {finishedQuizSource,finishedQuizPrompt,repeatsOfficial,selectedPracticeMaterials,practiceInput,practiceRequest} from '../server/domains/practice.js'
 
 const hex=(n:number)=>String(n).repeat(32).slice(0,32)
 const reading={id:hex(1),source_version:hex(2),course_id:'c1',week:3,type:'material',active:true,title:'Loops',content:{title:'Loops',sections:[{heading:'Loops',body:'A loop repeats while its condition holds.'}]}}
@@ -37,4 +37,52 @@ test('an unlinked quiz falls back to its week, and a generated quiz that repeats
  assert.equal(repeatsOfficial(quiz,fresh),false)
  assert.equal(repeatsOfficial(quiz,{questions:[...fresh.questions.slice(0,2),{text:'which loop runs at least once before its test'}]}),true)
  assert.equal(repeatsOfficial(quiz,{questions:[{text:'Q1. What stops a while loop that counts to ten? Explain.'}]}),true)
+})
+
+test('practice context accepts only current readable materials in the same course and week',()=>{
+ const ref=(publication:typeof reading)=>({publication:publication.id,version:publication.source_version})
+ const context={format:'identification' as const,materials:[ref(reading),ref(other)]}
+ assert.deepEqual(selectedPracticeMaterials(publications,context),[reading,other])
+ for(const item of [closed,{...other,week:4},{...other,course_id:'elsewhere'},{...other,type:'assessment'},
+   {...other,content:{...other.content,submissionOnly:true}},{...other,delivery_mode:'block_schedule',delivery_open_at:'2099-01-01'}]){
+  assert.equal(selectedPracticeMaterials([reading,item],context),null)
+ }
+ assert.equal(selectedPracticeMaterials(publications,{...context,materials:[ref(reading),ref(reading)]}),null)
+ assert.ok(practiceInput.safeParse({operation:'customize',context}).success)
+})
+
+test('the practice generator sends only selected teaching to the provider and persists validated format questions',async t=>{
+ const env=['SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY'] as const
+ const old=env.map(key=>process.env[key])
+ t.after(()=>env.forEach((key,index)=>{if(old[index]===undefined)delete process.env[key];else process.env[key]=old[index]}))
+ process.env.SUPABASE_URL='https://practice.example.invalid'
+ process.env.SUPABASE_PUBLISHABLE_KEY='sb_publishable_synthetic'
+ const selected={format:'true_false' as const,materials:[reading,other].map(item=>({publication:item.id,version:item.source_version}))}
+ const owner={id:'student',role:'student' as const,local:false,supportActor:'admin',token:'synthetic-admin'}
+ let providerCalls=0
+ t.mock.method(globalThis,'fetch',async (url:RequestInfo|URL,init?:RequestInit)=>{
+  const target=String(url)
+  const input=init?.body?JSON.parse(String(init.body)):null
+  if(target.includes('/rpc/edupulse_support_action')){
+   if(input.operation==='academic.read')return Response.json({publications,attempts})
+   if(input.operation==='submission_receipts')return Response.json([])
+   assert.equal(input.operation,'practice.command')
+   assert.equal(input.input.operation,'create')
+   assert.deepEqual(input.input.context, selected)
+   assert.equal(input.input.adminTest,true)
+   assert.deepEqual(input.input.questions[0].options,['True','False'])
+   assert.equal(input.input.questions[0].correctIndex,1)
+   return Response.json({id:'saved',title:'Loops and arrays'})
+  }
+  assert.equal(target,'https://api.openai.com/v1/chat/completions')
+  providerCalls++
+  const prompt=JSON.parse(input.messages.find((message:{role:string})=>message.role==='user').content)
+  assert.deepEqual(prompt.teaching.map((entry:{title:string})=>entry.title),['Loops','Arrays'])
+  assert.ok(!JSON.stringify(prompt).includes(quiz.content.questions[0].text))
+  return Response.json({choices:[{message:{content:JSON.stringify({title:'Loops and arrays',questions:[0,1,2].map(i=>({text:'A distinct practice statement '+i,topic:'Loops',explanation:'Use the loop condition.',correct:i>0}))})}}]})
+ })
+ const result=await practiceRequest(owner,{operation:'customize',context:selected,adminTest:true},
+  {provider:'openai',model:'gpt-4o-mini',apiKey:'synthetic',id:'demo',owner:'admin',expires:Date.now()+60_000})
+ assert.deepEqual(result,{id:'saved',title:'Loops and arrays'})
+ assert.equal(providerCalls,1)
 })

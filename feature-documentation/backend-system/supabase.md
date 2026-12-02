@@ -394,3 +394,8 @@ The teaching population command requires an active class syllabus whose approved
 ## Atomic workbook course-load confirmation
 
 Migration `20261202020054_atomic_workbook_course_load_import.sql` lets the management command commit catalog additions and selected workbook assignments in one transaction. A rejected class or stale load rolls back the batch. The command retains source sheet and row, checks timetable conflicts, and refreshes enrollments once after the selected assignments. The private receipt is keyed by the database-verified actor and request ID and is returned on an unchanged retry. Receipt rows are unavailable to browser roles.
+
+
+### Custom practice sessions
+
+Migration `20261202062938_custom_practice_sessions.sql` adds practice context, session grouping and submitted feedback to the existing practice tables. The database rechecks every material version against the student’s course and delivery window. Grading compares submitted answers with private AI-generated keys and persists the score and explanations in practice attempts. Regeneration verifies the same selections and session owner. Official attempts and scores use their existing tables.

@@ -9,8 +9,21 @@ export async function studentLearningUI(page:Page,support=false){
  await page.route('**/api/ai?action=practice',async route=>{
   const input=route.request().postDataJSON();commands.push(input)
   if(input.operation==='list')return route.fulfill({json:{sets,attempts}})
+  if(input.operation==='customize'||input.operation==='regenerate'){
+   const parent=sets.find(set=>set.id===input.set)
+   const context=parent?.context||{...input.context,materials:input.context.materials.map((ref:any)=>{
+    const material=store.records.publications.find(item=>item.id===ref.publication)!
+    return {...ref,week:material.week,title:material.title}
+   })}
+   const set={id:crypto.randomUUID(),session_id:parent?.session_id||crypto.randomUUID(),course_id:store.records.courses[0].id,context,
+    title:parent?'New sample practice':'Sample advanced practice',is_test:support,
+    questions:(parent ? ['A name can refer to a value stored earlier.', 'A variable can be reassigned during a program.', 'A program can reuse a value through its variable name.']
+      : ['A variable can hold a value for later use.', 'Reassigning a variable can change its stored value.', 'A saved value can be read through its variable name.'])
+      .map(text=>({text,options:context.format==='true_false'?['True','False']:['Option A','Option B','Option C','Option D']}))}
+   sets.push(set);return route.fulfill({json:set})
+  }
   if(input.operation==='generate'){const set={id:'99999999-1111-4111-8111-111111111111',course_id:'a'.repeat(32),publication_id:store.records.publications[0].id,title:'Sample advanced practice',questions:[1,2,3].map(i=>({text:`Apply the sample concept in scenario ${i}`,options:['Option A','Option B','Option C','Option D']}))};sets.push(set);return route.fulfill({json:set})}
-  if(input.operation==='submit'){const result={id:crypto.randomUUID(),set_id:input.set,score:input.responses.filter((x:number)=>x===0).length,max_score:3,submitted_at:new Date().toISOString(),is_test:support};attempts.push(result);return route.fulfill({json:result})}
+  if(input.operation==='submit'){const set=sets.find(set=>set.id===input.set); const result={id:crypto.randomUUID(),set_id:input.set,score:input.responses.filter((x:number)=>x===0).length,max_score:3,submitted_at:new Date().toISOString(),is_test:support,feedback:input.responses.map((answer:number,index:number)=>({correct:answer===0,answer:set.questions[index].options[answer],expected:[set.questions[index].options[0]],topic:index===0?'Control flow':'Variables',explanation:'This choice follows the example in the reading.'}))};attempts.push(result);return route.fulfill({json:result})}
   throw Error('Unexpected practice command')
  })
  return {store,sets,attempts,commands}
@@ -76,13 +89,52 @@ export async function studentLearningScene(page:Page,shot:((name:string)=>Promis
  await page.getByRole('region',{name:'Your classes'}).getByRole('button',{name:/^Open IT 102 /}).click();await page.reload({waitUntil:'domcontentloaded',timeout:20000});await expect(page.getByRole('button',{name:'Close class and return to Home',exact:true})).toBeVisible();await shot('02-delivered-course')
  await page.getByRole('region',{name:'Week 1',exact:true}).getByRole('button',{name:/^Open topic/}).first().click()
  await page.getByRole('button',{name:'Open material',exact:true}).first().click();await expect(page.getByRole('region',{name:'Opened courseware',exact:true})).toBeVisible();await shot('03-material-reader');await page.keyboard.press('Escape')
- await page.goto('/#/assessment');await expect(page.getByRole('heading',{name:'Practice Assessments',exact:true})).toBeVisible();await page.getByRole('combobox',{name:'Reading material',exact:true}).selectOption(fixture.store.records.publications[0].id);await page.getByRole('button',{name:'Generate practice from this reading',exact:true}).click();await expect(page.getByRole('button',{name:'Save practice attempt',exact:true})).toBeVisible();await page.reload({waitUntil:'domcontentloaded',timeout:20000});await expect(page.getByRole('button',{name:'Save practice attempt',exact:true})).toBeVisible();await expect(page.getByRole('dialog',{name:'Sample advanced practice',exact:true})).toBeVisible();await shot('04-practice-questions')
- for(let i=0;i<3;i++)await page.locator(`input[name="practice-${i}"]`).first().check()
- await page.getByRole('button',{name:'Save practice attempt',exact:true}).click();await expect(page.getByText('Practice 1: 3/3',{exact:true})).toBeVisible();await shot('05-practice-improvement')
- await page.getByRole('button',{name:'Practice again',exact:true}).click();for(let i=0;i<3;i++)await page.locator(`input[name="practice-${i}"]`).nth(1).check();await page.getByRole('button',{name:'Save practice attempt',exact:true}).click();await expect(page.getByText('Practice 2: 0/3',{exact:true})).toBeVisible()
- expect(fixture.attempts.length).toBe(2)
+ await practiceSessionScene(page, shot, fixture)
  await page.goto('/#/dashboard');await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible();await expect(page.getByRole('region',{name:'Your classes'})).toContainText('Rowan Sample Instructor');await shot('07-student-dashboard')
  await page.goto('/#/performance');await expect(page.getByRole('heading',{name:'Performance',exact:true})).toBeVisible();await shot('08-student-performance')
+}
+
+export async function practiceSessionScene(page:Page,shot:((name:string)=>Promise<void>)=async()=>{},existing?:Awaited<ReturnType<typeof studentLearningUI>>){
+ const fixture=existing||await studentLearningUI(page)
+ await page.goto('/#/assessment')
+ await expect(page.getByRole('heading',{name:'Practice Assessments',exact:true})).toBeVisible()
+ await expect(page.getByRole('heading',{name:/Instructor assessments to take|Instructor assessment results/})).toHaveCount(0)
+ const material=fixture.store.records.publications[0]
+ await page.getByRole('combobox',{name:'Course',exact:true}).selectOption(material.course_id)
+ await page.getByRole('combobox',{name:'Week',exact:true}).selectOption(String(material.week))
+ await page.getByRole('combobox',{name:'Assessment format',exact:true}).selectOption('true_false')
+ await page.getByRole('checkbox',{name:material.title,exact:true}).check()
+ await shot('22-practice-builder')
+ await page.getByRole('button',{name:'Generate practice',exact:true}).click()
+ const dialog=page.getByRole('dialog',{name:'Sample advanced practice',exact:true})
+ await expect(dialog.getByRole('button',{name:'Save practice attempt'})).toBeVisible()
+ await page.reload({waitUntil:'domcontentloaded',timeout:20000})
+ await expect(dialog).toBeVisible()
+ expect(fixture.commands.filter(c=>c.operation==='customize')).toHaveLength(1)
+ await shot('04-practice-questions')
+ for(let i=0;i<3;i++)await dialog.locator(`input[name="practice-${i}"]`).nth(i === 1 ? 1 : 0).check()
+ await dialog.getByRole('button',{name:'Save practice attempt'}).click()
+ await expect(dialog.getByText('Practice score 2/3')).toBeVisible()
+ await expect(dialog.getByText('Areas to improve')).toBeVisible()
+ await expect(dialog.getByText('Answer key · True').first()).toBeVisible()
+ await shot('23-practice-feedback')
+ await page.reload({waitUntil:'domcontentloaded',timeout:20000})
+ await expect(dialog.getByText('Practice score 2/3')).toBeVisible()
+ expect(fixture.commands.filter(c=>c.operation==='submit')).toHaveLength(1)
+ await dialog.getByRole('button',{name:'Regenerate and retry'}).click()
+ const variant=page.getByRole('dialog',{name:'New sample practice',exact:true})
+ await expect(variant.getByRole('button',{name:'Save practice attempt'})).toBeVisible()
+ for(let i=0;i<3;i++)await variant.locator(`input[name="practice-${i}"]`).first().check()
+ await variant.getByRole('button',{name:'Save practice attempt'}).click()
+ await expect(variant.getByText('Practice score 3/3')).toBeVisible()
+ await variant.getByRole('button',{name:'Close practice'}).click()
+ await expect(page.getByText('Practice 1: 2/3',{exact:true})).toBeVisible()
+ await expect(page.getByText('Practice 2: 3/3',{exact:true})).toBeVisible()
+ expect(fixture.sets[0].session_id).toBe(fixture.sets[1].session_id)
+ expect(fixture.commands.find(c=>c.operation==='customize').context).toEqual({format:'true_false',materials:[{publication:material.id,version:material.source_version}]})
+ expect(fixture.commands.find(c=>c.operation==='regenerate').set).toBe(fixture.sets[0].id)
+ await shot('05-practice-improvement')
+ expect(fixture.attempts.length).toBe(2)
 }
 
 export async function courseContentDialogScene(page:Page,shot:((name:string)=>Promise<void>)=async()=>{}){

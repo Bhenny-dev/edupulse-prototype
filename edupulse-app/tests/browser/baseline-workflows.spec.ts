@@ -19,7 +19,7 @@ test('instructor marks saved responses and the score and topic marks persist',as
 test('student starts a timed written-response assessment, submits, and appeals the saved result',async({page})=>{
  const fixture=await baselineUI(page,'student');fixture.records.attempts=[]
  const publication=fixture.records.publications.find(p=>p.type==='assessment')!;publication.content={...publication.content,assessmentPolicy:{durationSeconds:600,maxAttempts:2},questions:[{text:'Choose A',topic:'Variables',options:['A','B','C','D']},{text:'Explain a function',type:'short_answer',topic:'Functions'},{text:'An array holds only one value.',type:'true_false',topic:'Arrays',options:['True','False']}]}
- await page.goto('/#/assessment');await page.getByRole('button',{name:'Open assessment',exact:true}).first().click()
+ await page.goto('/#/courseware?course='+publication.course_id+'&item='+publication.id)
  const dialog=page.getByRole('dialog',{name:publication.title,exact:true});await expect(dialog.locator('.academic-question')).toHaveCount(3)
  await expect(dialog.getByRole('button',{name:/^(Next|Previous) question$/})).toHaveCount(0)
  await dialog.getByRole('button',{name:'Start assessment',exact:true}).click()

@@ -34,17 +34,21 @@ An uploaded assessment opens the original assignment file. In **Your work and co
 
 ## Practice Assessments
 
-![Independent practice questions and instructor baseline](04-practice-questions.png)
+On **Practice Assessments**, choose a **Course**, **Week**, and **Assessment format**. Select up to six delivered **Teaching materials**, then choose **Generate practice**. Available formats are **Multiple choice**, **True or false**, and **Identification**. Generation uses the connected AI provider and the selected teaching. Find instructor assessments in the course’s **Stream** and official results under **Scores**.
 
-The former Assessments navigation is **Practice Assessments**. Summary cards report instructor assessments taken, practice sets, practice attempts and practice average. Saved instructor assessment results provide the baseline; pending written results remain pending. Untaken delivered instructor assessments remain accessible.
+![Practice course, week, format and material selection](22-practice-builder.png)
 
-In **Advanced reading practice**, choose **Reading material** and select **Generate advanced practice with AI**. Generation uses the current account's connected provider and reading already delivered to this enrollment, including later-week reading available before its instructor assessment. It creates new application questions; private or unreleased instructor assessment questions and keys are never read. Missing provider access or invalid model output shows an explicit error rather than invented questions. This generation is explicit and is never replayed on reload.
+Answer all of the generated questions and select **Save practice attempt**. Identification answers are checked against the AI-generated accepted terms, with case and punctuation normalized. The result shows the practice score, correct and incorrect responses, expected answers, explanations, strengths, and areas to improve.
 
-Answer every practice question and select **Save practice attempt**. Objective practice is scored on the server. Practice questions also open in a separate dialog, with all questions together. The saved set remains available after reload; unsaved responses do not restore. **Close practice** exits. A request identifier makes retries of the same submission idempotent.
+![A true-or-false practice attempt](04-practice-questions.png)
+![Score and answer feedback after a practice attempt](23-practice-feedback.png)
+![Practice feedback on a phone](24-phone-practice-feedback.png)
 
-![Saved practice history, progress bar and comparison](05-practice-improvement.png)
+Open **Review result** in **Practice sessions** to revisit saved feedback. **Regenerate and retry** makes new questions from the session’s saved materials and format and adds the next attempt to the same history. If a source is no longer available in that version, start a new session with currently delivered materials. Reload restores an authorized practice or result dialog without generating or submitting again. Unsubmitted answers are cleared.
 
-**Practice again** starts another independent attempt. History bars show every saved practice score and the page reports the latest difference from the marked instructor baseline for the same course/week when one exists. Different questions provide a practice comparison, not proof of equivalent difficulty or a replacement grade. Practice scores never overwrite instructor attempts, topic mastery or institutional grades.
+![Practice sessions with scores for two attempts](05-practice-improvement.png)
+
+**Practice from a finished quiz** and **Mock quiz from advanced reading** create self-practice from those shortcuts. Previously saved practice sets can still be opened, and earlier scores without item-level feedback remain available in history.
 
 ![Course summaries on a phone](06-phone-courses.png)
 

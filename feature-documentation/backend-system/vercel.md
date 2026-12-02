@@ -248,3 +248,8 @@ Apply migration `20261202020054_atomic_workbook_course_load_import.sql` before d
 ### Admin support class-code joining
 
 Apply migration `20261202034227_admin_student_class_join.sql` before deploying the matching client. Verify the canonical deployment, selected-account lookup and enrollment receipt, and reload without a second command.
+
+
+### Custom practice sessions
+
+Apply migration `20261202062938_custom_practice_sessions.sql` before deploying the matching practice page. The current AI provider generates structured questions with an explanation and private marking key. Verify delivery-aware generation, saved feedback and grouped retries from the canonical deployment.

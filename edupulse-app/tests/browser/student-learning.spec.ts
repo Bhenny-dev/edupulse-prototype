@@ -1,6 +1,7 @@
 ﻿import {test,expect} from '@playwright/test'
-import {studentLearningScene,studentLearningUI,courseContentDialogScene,adminAssessmentDemoScene} from '../student-learning-ui'
+import {studentLearningScene,studentLearningUI,courseContentDialogScene,adminAssessmentDemoScene,practiceSessionScene} from '../student-learning-ui'
 test('student enrolled course cards, reading, generated practice and repeat progress',async({page})=>{test.setTimeout(60000);await studentLearningScene(page)})
+test('practice-only page generates, grades and regenerates a saved session',async({page})=>{test.setTimeout(150000);await practiceSessionScene(page)})
 test('Admin student actions keep attribution without the removed header controls and reload never replays writes',async({page})=>{
  test.setTimeout(60000);await studentLearningUI(page,true);const commands:any[]=[]
  await page.route('**/api/ai?action=academic',async r=>{if(r.request().method()==='GET')return r.fallback();const c=r.request().postDataJSON();commands.push(c);return r.fulfill({json:c.operation==='start'?{id:'77777777-1111-4111-8111-111111111111',attempt_no:1,started_at:new Date().toISOString(),is_test:true}:{opened:true}})})

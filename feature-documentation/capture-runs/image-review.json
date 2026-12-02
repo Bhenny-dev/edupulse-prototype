@@ -7234,6 +7234,46 @@
       "reviewedAt": "2026-12-02T04:01:07+00:00",
       "captureRun": "2026-12-02T03-56-16-538Z-3bc0743c",
       "method": "Opened the capture and checked the account picker, selected student name, class-code controls, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/04-practice-questions.png",
+      "sha256": "ef5d5fe3e4a85976727ba89ec2230b360e8b73547d20ec1385b860d41f6854c9",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T06:54:13+00:00",
+      "captureRun": "2026-12-02T06-45-26-605Z-f2867e9f",
+      "method": "Opened the capture and checked the course, week and format controls, visible practice scores, item feedback, and sample-data labels."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/05-practice-improvement.png",
+      "sha256": "a4399c256504b2b6163483204b2430c285065388a60c15e2d9e3a862c9ee4ff0",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T06:54:13+00:00",
+      "captureRun": "2026-12-02T06-45-26-605Z-f2867e9f",
+      "method": "Opened the capture and checked the course, week and format controls, visible practice scores, item feedback, and sample-data labels."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/22-practice-builder.png",
+      "sha256": "7fa26ce62f99d75f01c3284629bbd6701cd2fdb13be79e08c40152f990621d95",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T06:54:13+00:00",
+      "captureRun": "2026-12-02T06-45-26-605Z-f2867e9f",
+      "method": "Opened the capture and checked the course, week and format controls, visible practice scores, item feedback, and sample-data labels."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/23-practice-feedback.png",
+      "sha256": "dfe3d7eccff51144dfe23d9a51197c5bd9e33e14868ef2a90a3ac6f09775ffca",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T06:54:13+00:00",
+      "captureRun": "2026-12-02T06-45-26-605Z-f2867e9f",
+      "method": "Opened the capture and checked the course, week and format controls, visible practice scores, item feedback, and sample-data labels."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/24-phone-practice-feedback.png",
+      "sha256": "ded63290e018d0f39dbad358d6d6971211f8171794bd8a21e55105e915fb212d",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T06:54:13+00:00",
+      "captureRun": "2026-12-02T06-45-26-605Z-f2867e9f",
+      "method": "Opened the capture and checked the course, week and format controls, visible practice scores, item feedback, and sample-data labels."
     }
   ]
 }

@@ -124,3 +124,13 @@
   margin-bottom: 16px;
 }
 .academic-reading-progress .monitoring-progress span { min-width: 5.5em; text-align: right; }
+
+.practice-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(14rem,100%),1fr)); gap: 1rem; }
+.practice-filters .form-label { display: grid; gap: .35rem; min-width: 0; }
+.practice-filters select { width: 100%; min-width: 0; }
+.practice-materials { display: grid; gap: .5rem; padding: .75rem; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); }
+.practice-materials label { display: flex; align-items: center; gap: .6rem; min-height: 2rem; }
+.practice-materials input { flex: none; }
+.practice-result-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: .65rem; }
+.practice-result-row progress { flex: 1 1 7rem; }
+.practice-feedback { display: grid; gap: 1rem; padding-inline-start: 1.5rem; margin: 1rem 0; }

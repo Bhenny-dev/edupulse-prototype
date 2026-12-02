@@ -6,7 +6,7 @@ for (const role of ['instructor', 'student', 'dean', 'associate_dean']) {
   test(`restored ${role} pages use account records and keep each authorized section reachable`, async ({ page }) => {
     test.setTimeout(90000)
     const problems: string[] = []; page.on('pageerror', error => problems.push(error.message))
-    await restorationUI(page, role)
+    const fixture = await restorationUI(page, role)
     await page.goto('/#/dashboard'); await expect(page.getByRole('heading', { name: DASHBOARD_SECTION[role], exact: true })).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Quick actions' })).toHaveCount(0)
     // No preview sample (names, scores, feed) leaks into an account dashboard.
@@ -40,7 +40,8 @@ for (const role of ['instructor', 'student', 'dean', 'associate_dean']) {
     }
     if (role === 'student') {
       await page.goto('/#/courseware');await page.getByRole('region',{name:'Your classes'}).getByRole('button',{name:/^Open IT 102 /}).click();await page.getByRole('region',{name:'Week 1',exact:true}).getByRole('button',{name:/^Open topic/}).first().click(); await page.getByRole('button', { name: 'Open material', exact: true }).click(); await expect(page.getByRole('region', { name: 'Opened courseware' })).toContainText('A variable stores a value.'); await page.getByRole('button', { name: 'Presentation', exact: true }).click(); await expect(page.getByRole('button', { name: /Next/i }).first()).toBeVisible()
-      await page.goto('/#/assessment'); await page.getByRole('button', { name: 'Open assessment', exact: true }).first().click(); await expect(page.getByRole('dialog').locator('.academic-question').first()).toBeVisible();await expect(page.getByRole('button',{name:'Next question',exact:true})).toHaveCount(0); await expect(page.getByRole('status').filter({ hasText: 'Saved score:' })).toBeVisible()
+      const quiz=fixture.records.publications.find(item=>item.id===fixture.records.attempts[0].publication_id)!
+      await page.goto('/#/courseware?course='+quiz.course_id+'&item='+quiz.id); await expect(page.getByRole('dialog').locator('.academic-question').first()).toBeVisible();await expect(page.getByRole('button',{name:'Next question',exact:true})).toHaveCount(0); await expect(page.getByRole('status').filter({ hasText: 'Saved score:' })).toBeVisible()
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
     expect(problems).toEqual([])

@@ -26,9 +26,9 @@ In the enrolled class, **Stream** groups topics by week with announcements and p
 
 ## 3. Practice Assessments
 
-![Repeatable practice and instructor baseline](../../system-manual/41-student-learning/05-practice-improvement.png)
+![Saved practice session and scores for two attempts](../../system-manual/41-student-learning/05-practice-improvement.png)
 
-**Practice Assessments** replaces the former navigation label. It shows summary cards, saved instructor results, available instructor assessments, and separately scored practice generated from delivered reading through the account's connected AI provider. Practice can be retaken and compared with the marked same-week instructor baseline; it does not change official assessment results or topic mastery. [Manual 41](../../system-manual/41-student-learning/README.md#practice-assessments) shows generation, attempts and progress.
+**Practice Assessments** lets you select a course, week, format, and delivered materials. After completing a practice, review the score, answer key, strengths and areas to improve. Regenerate from the same session to compare attempts. Official assessments and scores are available in the enrolled class. [Manual 41](../../system-manual/41-student-learning/README.md#practice-assessments) shows generation, attempts and progress.
 
 ## 4–7. My Performance
 

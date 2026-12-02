@@ -1,5 +1,5 @@
 import { LoadingStatus, Spinner } from '../ui/LoadingFeedback'
-import {Link,useLocation,useNavigate,useSearchParams} from 'react-router-dom'
+import {Link,Navigate,useLocation,useNavigate,useSearchParams} from 'react-router-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useWorkspaceViewState } from '../../context/WorkspaceContext'
 import { useAuth } from '../../context/AuthContext'
@@ -12,6 +12,7 @@ import AcademicManagement from './AcademicManagement'
 import MonitorOverview from './MonitorOverview'
 import { enrolledCourses, StudentClassDetail, studentClassSubtitle } from './StudentClassDetail'
 import StudentPractice from './StudentPractice'
+import {studentClassPath} from '../../utils/studentClassPath'
 import AcademicLibrary, { OpenedPublication } from './AcademicLibrary'
 import TopicWorkPanel from '../classroom/TopicWorkPanel'
 import PageModal from '../ui/PageModal'
@@ -59,9 +60,11 @@ export default function AcademicPortal({ view, classModal = false, onCloseClass 
   const deanPage=staff&&['records','instructors','students','monitor'].includes(view)
   const title=user?.role==='student'&&view==='courseware'?'My Courses':user?.role==='student'&&view==='assessment'?'Practice Assessments':staff&&view==='records'?'Home':TITLES[view]
   const [readerId,setReaderId]=useWorkspaceViewState(`academic-reader:${view}`,null)
-  const selected=data.publications.find(item=>item.active&&item.id===(pageParams.get('item')||(user?.role==='student'?null:readerId))&&(view!=='courseware'||user?.role!=='student'||item.course_id===pageParams.get('course')))||null
+  const practicePage=isStudent&&view==='assessment'
+  const selected=!practicePage&&data.publications.find(item=>item.active&&item.id===(pageParams.get('item')||(user?.role==='student'?null:readerId))&&(view!=='courseware'||user?.role!=='student'||item.course_id===pageParams.get('course')))||null
   const readerOpener=useRef(null)
   const itemId=pageParams.get('item')
+  const oldAssessment=practicePage&&loaded&&itemId?allData.publications.find(item=>item.id===itemId&&item.active&&item.type==='assessment'):null
   const linkedAnnouncement=isStudent&&data.announcements.some(post=>post.id===itemId&&post.course_id===pageParams.get('course'))
   const sourcePreview = data.publications.find(item => item.id === pageParams.get('publication') && item.active && item.type !== 'assessment' && item.course_id === pageParams.get('course') && item.content && (!isScheduledStudent(item) || deliveryState(item)==='open'))
   function isScheduledStudent(item){return user?.role==='student'&&item.delivery_mode==='block_schedule'}
@@ -207,6 +210,7 @@ export default function AcademicPortal({ view, classModal = false, onCloseClass 
       </div>
     </PageModal>
   }
+  if(oldAssessment)return <Navigate replace to={studentClassPath(oldAssessment.course_id,{item:oldAssessment.id,studentTab:'stream'})}/>
   return <div className={`container academic-portal${isStudent?' student-learning':''}${staff&&view==='records'?' dean-course-home':''}`} aria-busy={loading || busy} data-pulse-target={title} data-pulse-zone={staff&&view==='monitor'?'monitor':deanPage?'records':view === 'performance' ? 'performance' : view === 'courseware' ? 'courseware' : view === 'monitor' ? 'monitor' : view === 'records' ? 'records' : view === 'courses' ? 'course-loading' : view === 'monitoring' ? 'performance' : undefined}>
     <div className="page-header"><div className={deanPage?'dean-page-title':undefined}>{deanPage&&<GlassIcon icon={DEAN_HEADERS[view][0]} color={DEAN_HEADERS[view][1]} size="lg"/>}<div><h1>{title}</h1><p className="text-sm text-muted">{preview?'Preview sample records':deanPage?DEAN_HEADERS[view][2]:isStudent?'Your courses, learning activities and personal results':'Account records · Instructor-confirmed EduSuite exports · No institutional grade computations'}</p></div></div><div className="academic-actions academic-header-actions">{(deanPage||isStudent)&&<LoadTermFilter data={allData}/>}{!preview&&<AcademicSyncStatus/>}{deanPage&&view==='students'&&<Link className="btn btn-secondary btn-sm" to={`/records?${new URLSearchParams({ term })}`}>Course class lists</Link>}{user?.role==='dean'&&view==='students'&&<Link className="btn btn-secondary btn-sm" to={`/performance?${new URLSearchParams({ term })}`}>View student performance</Link>}</div></div>
     {!deanPage&&!isStudent&&<LoadTermFilter data={allData}/>}
@@ -217,8 +221,8 @@ export default function AcademicPortal({ view, classModal = false, onCloseClass 
       {!deanPage && !loadError && !data.courses.length && !data.assignedCourses?.length && <div className="empty-state" role="status"><h2>No authorized academic records yet</h2><p>Instructors register confirmed class lists, activate an approved syllabus, review courseware and publish it. Students need a matching account email in the registered class list. Saved workspaces synchronize automatically.</p></div>}
       {view==='monitoring'&&user?.role==='instructor'?<InstructorMonitoring data={data} readOnly={!writable}/>:['performance', 'monitoring'].includes(view) && user?.role !== 'associate_dean' && <AcademicPerformance data={data} role={user?.role} monitoring={view === 'monitoring'} />}
       {view==='monitor'?<MonitorOverview data={data} term={term}/>:deanPage?<DeanRecords data={allData} view={view}/>:['records', 'courses'].includes(view) && <AcademicManagement data={data} role={user?.role} view={view} />}
-      {isStudent&&view==='assessment'&&writable?<StudentPractice data={data} onOpen={open} busy={busy} adminTest={adminTest}/>:['courseware', 'assessment'].includes(view) && <AcademicLibrary data={data} assessments={view === 'assessment'} onOpen={open} busy={busy} />}
-      {isStudent&&loaded&&itemId&&!selected&&!linkedAnnouncement&&<p role="alert">This item is unavailable in your class.</p>}
+      {practicePage?<StudentPractice key={user.id} data={data} allData={allData} adminTest={adminTest}/>:['courseware', 'assessment'].includes(view) && <AcademicLibrary data={data} assessments={view === 'assessment'} onOpen={open} busy={busy} />}
+      {isStudent&&!practicePage&&loaded&&itemId&&!selected&&!linkedAnnouncement&&<p role="alert">This item is unavailable in your class.</p>}
       {reader}
     </>}
     {sourceReader}
