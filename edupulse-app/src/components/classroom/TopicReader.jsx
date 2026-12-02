@@ -2,16 +2,18 @@ import { Plus } from 'lucide-react'
 import { useWorkspaceViewState } from '../../context/WorkspaceContext'
 import PageModal from '../ui/PageModal'
 
-export default function TopicReader({ scope, group, items, isAssessment, authoring, renderItem, onClose, initialTab = 'materials' }) {
+export default function TopicReader({ scope, group, items, isAssessment, authoring, renderItem, onClose, initialTab = 'materials', hideEmptyAssessments = false }) {
   const { topic, week } = group
   const [tab, setTab] = useWorkspaceViewState(`${scope}:topic-tab:${week}:${topic.id}`, initialTab)
-  const assessments = tab === 'assessments'
+  const showAssessmentTab = !hideEmptyAssessments || items.some(isAssessment)
+  const activeTab = showAssessmentTab ? tab : 'materials'
+  const assessments = activeTab === 'assessments'
   const materials = items.filter(item => !isAssessment(item) && item.saved?.status !== 'hidden')
   const visible = items.filter(item => isAssessment(item) === assessments)
   return <PageModal title={topic.title} subtitle={`Week ${week}`} closeLabel="Close topic" onClose={onClose}>
     <nav className="tabs" aria-label="Topic sections">
-      {[['materials', 'Teaching materials'], ['assessments', 'Assessments']].map(([id, title]) =>
-        <button type="button" key={id} className={`tab ${tab === id ? 'active' : ''}`} aria-pressed={tab === id} onClick={() => setTab(id)}>{title}</button>)}
+      <button type="button" className={`tab ${activeTab === 'materials' ? 'active' : ''}`} aria-pressed={activeTab === 'materials'} onClick={() => setTab('materials')}>Teaching materials</button>
+      {showAssessmentTab && <button type="button" className={`tab ${assessments ? 'active' : ''}`} aria-pressed={assessments} onClick={() => setTab('assessments')}>Assessments</button>}
     </nav>
     {authoring && <div className="class-section-tools stream-topic-actions">
       {!assessments ? <button type="button" className="btn btn-primary btn-sm" onClick={() => authoring.addMaterial(week, topic)}><Plus size={14} aria-hidden="true" />Add teaching material</button> : <>

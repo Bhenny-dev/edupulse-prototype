@@ -145,6 +145,7 @@ export async function courseContentDialogScene(page:Page,shot:((name:string)=>Pr
  const tabs=page.getByRole('navigation',{name:'Student course sections',exact:true})
  for(const name of ['Stream','Scores','Teaching Material Access','Performance','Syllabus / Course Outline'])await expect(tabs.getByRole('button',{name,exact:true})).toBeVisible()
  await expect(page.getByRole('region',{name:'Weekly teaching materials and assessments'})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'Class assessments',exact:true})).toHaveCount(0)
  await shot('10-teaching-materials-tab')
  await page.getByRole('region',{name:'Week 1',exact:true}).getByRole('button',{name:/^Open topic/}).first().click()
  await page.getByRole('button',{name:'Open material',exact:true}).first().click();const reader=page.getByRole('dialog',{name:'Advanced variables reading',exact:true});await expect(reader).toBeVisible();await page.reload({waitUntil:'domcontentloaded',timeout:20000});await expect(reader).toBeVisible();await page.keyboard.press('Escape');await expect(reader).toHaveCount(0)

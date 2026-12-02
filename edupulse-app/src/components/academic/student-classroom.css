@@ -58,25 +58,11 @@
 }
 
 
-.student-class-stream {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(235px, 290px);
-  gap: 20px;
-  align-items: start;
-}
-.student-class-stream > * {
-  min-width: 0;
-}
-.student-class-stream .student-home-items .btn {
-  text-align: left;
-  white-space: normal;
-}
 .student-announcement:focus {
   outline: 2px solid var(--sky-500);
   scroll-margin-top: 110px;
 }
 @media (max-width: 900px) {
-  .student-class-stream { grid-template-columns: minmax(0, 1fr); }
   .student-announcement:focus { scroll-margin-top: 168px; }
 }
 

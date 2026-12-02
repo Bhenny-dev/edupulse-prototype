@@ -7274,6 +7274,118 @@
       "reviewedAt": "2026-12-02T06:54:13+00:00",
       "captureRun": "2026-12-02T06-45-26-605Z-f2867e9f",
       "method": "Opened the capture and checked the course, week and format controls, visible practice scores, item feedback, and sample-data labels."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/02-delivered-course.png",
+      "sha256": "37615dee9c64a147e25eae34379473fbfd8d2a55083b08ccf3e8992cb27a6645",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T07:36:55+00:00",
+      "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
+      "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/03-material-reader.png",
+      "sha256": "8a63227fa0efc3055b8266208ce3f91e20e58437a4148a4802076a6f2c385d31",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T07:36:55+00:00",
+      "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
+      "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/09-admin-controls.png",
+      "sha256": "d1886f5c8b11c5921767b6c605ef23b4a9a88487141e59bf819633036286dfa8",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T07:36:55+00:00",
+      "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
+      "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/10-teaching-materials-tab.png",
+      "sha256": "354523718b0510c84f2fa575c8b7e9f1faeb517ebd556d81ef80fb0441177715",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T07:36:55+00:00",
+      "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
+      "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/11-assessments-tab.png",
+      "sha256": "8a66e4d55a45f70098d3c2cd33082b737ab5eb38bc68de03a31e6b39b5e6553d",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T07:36:55+00:00",
+      "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
+      "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/12-all-assessment-questions.png",
+      "sha256": "f812efe15a63ed2e0e119e63968f1a38751b1a73a1557c9b7f4214fdbfe71f2a",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T07:36:55+00:00",
+      "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
+      "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/12-placed-announcements.png",
+      "sha256": "354523718b0510c84f2fa575c8b7e9f1faeb517ebd556d81ef80fb0441177715",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T07:36:55+00:00",
+      "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
+      "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/15-admin-assessment-review.png",
+      "sha256": "83b36a73d33ec94ad6a165471bc0c63586eb23fd53819bec0b95feb8c42dbd1f",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T07:36:55+00:00",
+      "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
+      "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/16-course-material-access.png",
+      "sha256": "22f2f6bc21b4afc52ca7765aa2e5615349612352fc80df0b93cdcafcb8649d2f",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T07:36:55+00:00",
+      "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
+      "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/17-course-performance.png",
+      "sha256": "7138ec5baefd2b427d59fe3898f1f5d2dca8ac9c4e9cc9413e0b58994354b562",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T07:36:55+00:00",
+      "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
+      "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/18-topic-teaching-materials.png",
+      "sha256": "59ed57924d19c00313074bfac923a5590c751d716a110f85f0a774a15bce70d6",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T07:36:55+00:00",
+      "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
+      "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/19-topic-assessments.png",
+      "sha256": "441f63a086b9349023c8baa80bfc9dc25e93b53bee9e6fbcc5aa4c6a3fd59233",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T07:36:55+00:00",
+      "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
+      "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/20-student-stream-phone.png",
+      "sha256": "ea3362e861c8875c393189cdbad03aa09d592769432bf30e301357fc2f7547ff",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T07:36:55+00:00",
+      "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
+      "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/21-topic-assessments-phone.png",
+      "sha256": "69901cef890a09c748e59f17d8c6d3467eb9718f64dc28da1ad373bdf1114d45",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-02T07:36:55+00:00",
+      "captureRun": "2026-12-02T07-26-05-967Z-3ccec2f6",
+      "method": "Opened the capture and checked the single-column Stream, announcements, progress and topic readers on desktop and phone, and synthetic sample data."
     }
   ]
 }

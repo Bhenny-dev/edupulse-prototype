@@ -208,6 +208,12 @@ test('published topic coverage, canonical notices and provider links preserve co
  await page.reload()
  await expect(topic.getByRole('button',{name:'Assessments',exact:true})).toHaveAttribute('aria-pressed','true')
  await expect(topic.locator('.student-resource-subtitle')).toHaveText(['Variables quiz'])
+ const secondMaterial=f.records.publications.find(item=>item.id==='material-b')!
+ secondMaterial.active=false
+ await page.reload()
+ await expect(topic.getByRole('button',{name:'Teaching materials',exact:true})).toHaveAttribute('aria-pressed','true')
+ await expect(topic.getByRole('button',{name:'Assessments',exact:true})).toHaveCount(0)
+ await expect(summary.getByRole('progressbar',{name:'Assessments completed'})).toHaveCount(0)
  await page.keyboard.press('Escape')
  await expect(topic).toHaveCount(0)
  await resources.getByLabel('Show resources').selectOption('announcement')

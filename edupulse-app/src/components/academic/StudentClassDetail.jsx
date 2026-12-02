@@ -1,7 +1,5 @@
 import StudentCoursePanels from './StudentCoursePanels'
 import {useLocation} from 'react-router-dom'
-import StudentProgressBar from './StudentProgressBar'
-import {courseProgress,recordsNow} from './studentProgress'
 import {curriculumLabel} from '../../utils/curriculumMetadata'
 import {loadTerm,CURRENT_LOAD_TERM} from '../../utils/loadTerms'
 
@@ -17,10 +15,8 @@ const courseLabel=course=>{
 export function StudentClassDetail({ selected, data, onOpen, busy }) {
  const {state}=useLocation()
  const scoped={...data,courses:[selected],assignedCourses:[],publications:data.publications.filter(item=>item.active&&item.course_id===selected.id)}
- const progress=courseProgress(data,selected.id,recordsNow(data))
  return <>
    {state?.joinNotice&&<p role="status">{state.joinNotice}</p>}
-   {progress.total>0&&<StudentProgressBar value={progress.done} total={progress.total} label={selected.course_code+' items done'} text={progress.label}/>}
    {(!selected.active||selected.suspended)&&<p role="status" className="mb-16">
      {selected.suspended?'This class membership is suspended.':'Course assigned. Materials become available after syllabus approval and instructor release.'}
    </p>}

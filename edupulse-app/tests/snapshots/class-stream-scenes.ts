@@ -117,6 +117,7 @@ export async function studentAnnouncementScene(page: Page, mobile = false) {
   await page.goto(`/#/courseware?course=${course.id}&studentTab=materials`)
   if (!mobile) await page.setViewportSize({ width: 1440, height: 1180 })
   await expect(page.locator('#announcement-orientation + .class-stream-week')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Class assessments', exact: true })).toHaveCount(0)
   const guide = '../feature-documentation/system-manual/41-student-learning'
   const summary = page.getByRole('region', { name: 'Variables and named values', exact: true })
   await expect(summary.getByText('Worked example reminder', { exact: true })).toBeVisible()

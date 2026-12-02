@@ -488,6 +488,8 @@ An uploaded assessment uses the assessment publication type, original private at
 
 The Student Home Stream uses the shared topic modal with student publication records scoped to the active class. It lists work that has reached its opening time, keeps closed items available for permitted review, and reads completion from the existing personal records. Restoring a topic and its tab is navigation only. Student reads, starts and submissions continue through the existing academic operations.
 
+The Student Stream displays announcements and weekly topics in one column. Its list, topic modal and progress bars share the same assessment eligibility rule. An assessment with linked materials waits for every linked teaching material to be delivered in the course by the assessment's week. A legacy assessment without links waits for teaching material in its own topic. The existing Scores view retains recorded results.
+
 
 ### 2 December 2026 · Admin joins a class for a selected student
 
