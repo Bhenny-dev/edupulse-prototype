@@ -50,6 +50,10 @@ The browser tests use the repository's controlled API/model fixtures. They verif
 - `npm run docs:check` — exited successfully but reported that the documentation gate is paused by the owner since 2026-11-14. No screenshots or task guides were recaptured/edited under that pause; this version record preserves the AI-testing progress.
 - `git diff --check` — passed.
 
+## Production deployment
+
+Commit `20e34eaa6476b618d83da3277b135b020a28a90d` was deployed from the pushed remote `main` archive. Vercel reported deployment `dpl_8DSU5Yiz3me1HbfgXNCuvUzxxf2b` as **READY** with `edupulse-prototype.vercel.app` as its canonical production alias. The alias inspection resolved to that same READY deployment; the site and `/api/ai?action=health` both returned HTTP 200, with health version `0.4.0`. This verifies deployment and service health only; it does not verify a connected provider or live inference.
+
 ## Live provider and model quality status
 
 No live provider test was possible: the environment contained no configured provider, model, API-key, or `AI_API_URL` setting; neither the Ollama executable nor its local HTTP service was available; and the production browser was not signed in. No key was requested, printed, committed, or used. No external inference or paid request was made.
