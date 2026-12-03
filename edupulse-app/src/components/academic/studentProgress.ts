@@ -90,21 +90,6 @@ export function courseProgress(data: AcademicData, courseId: string, now: number
   return { done, total: items.length, percent: percent(done, items.length), label: `${done} of ${items.length} ${items.length === 1 ? 'item' : 'items'} done`, weeks, items }
 }
 
-export function pendingAssessments(data: AcademicData, now: number, courseId?: string) {
-  return data.publications.filter(item => item.type === 'assessment' && (!courseId || item.course_id === courseId) &&
-    isDelivered(item,now) && !assessmentSubmitted(data,item)).map(item => {
-      const due = dueOf(item)
-      const reminder = reminderState(due,false,now)
-      const category: 'missing'|'upcoming'|'open' = reminder === 'red' || deliveryState(item,now) === 'closed' ? 'missing' : due ? 'upcoming' : 'open'
-      return {item,due,category,when:whenText(due,category === 'missing' ? 'red' : reminder,now)}
-    }).sort((a,b) => {
-      const order = {upcoming:0,open:1,missing:2}
-      return order[a.category] - order[b.category] ||
-        ((a.category === 'missing' ? -1 : 1) * (Date.parse(a.due || '') - Date.parse(b.due || ''))) ||
-        a.item.week - b.item.week
-    })
-}
-
 const RANK = { red: 0, orange: 1, blue: 2 } as const
 /** Delivered materials not opened and assessments not answered, most urgent first. */
 export function pendingReminders(data: AcademicData, now: number, email?: string): Reminder[] {

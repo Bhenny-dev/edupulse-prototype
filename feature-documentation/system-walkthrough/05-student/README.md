@@ -12,7 +12,7 @@ The preview Performance captures display **Sample performance data · Preview on
 
 ![Student Home with Join Class and course cards](01-dashboard.png)
 
-**Home** shows classes for the selected academic term. Search by course, instructor or section, and select a course card to open the class. **Pending Assessments** and **Recent Announcements** show upcoming work and class posts.
+**Home** shows classes for the selected academic term. Search by course, instructor or section, and select a course card to open the class. Open a class?s **Stream** to read announcements and find assessments by week and topic. The **Assessments** alert button on Home opens the list of unanswered work.
 
 Choose **Join Class** next to **Academic term** to enter the seven-character code from your instructor, including when Home has no classes. In **Admin · Student**, the same button allows a verified Admin to look up a code and confirm enrollment for the named student. [Join with a class code](../../system-manual/54-management-loaded-classes/README.md#join-with-an-instructors-class-code).
 

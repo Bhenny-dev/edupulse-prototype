@@ -14,6 +14,14 @@ test('practice course cards, builder, cited feedback and progress charts', async
 })
 
 import {studentLearningUI} from '../student-learning-ui'
+
+test('student Home course cards', async ({page}) => {
+ await studentLearningUI(page)
+ await page.goto('/#/dashboard')
+ await expect(page.getByRole('region', {name:'Your classes'})).toContainText('Rowan Sample Instructor')
+ await expect(page.getByRole('heading', {name:/^(Pending Assessments|Recent Announcements)$/})).toHaveCount(0)
+ await page.screenshot({path:'../feature-documentation/system-manual/41-student-learning/01-course-cards.png',animations:'disabled',fullPage:true})
+})
 test('Admin student view keeps learner actions without the removed panel',async({page})=>{
  test.setTimeout(60000)
  await studentLearningUI(page,true)

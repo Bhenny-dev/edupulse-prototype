@@ -1,7 +1,7 @@
 import { UserRoundPlus } from 'lucide-react'
 import { LoadingStatus } from '../ui/LoadingFeedback'
 import {lazy,Suspense,useEffect,useRef,useState} from 'react'
-import {Link,useLocation,useNavigate,useSearchParams} from 'react-router-dom'
+import {useLocation,useNavigate,useSearchParams} from 'react-router-dom'
 import {useAuth} from '../../context/AuthContext'
 import {useAcademicRecords} from '../../context/AcademicContext'
 import {recordsForLoadTerm,loadTerm} from '../../utils/loadTerms'
@@ -13,8 +13,7 @@ import JoinClassDialog from './JoinClassDialog'
 import {enrolledCourses} from './StudentClassDetail'
 import {KPIs} from './AcademicUI'
 import StudentProgressBar from './StudentProgressBar'
-import {courseProgress,isDelivered,pendingAssessments,pendingReminders,recordsNow} from './studentProgress'
-import StudentDueWork from './StudentDueWork'
+import {courseProgress,isDelivered,pendingReminders,recordsNow} from './studentProgress'
 import { StudentAlertPanel, StudentAlertRail } from './StudentAlertPanels'
 import useAcademicTerm from './useAcademicTerm'
 import LoadTermFilter from './LoadTermFilter'
@@ -106,7 +105,6 @@ export default function StudentHome() {
   const now = recordsNow(data)
   const delivered = data.publications.filter(item => isDelivered(item, now))
   const materialIds = new Set(delivered.filter(item => item.type !== 'assessment' && !item.content?.submissionOnly).map(item => item.id))
-  const pending = pendingAssessments(data, now)
   const reminders = pendingReminders(data, now, user.email).flatMap(reminder => {
     const publication = delivered.find(item => item.id === reminder.id)
     const course = courses.find(item => item.id === publication?.course_id)
@@ -122,12 +120,10 @@ export default function StudentHome() {
   })
   const assessmentAlerts = reminders.filter(item => item.kind === 'assessment')
   const materialAlerts = reminders.filter(item => item.kind === 'material')
-  const announcements = data.announcements.filter(post => courses.some(course => course.id === post.course_id))
-    .sort((a,b) => b.created_at.localeCompare(a.created_at)).slice(0,5)
 
   return <div className="container student-home">
     <header className="page-header">
-      <div><h1>Home</h1><p>Your classes and upcoming work</p></div>
+      <div><h1>Home</h1><p>Your classes</p></div>
       <div className="academic-actions">
         <LoadTermFilter data={records.data}/>
         <button type="button" className="btn btn-primary student-join-trigger" aria-haspopup="dialog" onClick={() => setJoining(true)}>
@@ -187,19 +183,6 @@ export default function StudentHome() {
       {!courses.length && !waiting.length && !records.error && <EmptyClasses title="No classes in this term">
         {supportView ? 'Have a class code? Select Join Class to enter it.' : 'Have a code from your instructor? Select Join Class to enter it.'}
       </EmptyClasses>}
-      <section className="card mt-24"><div className="card-body">
-        <StudentDueWork work={pending} renderItem={item=><>
-          <Link state={{classEntry:true}} to={studentClassPath(item.course_id,{term,studentTab:'materials',item:item.id})}>{item.title}</Link>
-          <span className="text-sm text-muted">{courses.find(course => course.id === item.course_id)?.course_code} / Week {item.week}</span>
-        </>}/>
-      </div></section>
-      <section className="card mt-24"><div className="card-body">
-        <h2>Recent Announcements</h2>
-        {announcements.length ? <ul className="student-home-items">{announcements.map(post => <li key={post.id}>
-          <Link state={{classEntry:true}} to={studentClassPath(post.course_id,{term,studentTab:'announcements',item:post.id})}>{post.title}</Link>
-          <span className="text-sm text-muted">{post.course_code}</span>
-        </li>)}</ul> : <p>No published announcements.</p>}
-      </div></section>
     </>}
     {classOpen && <Suspense fallback={<LoadingStatus className="class-opening-status" label="Opening class..." />}><ClassPortal view="courseware" classModal onCloseClass={closeClass}/></Suspense>}
     {joining && <JoinClassDialog key={user.id} studentName={supportView ? user.name : undefined} onClose={() => setJoining(false)} onJoined={joined}/>}

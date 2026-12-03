@@ -14,7 +14,7 @@ for (const role of ['instructor', 'student', 'dean', 'associate_dean']) {
     if (role === 'instructor') await expect(page.getByRole('heading', { name: 'Score Snapshot', exact: true })).toHaveCount(0)
     if (role === 'student') {
       await expect(page.getByRole('region', { name: 'Your classes' })).toContainText('IT 102')
-      await expect(page.getByRole('heading', { name: 'Pending Assessments', exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: /^(Pending Assessments|Recent Announcements)$/ })).toHaveCount(0)
     }
     if (role === 'dean' || role === 'associate_dean') {
       await expect(page.getByRole('region', { name: 'Course catalog and instructor loads', exact: true })).toContainText('IT 102')

@@ -14,6 +14,8 @@ Within each topic, the reading and worked example appear before the concept chec
 
 Students in open classes have recorded reading progress and graded work, with further materials, assessments and attempts available. Saved future opening dates remain authoritative; three existing individually enrolled learners retain their not-yet-open state. Some written responses remain awaiting instructor marking. Practice records remain separate from official assessment results. Public discussion stays within the enrolled block; private discussion stays between its student and instructor. The topic submission bins contain written work and accept subsequent authorized submissions under their normal rules.
 
+On Student **Home**, open a course card to read class announcements and find assessments in **Stream**. The **Assessments** alert button lists unanswered work across your courses.
+
 ![Student Home with Join Class, enrolled course cards and recorded progress](student-home.png)
 ![Student Stream filtered to Week 1](student-stream.png)
 ![Student Performance with marked scores and material access](student-scores.png)

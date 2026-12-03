@@ -18,7 +18,7 @@ Share the active class code, or use **Copy invitation link**. The class card's t
 2. Enter the seven-character **Class code** from your instructor and select **Find class**.
 3. Review the course, instructor, section and term, then select **Confirm Join Class**. If the class is available, it opens. If it is awaiting release, Home shows the saved membership.
 
-![Student Home with Join Class and the empty-term prompt](10-student-home-empty.png)
+![Student Home with the Join Class button and No classes in this term prompt](10-student-home-empty.png)
 
 ![Join Class dialog with the Class code field and Find class button](11-student-join-code.png)
 

@@ -9,7 +9,7 @@ Accounts see the same role dashboards as the preview personas: the [instructor](
 | Role | Capture | Sections |
 | --- | --- | --- |
 | Instructor | ![Instructor Dashboard](01-instructor-dashboard.png) | **Getting Started with EduPulse**; summary cards from the owner workspace (all zero in this fixture); **Quick actions**; **My Block Sections** BSIT-1A and BSIT-1B with one student each; **Score Snapshot** with 2 students, a 67% average and one learner below 75 (only the learner with marked attempts is averaged) and topic averages for IT 102; **Recent Activity**, the course syllabus stations and **Courseware Review Queue** showing their empty-state lines. |
-| Student | ![Student Home](02-student-dashboard.png) | **Join Class** and the term selector above the course search and cards, including IT 104 awaiting instructor release. |
+| Student | ![Student Home](02-student-dashboard.png) | **Join Class** and the term selector appear above class search and course cards, including IT 104 awaiting instructor release. Open a course to find its announcements and assessments. |
 | Dean | ![Dean Dashboard](03-dean-dashboard.png) | Instructors and their assigned courses, with syllabus status and block delivery. |
 | Program Coordinator | ![Program Coordinator Dashboard](04-associate_dean-dashboard.png) | Instructor load assignment and per-course delivery oversight within the role's academic scope. |
 
@@ -57,7 +57,7 @@ The import, Templates and History images above now show the Program Coordinator;
 
 | View | Capture | Behavior |
 | --- | --- | --- |
-| Course/week navigation | ![Student course weeks](27-student-course-weeks.png) | Enrolled course cards with instructor/delivery context; opening a card leads to the three content tabs. |
+| Course/week navigation | ![Student course weeks](27-student-course-weeks.png) | Course cards show the instructor and delivery status. Opening a course card opens its Stream. |
 | **Document** | ![Student document](28-student-document.png) | Read-only synthetic networking lesson with bold, italic, lists, table and literal code examples; **Download PDF**, print and back controls use the existing document viewer. The separate reader displays immediately while first-open recording completes. Instructor draft evaluation is hidden. |
 | **Presentation** | ![Student presentation](29-student-presentation.png) | Synthetic key-point slide with formatted emphasis, previous/next, slide selector and fullscreen controls. Leading bold markers render as bold text. |
 | Assessment result | ![Student assessment Scores tab](30-student-assessment-result.png) | **Scores** in the assessment page shows the saved result and recorded selections. The student can access authorized answer review after submission. [Manual 41](../../system-manual/41-student-learning/README.md). |

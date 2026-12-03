@@ -12,7 +12,7 @@ These current layout captures use synthetic academic responses and a browser-onl
 | Student performance | ![Student performance](04-student-performance.png) | Own-record tabs, history chart and saved result. With only one assessment, the radar explains its three-assessment minimum. No sample scores or institutional grades. |
 | Dean performance | ![Dean performance](05-dean-performance.png) | Read-only college results under the written role requirements. No authoring or approval controls. |
 | Program Coordinator oversight | ![Program Coordinator course delivery](06-associate-dean-oversight.png) | Course rows show assessment submissions, material opens and combined progress. |
-| Unenrolled student | ![Student Home with no classes and a visible Join Class button](../../system-manual/54-management-loaded-classes/10-student-home-empty.png) | **No classes in this term** prompts the student to enter their instructor’s code through **Join Class**. **Pending Assessments** and **Recent Announcements** are empty. |
+| Unenrolled student | ![Student Home with no classes and a visible Join Class button](../../system-manual/54-management-loaded-classes/10-student-home-empty.png) | **No classes in this term** prompts the student to enter their instructor’s code through **Join Class**. |
 
 The workspace remains owner-scoped. The additive projection shares only enrolled published content and role-authorized results. A student account's verified email must match the instructor-confirmed class list. Instructors keep syllabus/courseware authoring in the existing screens; a checked draft must finish saving before **Publish** becomes available. Editing published content requires review again. Offline syllabus signatures remain outside EduPulse.
 

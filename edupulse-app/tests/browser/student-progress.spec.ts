@@ -6,7 +6,8 @@ const later = (offset: number) => new Date(Date.now() + offset).toISOString()
 
 test('a student sees recorded progress on the Home card and inside the class', async ({ page }) => {
   const fixture = await baselineUI(page, 'student')
-  const [lesson] = fixture.records.publications
+  const [lesson, , functions] = fixture.records.publications
+  functions.content = { ...functions.content, coverage: { materialIds: [lesson.id] } }
   fixture.records.attempts = fixture.records.attempts.slice(0, 2) // the Variables and Functions quizzes are answered, the Arrays quiz is not
   fixture.records.reading = [{ publication_id: lesson.id, source_version: 'v1', student_email: 'ui.fixture@example.invalid', sections_read: 1, total_sections: 2, updated_at: later(-DAY) }]
   await page.goto('/#/courseware')
@@ -20,7 +21,7 @@ test('a student sees recorded progress on the Home card and inside the class', a
   await expect(course.getByRole('progressbar', { name: 'IT 102 items done' })).toHaveAttribute('value', '2')
 })
 
-test('pending assessments use server time for due and missed work', async ({ page }) => {
+test('assessment alerts use server time for due and missed work', async ({ page }) => {
   const fixture = await baselineUI(page, 'student')
   fixture.records.attempts = []
   fixture.records.serverNow = later(10 * DAY) // this device is ten days behind the server
@@ -29,14 +30,15 @@ test('pending assessments use server time for due and missed work', async ({ pag
   functions.due_at = later(12 * DAY) // two days after the server's now
   arrays.due_at = later(20 * DAY) // ten days after the server's now
   await page.goto('/#/dashboard')
-  const work=page.getByRole('region',{name:'Pending Assessments'})
-  await expect(work.getByRole('listitem')).toHaveCount(3)
-  await expect(work.getByRole('listitem').first()).toContainText('Functions quiz')
-  await expect(work.getByRole('listitem').first()).toContainText('Due in 2 days')
-  await work.getByLabel('Show assessments').selectOption('missing')
-  await expect(work.getByRole('listitem')).toHaveCount(1)
-  await expect(work.getByRole('listitem')).toContainText('Variables quiz')
-  await expect(work.getByRole('listitem')).toContainText('Due date missed')
+  await expect(page.getByRole('heading', { name: /^(Pending Assessments|Recent Announcements)$/ })).toHaveCount(0)
+  await page.getByRole('navigation', { name: 'Student alerts' }).getByRole('button', { name: /^Assessments/ }).click()
+  const alerts = page.getByRole('dialog', { name: 'Assessment alerts' })
+  await expect(alerts.getByRole('listitem')).toHaveCount(3)
+  await expect(alerts.getByRole('listitem').filter({ hasText: 'Functions quiz' })).toContainText('Due in 2 days')
+  await alerts.getByLabel('Urgency').selectOption('red')
+  await expect(alerts.getByRole('listitem')).toHaveCount(1)
+  await expect(alerts.getByRole('listitem').first()).toContainText('Variables quiz')
+  await expect(alerts.getByRole('listitem').first()).toContainText('Due date missed')
   await page.goto('/#/notifications')
   await expect(page.getByText('Unanswered assessment: Variables quiz', { exact: true })).toBeVisible()
   await expect(page.getByText(/Due date missed: /)).toHaveCount(1)

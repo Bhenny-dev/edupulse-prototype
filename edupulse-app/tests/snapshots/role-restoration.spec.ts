@@ -20,6 +20,7 @@ for (const [role, number, section] of [['instructor', '01', 'Score Snapshot'], [
     if (role === 'student') {
       await expect(page.getByRole('button', {name: 'Join Class', exact: true})).toBeVisible()
       await expect(page.getByText('Awaiting instructor release', {exact:true})).toBeVisible()
+      await expect(page.getByRole('heading', { name: /^(Pending Assessments|Recent Announcements)$/ })).toHaveCount(0)
     } else {
       await page.waitForTimeout(1800)
     }
@@ -53,7 +54,7 @@ test('Program Coordinator retains shared file intake, templates and history', as
   for (const [label, name] of [['Course Loads', '23-load-intake'], ['Student Class Lists', '24-roster-intake'], ['Templates', '25-intake-templates'], ['History', '26-intake-history']]) { await page.getByRole('navigation', { name: 'File import views' }).getByRole('button', { name: label, exact: true }).click(); await shot(page, name) }
 })
 test('synthetic restored student course cards and notices', async ({ page }) => {
-  const fixture = await restorationUI(page, 'student'); fixture.records.assignedCourses=[{id:'d'.repeat(32),course_code:'IT 104',course_title:'Research Methods',active:false,block_section:'BSIT-1A',suspended:false,units:'3',year_level:'1',semester:'2'}]; await page.goto('/#/courseware');await expect(page.getByRole('button',{name:'Open course IT 104',exact:true})).toContainText('Awaiting instructor release'); await shot(page, '27-student-course-weeks')
+  const fixture = await restorationUI(page, 'student'); fixture.records.assignedCourses=[{id:'d'.repeat(32),course_code:'IT 104',course_title:'Research Methods',active:false,block_section:'BSIT-1A',suspended:false,units:'3',year_level:'1',semester:'1',academic_year:'2026-2027'}]; await page.goto('/#/courseware');await expect(page.getByRole('button',{name:'Open IT 104 - BSIT-1A Research Methods',exact:true})).toContainText('Awaiting instructor release'); await shot(page, '27-student-course-weeks')
   fixture.records.attempts.pop(); await page.goto('/#/notifications'); await page.reload(); await expect(page.getByText('Unanswered assessment: Arrays quiz', { exact: true })).toBeVisible(); await shot(page, '31-account-notices')
 })
 test('synthetic restored student assessment result', async ({ page }) => {

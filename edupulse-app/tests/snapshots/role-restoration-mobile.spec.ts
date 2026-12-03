@@ -18,5 +18,6 @@ test('student assigned units and pending release on a phone',async({page})=>{
  await page.goto('/#/dashboard')
  await expect(page.getByRole('button',{name:'Join Class',exact:true})).toBeVisible()
  await expect(page.getByText('Awaiting instructor release',{exact:true})).toBeVisible()
+ await expect(page.getByRole('heading', {name:/^(Pending Assessments|Recent Announcements)$/})).toHaveCount(0)
  await page.screenshot({path:'../feature-documentation/system-walkthrough/09-restored-role-pages/39-mobile-student-assignments.png',animations:'disabled',scale:'css',fullPage:true,style:'.app-topbar{position:static !important}'})
 })

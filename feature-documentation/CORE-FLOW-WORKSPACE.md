@@ -748,3 +748,7 @@ T16.4 keeps the original PDF page reader and restores it on reload for the curre
 | --- | --- | --- | --- |
 | Course practice dashboard | Start from a course. Show scored baselines, course and session charts, topic progress, and feedback linked to the source passage. | Desktop and phone practice browser scenarios and captures, provider and database regression tests, and production-schema migration rehearsal | Complete |
 | Course-linked practice seed | Add one labelled sample session and two scored examples per eligible current student/course. Keep personal baselines and official grades independent. | `33f4cc28` Ready, migration `20261203143123` applied, 1,198 sessions and 2,396 scored examples verified. [Release evidence](versions/2026-12-03-practice-seed/validation/results.md) | Ready |
+
+### Student Home
+
+Student Home shows class search, course cards, course progress, Join Class and compact alerts. Students open a course Stream for announcements and assessments. The Student Progress browser scenario checks the Home layout, server-time assessment alerts and the route into an unanswered assessment. [Student guide](system-manual/41-student-learning/README.md#open-an-enrolled-course).

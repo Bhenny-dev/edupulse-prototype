@@ -90,12 +90,12 @@ export async function adminAssessmentDemoScene(page:Page,shot:()=>Promise<unknow
 }
 export async function studentLearningScene(page:Page,shot:((name:string)=>Promise<void>)=async()=>{}){
  const fixture=await studentLearningUI(page)
- await page.goto('/#/courseware');await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible({timeout:20000});await expect(page.getByRole('region',{name:'Your classes'})).toContainText('Rowan Sample Instructor');await shot('01-course-cards')
+ await page.goto('/#/courseware');await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible({timeout:20000});await expect(page.getByRole('region',{name:'Your classes'})).toContainText('Rowan Sample Instructor')
  await page.getByRole('region',{name:'Your classes'}).getByRole('button',{name:/^Open IT 102 /}).click();await page.reload({waitUntil:'domcontentloaded',timeout:20000});await expect(page.getByRole('button',{name:'Close class and return to Home',exact:true})).toBeVisible();await shot('02-delivered-course')
  await page.getByRole('region',{name:'Week 1',exact:true}).getByRole('button',{name:/^Open topic/}).first().click()
  await page.getByRole('button',{name:'Open material',exact:true}).first().click();await expect(page.getByRole('region',{name:'Opened courseware',exact:true})).toBeVisible();await shot('03-material-reader');await page.keyboard.press('Escape')
  await practiceSessionScene(page, shot, fixture)
- await page.goto('/#/dashboard');await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible();await expect(page.getByRole('region',{name:'Your classes'})).toContainText('Rowan Sample Instructor');await shot('07-student-dashboard')
+ await page.goto('/#/dashboard');await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible();await expect(page.getByRole('region',{name:'Your classes'})).toContainText('Rowan Sample Instructor')
  await page.goto('/#/performance');await expect(page.getByRole('heading',{name:'Performance',exact:true})).toBeVisible();await shot('08-student-performance')
 }
 

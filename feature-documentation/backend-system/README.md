@@ -640,7 +640,7 @@ The private allocation command uses the canonical curriculum independently of pr
 
 Management counts are labelled student assessment attempts to distinguish actual learner responses from the offline instructor approval flow. [Manual 38](../system-manual/38-curriculum-population/README.md).
 
-Student dashboard totals merge the same whitelisted pending assignments with currently authorized active courses. Only released publications and actual marked attempts affect reminders or averages. Pending courses remain unscored; their cards cannot claim active delivery.
+Student dashboard totals merge the same whitelisted pending assignments with currently authorized active courses. Only released publications and actual marked attempts affect reminders or averages. Pending courses remain unscored; their cards cannot claim active delivery. Student Home uses these records for course cards and compact alerts. The class Stream presents announcements and assessment activity from the existing authorized records.
 
 ## Original curriculum teaching drafts · 12 November 2026
 

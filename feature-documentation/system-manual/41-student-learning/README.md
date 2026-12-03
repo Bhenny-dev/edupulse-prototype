@@ -6,7 +6,7 @@ These screenshots use fictional student records, controlled provider/API respons
 
 ![Course summaries and instructor-labelled card](01-course-cards.png)
 
-**My Courses** starts with **Enrolled courses**, **Delivered materials**, **Delivered assessments** and **Materials opened**. **Search enrolled courses** matches course code, title or handling instructor. Cards show the course, instructor, recorded units/year/semester and delivery status. Only current authorized assignments appear; pending assignments do not expose draft files.
+**Home** shows **Enrolled courses**, **Delivered materials**, **Delivered assessments** and **Materials opened** for the selected term. Use **Find a class** to search by course, instructor or section. Course cards show the instructor, recorded meeting details when available, and your progress. Open a course to find its announcements and assessments in **Stream**, or use the **Assessments** alert button on Home to find unanswered work.
 
 ![Weekly topic cards in a selected course](02-delivered-course.png)
 
@@ -62,12 +62,10 @@ An eligible course can show **Sample session available**. Open the course and ch
 
 ![Course summaries on a phone](06-phone-courses.png)
 
-## Dashboard and Performance
-
-![Student dashboard using recorded scores](07-student-dashboard.png)
+## Performance
 ![Assessment history and material-open records](08-student-performance.png)
 
-The dashboard average uses marked current-version instructor assessments, and mastered topics use saved mapped topic marks. Performance retains assessment history, raw scores, topic views and learning material access. Missing data remains explicit until an actual saved action exists. Test provenance remains in audit metadata rather than interface labels; they do not establish human comprehension or independent achievement.
+**Performance** shows marked assessments, saved topic marks, and learning material access. Missing data remains explicit until an actual saved action exists. Test provenance remains in audit metadata rather than interface labels; they do not establish human comprehension or independent achievement.
 
 The current administrative allocation caps Years 1-3 at ten subjects each. Year 4 has its five recorded curriculum subjects. Recorded year, units, class ownership and the 35-student block maximum are retained. This supersedes the earlier five-to-ten-class instructor cap; instructors can now handle more classes. Historical unselected syllabus content and activity remain retained.
 
