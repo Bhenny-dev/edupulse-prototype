@@ -312,7 +312,8 @@ async function draftStepGraph(input: CourseInput, part:CoursewareStep, signal: A
         : ' Cite factual explanations from retrievedReferences with [1], [2], etc., matching their citation numbers. A book title or syllabus bibliography is metadata, never proof of its contents. Do not invent quotations, pages or citations. Keep original examples distinct from source claims.' + (syllabusOnly ? ' Source scope is the supplied syllabus only. Do not add factual claims or sources beyond the supplied outline and course context; explicitly identify missing source details instead of filling them from general knowledge.' : '')
       const needsQuote = input.requireSourcePassages && (part.type==='assessment' ? !!input.generatedTeaching : references.length>0)
       const quoteInstruction = needsQuote ? ' Include a sourceQuote field in each section or question. Copy 12 to 400 consecutive characters verbatim from the supporting '+(part.type==='assessment'?'generatedTeaching':'retrievedReferences')+' text. Choose a passage supporting the answer or explanation. Preserve its original wording and punctuation.' : ''
-      const text = await deps.generate(writerSystem(part,part.type==='assessment'?input.questionCount:undefined) + sourcesInstruction + quoteInstruction, JSON.stringify({
+      const instructions = writerSystem(part,part.type==='assessment'?input.questionCount:undefined) + sourcesInstruction + quoteInstruction
+      const payload = JSON.stringify({
         courseCode: input.courseCode, courseTitle: input.courseTitle, week: input.week,
         currentRequest: request, plannedFormat:part.format,
         generatedTeaching:part.type==='assessment'?neutralize(input.generatedTeaching||''):undefined, sectionScopes:input.sections, generationStep:part.key,
@@ -320,7 +321,17 @@ async function draftStepGraph(input: CourseInput, part:CoursewareStep, signal: A
         plannedActivity: neutralize(plan.activities), plannedAssessment: neutralize(assessmentIntent(plan.assessments)),
         teachingMaterials: plan.teachingMaterials.slice(0, 8).map(m => neutralize(m.slice(0, 160))),
         courseContext: neutralize(input.referenceText), retrievedReferences: references, attempt: s.attempts + 1, correction: s.feedback,
-      }), signal, true)
+      })
+      let text: string
+      try { text = await deps.generate(instructions, payload, signal, true) }
+      catch (error) {
+        // A truncated or empty stream is a transport failure, not a contract failure: ask again once, in
+        // fewer words, before treating the part as failed.
+        const retryable = error instanceof ApiError && (error.code === 'INCOMPLETE_RESPONSE' || error.code === 'EMPTY_RESPONSE')
+        if (!retryable || signal.aborted) throw error
+        console.info(JSON.stringify({ event: 'courseware_incomplete_retry', attempt: s.attempts + 1 }))
+        text = await deps.generate(instructions + ' Answer compactly: write 3 to 5 sentences per section or question, and close the JSON object as soon as the requested fields are complete. Do not repeat wording you already used.', payload, signal, true)
+      }
       const contractFeedback = 'Use the planned response format. Copy each question topic exactly from one supplied topic; do not combine or paraphrase topic names. Return at least three questions.'
       try {
         const { value, repairs } = repairDraft(parseModelJson(text), part.type==='assessment'&&input.questionCount?input.questionCount:5)

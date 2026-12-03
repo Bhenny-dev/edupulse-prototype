@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { chatInput, courseOutput, type Identity } from '../server/contracts.js'
+import { chatInput, courseOutput, ApiError, type Identity } from '../server/contracts.js'
 import { runChat, runCourseware, validateCitations } from '../server/graph.js'
 import { handleRequest, enforceOrigin, authenticate, bodyLimit } from '../server/http.js'
 import { invokeModel } from '../server/providers.js'
@@ -289,6 +289,20 @@ test('an incomplete lesson remains blocked when the repair fails, preserving sav
   await assert.rejects(runCourseware(course, identity, signal(), async () => {calls++;return draft('Bounded loops')}, undefined, false, { search: async () => ({ evidence: [] }), similarity:async(left,right)=>left.map(q=>right.map(text=>Number(text.toLowerCase().includes(q.toLowerCase())))) }),{code:'INCOMPLETE_COURSEWARE'})
   // The first single-topic part passes on its first draft; the second never covers its own topic, so it uses every allowed attempt.
   assert.equal(calls, 1 + 4, 'each part may retry up to MAX_ATTEMPTS before the incomplete lesson is blocked')
+})
+
+test('a truncated draft stream is asked again once in fewer words', async () => {
+  let calls = 0, compact = 0
+  const result = await runCourseware(course, identity, signal(), async (system, prompt) => {
+    calls++
+    if (calls === 1) throw new ApiError(502, 'INCOMPLETE_RESPONSE', 'The local model could not finish the draft.')
+    if (/Answer compactly/.test(system)) compact++
+    const topics = (JSON.parse(prompt) as { topics: string[] }).topics
+    return draft(topics[0] === 'Bounded loops' ? 'Bounded loops' : 'Sentinel values')
+  }, undefined, false, { search: async () => ({ evidence: [] }), similarity:async(left,right)=>left.map(q=>right.map(text=>Number(text.toLowerCase().includes(q.toLowerCase())))) })
+  assert.equal(calls, 3, 'the truncated part is asked again once, then the second part is drafted')
+  assert.equal(compact, 1, 'the second request asks for a shorter answer')
+  assert.ok(result.content.material!.sections.length >= 3)
 })
 
 test('assessment schema rejects repeated distractors and invalid answer indices', () => {

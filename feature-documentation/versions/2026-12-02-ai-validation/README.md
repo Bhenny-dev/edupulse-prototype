@@ -1,6 +1,6 @@
 # EduPulse AI integration validation
 
-**Status:** fresh live local Ollama runs pass provider health, cited retrieval, operator generation and save/reload, Pulse component editing, and the strict five-step courseware harness. The final strict run also passes after assessment-plan prompt and retry fixes. The broader stored-syllabus evaluation remains uncertified (3/6 rows); do not treat the synthetic harness pass as broad quality certification.
+**Status:** fresh live local Ollama runs pass provider health, cited retrieval, operator generation and save/reload, Pulse component editing, and the strict five-step courseware harness. The final strict run also passes after assessment-plan prompt and retry fixes. A truncated or empty provider stream is now asked again once in fewer words before a part is failed. The broader stored-syllabus evaluation remains uncertified (3/6 rows in each of the last three runs); do not treat the synthetic harness pass as broad quality certification.
 
 The changes and evidence in this continuation were pushed to `main` as `8b943e4e` and deployed to production on 2026-12-03. The live inference evidence itself remains local and synthetic; the deployment verifies the source build and public service, not hosted provider inference.
 
