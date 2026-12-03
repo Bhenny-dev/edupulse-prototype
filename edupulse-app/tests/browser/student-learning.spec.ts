@@ -1,5 +1,6 @@
 ﻿import {test,expect} from '@playwright/test'
-import {studentLearningScene,studentLearningUI,courseContentDialogScene,adminAssessmentDemoScene,practiceSessionScene} from '../student-learning-ui'
+import {studentLearningScene,studentLearningUI,courseContentDialogScene,adminAssessmentDemoScene,practiceSessionScene,seededPracticeScene} from '../student-learning-ui'
+test('seeded practice restores sample charts and citations without counting toward personal progress',async({page})=>seededPracticeScene(page))
 test('student enrolled course cards, reading, generated practice and repeat progress',async({page})=>{test.setTimeout(60000);await studentLearningScene(page)})
 test('practice-only page generates, grades and regenerates a saved session',async({page})=>{test.setTimeout(150000);await practiceSessionScene(page)})
 test('Admin student actions keep attribution without the removed header controls and reload never replays writes',async({page})=>{

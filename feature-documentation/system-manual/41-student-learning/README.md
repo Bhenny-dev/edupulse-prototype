@@ -55,6 +55,11 @@ Select **Open session** to see its progress chart and prior attempts. Choose **R
 
 Find **Practice from a finished quiz** and **Mock quiz from advanced reading** under **More ways to practise** for the selected course. Older scores remain in history. Reload restores an authorized course, session, result or reference without regenerating or submitting. Unsubmitted answers clear on reload. Official assessments and grades stay in **Stream** and **Scores**.
 
+An eligible course can show **Sample session available**. Open the course and choose **Open session** beside a **Seeded sample** to see two scored examples, its progress line, and the highlighted passages in **Review result**. When you have no personal results, **Sample course progress** shows the example trend separately. Use **Generate your first practice assessment** or **New practice session** to record your own progress.
+
+![Sample course progress separate from the personal baseline](30-seeded-practice-course.png)
+![Seeded session with a saved example progress line](31-seeded-practice-session.png)
+
 ![Course summaries on a phone](06-phone-courses.png)
 
 ## Dashboard and Performance

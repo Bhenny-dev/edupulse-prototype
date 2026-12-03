@@ -1,9 +1,12 @@
 # EduPulse feature documentation
 
+Start with the [required workflow register](WORKFLOW-REGISTER.md) before changing a main EduPulse flow.
+
 ## Standard folders
 
 | Folder | Covers | Contents |
 | --- | --- | --- |
+| [3 December practice seed](versions/2026-12-03-practice-seed/README.md) | Course-linked sample sessions and required workflow documentation | Seed scope, maintenance commands and validation. |
 | [2 December custom practice sessions](versions/2026-12-02-custom-practice-sessions.md) | Practice-only generation, feedback and session history | Course-week material selection and regenerated attempts. |
 | [2 December student Stream](versions/2026-12-02-student-stream/README.md) | One-column student feed with teaching-first assessment visibility | Desktop and phone browser checks. |
 | [2 December course practice](versions/2026-12-02-course-practice/README.md) | Course cards, per-session trends, and cited practice feedback | Course and session progress with verified teaching passages. |

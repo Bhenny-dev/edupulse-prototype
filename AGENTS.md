@@ -1,5 +1,9 @@
 # EduPulse: instructions for coding agents
 
+## Required workflow register
+
+Before planning, coding or releasing a feature, read [feature-documentation/WORKFLOW-REGISTER.md](feature-documentation/WORKFLOW-REGISTER.md). Open the linked manual, decision record and regression scenario for the affected workflow. Update the register in the same commit whenever the flow, ownership, persistence rules or verification changes. Record a recurring failure and its regression coverage in the affected row so future changes can find the fix.
+
 ## Strict requirement: documentation changes with every feature change
 
 Any change to a feature must update its screenshots and documentation **in the same commit**. Replace changed screenshots, edit stale guide text, remove screenshots and sections for removed screens, and insert new ones for new screens. Update the capture pipeline (`edupulse-app/tests/snapshots/`) together with the interface it captures. The System Manual, the System Walkthrough, the Backend System docs and the pipeline must always match `main`.

@@ -30,7 +30,9 @@ The generated population history is recorded in private batch provenance, includ
 ![Class Stream on a phone with the latest delivered week first](phone-instructor-stream.png)
 ![Instructor class scores on a phone](phone-instructor-scores.png)
 ![Student Home with Join Class on a phone](phone-student-home.png)
+![Student Stream on a phone with Week 1 selected](phone-student-stream.png)
 ![Student results on a phone](phone-student-scores.png)
+![Saved assessment score and answer review on a phone](phone-student-assessment-scores.png)
 ![Matching type assessment with two columns on a phone](phone-student-matching.png)
 
 These documentation images use fictional identities and controlled account transports with actual authored PDF bytes. They illustrate the populated interface while protecting real names and student records. They do not prove hosted sign-in, delivery or grading; the release validation records those checks separately.

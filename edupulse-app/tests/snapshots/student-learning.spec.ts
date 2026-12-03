@@ -1,5 +1,8 @@
 import {test,expect} from './fixtures'
-import {studentLearningScene,courseContentDialogScene,adminAssessmentDemoScene,practiceSessionScene} from '../student-learning-ui'
+import {studentLearningScene,courseContentDialogScene,adminAssessmentDemoScene,practiceSessionScene,seededPracticeScene} from '../student-learning-ui'
+test('seeded practice sample stays outside personal progress', async ({page})=>seededPracticeScene(page,async name=>{
+ await page.screenshot({path:`../feature-documentation/system-manual/41-student-learning/${name}.png`,animations:'disabled'})
+}))
 test('student learning cards and repeatable practice',async({page})=>{test.setTimeout(90000);await studentLearningScene(page,async name=>{if(process.env.SNAPSHOT_SCENES&&!new RegExp(process.env.SNAPSHOT_SCENES).test(name))return;await page.screenshot({path:`../feature-documentation/system-manual/41-student-learning/${name}.png`,animations:'disabled',fullPage:!['03-material-reader','04-practice-questions'].includes(name),style:'.app-topbar{position:static !important}'})})})
 
 test('practice course cards, builder, cited feedback and progress charts', async ({page}) => {

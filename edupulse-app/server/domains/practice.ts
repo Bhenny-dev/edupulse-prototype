@@ -130,7 +130,7 @@ export async function practiceRequest(identity:Identity,input:z.infer<typeof pra
   let previous:Row[]=[]
   if(input.operation==='regenerate'){
    const {sets}=await practiceHistory(identity)
-   const parent=sets.find(set=>set.id===input.set&&set.student_id===identity.id&&Boolean(set.is_test)===Boolean(identity.supportActor))
+   const parent=sets.find(set=>set.id===input.set&&set.student_id===identity.id&&!set.seeded_from_assessment&&Boolean(set.is_test)===Boolean(identity.supportActor))
    const saved=customContext.safeParse(parent?.context)
    if(!saved.success)throw new ApiError(404,'PRACTICE_SOURCE_UNAVAILABLE','This session has no saved material and format selection to regenerate.')
    context=saved.data

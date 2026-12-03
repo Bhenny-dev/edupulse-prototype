@@ -143,6 +143,13 @@ test('block delivery persists with revision guards and enforces RLS, files, read
     responses:Array.from({length:6},(_,i)=>'Term '+i)})
   assert.equal(citedGrade.score,6)
   assert.deepEqual(citedGrade.feedback[0].citation,citation)
+  await db.exec('RESET ROLE')
+  await db.exec(await readFile('supabase/migrations/20261203143123_label_seeded_practice.sql','utf8'))
+  await db.query('UPDATE public.edupulse_practice_sets SET seeded_from_assessment=$1 WHERE id=$2',[quiz.id,citedSet.id])
+  await as(3)
+  await assert.rejects(rpc('edupulse_practice_action',{...cited,retry:citedSet.id}),{code:'42501'})
+  await assert.rejects(rpc('edupulse_practice_action',{operation:'submit',set:citedSet.id,submission:'8a847126-11ed-4350-ae31-031e8e767004',responses:Array(6).fill('Term 0')}),{code:'42501'})
+  assert.equal((await db.query<{seeded_from_assessment:string}>('SELECT seeded_from_assessment FROM public.edupulse_practice_sets WHERE id=$1',[citedSet.id])).rows[0]?.seeded_from_assessment,quiz.id)
   assert.equal((await db.query('SELECT 1 FROM public.edupulse_attempts')).rows.length,0,'practice never creates an official attempt')
   const scroll=async(progress:number,version=material.source_version)=>
    (await db.query<{value:{scroll_percent:number;sections_read:number;completed_at:string|null}}>('SELECT public.edupulse_save_material_scroll($1,$2,$3) value',[material.id,version,progress])).rows[0].value

@@ -178,6 +178,47 @@ export async function practiceSessionScene(page:Page,shot:((name:string)=>Promis
  await expect(page.getByRole('button',{name:'Open session Sample advanced practice'})).toHaveCount(0)
 }
 
+export async function seededPracticeScene(page:Page,shot:((name:string)=>Promise<void>)=async()=>{}){
+ const fixture=await studentLearningUI(page)
+ const material=fixture.store.records.publications[0]
+ const assessment=fixture.store.records.publications[1]
+ const id='61d495ce-9249-48ec-beac-5cd7a41daf02'
+ const title='Sample practice · '+assessment.title
+ const reference={publication:material.id,version:material.source_version,title:material.title,section:'Section 1 · Variables',quote:'A variable stores a value.'}
+ const examples=[
+  {text:'A [missing word] stores a value.',key:'variable',citation:reference},
+  {text:'Use a [missing word] name.',key:'descriptive',citation:{...reference,quote:'Use a descriptive name.'}},
+  {text:'Declare a variable for a [missing word] name.',key:'learner',citation:{...reference,section:'Section 2 · Practice',quote:'Declare a variable for a learner name.'}},
+ ]
+ const set={id,session_id:id,course_id:material.course_id,seeded_from_assessment:assessment.id,title,
+  context:{format:'identification',itemCount:3,materials:[{...reference,week:material.week}]},
+  questions:examples.map(item=>({text:'Restore the missing word: '+item.text,options:[]}))}
+ fixture.sets.push(set)
+ for(const [index,score] of [2,3].entries())fixture.attempts.push({id:'sample-practice-'+index,set_id:id,
+  score,max_score:3,submitted_at:`2026-12-03T02:00:0${index}Z`,
+  feedback:examples.map((item,number)=>({correct:index===1||number!==1,answer:index===0&&number===1?'Unsure':item.key,
+   expected:[item.key],topic:'Variables',citation:item.citation}))})
+ await page.goto('/#/assessment')
+ const card=page.getByRole('button',{name:/^Open practice for IT 102/})
+ await expect(card).toContainText('Sample session available')
+ await expect(card).toContainText('No scored practice yet')
+ await card.click()
+ await expect(page.getByText('Complete your own practice attempt to establish your baseline.')).toBeVisible()
+ await expect(page.getByRole('img',{name:/Sample course progress.*67%, 100%/})).toBeVisible()
+ await shot('30-seeded-practice-course')
+ await page.getByRole('button',{name:'Open session '+title}).click()
+ const dialog=page.getByRole('dialog',{name:title,exact:true})
+ await expect(dialog.getByText('Seeded sample',{exact:true})).toBeVisible()
+ await expect(dialog.getByRole('img',{name:/Session progress.*67%, 100%/})).toBeVisible()
+ await expect(dialog.getByRole('button',{name:'Regenerate and retry',exact:true})).toHaveCount(0)
+ await shot('31-seeded-practice-session')
+ await dialog.getByRole('button',{name:'Review result'}).first().click()
+ await dialog.getByRole('button',{name:'View source for question 1',exact:true}).click()
+ await page.reload()
+ await expect(page.getByRole('dialog',{name:'Teaching material reference'}).locator('mark')).toHaveText(reference.quote)
+ expect(fixture.commands.every(command=>command.operation==='list')).toBe(true)
+}
+
 export async function courseContentDialogScene(page:Page,shot:((name:string)=>Promise<void>)=async()=>{}){
  const fixture=await studentLearningUI(page)
  const selectedQuiz=fixture.store.records.publications.find(item=>item.title==='Functions quiz')

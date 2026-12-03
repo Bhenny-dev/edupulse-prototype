@@ -40,6 +40,9 @@ Ask a workflow or content question. Product guidance, saved syllabi and material
 
 System citation numbers open **Source reference**. An indexed citation checks the saved passage and original-file access directly. For a retained PDF, the reader opens the uploaded document and scrolls to the matching words. A scanned page with no matching text layer opens at its recorded page when available. An index entry with no retained original shows a short excerpt and the file's availability. Authorized EduPulse records offer their own page link. Explicit selected-file and document-only questions stay scoped to their sources. [Instructor source verification](../44-instructor-course-workspace/README.md#verify-the-sources-of-a-generated-draft).
 
+![Course-loading guidance and the Open Course button in Pulse](14-course-loading-guidance.png)
+![Retained sample PDF with a cited passage highlighted on page 3](15-original-cited-pdf.png)
+
 ## Read public research citations
 
 Ask explicitly to **search online**, **search the web** or browse the Internet when that is the intended task. A related follow-up in the same conversation can reuse the topic from that earlier user prompt, including short corrections that answer a clarification. Pulse compacts the session to relevant exchanges and drops unrelated turns. Provider search citations are limited to HTTPS academic, government, research and selected reference domains. Without provider web search, Pulse uses readable scholarly abstracts indexed by OpenAlex. Wikipedia, Wikimedia, social media, forums and personal blogs are excluded; when trusted source text is unavailable, Pulse says so rather than claiming findings. Private identifiers, private-record failures and source-only/no-web scope do not become public identity searches.

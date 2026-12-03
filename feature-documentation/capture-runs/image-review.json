@@ -7514,6 +7514,22 @@
       "reviewedAt": "2026-12-02T08:24:14+00:00",
       "captureRun": "2026-12-02T08-22-40-745Z-41cce653",
       "method": "Opened the capture and checked course cards, configurable questions, saved course and session charts, highlighted passages and synthetic sample data on desktop and phone."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/30-seeded-practice-course.png",
+      "sha256": "074c3bbf944ca78ba16a19ff95d7f8c37d0e8168f14a9a7f549f5b864cc88649",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-03T14:42:23+00:00",
+      "captureRun": "2026-12-03T14-41-33-648Z-f24b3222",
+      "method": "Opened the capture and checked the labelled sample charts, saved score trend, and separate personal baseline."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/31-seeded-practice-session.png",
+      "sha256": "8b9a79c9aa3a3c0fb812d9b110f275bbaea7e8c9ec2232d6eea73404723eb211",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-03T14:42:23+00:00",
+      "captureRun": "2026-12-03T14-41-33-648Z-f24b3222",
+      "method": "Opened the capture and checked the labelled sample charts, saved score trend, and separate personal baseline."
     }
   ]
 }

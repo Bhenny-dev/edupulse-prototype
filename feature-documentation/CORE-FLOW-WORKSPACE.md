@@ -747,3 +747,4 @@ T16.4 keeps the original PDF page reader and restores it on reload for the curre
 | G6 task | Acceptance | Evidence | Stage |
 | --- | --- | --- | --- |
 | Course practice dashboard | Start from a course. Show scored baselines, course and session charts, topic progress, and feedback linked to the source passage. | Desktop and phone practice browser scenarios and captures, provider and database regression tests, and production-schema migration rehearsal | Complete |
+| Course-linked practice seed | Add one labelled sample session and two scored examples per eligible current student/course. Keep personal baselines and official grades independent. | Linked rollback rehearsal, scoring and role checks, and desktop and phone practice checks | Complete |

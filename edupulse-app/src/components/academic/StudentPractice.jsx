@@ -174,7 +174,8 @@ export default function StudentPractice({ data, adminTest = false }) {
     const ids = new Set(group.map(set => set.id))
     return attempts.filter(attempt => ids.has(attempt.set_id)).sort(chronological)
   }
-  const actualGraded = resultsFor(courseSets.filter(set => !set.is_test))
+  const actualGraded = resultsFor(courseSets.filter(set => !set.is_test && !set.seeded_from_assessment))
+  const samples = resultsFor(courseSets.filter(set => set.seeded_from_assessment))
   const demoOnly = user?.supportSubject && !actualGraded.length && courseSets.some(set => set.is_test)
   const graded = demoOnly ? resultsFor(courseSets.filter(set => set.is_test)) : actualGraded
   const topics = practiceTopics(graded)
@@ -184,7 +185,7 @@ export default function StudentPractice({ data, adminTest = false }) {
   const source = reference && publications.find(item => item.id === reference.publication && String(item.source_version) === String(reference.version) &&
     item.active && isTeachingMaterial(item) && item.content && isDelivered(item, now) && deliveryState(item, now) !== 'closed')
   const destination = source ? '/courseware?' + new URLSearchParams({ course: course.id, publication: source.id, ...(params.has('term') ? {term:params.get('term')} : {}) }) : null
-  const retryAllowed = set => allowed && Boolean(set.is_test) === Boolean(user?.supportSubject)
+  const retryAllowed = set => allowed && !set.seeded_from_assessment && Boolean(set.is_test) === Boolean(user?.supportSubject)
   const ready = selected?.questions.every((question, index) =>
     question.options?.length ? Number.isInteger(answers[index]) : Boolean(answers[index]?.trim() && /[\p{L}\p{N}]/u.test(answers[index])))
   const preset = (item, source) => generate({ operation: 'generate', source, publication: item.id, version: item.source_version })
@@ -220,12 +221,13 @@ export default function StudentPractice({ data, adminTest = false }) {
   return <>
     <section className="class-card-grid" aria-label="Courses for practice">
       {courses.map(item => {
-        const ids = new Set(sets.filter(set => set.course_id === item.id && !set.is_test).map(set => set.id))
+        const ids = new Set(sets.filter(set => set.course_id === item.id && !set.is_test && !set.seeded_from_assessment).map(set => set.id))
         const scores = attempts.filter(attempt => ids.has(attempt.set_id) && attempt.max_score > 0).sort(chronological)
         const last = scores.at(-1)
         return <ClassCard key={item.id} code={item.course_code} title={item.course_title}
           lines={[scores.length ? scores.length + (scores.length === 1 ? ' scored attempt' : ' scored attempts') : 'No scored practice yet']}
-          status={last ? 'Latest score ' + percent(last.score, last.max_score) + '%' : undefined}
+          status={last ? 'Latest score ' + percent(last.score, last.max_score) + '%' :
+            sets.some(set => set.course_id === item.id && set.seeded_from_assessment) ? 'Sample session available' : undefined}
           label={`Open practice for ${item.course_code} ${item.course_title}`} onOpen={() => openCourse(item.id)}/>
       })}
     </section>
@@ -238,7 +240,7 @@ export default function StudentPractice({ data, adminTest = false }) {
       {!building && <div className="practice-course-toolbar">
         <button className="btn btn-primary" disabled={!!saving || !allowed || !reading.length}
           onClick={() => { setError(''); route(course.id, null, null, null, null, true) }}>
-          {sessions.size ? 'New practice session' : 'Generate your first practice assessment'}
+          {courseSets.some(set => !set.seeded_from_assessment) ? 'New practice session' : 'Generate your first practice assessment'}
         </button>
         {!reading.length && <span className="text-sm text-muted">Practice opens when teaching materials are available for this course.</span>}
       </div>}
@@ -275,7 +277,10 @@ export default function StudentPractice({ data, adminTest = false }) {
           {saving === 'customize' && <Spinner />}{saving === 'customize' ? 'Generating practice…' : 'Generate practice'}
         </button>
       </Panel>}
-      <PracticeProgress attempts={graded} topics={topics} materials={reading} label={demoOnly ? 'Demonstration progress' : 'Course practice progress'}/>
+      {!graded.length && samples.length
+        ? <Panel title="Course practice progress"><Empty>Complete your own practice attempt to establish your baseline.</Empty></Panel>
+        : <PracticeProgress attempts={graded} topics={topics} materials={reading} label={demoOnly ? 'Demonstration progress' : 'Course practice progress'}/>}
+      {!graded.length && samples.length > 0 && <PracticeProgress attempts={samples} topics={practiceTopics(samples)} label="Sample course progress" />}
       {!demoOnly && <StreamPracticeComparison assessments={publications.filter(item => item.active && item.type === 'assessment' && deliveryState(item, now) !== 'unconfigured')}
         attempts={official} materials={publications.filter(isTeachingMaterial)} topics={topics}/>}
       <Panel title="Practice sessions">
@@ -285,7 +290,8 @@ export default function StudentPractice({ data, adminTest = false }) {
           return <section className="practice-session-row" key={id}>
             <div><h3>{head.title}</h3>
               <p className="text-sm text-muted">{[head.context && 'Week ' + head.context.materials[0]?.week, head.context && formats[head.context.format],
-                results.length ? results.length + (results.length === 1 ? ' scored attempt' : ' scored attempts') : 'Ready to take', head.is_test && 'Admin demonstration'].filter(Boolean).join(' · ')}</p>
+                results.length ? results.length + (results.length === 1 ? ' scored attempt' : ' scored attempts') : 'Ready to take',
+                head.seeded_from_assessment && 'Seeded sample', head.is_test && 'Admin demonstration'].filter(Boolean).join(' · ')}</p>
             </div>
             <button type="button" className="btn btn-secondary btn-sm" aria-label={'Open session ' + head.title} disabled={!!saving}
               onClick={() => { setError(''); route(course.id, id) }}>Open session</button>
@@ -301,8 +307,9 @@ export default function StudentPractice({ data, adminTest = false }) {
           button="Generate mock quiz" disabled={!!saving || !allowed} busy={saving === 'advanced'} generate={item => preset(item, 'advanced')} />
       </details>
       {latest && (!setId || selected) && (!attemptId || reviewed) && <PageModal key={`${selected?.id || 'overview'}:${reviewed?.id || ''}`} title={sessionSets[0].title}
-        subtitle={reviewed ? 'Practice result' : selected ? 'Practice assessment' : 'Practice session'} closeLabel="Close practice" onClose={closeSession}>
+        subtitle={latest.seeded_from_assessment ? 'Seeded sample' : reviewed ? 'Practice result' : selected ? 'Practice assessment' : 'Practice session'} closeLabel="Close practice" onClose={closeSession}>
         {error && <p role="alert" className="connected-pulse-warning">{error}</p>}
+        {latest.seeded_from_assessment && <p className="mb-16">These sample attempts show how practice works. Your personal progress uses your own attempts.</p>}
         {selected && <button type="button" className="btn btn-secondary btn-sm mb-16" disabled={!!saving}
           onClick={() => { setDraft(null); show(null) }}>Session overview</button>}
         {reviewed && <PracticeFeedback set={selected} attempt={reviewed} onReference={index => show(selected, reviewed.id, index)}/>}

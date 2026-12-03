@@ -30,6 +30,8 @@ In the enrolled class, **Stream** lists announcements and weekly topics in one c
 
 **Practice Assessments** starts with course cards. Open a course and choose the week, materials, format, and question count. Course and session views show score charts and topic progress from completed practice. The answer review opens the exact teaching passage, and the course compares practice with Stream assessments that cover the same material. [Manual 41](../../system-manual/41-student-learning/README.md#practice-assessments) shows generation, references and progress.
 
+Where available, a **Seeded sample** demonstrates the saved session, score trend and citation review. The course labels example progress separately from personal results.
+
 ## 4–7. My Performance
 
 A course switcher (one button per enrolled course) sits above four tabs.
