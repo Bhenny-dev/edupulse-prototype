@@ -1,0 +1,309 @@
+{
+  "summary": {
+    "label": "qwen25-3b-2026-12-02-qualityfix9",
+    "model": "qwen2.5:3b",
+    "generatedAt": "2026-12-02T03:48:11.015Z",
+    "weeks": 6,
+    "succeeded": 2,
+    "topicCoverage": 1,
+    "outcomeCoverage": 1,
+    "meanFullCoverage": 1,
+    "meanReportedCoverage": 0.817,
+    "plannedActivities": 2,
+    "plannedAssessments": 0,
+    "activityFollowsPlan": 0.5,
+    "assessmentFollowsPlan": 0,
+    "answerKeysConsistent": "0/0",
+    "resourcesCarried": "0/0",
+    "inventedUrls": 3
+  },
+  "results": [
+    {
+      "course": "IT 102",
+      "week": 5,
+      "ok": true,
+      "seconds": 141,
+      "writerAttempts": 6,
+      "topics": 4,
+      "topicsCovered": 4,
+      "outcomes": 1,
+      "outcomesCovered": 1,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.8333333333333334,
+      "reportedItems": 6,
+      "activityPlanned": true,
+      "assessmentPlanned": false,
+      "activityFollowsPlan": 0.114,
+      "assessmentFollowsPlan": null,
+      "questions": 0,
+      "keysConsistent": 0,
+      "keys": [],
+      "resourcesListed": 0,
+      "resourcesCarried": 0,
+      "inventedUrls": [
+        "https://www.w3schools.com/cpp/",
+        "https://cplusplus.com/reference/"
+      ],
+      "statementsSupported": 0,
+      "statementsChecked": 109,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "IT 102 - Week 5: Computer Programming 1",
+          "sections": [
+            {
+              "heading": "Understanding Loops",
+              "body": "<p>Loops are fundamental control structures in programming that allow a sequence of instructions to be executed repeatedly until a specific condition is met. They are essential for automating repetitive tasks and are used extensively in solving problems that involve iteration or repetition. In this section, we will explore the different types of loops available in programming languages and how to use them effectively.</p>\n<p>There are three main types of loops: <strong>for loops</strong>, <strong>while loops</strong>, and <strong>do-while loops</strong>. Each type serves a specific purpose and is suited to different scenarios.</p>\n"
+            },
+            {
+              "heading": "For Loops",
+              "body": "<p>A <strong>for loop</strong> is used when you know the number of iterations in advance. It consists of a <strong>header</strong> that specifies the initialization, condition, and increment/decrement statements, followed by the <strong>body</strong> of the loop. The loop continues to execute as long as the condition remains true.</p>\n<p>Here is a practical example of a for loop in action:</p>\n"
+            },
+            {
+              "heading": "For Loop Example",
+              "body": "Consider the task of printing the first 10 numbers in the Fibonacci sequence. The Fibonacci sequence is a series of numbers where each number is the sum of the two preceding ones, starting from 0 and 1. Here is how you can implement this using a for loop in Python:</p>\n\n```python\n# Initialize the first two numbers of the Fibonacci sequence\na, b = 0, 1\n\n# Loop until we have printed 10 numbers\nfor _ in range(10):\n    # Print the current number\n    print(a)\n    # Update the values of a and b\n    a, b = b, a + b\n```\n\n<p>When you run this code, it will output the first 10 numbers in the Fibonacci sequence:</p>\n\n<blockquote>\n    0\n    1\n    1\n    2\n    3\n    5\n    8\n    13\n    21\n    34\n</blockquote>\n"
+            },
+            {
+              "heading": "Practical Relevance",
+              "body": "<p>Loops are crucial in programming for automating repetitive tasks and solving problems that involve iteration. They are used in a wide range of applications, from simple tasks like printing a list of numbers to complex algorithms like sorting or searching.</p>\n<p>For example, in a web application, loops can be used to display a list of items in a database, or to process a large dataset by iterating through each element and performing an operation on it.</p>\n"
+            },
+            {
+              "heading": "Learner Practice",
+              "body": "<p>Now, let's practice using a for loop to solve a problem. Consider the task of printing the first 10 numbers in the Fibonacci sequence. Write a Python program that uses a for loop to achieve this. Remember to initialize the first two numbers of the sequence and use a loop to calculate and print the next numbers until you have printed 10 numbers.</p>\n\n<details>\n<summary>Click here to see the solution</summary>\n\n```python\n# Initialize the first two numbers of the Fibonacci sequence\na, b = 0, 1\n\n# Loop until we have printed 10 numbers\nfor _ in range(10):\n    # Print the current number\n    print(a)\n    # Update the values of a and b\n    a, b = b, a + b\n```\n</details>\n"
+            },
+            {
+              "heading": "Checking Your Work",
+              "body": "<p>To check your solution, you can run the provided code and verify that it outputs the first 10 numbers in the Fibonacci sequence as expected.</p>\n<p>Remember, the goal is to understand how to use loops effectively to solve problems. If you encounter any issues, review the example code and ensure that your loop is correctly initialized and that the values of `a` and `b` are updated correctly within the loop.</p>\n"
+            },
+            {
+              "heading": "Understanding While Loops",
+              "body": "<p>While loops are a fundamental control structure in programming that allows a block of code to be executed repeatedly as long as a specified condition remains true. This lesson will cover how to use while loops to solve iterative problems efficiently.</p>\n<p><strong>Practical Relevance:</strong> While loops are essential for tasks that require repeated execution of a block of code until a certain condition is met. They are commonly used in scenarios such as searching for elements in a list, processing data in batches, or performing repetitive calculations.</p>\n<p><strong>Example:</strong> Consider a scenario where you need to print the first 10 numbers in a sequence. A while loop can be used to achieve this by incrementing a counter until it reaches 10.</p>"
+            },
+            {
+              "heading": "While Loop Syntax and Structure",
+              "body": "<p>The basic syntax of a while loop is as follows:</p>\n<pre><code>while (condition) {\n    // code to be executed\n}\n</code></pre>\n<p><strong>Explanation:</strong> The condition is a boolean expression that is evaluated before each iteration of the loop. If the condition is true, the code inside the loop is executed. Once the condition becomes false, the loop terminates.</p>\n<p><strong>Example:</strong> Let's create a simple program that prints the numbers from 1 to 5 using a while loop.</p>"
+            },
+            {
+              "heading": "While Loop Practice",
+              "body": "<p><strong>Task:</strong> Write a program that uses a while loop to print the numbers from 1 to 10.</p>\n<p><strong>Guidelines:</strong> Use a counter variable to keep track of the current number. Increment the counter in each iteration until it reaches 10. Print the value of the counter in each iteration.</p>\n<p><strong>Example Solution:</strong>\n<pre><code>counter = 1\nwhile counter &lt;= 10 {\n    print(counter)\n    counter = counter + 1\n}\n</code></pre>\n<p><strong>Checking:</strong> Run the program and verify that it prints the numbers from 1 to 10 in sequence.</p>"
+            },
+            {
+              "heading": "Introduction to do-while Loop",
+              "body": "<p>The do-while loop is a control structure in programming that ensures the loop body is executed at least once, even if the condition is false. This is in contrast to the while loop, where the body might not execute at all if the condition is initially false. The syntax of a do-while loop is as follows:</p>\n\n<code>\ndo { // loop body\n} while (condition);\n</code>\n\n<p>Here, the loop body is executed first, and then the condition is checked. If the condition is true, the loop continues to execute the body again. This makes the do-while loop a perfect choice when you want to ensure that a block of code is executed at least once, regardless of the initial condition.</p>\n\n<p><strong>Practical Relevance:</strong> The do-while loop is particularly useful in scenarios where you need to ensure that a certain operation is performed at least once, such as initializing a counter or performing a setup before entering a loop.</p>"
+            },
+            {
+              "heading": "Example of do-while Loop",
+              "body": "<p>To illustrate the use of the do-while loop, let's consider a scenario where we need to print the numbers from 1 to 10. The do-while loop ensures that the loop body is executed at least once, even if the initial condition is false.</p>\n\n<code>\nint i = 1;\ndo {\n  System.out.println(i);\n  i++;\n} while (i <= 10);\n</code>\n\n<p>In this example, the loop body is executed first, printing the value of `i`, and then `i` is incremented. The condition `i <= 10` is checked after each iteration, ensuring that the loop continues as long as `i` is less than or equal to 10. If `i` becomes greater than 10, the loop terminates.</p>\n\n<p><strong>Worked Example:</strong> Let's implement the do-while loop to print the numbers from 1 to 10.</p>\n\n<code>\nint i = 1;\ndo {\n  System.out.println(i);\n  i++;\n} while (i <= 10);\n</code>\n\n<p><strong>Result:</strong> The output will be:</p>\n\n<code>\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n</code>\n\n<p><strong>Learner Practice:</strong> Implement the do-while loop to print the numbers from 1 to 10. Check your result against the expected output.</p>"
+            },
+            {
+              "heading": "Using do-while Loop for Initialization",
+              "body": "<p>Another common use case for the do-while loop is initialization. For example, if you need to initialize a counter variable and then use it in a loop, you can use a do-while loop to ensure the initialization happens at least once.</p>\n\n<code>\nint counter = 0;\ndo {\n  System.out.println(\"Counter value: \" + counter);\n  counter++;\n} while (counter < 5);\n</code>\n\n<p>In this example, the loop body is executed first, printing the value of `counter`, and then `counter` is incremented. The condition `counter < 5` is checked after each iteration, ensuring that the loop continues as long as `counter` is less than 5. If `counter` becomes greater than or equal to 5, the loop terminates.</p>\n\n<p><strong>Worked Example:</strong> Implement the do-while loop to initialize a counter variable and print the values from 0 to 4.</p>\n\n<code>\nint counter = 0;\ndo {\n  System.out.println(\"Counter value: \" + counter);\n  counter++;\n} while (counter < 5);\n</code>\n\n<p><strong>Result:</strong> The output will be:</p>\n\n<code>\nCounter value: 0\nCounter value: 1\nCounter value: 2\nCounter value: 3\nCounter value: 4\n</code>\n\n<p><strong>Learner Practice:</strong> Implement the do-while loop to initialize a counter variable and print the values from 0 to 4. Check your result against the expected output.</p>"
+            },
+            {
+              "heading": "Understanding Break and Continue in Loops",
+              "body": "<p>In programming, loops are used to execute a block of code repeatedly until a certain condition is met. Two important control structures within loops are <strong>break</strong> and <strong>continue</strong>. The <strong>break</strong> statement immediately exits the loop, while the <strong>continue</strong> statement skips the current iteration and moves to the next iteration of the loop.</p>\n\n<p><strong>Break</strong> is used when you want to exit a loop under specific conditions, whereas <strong>continue</strong> is used to skip the current iteration and continue with the next iteration.</p>\n\n<p>For example, consider a scenario where you are iterating through a list of numbers and you want to stop the loop if you find a number that is divisible by both 3 and 5. In this case, you would use the <strong>break</strong> statement to exit the loop.</p>"
+            },
+            {
+              "heading": "Practical Example: Finding Divisible Numbers",
+              "body": "<p><strong>Example:</strong> Write a program that iterates through a list of numbers and prints each number. If the number is divisible by both 3 and 5, print a message saying 'Divisible by both 3 and 5' and then break out of the loop. If the number is not divisible by both 3 and 5, print the number and continue to the next iteration.</p>\n\n<p><strong>Code:</strong></p>\n\n```python\nnumbers = [10, 15, 20, 25, 30, 35, 40, 45, 50]\nfor number in numbers:\n    if number % 3 == 0 and number % 5 == 0:\n        print(f'{number} is divisible by both 3 and 5')\n        break\n    else:\n        print(number)\n```\n\n<p><strong>Result:</strong> The program will print the numbers in the list and stop when it finds a number that is divisible by both 3 and 5. The output will be:</p>\n\n```\n10\n15\nDivisible by both 3 and 5\n20\n25\nDivisible by both 3 and 5\n30\n35\nDivisible by both 3 and 5\n40\n45\nDivisible by both 3 and 5\n50\n```\n\n<p>Note that the <strong>break</strong> statement is used to exit the loop when the condition is met, and the <strong>continue</strong> statement is not used in this example as the loop continues to the next iteration after the <strong>break</strong> statement is executed.</p>"
+            },
+            {
+              "heading": "Learner Practice",
+              "body": "<p><strong>Task:</strong> Write a program that iterates through a list of integers and prints each number. If the number is divisible by 2, print the number and continue to the next iteration. If the number is not divisible by 2, print a message saying 'Odd number' and continue to the next iteration. If the number is divisible by both 2 and 3, print a message saying 'Divisible by both 2 and 3' and then break out of the loop. The program should stop when it finds a number that is divisible by both 2 and 3.</p>\n\n<p><strong>Guidance:</strong> Use the <strong>break</strong> statement to exit the loop when the condition is met, and the <strong>continue</strong> statement to skip the current iteration and continue to the next iteration.</p>\n\n<p><strong>Example:</strong> The program should print the numbers in the list and stop when it finds a number that is divisible by both 2 and 3. The output will be:</p>\n\n```\n2\n4\n6\nDivisible by both 2 and 3\n8\n10\n```\n\n<p><strong>Check Your Work:</strong> Run your program with the following list of integers: <code>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]</code>.</p>"
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Gaddis, T.. (2023). Starting Out with C++: From Control Structures to Objects. Pearson\n- Raju, M.. (2024). Programming Fundamentals: A Structured Approach. Cengage Learning\n- W3Schools C++ Tutorial - https://www.w3schools.com/cpp/\n- cplusplus.com Reference - https://cplusplus.com/reference/"
+            }
+          ]
+        },
+        "activity": {
+          "title": "Loop Structures Practice Lab",
+          "sections": [
+            {
+              "heading": "Introduction to Loop Structures",
+              "body": "In this section, you will practice using `for`, `while`, and `do-while` loop structures to solve programming problems. You will also explore the use of `break` and `continue` statements to control the flow of loops. This lab is designed to reinforce your understanding of loop structures and their applications in problem-solving."
+            },
+            {
+              "heading": "Preparation",
+              "body": "Before starting the lab, ensure you have completed the lectures on loop structures and have a basic understanding of the syntax and functionality of `for`, `while`, and `do-while` loops. Review the examples provided in the course materials and any additional resources you have access to. Familiarize yourself with the use of `break` and `continue` statements."
+            },
+            {
+              "heading": "Step 1: Understanding Loop Structures",
+              "body": "In this step, you will write a simple program that uses a `for` loop to print the numbers from 1 to 10. After completing this, you will modify the program to use a `while` loop and then a `do-while` loop. Observe how the loop structures differ in their syntax and how they handle initialization, condition, and increment/decrement."
+            },
+            {
+              "heading": "Step 2: Using Break and Continue",
+              "body": "Now, you will create a program that uses a `for` loop to iterate through a list of numbers. Within the loop, you will use the `break` statement to exit the loop when a specific number is encountered. Next, you will use the `continue` statement to skip a specific iteration based on a condition. This will help you understand how these control statements can be used to control the flow of loops."
+            },
+            {
+              "heading": "Step 3: Practical Application",
+              "body": "Your final task is to develop a program that uses a `while` loop to repeatedly ask the user for input until they enter a specific value. You will also incorporate the `break` statement to exit the loop when the correct input is provided. Additionally, you will use the `continue` statement to skip the current iteration if the input is not valid."
+            },
+            {
+              "heading": "Step 4: Submission",
+              "body": "Once you have completed the tasks, save your program and submit it for review. Your submission should include comments explaining your use of loop structures and control statements. Make sure to test your program thoroughly to ensure it works as expected."
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Gaddis, T.. (2023). Starting Out with C++: From Control Structures to Objects. Pearson\n- Raju, M.. (2024). Programming Fundamentals: A Structured Approach. Cengage Learning\n- W3Schools C++ Tutorial - https://www.w3schools.com/cpp/\n- cplusplus.com Reference - https://cplusplus.com/reference/"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "course": "IT 106",
+      "week": 1,
+      "ok": false,
+      "seconds": 17,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    },
+    {
+      "course": "IT 209",
+      "week": 8,
+      "ok": false,
+      "seconds": 43,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    },
+    {
+      "course": "WMAD 303-1",
+      "week": 7,
+      "ok": false,
+      "seconds": 46,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    },
+    {
+      "course": "CP 2",
+      "week": 1,
+      "ok": true,
+      "seconds": 85,
+      "writerAttempts": 5,
+      "topics": 3,
+      "topicsCovered": 3,
+      "outcomes": 1,
+      "outcomesCovered": 1,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.8,
+      "reportedItems": 5,
+      "activityPlanned": true,
+      "assessmentPlanned": false,
+      "activityFollowsPlan": 0.578,
+      "assessmentFollowsPlan": null,
+      "questions": 0,
+      "keysConsistent": 0,
+      "keys": [],
+      "resourcesListed": 0,
+      "resourcesCarried": 0,
+      "inventedUrls": [
+        "https://standards.ieee.org/"
+      ],
+      "statementsSupported": 0,
+      "statementsChecked": 82,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "CP 2 - Week 1: Capstone Project 2",
+          "sections": [
+            {
+              "heading": "Understanding Stakeholders",
+              "body": "<p>Stakeholders are individuals or groups who can be affected by, or can affect, the project's outcomes. They include project sponsors, team members, clients, users, and regulatory bodies. Understanding stakeholders is crucial for ensuring that the project meets their needs and expectations.</p>\n<p><strong>Example:</strong> In a software development project, the stakeholders might include the project sponsor (the company funding the project), the development team, the end-users (the people who will use the software), and the regulatory body (to ensure compliance with data protection laws).</p>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input",
+              "body": "<p>To gather stakeholder input, it's important to conduct interviews, surveys, and focus groups. This helps in understanding their needs, expectations, and concerns. It's also important to identify the level of influence each stakeholder has on the project.</p>\n<p><strong>Worked Example:</strong> For a software development project, you might conduct a survey to gather input from end-users. The survey could include questions about their current software usage, their expectations for the new software, and their preferences for features and functionalities.</p>"
+            },
+            {
+              "heading": "Documenting Stakeholder Information",
+              "body": "<p>Once you have gathered stakeholder input, it's important to document this information. This includes creating a stakeholder register, which lists all stakeholders and their roles, level of influence, and contact details. This document will be used throughout the project to keep track of stakeholder interactions and to ensure that all stakeholders are kept informed.</p>\n<p><strong>Practical Relevance:</strong> A stakeholder register is crucial for maintaining transparency and accountability in the project. It helps in identifying any potential conflicts of interest and ensures that all stakeholders are kept informed about project progress and decisions.</p>"
+            },
+            {
+              "heading": "Introduction to User Stories",
+              "body": "<p>User stories are a key tool in gathering stakeholder input and defining project requirements. They are concise, simple narratives that describe a feature from the perspective of a person who would use it. User stories are typically written in a format that includes a brief description of the user, the problem they are trying to solve, and the desired outcome. This format helps ensure that all stakeholders understand the feature from the user's point of view.</p>\n<p>For example, a user story might read: 'As a customer, I want to be able to track my orders so I can see when they are delivered.' This story clearly identifies the user (a customer), the problem (tracking orders), and the desired outcome (seeing delivery times).</p>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input",
+              "body": "<p>Stakeholders are individuals or groups who have an interest in the project's success. They can include users, developers, managers, and other external parties. User stories are a great way to gather input from stakeholders because they focus on the user's perspective and the desired outcome. This helps ensure that the project aligns with the needs and expectations of all stakeholders.</p>\n<p>To gather stakeholder input using user stories, you can conduct interviews, surveys, or focus groups. For instance, you might ask stakeholders to provide user stories for a new project feature. This approach not only helps you understand the feature from different perspectives but also ensures that all stakeholders are aligned on the project's goals.</p>"
+            },
+            {
+              "heading": "Creating User Stories",
+              "body": "<p>Creating user stories involves several steps. First, identify the user or users who will benefit from the feature. Next, define the problem or need that the feature will address. Finally, specify the desired outcome or benefit that the user will experience. User stories should be short and to the point, typically no more than a few sentences.</p>\n<p>For example, a user story for a project might be: 'As a student, I want to be able to access my grades online so I can track my progress.' This story clearly identifies the user (a student), the problem (accessing grades), and the desired outcome (tracking progress).</p>"
+            },
+            {
+              "heading": "Practical Example: Creating User Stories",
+              "body": "<p><strong>Practical Example:</strong> Let's create a user story for a project that aims to improve the user experience on a website. The user story should focus on a specific feature that addresses a common user need.</p>\n\n<p><strong>Step 1: Identify the User</strong> - In this case, the user is a regular website visitor who wants to find information quickly.</p>\n\n<p><strong>Step 2: Define the Problem</strong> - The user needs a more efficient way to navigate the website.</p>\n\n<p><strong>Step 3: Specify the Desired Outcome</strong> - The user wants to be able to find information faster and more easily.</p>\n\n<p><strong>Example User Story:</strong> 'As a website visitor, I want to be able to quickly find the information I need by using a search bar, so I can save time and be more productive.'</p>"
+            },
+            {
+              "heading": "Learner Practice: Creating User Stories",
+              "body": "<p><strong>Activity:</strong> Work in pairs to create a user story for a hypothetical project. One person should be the user, and the other should be the project team member. Use the steps outlined above to create a user story that addresses a common user need.</p>\n\n<p><strong>Guidance:</strong> Ensure that your user story is clear, concise, and focuses on the user's perspective. The user story should be no more than a few sentences long.</p>"
+            },
+            {
+              "heading": "Review and Discussion",
+              "body": "<p>After learners have created their user stories, discuss them as a class. Encourage learners to share their user stories and discuss the different perspectives they represent. This discussion can help identify any gaps or inconsistencies in the project requirements and ensure that all stakeholders are aligned.</p>\n<p>For example, you might ask: 'What are some common user needs that we haven't considered yet? How can we address these needs in our project?'</p>"
+            },
+            {
+              "heading": "Conclusion",
+              "body": "<p>User stories are a powerful tool for gathering stakeholder input and defining project requirements. By focusing on the user's perspective and the desired outcome, user stories help ensure that the project aligns with the needs and expectations of all stakeholders. In this lesson, we learned how to create user stories and how to use them to gather input from stakeholders. In the next lesson, we will explore how to prioritize and implement these user stories.</p>"
+            },
+            {
+              "heading": "Understanding Use Case Diagrams",
+              "body": "<p>Use Case Diagrams are graphical representations used in software engineering to model interactions between actors and use cases. They help in defining the system's requirements and understanding the system's behavior from the perspective of the users. Use cases are the primary means of capturing the system's requirements and are often used in conjunction with other modeling techniques like State Diagrams and Activity Diagrams.</p>\n<p><strong>Practical Relevance:</strong> Use Case Diagrams are crucial for project planning as they provide a clear and structured way to understand the system's requirements and the interactions between different parts of the system. This understanding is essential for stakeholders to provide input and for developers to design and implement the system.</p>\n<blockquote>\n<p><strong>Example:</strong> A hotel reservation system where the use cases could include 'Book a Room', 'Check-in', 'Check-out', and 'Cancel Reservation'. The actors could be 'Customer', 'Front Desk Agent', and 'Housekeeping'.</p>\n</blockquote>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input Using Use Case Diagrams",
+              "body": "<p>Stakeholders are individuals or groups who are affected by or have an interest in the project. They can provide valuable insights and feedback that can help refine the project requirements. Use Case Diagrams serve as a communication tool between the project team and stakeholders, allowing them to visualize the system's behavior and interactions.</p>\n<p><strong>Practical Relevance:</strong> By using Use Case Diagrams, stakeholders can provide input on the system's requirements, the actors involved, and the use cases themselves. This input is crucial for ensuring that the system meets the needs of all stakeholders.</p>\n<blockquote>\n<p><strong>Worked Example:</strong> Consider a project to develop a new online banking system. The stakeholders could include customers, bank employees, and regulatory bodies. Use Case Diagrams can be used to gather input from these stakeholders, such as 'Customer can request a loan', 'Employee can approve a loan', and 'Regulatory body can audit the system'.</p>\n</blockquote>"
+            },
+            {
+              "heading": "Creating a Use Case Diagram",
+              "body": "<p>To create a Use Case Diagram, you need to identify the actors and use cases. Actors are the entities that interact with the system, while use cases are the actions that actors can perform. Use Case Diagrams are typically drawn in a UML (Unified Modeling Language) tool, such as Lucidchart or Microsoft Visio.</p>\n<p><strong>Practical Relevance:</strong> Creating a Use Case Diagram is a crucial step in project planning as it helps to visualize the system's requirements and interactions. This visualization can be used to communicate the project's scope and requirements to stakeholders and team members.</p>\n<blockquote>\n<p><strong>Worked Example:</strong> For the online banking system, the actors could be 'Customer' and 'Employee', and the use cases could be 'Customer can request a loan', 'Employee can approve a loan', and 'Regulatory body can audit the system'. The Use Case Diagram would show the interactions between these actors and use cases.</p>\n</blockquote>"
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Pressman, R.. (2024). Software Engineering: A Practitioner's Approach. McGraw-Hill\n- IEEE Software Engineering Standards - https://standards.ieee.org/"
+            }
+          ]
+        },
+        "activity": {
+          "title": "Stakeholder Analysis and User Stories Workshop",
+          "sections": [
+            {
+              "heading": "Introduction to Stakeholder Analysis",
+              "body": "In the previous weeks, we've covered the basics of project requirements and user stories. Today, we'll delve deeper into stakeholder analysis. Stakeholders are individuals or groups who can influence the project's success or who are affected by the project's outcomes. They include project sponsors, team members, users, and external partners. Let's start by identifying the key stakeholders in our capstone project. What are the main groups that will be impacted by our software solution? How can we ensure that their needs and concerns are addressed?"
+            },
+            {
+              "heading": "Creating User Stories",
+              "body": "User stories are a way to capture the needs and requirements of users in a concise and human-readable format. They help us understand the perspective of the end-users and ensure that we are designing the software with the user in mind. Let's work on creating user stories for our project. Each user story should include a brief description of the user, the problem they are trying to solve, and the desired outcome. For example, a user story might be: 'As a [user type], I want to [action] so that I can [benefit].' Can you come up with a user story for one of the stakeholders we identified in the previous section?"
+            },
+            {
+              "heading": "Use Case Diagrams",
+              "body": "A use case diagram is a visual representation of the interactions between actors (users) and the system. It helps us understand the flow of events and the interactions between different parts of the system. Let's create a use case diagram for our project. We'll identify the main use cases, the actors involved, and the interactions between them. This will help us design the system architecture and ensure that all the necessary functionalities are included. Can you draw a simple use case diagram for one of the major use cases in our project?"
+            },
+            {
+              "heading": "Group Brainstorming Session",
+              "body": "Now that we have a better understanding of our stakeholders, user stories, and use cases, let's work in groups to brainstorm ideas for our capstone project. Each group will present their ideas to the class and we'll discuss the feasibility and potential impact of each idea. What are some innovative features or functionalities that we could include in our project to make it stand out? How can we ensure that our project meets the needs of all stakeholders?"
+            },
+            {
+              "heading": "Project Proposal",
+              "body": "Each group will present a project proposal that includes the project scope, objectives, timeline, and deliverables. The proposal should also include a stakeholder analysis, user stories, and a use case diagram. This will help us ensure that we have a clear understanding of the project requirements and can effectively communicate our ideas to the class. Can you prepare a project proposal for your group? It should include the following sections: Introduction, Stakeholder Analysis, User Stories, Use Case Diagram, Project Scope, Objectives, Timeline, Deliverables, and Conclusion."
+            },
+            {
+              "heading": "Discussion and Reflection",
+              "body": "Finally, let's discuss the strengths and weaknesses of the project proposals. What are the key strengths of each proposal? What are the potential weaknesses or challenges? How can we address these challenges? What feedback do you have for your group members? What questions do you have for the instructor or your peers? This will help us refine our project ideas and ensure that we are on the right track."
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Pressman, R.. (2024). Software Engineering: A Practitioner's Approach. McGraw-Hill\n- IEEE Software Engineering Standards - https://standards.ieee.org/"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "course": "IT 102",
+      "week": 7,
+      "ok": false,
+      "seconds": 408,
+      "error": "This part did not pass the draft checks after two attempts. Saved parts and existing courseware are preserved. Resume to retry this part, or check the source text and model connection."
+    }
+  ]
+}

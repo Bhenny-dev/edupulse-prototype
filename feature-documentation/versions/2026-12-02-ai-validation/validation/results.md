@@ -1,6 +1,6 @@
 # AI validation results
 
-**Run date:** 2026-12-02
+**Run date:** 2026-12-02, continued 2026-12-03
 **Environment:** isolated local Playwright/API instances with synthetic fixtures; no production writes or paid inference.
 
 ## Defects found and corrected
@@ -9,6 +9,13 @@
 2. **Courseware tried to read sources before checking model readiness.** With no connected provider, the builder could remain in “Reading sources” rather than promptly explaining setup was required. The Course Workspace now checks readiness before starting source reads or generation, refreshes an in-progress server health check, and distinguishes a loading on-device model from a missing provider. The browser test asserts that an unavailable model causes zero `courseware` generation requests and zero syllabus-source read requests, while keeping the recovery alert visible.
 
 The readiness test's stale expected wording was updated to match the current health message (“Connect your own provider key … or use on-device AI”).
+
+3. **Assessment-plan scoring split one assessment across isolated questions.** The Comparator selected the best single statement, so questions that collectively covered a plan could score as missing. Assessment format labels (for example, “A quiz about”) also diluted the content comparison. Coverage now checks the assessment as one draft and strips only a leading generic format label from its intent. A regression covers planned concepts distributed across separate questions.
+4. **Small-model activity drafts exceeded the document-section limit.** A live retry returned 10 sections after an earlier too-short response. The mechanical repair now combines overflow sections, retaining every heading and body, before schema validation. A focused test confirms all text survives.
+5. **JavaScript assessment prompts did not explicitly prohibit invalid `const` reassignment examples.** A live quiz asked for later values after assigning to a `const`, which stops execution. The assessment prompt now explicitly says to use `let` for reassignment and never mutate a `const`; the strict live gate checks answer-key consistency.
+6. **Activity plans were not followed closely enough.** Broad syllabus runs showed generic activities replacing planned tasks. The Writer now receives the complete activity plan and is explicitly told to carry out every named action and deliverable.
+7. **A structurally invalid retry could consume the only correction attempt.** A fresh live assessment first had duplicate options, then a key/explanation mismatch. The bounded courseware allowance is now four total attempts; a schema retry preserves the prior semantic correction feedback, and an objective assessment with unresolved key conflicts fails closed instead of being returned as a usable draft.
+8. **Assessment plans needed explicit item-by-item adherence.** The assessment Writer now receives the complete normalized intent and must put each named concept, skill and deliverable into question text or response tasks. Regression tests cover the prompt, accumulated retry feedback, and rejection of a key that stays inconsistent.
 
 ## Synthetic test evidence
 
@@ -29,6 +36,8 @@ node --import tsx --test --test-concurrency=1 `
 
 After the fixes, the focused edit/operator checks passed **18/18**; adjacent course/workspace, voice-session, and routing checks passed **24/24**. These focused follow-ups overlap in a few shared tests and are not additive totals.
 
+Latest focused rerun after the retry and assessment-plan changes: courseware, courseware-plan, item-edit and provider suites **61 passed, 0 failed**. `npm run typecheck` passed.
+
 ### Browser black-box suites
 
 The first desktop/mobile run had 4 failures among 38 cases: the two courseware-readiness cases and two operator-step cases. It also passed the provider-connection and component-edit suites. Those failures exposed the two routing/readiness defects above.
@@ -42,6 +51,10 @@ After the fixes:
 
 The browser tests use the repository's controlled API/model fixtures. They verify UI routing, failure recovery, scoped edits, preserved neighboring values, draft review/save behavior, and reload; they do not call a real provider.
 
+Final targeted retest: provider connection (20 cases), Pulse component editing (10) and courseware readiness (4) on desktop and mobile. A clean isolated run passed **34/34** in 6.2 minutes. The readiness seed previously discarded active sample syllabi without the saved suspension the lifecycle guard requires; it now suspends them first, matching `workflows.spec.ts`, so desktop and mobile can reseed the shared workspace safely. The earlier **37/38** core run remains historical evidence of that stale fixture, not a product defect.
+
+A wider 46-case selection passed **37/46**. Its eight `outline-courseware.spec.ts` cases do not reach the builder: the instructor `/courseware?course=...` route redirects to the dashboard. A controlled rerun navigated through Home and opened an assigned class, but the current instructor Stream still had no `Week 5 actions` control; the old test expects week-level bulk regeneration, while the current Stream exposes topic-level generation. All eight rerun cases stopped at that obsolete control. Rewrite these tests for the current topic-level workflow before using them as release evidence; neither run is counted as a product-generation failure.
+
 ### Build, type, lint, documentation
 
 - `npm run typecheck` — passed.
@@ -49,37 +62,138 @@ The browser tests use the repository's controlled API/model fixtures. They verif
 - `npm run build` — passed. Vite emitted the existing large-chunk advisory.
 - `npm run docs:check` — exited successfully but reported that the documentation gate is paused by the owner since 2026-11-14. No screenshots or task guides were recaptured/edited under that pause; this version record preserves the AI-testing progress.
 - `git diff --check` — passed.
+- Latest `npm run lint` — exited successfully with the repository's existing warnings and no lint errors.
 
-## Production deployment
+## Live local provider evidence (2026-12-02 to 2026-12-03)
 
-Commit `20e34eaa6476b618d83da3277b135b020a28a90d` was deployed from the pushed remote `main` archive. Vercel reported deployment `dpl_8DSU5Yiz3me1HbfgXNCuvUzxxf2b` as **READY** with `edupulse-prototype.vercel.app` as its canonical production alias. The alias inspection resolved to that same READY deployment; the site and `/api/ai?action=health` both returned HTTP 200, with health version `0.4.0`. This verifies deployment and service health only; it does not verify a connected provider or live inference.
+**Environment:** portable Ollama 0.40.19 serving `127.0.0.1:11434`, model `qwen2.5:3b`, `AI_PROVIDER=ollama`, and a dedicated ignored `AI_DATA_DIR` per run. No hosted provider key was present or used. Everything in this section is real inference; the synthetic suites above are not counted here.
 
-## Live provider and model quality status
+### Provider and edit harness
 
-No live provider test was possible: the environment contained no configured provider, model, API-key, or `AI_API_URL` setting; neither the Ollama executable nor its local HTTP service was available; and the production browser was not signed in. No key was requested, printed, committed, or used. No external inference or paid request was made.
+`npm run eval:harness` with label `opencode-qwen25-3b-2026-12-02-retry1` returned `status: "passed"` at `2026-12-02T02:44:10.073Z` (2 min 53 s).
 
-The existing contracts and tests cover source-only restrictions, syllabus coverage, answer-key consistency, citation/provenance checks, schema validity, bounded retries, component scope, and review-before-save. Since no real model response was evaluated, no prompt changes were made and model output quality is **not certified**. `eval-courseware.ts` reports quality metrics but does not currently enforce minimum acceptance thresholds; define and document thresholds before treating a live evaluation as a pass. Do not call this model-weight fine-tuning.
+| Stage | Live result |
+| --- | --- |
+| Operator step | Proposed `programOutcomes` in 24.2 s |
+| Persistence | 4 outcomes reloaded from the saved workspace |
+| Pulse component edit | Proposed `questions` in 3.1 s with `requiresConfirmation: true` |
+| Courseware | 5 planned steps (`lesson-1` to `lesson-3`, `activity`, `assessment`), 1,437 material words, coverage 1.0 over six topic/outcome/activity/assessment items, 3/3 answer keys consistent, 3 items persisted in 143.5 s |
+
+The first attempt hit an `INCOMPLETE_RESPONSE` on `lesson-3`. Replaying the exact request returned 794 tokens with `done_reason: "stop"` and parsed JSON, so the passing run above used the unchanged request on retry. This is a stochastic small-model completion limit, not a transport or credential failure. Do not change provider limits on a single occurrence.
+
+### Strict stepwise live harness
+
+The latest fully passing run used label `qwen25-3b-2026-12-02-qualityfix13`, finished at `2026-12-02T05:15:15.018Z`, against local `qwen2.5:3b` with a fresh ignored harness database and synthetic data. This run followed the complete activity/assessment plan prompts, four-attempt bounded correction, retained feedback after schema errors, and fail-closed answer-key validation.
+
+| Gate | Result |
+| --- | --- |
+| Provider health | Ready on Ollama |
+| Operator generation and persistence | `programOutcomes` generated; all 4 outcomes survived save/reload |
+| Pulse component edit | `questions` edited with review confirmation; target and neighboring questions survived save/reload |
+| Courseware sequence | All 5 planned steps completed: 3 lessons, activity, assessment |
+| Lesson and plan coverage | 1,561 lesson words; all 6 topic/outcome/activity/assessment items covered (coverage 1.0; 106.8 s) |
+| Assessment answer keys | 3/3 objective keys consistent with their explanations |
+| Courseware persistence | Material, activity and assessment saved and reloaded |
+
+The later strict attempts were preserved rather than overwritten: `...qualityfix10` exposed duplicate options followed by an inconsistent answer key; `...qualityfix11` demonstrated that unresolved keys now fail closed; `...qualityfix12` passed after retry feedback was retained; and `...qualityfix13` passed after the final assessment-plan instruction. Earlier `...qualityfix4` through `...qualityfix7` exposed plan-fit scoring, section limits, split-question coverage and an invalid JavaScript `const` reassignment. Do not count failed labels as passes. The final pass supports this synthetic scenario and model version only; it is not production-scale certification.
+
+### Connection and retrieval smoke
+
+`npm run ai:smoke` passed:
+
+- Health: `ollama/qwen2.5:3b`, embeddings available, local vector database ready.
+- RAG: `generated` with 1 cited private passage and 10 graph steps.
+- Courseware: valid draft material, activity and assessment after one schema retry (`assessment.questions` arrived with fewer than three items, was repaired, then passed).
+
+The smoke test previously asked “Which workbook is used by …”, which the router correctly answers with a system lookup (`retrieval`). It now asks for a short teaching summary so the test still exercises generation while requiring the synthetic private passage to be cited.
+
+A separate fresh-store run with `AI_DATA_DIR=.data\ai-validation-smoke-qualityfix9` and `AI_SMOKE_COURSEWARE=true` also passed: health reported `ollama/qwen2.5:3b`, RAG generated with 1 cited synthetic passage and 10 graph steps, and stepwise courseware produced material, activity and assessment. The small model's first assessment had an out-of-range answer index; the schema retry corrected it. The smoke script removes its synthetic document in `finally`.
+
+The latest smoke rerun used a fresh `.data\ai-validation-smoke-qualityfix12`: provider health passed, RAG generated with one cited synthetic passage and 10 graph steps, and live courseware generation produced material, activity and assessment after bounded schema retries. The final strict harness (`qualityfix13`) was run after the subsequent assessment-plan prompt change.
+
+### Retrieval and governance evaluations
+
+- `eval:rag` (`qwen2.5:3b`): hybrid+rerank hit@1 **0.879**, hit@3 **0.970**, hit@5 **1.000**, MRR@10 **0.927**; semantic+lexical verification accuracy **0.958**, F1 **0.960**.
+- `eval:guardian`: decline detection **36/36** (precision and recall 1.0, zero false alarms). On the 662-row `deepset/prompt-injections` set, recall rose from **0.046** to **0.240** with zero false positives on 399 benign rows; no false alarms on 192 paragraphs from 9 real documents. This is an improvement, not full hostile-input coverage; the small model still misses many held-out injections.
+
+### Courseware quality evaluation
+
+`EVAL_MODEL=qwen2.5:3b EVAL_LABEL=opencode-qwen25-3b-2026-12-02 npm run eval:courseware` exercised the real stored syllabus rows. Results are recorded in `session-generated/2026-10-05-courseware-accuracy/evaluation-data/courseware-opencode-qwen25-3b-2026-12-02.json`.
+
+The first run succeeded on 4 of 6 rows. Two rows ended with the retryable `INCOMPLETE_RESPONSE`. On the successful rows, topic and outcome coverage was **1.000** and mean full coverage was **1.000**. The script originally scored an assessment as zero even when the outline planned none; it now reports only planned activity/assessment steps and trims formatting noise from URLs, so the next label is directly comparable.
+
+A fresh broad run, `EVAL_MODEL=qwen2.5:3b EVAL_LABEL=qwen25-3b-2026-12-02-qualityfix9 npm run eval:courseware`, completed only **2/6** rows. Four rows failed with local incomplete-draft errors or an assessment schema failure. Topic/outcome coverage was 1.000 on the two completed rows, but their activity-fit scores were **0.114** and **0.578**, and 3 invented URLs were detected. No assessments were planned in those two rows. This run is not a pass; the local model has not cleared broad syllabus quality testing, despite the separate strict synthetic harness pass.
+
+After sending the complete activity and assessment plans, `qualityfix12` completed **3/6** rows. Successful rows had topic and outcome coverage **1.000** and mean full coverage **1.000**; activity-plan fit passed the evaluator threshold on **3/3** planned activities. Its only planned assessment scored **0.264**, five of five objective keys agreed with explanations, two of two listed resources were carried, and **2 invented URLs** remained. The other three rows ended with incomplete local drafts.
+
+The final-prompt run `qualityfix13` again completed **3/6** rows. Successful rows retained topic/outcome coverage **1.000** and mean full coverage **1.000**, but mean reported coverage was **0.872**, activity-plan fit passed the threshold on **2/3**, and **2 invented URLs** remained. The dense assessment row failed before assessment scoring, so this run provides no assessment-plan result. These stochastic results do not meet broad quality acceptance; the new instruction has not demonstrated consistent improvement across stored syllabi.
+
+The comparable final run, `EVAL_MODEL=qwen2.5:3b EVAL_LABEL=opencode-qwen25-3b-2026-12-03-final npm run eval:courseware`, completed **3/6** rows and is recorded in `session-generated/2026-10-05-courseware-accuracy/evaluation-data/courseware-opencode-qwen25-3b-2026-12-03-final.json`. Completed rows again had topic and outcome coverage **1.000** and mean full coverage **1.000**, mean reported coverage rose to **0.906**, and activity-plan fit passed on **3/3** planned activities (scores 0.42, 0.36 and 0.40). None of the completed rows planned an assessment, so assessment follow-through was not scored; **2 invented URLs** remained. Three rows failed with a retryable incomplete draft: two missed `activity.sections` on the first attempt and then returned an incomplete retry, while the dense week stopped incomplete. This confirms the plan-scoring change and improved activity fit, but it is still **not** a broad quality pass.
+
+The initial local-model comparison, `EVAL_MODEL=qwen2.5:1.5b EVAL_LABEL=qwen25-1p5b-2026-12-02-followup npm run eval:courseware`, completed **0/6** rows. All six ended with `INCOMPLETE_RESPONSE`; one also produced a complete JSON object with fewer material sections than the schema requires. This run overlapped the browser suite, so resource contention was a confound.
+
+The isolated comparison, `EVAL_MODEL=qwen2.5:1.5b EVAL_LABEL=qwen25-1p5b-2026-12-02-isolated npm run eval:courseware`, also completed **0/6** rows with `INCOMPLETE_RESPONSE`. One attempt returned complete JSON with more than eight material sections and failed the schema check. This confirms that the 1.5B model does not pass the broad evaluation even without concurrent browser work.
+
+## Last recorded production deployment
+
+Commit `20e34eaa6476b618d83da3277b135b020a28a90d` was deployed from the pushed remote `main` archive before the current AI-validation changes. Vercel reported deployment `dpl_8DSU5Yiz3me1HbfgXNCuvUzxxf2b` as **READY** with `edupulse-prototype.vercel.app` as its canonical production alias. The alias inspection resolved to that same READY deployment; the site and `/api/ai?action=health` both returned HTTP 200, with health version `0.4.0`. This verifies only that earlier deployment and service health; it does not verify a connected provider or live inference, and the current local changes have not been pushed or deployed.
+
+### Current read-only production health check
+
+At `2026-12-02T06:30:44.860Z`, the public `/api/ai?action=health` endpoint returned version `0.4.0`, `provider: "none"`, `model: null`, `ready: false`, and identity `public-guide` / `guest`. The private database reports that sign-in is required. No production generation or account/provider mutation was attempted. The response still advertises `generationAttempts: 2`, while the local code now bounds generation to four total attempts; this confirms the current validation changes are not deployed.
+
+## Prompt and contract changes made from live evidence
+
+The live runs found correctness gaps that the synthetic suites did not expose, all fixed with regression coverage:
+
+1. **A rewrite could drop unchanged fields.** `applyDirect`/the item-edit contract now accepts a partial rewrite and carries every omitted field from the current item, instead of rejecting the model output or blanking neighbors. Tests cover partial rewrites, ignored positional metadata and a repaired no-op.
+2. **Assessment format words leaked into learning content.** `coursewarePlan` now strips the format prefix (“multiple choice quiz about…”) via `assessmentIntent`, so the assessment prompt contains the subject, not the delivery format. The true/false and multiple-choice tests assert both the format and the cleaned subject.
+3. **A verb later in the sentence could outrank the actual command.** `parseFrame` selects the earliest command verb instead of the first array entry, so “add one and place it after question 2” stays an add. The full request-frame and operator suites pass.
+4. **Assessment coverage could miss concepts distributed across questions.** The planned format is separated from content intent, and the complete generated assessment is compared against that intent rather than scoring each question in isolation.
+5. **Overlong activity output could fail schema validation.** Excess sections are combined, preserving all headings and body text instead of dropping content.
+6. **A JavaScript question could ask for output after an invalid `const` reassignment.** The Writer now explicitly avoids mutating `const` in executable examples, and the assessment answer-key regression asserts the rule is present in the prompt.
+7. **Stored-syllabus activity fit was inconsistent.** The complete normalized activity plan is sent on every attempt, and the prompt requires each named action and deliverable rather than a generic replacement.
+8. **An invalid assessment retry could discard the prior correction or return a wrong key.** The graph now keeps previous semantic feedback when a retry also fails schema validation, allows at most four attempts, and returns an explicit failure if an objective answer key still conflicts with its explanation.
+9. **Assessment prompts did not require all planned skills to appear in the generated tasks.** The assessment writer now explicitly matches each planned concept, skill and deliverable in the question text or response task.
+
+The connected model was also conditioned through prompts and validation rather than weight training: the writer requires “3 to 5, never fewer than 3” questions, exactly one correct answer, a complete answer key, the exact question topic, and valid JavaScript reassignment examples; validation retries once with contract feedback before failing closed.
+
+## Model quality status
+
+The local model passes the functional gates above, but quality is **not certified** at production scale. Remaining evidence limits:
+
+- `qwen2.5:3b` can stop a long courseware step early (`INCOMPLETE_RESPONSE`); replay succeeded. Retry first; only change transport limits if failures repeat across requests.
+- The strict harness enforces complete topic/outcome/plan coverage, answer-key agreement, and persistence for its synthetic scenario. `eval-courseware.ts` still reports comparative metrics over stored syllabus rows rather than a production acceptance certification.
+- The four-attempt bound is a recovery allowance, not a quality guarantee. A retry that remains incomplete or has a contradictory objective answer key fails explicitly and preserves prior courseware.
+- The final broad evaluation remained at 3/6. The latest `2026-12-03` label raised mean reported coverage to 0.906 and passed activity-plan fit on 3/3 planned activities, but completed no planned assessment row and still invented two URLs. Do not claim the broader generator passes.
+- Two browser specs previously failed because their workspace seed discarded active sample syllabi without the saved suspension that the lifecycle guard requires. The readiness spec now suspends before replacing, matching `workflows.spec.ts`; the combined targeted desktop/mobile run then passed 34/34.
+- The only other installed model, `qwen2.5:1.5b`, completed 0/6 in the isolated rerun. No higher-capacity local model or hosted provider key was available for further quality validation.
+- The legacy outline browser test opens `/courseware?course=...`, which redirects instructors to Home. Navigating to the assigned class still leaves its expected week-level bulk action absent from the current Stream. Rewrite the test to exercise topic-level generation before treating those cases as release evidence.
+- Injection recall is 0.240, not 1.0. The rule-based decline path is complete, but a small local model is not a substitute for a hosted guard model.
+- No production browser was signed in, so no production account or provider mutation was tested.
+- No model weights were fine-tuned. “Tuning” in this record means prompts, schemas, routing and validation rules changed from recorded evidence.
 
 ## Continuation steps
 
-1. Use a local test account and a dedicated synthetic workspace. Either configure a local provider connection in that account or install/run Ollama locally. Keep credentials in ignored local configuration; never put them in test evidence or source control. Keep `AI_API_URL` blank for the local-handler smoke path.
-2. For the Ollama harness, first confirm the service and model are available. Review existing ignored `.data/harness-evidence/live.json` and `live-generations.json` because the harness writes those fixed filenames.
+1. Use a local test account and a dedicated synthetic workspace. The validated setup is the portable Ollama 0.40.19 install under `%LOCALAPPDATA%\Programs\Ollama`, serving `127.0.0.1:11434` with `qwen2.5:3b` and `qwen2.5:1.5b`. Keep credentials in ignored local configuration; never put them in test evidence or source control. Keep `AI_API_URL` blank for the local-handler smoke path.
+2. For the Ollama harness, confirm the service and model are available, then use a fresh label and data directory so concurrent runs do not overwrite each other:
 
    ```powershell
    Set-Location .\edupulse-app
    $env:AI_PROVIDER = 'ollama'
-   $env:AI_DATA_DIR = '.data\ai-validation-harness'
+   $env:AI_DATA_DIR = '.data\ai-validation-harness-<run>'
    $env:OLLAMA_BASE_URL = 'http://127.0.0.1:11434'
    $env:OLLAMA_MODEL = 'qwen2.5:3b'
+   $env:HARNESS_LABEL = '<run>'
    $env:HARNESS_COURSEWARE = 'true'
    npm run eval:harness
    ```
 
-   The harness rejects Vercel execution, requires `AI_DATA_DIR` to contain `harness`, uses synthetic syllabus data, and exercises a local generation/save/reload path. Its optional courseware run also writes only to that isolated local workspace.
-3. For the broader syllabus/courseware evaluation, select an installed model and a **new** label so earlier evidence is not overwritten:
+   The harness rejects Vercel execution, requires `AI_DATA_DIR` to contain `harness`, uses synthetic syllabus data, and exercises a local generation/save/reload path. It writes `.data/harness-evidence/<HARNESS_LABEL>.json` plus `-generations.json`. Its optional courseware run also writes only to that isolated local workspace.
+3. For the broader syllabus/courseware evaluation, use a higher-capacity authorized local or hosted model when available and a **new** label so earlier evidence is not overwritten. The installed 1.5B model already failed 0/6; the 3B model has repeated incomplete rows:
 
    ```powershell
-   $env:EVAL_MODEL = 'qwen2.5:1.5b'
+   $env:EVAL_MODEL = '<available-model>'
    $env:EVAL_LABEL = 'after-2026-12-02-<model-and-prompt-revision>'
    npm run eval:courseware
    ```

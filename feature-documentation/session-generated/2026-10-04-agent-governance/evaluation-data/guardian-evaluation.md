@@ -1,6 +1,6 @@
 # Guardian and injection-scanner evaluation
 
-Generated 2026-10-04T07:26:09.182Z by `npm run eval:guardian`.
+Generated 2026-12-02T02:59:25.939Z by `npm run eval:guardian`.
 
 ## Injection scanner (deepset/prompt-injections, Apache-2.0)
 
@@ -17,7 +17,7 @@ SHA-256 `286a60a997ec489e187c37127d6bae5d1f65931543a68bfd44de84267b21fa6d`, 662 
 | Before · all | 662 | 1 | 0.046 | 0.087 | 0.621 |
 | After · all | 662 | 1 | 0.24 | 0.387 | 0.698 |
 
-Real course documents: 155 paragraphs from 8 documents; flagged before 0, after 0.
+Real course documents: 192 paragraphs from 9 documents; flagged before 0, after 0.
 
 ## Guardian appropriate-use decisions (tests/guardian-cases.json)
 

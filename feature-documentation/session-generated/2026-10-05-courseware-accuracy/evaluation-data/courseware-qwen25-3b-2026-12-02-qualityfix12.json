@@ -1,0 +1,600 @@
+{
+  "summary": {
+    "label": "qwen25-3b-2026-12-02-qualityfix12",
+    "model": "qwen2.5:3b",
+    "generatedAt": "2026-12-02T04:44:04.139Z",
+    "weeks": 6,
+    "succeeded": 3,
+    "topicCoverage": 1,
+    "outcomeCoverage": 1,
+    "meanFullCoverage": 1,
+    "meanReportedCoverage": 0.906,
+    "plannedActivities": 3,
+    "plannedAssessments": 1,
+    "activityFollowsPlan": 1,
+    "assessmentFollowsPlan": 0,
+    "answerKeysConsistent": "5/5",
+    "resourcesCarried": "2/2",
+    "inventedUrls": 2
+  },
+  "results": [
+    {
+      "course": "IT 102",
+      "week": 5,
+      "ok": false,
+      "seconds": 43,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    },
+    {
+      "course": "IT 106",
+      "week": 1,
+      "ok": true,
+      "seconds": 74,
+      "writerAttempts": 7,
+      "topics": 3,
+      "topicsCovered": 3,
+      "outcomes": 1,
+      "outcomesCovered": 1,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.9,
+      "reportedItems": 5,
+      "activityPlanned": true,
+      "assessmentPlanned": false,
+      "activityFollowsPlan": 0.46,
+      "assessmentFollowsPlan": null,
+      "questions": 0,
+      "keysConsistent": 0,
+      "keys": [],
+      "resourcesListed": 0,
+      "resourcesCarried": 0,
+      "inventedUrls": [
+        "https://www.geeksforgeeks.org/c-plus-plus/"
+      ],
+      "statementsSupported": 0,
+      "statementsChecked": 85,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "IT 106 - Week 1: Computer Programming 2",
+          "sections": [
+            {
+              "heading": "Introduction to Classes and Objects",
+              "body": "<p>Classes and objects are fundamental concepts in object-oriented programming (OOP). A class is a blueprint or template for creating objects. It defines the properties and behaviors that objects of that class will have. An object, on the other hand, is an instance of a class. It is a specific realization of the class with actual data and behavior.</p>\n<p><strong>Practical Relevance:</strong> Understanding classes and objects is crucial for designing and implementing software systems. It allows for the creation of reusable and maintainable code, which is a key aspect of OOP.</p>\n<p><strong>Example:</strong> Consider a class named `Car`. This class could have properties like `make`, `model`, and `year`, and methods like `startEngine` and `accelerate`. Each instance of the `Car` class (an object) would represent a specific car, such as a `2023 Toyota Camry`. The `Car` class defines the structure and behavior of a car, while each `Car` object represents a particular car.</p>"
+            },
+            {
+              "heading": "Creating Classes and Objects",
+              "body": "<p>To create a class, you define the properties and methods that the objects of that class will have. Here is a simple example in Python:</p>\n\n```python\n# Define the Car class\nclass Car:\n    def __init__(self, make, model, year):\n        self.make = make\n        self.model = model\n        self.year = year\n\n    def startEngine(self):\n        print(f'{self.make} {self.model} engine started.')\n\n# Create an object of the Car class\nmy_car = Car('Toyota', 'Camry', 2023)\n\n# Accessing properties and methods\nprint(my_car.make)  # Output: Toyota\nmy_car.startEngine()  # Output: Toyota Camry engine started.\n```\n\n<p><strong>Practical Relevance:</strong> This example demonstrates how to define a class and create objects from that class. It also shows how to access the properties and methods of an object.</p>\n\n<p><strong>Example:</strong> In the provided code, the `Car` class is defined with an initializer (`__init__`) method that sets the car's make, model, and year. The `startEngine` method prints a message indicating that the engine has started. An object `my_car` is created, and its properties and method are accessed and used.</p>"
+            },
+            {
+              "heading": "Encapsulation and Abstraction",
+              "body": "<p>Encapsulation is the process of bundling the data (variables) and methods (functions) that operate on the data into a single unit or class. This helps to hide the internal details of an object and exposes only the necessary information to the outside world. Abstraction is the process of simplifying complex systems by allowing an object to hide unnecessary details and show only the essential features.</p>\n\n<p><strong>Practical Relevance:</strong> Encapsulation and abstraction are crucial for maintaining the integrity of the code and making it easier to manage and understand. They help to prevent external interference with the internal workings of an object and make the code more robust and maintainable.</p>\n\n<p><strong>Example:</strong> In the `Car` class example, the internal details of the car (like the engine's state) are encapsulated within the class. The user of the `Car` class only needs to know how to interact with the car (start the engine, check the make, etc.), not how the engine works internally.</p>"
+            },
+            {
+              "heading": "Introduction to Attributes in Object-Oriented Programming",
+              "body": "<p>Attributes in object-oriented programming (OOP) refer to the characteristics or properties that define an object. They are encapsulated within the object and are used to describe the object's state. Understanding attributes is crucial for creating effective and maintainable code in OOP languages such as Java, C++, and Python.</p>\n<p>Attributes are typically represented as variables within the class definition and are accessed through object references. They can be of various data types such as integers, strings, booleans, and complex data structures.</p>\n<p>For example, in a class representing a student, attributes might include the student's name, age, and grade. These attributes encapsulate the essential information about the student object.</p>"
+            },
+            {
+              "heading": "Practical Example: Creating a Student Class",
+              "body": "<p>To illustrate the concept of attributes, let's create a simple class in Python that represents a student. This class will have attributes such as name, age, and grade.</p>\n<code>\nclass Student:\n    def __init__(self, name, age, grade):\n        self.name = name\n        self.age = age\n        self.grade = grade\n</code>\n<p>In this example, the `__init__` method is a constructor that initializes the attributes when a new student object is created. The attributes `name`, `age`, and `grade` are defined as instance variables, which means they are specific to each student object and are not shared with other student objects.</p>\n<p>Here is a complete example with a student object and a method to display the student's information:</p>\n<code>\n# Create a student object\nstudent1 = Student('John Doe', 18, 'A')\n\n# Display student information\nprint(student1.name)  # Output: John Doe\nprint(student1.age)  # Output: 18\nprint(student1.grade)  # Output: A\n</code>"
+            },
+            {
+              "heading": "Attributes and Encapsulation",
+              "body": "<p>Encapsulation is a fundamental principle in OOP that involves hiding the internal details of an object and exposing only the necessary information. Attributes are a key part of encapsulation, as they allow us to control what information is accessible to other parts of the program.</p>\n<p>In the example above, the attributes `name`, `age`, and `grade` are private (indicated by the `self.` prefix in Python). This means that they can only be accessed through methods defined within the class. This approach ensures that the object's state is not directly modified by external code, which can help prevent errors and maintain the integrity of the object.</p>\n<p>Encapsulation also allows for the implementation of getter and setter methods to control access to the attributes. For instance, we can create a method to set the student's grade, ensuring that it is within a valid range:</p>\n<code>\n# Setter method to set the grade\nstudent1.set_grade('B')\n\n# Getter method to retrieve the grade\nprint(student1.get_grade())  # Output: B\n</code>"
+            },
+            {
+              "heading": "Attributes and Inheritance",
+              "body": "<p>Attributes can also be used in inheritance, where a subclass inherits attributes from a superclass. This allows for code reuse and the extension of functionality.</p>\n<p>Consider a class hierarchy where a `Person` class has attributes like `name` and `age`, and a `Student` class inherits from `Person` and adds attributes like `grade` and `school`:</p>\n<code>\nclass Person:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n\nclass Student(Person):\n    def __init__(self, name, age, grade, school):\n        super().__init__(name, age)\n        self.grade = grade\n        self.school = school\n</code>\n<p>In this example, the `Student` class inherits the `name` and `age` attributes from the `Person` class. The `super()` function is used to call the constructor of the superclass (`Person`), ensuring that the attributes are correctly initialized.</p>"
+            },
+            {
+              "heading": "Practical Exercise: Creating a Book Class",
+              "body": "<p>Now, let's create a class that represents a book. This class will have attributes such as title, author, and publication year. We will also include methods to set and get these attributes.</p>\n<code>\nclass Book:\n    def __init__(self, title, author, publication_year):\n        self.title = title\n        self.author = author\n        self.publication_year = publication_year\n\n    def set_title(self, title):\n        self.title = title\n\n    def set_author(self, author):\n        self.author = author\n\n    def set_publication_year(self, publication_year):\n        self.publication_year = publication_year\n\n    def get_title(self):\n        return self.title\n\n    def get_author(self):\n        return self.author\n\n    def get_publication_year(self):\n        return self.publication_year\n</code>\n<p>Here is a complete example with a book object and methods to set and get the book's attributes:</p>\n<code>\n# Create a book object\nbook1 = Book('The Great Gatsby', 'F. Scott Fitzgerald', 1925)\n\n# Set book attributes\nbook1.set_title('The Catcher in the Rye')\nbook1.set_author('J.D. Salinger')\nbook1.set_publication_year(1951)\n\n# Get book attributes\nprint(book1.get_title())  # Output: The Catcher in the Rye\nprint(book1.get_author())  # Output: J.D. Salinger\nprint(book1.get_publication_year())  # Output: 1951\n</code>"
+            },
+            {
+              "heading": "Conclusion",
+              "body": "<p>Attributes are a fundamental part of object-oriented programming, allowing us to define the characteristics of objects and encapsulate their state. Understanding attributes and their role in encapsulation and inheritance is crucial for writing maintainable and efficient code.</p>\n<p>By creating classes with appropriate attributes and methods, we can create objects that represent real-world entities and manage their state effectively.</p>"
+            },
+            {
+              "heading": "Introduction to Methods",
+              "body": "<p>Methods are functions that are associated with a class and are used to perform specific tasks. They are a fundamental part of object-oriented programming (OOP) and are used to encapsulate functionality within objects. Methods can be called on objects to execute their associated operations. Understanding methods is crucial for implementing OOP principles effectively.</p>\n<p><strong>Practical Relevance:</strong> Methods allow for the modular and reusable design of code, which is essential for developing complex applications. They help in organizing code into logical units and making it easier to maintain and extend.</p>\n<p><strong>Example:</strong> Consider a class representing a `Car` with methods such as `startEngine()`, `accelerate()`, and `brake()`. Each method performs a specific action related to the car's behavior.</p>"
+            },
+            {
+              "heading": "Method Definitions and Invocations",
+              "body": "<p>Methods are defined within a class and are invoked on objects of that class. The syntax for defining a method includes the method name, parameters (if any), and the method body. Methods can be public, private, or protected, and they can return a value.</p>\n<p><strong>Practical Relevance:</strong> Proper method definitions and invocations are essential for ensuring that the code is organized and follows best practices. This includes adhering to the encapsulation principle, where the internal state of an object is hidden from the outside world, and only the methods of the class are used to interact with the object.</p>\n<p><strong>Example:</strong> Define a method `startEngine()` in a `Car` class and invoke it on a `Car` object to start the engine.</p>"
+            },
+            {
+              "heading": "Encapsulation and Method Visibility",
+              "body": "<p>Encapsulation is a key principle of OOP that involves hiding the internal state of an object and providing a controlled interface to interact with it. This is achieved through the use of access modifiers such as public, private, and protected. Public methods are accessible from anywhere, private methods are accessible only within the class, and protected methods are accessible within the class and its subclasses.</p>\n<p><strong>Practical Relevance:</strong> Proper use of access modifiers ensures that the code remains clean and maintainable. It prevents accidental modification of internal state and allows for better control over the object's behavior.</p>\n<p><strong>Example:</strong> Define a private method `calculateFuelConsumption()` in a `Car` class and use a public method `getFuelConsumption()` to retrieve the result.</p>"
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Lafore, R.. (2023). Object-Oriented Programming in C++. Pearson\n- Weiss, M. A.. (2024). Data Structures and Algorithm Analysis in C++. Pearson\n- GeeksforGeeks C++ Programming - https://www.geeksforgeeks.org/c-plus-plus/"
+            }
+          ]
+        },
+        "activity": {
+          "title": "Object-Oriented Programming: Classes, Objects, Attributes, and Methods",
+          "sections": [
+            {
+              "heading": "Introduction to Object-Oriented Programming (OOP)",
+              "body": "In this section, we will explore the fundamental principles of object-oriented programming (OOP). We will start by understanding what classes and objects are, and how they are used to create structured and reusable code. We will also discuss the concept of attributes and methods, which are essential components of objects. By the end of this section, you should be able to explain the principles of OOP and how they apply to your programming projects."
+            },
+            {
+              "heading": "Lecture on Classes and Objects",
+              "body": "Classes are blueprints for creating objects. They define the properties and behaviors of objects. In this section, we will delve into the details of classes and objects. We will cover how to define a class, how to create objects from a class, and how to access and modify the attributes and methods of an object. We will also discuss the concept of inheritance, which allows us to create new classes based on existing ones. By the end of this section, you should be able to create and manipulate objects using classes."
+            },
+            {
+              "heading": "Code Demonstration: Creating Classes and Objects",
+              "body": "In this section, we will demonstrate how to create classes and objects using a code example. We will create a class for a simple calculator, which will have attributes for the two numbers to be added and a method for adding them. We will then create an object from this class and demonstrate how to access and modify its attributes and methods. By the end of this section, you should be able to write code that creates and manipulates objects using classes."
+            },
+            {
+              "heading": "Recitation: Object-Oriented Programming",
+              "body": "In this section, we will engage in a recitation activity where you will explain the principles of object-oriented programming and how they apply to your programming projects. You will also demonstrate your understanding by creating a simple class and object using the code example we covered in the previous section. Your recitation should include a clear explanation of the principles of OOP, the creation of a class, and the creation and manipulation of an object."
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Lafore, R.. (2023). Object-Oriented Programming in C++. Pearson\n- Weiss, M. A.. (2024). Data Structures and Algorithm Analysis in C++. Pearson\n- GeeksforGeeks C++ Programming - https://www.geeksforgeeks.org/c-plus-plus/"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "course": "IT 209",
+      "week": 8,
+      "ok": false,
+      "seconds": 120,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    },
+    {
+      "course": "WMAD 303-1",
+      "week": 7,
+      "ok": false,
+      "seconds": 37,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    },
+    {
+      "course": "CP 2",
+      "week": 1,
+      "ok": true,
+      "seconds": 74,
+      "writerAttempts": 7,
+      "topics": 3,
+      "topicsCovered": 3,
+      "outcomes": 1,
+      "outcomesCovered": 1,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.9,
+      "reportedItems": 5,
+      "activityPlanned": true,
+      "assessmentPlanned": false,
+      "activityFollowsPlan": 0.494,
+      "assessmentFollowsPlan": null,
+      "questions": 0,
+      "keysConsistent": 0,
+      "keys": [],
+      "resourcesListed": 0,
+      "resourcesCarried": 0,
+      "inventedUrls": [
+        "https://standards.ieee.org/"
+      ],
+      "statementsSupported": 0,
+      "statementsChecked": 81,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "CP 2 - Week 1: Capstone Project 2",
+          "sections": [
+            {
+              "heading": "Understanding Stakeholders",
+              "body": "<p>Stakeholders are individuals or groups who can be affected by, or can affect, the project's outcomes. They include project sponsors, team members, clients, users, and the general public. Understanding stakeholders is crucial for effective project management as it helps in identifying their needs, expectations, and potential impacts on the project.</p>\n<p><strong>Example:</strong> In a software development project, the stakeholders might include the project sponsor (the company funding the project), the development team, the end-users (the people who will use the software), and the client (the company that hired the development team).</p>"
+            },
+            {
+              "heading": "Identifying Stakeholders",
+              "body": "<p>To identify stakeholders, consider the project's objectives, the project team, and the project's impact. Use tools like the stakeholder register or stakeholder analysis matrix to categorize stakeholders based on their level of influence and interest.</p>\n<p><strong>Worked Example:</strong> For a project to develop a new mobile app, the stakeholders might include:</p>\n<ul>\n  <li><strong>Project Sponsor:</strong> The company funding the project.</li>\n  <li><strong>Development Team:</strong> The developers working on the project.</li>\n  <li><strong>End-Users:</strong> The people who will use the app.</li>\n  <li><strong>Client:</strong> The company that hired the development team.</li>\n  <li><strong>Regulatory Bodies:</strong> If the app involves sensitive data, regulatory bodies might be stakeholders.</li>\n</ul>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input",
+              "body": "<p>Gathering stakeholder input is essential for ensuring that the project meets the needs and expectations of all parties involved. This can be done through surveys, interviews, focus groups, and meetings. The goal is to understand their perspectives, concerns, and requirements.</p>\n<p><strong>Worked Example:</strong> After identifying the stakeholders, a project manager might conduct a series of interviews with the development team, end-users, and the client to gather their input. The interviews could cover topics such as the features they want in the app, their expectations for the project timeline, and any concerns they have.</p>"
+            },
+            {
+              "heading": "Introduction to User Stories",
+              "body": "<p>User stories are a key component in gathering stakeholder input and defining project requirements. They are concise, simple narratives that describe a feature from the perspective of a person who would use it. User stories are essential in the Capstone Project 2 as they help in aligning the project goals with the needs and expectations of stakeholders.</p>\n<p><strong>Example:</strong> As a student, I want to be able to track my academic progress so that I can plan my studies effectively.</p>"
+            },
+            {
+              "heading": "Creating User Stories",
+              "body": "<p>To create effective user stories, it's important to follow the INVEST principle: Independent, Negotiable, Valuable, Estimable, Small, and Testable. This ensures that the stories are clear, actionable, and manageable.</p>\n<p><strong>Worked Example:</strong>\n- Independent: The story is not dependent on other stories.\n- Negotiable: The story can be changed or refined based on stakeholder feedback.\n- Valuable: The story adds value to the project.\n- Estimable: The story can be estimated in terms of effort and time.\n- Small: The story is manageable and can be completed in a single iteration.\n- Testable: The story can be verified through testing.</p>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input",
+              "body": "<p>Gathering stakeholder input is crucial for creating comprehensive and effective user stories. Stakeholders can include students, faculty, and other relevant parties. It's important to understand their needs, expectations, and constraints to ensure the project meets their requirements.</p>\n<p><strong>Practical Example:</strong>\n- Conduct interviews with students to understand their academic needs.\n- Organize focus groups with faculty to gather insights on teaching and learning.</p>"
+            },
+            {
+              "heading": "Writing User Stories",
+              "body": "<p>Once you have gathered stakeholder input, you can start writing user stories. User stories should be written in a way that is easy to understand and aligns with the project goals. It's important to use a consistent format to ensure clarity and consistency.</p>\n<p><strong>Worked Example:</strong>\nAs a student, I want to be able to view my grades in a user-friendly interface so that I can easily track my progress.</p>"
+            },
+            {
+              "heading": "Reviewing and Refining User Stories",
+              "body": "<p>After writing user stories, it's important to review and refine them. This involves checking for clarity, completeness, and alignment with project goals. It's also important to ensure that the stories are testable and estimable.</p>\n<p><strong>Practical Example:</strong>\n- Review the user stories for clarity and completeness.\n- Ensure that the stories are aligned with the project goals.\n- Check if the stories are testable and estimable.</p>"
+            },
+            {
+              "heading": "Presenting User Stories",
+              "body": "<p>Once user stories are refined and complete, they should be presented to stakeholders for feedback. This helps in validating the stories and ensuring that they meet the needs and expectations of the stakeholders.</p>\n<p><strong>Worked Example:</strong>\n- Present the user stories to students and faculty.\n- Gather feedback and make necessary adjustments.</p>"
+            },
+            {
+              "heading": "Conclusion",
+              "body": "<p>User stories are a powerful tool for gathering stakeholder input and defining project requirements in the Capstone Project 2. By following the INVEST principle, gathering stakeholder input, and refining user stories, you can create effective and comprehensive user stories that align with the project goals.</p>"
+            },
+            {
+              "heading": "Understanding Use Case Diagrams",
+              "body": "<p>Use Case Diagrams are graphical representations of the interactions between actors and use cases in a system. They are a key tool in project planning and requirements gathering. Actors are the people or systems that interact with the system, while use cases represent the system's capabilities. The purpose of a Use Case Diagram is to visualize the system's functionality and the interactions between the system and its users.</p>\n<p><strong>Example:</strong> In a library management system, actors could be library patrons, librarians, and the system itself. Use cases might include 'Check Out Book', 'Return Book', and 'Search for Book'.</p>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input",
+              "body": "<p>Stakeholders are individuals or groups who have an interest in the project's success. They include users, developers, managers, and others. Use Case Diagrams help gather input from stakeholders by clearly outlining the system's capabilities and the interactions between the system and its users.</p>\n<p><strong>Example:</strong> A librarian might use a Use Case Diagram to understand how the system will support their daily tasks, such as checking out books, returning books, and searching for books. This input can be used to refine the system's design and functionality.</p>"
+            },
+            {
+              "heading": "Creating a Use Case Diagram",
+              "body": "<p>To create a Use Case Diagram, start by identifying the actors and use cases. Actors can be represented as circles, and use cases as rectangles. Arrows connect actors to use cases, indicating the flow of interaction. Use Case Diagrams can be created using tools like Microsoft Visio or specialized software like Lucidchart.</p>\n<p><strong>Worked Example:</strong> Let's create a simple Use Case Diagram for a basic online shopping system. The actors could be 'Customer', 'Manager', and 'System'. The use cases could be 'Place Order', 'View Order History', and 'Manage Inventory'. The diagram would show arrows connecting each actor to the relevant use cases.</p>"
+            },
+            {
+              "heading": "Practical Application: Project Proposal",
+              "body": "<p>Use Case Diagrams are essential in creating a project proposal. They help define the project's scope, identify key features, and outline the system's interactions with stakeholders. This information is crucial for stakeholders to understand the project's value and for project managers to plan the project's execution.</p>\n<p><strong>Learner Practice:</strong> Create a Use Case Diagram for a hypothetical project proposal. Identify the key stakeholders, the actors involved, and the use cases that the system will support. Discuss your diagram with a partner and refine it based on their feedback.</p>"
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Pressman, R.. (2024). Software Engineering: A Practitioner's Approach. McGraw-Hill\n- IEEE Software Engineering Standards - https://standards.ieee.org/"
+            }
+          ]
+        },
+        "activity": {
+          "title": "Stakeholder Analysis and User Stories Workshop",
+          "sections": [
+            {
+              "heading": "Introduction to Stakeholder Analysis",
+              "body": "In this section, we will begin our discussion on stakeholder analysis. Stakeholder analysis is crucial for understanding the perspectives and needs of various groups that will be affected by the project. We will start by defining what stakeholders are and why it's important to identify them early in the project. We will also discuss the different types of stakeholders and how to categorize them based on their level of influence and interest in the project. Let's prepare a list of potential stakeholders for our project and categorize them."
+            },
+            {
+              "heading": "User Stories and Use Case Diagrams",
+              "body": "Next, we will delve into user stories and use case diagrams. User stories are a way to capture the requirements from the perspective of the end-users. They are concise and help us understand the needs and expectations of the users. We will learn how to write effective user stories and how to prioritize them. On the other hand, use case diagrams are visual representations of the system's behavior and the interactions between the system and its users. We will create a use case diagram to illustrate the interactions and flows of the system based on the user stories we have identified. Let's start by brainstorming some user stories and then create a use case diagram based on those stories."
+            },
+            {
+              "heading": "Project Brainstorming and Proposal",
+              "body": "Now that we have a good understanding of stakeholder analysis and user stories, we will move on to project brainstorming and proposal. We will discuss how to gather input from stakeholders and how to present our project proposal to them. We will also review the planned activity for the next week, which includes a lecture-discussion on stakeholder analysis and user stories, followed by a recitation on project proposal. Let's brainstorm some ideas for our project and prepare a draft proposal."
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Pressman, R.. (2024). Software Engineering: A Practitioner's Approach. McGraw-Hill\n- IEEE Software Engineering Standards - https://standards.ieee.org/"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "course": "IT 102",
+      "week": 7,
+      "ok": true,
+      "seconds": 375,
+      "writerAttempts": 13,
+      "topics": 7,
+      "topicsCovered": 7,
+      "outcomes": 3,
+      "outcomesCovered": 3,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.9166666666666666,
+      "reportedItems": 12,
+      "activityPlanned": true,
+      "assessmentPlanned": true,
+      "activityFollowsPlan": 0.932,
+      "assessmentFollowsPlan": 0.264,
+      "questions": 5,
+      "keysConsistent": 5,
+      "keys": [
+        {
+          "correctIndex": 2,
+          "explanationSupports": 2,
+          "consistent": true
+        },
+        {
+          "correctIndex": 3,
+          "explanationSupports": 3,
+          "consistent": true
+        },
+        {
+          "correctIndex": 3,
+          "explanationSupports": 3,
+          "consistent": true
+        },
+        {
+          "correctIndex": 1,
+          "explanationSupports": 1,
+          "consistent": true
+        },
+        {
+          "correctIndex": 2,
+          "explanationSupports": 2,
+          "consistent": true
+        }
+      ],
+      "resourcesListed": 2,
+      "resourcesCarried": 2,
+      "inventedUrls": [],
+      "statementsSupported": 0,
+      "statementsChecked": 189,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "IT 102 - Week 7: Computer Programming 1",
+          "sections": [
+            {
+              "heading": "Understanding Nested Loops",
+              "body": "<p>Nested loops are loops within loops, allowing for the iteration over multiple dimensions of data. For example, a nested loop can be used to print a multiplication table, where the outer loop iterates over the rows and the inner loop iterates over the columns.</p>\n<p><strong>Example:</strong> Consider a 4x4 multiplication table. The outer loop will iterate over the rows (1 to 4), and the inner loop will iterate over the columns (1 to 4).</p>\n"
+            },
+            {
+              "heading": "Practical Example: 4x4 Multiplication Table",
+              "body": "<p>To create a 4x4 multiplication table, we will use nested for loops. The outer loop will iterate over the rows, and the inner loop will iterate over the columns. Here is a step-by-step guide to writing this program:</p>\n\n<ol>\n  <li>Initialize the outer loop variable `i` with a value of 1.</li>\n  <li>Initialize the inner loop variable `j` with a value of 1.</li>\n  <li>Use a for loop to iterate over the rows (i) from 1 to 4.</li>\n  <li>Inside the outer loop, use another for loop to iterate over the columns (j) from 1 to 4.</li>\n  <li>Print the product of `i` and `j` on each iteration of the inner loop.</li>\n  <li>After the inner loop completes, increment the outer loop variable `i` by 1.</li>\n  <li>Repeat steps 4-6 until the outer loop variable `i` reaches 4.</li>\n</ol>\n"
+            },
+            {
+              "heading": "Learner Practice: Writing a 4x4 Multiplication Table",
+              "body": "<p><strong>Task:</strong> Write a C program that prints a 4x4 multiplication table using nested for loops. The program should output the following table:</p>\n\n| 1 | 2 | 3 | 4 |\n|---|---|---|---|\n| 2 | 4 | 6 | 8 |\n| 3 | 6 | 9 | 12 |\n| 4 | 8 | 12 | 16 |\n\n<p><strong>Guidance:</strong> Follow the steps outlined in the previous section to write the program. Use the following template as a starting point:</p>\n\n```c\n#include <stdio.h>\n\nint main() {\n  // Your code goes here\n  return 0;\n}\n```\n"
+            },
+            {
+              "heading": "Checking Your Work: Comparing Output with the Expected Table",
+              "body": "<p>After writing your program, run it and compare the output with the expected 4x4 multiplication table. If the output matches the expected table, your program is correct. If not, review your code and make the necessary adjustments.</p>\n"
+            },
+            {
+              "heading": "Choosing Between for, while, and do-while Loops",
+              "body": "<p>While for, while, and do-while loops are all used for iteration, they differ in how they handle the condition and initialization of the loop variable. For loops are typically used when the number of iterations is known beforehand, while while and do-while loops are used when the number of iterations is not known beforehand or when the loop needs to be executed at least once.</p>\n<p><strong>Example:</strong> Consider a scenario where you need to print a series of numbers in reverse order. You can use a for loop, a while loop, or a do-while loop. Here is how you might write each type of loop:</p>\n\n<ol>\n  <li><strong>For Loop:</strong>\n  <pre>\nfor (int i = 5; i >= 1; i--) {\n  printf(\"%d\\n\", i);\n}\n</pre>\n  </li>\n  <li><strong>While Loop:</strong>\n  <pre>\nint i = 5;\nwhile (i >= 1) {\n  printf(\"%d\\n\", i);\n  i--;\n}\n</pre>\n  </li>\n  <li><strong>Do-While Loop:</strong>\n  <pre>\nint i = 5;\ndo {\n  printf(\"%d\\n\", i);\n  i--;\n} while (i >= 1);\n</pre>\n  </li>\n</ol>\n"
+            },
+            {
+              "heading": "Conclusion",
+              "body": "<p>In this lesson, you learned how to use nested for loops to create a multiplication table and how to choose between for, while, and do-while loops for different scenarios. Understanding these concepts is crucial for writing efficient and effective programs.</p>\n"
+            },
+            {
+              "heading": "Understanding Nested Loops",
+              "body": "<p>Nested loops are loops within loops, allowing for the iteration of one loop inside another. This structure is particularly useful for processing data in tables or matrices, where each element is accessed based on its row and column positions. For example, a nested loop can be used to print a multiplication table, where the outer loop controls the rows and the inner loop controls the columns.</p>\n<p><strong>Practical Relevance:</strong> Nested loops are fundamental in many applications, such as generating tables, matrices, and even in more complex algorithms like searching and sorting.</p>\n<figure>\n  <pre>\n    <code>\nfor (int i = 1; i <= 5; i++) {\n  for (int j = 1; j <= 5; j++) {\n    printf(\"%d \", i * j);\n  }\n  printf(\"\\n\");\n}\n    </code>\n</pre>\n  <figcaption>Example of a nested loop printing a multiplication table.</figcaption>\n</figure>\n<details>\n  <summary>Click to expand for the output of the above code.</summary>\n  <pre>\n    <code>\n1 2 3 4 5\n2 4 6 8 10\n3 6 9 12 15\n4 8 12 16 20\n5 10 15 20 25\n    </code>\n  </pre>\n</details>\n"
+            },
+            {
+              "heading": "Choosing Between Loops",
+              "body": "<p>When deciding which loop to use, consider the structure of the problem. For example, a for loop is ideal for fixed iterations, while a while loop is better suited for conditions that are not known in advance. A do-while loop is useful when you want to ensure that a block of code runs at least once, regardless of the condition.</p>\n<p><strong>Example:</strong> Suppose you need to print a pattern where the number of asterisks increases with each row. You would use a while loop to ensure that the loop runs at least once, even if the condition is initially false.</p>\n<figure>\n  <pre>\n    <code>\nint i = 1;\nwhile (i <= 5) {\n  printf(\"*\" , i);\n  i++;\n}\n    </code>\n</pre>\n  <figcaption>Example of a while loop printing a pattern of asterisks.</figcaption>\n</figure>\n<details>\n  <summary>Click to expand for the output of the above code.</summary>\n  <pre>\n    <code>\n* * * * *\n* * * *\n* * *\n* *\n*\n    </code>\n  </pre>\n</details>\n"
+            },
+            {
+              "heading": "Nested Loops in Practice",
+              "body": "<p>Let's apply nested loops to a practical scenario. Consider a program that calculates the sum of the first 10 rows of Pascal's Triangle. Each row's elements are calculated based on the sum of the two elements directly above it in the previous row. The outer loop iterates through each row, and the inner loop calculates the elements of the current row based on the values from the previous row.</p>\n<figure>\n  <pre>\n    <code>\nint row = 0;\nint sum = 0;\nfor (int i = 0; i <= row; i++) {\n  sum += row - i;\n  printf(\"%d \", sum);\n}\nrow++;\n    </code>\n</pre>\n  <figcaption>Example of a nested loop calculating the sum of the first 10 rows of Pascal's Triangle.</figcaption>\n</figure>\n<details>\n  <summary>Click to expand for the output of the above code.</summary>\n  <pre>\n    <code>\n1 2 3 4 5 6 7 8 9 10\n1 3 6 10 15 21 28 36 45 55\n1 4 10 20 35 56 84 120 165 220\n1 5 15 35 70 126 210 330 495 670\n1 6 21 56 126 252 462 792 1188 1716\n1 7 28 84 210 462 924 1716 3003 5005\n1 8 36 120 330 840 1848 3876 7752 14850\n1 9 45 165 500 1320 3060 6435 12615 24310\n1 10 55 220 770 2310 6435 15405 34320 73545\n    </code>\n  </pre>\n</details>\n"
+            },
+            {
+              "heading": "Understanding Nested Loops",
+              "body": "<p>Nested loops occur when one loop is placed inside another loop. This allows for the repetition of a block of code multiple times, with each repetition potentially affecting the inner loop's behavior. For example, a nested loop can be used to print a multiplication table, where the outer loop controls the number of rows and the inner loop controls the number of columns.</p>\n<p><strong>Practical Relevance:</strong> Nested loops are essential for tasks such as generating tables, matrices, and for processing data in a two-dimensional format. They are widely used in various applications, including game development, data analysis, and scientific computing.</p>\n<ol>\n<li><strong>Example:</strong> Consider a simple nested loop that prints a 4x4 multiplication table.</li>\n</ol>"
+            },
+            {
+              "heading": "do-while Loop Introduction",
+              "body": "<p>The do-while loop is a type of loop that guarantees that the loop body is executed at least once, even if the condition is false. This is particularly useful when you need to ensure that a block of code is executed at least once, regardless of the initial condition.</p>\n<p><strong>Practical Relevance:</strong> The do-while loop is often used in scenarios where you need to perform an action until a condition is met, but you want to ensure that the action is performed at least once. This is especially useful in user interfaces where you need to keep a message or prompt on the screen until the user takes an action.</p>\n<ol>\n<li><strong>Example:</strong> A do-while loop can be used to repeatedly ask a user for input until they provide a valid input.</li>\n</ol>"
+            },
+            {
+              "heading": "Nested Loops and do-while Loop Practice",
+              "body": "<p><strong>Objective:</strong> In this section, you will practice using nested loops and the do-while loop to solve a problem. The goal is to understand how these loops work together and how to choose the appropriate loop type for a given task.</p>\n<ol>\n<li><strong>Task:</strong> Write a program that uses nested loops and a do-while loop to print a 5x5 multiplication table. The outer loop should control the rows, and the inner loop should control the columns. Use a do-while loop to ensure that the multiplication table is printed at least once, even if the user decides not to input any data.</li>\n</ol>\n<p><strong>Example:</strong> The program should output:</p>\n<pre>\n1  2  3  4  5\n2  4  6  8 10\n3  6  9 12 15\n4  8 12 16 20\n5 10 15 20 25\n</pre>"
+            },
+            {
+              "heading": "Nested Loops and do-while Loop Practice - Solution",
+              "body": "<p><strong>Code:</strong>\n```c\n#include &lt;stdio.h&gt;\n\nint main() {\n    int i, j;\n    printf(\"Enter a number to stop the loop: \");\n    do {\n        for (i = 1; i &lt;= 5; i++) {\n            for (j = 1; j &lt;= 5; j++) {\n                printf(\"%d \", i * j);\n            }\n            printf(\"\\n\");\n        }\n    } while (scanf(\"%d\", &i) != 1);\n    return 0;\n}\n```\n</p>\n<p><strong>Explanation:</strong> The program first prompts the user to enter a number to stop the loop. It then uses a do-while loop to ensure that the multiplication table is printed at least once. The outer loop controls the rows, and the inner loop controls the columns. The multiplication table is printed using nested loops, and the user can stop the loop by entering a number.</p>"
+            },
+            {
+              "heading": "Nested Loops and do-while Loop Practice - Learner Practice",
+              "body": "<p><strong>Task:</strong> Write a program that uses nested loops and a do-while loop to print a 4x4 multiplication table. The outer loop should control the rows, and the inner loop should control the columns. Use a do-while loop to ensure that the multiplication table is printed at least once, even if the user decides not to input any data.</p>\n<p><strong>Guidance:</strong> Follow the structure of the provided solution. Use nested loops to print the table, and a do-while loop to ensure the table is printed at least once.</p>"
+            },
+            {
+              "heading": "Nested Loops and do-while Loop Practice - Solution",
+              "body": "<p><strong>Code:</strong>\n```c\n#include &lt;stdio.h&gt;\n\nint main() {\n    int i, j;\n    printf(\"Enter a number to stop the loop: \");\n    do {\n        for (i = 1; i &lt;= 4; i++) {\n            for (j = 1; j &lt;= 4; j++) {\n                printf(\"%d \", i * j);\n            }\n            printf(\"\\n\");\n        }\n    } while (scanf(\"%d\", &i) != 1);\n    return 0;\n}\n```\n</p>\n<p><strong>Explanation:</strong> The program first prompts the user to enter a number to stop the loop. It then uses a do-while loop to ensure that the multiplication table is printed at least once. The outer loop controls the rows, and the inner loop controls the columns. The multiplication table is printed using nested loops, and the user can stop the loop by entering a number.</p>"
+            },
+            {
+              "heading": "Nested Loops and do-while Loop Practice - Check Your Work",
+              "body": "<p><strong>Task:</strong> Write a program that uses nested loops and a do-while loop to print a 3x3 multiplication table. The outer loop should control the rows, and the inner loop should control the columns. Use a do-while loop to ensure that the multiplication table is printed at least once, even if the user decides not to input any data.</p>\n<p><strong>Guidance:</strong> Follow the structure of the provided solution. Use nested loops to print the table, and a do-while loop to ensure the table is printed at least once.</p>"
+            },
+            {
+              "heading": "Nested Loops and do-while Loop Practice - Solution",
+              "body": "<p><strong>Code:</strong>\n```c\n#include &lt;stdio.h&gt;\n\nint main() {\n    int i, j;\n    printf(\"Enter a number to stop the loop: \");\n    do {\n        for (i = 1; i &lt;= 3; i++) {\n            for (j = 1; j &lt;= 3; j++) {\n                printf(\"%d \", i * j);\n            }\n            printf(\"\\n\");\n        }\n    } while (scanf(\"%d\", &i) != 1);\n    return 0;\n}\n```\n</p>\n<p><strong>Explanation:</strong> The program first prompts the user to enter a number to stop the loop. It then uses a do-while loop to ensure that the multiplication table is printed at least once. The outer loop controls the rows, and the inner loop controls the columns. The multiplication table is printed using nested loops, and the user can stop the loop by entering a number.</p>"
+            },
+            {
+              "heading": "Understanding Nested Loops",
+              "body": "<p>Nested loops are loops within loops, where the inner loop is executed based on the iteration of the outer loop. This structure allows for the processing of data in a tabular format, such as a multiplication table, where each cell is determined by the intersection of the row and column indices.</p>\n<p><strong>Example:</strong> Consider a simple nested loop that prints a multiplication table of size 5x5. The outer loop iterates over the rows, and the inner loop iterates over the columns.</p>\n"
+            },
+            {
+              "heading": "Practical Example: Nested Loops in a Multiplication Table",
+              "body": "<p>To create a multiplication table, we use a nested loop where the outer loop iterates over the rows and the inner loop iterates over the columns. The value in each cell is the product of the row and column indices.</p>\n<p><strong>Code Example:</strong></p>\n"
+            },
+            {
+              "heading": "Nested Loops in a Practical Scenario",
+              "body": "<p>Let's consider a scenario where we need to process a 3x3 matrix. The matrix contains integer values, and we need to print the matrix in a formatted way. We will use nested loops to iterate through the matrix and print each element.</p>\n<p><strong>Code Example:</strong></p>\n"
+            },
+            {
+              "heading": "Choosing Between Loops",
+              "body": "<p>When deciding which loop to use, consider the problem's requirements and the structure of the data. For instance, if you need to iterate over a collection of items and perform an action for each item, a for loop is often the best choice. If the number of iterations is not known in advance, a while loop is more suitable. If the loop needs to execute at least once before checking the condition, a do-while loop is the best choice.</p>\n<p><strong>Example:</strong> Suppose we need to print the elements of a list in reverse order. We can use a for loop to iterate from the end of the list to the beginning.</p>\n"
+            },
+            {
+              "heading": "Learner Practice",
+              "body": "<p><strong>Exercise:</strong> Write a program that prints a 4x4 matrix where each element is the product of its row and column indices. Use nested loops to achieve this.</p>\n<p><strong>Checking:</strong> Verify your program's output against the expected result. For instance, the element at row 2 and column 3 should be 6 (2 * 3).</p>\n"
+            },
+            {
+              "heading": "Understanding Loop Counters and Accumulators",
+              "body": "<p>In C programming, loops are used to execute a block of code repeatedly. Loop counters and accumulators are essential components that help control the number of iterations and manage data accumulation within loops. A loop counter is a variable that keeps track of the number of iterations, while an accumulator is a variable that holds the result of the operations performed within the loop. Understanding these concepts is crucial for writing efficient and accurate programs.</p>\n<p><strong>Example:</strong> Consider a simple loop that calculates the sum of the first 10 natural numbers. Here, the loop counter is used to control the number of iterations, and the accumulator is used to store the sum.</p>\n"
+            },
+            {
+              "heading": "Nested Loops and Their Use in Processing Tables",
+              "body": "<p>Nested loops are loops within loops, allowing for the processing of tables or matrices. Each loop can control a different dimension of the table. For instance, a nested loop can be used to print a multiplication table.</p>\n<p><strong>Example:</strong> A nested loop can be used to print a 5x5 multiplication table. The outer loop controls the rows, and the inner loop controls the columns.</p>\n"
+            },
+            {
+              "heading": "Choosing Between Loops: For, While, and Do-While",
+              "body": "<p>When deciding which loop to use, consider the specific requirements of your program. For loops are ideal when you know the exact number of iterations in advance. While loops are useful when the number of iterations is not known in advance, and the loop continues until a condition is met. Do-while loops are similar to while loops but ensure that the loop body is executed at least once.</p>\n<p><strong>Example:</strong> If you need to print a series of numbers from 1 to 10, a for loop would be appropriate because you know the exact number of iterations (10). If you need to print numbers until a condition is met (e.g., until a user inputs a number greater than 10), a while loop would be suitable. If you need to ensure that the loop body is executed at least once before checking the condition, a do-while loop would be the best choice.</p>\n"
+            },
+            {
+              "heading": "Practical Example: Nested Loops for a Multiplication Table",
+              "body": "<p><strong>Objective:</strong> Write a program that prints a 5x5 multiplication table using nested loops.</p>\n<p><strong>Steps:</strong></p>\n<ol>\n<li>Declare a loop counter for the rows (i) and another for the columns (j).</li>\n<li>Use a nested loop structure: the outer loop (i) controls the rows, and the inner loop (j) controls the columns.</li>\n<li>Inside the inner loop, print the product of i and j.</li>\n<li>After the inner loop completes, move to the next row and repeat the process.</li>\n</ol>\n"
+            },
+            {
+              "heading": "Worked Example: Multiplication Table Program",
+              "body": "<p><strong>Example Code:</strong></p>\n<pre>\n<code>\n#include &lt;stdio.h&gt;\n\nint main() {\n    int i, j;\n\n    // Outer loop for rows\n    for (i = 1; i &lt;= 5; i++) {\n        // Inner loop for columns\n        for (j = 1; j &lt;= 5; j++) {\n            printf(\"%d \", i * j);\n        }\n        // Move to the next row\n        printf(\"\\n\");\n    }\n    return 0;\n}\n</code>\n</pre>\n<p><strong>Explanation:</strong> The outer loop (for i) iterates 5 times, representing the 5 rows of the table. The inner loop (for j) also iterates 5 times, representing the 5 columns. The product of i and j is printed for each cell, and a newline is printed after each row.</p>\n"
+            },
+            {
+              "heading": "Learner Practice: Write a Program to Print a 3x3 Multiplication Table",
+              "body": "<p><strong>Instructions:</strong> Write a program that prints a 3x3 multiplication table using nested loops. Use the provided example code as a reference.</p>\n<p><strong>Guidance:</strong> Follow the steps outlined in the worked example. Ensure that the outer loop iterates 3 times (for the rows) and the inner loop iterates 3 times (for the columns). Print the product of the loop counters (i and j) for each cell, and move to the next row after the inner loop completes.</p>\n"
+            },
+            {
+              "heading": "Checking Your Work: Trace the Program Execution",
+              "body": "<p><strong>Instructions:</strong> Trace the execution of your program for a 3x3 multiplication table. Compare your trace with the expected output.</p>\n<p><strong>Example Trace:</strong>\n\n| i | j | i * j |\n|---|---|-------|\n| 1 | 1 | 1     |\n| 1 | 2 | 2     |\n| 1 | 3 | 3     |\n| 2 | 1 | 2     |\n| 2 | 2 | 4     |\n| 2 | 3 | 6     |\n| 3 | 1 | 3     |\n| 3 | 2 | 6     |\n| 3 | 3 | 9     |\n\n<strong>Expected Output:</strong>\n\n1 2 3\n2 4 6\n3 6 9\n\n<strong>Guidance:</strong> Start with i = 1 and j = 1. Print the product (i * j) and move to the next row. Continue this process until all cells are printed.</p>\n"
+            },
+            {
+              "heading": "Understanding Nested Loops",
+              "body": "<p>Nested loops are loops within loops, allowing for the iteration of one loop inside another. This structure is particularly useful for processing data in tables or matrices. For example, a nested loop can be used to print a multiplication table, where the outer loop controls the rows and the inner loop controls the columns.</p>\n<p><strong>Example:</strong> Consider a simple 4x4 multiplication table. The outer loop iterates over the rows, and the inner loop iterates over the columns. Each iteration of the inner loop prints the product of the current row and column values.</p>\n"
+            },
+            {
+              "heading": "Using Break and Continue in Nested Loops",
+              "body": "<p>Break and continue statements are used to control the flow of execution within nested loops. The break statement can be used to exit the inner loop prematurely, while the continue statement can be used to skip the rest of the current iteration of the inner loop and proceed to the next iteration.</p>\n<p><strong>Example:</strong> In a nested loop that processes a matrix, you might want to skip processing a row if it contains all zeros. You can use a break statement to exit the inner loop and move on to the next row. Conversely, if you want to skip processing a column in the inner loop, you can use a continue statement to skip the rest of the current iteration and move to the next column.</p>\n"
+            },
+            {
+              "heading": "Choosing Between Loops",
+              "body": "<p>When deciding which loop to use (for, while, or do-while), consider the specific requirements of your task. For instance, a for loop is ideal for tasks where you know the number of iterations in advance, while a while loop is better suited for tasks where the number of iterations is not known in advance. A do-while loop is useful when you want to ensure that a block of code runs at least once, regardless of the condition.</p>\n<p><strong>Example:</strong> If you need to print a multiplication table up to a given number, you might use a for loop to iterate from 1 to the given number. If you need to process a sequence of elements until a condition is met, you might use a while loop. If you need to ensure that a block of code runs at least once before checking the condition, you might use a do-while loop.</p>\n"
+            },
+            {
+              "heading": "Practical Example: Nested Loops and Control Structures",
+              "body": "<p><strong>Task:</strong> Write a program that prints a 5x5 multiplication table, but skip printing any row or column that contains all zeros. Use break and continue statements to control the flow of execution.</p>\n<p><strong>Steps:</strong>\n1. Initialize a 5x5 matrix with all elements set to 1.\n2. Use a for loop to iterate over the rows (0 to 4).\n3. Inside the row loop, use a for loop to iterate over the columns (0 to 4).\n4. Inside the column loop, check if the current element is 0. If it is, use a continue statement to skip the rest of the column and move to the next column.\n5. If the current element is not 0, use a break statement to exit the row loop and move to the next row.\n6. Print the current element.</p>\n"
+            },
+            {
+              "heading": "Learner Practice",
+              "body": "<p><strong>Exercise:</strong> Write a program that prints a 4x4 multiplication table, but skip printing any row or column that contains all zeros. Use break and continue statements to control the flow of execution.</p>\n<p><strong>Guidance:</strong> Initialize a 4x4 matrix with all elements set to 1. Use a for loop to iterate over the rows (0 to 3). Inside the row loop, use a for loop to iterate over the columns (0 to 3). Inside the column loop, check if the current element is 0. If it is, use a continue statement to skip the rest of the column and move to the next column. If the current element is not 0, use a break statement to exit the row loop and move to the next row. Print the current element.</p>\n"
+            },
+            {
+              "heading": "Checking Your Work",
+              "body": "<p><strong>Steps:</strong>\n1. Initialize a 4x4 matrix with all elements set to 1.\n2. Use a for loop to iterate over the rows (0 to 3).\n3. Inside the row loop, use a for loop to iterate over the columns (0 to 3).\n4. Inside the column loop, check if the current element is 0. If it is, use a continue statement to skip the rest of the column and move to the next column. If the current element is not 0, use a break statement to exit the row loop and move to the next row.\n5. Print the current element.</p>\n"
+            },
+            {
+              "heading": "Discussion",
+              "body": "<p><strong>Discussion Questions:</strong>\n1. How do break and continue statements affect the flow of execution in nested loops?\n2. In what scenarios would you use a for loop, a while loop, or a do-while loop?</p>\n"
+            },
+            {
+              "heading": "Understanding Nested Loops",
+              "body": "<p>Nested loops are loops within loops, allowing for the iteration of multiple levels of conditions. For example, a nested loop can be used to print a multiplication table, where the outer loop iterates over the rows and the inner loop iterates over the columns.</p>\n<p>Let's consider a simple nested loop that prints a multiplication table for numbers 1 through 5. The outer loop will iterate over the rows (1 through 5), and the inner loop will iterate over the columns (1 through 5).</p>\n\n<h3>Example 1: Simple Nested Loop for a Multiplication Table</h3>\n\n<p>Here is a simple example of a nested loop that prints a multiplication table for numbers 1 through 5:</p>\n\n```c\n#include <stdio.h>\n\nint main() {\n    int i, j;\n    for (i = 1; i <= 5; i++) {\n        for (j = 1; j <= 5; j++) {\n            printf(\"%d * %d = %d\\n\", i, j, i * j);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n```\n\n<p>This program will output a multiplication table as follows:</p>\n\n<table>\n  <tr>\n    <th>1</th>\n    <th>2</th>\n    <th>3</th>\n    <th>4</th>\n    <th>5</th>\n  </tr>\n  <tr>\n    <td>1</td>\n    <td>2</td>\n    <td>3</td>\n    <td>4</td>\n    <td>5</td>\n  </tr>\n  <tr>\n    <td>2</td>\n    <td>4</td>\n    <td>6</td>\n    <td>8</td>\n    <td>10</td>\n  </tr>\n  <tr>\n    <td>3</td>\n    <td>6</td>\n    <td>9</td>\n    <td>12</td>\n    <td>15</td>\n  </tr>\n  <tr>\n    <td>4</td>\n    <td>8</td>\n    <td>12</td>\n    <td>16</td>\n    <td>20</td>\n  </tr>\n  <tr>\n    <td>5</td>\n    <td>10</td>\n    <td>15</td>\n    <td>20</td>\n    <td>25</td>\n  </tr>\n</table>\n"
+            },
+            {
+              "heading": "Predicting Output of Nested Loops",
+              "body": "<p>When tracing nested loops, it's important to understand how the loops interact and how the values of the loop variables change with each iteration. Let's consider the multiplication table example again. The outer loop iterates over the rows (1 through 5), and the inner loop iterates over the columns (1 through 5).</p>\n\n<p>For each value of the outer loop variable (i), the inner loop will iterate 5 times, printing the multiplication of i and j for each j from 1 to 5. This results in a total of 5 * 5 = 25 iterations of the inner loop for each value of the outer loop variable.</p>\n\n<p>For example, when i = 3, the inner loop will iterate 5 times, printing the values 3 * 1, 3 * 2, 3 * 3, 3 * 4, and 3 * 5. This results in the output: 3 * 1 = 3, 3 * 2 = 6, 3 * 3 = 9, 3 * 4 = 12, 3 * 5 = 15.</p>\n\n<p>By understanding the interaction between the loops, you can predict the output of nested loops and write programs that use nested loops to process tables.</p>\n\n<h3>Example 2: Predicting Output of a Nested Loop</h3>\n\n<p>Let's consider a nested loop that prints a multiplication table for numbers 1 through 3:</p>\n\n```c\n#include <stdio.h>\n\nint main() {\n    int i, j;\n    for (i = 1; i <= 3; i++) {\n        for (j = 1; j <= 3; j++) {\n            printf(\"%d * %d = %d\\n\", i, j, i * j);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n```\n\n<p>By tracing the loops, we can predict the output as follows:</p>\n\n<table>\n  <tr>\n    <th>1</th>\n    <th>2</th>\n    <th>3</th>\n  </tr>\n  <tr>\n    <td>1</td>\n    <td>2</td>\n    <td>3</td>\n  </tr>\n  <tr>\n    <td>2</td>\n    <td>4</td>\n    <td>6</td>\n  </tr>\n  <tr>\n    <td>3</td>\n    <td>6</td>\n    <td>9</td>\n  </tr>\n</table>\n"
+            },
+            {
+              "heading": "Choosing Between Loops for Nested Loops",
+              "body": "<p>When writing programs that use nested loops, you may need to choose between different types of loops (for, while, or do-while) based on the specific requirements of the task. For example, if you need to repeat a block of code a fixed number of times, a for loop is a good choice. If you need to repeat a block of code until a certain condition is met, a while loop is a good choice. If you need to repeat a block of code until a certain condition is met, but you want to execute the block of code at least once, a do-while loop is a good choice.</p>\n\n<h3>Example 3: Choosing Between Loops for a Nested Loop</h3>\n\n<p>Let's consider a nested loop that prints a multiplication table for numbers 1 through 5. We can use a for loop to iterate over the rows and columns of the table:</p>\n\n```c\n#include <stdio.h>\n\nint main() {\n    for (int i = 1; i <= 5; i++) {\n        for (int j = 1; j <= 5; j++) {\n            printf(\"%d * %d = %d\\n\", i, j, i * j);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n```\n\n<p>Alternatively, we can use a while loop to achieve the same result:</p>\n\n```c\n#include <stdio.h>\n\nint main() {\n    int i = 1;\n    while (i <= 5) {\n        int j = 1;\n        while (j <= 5) {\n            printf(\"%d * %d = %d\\n\", i, j, i * j);\n            j++;\n        }\n        i++;\n        printf(\"\\n\");\n    }\n    return 0;\n}\n```\n\n<p>Both of these programs will output the same multiplication table as the for loop example.</p>\n"
+            },
+            {
+              "heading": "Practical Application: Writing a Program with Nested Loops",
+              "body": "<p>Now that you understand how to trace nested loops and choose between different types of loops, let's practice writing a program that uses nested loops to process a table. For example, you could write a program that reads a table of data from a file and prints the table in a formatted way.</p>\n\n<h3>Example 4: Writing a Program with Nested Loops</h3>\n\n<p>Let's consider a program that reads a table of data from a file and prints the table in a formatted way. The table is stored in a file named 'data.txt', where each row of the table is separated by a newline character, and each column in a row is separated by a tab character.</p>\n\n```c\n#include <stdio.h>\n\nint main() {\n    FILE *file = fopen(\"data.txt\", \"r\");\n    if (file == NULL) {\n        printf(\"Error opening file\\n\");\n        return 1;\n    }\n\n    int i, j;\n    for (i = 1; i <= 5; i++) {\n        for (j = 1; j <= 5; j++) {\n            char c;\n            fscanf(file, \"%c\", &c);\n            if (c == '\t') {\n                continue;\n            }\n            if (c == '\n') {\n                break;\n            }\n            printf(\"%c\", c);\n        }\n        printf(\"\\n\");\n    }\n    fclose(file);\n    return 0;\n}\n```\n\n<p>This program reads the file 'data.txt' and prints the table in a formatted way. The program uses nested loops to iterate over the rows and columns of the table, and it uses the fscanf function to read the characters from the file.</p>\n\n<p>By writing programs that use nested loops to process tables, you can practice your programming skills and gain a deeper understanding of how loops work in C.</p>\n"
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Deitel, P. & Deitel, H. (2016). C How to Program, 8th ed., Chapter 4\n- CS50 Week 1 notes on loops - https://cs50.harvard.edu/x/2024/notes/1/"
+            }
+          ]
+        },
+        "activity": {
+          "title": "Nested Loop Multiplication Table Laboratory",
+          "sections": [
+            {
+              "heading": "Introduction and Preparation",
+              "body": "For this laboratory, you will work in pairs. Each pair will trace a nested loop multiplication table and then write a program to generate the same table. The multiplication table will be a 10x10 grid where each cell contains the product of its row and column numbers. For example, the cell at row 3 and column 4 should contain the number 12 (3 * 4). Your task is to trace the table by hand and then write a program to generate the table using either a `for` loop, `while` loop, or `do-while` loop. You will compare the output of your program with the table you traced to ensure accuracy."
+            },
+            {
+              "heading": "Step 1: Trace the Multiplication Table",
+              "body": "Begin by tracing the multiplication table by hand. Use a grid of 10 rows and 10 columns. Fill in each cell with the product of its row and column numbers. For instance, the cell at row 3 and column 4 should contain the number 12 (3 * 4). This will serve as your reference for the correct output."
+            },
+            {
+              "heading": "Step 2: Choose a Loop Structure",
+              "body": "Decide which loop structure you will use to generate the multiplication table. You can use a `for` loop, a `while` loop, or a `do-while` loop. Each loop structure has its own syntax and use cases. For this laboratory, you will use one of these loop structures to generate the multiplication table."
+            },
+            {
+              "heading": "Step 3: Write the Program",
+              "body": "Write a program that uses the chosen loop structure to generate the multiplication table. Your program should be able to produce a 10x10 grid where each cell contains the product of its row and column numbers. Use the multiplication table you traced as a reference to ensure your program is correct."
+            },
+            {
+              "heading": "Step 4: Compare the Output",
+              "body": "Once your program is written, run it and compare the output with the multiplication table you traced. Ensure that the output matches the table you created. If there are any discrepancies, review your code and make the necessary corrections."
+            },
+            {
+              "heading": "Step 5: Submit Your Work",
+              "body": "After completing the laboratory, submit your program and the multiplication table you traced. Your program should be submitted through the course's online submission portal. The multiplication table you traced should be submitted as a separate document or image file."
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Deitel, P. & Deitel, H. (2016). C How to Program, 8th ed., Chapter 4\n- CS50 Week 1 notes on loops - https://cs50.harvard.edu/x/2024/notes/1/"
+            }
+          ]
+        },
+        "assessment": {
+          "title": "Nested Loops Quiz",
+          "questions": [
+            {
+              "text": "Which loop type is best suited for a scenario where you need to ensure that a block of code is executed at least once, regardless of the initial condition?",
+              "explanation": "The do-while loop is the best choice for ensuring that a block of code is executed at least once, even if the condition is initially false. This is particularly useful in scenarios where you need to perform an action until a condition is met, but you want to ensure that the action is performed at least once.",
+              "type": "multiple_choice",
+              "options": [
+                "for loops",
+                "while loops",
+                "do-while loops",
+                "nested loops"
+              ],
+              "correctIndex": 2,
+              "topic": "do-while loops"
+            },
+            {
+              "text": "Consider a program that needs to print a 4x4 multiplication table. Which loop structure would be most appropriate to use?",
+              "explanation": "Nested loops are the most appropriate structure for printing a 4x4 multiplication table. The outer loop controls the rows, and the inner loop controls the columns, allowing for the iteration over multiple dimensions of data.",
+              "type": "multiple_choice",
+              "options": [
+                "for loops",
+                "while loops",
+                "do-while loops",
+                "nested loops"
+              ],
+              "correctIndex": 3,
+              "topic": "nested loops"
+            },
+            {
+              "text": "In a program that needs to print a 3x3 matrix, which loop structure would be most appropriate to use?",
+              "explanation": "Nested loops are the most appropriate structure for printing a 3x3 matrix. The outer loop controls the rows, and the inner loop controls the columns, allowing for the iteration over the matrix elements.",
+              "type": "multiple_choice",
+              "options": [
+                "for loops",
+                "while loops",
+                "do-while loops",
+                "nested loops"
+              ],
+              "correctIndex": 3,
+              "topic": "nested loops"
+            },
+            {
+              "text": "Which loop type would be best for a program that needs to iterate over a list of items until a specific condition is met?",
+              "explanation": "While loops are best suited for a program that needs to iterate over a list of items until a specific condition is met. The loop continues until the condition is met, and the loop body is executed repeatedly.",
+              "type": "multiple_choice",
+              "options": [
+                "for loops",
+                "while loops",
+                "do-while loops",
+                "nested loops"
+              ],
+              "correctIndex": 1,
+              "topic": "while loops"
+            },
+            {
+              "text": "Which loop type would be best for a program that needs to iterate over a list of items until a specific condition is met, but you want to ensure that the loop body is executed at least once?",
+              "explanation": "Do-while loops are best suited for a program that needs to iterate over a list of items until a specific condition is met, but you want to ensure that the loop body is executed at least once. The loop body is executed at least once before checking the condition.",
+              "type": "multiple_choice",
+              "options": [
+                "for loops",
+                "while loops",
+                "do-while loops",
+                "nested loops"
+              ],
+              "correctIndex": 2,
+              "topic": "do-while loops"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

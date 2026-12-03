@@ -127,8 +127,19 @@ export async function invokeModel(system: string, prompt: string, signal: AbortS
 async function readOllamaDraft(response: Response, signal: AbortSignal): Promise<string> {
   let text = '', done = false
   const incomplete = () => new ApiError(502, 'INCOMPLETE_RESPONSE', 'The local model could not finish the draft. Check Ollama and available memory, then retry.')
+  const completeObject = () => {
+    try {
+      const value = JSON.parse(text.trim())
+      return value !== null && typeof value === 'object' && !Array.isArray(value)
+    } catch { return false }
+  }
   const accept = (frame: { done?: boolean; done_reason?: string; error?: unknown; message?: { content?: unknown } }) => {
-    if (!frame || done || frame.error || frame.done_reason === 'length') throw incomplete()
+    if (!frame || done || frame.done_reason === 'length') throw incomplete()
+    if (frame.error) {
+      if (!completeObject()) throw incomplete()
+      done = true
+      return
+    }
     const part = frame.message?.content
     if (part !== undefined && typeof part !== 'string') throw incomplete()
     text += part || ''

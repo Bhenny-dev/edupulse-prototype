@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { suspendSyllabus } from '../../src/utils/syllabusLifecycle'
 
 const settingsTab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Settings sections' }).getByRole('button', { name, exact: true })
 
@@ -6,8 +7,16 @@ const settingsTab = (page: Page, name: string) => page.getByRole('navigation', {
 // generation is refused with MODEL_UNAVAILABLE: the builder must say so before and after a try.
 test('the courseware builder says when Pulse AI is not set up and keeps a failed generation on the page', async ({ page, request }) => {
   // The preview workspace is shared across tests: start from one active sample syllabus.
+  // Removing an active syllabus needs a saved suspension first, as workflows.spec.ts does.
   const { DEFAULT_SYLLABI } = await import(new URL('../../src/data/mockData.js', import.meta.url).href)
-  const current = await (await request.get('/api/ai?action=workspace')).json()
+  let current = await (await request.get('/api/ai?action=workspace')).json()
+  if (current.data?.syllabi?.some((syllabus: any) => !syllabus.suspended)) {
+    let data = current.data
+    for (const syllabus of data.syllabi) if (!syllabus.suspended) data = suspendSyllabus(data, syllabus.id)
+    const suspension = await request.put('/api/ai?action=workspace', { data: { revision: current.revision, data } })
+    expect(suspension.status()).toBe(200)
+    current = await suspension.json()
+  }
   const seeded = await request.put('/api/ai?action=workspace', { data: { revision: current.revision, data: { syllabi: [{ ...DEFAULT_SYLLABI[0], sample: true }], content: {}, registrations: [] } } })
   expect(seeded.status()).toBe(200)
   await page.goto('/')

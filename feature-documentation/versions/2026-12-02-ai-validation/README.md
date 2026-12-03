@@ -1,8 +1,10 @@
 # EduPulse AI integration validation
 
-**Status:** synthetic unit and browser coverage passes after two defects were fixed. Live-provider inference and model-quality evaluation remain blocked until an authorized local provider is available.
+**Status:** fresh live local Ollama runs pass provider health, cited retrieval, operator generation and save/reload, Pulse component editing, and the strict five-step courseware harness. The final strict run also passes after assessment-plan prompt and retry fixes. The broader stored-syllabus evaluation remains uncertified (3/6 rows); do not treat the synthetic harness pass as broad quality certification.
 
-This record is a continuation point for testing provider setup, courseware generation, and Pulse component edits. It distinguishes simulated provider/model responses from actual inference; a green fixture test is not evidence that a provider key, quota, network route, or model is working.
+The changes and evidence in this continuation are still local and have not been pushed or deployed.
+
+This record is a continuation point for testing provider setup, courseware generation, and Pulse component edits. It distinguishes simulated provider/model responses from actual inference; a green fixture test is not evidence that a provider key, quota, network route, or model is working. The live run used a local Ollama model, not a hosted key.
 
 ## Scope
 
@@ -15,10 +17,15 @@ The code fixes found by the tests are described in [validation/results.md](valid
 
 ## Important limits
 
-- No provider/model/key variables were configured in `.env.local`; the presence-only check did not print their values.
-- Ollama was not installed or listening on `127.0.0.1:11434`.
+- No hosted provider key was configured or used. The live run used a portable Ollama server at `127.0.0.1:11434` with `qwen2.5:3b` (and `qwen2.5:1.5b` installed for comparison).
 - The production browser had no signed-in account. No production generation, account mutation, or provider change was attempted.
-- Provider, model, and browser proposals in the passing tests are synthetic. Do not describe this run as live inference or as a quality certification.
-- No model weights were fine-tuned. “Tuning” here means future evidence-led adjustment of EduPulse prompts, schemas, routing, and validation rules.
+- The production deployment recorded in [validation/results.md](validation/results.md) predates the current uncommitted changes; it is not evidence that these validation fixes are deployed.
+- The latest read-only production health response reports `provider: none`, `ready: false`, and guest identity; no production provider connection or inference is available to test.
+- Provider, model, and browser proposals in the synthetic suites are fixtures. The separate live harness, smoke test and evaluations are identified as such in [validation/results.md](validation/results.md).
+- The live model is not certified for quality at production scale. `qwen2.5:3b` occasionally ends a long courseware step with `INCOMPLETE_RESPONSE`; the same request succeeds on replay. Retry before treating one failure as a provider regression.
+- The separate broad stored-syllabus evaluation is still uncertified: the latest `qwen2.5:3b` label completed 3/6 rows with repeated incomplete drafts and two invented URLs, though topic/outcome coverage stayed 1.000 and activity-plan fit passed 3/3. `qwen2.5:1.5b` completed 0/6 even in an isolated rerun. See [validation/results.md](validation/results.md).
+- Latest strict synthetic end-to-end harness pass: `qwen25-3b-2026-12-02-qualityfix13`; earlier failed and passing labels remain preserved in [validation/results.md](validation/results.md).
+- Final targeted desktop/mobile browser run passed provider setup (20), Pulse component edits (10) and courseware readiness (4): **34/34** in a clean isolated data directory. The readiness seed now suspends active sample syllabi before replacing them, as the lifecycle guard requires, so both viewports can share the workspace. The legacy outline-generation browser tests still expect a week-level bulk action absent from the current instructor Stream; after navigating through Home, all eight cases stopped at that obsolete control. Rewrite these tests for the current topic-level generation flow before treating them as release evidence.
+- No model weights were fine-tuned. "Tuning" here means evidence-led adjustment of EduPulse prompts, schemas, routing, and validation rules.
 
 Read [validation/results.md](validation/results.md) before resuming so later runs can be compared without overwriting earlier evidence.

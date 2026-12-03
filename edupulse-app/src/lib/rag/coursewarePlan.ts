@@ -3,6 +3,7 @@ import type { CourseInput } from '../../../server/contracts.js'
 
 export type CoursewareStep = { key:string; type:'material'|'activity'|'assessment'; format:string; sectionId?:string; topics:string[]; planned:string }
 export const COURSEWARE_PLAN_VERSION=3
+export const assessmentIntent = (value:string) => value.replace(/^\s*(?:(?:a|an|the)\s+)?(?:multiple[ -]choice(?:\s+(?:quiz|test|exam|assessment))?|true[ /-]*false(?:\s+(?:quiz|test|exam|assessment))?|short[ -]answer(?:\s+(?:quiz|test|exam|assessment))?|written response(?:\s+(?:quiz|test|exam|assessment))?|quiz(?:zes)?|tests?|exams?|assessments?)(?:\s+(?:about|on|covering|assessing|to assess|for)\s+|[:–—-]\s*)?/i,'').trim()
 /** One complete lesson, generated in small topic groups; additional items follow the actual outline. */
 export function coursewarePlan(input:Pick<CourseInput,'topics'|'plan'|'request'|'sections'|'outcomes'|'skipSteps'>):CoursewareStep[] {
   if((input.sections?.length||0)>1){
@@ -27,7 +28,7 @@ export function coursewarePlan(input:Pick<CourseInput,'topics'|'plan'|'request'|
   if(planned)steps.push({key:'activity',type:'activity',format:/\b(?:lab|laboratory|hands.on|practical)\b/i.test(planned)?'laboratory':/\b(?:discussion|discussions|debate)\b/i.test(planned)?'discussion':assignment?'assignment':'teaching activity',topics:input.topics,planned})
   if(quiz){
    const format=!modern&&!requested&&/short[ -]answer|written response/i.test(hints)?'short_answer':selected||(/\b(?:justify|evaluate|critique)\b/i.test(input.outcomes||'')?'essay':/\b(?:implement|create|demonstrate|configure)\b/i.test(activity)?'follow_along':'multiple_choice')
-   steps.push({key:'assessment',type:'assessment',format,topics:input.topics,planned:hints||'Choose questions suited to the generated teaching content and measurable outcomes.'})
+   steps.push({key:'assessment',type:'assessment',format,topics:input.topics,planned:assessmentIntent(assessment)})
   }
   return steps.filter(part=>!input.skipSteps?.includes(part.key)).map(part=>input.sections?.[0]?{...part,sectionId:input.sections[0].id}:part)
 }

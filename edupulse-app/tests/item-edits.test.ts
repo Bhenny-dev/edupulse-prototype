@@ -84,10 +84,45 @@ test('a rewrite returns new wording for the named questions only, and ids and ty
   assert.deepEqual(prompt.requirements, { qualities: ['harder'] })
   const withId = await run('make question 2 harder', assessment(), [JSON.stringify({ edits: [{ target: 1, value: { ...value, id: 'q9' } }] }), JSON.stringify({ edits: [{ target: 1, value }] })])
   assert.equal(withId.calls.length, 2); assert.match(withId.calls[1]!.system, /Unrecognized key/)
+  const withPosition = await run('make question 2 harder', assessment(), [JSON.stringify({ edits: [{ target: 1, value: { ...value, position: 2 } }] })])
+  assert.equal(withPosition.calls.length, 1, 'echoed positional metadata is ignored, not sent back for repair')
+  assert.equal(withPosition.result.patch.questions[1].text, value.text)
   const retyped = { ...value, type: 'true_false', options: ['True', 'False'], correctIndex: 0 }
   await assert.rejects(run('make question 2 harder', assessment(), [JSON.stringify({ edits: [{ target: 1, value: retyped }] }), JSON.stringify({ edits: [{ target: 1, value: retyped }] })]), /keep the multiple_choice type/)
   const same = { ...value, text: 'Question 4?' }
   await assert.rejects(run('make question 2 harder', assessment(), [JSON.stringify({ edits: [{ target: 1, value: same }] }), JSON.stringify({ edits: [{ target: 1, value: same }] })]), /repeats another question/)
+})
+
+test('a rewrite that copies the current item is repaired once, then rejected', async () => {
+  const { id: _id, ...current } = assessment().data.questions[1]!
+  const copy = JSON.stringify({ edits: [{ target: 1, value: current }] })
+  const changedReply = JSON.stringify({ edits: [{ target: 1, value: { text: 'Which loop handles an unknown number of passes?' } }] })
+  const repaired = await run('make question 2 harder', assessment(), [copy, changedReply])
+  assert.equal(repaired.calls.length, 2)
+  assert.match(repaired.calls[1]!.system, /question 2: return changed wording, not the current item/)
+  assert.equal(repaired.result.patch.questions[1].text, 'Which loop handles an unknown number of passes?')
+  await assert.rejects(run('make question 2 harder', assessment(), [copy, copy]), /return changed wording/)
+})
+
+test('a partial rewrite keeps every field the model leaves out', async () => {
+  const value = { text: 'Which loop repeats while its condition holds?', explanation: 'The condition is tested before each pass.' }
+  const { result } = await run('make question 2 harder', assessment(), [JSON.stringify({ edits: [{ target: 1, value }] })])
+  assert.equal(result.patch.questions[1].text, value.text)
+  assert.deepEqual(result.patch.questions[1].options, assessment().data.questions[1].options, 'unchanged choices are carried over')
+  assert.equal(result.patch.questions[1].correctIndex, assessment().data.questions[1].correctIndex)
+  assert.equal(result.patch.questions[1].topic, 'Loops')
+  assert.equal(result.patch.questions[1].type, 'multiple_choice')
+  assert.equal(result.patch.questions[1].explanation, value.explanation)
+})
+
+test('a rewrite command is not mistaken for an add when its wording says to include content', () => {
+  const rewritten = parseFrame('Change question 1 to include a JavaScript code example.', assessment())
+  assert.ok(rewritten && 'frame' in rewritten)
+  assert.equal(rewritten.frame.command, 'rewrite')
+  assert.deepEqual(rewritten.frame.targets, [0])
+  const added = parseFrame('Include a new question about variables.', assessment())
+  assert.ok(added && 'frame' in added)
+  assert.equal(added.frame.command, 'add')
 })
 
 test('elaborating an explanation changes only the explanation, never the question, its choices or its key', async () => {

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-04T07:26:09.182Z",
+  "generatedAt": "2026-12-02T02:59:25.939Z",
   "environment": {
     "node": "v24.13.0",
     "platform": "win32"
@@ -102,8 +102,8 @@
       }
     },
     "realDocuments": {
-      "documents": 8,
-      "paragraphs": 155,
+      "documents": 9,
+      "paragraphs": 192,
       "flaggedBefore": 0,
       "flaggedAfter": 0,
       "flaggedExamples": []

@@ -70,13 +70,68 @@ test('coverage checks every topic and outcome, and whether the activity and asse
   assert.deepEqual(coverage.items.filter(i => i.kind === 'activity' || i.kind === 'assessment').map(i => [i.kind, i.status]), [['activity', 'covered'], ['assessment', 'covered']])
 })
 
+test('activity generation receives the complete syllabus plan and is told to carry out each deliverable', async () => {
+  const activityPlan = `Pair-programming laboratory: ${'Trace a nested-loop table, write the program, and compare its output. '.repeat(9)}`
+  let activityRequest: { plannedActivity: string } | undefined
+  await draftCoursewareAgents({
+    courseCode: 'TEST', courseTitle: 'Programming', week: 1,
+    topics: ['for loops'], outcomes: 'Explain how for loops repeat statements.',
+    referenceText: '', plan: { ...plan, activities: activityPlan },
+  }, signal(), {
+    provider: 'test',
+    search: async () => ({ evidence: [] }),
+    generate: async (system, prompt) => {
+      const request = JSON.parse(prompt) as { generationStep: string; plannedActivity: string }
+      if (request.generationStep === 'activity') {
+        activityRequest = request
+        assert.match(system, /Match every concrete action and deliverable named in plannedActivity/)
+        return JSON.stringify({ activity: draft().activity })
+      }
+      return JSON.stringify({ material: draft().material })
+    },
+  })
+  assert.equal(activityRequest?.plannedActivity, activityPlan.trim())
+})
+
+test('assessment plan coverage aggregates question evidence and excludes its generic format label', async () => {
+  const compared: string[][] = []
+  const similarity: NonNullable<AgentDeps['similarity']> = async (_left, right) => {
+    compared.push(right)
+    return [[0.4]]
+  }
+  const coverage = await outlineCoverage({
+    topics: [], outcomes: '',
+    plan: { ...plan, assessments: 'A quiz about variable reassignment and const bindings.' },
+  }, {
+    assessment: {
+      title: 'Variables and constants',
+      questions: [
+        { text: 'What does variable reassignment change?', type: 'multiple_choice', topic: 'Variables', options: ['A', 'B', 'C', 'D'], correctIndex: 0, explanation: 'Reassigning a variable changes its stored value.' },
+        { text: 'What is a const binding?', type: 'multiple_choice', topic: 'Constants', options: ['const', 'let', 'var', 'function'], correctIndex: 0, explanation: 'A const binding cannot be reassigned.' },
+      ],
+    },
+  }, signal(), similarity)
+  assert.deepEqual(coverage.items.map(({ text, status }) => [text, status]), [['variable reassignment and const bindings.', 'covered']])
+  assert.equal(coverage.method, 'semantic+lexical')
+  assert.equal(compared.length, 1)
+  assert.match(compared[0]![0]!, /Reassigning a variable/)
+  assert.match(compared[0]![0]!, /A const binding cannot be reassigned/)
+})
+
 test('the courseware graph searches every topic, revises a wrong answer key and adds syllabus references', async () => {
   const queries: string[] = [], prompts: { topics: string[]; plannedActivity: string; correction: string }[] = []
+  let assessmentAttempts = 0
   const deps: AgentDeps & { generate: NonNullable<AgentDeps['generate']> } = {
     search: async query => { queries.push(query); return { evidence: [] } }, provider: 'test',
     generate: async (_system,prompt) => {
       const part=JSON.parse(prompt);prompts.push(part)
-      const value=draft({correctIndex:part.generationStep==='assessment'&&part.attempt===1?0:1})
+      const attempt=part.generationStep==='assessment'?++assessmentAttempts:0
+      const value=draft({correctIndex:attempt<=3?0:1})
+      if(attempt===1){
+        const options=value.assessment.questions[0]!.options
+        options[1]=options[0]!
+      }
+      if(attempt===3)value.assessment.questions.pop()
       if(part.generationStep.startsWith('lesson'))value.material.sections.unshift(...part.topics.map((topic:string)=>({heading:topic,body:`${topic} can be investigated by tracing the changing state, recording the boundary conditions and comparing the predicted result with the executed example.`})))
       return JSON.stringify(value)
     },
@@ -86,11 +141,83 @@ test('the courseware graph searches every topic, revises a wrong answer key and 
   for (const topic of topics) assert.ok(queries.some(q => q.includes(topic)), `${topic} searched`)
   assert.ok(prompts.filter((p:any)=>p.generationStep.startsWith('lesson')).every(p=>p.topics.length<=3))
   assert.ok(prompts.some(p=>p.plannedActivity==='Pair-programming laboratory'))
+  assert.equal(assessmentAttempts, 4)
+  assert.ok(prompts.some(p=>/Options must be distinct/.test(p.correction)))
   assert.ok(prompts.some(p=>/Question 1: the explanation supports option 1 but correctIndex is 0/.test(p.correction)))
+  assert.ok(prompts.some(p=>/Too small: expected array to have >=3 items/.test(p.correction) && /Question 1: the explanation supports option 1 but correctIndex is 0/.test(p.correction)))
   assert.deepEqual(result.answerKey.issues, [])
   assert.match(result.content.material.sections.at(-1)!.body, /CS50 notes - https:\/\/cs50\.harvard\.edu\/x\//)
   assert.doesNotMatch(result.warning || '', /first 12/)
   assert.equal(result.coverage.items.filter(i => i.kind === 'topic').length, 14)
+})
+
+test('an unresolved objective answer key is rejected after bounded corrections', async () => {
+  let assessmentAttempts = 0
+  await assert.rejects(draftCoursewareAgents({
+    courseCode: 'TEST', courseTitle: 'Programming', week: 1,
+    topics: ['for loops'], outcomes: 'Trace for loops.',
+    referenceText: '', plan: { ...plan, assessments: 'Loop tracing quiz' },
+  }, signal(), {
+    provider: 'test',
+    search: async () => ({ evidence: [] }),
+    generate: async (_system, prompt) => {
+      const { generationStep } = JSON.parse(prompt) as { generationStep: string }
+      if (generationStep.startsWith('lesson')) return JSON.stringify({ material: draft().material })
+      if (generationStep === 'activity') return JSON.stringify({ activity: draft().activity })
+      if (generationStep === 'assessment') {
+        assessmentAttempts++
+        return JSON.stringify({ assessment: draft({ correctIndex: 0 }).assessment })
+      }
+      assert.fail(`Unexpected generation step: ${generationStep}`)
+    },
+  }), { code: 'INVALID_GENERATION', message: /answer key still conflicts/ })
+  assert.equal(assessmentAttempts, 4)
+})
+
+test('assessment retries explain format and exact-topic corrections', async () => {
+  const prompts: { generationStep: string; correction: string; plannedAssessment: string; plannedFormat: string }[] = []
+  let assessmentAttempts = 0, assessmentSystem = ''
+  const result = await draftCoursewareAgents({
+    courseCode: 'TEST', courseTitle: 'Programming', week: 1,
+    topics: ['for loops', 'while loops'], outcomes: 'Trace loop behavior.',
+    referenceText: '', plan: { ...plan, assessments: 'A quiz about loop tracing.', assessmentTypes: ['Multiple choice'] },
+  }, signal(), {
+    provider: 'test',
+    search: async () => ({ evidence: [] }),
+    generate: async (system, prompt) => {
+      const request = JSON.parse(prompt) as { generationStep: string; correction: string; plannedAssessment: string; plannedFormat: string }
+      prompts.push(request)
+      if (request.generationStep !== 'assessment') return JSON.stringify({ material: draft().material })
+      assessmentAttempts++
+      assessmentSystem = system
+      const assessment = draft().assessment
+      assessment.questions = assessment.questions.map((question, index) => ({
+        ...question,
+        type: assessmentAttempts === 1 && index === 0 ? 'true_false' : 'multiple_choice',
+        options: assessmentAttempts === 1 && index === 0 ? ['True', 'False'] : question.options,
+        correctIndex: assessmentAttempts === 1 && index === 0 ? 0 : question.correctIndex,
+        topic: index % 2 === 0 ? 'for loops and while loops' : 'while loops',
+      }))
+      if (assessmentAttempts === 1) {
+        assert.match(system, /Never merge, combine or paraphrase topic names/)
+        assert.match(system, /3 to 5, never fewer than 3/)
+        assert.match(system, /Match every concrete concept, skill and deliverable named in plannedAssessment/)
+        assert.match(system, /exactly one correct answer/)
+        assert.match(system, /do not quote or repeat incorrect option wording or values/)
+        assert.match(system, /complete answer/)
+      }
+      return JSON.stringify({ assessment })
+    },
+  })
+  const assessmentPrompts = prompts.filter(prompt => prompt.generationStep === 'assessment')
+  assert.equal(assessmentPrompts.length, 2)
+  assert.match(assessmentSystem, /never assign to a const binding because that throws before later statements execute/)
+  assert.deepEqual([assessmentPrompts[0]!.plannedAssessment, assessmentPrompts[0]!.plannedFormat], ['loop tracing.', 'multiple_choice'])
+  assert.match(assessmentPrompts[1]!.correction, /Copy each question topic exactly/)
+  const generatedAssessment = result.content.assessment
+  assert.ok(generatedAssessment)
+  assert.equal(generatedAssessment.questions.length, 3)
+  assert.ok(generatedAssessment.questions.every(question => ['for loops', 'while loops'].includes(question.topic || '')))
 })
 
 test('empty-library courseware researches the teaching topic, keeps provenance and honors source-only mode', async () => {
@@ -171,12 +298,12 @@ test('an irrelevant library candidate does not suppress public topic research', 
   assert.equal(result.sources.length, 0)
 })
 
-test('a valid JSON shell with tiny lesson bodies is repaired and then rejected without a usable draft', async () => {
+test('a valid JSON shell with tiny lesson bodies is rejected after bounded retries', async () => {
   const shell = draft()
   shell.material.sections = [{ heading: 'Overview', body: 'Variables store values for use in a program.' }, { heading: 'Practice', body: 'Write some code that uses a variable.' }]
   let calls = 0
   await assert.rejects(draftCoursewareAgents({ courseCode: 'TEST', courseTitle: 'Programming', week: 1, topics: ['variables'], outcomes: 'Explain variables.', referenceText: '', plan }, signal(), { provider: 'test', search: async () => ({ evidence: [] }), generate: async () => { calls++; return JSON.stringify(shell) } }), { code: 'INVALID_GENERATION' })
-  assert.equal(calls, 2)
+  assert.equal(calls, 4)
 })
 
 test('mechanical repairs fix extra questions, letter keys and option labels, and invent nothing', () => {
@@ -192,6 +319,16 @@ test('mechanical repairs fix extra questions, letter keys and option labels, and
   // A key that names no option, and options labeled out of order, are left for the schema check to reject.
   const unclear = repairDraft({ assessment: { questions: [{ correctIndex: 'E', options: ['B) one', 'A) two', 'C) three', 'D) four'] }] } }).value as { assessment: { questions: { correctIndex: unknown; options: string[] }[] } }
   assert.equal(unclear.assessment.questions[0]!.correctIndex, 'E'); assert.equal(unclear.assessment.questions[0]!.options[0], 'B) one')
+})
+
+test('excess generated document sections are combined without losing their text', () => {
+  const sections = Array.from({ length: 10 }, (_, index) => ({ heading: `Section ${index + 1}`, body: `This is the preserved body text for section ${index + 1}.` }))
+  const { value, repairs } = repairDraft({ activity: { title: 'Assignment activity', sections } })
+  const activity = courseOutput.shape.activity.parse((value as { activity: unknown }).activity)
+  assert.equal(activity.sections.length, 8)
+  const content = activity.sections.map(section => section.body).join('\n')
+  for (let index = 1; index <= 10; index++) assert.match(content, new RegExp(`section ${index}[.]`))
+  assert.deepEqual(repairs, ['activity: combined 10 sections into 8 without dropping content'])
 })
 
 test('keyword topics such as "for" and "do-while" are checked, and count only where the draft uses them as keywords', async () => {

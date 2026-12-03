@@ -287,7 +287,8 @@ test('courseware agents verify the draft and check outline coverage automaticall
 test('an incomplete lesson remains blocked when the repair fails, preserving saved courseware', async () => {
   let calls = 0
   await assert.rejects(runCourseware(course, identity, signal(), async () => {calls++;return draft('Bounded loops')}, undefined, false, { search: async () => ({ evidence: [] }), similarity:async(left,right)=>left.map(q=>right.map(text=>Number(text.toLowerCase().includes(q.toLowerCase())))) }),{code:'INCOMPLETE_COURSEWARE'})
-  assert.equal(calls,3)
+  // The first single-topic part passes on its first draft; the second never covers its own topic, so it uses every allowed attempt.
+  assert.equal(calls, 1 + 4, 'each part may retry up to MAX_ATTEMPTS before the incomplete lesson is blocked')
 })
 
 test('assessment schema rejects repeated distractors and invalid answer indices', () => {

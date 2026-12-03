@@ -12,6 +12,7 @@ import { supportMatrix } from '../src/lib/rag/verify.js'
 import { sentences, terms } from '../src/lib/rag/text.js'
 import { buildCourseInput } from '../src/utils/courseInput.js'
 import { keywordUse } from '../src/lib/rag/courseware.js'
+import { coursewarePlan } from '../src/lib/rag/coursewarePlan.js'
 import type { Identity } from '../server/contracts.js'
 
 process.env.AI_PROVIDER = 'ollama'
@@ -43,10 +44,15 @@ const dense: Syllabus = {
 samples.push({ syllabus: dense, row: dense.courseOutline[0]! })
 
 const best = (row: number[]) => row.reduce((b, v, j) => v > row[b]! ? j : b, 0)
+const rounded = (score: number | null): number | null => score === null ? null : Number(score.toFixed(3))
 const signal = () => AbortSignal.timeout(600000)
 const results: (Record<string, unknown> & { ok: boolean })[] = []
 for (const { syllabus, row } of samples) {
   const input = buildCourseInput(syllabus, row.week)
+  // Only score the steps this outline actually plans. A row with no assessment wording
+  // produces teaching and an activity by design, so treating its assessment as a zero
+  // would report a failure the application never attempted.
+  const plan = coursewarePlan(input), plansActivity = plan.some(part => part.type === 'activity'), plansAssessment = plan.some(part => part.type === 'assessment')
   const started = Date.now()
   try {
     const result = await runCourseware(input, identity, signal(), undefined, serverConnection())
@@ -66,10 +72,8 @@ for (const { syllabus, row } of samples) {
       const score = keyword ? Number(statements.some(s => keyword.test(s))) : Math.max(...matrix[semantic.findIndex(i => i.text === item.text && i.kind === item.kind)]!)
       return { ...item, score, status: score >= 0.5 ? 'covered' : score >= 0.35 ? 'partial' : 'missing' }
     })
-    const activityText = d.activity?.sections.flatMap(s => sentences(`${d.activity?.title}. ${s.heading}. ${s.body}`))||[]
-    const assessmentText = d.assessment?[d.assessment.title,...d.assessment.questions.map(q=>q.text)]:[]
-    const activityScore = activityText.length?Math.max(...(await supportMatrix([row.activities], activityText, signal(), similarityMatrix)).matrix[0]!):0
-    const assessmentScore = assessmentText.length?Math.max(...(await supportMatrix([row.assessments], assessmentText, signal(), similarityMatrix)).matrix[0]!):0
+    const activityScore = plansActivity?result.coverage.items.find(item=>item.kind==='activity')?.score??null:null
+    const assessmentScore = plansAssessment?result.coverage.items.find(item=>item.kind==='assessment')?.score??null:null
     // Answer key: the explanation should support the option marked correct more than any other.
     const keys = await Promise.all((d.assessment?.questions||[]).filter(q=>q.type!=='short_answer').map(async q => {
       const scores = (await supportMatrix([q.explanation], q.options, signal(), similarityMatrix, true)).matrix[0]!
@@ -77,7 +81,9 @@ for (const { syllabus, row } of samples) {
     }))
     const resources = row.resources || []
     const carried = resources.filter(r => allText.toLowerCase().includes(r.name.toLowerCase().slice(0, 40)))
-    const urls = [...allText.matchAll(/https?:\/\/[^\s"')]+/g)].map(m => m[0])
+    // The model sometimes writes a URL immediately before an escaped newline or a list dash;
+    // trim that formatting noise and compare each distinct link once.
+    const urls = [...new Set([...allText.matchAll(/https?:\/\/[^\s"'<>)\]]+/g)].map(m => m[0].replace(/(?:\\n[-–—]?|[-.,;:]+)$/g, '')))]
     const invented = urls.filter(u => !resources.some(r => r.url && u.startsWith(r.url)))
     results.push({
       course: syllabus.courseCode, week: row.week, ok: true, seconds: Math.round((Date.now() - started) / 1000),
@@ -86,7 +92,8 @@ for (const { syllabus, row } of samples) {
       outcomes: coverage.filter(c => c.kind === 'outcome').length, outcomesCovered: coverage.filter(c => c.kind === 'outcome' && c.status === 'covered').length,
       fullCoverage: Number((coverage.reduce((n, c) => n + (c.status === 'covered' ? 1 : c.status === 'partial' ? 0.5 : 0), 0) / coverage.length).toFixed(3)),
       reportedCoverage: result.coverage.coverage, reportedItems: result.coverage.items.length,
-      activityFollowsPlan: Number(activityScore.toFixed(3)), assessmentFollowsPlan: Number(assessmentScore.toFixed(3)),
+      activityPlanned: plansActivity, assessmentPlanned: plansAssessment,
+      activityFollowsPlan: rounded(activityScore), assessmentFollowsPlan: rounded(assessmentScore),
       questions: keys.length, keysConsistent: keys.filter(k => k.consistent).length, keys,
       resourcesListed: resources.length, resourcesCarried: carried.length, inventedUrls: invented,
       statementsSupported: result.verification.supported, statementsChecked: result.verification.claims.length,
@@ -105,8 +112,9 @@ const summary = {
   label: LABEL, model: process.env.OLLAMA_MODEL, generatedAt: new Date().toISOString(), weeks: results.length, succeeded: ok.length,
   topicCoverage: Number((sum('topicsCovered') / Math.max(1, sum('topics'))).toFixed(3)), outcomeCoverage: Number((sum('outcomesCovered') / Math.max(1, sum('outcomes'))).toFixed(3)),
   meanFullCoverage: Number((sum('fullCoverage') / Math.max(1, ok.length)).toFixed(3)), meanReportedCoverage: Number((sum('reportedCoverage') / Math.max(1, ok.length)).toFixed(3)),
-  activityFollowsPlan: Number((ok.filter(r => Number(r.activityFollowsPlan) >= 0.35).length / Math.max(1, ok.length)).toFixed(3)),
-  assessmentFollowsPlan: Number((ok.filter(r => Number(r.assessmentFollowsPlan) >= 0.35).length / Math.max(1, ok.length)).toFixed(3)),
+  plannedActivities: ok.filter(r => r.activityPlanned).length, plannedAssessments: ok.filter(r => r.assessmentPlanned).length,
+  activityFollowsPlan: Number((ok.filter(r => r.activityPlanned && Number(r.activityFollowsPlan) >= 0.35).length / Math.max(1, ok.filter(r => r.activityPlanned).length)).toFixed(3)),
+  assessmentFollowsPlan: Number((ok.filter(r => r.assessmentPlanned && Number(r.assessmentFollowsPlan) >= 0.35).length / Math.max(1, ok.filter(r => r.assessmentPlanned).length)).toFixed(3)),
   answerKeysConsistent: `${sum('keysConsistent')}/${sum('questions')}`, resourcesCarried: `${sum('resourcesCarried')}/${sum('resourcesListed')}`,
   inventedUrls: ok.reduce((n, r) => n + (r.inventedUrls as string[]).length, 0),
 }

@@ -1,0 +1,424 @@
+{
+  "summary": {
+    "label": "qwen25-3b-2026-12-02-qualityfix13",
+    "model": "qwen2.5:3b",
+    "generatedAt": "2026-12-02T05:24:59.322Z",
+    "weeks": 6,
+    "succeeded": 3,
+    "topicCoverage": 1,
+    "outcomeCoverage": 1,
+    "meanFullCoverage": 1,
+    "meanReportedCoverage": 0.872,
+    "plannedActivities": 3,
+    "plannedAssessments": 0,
+    "activityFollowsPlan": 0.667,
+    "assessmentFollowsPlan": 0,
+    "answerKeysConsistent": "0/0",
+    "resourcesCarried": "0/0",
+    "inventedUrls": 2
+  },
+  "results": [
+    {
+      "course": "IT 102",
+      "week": 5,
+      "ok": false,
+      "seconds": 48,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    },
+    {
+      "course": "IT 106",
+      "week": 1,
+      "ok": true,
+      "seconds": 80,
+      "writerAttempts": 7,
+      "topics": 3,
+      "topicsCovered": 3,
+      "outcomes": 1,
+      "outcomesCovered": 1,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.9,
+      "reportedItems": 5,
+      "activityPlanned": true,
+      "assessmentPlanned": false,
+      "activityFollowsPlan": 0.36,
+      "assessmentFollowsPlan": null,
+      "questions": 0,
+      "keysConsistent": 0,
+      "keys": [],
+      "resourcesListed": 0,
+      "resourcesCarried": 0,
+      "inventedUrls": [
+        "https://www.geeksforgeeks.org/c-plus-plus/"
+      ],
+      "statementsSupported": 0,
+      "statementsChecked": 90,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "IT 106 - Week 1: Computer Programming 2",
+          "sections": [
+            {
+              "heading": "Understanding Classes and Objects",
+              "body": "<p>Classes and objects are fundamental concepts in object-oriented programming (OOP). A class is a blueprint or template for creating objects. It defines the properties and behaviors that objects of that class will have. An object, on the other hand, is an instance of a class. It is a specific realization of the class with actual data and behavior.</p>\n<p><strong>Practical Relevance:</strong> Understanding classes and objects is crucial for designing software systems that are modular, reusable, and maintainable. It forms the basis for creating complex applications.</p>\n<p><strong>Example:</strong> Consider a class named `Car`. This class could have properties like `make`, `model`, and `year`, and methods like `startEngine` and `accelerate`. An object of the `Car` class could be a specific car like a `2023 Toyota Camry`. Each object will have its own unique values for the properties, but they all will have the same methods defined by the class.</p>"
+            },
+            {
+              "heading": "Creating Classes and Objects in Python",
+              "body": "<p>To create a class in Python, you use the `class` keyword followed by the class name. Inside the class, you define the properties (attributes) and methods (functions) that the objects of that class will have. Here is a simple example:</p>\n\n```python\n# Define a class named Car\nclass Car:\n    def __init__(self, make, model, year):\n        self.make = make\n        self.model = model\n        self.year = year\n\n    def startEngine(self):\n        print(f'{self.make} {self.model} engine started.')\n``\n\n<p>To create an object of the `Car` class, you use the class name followed by parentheses, passing the required arguments:</p>\n\n```python\n# Create an object of the Car class\nmy_car = Car('Toyota', 'Camry', 2023)\n``\n\n<p>Now, `my_car` is an object of the `Car` class. You can access its properties and methods:</p>\n\n```python\n# Accessing properties and methods\nprint(my_car.make)  # Output: Toyota\nmy_car.startEngine()  # Output: Toyota Camry engine started.\n```\n\n<p><strong>Practical Relevance:</strong> This example demonstrates how to create a simple class and object in Python. It's a foundational step in building more complex applications using OOP principles.</p>"
+            },
+            {
+              "heading": "Practical Exercise: Creating a `Book` Class",
+              "body": "<p>Now, let's create a class named `Book` that represents a book with properties like `title`, `author`, and `yearPublished`. Additionally, let's add a method to display the book's information.</p>\n\n```python\n# Define the Book class\nclass Book:\n    def __init__(self, title, author, yearPublished):\n        self.title = title\n        self.author = author\n        self.yearPublished = yearPublished\n\n    def displayInfo(self):\n        print(f'Title: {self.title}, Author: {self.author}, Year Published: {self.yearPublished}')\n``\n\n<p>Create an object of the `Book` class and use its methods to display the book's information.</p>\n\n```python\n# Create a Book object\nmy_book = Book('1984', 'George Orwell', 1949)\n\n# Display the book's information\nmy_book.displayInfo()\n```\n\n<p><strong>Checking:</strong> The output should be:</p>\n\n```python\nTitle: 1984, Author: George Orwell, Year Published: 1949\n```\n\n<p>Try creating another book object and display its information. How can you modify the `Book` class to add more functionality, such as a method to check if the book is in a specific language?</p>"
+            },
+            {
+              "heading": "Introduction to Attributes in Object-Oriented Programming",
+              "body": "<p>Attributes in object-oriented programming (OOP) are the characteristics or properties of an object. They define what an object is and how it can be identified. Attributes are also known as fields or data members. They store the state of an object and are used to describe the object's characteristics.</p>\n<p>For example, in a class representing a car, attributes might include the car's make, model, year, and color. These attributes define what a car is and how it can be uniquely identified.</p>\n<p><strong>Practical Relevance:</strong> Attributes are fundamental to defining objects in OOP. They allow objects to have meaningful states and behaviors, which is essential for creating complex and realistic simulations in software applications.</p>"
+            },
+            {
+              "heading": "Defining Attributes in a Car Class",
+              "body": "<p>Let's define a simple class for a car in Python. We'll use attributes to represent the car's make, model, year, and color.</p>\n\n```python\n# Define a class for a car\nclass Car:\n    def __init__(self, make, model, year, color):\n        # Initialize the attributes\n        self.make = make\n        self.model = model\n        self.year = year\n        self.color = color\n```\n<p><strong>Practical Relevance:</strong> This example demonstrates how attributes are used to create a class. Each attribute is initialized in the constructor (__init__ method), which is a common practice in OOP to set up the object's state.</p>"
+            },
+            {
+              "heading": "Accessing and Modifying Attributes",
+              "body": "<p>Once an object is created, its attributes can be accessed and modified using dot notation. Here's how we can access and modify the attributes of a car object:</p>\n\n```python\n# Create a car object\nmy_car = Car('Toyota', 'Corolla', 2020, 'Blue')\n\n# Accessing attributes\nprint(my_car.make)  # Output: Toyota\nprint(my_car.model)  # Output: Corolla\nprint(my_car.year)   # Output: 2020\nprint(my_car.color)  # Output: Blue\n\n# Modifying attributes\nmy_car.year = 2021\nprint(my_car.year)  # Output: 2021\n```\n<p><strong>Practical Relevance:</strong> Understanding how to access and modify attributes is crucial for creating interactive and dynamic applications. It allows objects to change their state over time, which is essential for simulating real-world scenarios.</p>"
+            },
+            {
+              "heading": "Encapsulation and Attributes",
+              "body": "<p>Encapsulation is the principle of bundling the data (attributes) and methods that operate on the data into a single unit or class. This helps in hiding the internal state of an object and prevents direct access to some of its attributes. This is a key concept in OOP and is enforced by the language itself or by the programmer.</p>\n\n<p>In Python, we can make attributes private by prefixing them with a double underscore (e.g., `__make`). This is a form of encapsulation. However, it's important to note that this doesn't prevent access to the attribute from outside the class, it just makes it harder to access.</p>\n\n<p>Here's an example of a car class with private attributes:</p>\n\n```python\n# Define a class for a car\nclass Car:\n    def __init__(self, make, model, year, color):\n        # Initialize the attributes\n        self.__make = make\n        self.model = model\n        self.year = year\n        self.color = color\n```\n<p><strong>Practical Relevance:</strong> Encapsulation helps in maintaining the integrity of the object and prevents accidental modification of its internal state. It's a fundamental concept in OOP that promotes code modularity and maintainability.</p>"
+            },
+            {
+              "heading": "Practical Example: Car Inventory Management",
+              "body": "<p>Let's create a more complex example to demonstrate the use of attributes in OOP. We'll create a class for a car inventory management system. This system will allow us to add cars to the inventory, display the inventory, and modify car attributes.</p>\n\n```python\n# Define a class for a car\nclass Car:\n    def __init__(self, make, model, year, color):\n        self.__make = make\n        self.model = model\n        self.year = year\n        self.color = color\n\n# Define a class for a car inventory\nclass CarInventory:\n    def __init__(self):\n        self.inventory = []\n\n    def add_car(self, car):\n        self.inventory.append(car)\n\n    def display_inventory(self):\n        for car in self.inventory:\n            print(car.__make, car.model, car.year, car.color)\n\n    def modify_car(self, car_index, new_make, new_model, new_year, new_color):\n        if 0 <= car_index < len(self.inventory):\n            self.inventory[car_index].__make = new_make\n            self.inventory[car_index].model = new_model\n            self.inventory[car_index].year = new_year\n            self.inventory[car_index].color = new_color\n```\n<p><strong>Practical Relevance:</strong> This example shows how attributes can be used in a real-world application. It demonstrates how to manage a collection of objects (cars) and how to modify their attributes. This is a common scenario in many software applications, such as inventory management systems.</p>"
+            },
+            {
+              "heading": "Introduction to Methods",
+              "body": "<p>Methods are functions that are associated with objects in object-oriented programming (OOP). They are used to perform specific tasks and can be called on objects to execute these tasks. Methods are defined within a class and can access and modify the object's attributes and other methods within the same class. Understanding methods is crucial for implementing OOP principles effectively.</p>\n<p><strong>Practical Relevance:</strong> Methods allow for the encapsulation of functionality, making the code more organized and easier to maintain. They also enable the creation of reusable code, which is a key aspect of OOP.</p>\n<p><strong>Example:</strong> Consider a class representing a `Car` with methods for `startEngine`, `stopEngine`, and `accelerate`. Each method performs a specific task related to the car's operation.</p>"
+            },
+            {
+              "heading": "Defining Methods in a Class",
+              "body": "<p>To define a method in a class, you use the `def` keyword followed by the method name and a colon. Inside the method, you can use the `self` keyword to refer to the object itself, and other parameters to accept input values. Methods can also return values using the `return` statement.</p>\n<p><strong>Example:</strong> Here is how you might define a method in a `Car` class:</p>\n\n```python\nclass Car:\n    def __init__(self, make, model):\n        self.make = make\n        self.model = model\n\n    def startEngine(self):\n        print(f'{self.make} {self.model} engine started.')\n\n    def stopEngine(self):\n        print(f'{self.make} {self.model} engine stopped.')\n\n    def accelerate(self, speed):\n        print(f'{self.make} {self.model} accelerating to {speed} km/h.')\n``\n<p><strong>Practical Relevance:</strong> Proper method definition is essential for the correct functioning of OOP principles. It ensures that methods are correctly associated with objects and can be called appropriately.</p>"
+            },
+            {
+              "heading": "Encapsulation and Methods",
+              "body": "<p>Encapsulation is a fundamental principle of OOP that involves hiding the internal details of an object and exposing only the necessary information. Methods play a crucial role in encapsulation by controlling access to the object's internal state. By defining methods, you can control how the object's data is accessed and modified.</p>\n<p><strong>Example:</strong> In the `Car` class, the `startEngine`, `stopEngine`, and `accelerate` methods control the car's engine and speed, ensuring that the internal state of the engine and speed is not directly accessible or modified outside the class.</p>"
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Lafore, R.. (2023). Object-Oriented Programming in C++. Pearson\n- Weiss, M. A.. (2024). Data Structures and Algorithm Analysis in C++. Pearson\n- GeeksforGeeks C++ Programming - https://www.geeksforgeeks.org/c-plus-plus/"
+            }
+          ]
+        },
+        "activity": {
+          "title": "Object-Oriented Programming: Classes, Objects, Attributes, and Methods",
+          "sections": [
+            {
+              "heading": "Introduction to Object-Oriented Programming (OOP)",
+              "body": "In this section, we will explore the fundamental principles of object-oriented programming (OOP). OOP is a programming paradigm that uses objects - data structures consisting of data fields and methods - to design applications. Let's start by understanding the key components of OOP: classes, objects, attributes, and methods. Classes are templates for creating objects, and they define the properties and behaviors of objects. Objects are instances of classes, and they encapsulate data and methods. Attributes are the data fields that store the state of an object, while methods are the functions that define the behavior of an object. We will also discuss how these components work together to create efficient and maintainable code. "
+            },
+            {
+              "heading": "Code Demonstration: Creating a Simple Class and Object",
+              "body": "Now, let's see how we can create a simple class and object in Python. We will start by creating a class named `Car` that will have attributes for the car's make, model, and year, and methods for starting the engine and checking the car's condition. We will then create an object of the `Car` class and demonstrate how to call its methods. This will help you understand how classes and objects interact in OOP."
+            },
+            {
+              "heading": "Discussion: Attributes and Methods",
+              "body": "In this section, we will delve deeper into attributes and methods. Attributes are the variables that store the state of an object, such as the make, model, and year of a car. Methods are the functions that define the behavior of an object, such as starting the engine or checking the car's condition. We will discuss how to define and use methods in a class, and how to access attributes from methods. We will also explore how to modify attributes from methods."
+            },
+            {
+              "heading": "Recitation: Applying OOP Concepts",
+              "body": "For the recitation, you will be given a scenario where you need to design a class to represent a library system. The class should include attributes for book titles, authors, and availability, and methods for checking out a book, returning a book, and displaying the library's current inventory. You will need to create objects of the library class and demonstrate how to use its methods. This will allow you to apply the OOP concepts we have learned today."
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Lafore, R.. (2023). Object-Oriented Programming in C++. Pearson\n- Weiss, M. A.. (2024). Data Structures and Algorithm Analysis in C++. Pearson\n- GeeksforGeeks C++ Programming - https://www.geeksforgeeks.org/c-plus-plus/"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "course": "IT 209",
+      "week": 8,
+      "ok": false,
+      "seconds": 62,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    },
+    {
+      "course": "WMAD 303-1",
+      "week": 7,
+      "ok": true,
+      "seconds": 134,
+      "writerAttempts": 7,
+      "topics": 4,
+      "topicsCovered": 4,
+      "outcomes": 1,
+      "outcomesCovered": 1,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.9166666666666666,
+      "reportedItems": 6,
+      "activityPlanned": true,
+      "assessmentPlanned": false,
+      "activityFollowsPlan": 0.36,
+      "assessmentFollowsPlan": null,
+      "questions": 0,
+      "keysConsistent": 0,
+      "keys": [],
+      "resourcesListed": 0,
+      "resourcesCarried": 0,
+      "inventedUrls": [],
+      "statementsSupported": 0,
+      "statementsChecked": 99,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "WMAD 303-1 - Week 7: Advanced Web Systems Technologies",
+          "sections": [
+            {
+              "heading": "Introduction to Context API",
+              "body": "<p>The Context API in React is a powerful tool for managing state and props in a way that is more efficient and easier to understand than the traditional approach. It allows you to pass data through the component tree without having to explicitly pass props down each level.</p>\n<p><strong>Practical Relevance:</strong> The Context API is particularly useful in large applications where you need to pass data between components that are not direct children of each other. It can also be used to manage global state in a more controlled manner.</p>\n<p><strong>Example:</strong> Consider a scenario where you have a global theme setting that needs to be applied to all components. Instead of passing the theme down through every level of the component tree, you can use the Context API to manage this state.</p>"
+            },
+            {
+              "heading": "Creating a Context",
+              "body": "<p>To create a context, you first import the createContext function from React. This function returns a new context object that you can use to create a provider and consumer.</p>\n<p><strong>Example:</strong> Let's create a context for a global theme setting.</p>\n\n```javascript\nimport React, { createContext, useContext } from 'react';\n\nconst ThemeContext = createContext();\n\nfunction ThemeProvider({ children }) {\n  return <ThemeContext.Provider value=\"dark\">{children}</ThemeContext.Provider>\n}\n\nfunction useTheme() {\n  return useContext(ThemeContext);\n}\n``\n\n<p>Here, we create a context called `ThemeContext` and a provider component `ThemeProvider`. The provider component takes a `children` prop, which allows you to wrap any component with the theme context.</p>"
+            },
+            {
+              "heading": "Using the Context",
+              "body": "<p>Once you have a context, you can use the `useContext` hook to consume the context in any component. This hook returns the current value of the context.</p>\n<p><strong>Example:</strong> Let's use the `useTheme` hook in a component to display the current theme.</p>\n\n```javascript\nfunction ThemeDisplay() {\n  const theme = useTheme();\n  return <p>Current theme: {theme}</p>\n}\n``\n\n<p>When you wrap the `ThemeDisplay` component with the `ThemeProvider`, it will receive the current theme value from the context.</p>"
+            },
+            {
+              "heading": "Advanced Usage of Context API",
+              "body": "<p>Context API can also be used to manage global state. For example, you can use it to manage a global counter that is incremented in one component and decremented in another.</p>\n<p><strong>Example:</strong> Let's create a context for a global counter.</p>\n\n```javascript\nimport React, { createContext, useContext, useState } from 'react';\n\nconst CounterContext = createContext();\n\nfunction CounterProvider({ children }) {\n  const [count, setCount] = useState(0);\n  return <CounterContext.Provider value={{ count, setCount }}>{children}</CounterContext.Provider>\n}\n\nfunction useCounter() {\n  return useContext(CounterContext);\n}\n``\n\n<p>Here, we create a context called `CounterContext` and a provider component `CounterProvider`. The provider component takes a `children` prop, which allows you to wrap any component with the counter context.</p>\n\n<p>Now, you can use the `useCounter` hook in any component to access the current count and set the count.</p>"
+            },
+            {
+              "heading": "Context and Props Drilling",
+              "body": "<p>Context API can also be used to manage props drilling. Props drilling is the process of passing props down a component tree, which can be inefficient and error-prone.</p>\n<p><strong>Example:</strong> Consider a scenario where you have a component that needs to pass props to a deeply nested child component. Instead of passing the props down each level, you can use the Context API to manage the props.</p>\n\n```javascript\nfunction ParentComponent() {\n  const [count, setCount] = useState(0);\n  return <CounterProvider>\n    <ChildComponent count={count} />\n  </CounterProvider>\n}\n\nfunction ChildComponent({ count }) {\n  return <CounterDisplay count={count} />\n}\n``\n\n<p>Here, we wrap the `ChildComponent` with the `CounterProvider` to receive the `count` value from the context. This way, the `ChildComponent` does not need to pass the `count` prop down to its child component.</p>"
+            },
+            {
+              "heading": "Context and Props Drilling with Context API",
+              "body": "<p>Context API can also be used to manage props drilling in a more controlled manner. You can use the `useContext` hook to consume the context and then pass the context value down to the child components.</p>\n<p><strong>Example:</strong> Let's use the `useContext` hook in a component to pass the context value to a child component.</p>\n\n```javascript\nfunction ParentComponent() {\n  const [count, setCount] = useState(0);\n  return <CounterProvider>\n    <ChildComponent count={count} />\n  </CounterProvider>\n}\n\nfunction ChildComponent({ count }) {\n  const { count: contextCount } = useContext(CounterContext);\n  return <CounterDisplay count={contextCount} />\n}\n``\n\n<p>Here, we use the `useContext` hook in the `ChildComponent` to consume the `CounterContext` and pass the `count` value to the `CounterDisplay` component.</p>"
+            },
+            {
+              "heading": "Conclusion",
+              "body": "<p>In this lesson, we have covered the basics of the Context API in React. We have seen how to create a context, use the context in a component, and how to manage global state and props drilling using the Context API.</p>\n<p><strong>Practical Relevance:</strong> The Context API is a powerful tool for managing state and props in a way that is more efficient and easier to understand than the traditional approach. It can be used to manage global state and props drilling in a more controlled manner.</p>\n<p><strong>Next Steps:</strong> In the next lesson, we will explore how to use the Context API in combination with other React patterns to build more complex and scalable applications.</p>"
+            },
+            {
+              "heading": "Introduction to useReducer",
+              "body": "<p>useReducer is a higher-order function in React that allows you to manage complex state in a predictable and efficient way. Unlike useState, which is used for simple state management, useReducer is designed for managing state that has a more complex structure, often involving multiple substates or actions.</p>\n\n<p>For example, in a counter application, you might have a counter value and a button that increments or decrements the counter. This is a simple state structure that can be managed with useState. However, in a more complex application, such as a shopping cart, you might have multiple items with different quantities and prices, and you might want to handle actions like adding, removing, or updating items. This is where useReducer shines.</p>\n\n<p>useReducer is particularly useful when you have a state that can be divided into independent parts, each of which can be updated independently. It also helps in preventing side effects from mutating the state directly, which is a common issue with useState.</p>"
+            },
+            {
+              "heading": "Creating a useReducer Hook",
+              "body": "<p>To use useReducer, you first need to define an action creator function that will handle the different types of actions that can be performed on the state. For example, in a shopping cart, you might have actions like ADD_ITEM, REMOVE_ITEM, and UPDATE_ITEM.</p>\n\n<p>Here is an example of how you might define the action creators:</p>\n\n```javascript\nconst ADD_ITEM = 'ADD_ITEM';\nconst REMOVE_ITEM = 'REMOVE_ITEM';\nconst UPDATE_ITEM = 'UPDATE_ITEM';\n```\n\n<p>Then, you can define the reducer function, which will handle the different actions and update the state accordingly. The reducer function takes two arguments: the current state and the action. It returns a new state based on the action.</p>\n\n```javascript\nfunction reducer(state, action) {\n  switch (action.type) {\n    case ADD_ITEM:\n      return { ...state, items: [...state.items, action.item] };\n    case REMOVE_ITEM:\n      return { ...state, items: state.items.filter(item => item.id !== action.id) };\n    case UPDATE_ITEM:\n      return { ...state, items: state.items.map(item => item.id === action.id ? { ...item, ...action.updates } : item) };\n    default:\n      return state;\n  }\n}\n```\n\n<p>Once you have defined the action creators and the reducer, you can use the useReducer hook in your component to manage the state. The useReducer hook returns the state and the dispatch function, which you can use to dispatch actions to update the state.</p>\n\n```javascript\nimport React, { useReducer } from 'react';\n\nfunction ShoppingCart({ items }) {\n  const [state, dispatch] = useReducer(reducer, { items });\n\n  const addItem = (item) => {\n    dispatch({ type: ADD_ITEM, item });\n  };\n\n  const removeItem = (id) => {\n    dispatch({ type: REMOVE_ITEM, id });\n  };\n\n  const updateItem = (id, updates) => {\n    dispatch({ type: UPDATE_ITEM, id, updates });\n  };\n\n  return (\n    <div>\n      {items.map(item => (\n        <div key={item.id}>\n          <span>{item.name}</span>\n          <button onClick={() => removeItem(item.id)}>Remove</button>\n          <button onClick={() => updateItem(item.id, { price: 100 })}>Update Price</button>\n        </div>\n      ))}\n      <button onClick={() => addItem({ name: 'New Item', price: 50 })}>Add Item</button>\n    </div>\n  );\n}\n\nexport default ShoppingCart;\n```\n\n<p>In this example, the ShoppingCart component uses the useReducer hook to manage the state of the shopping cart. The state is an object with a single property, items, which is an array of objects representing the items in the cart. The reducer function handles the different actions and updates the state accordingly.</p>"
+            },
+            {
+              "heading": "Practical Example: Shopping Cart",
+              "body": "<p>Let's create a simple shopping cart application using useReducer. We'll have a list of items, and we'll be able to add, remove, and update items in the cart.</p>\n\n<h3>Step 1: Define the Action Creators</h3>\n\n```javascript\nconst ADD_ITEM = 'ADD_ITEM';\nconst REMOVE_ITEM = 'REMOVE_ITEM';\nconst UPDATE_ITEM = 'UPDATE_ITEM';\n```\n\n<h3>Step 2: Define the Reducer Function</h3>\n\n```javascript\nfunction reducer(state, action) {\n  switch (action.type) {\n    case ADD_ITEM:\n      return { ...state, items: [...state.items, action.item] };\n    case REMOVE_ITEM:\n      return { ...state, items: state.items.filter(item => item.id !== action.id) };\n    case UPDATE_ITEM:\n      return { ...state, items: state.items.map(item => item.id === action.id ? { ...item, ...action.updates } : item) };\n    default:\n      return state;\n  }\n}\n```\n\n<h3>Step 3: Create the ShoppingCart Component</h3>\n\n```javascript\nimport React, { useReducer } from 'react';\n\nfunction ShoppingCart({ items }) {\n  const [state, dispatch] = useReducer(reducer, { items });\n\n  const addItem = (item) => {\n    dispatch({ type: ADD_ITEM, item });\n  };\n\n  const removeItem = (id) => {\n    dispatch({ type: REMOVE_ITEM, id });\n  };\n\n  const updateItem = (id, updates) => {\n    dispatch({ type: UPDATE_ITEM, id, updates });\n  };\n\n  return (\n    <div>\n      {state.items.map(item => (\n        <div key={item.id}>\n          <span>{item.name}</span>\n          <button onClick={() => removeItem(item.id)}>Remove</button>\n          <button onClick={() => updateItem(item.id, { price: 100 })}>Update Price</button>\n        </div>\n      ))}\n      <button onClick={() => addItem({ name: 'New Item', price: 50 })}>Add Item</button>\n    </div>\n  );\n}\n\nexport default ShoppingCart;\n```\n\n<p>In this example, we have a ShoppingCart component that takes an array of items as a prop. We use the useReducer hook to manage the state of the shopping cart. The state is an object with a single property, items, which is an array of objects representing the items in the cart. The reducer function handles the different actions and updates the state accordingly.</p>\n\n<h3>Step 4: Create the Items Array</h3>\n\n```javascript\nconst items = [\n  { id: 1, name: 'Item 1', price: 100 },\n  { id: 2, name: 'Item 2', price: 200 },\n  { id: 3, name: 'Item 3', price: 300 }\n];\n```\n\n<p>Finally, we create an array of items and pass it as a prop to the ShoppingCart component. The ShoppingCart component uses the useReducer hook to manage the state of the shopping cart and renders the items in the cart.</p>\n\n<h3>Step 5: Render the ShoppingCart Component</h3>\n\n```javascript\nimport React from 'react';\nimport ShoppingCart from './ShoppingCart';\n\nfunction App() {\n  return (\n    <div>\n      <ShoppingCart items={items} />\n    </div>\n  );\n}\n\nexport default App;\n```\n\n<p>In this example, we have an App component that renders the ShoppingCart component with an array of items. The ShoppingCart component uses the useReducer hook to manage the state of the shopping cart and renders the items in the cart.</p>"
+            },
+            {
+              "heading": "Introduction to Custom Hooks",
+              "body": "<p>Custom Hooks in React are reusable pieces of logic that can be imported and used in functional components. They allow developers to encapsulate logic that would otherwise be spread across multiple components or global state management solutions. This section will cover the basics of creating and using custom hooks, and how they can be leveraged to enhance the modularity and reusability of your React applications.</p>\n<p><strong>Example:</strong> A custom hook for fetching data from an API can be used in multiple components without duplicating the same code. This hook can be imported and used in any component that needs to fetch data.</p>"
+            },
+            {
+              "heading": "Advanced Custom Hooks: State Management and Effects",
+              "body": "<p>Custom Hooks can be used to manage state and side effects in a functional component. This section will cover how to create custom hooks for managing state and side effects, and how to use these hooks in your components.</p>\n<p><strong>Example:</strong> A custom hook for managing a loading state can be used to show a loading spinner while data is being fetched, and hide it once the data is available. This hook can be used in any component that needs to display a loading state.</p>"
+            },
+            {
+              "heading": "Best Practices for Custom Hooks",
+              "body": "<p>Custom Hooks can be powerful tools, but they also come with potential pitfalls. This section will cover best practices for creating and using custom Hooks, including how to avoid common issues like state pollution and side effects.</p>\n<p><strong>Example:</strong> A custom hook for managing a user's authentication state should not directly mutate the global state. Instead, it should return a value that can be used to conditionally render components or update the state.</p>"
+            },
+            {
+              "heading": "Introduction to Memoization",
+              "body": "<p>Memoization is a technique used to optimize the performance of functions by caching the results of expensive function calls. In the context of React, memoization can be applied to components to prevent unnecessary re-renders, thereby improving the application's performance. This is particularly useful in scenarios where a component's state or props do not change frequently, but the component itself is expensive to render.</p>\n<p>For example, consider a component that fetches data from an API and displays it in a list. If the data does not change frequently, memoizing the component can significantly reduce the number of re-renders, leading to a more efficient application.</p>"
+            },
+            {
+              "heading": "Practical Example: Memoizing a Component",
+              "body": "<p>Let's create a simple React component that fetches data from an API and displays it in a list. We will then apply memoization to this component to prevent unnecessary re-renders.</p>\n\n<h3>Step 1: Create the Component</h3>\n<p>First, let's create a component called `DataList` that fetches data from an API and displays it in a list.</p>\n\n```javascript\nimport React, { useState, useEffect } from 'react';\n\nfunction DataList({ url }) {\n  const [data, setData] = useState([]);\n  const [loading, setLoading] = useState(true);\n\n  useEffect(() => {\n    fetch(url)\n      .then(response => response.json())\n      .then(data => setData(data))\n      .finally(() => setLoading(false));\n  }, [url]);\n\n  return (\n    <div>\n      {loading ? <p>Loading...</p> : (\n        <ul>\n          {data.map(item => (\n            <li key={item.id}>{item.name}</li>\n          ))}\n        </ul>\n      )}\n    </div>\n  );\n}\n\nexport default DataList;\n```\n\n<p>This component uses the `useState` and `useEffect` hooks to manage the state and fetch data from the API. The `useEffect` hook is used to fetch data when the component mounts, and the `url` prop is used to determine which API to fetch data from.</p>\n\n<h3>Step 2: Apply Memoization</h3>\n<p>To apply memoization to this component, we can use the `React.memo` higher-order component. This component will only re-render when the `url` prop changes.</p>\n\n```javascript\nimport React, { useState, useEffect } from 'react';\nimport { memo } from 'react';\n\nfunction DataList({ url }) {\n  const [data, setData] = useState([]);\n  const [loading, setLoading] = useState(true);\n\n  useEffect(() => {\n    fetch(url)\n      .then(response => response.json())\n      .then(data => setData(data))\n      .finally(() => setLoading(false));\n  }, [url]);\n\n  return (\n    <div>\n      {loading ? <p>Loading...</p> : (\n        <ul>\n          {data.map(item => (\n            <li key={item.id}>{item.name}</li>\n          ))}\n        </ul>\n      )}\n    </div>\n  );\n}\n\nexport default memo(DataList);\n```\n\n<p>By wrapping the `DataList` component with `React.memo`, we ensure that the component only re-renders when the `url` prop changes. This can significantly reduce the number of unnecessary re-renders, leading to a more efficient application.</p>"
+            },
+            {
+              "heading": "Practical Example: Memoizing a Component with Props",
+              "body": "<p>Let's create another component that displays a list of items fetched from an API. This time, we will apply memoization to the component based on the `items` prop, which is an array of objects.</p>\n\n<h3>Step 1: Create the Component</h3>\n<p>First, let's create a component called `ItemList` that displays a list of items fetched from an API.</p>\n\n```javascript\nimport React, { useState, useEffect } from 'react';\n\nfunction ItemList({ items }) {\n  const [loading, setLoading] = useState(true);\n\n  useEffect(() => {\n    setLoading(false);\n  }, []);\n\n  return (\n    <div>\n      {loading ? <p>Loading...</p> : (\n        <ul>\n          {items.map(item => (\n            <li key={item.id}>{item.name}</li>\n          ))}\n        </ul>\n      )}\n    </div>\n  );\n}\n\nexport default ItemList;\n```\n\n<p>This component uses the `useState` and `useEffect` hooks to manage the `loading` state and fetch data from the API. The `items` prop is used to determine which API to fetch data from.</p>\n\n<h3>Step 2: Apply Memoization</h3>\n<p>To apply memoization to this component, we can use the `React.memo` higher-order component. This component will only re-render when the `items` prop changes.</p>\n\n```javascript\nimport React, { useState, useEffect } from 'react';\nimport { memo } from 'react';\n\nfunction ItemList({ items }) {\n  const [loading, setLoading] = useState(true);\n\n  useEffect(() => {\n    setLoading(false);\n  }, []);\n\n  return (\n    <div>\n      {loading ? <p>Loading...</p> : (\n        <ul>\n          {items.map(item => (\n            <li key={item.id}>{item.name}</li>\n          ))}\n        </ul>\n      )}\n    </div>\n  );\n}\n\nexport default memo(ItemList);\n```\n\n<p>By wrapping the `ItemList` component with `React.memo`, we ensure that the component only re-renders when the `items` prop changes. This can significantly reduce the number of unnecessary re-renders, leading to a more efficient application.</p>"
+            },
+            {
+              "heading": "Conclusion",
+              "body": "<p>Memoization is a powerful technique for optimizing the performance of React components. By caching the results of expensive function calls, memoization can prevent unnecessary re-renders, leading to a more efficient application. In this lesson, we applied memoization to both a component based on a prop and a component based on state. We saw how memoization can be applied to improve the performance of our React applications.</p>\n<p>As you continue to develop your React applications, consider applying memoization to components that fetch data from APIs or perform other expensive operations. This can help you create more efficient and scalable applications.</p>"
+            },
+            {
+              "heading": "References",
+              "body": "No references are listed for this week in the syllabus, and no knowledge-library passage was used. Add the week’s references before publishing."
+            }
+          ]
+        },
+        "activity": {
+          "title": "Advanced React Problem-Solving Workshop",
+          "sections": [
+            {
+              "heading": "Section 1: Context API and useReducer",
+              "body": "For this section, you will work on a React application that requires the use of both the Context API and the useReducer hook. Your task is to create a simple state management system for a fictional application that tracks user preferences. The application should allow users to toggle between light and dark themes, and also manage a list of user preferences that can be toggled on and off. Your application should use the Context API to provide the theme and preference states to child components, and useReducer to manage the state of the list of preferences. Your output should be a functional React component that includes the necessary context, hooks, and state management logic."
+            },
+            {
+              "heading": "Section 2: Custom Hooks",
+              "body": "In this section, you will create a custom hook that leverages the Context API to provide a simplified interface for managing the theme and preference states. Your custom hook should allow other components to easily access and update the theme and preference states without having to directly manage the Context. Your output should be a custom hook that takes the necessary context and state as inputs and returns the simplified interface for managing the theme and preference states."
+            },
+            {
+              "heading": "Section 3: Memoization",
+              "body": "Your task in this section is to implement memoization in your custom hook to optimize the performance of the application. Memoization should be used to cache the results of expensive function calls and prevent unnecessary re-renders. Your output should include the memoized version of your custom hook that uses the Context API to provide the theme and preference states to child components."
+            },
+            {
+              "heading": "Section 4: Problem-Solving",
+              "body": "Finally, you will address a problem that arises when using the Context API and custom hooks together. Specifically, you will encounter an issue where the custom hook does not correctly update the theme and preference states in the parent component. Your task is to identify and resolve this issue by ensuring that the custom hook correctly updates the parent component's state and that the Context API is properly used to pass the updated state to child components."
+            },
+            {
+              "heading": "References",
+              "body": "No references are listed for this week in the syllabus, and no knowledge-library passage was used. Add the week’s references before publishing."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "course": "CP 2",
+      "week": 1,
+      "ok": true,
+      "seconds": 125,
+      "writerAttempts": 10,
+      "topics": 3,
+      "topicsCovered": 3,
+      "outcomes": 1,
+      "outcomesCovered": 1,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.8,
+      "reportedItems": 5,
+      "activityPlanned": true,
+      "assessmentPlanned": false,
+      "activityFollowsPlan": 0.205,
+      "assessmentFollowsPlan": null,
+      "questions": 0,
+      "keysConsistent": 0,
+      "keys": [],
+      "resourcesListed": 0,
+      "resourcesCarried": 0,
+      "inventedUrls": [
+        "https://standards.ieee.org/"
+      ],
+      "statementsSupported": 0,
+      "statementsChecked": 88,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "CP 2 - Week 1: Capstone Project 2",
+          "sections": [
+            {
+              "heading": "Understanding Stakeholders",
+              "body": "<p>Stakeholders are individuals or groups who can affect, are affected by, or perceive themselves to be affected by the achievement of the project objectives. They can be internal (e.g., team members, project manager) or external (e.g., clients, suppliers, community members).</p>\n<p><strong>Example:</strong> In a software development project, stakeholders might include the development team, the project manager, the client, the IT department, and the end-users.</p>"
+            },
+            {
+              "heading": "Identifying Stakeholder Roles",
+              "body": "<p>Identifying stakeholder roles helps in understanding their impact on the project and their level of influence. Common stakeholder roles include: sponsors, decision-makers, users, suppliers, and regulatory bodies.</p>\n<p><strong>Example:</strong> In a software development project, the client might be a decision-maker, the end-users might be users, and the IT department might be a supplier.</p>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input",
+              "body": "<p>Gathering stakeholder input is crucial for ensuring that the project requirements align with the needs and expectations of all stakeholders. This can be done through meetings, surveys, interviews, and other communication methods.</p>\n<p><strong>Worked Example:</strong> A software development team is planning a project to create a new customer relationship management (CRM) system. They identify the following stakeholders: the CEO (sponsoring), the IT department (supplier), the marketing team (users), and the sales team (users).</p>\n<p><strong>Steps to gather input:</strong>\n1. Schedule a meeting with the CEO to discuss project goals and objectives.\n2. Conduct a survey with the IT department to understand their technical requirements.\n3. Organize interviews with the marketing and sales teams to gather user feedback.</p>"
+            },
+            {
+              "heading": "Documenting Stakeholder Input",
+              "body": "<p>Documenting stakeholder input ensures that all requirements are captured and can be referenced throughout the project. This documentation should include the stakeholder's name, role, key points discussed, and any action items or decisions made.</p>\n<p><strong>Example:</strong> The IT department's input might be documented as: 'The IT department requested that the system be able to integrate with their existing database system. They also requested that the system be scalable to accommodate future growth.'</p>"
+            },
+            {
+              "heading": "Prioritizing Stakeholder Input",
+              "body": "<p>Not all stakeholder input is equally important. Prioritizing input helps in focusing the project on the most critical requirements. This can be done by assessing the impact and urgency of each stakeholder's input.</p>\n<p><strong>Example:</strong> In the CRM system project, the IT department's input regarding integration with the existing database system is more critical than the input regarding scalability, as the integration is a core requirement for the system to function properly.</p>"
+            },
+            {
+              "heading": "Communicating Stakeholder Input",
+              "body": "<p>Effective communication of stakeholder input is essential for maintaining stakeholder engagement and ensuring that all parties are aligned with the project goals. This can be done through regular updates, progress reports, and meetings.</p>\n<p><strong>Example:</strong> The project manager sends an email to all stakeholders, summarizing the key points discussed during the IT department's meeting and the action items agreed upon.</p>"
+            },
+            {
+              "heading": "Handling Stakeholder Conflict",
+              "body": "<p>Stakeholders may have different expectations or priorities, leading to conflicts. It's important to address these conflicts early to prevent them from escalating. This can be done through open communication, negotiation, and mediation.</p>\n<p><strong>Example:</strong> In the CRM system project, the marketing team and the sales team have different expectations regarding the user interface. The project manager organizes a meeting with both teams to discuss their concerns and find a compromise.</p>"
+            },
+            {
+              "heading": "Conclusion",
+              "body": "<p>Stakeholder analysis is a critical component of project management. By understanding and engaging with stakeholders, project managers can ensure that the project requirements are aligned with the needs of all parties involved. This leads to a more successful project outcome.</p>"
+            },
+            {
+              "heading": "Introduction to User Stories",
+              "body": "<p>User stories are a key component in gathering stakeholder input and defining project requirements. They are concise, simple, and written from the perspective of a user. The goal is to capture the value that a user brings to the project, which can be used to prioritize and plan the project.</p>\n<p><strong>Example:</strong> As a student, I want to be able to track my academic progress so that I can plan my study schedule effectively.</p>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input",
+              "body": "<p>Gathering stakeholder input is crucial for understanding the needs and expectations of all parties involved in the project. User stories are a great tool for this because they focus on the user's perspective, which can help identify the most important features and functionalities.</p>\n<p><strong>Example:</strong> The project team should conduct interviews with students, faculty, and administrative staff to gather user stories. These interviews should be structured to ensure that all relevant perspectives are considered.</p>"
+            },
+            {
+              "heading": "Creating User Stories",
+              "body": "<p>Once stakeholder input is gathered, the team can start creating user stories. User stories should be written in a specific format to ensure they are clear and actionable. A common format is: As a [user type], I want [feature] so that [reason].</p>\n<p><strong>Worked Example:</strong>\n- As a student, I want to be able to view my grades in real-time so that I can monitor my progress.\n- As a faculty member, I want to be able to view student attendance records so that I can track attendance trends.</p>"
+            },
+            {
+              "heading": "Prioritizing User Stories",
+              "body": "<p>After creating user stories, the team needs to prioritize them based on their value to the project. This can be done using techniques like the MoSCoW method (Must Have, Should Have, Could Have, Won't Have) or by using a prioritization matrix.</p>\n<p><strong>Worked Example:</strong>\n- Must Have: Real-time grade view for students (high value, high impact)\n- Should Have: Attendance records for faculty (moderate value, moderate impact)\n- Could Have: Customizable notifications for students (low value, low impact)</p>"
+            },
+            {
+              "heading": "User Story Templates",
+              "body": "<p>Using templates can help ensure that user stories are consistent and complete. Here is a simple template for creating user stories:</p>\n<ol>\n<li>Who: [User Type]</li>\n<li>What: [Feature]</li>\n<li>Why: [Reason]</li>\n</ol>\n<p><strong>Worked Example:</strong>\n- Who: Student\n- What: View real-time grades\n- Why: Monitor academic progress</p>"
+            },
+            {
+              "heading": "Reviewing and Refining User Stories",
+              "body": "<p>After creating and prioritizing user stories, the team should review them to ensure they are clear, concise, and complete. This may involve refining the stories to make them more specific or adding details as needed.</p>\n<p><strong>Worked Example:</strong>\n- Review: The real-time grade view for students needs to specify which grades (e.g., final, midterm) and which courses (e.g., math, science).</p>"
+            },
+            {
+              "heading": "Incorporating User Stories into Project Planning",
+              "body": "<p>Once user stories are finalized, they should be incorporated into the project plan. This includes breaking down the stories into tasks and estimating the effort required for each task.</p>\n<p><strong>Worked Example:</strong>\n- As a student, I want to view my final math grades in real-time so that I can plan my study schedule. (User Story)\n- As a student, I want to view my final math grades in real-time so that I can plan my study schedule. (Task)\n- Estimate: 2 hours to implement the feature.</p>"
+            },
+            {
+              "heading": "Conclusion",
+              "body": "<p>User stories are a powerful tool for gathering stakeholder input and defining project requirements. By following the steps outlined in this lesson, the team can create clear, actionable user stories that will guide the project planning and execution.</p>"
+            },
+            {
+              "heading": "Understanding Use Case Diagrams",
+              "body": "<p>Use Case Diagrams are graphical representations used in software engineering to model interactions between actors and use cases in a system. They help in defining the system's requirements and understanding the interactions between different parts of the system. Use cases are the actions that a system can perform, and actors are the entities that interact with the system. The primary goal of a Use Case Diagram is to visualize the system's functionality and the interactions between the system and its users or other systems.</p>\n<p><strong>Example:</strong> In a banking application, the use case 'Withdraw Money' involves the actor 'Customer' and the system. The diagram would show the Customer interacting with the system to withdraw money from their account.</p>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input",
+              "body": "<p>Gathering stakeholder input is crucial for defining the project requirements. Stakeholders are individuals or groups who are affected by or can affect the project's outcomes. They include project managers, developers, end-users, and other external parties. Effective communication with stakeholders ensures that the project aligns with their needs and expectations.</p>\n<p><strong>Example:</strong> In a project to develop a new e-learning platform, the stakeholders might include teachers, students, IT support staff, and the school administration. Each stakeholder group has different requirements and expectations, such as the platform's user interface, accessibility features, and integration with existing systems.</p>"
+            },
+            {
+              "heading": "Creating a Use Case Diagram",
+              "body": "<p>Once the project requirements are defined and stakeholder input is gathered, a Use Case Diagram can be created. This diagram should clearly show the actors and use cases, and how they interact. Each use case should be described with a brief description of what it does and the conditions under which it occurs. This helps in understanding the system's behavior and the interactions between different parts of the system.</p>\n<p><strong>Worked Example:</strong> For the e-learning platform project, the 'Register' use case could involve the actor 'Student' and the system. The diagram would show the Student interacting with the system to register for the platform. The description might include details such as the registration process, required fields, and any validation rules.</p>"
+            },
+            {
+              "heading": "Practical Application: Creating a Use Case Diagram",
+              "body": "<p>To apply this knowledge practically, let's create a Use Case Diagram for a project to develop a new customer relationship management (CRM) system. The actors could include 'Sales Team', 'Marketing Team', and 'Customer Service'. The use cases could include 'Create New Customer Profile', 'Update Customer Information', and 'Generate Sales Reports'. Each use case should be described with a brief description and any relevant conditions.</p>\n<p><strong>Learner Practice:</strong> Create a Use Case Diagram for a project of your choice. Identify the actors and use cases, and describe each use case with a brief description and conditions. Share your diagram with a peer and discuss how it aligns with the project requirements and stakeholder input.</p>"
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Pressman, R.. (2024). Software Engineering: A Practitioner's Approach. McGraw-Hill\n- IEEE Software Engineering Standards - https://standards.ieee.org/"
+            }
+          ]
+        },
+        "activity": {
+          "title": "Stakeholder Analysis and User Stories in Capstone Project 2",
+          "sections": [
+            {
+              "heading": "Stakeholder Analysis",
+              "body": "Let's start by discussing the importance of stakeholder analysis in our Capstone Project 2. In stakeholder analysis, we identify all the parties who can influence, be influenced by, or perceive themselves as being influenced by the project. This includes stakeholders such as users, developers, managers, and external partners. For each stakeholder, we need to understand their needs, expectations, and potential impact on the project. Let's brainstorm some potential stakeholders for our project and discuss how we can gather their input effectively."
+            },
+            {
+              "heading": "User Stories",
+              "body": "User stories are a key component of our project. They are short, simple descriptions of a feature written from the perspective of a person who uses the system. User stories help us understand the needs and expectations of our users. Let's create some user stories for our project. Each user story should include a brief description of the user, what they want, and why they want it. This will help us align our project requirements with the needs of our users."
+            },
+            {
+              "heading": "Use Case Diagrams",
+              "body": "Use case diagrams are visual representations of the interactions between actors and use cases in a system. They help us understand the flow of events and the interactions between different parts of the system. Let's create a use case diagram for our project. We'll identify the actors (stakeholders) and the use cases (features) and draw the interactions between them. This will help us ensure that all the necessary features are included in our project."
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Pressman, R.. (2024). Software Engineering: A Practitioner's Approach. McGraw-Hill\n- IEEE Software Engineering Standards - https://standards.ieee.org/"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "course": "IT 102",
+      "week": 7,
+      "ok": false,
+      "seconds": 122,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    }
+  ]
+}

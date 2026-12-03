@@ -33,7 +33,7 @@ const COMMANDS: [Command, RegExp][] = [
   ['swap', /\b(?:swap|switch|exchange)\b/i],
   ['move', /\b(?:move|reorder|re-order|reposition|shift)\b/i],
   ['add', /\b(?:add|insert|append|include|another|additional)\b|\b(?:create|generate|write|draft|make|compose)\s+(?:me\s+)?(?:(?:\d+|one|two|three|four|five|six|an?|some)\s+)?(?:more|new|additional|extra)\b/i],
-  // "put" and "place" also appear in "add one and place it after question 2", so they count only when nothing above matched.
+  // "put" and "place" also appear inside add instructions; command selection uses the first verb.
   ['move', /\b(?:put|place)\b/i],
   ['rewrite', /\b(?:rewrite|reword|rephrase|revise|change|edit|update|improve|fix|correct|simplify|shorten|expand|elaborate|make|replace|translate|polish|adjust|regenerate)\b/i],
 ]
@@ -97,7 +97,7 @@ export function parseFrame(message: string, editor: Pick<EditorSnapshot, 'kind' 
   let found = itemFields(editor).map(field => ({ field, at: text.search(field.word) })).filter(item => item.at >= 0).sort((a, b) => a.at - b.at)[0]
   // The topic is subject matter ("how to remove duplicates"), never a command, so commands are read without it.
   const topicMatch = text.match(TOPIC), body = topicMatch ? text.replace(topicMatch[0], ' ') : text
-  const command = COMMANDS.find(([, pattern]) => pattern.test(body))?.[0]
+  const command = COMMANDS.map(([name, pattern], order) => ({ name, order, at: body.search(pattern) })).filter(item => item.at >= 0).sort((a, b) => a.at - b.at || a.order - b.order)[0]?.name
   const selected = itemFromPath(editor, targetPath)
   // "make it more detailed" on a selected item names no list; the selection supplies it, for rewrites only.
   if (!found && command === 'rewrite' && selected && /\b(?:this|it|selected|current)\b/i.test(text)) found = { field: selected.field, at: 0 }

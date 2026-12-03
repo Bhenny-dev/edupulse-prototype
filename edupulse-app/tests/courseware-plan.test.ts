@@ -20,6 +20,20 @@ test('outline plans group every topic and add only the specified delivery format
   assert.equal(coursewarePlan({...input,plan:{...input.plan,assessments:'True / false quiz'}}).at(-1)!.format,'true_false')
   assert.equal(coursewarePlan({...input,plan:{...input.plan,assessments:'Written response test'}}).at(-1)!.format,'short_answer')
 })
+test('assessment formats select the question type but are not treated as learning content',()=>{
+  const assessment=coursewarePlan({
+    topics:['variables'],outcomes:'Explain variables.',
+    plan:{activities:'',assessments:'A quiz about variables, constants, and assignment.',assessmentTypes:['Multiple choice'],teachingMaterials:[],resources:[]},
+  }).find(part=>part.type==='assessment')
+  assert.ok(assessment)
+  assert.equal(assessment.format,'multiple_choice')
+  assert.equal(assessment.planned,'variables, constants, and assignment.')
+  const trueFalse=coursewarePlan({
+    topics:['loops'],outcomes:'Trace loops.',
+    plan:{activities:'',assessments:'True/false quiz on loop termination.',assessmentTypes:[],teachingMaterials:[],resources:[]},
+  }).find(part=>part.type==='assessment')
+  assert.deepEqual([trueFalse?.format,trueFalse?.planned],['true_false','loop termination.'])
+})
 test('all forty supported topics and supplied institutional policies reach the request',()=>{
   const syllabus={...outlineCoursewareSyllabus,courseOutline:[{...outlineCoursewareSyllabus.courseOutline[0]!,contents:Array.from({length:40},(_,i)=>`Outline topic ${i+1}`)}]}
   assert.equal(courseInput.parse(buildCourseInput(syllabus,5)).topics.length,40)
@@ -108,5 +122,5 @@ test('a batch of a larger assessment asks for an exact count and validates up to
   assert.match(systems[0], /Write exactly 10 true or false questions|Write exactly 10 /)
   const plain: string[] = []
   await draftCoursewareStep(courseInput.parse(base), abort(), { ...deps, generate: async (system: string) => { plain.push(system); return items(3) } })
-  assert.match(plain[0], /Write 3 to 5 /, 'single assessments keep the 3 to 5 instruction')
+  assert.match(plain[0], /Write 3 to 5, never fewer than 3/, 'single assessments require at least three items')
 })

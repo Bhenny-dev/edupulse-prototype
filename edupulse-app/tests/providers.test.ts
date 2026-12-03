@@ -97,6 +97,8 @@ test('Ollama frames tolerate split UTF-8 and lines but reject missing, malformed
   }
   globalThis.fetch = async () => streamed(JSON.stringify({ message: { content: '{"title":"Café' }, done: false }) + '\n' + JSON.stringify({ message: { content: '"}' }, done: true, done_reason: 'stop' }), true)
   assert.deepEqual(JSON.parse(await invokeModel('JSON', 'Draft', AbortSignal.timeout(1000), true, connection)), { title: 'Café' })
+  globalThis.fetch = async () => streamed(JSON.stringify({ message: { content: '{"complete":true}' }, done: false }) + '\n' + JSON.stringify({ error: 'prediction aborted, token repeat limit reached' }))
+  assert.deepEqual(JSON.parse(await invokeModel('JSON', 'Draft', AbortSignal.timeout(1000), true, connection)), { complete: true })
   for (const raw of [
     JSON.stringify({ message: { content: '{}' }, done: false }) + '\n',
     '{broken\n',

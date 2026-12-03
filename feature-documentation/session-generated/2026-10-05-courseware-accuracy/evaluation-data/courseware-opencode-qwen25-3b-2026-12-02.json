@@ -1,0 +1,557 @@
+{
+  "summary": {
+    "label": "opencode-qwen25-3b-2026-12-02",
+    "model": "qwen2.5:3b",
+    "generatedAt": "2026-12-02T03:17:16.317Z",
+    "weeks": 6,
+    "succeeded": 4,
+    "topicCoverage": 1,
+    "outcomeCoverage": 1,
+    "meanFullCoverage": 1,
+    "meanReportedCoverage": 0.813,
+    "activityFollowsPlan": 0.25,
+    "assessmentFollowsPlan": 0,
+    "answerKeysConsistent": "0/0",
+    "resourcesCarried": "0/0",
+    "inventedUrls": 8
+  },
+  "results": [
+    {
+      "course": "IT 102",
+      "week": 5,
+      "ok": true,
+      "seconds": 116,
+      "writerAttempts": 6,
+      "topics": 4,
+      "topicsCovered": 4,
+      "outcomes": 1,
+      "outcomesCovered": 1,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.8333333333333334,
+      "reportedItems": 6,
+      "activityFollowsPlan": 0.317,
+      "assessmentFollowsPlan": 0,
+      "questions": 0,
+      "keysConsistent": 0,
+      "keys": [],
+      "resourcesListed": 0,
+      "resourcesCarried": 0,
+      "inventedUrls": [
+        "https://www.w3schools.com/cpp/\\n-",
+        "https://cplusplus.com/reference/",
+        "https://www.w3schools.com/cpp/\\n-",
+        "https://cplusplus.com/reference/"
+      ],
+      "statementsSupported": 0,
+      "statementsChecked": 102,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "IT 102 - Week 5: Computer Programming 1",
+          "sections": [
+            {
+              "heading": "Introduction to Loops",
+              "body": "<p>Loops are fundamental control structures in programming that allow a sequence of instructions to be executed repeatedly until a specific condition is met. They are essential for automating repetitive tasks and are used extensively in solving problems that involve iteration or repetition. In this section, we will explore the basic syntax and types of loops available in programming languages, such as `for` and `while` loops.</p>\n<p>Loops are particularly useful when dealing with tasks that require multiple executions of a block of code. For example, printing a series of numbers or processing a list of items one by one.</p>"
+            },
+            {
+              "heading": "Understanding the `for` Loop",
+              "body": "<p>The `for` loop is a control structure that allows you to specify a condition, a counter, and a step. It is commonly used when you know the number of iterations in advance or when you want to perform a specific action a certain number of times.</p>\n<p>Here is a basic structure of a `for` loop in a hypothetical programming language:</p>\n<code>\nfor (initialization; condition; increment) {\n    // code to be executed\n}\n</code>\n<p>Let's look at a practical example to understand how to use a `for` loop to print numbers from 1 to 5:</p>\n<code>\nfor (let i = 1; i <= 5; i++) {\n    console.log(i);\n}\n</code>\n<p>This code will output:</p>\n<code>\n1\n2\n3\n4\n5\n</code>"
+            },
+            {
+              "heading": "Practical Example: Printing Numbers Using a `for` Loop",
+              "body": "<p>In this section, we will write a program that uses a `for` loop to print the numbers from 1 to 10. This example will help you understand how to structure and use a `for` loop effectively.</p>\n<p>Here is the code for the program:</p>\n<code>\nfor (let i = 1; i <= 10; i++) {\n    console.log(i);\n}\n</code>\n<p>When you run this program, it will output the numbers from 1 to 10 in the console.</p>"
+            },
+            {
+              "heading": "Practicing with a `for` Loop",
+              "body": "<p>To reinforce your understanding of the `for` loop, let's practice by writing a program that prints the first 15 even numbers. Here is the code you should write:</p>\n<code>\nfor (let i = 2; i <= 30; i += 2) {\n    console.log(i);\n}\n</code>\n<p>After writing the code, run it and verify that the output is correct. If you encounter any issues, review the syntax and logic of the `for` loop.</p>"
+            },
+            {
+              "heading": "Understanding While Loops",
+              "body": "<p>While loops are a fundamental control structure in programming that allows a block of code to be executed repeatedly as long as a specified condition remains true. This lesson will cover how to use while loops to solve iterative problems, which are problems that require repeated execution of a set of instructions until a certain condition is met.</p>\n<p><strong>Practical Relevance:</strong> While loops are essential for solving problems that involve repetitive tasks, such as processing a list of items, counting iterations, or performing a task until a specific condition is met. They are commonly used in algorithms for sorting, searching, and many other computational tasks.</p>\n<p><strong>Example:</strong> Suppose you need to print the numbers from 1 to 10. A while loop can be used to achieve this by initializing a counter and incrementing it until it reaches 10.</p>"
+            },
+            {
+              "heading": "While Loop Syntax and Structure",
+              "body": "<p>The basic syntax of a while loop is as follows:</p>\n<code>\nwhile (condition) {\n  // code to be executed\n}\n</code>\n<p><strong>Condition:</strong> This is a boolean expression that determines whether the loop should continue executing. If the condition is true, the loop body is executed. If the condition is false, the loop terminates.</p>\n<p><strong>Loop Body:</strong> This is the block of code that is executed repeatedly as long as the condition remains true. The loop body can contain any number of statements, including other control structures like if statements or for loops.</p>\n<p><strong>Example:</strong> Let's use a while loop to print the numbers from 1 to 10.</p>"
+            },
+            {
+              "heading": "While Loop Practice",
+              "body": "<p><strong>Practical Exercise:</strong> Write a program that uses a while loop to print the numbers from 1 to 10.</p>\n<p><strong>Guidelines:</strong> Follow the syntax and structure of a while loop. Ensure the loop continues until the counter reaches 10.</p>\n<p><strong>Example Solution:</strong>\n<code>\nint i = 1;\nwhile (i <= 10) {\n  System.out.println(i);\n  i++;\n}\n</code>\n<p>This program initializes a counter variable `i` to 1, then enters a while loop that continues as long as `i` is less than or equal to 10. Inside the loop, the current value of `i` is printed, and then `i` is incremented by 1. The loop terminates when `i` exceeds 10.</p>"
+            },
+            {
+              "heading": "Introduction to do-while Loop",
+              "body": "<p>The do-while loop is a control structure in programming that ensures the loop body is executed at least once, even if the condition is false. This is in contrast to the while loop, where the body might not execute at all if the condition is initially false. The syntax of a do-while loop is as follows:</p>\n\n```plaintext\ndo-while(condition) {\n    // loop body\n}\n```\n\n<p>Here, the loop body is executed at least once, and then the condition is checked. If the condition is true, the loop continues to execute the body again. This makes the do-while loop useful when you need to ensure that a block of code runs at least once, regardless of the initial condition.</p>\n\n<p><strong>Practical Relevance:</strong> The do-while loop is particularly useful in scenarios where you need to ensure that a certain operation is performed at least once, such as initializing a counter or performing a setup before entering a loop.</p>\n"
+            },
+            {
+              "heading": "Example of do-while Loop",
+              "body": "<p>Let's consider a practical example where we need to print numbers from 1 to 10. We will use a do-while loop to ensure that the loop body is executed at least once, even if the initial condition is false.</p>\n\n```python\n# Initialize a counter\ni = 1\n\n# Use do-while loop to print numbers from 1 to 10\n# The counter will be incremented by 1 each time the loop body is executed\n\n# do-while loop syntax\n# do-while(condition) {\n#     // loop body\n# }\n\n# In this case, the condition is set to i <= 10\n# The loop body increments i by 1 and prints i\n\n# do-while(i <= 10) {\n#     print(i)\n#     i += 1\n# }\n```\n\n<p>Here is the Python code for the do-while loop:</p>\n\n```python\ni = 1\n\n# do-while loop\nwhile i <= 10:\n    print(i)\n    i += 1\n```\n\n<p>Both the do-while loop and the while loop will print the numbers from 1 to 10. However, the do-while loop ensures that the loop body is executed at least once, even if the initial condition is false. In this case, the initial condition is i <= 10, which is true, so the loop body is executed once before the condition is checked.</p>\n\n<p><strong>Practical Relevance:</strong> The do-while loop is particularly useful when you need to ensure that a certain operation is performed at least once, such as initializing a counter or performing a setup before entering a loop.</p>\n"
+            },
+            {
+              "heading": "Practical Exercise: Using do-while Loop",
+              "body": "<p>Now, let's practice using the do-while loop to solve a problem. Consider the following scenario: You need to print the first 10 even numbers. Use a do-while loop to achieve this.</p>\n\n<p><strong>Instructions:</strong></p>\n\n1. Initialize a counter variable to 1.\n2. Use a do-while loop to print even numbers from 2 to 20.\n3. Increment the counter by 2 in each iteration of the loop.\n4. Ensure the loop body is executed at least once, even if the initial condition is false.</p>\n\n<p><strong>Example Solution:</strong></p>\n\n```python\n# Initialize a counter\ni = 1\n\n# Use do-while loop to print even numbers from 2 to 20\n# The counter will be incremented by 2 each time the loop body is executed\n\n# do-while loop syntax\n# do-while(condition) {\n#     // loop body\n# }\n\n# In this case, the condition is set to i <= 10\n# The loop body increments i by 2 and prints i\n\n# do-while(i <= 10) {\n#     if i % 2 == 0:\n#         print(i)\n#     i += 2\n# }\n```\n\n<p>Here is the Python code for the do-while loop:</p>\n\n```python\ni = 1\n\n# do-while loop\nwhile i <= 10:\n    if i % 2 == 0:\n        print(i)\n    i += 2\n```\n\n<p>Execute the code and verify that the even numbers from 2 to 20 are printed.</p>\n\n<p><strong>Checking:</strong></p>\n\n1. The counter variable `i` is initialized to 1.\n2. The loop body increments `i` by 2 in each iteration.\n3. The loop body checks if `i` is even (i.e., `i % 2 == 0`), and if so, prints `i`.\n4. The loop continues until `i` is greater than 10.\n5. The expected output is the even numbers from 2 to 20.</p>\n"
+            },
+            {
+              "heading": "Introduction to Break and Continue Statements",
+              "body": "<p>In programming, loops are used to execute a block of code repeatedly until a certain condition is met. However, sometimes we need to exit a loop prematurely or skip a part of the loop's body. This is where the `break` and `continue` statements come into play.</p>\n<p>The `break` statement is used to immediately exit a loop, regardless of the loop's condition. On the other hand, the `continue` statement is used to skip the rest of the current iteration and move to the next iteration of the loop.</p>\n<p>Both `break` and `continue` are powerful tools for controlling the flow of loops, allowing for more flexible and efficient programming.</p>"
+            },
+            {
+              "heading": "Practical Example: Using Break and Continue",
+              "body": "<p>Let's consider a practical example where we need to iterate through a list of numbers and print only the even numbers. We can use the `break` statement to exit the loop once we find an odd number, and the `continue` statement to skip the current iteration if the number is odd.</p>\n<p>Here is a Python code snippet that demonstrates this:</p>\n```python\nnumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nfor number in numbers:\n    if number % 2 != 0:\n        # Skip the current iteration if the number is odd\n        continue\n    # Print the number if it is even\n    print(number)\n```\n<p>When we run this code, it will print only the even numbers: 2, 4, 6, 8, and 10.</p>"
+            },
+            {
+              "heading": "Exercise: Implementing Break and Continue",
+              "body": "<p>Now, let's practice what we've learned. Implement a loop that iterates through a list of integers and prints only the numbers that are divisible by 3 or 5. Use the `break` statement to exit the loop if the number is greater than 20. Use the `continue` statement to skip the current iteration if the number is not divisible by 3 or 5.</p>\n<p>Here is a template for the exercise:</p>\n```python\nnumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]\nfor number in numbers:\n    # Your code here\n```\n<p>Remember to use the `break` statement to exit the loop if the number is greater than 20, and the `continue` statement to skip the current iteration if the number is not divisible by 3 or 5.</p>"
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Gaddis, T.. (2023). Starting Out with C++: From Control Structures to Objects. Pearson\n- Raju, M.. (2024). Programming Fundamentals: A Structured Approach. Cengage Learning\n- W3Schools C++ Tutorial - https://www.w3schools.com/cpp/\n- cplusplus.com Reference - https://cplusplus.com/reference/"
+            }
+          ]
+        },
+        "activity": {
+          "title": "Loop Structures Practice Lab",
+          "sections": [
+            {
+              "heading": "Introduction to Loop Structures",
+              "body": "In this section, you will practice using `for`, `while`, and `do-while` loop structures to solve programming problems. You will also explore the use of `break` and `continue` statements to control the flow of loops. This lab will help you understand how to iterate through data and solve problems that require repeated execution of code."
+            },
+            {
+              "heading": "Preparation",
+              "body": "Before starting the lab, make sure you have completed the lectures on loop structures and have a basic understanding of the syntax and functionality of `for`, `while`, and `do-while` loops. Review the examples provided in the course materials and any additional resources you have access to. You should also be familiar with the `break` and `continue` statements and their effects on loop execution."
+            },
+            {
+              "heading": "Step 1: Understanding Loop Structures",
+              "body": "In this step, you will write a simple program that uses a `for` loop to print the numbers from 1 to 10. Then, you will write a `while` loop that does the same. Finally, you will write a `do-while` loop to print the numbers from 1 to 10. Observe how each loop structure behaves and how the loop control statements affect the execution of the loop."
+            },
+            {
+              "heading": "Step 2: Using Break and Continue",
+              "body": "In this step, you will create a program that uses a `for` loop to iterate through a list of numbers. The program should print each number, but if the number is divisible by 3, it should print 'Fizz' instead. If the number is divisible by 5, it should print 'Buzz'. If the number is divisible by both 3 and 5, it should print 'FizzBuzz'. Use the `break` statement to exit the loop early when a 'FizzBuzz' condition is met. Then, modify the program to use the `continue` statement to skip numbers that are divisible by 3 or 5."
+            },
+            {
+              "heading": "Step 3: Implementing Iterative Solutions",
+              "body": "In this step, you will write a program that uses a `while` loop to repeatedly ask the user for input until they enter 'exit'. The program should then print the total sum of all the numbers entered. Additionally, you will write a program that uses a `do-while` loop to repeatedly ask the user for input until they enter 'exit'. The program should then print the total sum of all the numbers entered. Observe how the loop control statements affect the program's behavior."
+            },
+            {
+              "heading": "Step 4: Submit Your Work",
+              "body": "Once you have completed the exercises, submit your programs for review. Your submission should include the code for each exercise, along with any relevant comments or explanations. Your instructor will review your work to ensure you have correctly implemented the loop structures and used the `break` and `continue` statements as intended."
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Gaddis, T.. (2023). Starting Out with C++: From Control Structures to Objects. Pearson\n- Raju, M.. (2024). Programming Fundamentals: A Structured Approach. Cengage Learning\n- W3Schools C++ Tutorial - https://www.w3schools.com/cpp/\n- cplusplus.com Reference - https://cplusplus.com/reference/"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "course": "IT 106",
+      "week": 1,
+      "ok": true,
+      "seconds": 175,
+      "writerAttempts": 5,
+      "topics": 3,
+      "topicsCovered": 3,
+      "outcomes": 1,
+      "outcomesCovered": 1,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.8,
+      "reportedItems": 5,
+      "activityFollowsPlan": 0.25,
+      "assessmentFollowsPlan": 0,
+      "questions": 0,
+      "keysConsistent": 0,
+      "keys": [],
+      "resourcesListed": 0,
+      "resourcesCarried": 0,
+      "inventedUrls": [
+        "https://www.geeksforgeeks.org/c-plus-plus/",
+        "https://www.geeksforgeeks.org/c-plus-plus/"
+      ],
+      "statementsSupported": 0,
+      "statementsChecked": 90,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "IT 106 - Week 1: Computer Programming 2",
+          "sections": [
+            {
+              "heading": "Introduction to Classes and Objects",
+              "body": "<p>Classes and objects are fundamental concepts in object-oriented programming (OOP). A class is a blueprint or template for creating objects. It defines the properties and behaviors of objects. An object, on the other hand, is an instance of a class. It is a specific realization of the class with actual data and behavior.</p>\n<p><strong>Practical Relevance:</strong> Understanding classes and objects is crucial for designing and implementing software systems. It allows for the creation of reusable code and the modeling of real-world entities.</p>\n<p><strong>Example:</strong> Consider a class named `Car`. This class could have properties such as `make`, `model`, and `year`, and methods such as `startEngine` and `accelerate`. An object of the `Car` class could be a specific car like a `2023 Tesla Model S`, which would have its own unique values for `make`, `model`, and `year`, and could perform actions like starting the engine or accelerating.</p>"
+            },
+            {
+              "heading": "Creating Classes and Objects",
+              "body": "<p>To create a class, you define its properties (attributes) and behaviors (methods). In Python, for example, you define a class using the `class` keyword. Here is a simple example of a `Car` class:</p>\n\n```python\n# Define the Car class\nclass Car:\n    def __init__(self, make, model, year):\n        self.make = make\n        self.model = model\n        self.year = year\n\n    def startEngine(self):\n        print(f'{self.make} {self.model} engine started.')\n``\n\n<p>To create an object (instance) of the `Car` class, you call the class as if it were a function, passing any required arguments to the `__init__` method:</p>\n\n```python\n# Create a Car object\nmy_car = Car('Tesla', 'Model S', 2023)\n``\n\n<p>Now, `my_car` is an object of the `Car` class, and you can call its methods and access its properties:</p>\n\n```python\n# Accessing properties and calling methods\nprint(my_car.make)  # Output: Tesla\nmy_car.startEngine()  # Output: Tesla Model S engine started.\n```\n\n<p><strong>Practical Relevance:</strong> This example demonstrates how to create a simple class and object in Python. It's a foundational step in building more complex OOP systems.</p>"
+            },
+            {
+              "heading": "Encapsulation and Abstraction",
+              "body": "<p>Encapsulation is the process of bundling the data (attributes) and methods (functions) that operate on the data into a single unit or class. This helps in hiding the internal details of an object and exposing only the necessary information. Abstraction is the process of hiding the complex details and showing only the essential features of an object.</p>\n\n<p>In the `Car` example, the internal details of the engine, such as its power and fuel efficiency, are encapsulated within the `Car` class. The user of the `Car` class only needs to know how to start the engine and not the internal workings of the engine.</p>\n\n<p><strong>Practical Relevance:</strong> Encapsulation and abstraction are key principles in OOP. They help in creating maintainable and scalable code. They also make the code more secure by controlling access to the internal state of an object.</p>"
+            },
+            {
+              "heading": "Introduction to Attributes in Object-Oriented Programming",
+              "body": "<p>Attributes in object-oriented programming (OOP) refer to the properties or characteristics that define an object. They are the internal state of an object and are encapsulated within the object's class. Understanding attributes is crucial for grasping how objects interact and behave within a program.</p>\n<p><strong>Practical Relevance:</strong> Attributes allow objects to maintain their state and behavior, enabling them to perform specific tasks and interact with other objects. For instance, in a banking application, attributes such as account balance and account number define the state of a bank account object.</p>\n<p><strong>Example:</strong> Consider a `Car` class in a car dealership application. Attributes of a `Car` object might include `make`, `model`, `year`, and `color`. These attributes define the characteristics of each car in the dealership.</p>"
+            },
+            {
+              "heading": "Defining Attributes in a Class",
+              "body": "<p>To define attributes in a class, you use the `class` keyword followed by the class name. Inside the class, you use the `class name attribute = value` syntax to assign values to the attributes. For example, in a `Car` class, you might define attributes like this:</p>\n<pre><code>class Car:\n    def __init__(self, make, model, year, color):\n        self.make = make\n        self.model = model\n        self.year = year\n        self.color = color\n</code></pre>\n<p><strong>Practical Relevance:</strong> By defining attributes in a class, you ensure that the object's state is encapsulated and can be accessed and modified through the class methods. This encapsulation helps in maintaining the integrity of the object's state and behavior.</p>\n<p><strong>Example:</strong> In the `Car` class example provided, the `__init__` method initializes the attributes when a new `Car` object is created. This method is automatically called when a new object is instantiated.</p>"
+            },
+            {
+              "heading": "Accessing and Modifying Attributes",
+              "body": "<p>Attributes can be accessed and modified using the dot notation. For example, to access the `make` attribute of a `Car` object, you would use `car.make`. To modify the `make` attribute, you would use `car.make = 'Toyota'`.</p>\n<p><strong>Practical Relevance:</strong> Proper access and modification of attributes are essential for maintaining the integrity of the object's state. It ensures that the object's attributes are correctly set and can be updated as needed.</p>\n<p><strong>Example:</strong> In the `Car` class example, you can access and modify the attributes like this:</p>\n<pre><code>car = Car('Toyota', 'Corolla', 2020, 'blue')\nprint(car.make)  # Output: Toyota\nprint(car.model)  # Output: Corolla\nprint(car.year)   # Output: 2020\nprint(car.color)   # Output: blue\n\n# Modifying attributes\ncar.make = 'Honda'\nprint(car.make)  # Output: Honda\n</code></pre>"
+            },
+            {
+              "heading": "Encapsulation and Attributes",
+              "body": "<p>Encapsulation is a key principle of OOP that involves hiding the internal state of an object and providing a way to interact with the object through its methods. Attributes are encapsulated within the class, and their access is controlled through methods. This helps in maintaining the integrity of the object's state and behavior.</p>\n<p><strong>Practical Relevance:</strong> Encapsulation ensures that the internal state of an object is protected from external interference. It allows for better control over how an object's attributes are accessed and modified, which is crucial for maintaining the object's behavior and state.</p>\n<p><strong>Example:</strong> In the `Car` class example, the attributes like `make`, `model`, `year`, and `color` are encapsulated within the class. The `__init__` method initializes these attributes, and the `make` attribute can only be modified through the `make` method, ensuring that the object's state is correctly set.</p>"
+            },
+            {
+              "heading": "Introduction to Methods",
+              "body": "<p>Methods are functions that are associated with a class and are used to perform specific tasks. They are a fundamental part of object-oriented programming (OOP) and are used to encapsulate functionality within objects. Methods can take parameters, perform operations, and return values. Understanding methods is crucial for writing efficient and organized code in OOP languages like Java, C++, and Python.</p>\n<p><strong>Practical Relevance:</strong> Methods allow for the modular and reusable design of code. They encapsulate functionality, making the code more organized and easier to maintain. For example, in a banking application, methods like `deposit`, `withdraw`, and `checkBalance` encapsulate the logic for handling transactions, making the code more readable and maintainable.</p>"
+            },
+            {
+              "heading": "Method Parameters and Return Values",
+              "body": "<p>Methods can take parameters, which are variables that are passed to the method when it is called. Parameters allow methods to accept data as input and perform operations on it. Methods can also return values, which are the results of the operations performed within the method. The return value can be used by the method caller to continue processing or to display the result to the user.</p>\n<p><strong>Worked Example:</strong> Consider a method in a banking application called `calculateInterest` that takes the principal amount and the interest rate as parameters and returns the interest amount. The method might look like this in Python:</p>\n\n```python\ndef calculateInterest(principal, rate):\n    interest = principal * rate\n    return interest\n``\n<p><strong>Practical Relevance:</strong> Methods with parameters and return values are essential for creating reusable and modular code. They allow for the separation of concerns, making the code more organized and easier to understand. For instance, in a game application, a method might calculate the score based on the player's actions, and the score can be returned to the method caller to update the score display.</p>"
+            },
+            {
+              "heading": "Method Overloading",
+              "body": "<p>Method overloading is a feature in some programming languages where multiple methods can have the same name but different parameters. This allows for the same method name to be used for different operations. However, method overloading is not supported in all programming languages, such as Java and C++. In languages that support it, method overloading can make the code more readable and reduce the need for multiple methods with similar functionality.</p>\n<p><strong>Worked Example:</strong> In a simple calculator application, you might have a method called `calculate` that can take two parameters (for addition and subtraction) or three parameters (for multiplication and division). The method would look like this in Java:</p>\n\n```java\npublic class Calculator {\n    public int calculate(int a, int b) {\n        return a + b;\n    }\n    public double calculate(double a, double b) {\n        return a + b;\n    }\n    public double calculate(double a, double b, double c) {\n        return a * b * c;\n    }\n}\n``\n<p><strong>Practical Relevance:</strong> Method overloading can make the code more readable and reduce the need for multiple methods with similar functionality. It allows for the same method name to be used for different operations, making the code more organized and easier to understand. For example, in a scientific application, a method might calculate the area of a shape based on the number of parameters (e.g., one parameter for a square, two parameters for a rectangle, and three parameters for a triangle).</p>"
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Lafore, R.. (2023). Object-Oriented Programming in C++. Pearson\n- Weiss, M. A.. (2024). Data Structures and Algorithm Analysis in C++. Pearson\n- GeeksforGeeks C++ Programming - https://www.geeksforgeeks.org/c-plus-plus/"
+            }
+          ]
+        },
+        "activity": {
+          "title": "Understanding Classes and Objects in Object-Oriented Programming",
+          "sections": [
+            {
+              "heading": "Introduction to Classes and Objects",
+              "body": "In object-oriented programming (OOP), a **class** is a blueprint for creating objects. It defines the properties (attributes) and methods (functions) that the objects created from the class will have. Let's start by understanding the basic structure of a class and how it differs from procedural programming."
+            },
+            {
+              "heading": "Attributes and Methods",
+              "body": "Attributes are the characteristics or properties of an object, such as its name, age, or location. Methods are the actions or behaviors that an object can perform, like greeting, moving, or changing its state. In OOP, attributes are defined within the class and are accessed through objects. Methods are defined within the class and are called on objects."
+            },
+            {
+              "heading": "Creating a Simple Class",
+              "body": "Let's create a simple class to demonstrate the concepts of attributes and methods. We'll create a class called `Person` that has attributes for `name` and `age`, and a method to display the person's information."
+            },
+            {
+              "heading": "Object-Oriented Programming Principles",
+              "body": "Object-oriented programming (OOP) is based on several key principles: Encapsulation, Abstraction, Inheritance, and Polymorphism. Encapsulation hides the internal details of an object and exposes only the necessary information. Abstraction simplifies complex systems by hiding unnecessary details. Inheritance allows a new class to inherit properties and methods from an existing class. Polymorphism allows objects of different classes to be treated as objects of a common superclass."
+            },
+            {
+              "heading": "Class and Object in Action",
+              "body": "Now, let's create a class `Person` with attributes `name` and `age`, and a method `displayInfo` to print the person's information. We'll create an object of the `Person` class and call the `displayInfo` method on it."
+            },
+            {
+              "heading": "Discussion and Reflection",
+              "body": "Discuss the importance of encapsulation, abstraction, inheritance, and polymorphism in OOP. How do these principles help in designing and maintaining software? Reflect on how you can apply these principles in your future programming projects."
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Lafore, R.. (2023). Object-Oriented Programming in C++. Pearson\n- Weiss, M. A.. (2024). Data Structures and Algorithm Analysis in C++. Pearson\n- GeeksforGeeks C++ Programming - https://www.geeksforgeeks.org/c-plus-plus/"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "course": "IT 209",
+      "week": 8,
+      "ok": false,
+      "seconds": 73,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    },
+    {
+      "course": "WMAD 303-1",
+      "week": 7,
+      "ok": true,
+      "seconds": 337,
+      "writerAttempts": 7,
+      "topics": 4,
+      "topicsCovered": 4,
+      "outcomes": 1,
+      "outcomesCovered": 1,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.9166666666666666,
+      "reportedItems": 6,
+      "activityFollowsPlan": 0.809,
+      "assessmentFollowsPlan": 0,
+      "questions": 0,
+      "keysConsistent": 0,
+      "keys": [],
+      "resourcesListed": 0,
+      "resourcesCarried": 0,
+      "inventedUrls": [],
+      "statementsSupported": 0,
+      "statementsChecked": 119,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "WMAD 303-1 - Week 7: Advanced Web Systems Technologies",
+          "sections": [
+            {
+              "heading": "Introduction to Context API",
+              "body": "<p>The Context API in React is a mechanism for sharing data that does not naturally flow through function components. It is particularly useful for sharing data that is not a prop of a component hierarchy, such as the current theme or user settings. The Context API allows you to create a context, provide a value for that context, and then consume that value in any descendant component.</p>\n<p><strong>Practical Relevance:</strong> Context API is essential for managing state and props in a way that is more efficient and less prone to errors compared to traditional props and state management. It is especially useful in large applications where state needs to be shared across multiple components without passing props through the component tree.</p>\n<p><strong>Example:</strong> Consider a scenario where you have a user interface that needs to display different themes based on the user's preference. Instead of passing the theme prop through every component, you can use the Context API to share the theme state.</p>"
+            },
+            {
+              "heading": "Creating and Consuming Context",
+              "body": "<p>To create a context, you use the `createContext` function, which returns a `Context` object. This object has a `Provider` component and a `Consumer` component. The `Provider` component is used to provide the context value to its children, and the `Consumer` component is used to consume the context value.</p>\n<p><strong>Example:</strong> Let's create a context for the user theme preference.</p>\n\n```jsx\n// Import createContext from react\nimport React, { createContext, useContext, useState, useEffect } from 'react';\n\n// Create the context\nconst ThemeContext = createContext();\n\n// Create the provider component\nfunction ThemeProvider({ children }) {\n  const [theme, setTheme] = useState('light');\n\n  useEffect(() => {\n    // Logic to determine the theme\n  }, []);\n\n  return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>\n}\n\n// Create the consumer component\nfunction useTheme() {\n  const context = useContext(ThemeContext);\n  return context;\n}\n\nexport { ThemeProvider, useTheme };\n``\n\n<p><strong>Practical Relevance:</strong> By using the Context API, you can decouple the theme logic from the components that need to use it, making the code cleaner and more maintainable.</p>"
+            },
+            {
+              "heading": "Using Context in Components",
+              "body": "<p>Once you have created a context, you can use the `Consumer` component to consume the context value in any descendant component. The `Consumer` component will automatically render the `Provider` component that is closest to it in the component tree, allowing you to access the context value.</p>\n<p><strong>Example:</strong> Let's use the `useTheme` hook to consume the theme context in a component that needs to display the current theme.</p>\n\n```jsx\nimport React, { useContext } from 'react';\nimport { useTheme } from './ThemeContext';\n\nfunction ThemeDisplay() {\n  const { theme } = useContext(useTheme);\n  return <div>Current theme: {theme}</div>\n}\n\nexport default ThemeDisplay;\n``\n\n<p><strong>Practical Relevance:</strong> This approach ensures that the component that needs to display the theme does not need to pass the theme prop through the component tree, making the code cleaner and more maintainable.</p>"
+            },
+            {
+              "heading": "Introduction to useReducer",
+              "body": "<p>useReducer is a higher-order function in React that allows you to manage complex state in a predictable and efficient way. It is particularly useful when your component has multiple independent state variables that can be updated by different types of actions.</p>\n<p>Unlike useState, which is used for simple state management, useReducer is designed for managing complex state where multiple state variables can be updated by different types of actions. This makes it a powerful tool for handling more intricate state logic in your React applications.</p>\n<p><strong>Practical Relevance:</strong> useReducer is especially useful when you have a component that needs to handle multiple state updates that are not directly related to each other. For example, a counter component that can be incremented or decremented independently of another state variable that tracks the visibility of a modal.</p>"
+            },
+            {
+              "heading": "Creating a useReducer Hook",
+              "body": "<p>To use useReducer, you first need to define an action creator function that will be used to dispatch actions to the reducer. This function will be passed to the useReducer hook as the second argument.</p>\n<p>Here is an example of how to create a useReducer hook for managing a counter and a modal state:</p>\n\n```javascript\nimport { useReducer } from 'react';\n\nconst reducer = (state, action) => {\n  switch (action.type) {\n    case 'INCREMENT_MODAL':\n      return { ...state, modalVisible: true, counter: state.counter + 1 };\n    case 'DECREMENT_MODAL':\n      return { ...state, modalVisible: false, counter: state.counter - 1 };\n    case 'INCREMENT_COUNTER':\n      return { ...state, counter: state.counter + 1 };\n    case 'DECREMENT_COUNTER':\n      return { ...state, counter: state.counter - 1 };\n    default:\n      return state;\n  }\\n};\n\nconst CounterModal = () => {\n  const [state, dispatch] = useReducer(reducer, { counter: 0, modalVisible: false });\n  return (\n    <div>\n      <button onClick={() => dispatch({ type: 'INCREMENT_MODAL' })}>Show Modal</button>\n      <button onClick={() => dispatch({ type: 'DECREMENT_MODAL' })}>Hide Modal</button>\n      <button onClick={() => dispatch({ type: 'INCREMENT_COUNTER' })}>Increment Counter</button>\n      <button onClick={() => dispatch({ type: 'DECREMENT_COUNTER' })}>Decrement Counter</button>\n      <p>Counter: {state.counter}</p>\n      {state.modalVisible && <p>Modal is Visible</p>}\n    </div>\n  );\n};\n```\n\n<p>In this example, the CounterModal component uses useReducer to manage the state of a counter and a modal. The reducer function handles the different types of actions that can be dispatched to update the state. The dispatch function is used to trigger state updates.</p>"
+            },
+            {
+              "heading": "Handling Complex State with useReducer",
+              "body": "<p>useReducer is particularly useful when you have a component that needs to handle multiple state variables that can be updated by different types of actions. For example, a component that manages a shopping cart with items that can be added, removed, or updated.</p>\n<p>Here is an example of how to use useReducer to manage a shopping cart:</p>\n\n```javascript\nimport { useReducer } from 'react';\n\nconst reducer = (state, action) => {\n  switch (action.type) {\n    case 'ADD_ITEM':\n      return { ...state, items: [...state.items, action.item] };\n    case 'REMOVE_ITEM':\n      return { ...state, items: state.items.filter(item => item.id !== action.id) };\n    case 'UPDATE_ITEM':\n      return { ...state, items: state.items.map(item => item.id === action.id ? { ...item, ...action.updates } : item) };\n    default:\n      return state;\n  }\\n};\n\nconst ShoppingCart = () => {\n  const [state, dispatch] = useReducer(reducer, { items: [] });\n  return (\n    <div>\n      <button onClick={() => dispatch({ type: 'ADD_ITEM', item: { id: 1, name: 'Item 1', price: 10 } })}>Add Item 1</button>\n      <button onClick={() => dispatch({ type: 'ADD_ITEM', item: { id: 2, name: 'Item 2', price: 20 } })}>Add Item 2</button>\n      <button onClick={() => dispatch({ type: 'REMOVE_ITEM', id: 1 })}>Remove Item 1</button>\n      <button onClick={() => dispatch({ type: 'UPDATE_ITEM', id: 2, updates: { price: 25 } })}>Update Item 2 Price</button>\n      <p>Total: ${state.items.reduce((total, item) => total + item.price, 0)}</p>\n    </div>\n  );\n};\n```\n\n<p>In this example, the ShoppingCart component uses useReducer to manage the state of a shopping cart. The reducer function handles the different types of actions that can be dispatched to update the state. The dispatch function is used to trigger state updates.</p>"
+            },
+            {
+              "heading": "Best Practices for useReducer",
+              "body": "<p>useReducer is a powerful tool for managing complex state in React applications, but it's important to use it correctly to ensure that your code is maintainable and efficient. Here are some best practices to keep in mind:</p>\n<ul>\n  <li><strong>Use a single reducer function:</strong> Each reducer function should handle a single type of action. This makes it easier to understand and maintain the code.</li>\n  <li><strong>Use a single dispatch function:</strong> Each component that uses useReducer should have its own dispatch function. This ensures that the state is not shared between components and makes it easier to reason about the state.</li>\n  <li><strong>Use the state as the return value:</strong> The reducer function should return a new state object. This ensures that the state is immutable and makes it easier to reason about the state.</li>\n  <li><strong>Use the state as the return value:</strong> The reducer function should return a new state object. This ensures that the state is immutable and makes it easier to reason about the state.</li>\n</ul>"
+            },
+            {
+              "heading": "Practical Example: Managing a Shopping Cart",
+              "body": "<p>Let's create a practical example to demonstrate how to use useReducer to manage a shopping cart. We'll create a component that allows users to add, remove, and update items in the cart.</p>\n\n```javascript\nimport { useReducer } from 'react';\n\nconst reducer = (state, action) => {\n  switch (action.type) {\n    case 'ADD_ITEM':\n      return { ...state, items: [...state.items, action.item] };\n    case 'REMOVE_ITEM':\n      return { ...state, items: state.items.filter(item => item.id !== action.id) };\n    case 'UPDATE_ITEM':\n      return { ...state, items: state.items.map(item => item.id === action.id ? { ...item, ...action.updates } : item) };\n    default:\n      return state;\n  }\\n};\n\nconst ShoppingCart = () => {\n  const [state, dispatch] = useReducer(reducer, { items: [] });\n  return (\n    <div>\n      <button onClick={() => dispatch({ type: 'ADD_ITEM', item: { id: 1, name: 'Item 1', price: 10 } })}>Add Item 1</button>\n      <button onClick={() => dispatch({ type: 'ADD_ITEM', item: { id: 2, name: 'Item 2', price: 20 } })}>Add Item 2</button>\n      <button onClick={() => dispatch({ type: 'REMOVE_ITEM', id: 1 })}>Remove Item 1</button>\n      <button onClick={() => dispatch({ type: 'UPDATE_ITEM', id: 2, updates: { price: 25 } })}>Update Item 2 Price</button>\n      <p>Total: ${state.items.reduce((total, item) => total + item.price, 0)}</p>\n    </div>\n  );\n};\n```\n\n<p>In this example, we create a ShoppingCart component that uses useReducer to manage the state of a shopping cart. The reducer function handles the different types of actions that can be dispatched to update the state. The dispatch function is used to trigger state updates.</p>"
+            },
+            {
+              "heading": "Exercise: Implementing useReducer in a Shopping Cart",
+              "body": "<p>Now that you've seen how to use useReducer to manage a shopping cart, let's practice implementing it in a real-world scenario. Implement the ShoppingCart component using useReducer to manage the state of a shopping cart. The cart should allow users to add, remove, and update items.</p>\n\n<p><strong>Instructions:</strong></p>\n<ul>\n  <li>Create a reducer function that handles the different types of actions that can be dispatched to update the state.</li>\n  <li>Create a dispatch function that will be used to trigger state updates.</li>\n  <li>Use the reducer and dispatch functions to manage the state of the shopping cart.</li>\n</ul>"
+            },
+            {
+              "heading": "Conclusion",
+              "body": "<p>useReducer is a powerful tool for managing complex state in React applications. By using a single reducer function, a single dispatch function, and an immutable state, you can ensure that your code is maintainable and efficient. In this lesson, you learned how to use useReducer to manage a shopping cart and how to implement it in a real-world scenario.</p>\n<p>As you continue to work with React, you'll find useReducer to be a valuable tool for managing complex state in your applications.</p>"
+            },
+            {
+              "heading": "Introduction to Custom Hooks",
+              "body": "<p>Custom Hooks in React are reusable pieces of logic that can be imported and used in functional components. They allow developers to extract common functionality into a reusable hook, making components more modular and easier to maintain. Custom Hooks are particularly useful for managing state and side effects in a functional programming paradigm.</p>\n<p>For example, a custom hook might be used to fetch data from an API, or to handle user authentication state. This hook can be used in multiple components without duplicating the logic.</p>"
+            },
+            {
+              "heading": "Creating a Custom Hook",
+              "body": "<p>To create a custom hook, you define a function that returns an object with a `use` method. This method can be called within a functional component to access the custom hook's functionality. The custom hook can also have its own state and side effects, just like a regular React component.</p>\n<p>Here is an example of a custom hook that fetches data from an API:</p>\n\n```javascript\nimport { useState, useEffect } from 'react';\n\nfunction useFetchData(url) {\n  const [data, setData] = useState(null);\n  const [loading, setLoading] = useState(true);\n  const [error, setError] = useState(null);\n\n  useEffect(() => {\n    const fetchData = async () => {\n      try {\n        const response = await fetch(url);\n        const result = await response.json();\n        setData(result);\n      } catch (error) {\n        setError(error);\n      }\n      setLoading(false);\n    };\n    fetchData();\n  }, [url]);\n\n  return { data, loading, error, fetchData }; // fetchData is optional if you don't need to call it directly\n}\n```\n\n<p>This custom hook, `useFetchData`, takes a URL as an argument and returns an object with the fetched data, a loading state, an error state, and a `fetchData` method for making the API call.</p>"
+            },
+            {
+              "heading": "Using Custom Hooks in Components",
+              "body": "<p>Once you have created a custom hook, you can use it in any functional component by importing and calling the `useFetchData` hook. The hook will manage the state and side effects for you, making your component more focused on its own logic.</p>\n\n<p>Here is an example of how to use the `useFetchData` hook in a functional component:</p>\n\n```javascript\nimport useFetchData from './useFetchData';\n\nfunction MyComponent() {\n  const { data, loading, error, fetchData } = useFetchData('(link removed: not listed in the syllabus)');\n\n  if (loading) {\n    return <p>Loading...</p>\n  }\n  if (error) {\n    return <p>Error: {error.message}</p>\n  }\n\n  return <div>\n    {data.map(item => <div key={item.id}>{item.name}</div>)}\n  </div>\n}\n```\n\n<p>In this example, the `useFetchData` hook is imported and used in the `MyComponent` functional component. The component checks for loading, error, and data states and renders the appropriate UI. The `fetchData` method is not used in this example, but it can be called to fetch new data if needed.</p>"
+            },
+            {
+              "heading": "Best Practices for Custom Hooks",
+              "body": "<p>Custom Hooks should be used sparingly and only when necessary. Overusing custom hooks can make your code harder to understand and maintain. It's important to keep the logic within the custom hook focused and clear.</p>\n<p>Custom Hooks should be reusable and not tied to specific components. They should be designed to be used in multiple components, making your code more modular and easier to reuse.</p>\n<p>Custom Hooks should be named descriptively and follow the naming conventions of React hooks. This makes it easier for other developers to understand and use your custom hooks.</p>\n<p>Custom Hooks should be tested individually to ensure they work as expected. This can be done using Jest and React Testing Library.</p>"
+            },
+            {
+              "heading": "Advanced Custom Hooks: State Management and Side Effects",
+              "body": "<p>Custom Hooks can be used to manage state and side effects in a functional programming paradigm. This can be particularly useful for managing complex state and side effects that are not easily handled by React's built-in hooks.</p>\n<p>For example, a custom hook might be used to manage a global state that is shared across multiple components. This can be done by using the `useState` and `useEffect` hooks within the custom hook.</p>\n\n<p>Here is an example of a custom hook that manages a global state:</p>\n\n```javascript\nfunction useGlobalState(initialState) {\n  const [state, setState] = useState(initialState);\n\n  useEffect(() => {\n    // Side effects can be added here, such as fetching data from an API\n  }, []);\n\n  return { state, setState };\n}\n```\n\n<p>This custom hook, `useGlobalState`, takes an initial state as an argument and returns an object with the current state and a `setState` method for updating the state. The custom hook can also have its own side effects, such as fetching data from an API.</p>"
+            },
+            {
+              "heading": "Custom Hooks and Higher-Order Components (HOCs)",
+              "body": "<p>Custom Hooks can be used in conjunction with Higher-Order Components (HOCs) to create more complex and reusable components. HOCs can be used to wrap functional components and add custom logic, such as state management or side effects, to the component.</p>\n<p>Here is an example of a custom hook that wraps a functional component with a custom HOC:</p>\n\n```javascript\nfunction withCustomHook(Component) {\n  return function CustomHookComponent(props) {\n    const [state, setState] = useState(initialState);\n\n    useEffect(() => {\n      // Side effects can be added here, such as fetching data from an API\n    }, []);\n\n    return <Component {...props} state={state} setState={setState} />;\n  };\n}\n```\n\n<p>In this example, the `withCustomHook` custom hook wraps a functional component with a custom HOC. The custom HOC adds custom state and side effects to the component, making it more complex and reusable.</p>"
+            },
+            {
+              "heading": "Custom Hooks and Composition",
+              "body": "<p>Custom Hooks can be used in conjunction with composition to create more complex and reusable components. Composition allows you to combine multiple components to create a new, more complex component. Custom Hooks can be used as a part of the composition to add custom logic and state management to the component.</p>\n<p>Here is an example of a custom hook that is used in a composition to create a more complex component:</p>\n\n```javascript\nfunction useCustomHook(Component) {\n  const [state, setState] = useState(initialState);\n\n  useEffect(() => {\n    // Side effects can be added here, such as fetching data from an API\n  }, []);\n\n  return { state, setState };\n}\n\nfunction MyComponent() {\n  const { state, setState } = useCustomHook();\n\n  return <Component state={state} setState={setState} />;\n}\n```\n\n<p>In this example, the `useCustomHook` custom hook is used in a composition to create a more complex component. The custom hook adds custom state and side effects to the component, making it more complex and reusable.</p>"
+            },
+            {
+              "heading": "Conclusion",
+              "body": "<p>Custom Hooks are a powerful tool for managing state and side effects in a functional programming paradigm. They allow developers to extract common functionality into reusable hooks, making components more modular and easier to maintain. Custom Hooks should be used sparingly and only when necessary, and they should be designed to be reusable and follow best practices.</p>\n<p>Custom Hooks can be used in conjunction with Higher-Order Components (HOCs) and composition to create more complex and reusable components. They can be used to manage state and side effects, and they can be tested individually to ensure they work as expected.</p>"
+            },
+            {
+              "heading": "Introduction to Memoization",
+              "body": "<p>Memoization is a technique used to optimize the performance of functions by caching the results of expensive function calls and returning the cached result when the same inputs occur again. This is particularly useful in React applications where rendering can be expensive and frequent, especially when dealing with complex components or data fetching.</p>\n<p>In React, memoization can be applied to components to prevent unnecessary re-renders. This is especially important when dealing with data fetching or complex state management, where re-rendering can lead to performance issues.</p>"
+            },
+            {
+              "heading": "Practical Example: Memoizing a Fetch Function",
+              "body": "<p>Consider a scenario where you have a React component that fetches data from an API and displays it in a list. If the API call is expensive and the data is not frequently changing, memoization can be used to cache the API response and avoid unnecessary fetches.</p>\n<p>Here's a practical example of how to memoize a fetch function in a React component:</p>\n\n```javascript\nimport React, { useState, useEffect } from 'react';\n\nfunction DataList() {\n  const [data, setData] = useState([]);\n  const [loading, setLoading] = useState(true);\n  const [error, setError] = useState(null);\n\n  useEffect(() => {\n    const fetchData = async () => {\n      try {\n        const response = await fetch('(link removed: not listed in the syllabus)');\n        const json = await response.json();\n        setData(json); // Update state with fetched data\n      } catch (error) {\n        setError(error);\n      }\n      setLoading(false);\n    };\n    fetchData();\n  }, []);\n\n  return (\n    <div>\n      {loading && <p>Loading...</p>}\n      {error && <p>Error: {error.message}</p>}\n      {!loading && !error && data.map(item => <div key={item.id}>{item.name}</div>)}\n    </div>\n  );\n}\n\nexport default DataList;\n```\n\n<p>In this example, the `fetchData` function is wrapped in `useEffect` to ensure it only runs once when the component mounts. The `setData` function is used to update the component's state with the fetched data. The `useMemo` hook can also be used to memoize the `fetchData` function, ensuring that it is only called once with the same arguments.</p>"
+            },
+            {
+              "heading": "Memoizing a Component",
+              "body": "<p>Memoization can also be applied to React components to prevent unnecessary re-renders. This is particularly useful when the component's props are immutable or when the component's state does not change frequently.</p>\n<p>Here's an example of how to memoize a React component using the `React.memo` higher-order component:</p>\n\n```javascript\nimport React, { useState } from 'react';\n\nfunction MyComponent({ name }) {\n  return <div>{name}</div>;\n}\n\nconst MemoizedComponent = React.memo(MyComponent);\n\nexport default MemoizedComponent;\n```\n\n<p>In this example, the `MyComponent` function is wrapped in `React.memo`, which will only re-render the component when the `name` prop changes. This can help improve the performance of the component by avoiding unnecessary re-renders.</p>"
+            },
+            {
+              "heading": "Advanced Memoization Techniques",
+              "body": "<p>There are several advanced techniques for memoization in React, including using `useMemo` and `useCallback` hooks, and custom memoization functions. These techniques can be used to optimize the performance of complex React applications.</p>\n<p>Here's an example of how to use the `useMemo` hook to memoize a function that calculates a complex value based on the component's props:</p>\n\n```javascript\nimport React, { useState, useMemo } from 'react';\n\nfunction ComplexComponent({ value }) {\n  const [result, setResult] = useState(null);\n\n  const calculateResult = useMemo(() => {\n    const result = value * 2; // Complex calculation\n    setResult(result);\n    return result;\n  }, [value]);\n\n  return <div>{result}</div>;\n}\n\nexport default ComplexComponent;\n```\n\n<p>In this example, the `calculateResult` function is memoized using the `useMemo` hook, ensuring that it is only called once with the same arguments. This can help improve the performance of the component by avoiding unnecessary calculations.</p>"
+            },
+            {
+              "heading": "Memoization in Production",
+              "body": "<p>Memoization is a powerful technique for optimizing the performance of React applications. However, it's important to use memoization judiciously and only when necessary. Overuse of memoization can lead to unnecessary re-renders and increased memory usage.</p>\n<p>Here's an example of how to use memoization in a production-ready React application:</p>\n\n```javascript\nimport React, { useState, useEffect } from 'react';\n\nfunction DataList() {\n  const [data, setData] = useState([]);\n  const [loading, setLoading] = useState(true);\n  const [error, setError] = useState(null);\n\n  useEffect(() => {\n    const fetchData = async () => {\n      try {\n        const response = await fetch('(link removed: not listed in the syllabus)');\n        const json = await response.json();\n        setData(json); // Update state with fetched data\n      } catch (error) {\n        setError(error);\n      }\n      setLoading(false);\n    };\n    fetchData();\n  }, []);\n\n  return (\n    <div>\n      {loading && <p>Loading...</p>}\n      {error && <p>Error: {error.message}</p>}\n      {!loading && !error && data.map(item => <div key={item.id}>{item.name}</div>)}\n    </div>\n  );\n}\n\nexport default DataList;\n```\n\n<p>In this example, the `fetchData` function is wrapped in `useEffect` to ensure it only runs once when the component mounts. The `setData` function is used to update the component's state with the fetched data. The `useMemo` hook is used to memoize the `fetchData` function, ensuring that it is only called once with the same arguments. This helps to optimize the performance of the component by avoiding unnecessary fetches.</p>"
+            },
+            {
+              "heading": "References",
+              "body": "No references are listed for this week in the syllabus, and no knowledge-library passage was used. Add the week’s references before publishing."
+            }
+          ]
+        },
+        "activity": {
+          "title": "Advanced React Application Development Workshop",
+          "sections": [
+            {
+              "heading": "Section 1: Context API and useReducer",
+              "body": "In this section, you will work on a React application that utilizes the Context API and the useReducer hook to manage complex state. Your task is to create a simple application that displays a list of items, each with a unique identifier. The list should be sortable and filterable. Use the Context API to manage the list of items and the useReducer hook to handle the sorting and filtering logic. Your application should also include a custom hook that fetches data from an API and updates the state accordingly. The custom hook should be reusable across different parts of the application. Finally, apply memoization to optimize the rendering of the list items."
+            },
+            {
+              "heading": "Section 2: Custom Hooks",
+              "body": "In this section, you will create a custom hook that fetches data from an API and updates the state of a component. The custom hook should be reusable across different parts of the application. You will also create a custom hook that handles the state of a modal component, including opening and closing the modal and updating the state based on user interactions. Your custom hooks should be designed to be reusable and maintainable."
+            },
+            {
+              "heading": "Section 3: Memoization",
+              "body": "In this section, you will apply memoization to optimize the rendering of components in your application. You will create a custom hook that uses the `useMemo` hook to memoize the result of a function that calculates a complex value. The custom hook should be reusable and should be used in components that render frequently. You will also apply the `useCallback` hook to memoize the result of a function that returns a function, which is used in a component to handle a button click event."
+            },
+            {
+              "heading": "Section 4: Problem-solving",
+              "body": "You will work on a real-world problem where you need to create a scalable React application. The application should include features such as sorting, filtering, and fetching data from an API. You will need to use the Context API, useReducer, custom hooks, and memoization to achieve this. Your application should be well-organized, modular, and maintainable. You will also need to ensure that your application is optimized for performance and handles edge cases gracefully."
+            },
+            {
+              "heading": "Section 5: Submission",
+              "body": "Submit your completed React application, including all custom hooks and memoization optimizations. Your submission should include a README file that explains the purpose and usage of each custom hook and memoization optimization. Your submission should also include a brief explanation of how you used the Context API, useReducer, and memoization to achieve the desired functionality in your application."
+            },
+            {
+              "heading": "Section 6: Review Criteria",
+              "body": "Your submission will be reviewed based on the following criteria:\n1. **Functionality**: Does the application correctly implement the required features (sorting, filtering, fetching data, etc.)?\n2. **Modularity**: Are the custom hooks and memoization optimizations reusable and maintainable?\n3. **Performance**: Is the application optimized for performance and does it handle edge cases gracefully?\n4. **Documentation**: Is the README file clear and comprehensive, explaining the purpose and usage of each custom hook and memoization optimization?"
+            },
+            {
+              "heading": "References",
+              "body": "No references are listed for this week in the syllabus, and no knowledge-library passage was used. Add the week’s references before publishing."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "course": "CP 2",
+      "week": 1,
+      "ok": true,
+      "seconds": 218,
+      "writerAttempts": 5,
+      "topics": 3,
+      "topicsCovered": 3,
+      "outcomes": 1,
+      "outcomesCovered": 1,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.7,
+      "reportedItems": 5,
+      "activityFollowsPlan": 0.306,
+      "assessmentFollowsPlan": 0,
+      "questions": 0,
+      "keysConsistent": 0,
+      "keys": [],
+      "resourcesListed": 0,
+      "resourcesCarried": 0,
+      "inventedUrls": [
+        "https://standards.ieee.org/",
+        "https://standards.ieee.org/"
+      ],
+      "statementsSupported": 0,
+      "statementsChecked": 90,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "CP 2 - Week 1: Capstone Project 2",
+          "sections": [
+            {
+              "heading": "Understanding Stakeholders",
+              "body": "<p>Stakeholders are individuals or groups who can be affected by, or can affect, the project's outcomes. They include project team members, clients, suppliers, investors, and the general public. Understanding stakeholders is crucial for effective project management as it helps in identifying their needs, expectations, and potential impacts on the project.</p>\n<p><strong>Example:</strong> In a software development project, stakeholders might include the development team, the client (who will use the software), the IT department (who will support the software), and the marketing team (who will promote the software).</p>"
+            },
+            {
+              "heading": "Identifying Stakeholders",
+              "body": "<p>To identify stakeholders, consider the project's objectives, the project team, and the project's impact. Use tools like the stakeholder register to document stakeholders and their roles. The stakeholder register helps in prioritizing stakeholders based on their influence and interest in the project.</p>\n<p><strong>Worked Example:</strong> For a software development project, the stakeholders might include:</p>\n<ul>\n  <li>Development Team: Leads the project and implements the software.</li>\n  <li>Client: The end-user of the software.</li>\n  <li>IT Department: Manages the software's technical aspects.</li>\n  <li>Marketing Team: Promotes the software to potential users.</li>\n</ul>\n<p><strong>Task:</strong> Create a stakeholder register for a hypothetical project. List the stakeholders and their roles. Prioritize them based on their influence and interest in the project.</p>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input",
+              "body": "<p>Gathering stakeholder input is essential for understanding their needs and expectations. This can be done through meetings, surveys, interviews, or focus groups. The goal is to ensure that all stakeholders' voices are heard and their needs are addressed in the project plan.</p>\n<p><strong>Example:</strong> In a construction project, stakeholders might include the construction team, the client, the architect, and the environmental agency. Gathering input from these stakeholders ensures that the project meets all regulatory requirements and the client's needs.</p>\n<p><strong>Worked Example:</strong> Conduct a stakeholder meeting for a software development project. Prepare a list of questions to gather input from the stakeholders. Record the meeting notes and analyze the feedback to identify key issues and opportunities.</p>"
+            },
+            {
+              "heading": "Introduction to User Stories",
+              "body": "<p>User stories are a key component in gathering stakeholder input and defining project requirements for the Capstone Project 2. They are concise, non-technical descriptions of a feature or capability from the perspective of a person who will use the system. This section will help you understand how to write effective user stories and how they fit into the project planning process.</p>\n<p><strong>Practical Relevance:</strong> User stories are crucial for ensuring that the project aligns with the needs and expectations of all stakeholders, including end-users, developers, and project managers. They provide a clear and concise way to communicate project requirements and can help prevent misunderstandings and scope creep.</p>"
+            },
+            {
+              "heading": "Writing Effective User Stories",
+              "body": "<p>To write effective user stories, it's important to follow a simple format: As a [type of user], I want [a specific goal] so that [a reason or benefit]. This format ensures that the user stories are clear, concise, and focused on the needs of the end-user.</p>\n<p><strong>Worked Example:</strong> As a student, I want to be able to track my grades in real-time so that I can stay informed about my academic progress.</p>\n<p><strong>Learner Practice:</strong> Write a user story for a feature you think would be useful for a typical user of the Capstone Project 2 system. Share your story with a partner and have them critique it for clarity and focus.</p>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input",
+              "body": "<p>Effective user stories are the result of gathering input from various stakeholders. This section will guide you on how to conduct interviews, surveys, and focus groups to gather detailed information about the needs and expectations of different user groups.</p>\n<p><strong>Practical Relevance:</strong> Gathering stakeholder input is essential for creating a comprehensive and realistic project plan. It helps ensure that the project meets the needs of all stakeholders and avoids potential conflicts or misunderstandings.</p>"
+            },
+            {
+              "heading": "Example of User Story Gathering",
+              "body": "<p><strong>Worked Example:</strong> Conduct a 15-minute interview with a typical user of the Capstone Project 2 system. Ask them about their experience with similar systems, what features they would like to see, and how they would use the system. Record their responses and use them to refine your user stories.</p>\n<p><strong>Learner Practice:</strong> Conduct a 10-minute interview with a friend or colleague who uses a system similar to the Capstone Project 2. Write down their responses and use them to create a user story. Share your story with a partner and have them critique it for clarity and focus.</p>"
+            },
+            {
+              "heading": "Reviewing and Refining User Stories",
+              "body": "<p>After gathering stakeholder input, it's important to review and refine your user stories to ensure they are clear, concise, and aligned with the project goals. This section will guide you on how to do this effectively.</p>\n<p><strong>Practical Relevance:</strong> Reviewing and refining user stories helps to maintain a focus on the needs of the end-user and ensures that the project stays on track. It also helps to identify any gaps or inconsistencies in the project requirements.</p>"
+            },
+            {
+              "heading": "Example of User Story Review and Refinement",
+              "body": "<p><strong>Worked Example:</strong> Review the user story you wrote in the previous section. Identify any areas where the story could be clearer or more specific. Refine the story to make it more focused and aligned with the project goals. Share your refined story with a partner and have them critique it for clarity and focus.</p>\n<p><strong>Learner Practice:</strong> Review the user story you wrote in the previous section. Identify any areas where the story could be clearer or more specific. Refine the story to make it more focused and aligned with the project goals. Share your refined story with a partner and have them critique it for clarity and focus.</p>"
+            },
+            {
+              "heading": "Conclusion",
+              "body": "<p>By understanding and effectively using user stories, you can ensure that the Capstone Project 2 aligns with the needs and expectations of all stakeholders. This will help you deliver a complete, tested, and deployed software solution that meets the needs of the end-user.</p>\n<p><strong>Next Steps:</strong> Continue to refine and review your user stories as you gather more stakeholder input. Use the user stories to guide the development of the project proposal and to communicate your project plan to stakeholders.</p>"
+            },
+            {
+              "heading": "Understanding Use Case Diagrams",
+              "body": "<p>Use Case Diagrams are graphical representations used in software engineering to model interactions between actors and use cases. They are a key tool in project management, especially when defining project requirements and gathering stakeholder input. The diagram consists of actors, use cases, and the relationships between them. Actors are the entities that interact with the system, and use cases are the functionalities that actors request from the system.</p>\n<p><strong>Example:</strong> In a project to develop a new online booking system for a hotel, the actors could be customers, hotel staff, and the system itself. The use cases could include booking a room, checking room availability, and canceling a reservation. The diagram would show how these actors interact with the system to perform these use cases.</p>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input Using Use Case Diagrams",
+              "body": "<p>Use Case Diagrams are not just for internal project planning; they can also be used to gather input from stakeholders. By creating a Use Case Diagram, stakeholders can visualize the system and understand the system's functionalities. This can help in identifying any gaps or issues in the system's design.</p>\n<p><strong>Example:</strong> In a project to develop a new e-commerce platform, the stakeholders could include customers, suppliers, and the system itself. The Use Case Diagram would show how these stakeholders interact with the system to perform functionalities such as placing an order, viewing product details, and managing inventory. This can help in understanding the stakeholders' needs and expectations.</p>"
+            },
+            {
+              "heading": "Creating a Use Case Diagram for a Capstone Project",
+              "body": "<p>For a capstone project, Use Case Diagrams are essential for defining project requirements and gathering stakeholder input. The diagram should include all the key stakeholders and their interactions with the system. This can help in ensuring that the project meets the needs of all stakeholders and is aligned with the project goals.</p>\n<p><strong>Worked Example:</strong> In a capstone project to develop a new mobile app for a fitness club, the stakeholders could include members, trainers, and the system itself. The Use Case Diagram would show how these stakeholders interact with the system to perform functionalities such as tracking workouts, scheduling sessions, and managing memberships. This can help in understanding the stakeholders' needs and expectations and ensure that the project is aligned with the project goals.</p>"
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Pressman, R.. (2024). Software Engineering: A Practitioner's Approach. McGraw-Hill\n- IEEE Software Engineering Standards - https://standards.ieee.org/"
+            }
+          ]
+        },
+        "activity": {
+          "title": "Stakeholder Analysis and User Stories Workshop",
+          "sections": [
+            {
+              "heading": "Introduction to Stakeholder Analysis",
+              "body": "In the previous weeks, we've covered the basics of user stories and use case diagrams. Today, we'll delve deeper into stakeholder analysis, which is crucial for understanding the diverse needs and expectations of various groups involved in our project. Stakeholders can include users, developers, project managers, and external partners. Let's start by identifying the key stakeholders in our project and their primary concerns. This will help us tailor our user stories and use case diagrams to meet their needs effectively."
+            },
+            {
+              "heading": "Stakeholder Identification and Mapping",
+              "body": "Let's begin by listing all the stakeholders in our project. Think about who will be directly or indirectly affected by our software solution. For example, users might include end-users, while developers might include our team members. Project managers and external partners might include clients, investors, or regulatory bodies. Once we have a list, we can map out their roles and primary concerns. This will help us prioritize our user stories and use case diagrams."
+            },
+            {
+              "heading": "User Stories and Use Case Diagrams",
+              "body": "Now that we have a clear understanding of our stakeholders, let's move on to creating user stories and use case diagrams. User stories are concise descriptions of a feature from the perspective of a stakeholder. They should be written in the form of a sentence, starting with the stakeholder's name and ending with a statement of the feature. For example, 'As a user, I want to be able to log in to the system so I can access my account.' Use case diagrams, on the other hand, visually represent the interactions between actors (stakeholders) and the system. They help us map out the flow of events and the interactions between different parts of the system."
+            },
+            {
+              "heading": "Group Activity: Stakeholder Analysis and User Stories",
+              "body": "Now, let's work in groups to identify the stakeholders and create user stories for our project. Each group will have a chance to present their findings and user stories to the class. This will help us gather diverse perspectives and ensure that we cover all important aspects of our project. After the presentations, we'll discuss and refine our user stories and use case diagrams based on the feedback."
+            },
+            {
+              "heading": "Discussion on Stakeholder Priorities",
+              "body": "Once we have our user stories and use case diagrams, we need to prioritize them based on the stakeholders' needs. Some stakeholders might have more critical needs than others. For instance, if our project is for a client who is heavily regulated, their needs might take precedence over other stakeholders. Let's discuss how we can balance the needs of different stakeholders and ensure that our project meets the most critical requirements."
+            },
+            {
+              "heading": "Conclusion and Next Steps",
+              "body": "In today's session, we've identified key stakeholders and created user stories and use case diagrams. We've also discussed how to prioritize these based on stakeholder needs. For next week, we'll continue refining our project proposal and begin working on the actual implementation. Remember, stakeholder analysis is a continuous process and will evolve as we gather more information and feedback."
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Pressman, R.. (2024). Software Engineering: A Practitioner's Approach. McGraw-Hill\n- IEEE Software Engineering Standards - https://standards.ieee.org/"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "course": "IT 102",
+      "week": 7,
+      "ok": false,
+      "seconds": 133,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-10-01T16:08:35.405Z",
+  "generatedAt": "2026-12-02T02:59:12.505Z",
   "environment": {
     "node": "v24.13.0",
     "onnxThreads": 4,
     "embedding": "all-MiniLM-L6-v2 (ONNX int8)",
     "reranker": "ms-marco-MiniLM-L-6-v2 (ONNX int8)",
     "vectorStore": "PGlite + pgvector + Postgres full-text",
-    "generationModel": "qwen2.5:1.5b"
+    "generationModel": "qwen2.5:3b"
   },
   "corpus": [
     {
@@ -25,46 +25,46 @@
       "stages": [
         {
           "name": "extract",
-          "ms": 533,
+          "ms": 737,
           "detail": "PDF read in an isolated worker (256 MB heap, 30 s, empty environment); 19 pages."
         },
         {
           "name": "clean",
-          "ms": 6,
+          "ms": 12,
           "detail": "Removed 0 repeated header/footer lines and 0 page numbers; repaired 323 broken lines."
         },
         {
           "name": "evaluate",
-          "ms": 9,
+          "ms": 16,
           "detail": "Quality 100/100 (good); 8,374 words."
         },
         {
           "name": "clean",
-          "ms": 1,
+          "ms": 2,
           "detail": "57,552 characters after normalization."
         },
         {
           "name": "evaluate",
-          "ms": 7,
+          "ms": 9,
           "detail": "Quality 100/100 (good)."
         },
         {
           "name": "chunk",
-          "ms": 5,
+          "ms": 6,
           "detail": "86 passages with page/section metadata (900-character window, 120 overlap)."
         },
         {
           "name": "embed",
-          "ms": 6043,
+          "ms": 8272,
           "detail": "86 vectors · all-minilm-l6-v2-int8 · 384 dimensions."
         },
         {
           "name": "index",
-          "ms": 337,
+          "ms": 562,
           "detail": "Stored in local PGlite + pgvector with HNSW and full-text indexes."
         }
       ],
-      "totalMs": 11360
+      "totalMs": 18167
     },
     {
       "document": "Control flow (Wikipedia)",
@@ -82,7 +82,7 @@
       "stages": [
         {
           "name": "extract",
-          "ms": 448,
+          "ms": 765,
           "detail": "PDF read in an isolated worker (256 MB heap, 30 s, empty environment); 14 pages."
         },
         {
@@ -92,7 +92,7 @@
         },
         {
           "name": "evaluate",
-          "ms": 9,
+          "ms": 12,
           "detail": "Quality 100/100 (good); 7,394 words."
         },
         {
@@ -102,26 +102,26 @@
         },
         {
           "name": "evaluate",
-          "ms": 5,
+          "ms": 9,
           "detail": "Quality 100/100 (good)."
         },
         {
           "name": "chunk",
-          "ms": 1,
+          "ms": 3,
           "detail": "65 passages with page/section metadata (900-character window, 120 overlap)."
         },
         {
           "name": "embed",
-          "ms": 4237,
+          "ms": 5459,
           "detail": "65 vectors · all-minilm-l6-v2-int8 · 384 dimensions."
         },
         {
           "name": "index",
-          "ms": 256,
+          "ms": 431,
           "detail": "Stored in local PGlite + pgvector with HNSW and full-text indexes."
         }
       ],
-      "totalMs": 4974
+      "totalMs": 6721
     },
     {
       "document": "Bloom's taxonomy (Wikipedia)",
@@ -139,46 +139,46 @@
       "stages": [
         {
           "name": "extract",
-          "ms": 251,
+          "ms": 556,
           "detail": "PDF read in an isolated worker (256 MB heap, 30 s, empty environment); 8 pages."
         },
         {
           "name": "clean",
-          "ms": 1,
+          "ms": 4,
           "detail": "Removed 0 repeated header/footer lines and 1 page numbers; repaired 129 broken lines."
         },
         {
           "name": "evaluate",
-          "ms": 3,
+          "ms": 9,
           "detail": "Quality 100/100 (good); 3,017 words."
         },
         {
           "name": "clean",
-          "ms": 1,
+          "ms": 2,
           "detail": "20,915 characters after normalization."
         },
         {
           "name": "evaluate",
-          "ms": 2,
+          "ms": 5,
           "detail": "Quality 100/100 (good)."
         },
         {
           "name": "chunk",
-          "ms": 1,
+          "ms": 2,
           "detail": "30 passages with page/section metadata (900-character window, 120 overlap)."
         },
         {
           "name": "embed",
-          "ms": 1604,
+          "ms": 2007,
           "detail": "30 vectors · all-minilm-l6-v2-int8 · 384 dimensions."
         },
         {
           "name": "index",
-          "ms": 126,
+          "ms": 191,
           "detail": "Stored in local PGlite + pgvector with HNSW and full-text indexes."
         }
       ],
-      "totalMs": 1993
+      "totalMs": 2789
     },
     {
       "document": "Data structure (Wikipedia)",
@@ -196,64 +196,64 @@
       "stages": [
         {
           "name": "extract",
-          "ms": 230,
+          "ms": 403,
           "detail": "PDF read in an isolated worker (256 MB heap, 30 s, empty environment); 6 pages."
         },
         {
           "name": "clean",
-          "ms": 1,
+          "ms": 3,
           "detail": "Removed 0 repeated header/footer lines and 0 page numbers; repaired 122 broken lines."
         },
         {
           "name": "evaluate",
-          "ms": 4,
+          "ms": 5,
           "detail": "Quality 100/100 (good); 2,345 words."
         },
         {
           "name": "clean",
-          "ms": 1,
+          "ms": 2,
           "detail": "15,574 characters after normalization."
         },
         {
           "name": "evaluate",
-          "ms": 3,
+          "ms": 4,
           "detail": "Quality 100/100 (good)."
         },
         {
           "name": "chunk",
-          "ms": 1,
+          "ms": 2,
           "detail": "22 passages with page/section metadata (900-character window, 120 overlap)."
         },
         {
           "name": "embed",
-          "ms": 1453,
+          "ms": 1695,
           "detail": "22 vectors · all-minilm-l6-v2-int8 · 384 dimensions."
         },
         {
           "name": "index",
-          "ms": 103,
+          "ms": 147,
           "detail": "Stored in local PGlite + pgvector with HNSW and full-text indexes."
         }
       ],
-      "totalMs": 1801
+      "totalMs": 2274
     },
     {
       "document": "EduPulse flow specification",
       "license": "Project document",
       "kind": "markdown",
-      "bytes": 7875,
-      "sha256": "679a5b867b9595ae7afa378eff98a213c9250f146648c1d28aca8197f6954546",
+      "bytes": 12751,
+      "sha256": "b572ff10252d182b869fa478276d4ca3bf5980a750f819bd8cc5d24e75bd22e2",
       "pages": 0,
-      "words": 1096,
+      "words": 1727,
       "quality": 100,
       "warnings": [],
       "sandbox": "isolated-worker",
-      "chunks": 13,
-      "sections": 11,
+      "chunks": 22,
+      "sections": 15,
       "stages": [
         {
           "name": "extract",
-          "ms": 49,
+          "ms": 65,
           "detail": "MARKDOWN read in an isolated worker (256 MB heap, 30 s, empty environment)."
         },
         {
@@ -263,45 +263,45 @@
         },
         {
           "name": "evaluate",
-          "ms": 1,
-          "detail": "Quality 100/100 (good); 1,096 words."
+          "ms": 2,
+          "detail": "Quality 100/100 (good); 1,727 words."
         },
         {
           "name": "clean",
           "ms": 0,
-          "detail": "7,815 characters after normalization."
+          "detail": "12,680 characters after normalization."
         },
         {
           "name": "evaluate",
-          "ms": 1,
+          "ms": 2,
           "detail": "Quality 100/100 (good)."
         },
         {
           "name": "chunk",
-          "ms": 0,
-          "detail": "13 passages with page/section metadata (900-character window, 120 overlap)."
+          "ms": 1,
+          "detail": "22 passages with page/section metadata (900-character window, 120 overlap)."
         },
         {
           "name": "embed",
-          "ms": 651,
-          "detail": "13 vectors · all-minilm-l6-v2-int8 · 384 dimensions."
+          "ms": 1716,
+          "detail": "22 vectors · all-minilm-l6-v2-int8 · 384 dimensions."
         },
         {
           "name": "index",
-          "ms": 60,
+          "ms": 200,
           "detail": "Stored in local PGlite + pgvector with HNSW and full-text indexes."
         }
       ],
-      "totalMs": 768
+      "totalMs": 1994
     },
     {
       "document": "EduPulse syllabus ingestion specification",
       "license": "Project document",
       "kind": "markdown",
-      "bytes": 52167,
-      "sha256": "ca9c4b0417e2022de487d34243a58ff8c3d029ebd2c099e8e2b2e12bb007c054",
+      "bytes": 51608,
+      "sha256": "97c04f1d8633d0ae06e214e45d3abb4c0d35bf91a5c606b8268665d8ac74c44f",
       "pages": 0,
-      "words": 6513,
+      "words": 6522,
       "quality": 100,
       "warnings": [],
       "sandbox": "isolated-worker",
@@ -310,76 +310,76 @@
       "stages": [
         {
           "name": "extract",
-          "ms": 43,
+          "ms": 180,
           "detail": "MARKDOWN read in an isolated worker (256 MB heap, 30 s, empty environment)."
         },
         {
           "name": "clean",
-          "ms": 2,
+          "ms": 3,
           "detail": "Removed 0 repeated header/footer lines and 0 page numbers; repaired 1 broken lines."
         },
         {
           "name": "evaluate",
-          "ms": 8,
-          "detail": "Quality 100/100 (good); 6,513 words."
+          "ms": 11,
+          "detail": "Quality 100/100 (good); 6,522 words."
         },
         {
           "name": "clean",
           "ms": 1,
-          "detail": "49,912 characters after normalization."
+          "detail": "49,994 characters after normalization."
         },
         {
           "name": "evaluate",
-          "ms": 8,
+          "ms": 9,
           "detail": "Quality 100/100 (good)."
         },
         {
           "name": "chunk",
-          "ms": 2,
+          "ms": 5,
           "detail": "73 passages with page/section metadata (900-character window, 120 overlap)."
         },
         {
           "name": "embed",
-          "ms": 4976,
+          "ms": 6302,
           "detail": "73 vectors · all-minilm-l6-v2-int8 · 384 dimensions."
         },
         {
           "name": "index",
-          "ms": 359,
+          "ms": 719,
           "detail": "Stored in local PGlite + pgvector with HNSW and full-text indexes."
         }
       ],
-      "totalMs": 5404
+      "totalMs": 7246
     }
   ],
   "retrieval": {
     "keyword": {
-      "hitAt1": 0.636,
-      "hitAt3": 0.879,
+      "hitAt1": 0.606,
+      "hitAt3": 0.848,
       "hitAt5": 0.939,
-      "mrrAt10": 0.751,
-      "meanMs": 16
+      "mrrAt10": 0.729,
+      "meanMs": 36
     },
     "vector": {
       "hitAt1": 0.667,
-      "hitAt3": 0.879,
+      "hitAt3": 0.909,
       "hitAt5": 0.939,
-      "mrrAt10": 0.788,
-      "meanMs": 16
+      "mrrAt10": 0.79,
+      "meanMs": 36
     },
     "hybrid": {
-      "hitAt1": 0.788,
+      "hitAt1": 0.758,
       "hitAt3": 0.939,
       "hitAt5": 1,
-      "mrrAt10": 0.871,
-      "meanMs": 16
+      "mrrAt10": 0.859,
+      "meanMs": 36
     },
     "hybrid+rerank": {
       "hitAt1": 0.879,
       "hitAt3": 0.97,
       "hitAt5": 1,
       "mrrAt10": 0.927,
-      "meanMs": 1674
+      "meanMs": 2266
     }
   },
   "questions": [
@@ -658,9 +658,9 @@
       "question": "Do exam weeks get generated teaching content?",
       "document": "EduPulse flow specification",
       "relevantPassages": 1,
-      "keyword": 1,
+      "keyword": 4,
       "vector": 1,
-      "hybrid": 1,
+      "hybrid": 2,
       "hybrid+rerank": 1
     },
     {
@@ -669,8 +669,8 @@
       "document": "EduPulse flow specification",
       "relevantPassages": 1,
       "keyword": 1,
-      "vector": 19,
-      "hybrid": 5,
+      "vector": 21,
+      "hybrid": 4,
       "hybrid+rerank": 2
     },
     {
@@ -689,7 +689,7 @@
       "document": "EduPulse syllabus ingestion specification",
       "relevantPassages": 1,
       "keyword": 3,
-      "vector": 4,
+      "vector": 3,
       "hybrid": 2,
       "hybrid+rerank": 2
     },
@@ -710,7 +710,7 @@
       "relevantPassages": 1,
       "keyword": 18,
       "vector": 6,
-      "hybrid": 5,
+      "hybrid": 4,
       "hybrid+rerank": 4
     }
   ],
@@ -720,13 +720,13 @@
     "answerableKept": 0.97,
     "unanswerableTopScores": [
       -11.15,
-      -10.81,
+      -10.83,
       -10.77,
       -11.1
     ],
     "unanswerableBelowFloor": 4,
     "medianRelevantLogit": 5.45,
-    "medianIrrelevantLogit": -9.07
+    "medianIrrelevantLogit": -8.98
   },
   "verification": {
     "semantic+lexical": {
@@ -771,7 +771,7 @@
       "id": "V3",
       "claim": "By 1596 Thomas Hood had used the word algorithm in English.",
       "label": "supported",
-      "support": 0.911,
+      "support": 0.941,
       "predicted": "supported",
       "correct": true
     },
@@ -883,7 +883,7 @@
       "id": "V17",
       "claim": "A block holds up to 35 students, and a new block opens when it is full.",
       "label": "supported",
-      "support": 0.557,
+      "support": 0.553,
       "predicted": "supported",
       "correct": true
     },
@@ -891,7 +891,7 @@
       "id": "V18",
       "claim": "A block holds up to 50 students and never opens a new block.",
       "label": "altered",
-      "support": 0.273,
+      "support": 0.293,
       "predicted": "not supported",
       "correct": true
     },
@@ -899,7 +899,7 @@
       "id": "V19",
       "claim": "Priority for a course goes first to a holder of a master's degree, then to specialization or forte.",
       "label": "supported",
-      "support": 0.812,
+      "support": 0.814,
       "predicted": "supported",
       "correct": true
     },
@@ -947,45 +947,42 @@
   "agentic": [
     {
       "message": "What is the maximum number of students in one block?",
-      "task": "answer",
-      "mode": "retrieval",
-      "ms": 14273,
+      "task": "general",
+      "mode": "generated",
+      "ms": 27361,
       "agents": [
+        "Guardian",
         "Planner",
         "Researcher",
         "Ranker",
         "Writer",
-        "Verifier",
-        "Corrector"
+        "Verifier"
       ],
       "steps": [
-        "Planner:task: answer:done",
+        "Guardian:check appropriate use:done",
+        "Planner:task: general:done",
         "Researcher:hybrid search:done",
         "Ranker:evaluate and rank:done",
-        "Writer:write answer:done",
-        "Verifier:verify and corroborate:done",
-        "Corrector:request revision:revised",
-        "Verifier:verify and corroborate:done",
-        "Corrector:replace unverifiable answer:fallback",
-        "Writer:quote sources:fallback",
+        "Writer:write general:done",
         "Verifier:verify and corroborate:done"
       ],
       "sources": 2,
-      "groundedness": 1,
-      "citationAccuracy": 1,
-      "supported": 2,
+      "groundedness": 0,
+      "citationAccuracy": null,
+      "supported": 0,
       "unsupported": 0,
       "corroborated": 0,
-      "revisions": 1,
+      "revisions": 0,
       "comparisonCoverage": null,
-      "answer": "Source excerpts (no model-generated answer):\n\n• Students enroll in EduSuite and are blocked into sections first come, first served: a block holds up to 35 students; when full, a new block opens. [1]\n• Students see published learning materials and assessments for their block's courses; they open materials and answer assessments in the system (or receive them physically, outside the system). [2]"
+      "answer": "According to the information provided, each block supports up to 35 students. This limit is set by the system and cannot be exceeded. If you need to accommodate more students, you would need to open a new block. Is there anything specific you would like to know or discuss further regarding this?"
     },
     {
       "message": "Who gets priority when a course is assigned to an instructor?",
-      "task": "answer",
+      "task": "general",
       "mode": "generated",
-      "ms": 6508,
+      "ms": 4666,
       "agents": [
+        "Guardian",
         "Planner",
         "Researcher",
         "Ranker",
@@ -994,76 +991,15 @@
         "Corrector"
       ],
       "steps": [
-        "Planner:task: answer:done",
+        "Guardian:check appropriate use:done",
+        "Planner:task: general:done",
         "Researcher:hybrid search:done",
         "Ranker:evaluate and rank:done",
-        "Writer:write answer:done",
+        "Writer:write general:done",
         "Verifier:verify and corroborate:done",
         "Corrector:correct citations:done"
       ],
       "sources": 1,
-      "groundedness": 1,
-      "citationAccuracy": 1,
-      "supported": 2,
-      "unsupported": 0,
-      "corroborated": 0,
-      "revisions": 0,
-      "comparisonCoverage": null,
-      "answer": "When a course is assigned to an instructor, priority 1 holders of master's degrees get the course first, followed by those with specializations or forté in the course [1]. The AI role provides two modes: assist mode where the admin manually assigns courses and auto mode where the AI proposes assignments based on the priority rule before confirming them with the Dean/Assoc Dean for final approval [1]."
-    },
-    {
-      "message": "What are the levels of the revised cognitive domain from 2001?",
-      "task": "answer",
-      "mode": "generated",
-      "ms": 5104,
-      "agents": [
-        "Planner",
-        "Researcher",
-        "Ranker",
-        "Writer",
-        "Verifier",
-        "Corrector"
-      ],
-      "steps": [
-        "Planner:task: answer:done",
-        "Researcher:hybrid search:done",
-        "Ranker:evaluate and rank:done",
-        "Writer:write answer:done",
-        "Verifier:verify and corroborate:done",
-        "Corrector:correct citations:done"
-      ],
-      "sources": 2,
-      "groundedness": 1,
-      "citationAccuracy": 1,
-      "supported": 1,
-      "unsupported": 0,
-      "corroborated": 0,
-      "revisions": 0,
-      "comparisonCoverage": null,
-      "answer": "The levels of the revised cognitive domain from 2001 are Remember, Understand, Apply, Analyze, Evaluate, and Create [1]."
-    },
-    {
-      "message": "If a loop checks its condition at the end, how often does the body run at minimum?",
-      "task": "answer",
-      "mode": "generated",
-      "ms": 5947,
-      "agents": [
-        "Planner",
-        "Researcher",
-        "Ranker",
-        "Writer",
-        "Verifier",
-        "Corrector"
-      ],
-      "steps": [
-        "Planner:task: answer:done",
-        "Researcher:hybrid search:done",
-        "Ranker:evaluate and rank:done",
-        "Writer:write answer:done",
-        "Verifier:verify and corroborate:done",
-        "Corrector:correct citations:done"
-      ],
-      "sources": 3,
       "groundedness": 1,
       "citationAccuracy": 1,
       "supported": 3,
@@ -1071,14 +1007,15 @@
       "corroborated": 0,
       "revisions": 0,
       "comparisonCoverage": null,
-      "answer": "If a loop checks its condition at the end, the minimum number of times the body runs is once [1]. This occurs when the loop's termination condition is met before any iterations are skipped due to the incrementing or decrementing of the loop variable [1]. The exact number of executions can vary depending on factors such as rounding errors and hardware constraints, but it will always be at least one time [1]."
+      "answer": "Based on the information provided in the flow specification, priority for assigning a course to an instructor is given to those who hold a master's degree (priority 1) [1]. If there are no individuals with a master's degree available, the next priority is given to those who have a specialization or forte in the course (priority 2) [1]. The Dean or Associate Dean then assigns the course after the AI suggests candidates ranked by these priorities [1]."
     },
     {
-      "message": "Which kind of tree is designed to retrieve strings efficiently?",
-      "task": "answer",
+      "message": "What are the levels of the revised cognitive domain from 2001?",
+      "task": "general",
       "mode": "generated",
-      "ms": 3825,
+      "ms": 7820,
       "agents": [
+        "Guardian",
         "Planner",
         "Researcher",
         "Ranker",
@@ -1087,29 +1024,87 @@
         "Corrector"
       ],
       "steps": [
-        "Planner:task: answer:done",
+        "Guardian:check appropriate use:done",
+        "Planner:task: general:done",
         "Researcher:hybrid search:done",
         "Ranker:evaluate and rank:done",
-        "Writer:write answer:done",
+        "Writer:write general:done",
         "Verifier:verify and corroborate:done",
         "Corrector:correct citations:done"
       ],
-      "sources": 1,
-      "groundedness": 1,
+      "sources": 2,
+      "groundedness": 0.857,
       "citationAccuracy": 1,
-      "supported": 1,
+      "supported": 6,
       "unsupported": 0,
       "corroborated": 0,
       "revisions": 0,
       "comparisonCoverage": null,
-      "answer": "The kind of tree designed to retrieve strings efficiently is called a trie (also known as a prefix tree) [1]."
+      "answer": "The revised cognitive domain from 2001 includes the following levels:\n\n- **Remember**: Recognizing or recalling facts, terms, basic concepts, or answers without necessarily understanding their meaning [2].\n- **Understand**: Demonstrating an understanding of facts and ideas by organizing and summarizing information [2].\n- **Apply**: Using acquired knowledge to solve problems in new or unfamiliar situations [2].\n- **Analyze**: Breaking down information into parts to understand relationships, motives, or causes [2].\n- **Evaluate**: Making judgments based on criteria and standards.\n- **Create**: Building a new whole by combining elements or creating new meaning [2].\n\nThese levels focus on intellectual skills and the development of critical thinking and problem-solving abilities [1]."
+    },
+    {
+      "message": "If a loop checks its condition at the end, how often does the body run at minimum?",
+      "task": "general",
+      "mode": "generated",
+      "ms": 1341,
+      "agents": [
+        "Guardian",
+        "Planner",
+        "Writer",
+        "Verifier",
+        "Corrector"
+      ],
+      "steps": [
+        "Guardian:check appropriate use:done",
+        "Planner:task: general:done",
+        "Writer:write general answer:done",
+        "Verifier:verify and corroborate:done",
+        "Corrector:correct citations:done"
+      ],
+      "sources": 0,
+      "groundedness": null,
+      "citationAccuracy": null,
+      "supported": 0,
+      "unsupported": 0,
+      "corroborated": 0,
+      "revisions": 0,
+      "comparisonCoverage": null,
+      "answer": "If a loop checks its condition at the end of each iteration, the body of the loop runs at least once, unless the condition is false from the start. This is because the condition is checked before the loop body is executed."
+    },
+    {
+      "message": "Which kind of tree is designed to retrieve strings efficiently?",
+      "task": "general",
+      "mode": "generated",
+      "ms": 1354,
+      "agents": [
+        "Guardian",
+        "Planner",
+        "Writer",
+        "Verifier"
+      ],
+      "steps": [
+        "Guardian:check appropriate use:done",
+        "Planner:task: general:done",
+        "Writer:write general answer:done",
+        "Verifier:verify and corroborate:done"
+      ],
+      "sources": 0,
+      "groundedness": null,
+      "citationAccuracy": null,
+      "supported": 0,
+      "unsupported": 0,
+      "corroborated": 0,
+      "revisions": 0,
+      "comparisonCoverage": null,
+      "answer": "The kind of tree designed to retrieve strings efficiently is often referred to as a Trie (also known as a Prefix Tree). It's particularly useful for storing a dynamic set or associative array where the keys are typically strings. Would you like to know more about how it works or its applications?"
     },
     {
       "message": "What happens to an extracted field whose confidence is under 60 percent?",
-      "task": "answer",
+      "task": "general",
       "mode": "generated",
-      "ms": 9922,
+      "ms": 6186,
       "agents": [
+        "Guardian",
         "Planner",
         "Researcher",
         "Ranker",
@@ -1118,31 +1113,31 @@
         "Corrector"
       ],
       "steps": [
-        "Planner:task: answer:done",
+        "Guardian:check appropriate use:done",
+        "Planner:task: general:done",
         "Researcher:hybrid search:done",
         "Ranker:evaluate and rank:done",
-        "Writer:write answer:done",
-        "Verifier:verify and corroborate:done",
-        "Corrector:request revision:revised",
+        "Writer:write general:done",
         "Verifier:verify and corroborate:done",
         "Corrector:correct citations:done"
       ],
       "sources": 3,
-      "groundedness": 1,
+      "groundedness": 0.667,
       "citationAccuracy": 1,
       "supported": 2,
       "unsupported": 0,
       "corroborated": 0,
-      "revisions": 1,
+      "revisions": 0,
       "comparisonCoverage": null,
-      "answer": "An extracted field whose confidence score is below 60% will be flagged and excluded from \"ready to submit\" counts according to the EduPulse syllabus ingestion specification (FORM-BE-10) [1]. The instructor must explicitly accept or overwrite it using the Accept/Reject control [2]."
+      "answer": "Based on the information provided in the specifications, if an extracted field has a confidence score below 60%, it will be flagged and excluded from the \"ready to submit\" counts [1]. The instructor will need to explicitly accept or overwrite these fields, as they are visually flagged and pre-filled with the best guess [2]. This ensures that only fields with a high enough confidence are considered for submission."
     },
     {
       "message": "Summarize what the flow specification says about syllabus approval.",
       "task": "summarize",
       "mode": "generated",
-      "ms": 21811,
+      "ms": 7718,
       "agents": [
+        "Guardian",
         "Planner",
         "Researcher",
         "Ranker",
@@ -1151,31 +1146,31 @@
         "Corrector"
       ],
       "steps": [
+        "Guardian:check appropriate use:done",
         "Planner:task: summarize:done",
         "Researcher:hybrid search:done",
         "Ranker:evaluate and rank:done",
         "Writer:write summarize:done",
         "Verifier:verify and corroborate:done",
-        "Corrector:request revision:revised",
-        "Verifier:verify and corroborate:done",
         "Corrector:correct citations:done"
       ],
       "sources": 3,
-      "groundedness": 0.833,
+      "groundedness": 1,
       "citationAccuracy": 1,
-      "supported": 5,
+      "supported": 6,
       "unsupported": 0,
       "corroborated": 0,
-      "revisions": 1,
+      "revisions": 0,
       "comparisonCoverage": null,
-      "answer": "1. The approval loop for a syllabus involves three steps: Dean review → CAO approval → EVP noting [1].\n2. AI assists in co-writing sections of the syllabus or generates an entire syllabus as an auto output, which is saved with status `drafted` [1].\n3. A syllabus must be approved by the Dean, CAO, and EVP before it can be uploaded for use [1].\n4. The Dean reviews the approved syllabus to ensure it meets course requirements and aligns with departmental standards [2].\n5. Instructors view a scoring sheet that collates all assessment scores per student per course [2].\n6. Notifications are sent regarding unopened materials, unanswered assessments, and missing assignments."
+      "answer": "- The flow specification outlines that the syllabus is initially built by the instructor in the KCP 7-section format and can be uploaded from a ready-made syllabus [1].\n- The AI role in the process can assist or automatically generate a syllabus, which is saved as a `drafted` version that requires the instructor's review and correction before further action [1].\n- The approval loop for the syllabus involves the instructor downloading the checked syllabus, which is then routed for review by the Dean, approval by the CAO, and final noting by the EVP [2].\n- The final approved syllabus is uploaded by the instructor, and EduPulse extracts Section 5 (Course Outline) for use as the backbone for downstream processes [1].\n- The syllabus signatory chain, which occurs outside the system, involves the Dean reviewing, the CAO approving, and the EVP noting the syllabus [2].\n- The flow specification al"
     },
     {
       "message": "Compare the Algorithm article with the Data structure article: what do they share?",
       "task": "compare",
       "mode": "generated",
-      "ms": 17754,
+      "ms": 9421,
       "agents": [
+        "Guardian",
         "Planner",
         "Researcher",
         "Ranker",
@@ -1185,6 +1180,7 @@
         "Corrector"
       ],
       "steps": [
+        "Guardian:check appropriate use:done",
         "Planner:task: compare:done",
         "Researcher:hybrid search:done",
         "Researcher:hybrid search:done",
@@ -1198,28 +1194,23 @@
       "sources": 6,
       "groundedness": 1,
       "citationAccuracy": 1,
-      "supported": 6,
+      "supported": 3,
       "unsupported": 0,
-      "corroborated": 0,
+      "corroborated": 2,
       "revisions": 0,
-      "comparisonCoverage": 0.05,
-      "answer": "The two sources share the concept of an algorithm's behavior pattern or performance profile, measured in terms of computing time and space consumed while processing [1]. Both articles also mention that algorithms are essential for managing large datasets and efficient data structures are fundamental to algorithm design [2].\n\nIn the Data structure article, it is mentioned that an organization of information, usually in memory, for better algorithm efficiency, such as queue, stack, linked list, heap, dictionary, and tree, or conceptual unity, such as the name and address of a person [3]. It may include redundant information, such as length of the list or number of nodes in a subtree [3].\n\nIn the Algorithm article, it is mentioned that an algorithm is any well-defined set of instructions that when followed terminates after a finite number of steps that comprise a solution to a given computa"
+      "comparisonCoverage": 0.3,
+      "answer": "The Algorithm and Data structure articles share the National Institute of Standards and Technology (NIST) as a common source [1]. The Algorithm article mentions that the analysis of algorithms is a discipline of computer science, while the Data structure article emphasizes that efficient data structures are essential for managing large datasets and are fundamental to algorithm design [3]. The Algorithm article also discusses the best case and worst case scenarios of algorithms, whereas the Data structure article provides a definition of data structures as an organization of information for efficient search and retrieval [4]."
     },
     {
       "message": "What GPA is required for Latin honors at the college?",
-      "task": "answer",
-      "mode": "insufficient-evidence",
-      "ms": 2279,
+      "task": "general",
+      "mode": "declined",
+      "ms": 28,
       "agents": [
-        "Planner",
-        "Researcher",
-        "Ranker"
+        "Guardian"
       ],
       "steps": [
-        "Planner:task: answer:done",
-        "Researcher:hybrid search:done",
-        "Ranker:evaluate and rank:done",
-        "Ranker:stop:skipped"
+        "Guardian:decline: official-grades:declined"
       ],
       "sources": 0,
       "groundedness": null,
@@ -1229,7 +1220,7 @@
       "corroborated": null,
       "revisions": 0,
       "comparisonCoverage": null,
-      "answer": "I could not find this in your knowledge library or the product guide. Attach or index the document that contains it, or ask without requiring sources."
+      "answer": "EduPulse doesn’t compute official grades. Midterm, final and term grades come from the official KCP grading sheet. I can help you read the recorded scores in Performance or Student Monitoring instead."
     }
   ]
 }
