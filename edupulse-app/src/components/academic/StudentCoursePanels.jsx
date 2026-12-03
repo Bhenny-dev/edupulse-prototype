@@ -14,20 +14,11 @@ import { useAuth } from '../../context/AuthContext'
 import TeachingAttachments from '../courseware/TeachingAttachments'
 import {Table} from './AcademicUI'
 import TopicReader from '../classroom/TopicReader'
+import ClassAnnouncement from '../classroom/ClassAnnouncement'
 import '../classroom/classroom.css'
 import './student-classroom.css'
 
 const time=value=>value?new Date(value).toLocaleString('en-PH',{timeZone:'Asia/Manila'}):'No due date'
-function Announcement({post,instructor,topic}){
- return <article className="student-resource student-announcement" data-kind="announcement" tabIndex={-1} id={'announcement-'+post.id}>
-  <p className="student-resource-kind">Announcement</p>
-  <h3>{post.title}</h3>
-  <p className="text-sm text-muted">{instructor||'Course instructor'} / <time dateTime={post.created_at}>{time(post.created_at)}</time> (Philippine time)</p>
-  {post.week&&<p className="text-sm">{(post.placement==='before'?'Before ':'')+(topic?topic+' · ':'')+'Week '+post.week}</p>}
-  <p className="student-post">{post.body}</p>
-  <ResourceLinks links={post.attachments}/>
- </article>
-}
 export default function StudentCoursePanels({course,data,onOpen,busy}){
  const {state:historyState}=useLocation()
  const {user}=useAuth()
@@ -117,7 +108,7 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
  }
  const renderPosts = (announcements, before, topic) => showPosts && announcements
   .filter(post => (post.placement === 'before') === before)
-  .map(post => <Announcement key={post.id} post={post} instructor={course.instructor_name} topic={topic}/>)
+  .map(post => <ClassAnnouncement key={post.id} post={post} authorName={course.instructor_name} topicTitle={topic} />)
  const topicProgress = (entries, kind, label) => {
   const relevant = entries.filter(item => kindOf(item) === kind)
   const done = relevant.filter(item => itemProgress(data, item).done).length
@@ -165,7 +156,7 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
  {tab==='stream'&&<div className="student-class-stream">
   {data.classroomError&&<p role="alert">{data.classroomError}</p>}
   {showPosts && !focusedWeek && posts.some(post => !post.week) && <section aria-label="Class announcements">
-   {posts.filter(post => !post.week).map(post => <Announcement key={post.id} post={post} instructor={course.instructor_name}/>)}
+   {posts.filter(post => !post.week).map(post => <ClassAnnouncement key={post.id} post={post} authorName={course.instructor_name}/>)}
   </section>}
  <section aria-label="Weekly teaching materials and assessments" className="class-feed">
   {weeks.length > 0 && <div className="student-topic-filters">

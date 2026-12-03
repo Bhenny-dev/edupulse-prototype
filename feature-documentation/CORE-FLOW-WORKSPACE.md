@@ -301,6 +301,7 @@ typing dates; an instructor can still save other dates for a block.
 
 ## Log
 
+- 2026-12-03: Student and instructor Stream announcements now use one shared card renderer. The card retains author/date, placement, body and links, while instructor post actions remain instructor-only. Both role captures are refreshed; no data or authorization behavior changed.
 - 2026-11-18: workspace created from the owner's request and the audit above. Production migrations up
   to `20261118090000` are applied (`npx supabase migration list --linked`).
 - 2026-11-18: audit correction. R-S5 was marked Missing because a search pattern did not cover

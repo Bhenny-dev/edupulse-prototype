@@ -1,5 +1,5 @@
 import { LoadingStatus, Spinner } from '../ui/LoadingFeedback'
-import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CalendarClock, ClipboardCheck, FileText, Megaphone, Pencil, Trash2, X } from 'lucide-react'
 import ModalLayer from '../ui/ModalLayer'
 import PageModal from '../ui/PageModal'
@@ -16,6 +16,7 @@ import { sameCourseCode, weekTopics } from '../../utils/instructorCourses'
 import { sameTerm } from '../../utils/classroom'
 import { deliveryTimeLabel } from '../../utils/blockDelivery'
 import ClassCodesCard from './ClassCodes'
+import ClassAnnouncement from './ClassAnnouncement'
 import { classUpcoming } from './classWork'
 import { classStreamWeekOrder } from '../../utils/classStreamOrder'
 import { percent } from '../academic/academicData'
@@ -88,7 +89,7 @@ function Upcoming({ course, syllabus, data }) {
 
 /** Saved class publications and announcements, with the latest opened teaching week first. */
 export default function ClassStream({ course, syllabus, plan, data, readOnly = false, highlight, onOpenIntake, authoring }) {
-  const { user } = useAuth(), records = useAcademicRecords(), heading = useId()
+  const { user } = useAuth(), records = useAcademicRecords()
   const scope = `class:${course.id}:${course.block}`
   const posts = useMemo(() => classAnnouncements(data, course), [data, course])
   const { rows, weeks: plannedWeeks, hasDeliveries } = plan
@@ -157,13 +158,14 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
     setComposer(target); setNotice('')
   }
   const announce = (weekRow, topic) => !readOnly && weekRow && <button type="button" className="btn btn-ghost btn-sm" aria-label={topic ? `Announce for ${topic.title}, Week ${weekRow.week}` : `Announce for Week ${weekRow.week}`} onClick={() => compose(`new:${weekRow.week}:${topic?.id || ''}`)}><Megaphone size={14} aria-hidden="true" />Announce</button>
-  const renderPost = (post, topic) => <article key={post.id} tabIndex={-1} id={`announcement-${post.id}`} className={`class-post${highlight === post.id ? ' is-highlighted' : ''}`} aria-labelledby={`${heading}-${post.id}`}>
-    <header className="class-post-header"><span className="class-avatar" aria-hidden="true"><Megaphone size={16} /></span><div><h3 id={`${heading}-${post.id}`}>{post.title}</h3><span className="text-sm text-muted">{user?.name} · {when(post.created_at)}{post.updated_at !== post.created_at ? ' (edited)' : ''}</span></div>
-      {!readOnly && <CoursewareActions label={`Actions for announcement ${post.title}`} open={menu === post.id} onOpenChange={value => setMenu((typeof value === 'function' ? value(menu === post.id) : value) ? post.id : null)} actions={[{ label: 'Edit', icon: Pencil, onSelect: () => compose(post.id) }, { label: 'Delete', icon: Trash2, onSelect: () => { setRemoveId(post.id); setError('') } }]} />}</header>
-    <div className="class-post-meta"><span className="class-chip">{post.block ? `Block ${post.block}` : 'All block sections'}</span>{post.week && <span className="class-chip">{post.placement === 'before' ? 'Before ' : ''}{topic ? `${topic.title} · Week ${post.week}` : `Week ${post.week}`}</span>}</div>
-    {post.body && <p className="class-post-body">{post.body}</p>}
-    {post.attachments?.length > 0 && <div className="class-links">{post.attachments.map((link, index) => <LinkCard key={link.url + index} link={link} />)}</div>}
-  </article>
+  const renderPost = (post, topic) => <ClassAnnouncement key={post.id}
+    post={post}
+    authorName={user?.name}
+    topicTitle={topic?.title}
+    showAudience
+    highlighted={highlight === post.id}
+    actions={!readOnly && <CoursewareActions label={`Actions for announcement ${post.title}`} open={menu === post.id} onOpenChange={value => setMenu((typeof value === 'function' ? value(menu === post.id) : value) ? post.id : null)} actions={[{ label: 'Edit', icon: Pencil, onSelect: () => compose(post.id) }, { label: 'Delete', icon: Trash2, onSelect: () => { setRemoveId(post.id); setError('') } }]} />}
+  />
   const visibleEntry = entry => current && entry.publication || !readOnly && entry.saved && entry.saved.status !== 'published'
   const isAssessment = entry => entry.type === 'assessment' || Boolean(entry.content?.submissionOnly)
   const openedTopic = plannedWeeks.flatMap(({ week, groups }) => groups.map(group => ({ ...group, week })))

@@ -7626,6 +7626,62 @@
       "reviewedAt": "2026-12-03T23:31:32+08:00",
       "captureRun": "2026-12-03T15-29-58-565Z-a0735d6b",
       "method": "Opened the capture and checked Student Home, class cards, progress, and related Join Class and Notifications views."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/10-teaching-materials-tab.png",
+      "sha256": "3eeb48492d646352f468f8a177d80a9ccb80b77b7bd6fe9b996ea281f352c347",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T00:02:17+08:00",
+      "captureRun": "2026-12-03T15-57-39-059Z-091f071f",
+      "method": "Opened the image and checked that the shared announcement card matches across roles, with role-specific controls retained where shown. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/12-placed-announcements.png",
+      "sha256": "3eeb48492d646352f468f8a177d80a9ccb80b77b7bd6fe9b996ea281f352c347",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T00:02:17+08:00",
+      "captureRun": "2026-12-03T15-57-39-059Z-091f071f",
+      "method": "Opened the image and checked that the shared announcement card matches across roles, with role-specific controls retained where shown. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/16-course-material-access.png",
+      "sha256": "84d11c8e8c606eb8fefcbdf65c8ae0ae5427959929a398281644c58a1e6fec86",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T00:02:17+08:00",
+      "captureRun": "2026-12-03T15-57-39-059Z-091f071f",
+      "method": "Opened the image and checked that the shared announcement card matches across roles, with role-specific controls retained where shown. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/20-student-stream-phone.png",
+      "sha256": "8eae268437ea45eb10dea53813b0cc8d9171a9b98cbeaabda247aa4430e7c890",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T00:02:17+08:00",
+      "captureRun": "2026-12-03T15-59-03-447Z-89420911",
+      "method": "Opened the image and checked that the shared announcement card matches across roles, with role-specific controls retained where shown. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/21-topic-assessments-phone.png",
+      "sha256": "1712f1b40e10fb0fb030e729564962925580bd73590c622f31feacdf2632ed45",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T00:02:17+08:00",
+      "captureRun": "2026-12-03T15-59-03-447Z-89420911",
+      "method": "Opened the image and checked that the shared announcement card matches across roles, with role-specific controls retained where shown. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/16-stream.png",
+      "sha256": "3364a19bbcd81e2333a15ce7d36e4028a5a8bb7bded7a6a320e4b59b0046882f",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T00:02:17+08:00",
+      "captureRun": "2026-12-03T15-57-39-059Z-091f071f",
+      "method": "Opened the image and checked that the shared announcement card matches across roles, with role-specific controls retained where shown. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/34-stream-progress-phone.png",
+      "sha256": "697fc330957a6ac070fc391179d2e7c68090be3eff01e5e19e1423aa5345deb5",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T00:02:17+08:00",
+      "captureRun": "2026-12-03T15-59-03-447Z-89420911",
+      "method": "Opened the image and checked that the shared announcement card matches across roles, with role-specific controls retained where shown. This is not a human approval."
     }
   ]
 }

@@ -10,7 +10,7 @@ These screenshots use fictional student records, controlled provider/API respons
 
 ![Weekly topic cards in a selected course](02-delivered-course.png)
 
-Select a course card. The **Stream** header shows your completion for work available in the Stream. Announcements and topic progress appear in one column. Use **Week** and **Show resources** to narrow the list. Select **Open** to see a topic's teaching materials and eligible assessments. Assessments appear after the materials they cover have been delivered to your class. An older assessment without linked materials needs a delivered teaching material in the same topic.
+Select a course card. The **Stream** header shows your completion for work available in the Stream. Announcements and topic progress appear in one column. Announcement cards use the same presentation as the instructor Stream: a megaphone icon, title, author and date, week/topic placement, body and links. Use **Week** and **Show resources** to narrow the list. Select **Open** to see a topic's teaching materials and eligible assessments. Assessments appear after the materials they cover have been delivered to your class. An older assessment without linked materials needs a delivered teaching material in the same topic.
 
 ![Student Stream with a week announcement and topic reminder](12-placed-announcements.png)
 

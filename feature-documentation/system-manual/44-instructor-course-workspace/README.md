@@ -38,7 +38,7 @@ Use **Teaching materials** or **Assessments** inside the topic. The item menu be
 
 ![Announcement composer with Week 1, a topic and Before the topic selected](18-announcement-placement.png)
 
-Students see posts scoped to their membership in **Stream**, with week- or topic-linked posts in place. If a topic moves out of the posted week, its announcement appears at that week until the instructor updates its placement. Reload restores the authorized reader or composer location. A new announcement's unsaved text starts blank after reload, and posting requires selecting **Post**.
+Students see posts scoped to their membership in **Stream**, with week- or topic-linked posts in place. Instructor and student views share the same announcement card, including the megaphone icon, title, author/date, placement, body and links; instructor-only post actions stay on the instructor card. If a topic moves out of the posted week, its announcement appears at that week until the instructor updates its placement. Reload restores the authorized reader or composer location. A new announcement's unsaved text starts blank after reload, and posting requires selecting **Post**.
 
 ![Instructor Stream starting at Week 2 on a phone](17-stream-phone.png)
 

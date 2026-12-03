@@ -406,7 +406,11 @@ An empty class accepts its approved syllabus directly by drag/drop or file selec
 
 ### 27 November 2026 — Stream and weekly teaching plan
 
-The owner requests **Stream** for final delivery and announcements, and **Teaching Materials & Assessments** for working weeks, reordering and courseware revision. The instructor's legacy Announcements tab opens Stream. Stream shows active publications and accepts announcements at class level or before or inside a week or topic. Student readership keeps its existing enrollment and block boundaries, with placed posts in the weekly list. Week removal is limited to empty teaching weeks to preserve saved work and earlier results. Exam slots remain fixed. The header **Syllabus** presents the original file and extracted outline. [Manual 44](../../system-manual/44-instructor-course-workspace/README.md).
+The owner requests **Stream** for final delivery and announcements, and **Teaching Materials & Assessments** for working weeks, reordering and courseware revision. The instructor's legacy Announcements tab opens Stream. Stream shows active publications and accepts announcements at class level or before or inside a week or topic. Student readership keeps its existing enrollment and block boundaries, with placed posts in the weekly list. Week removal is limited to empty teaching weeks to preserve saved work and earlier results. Exam slots remain fixed. The header **Syllabus** presents the original file and extracted outline.
+
+### 3 December 2026 - Shared announcement card
+
+The owner requires student Stream announcements to use the same presentation as instructor Stream announcements. Both roles render the same card with a megaphone icon, title, author/date, week/topic placement, body and links. Instructor edit/delete actions and audience/block scope remain role-appropriate. Refresh both role captures and keep the class and membership boundaries unchanged. [Manual 44](../../system-manual/44-instructor-course-workspace/README.md).
 
 ### 27 November 2026 — Teaching sequence and assessment sources
 

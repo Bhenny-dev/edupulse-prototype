@@ -131,7 +131,7 @@
 }
 .class-stream-item[data-kind] { border-inline-start: 3px solid var(--sky-500); padding-inline-start: 10px; }
 .class-stream-item[data-kind="assessment"] { border-inline-start-color: var(--purple-500); }
-.class-stream .class-post { border-inline-start: 4px solid var(--amber-500); }
+.class-stream .class-post, .student-class-stream .class-post { border-inline-start: 4px solid var(--amber-500); }
 .class-stream .class-link-card { border-inline-start: 3px solid var(--green-500); }
 .class-composer-open { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border: 1px solid var(--gray-200); border-radius: var(--radius-xl); background: var(--white); color: var(--gray-500); cursor: pointer; text-align: left; font: inherit; box-shadow: var(--shadow-3d); }
 .class-composer-open:hover { color: var(--sky-600); }
