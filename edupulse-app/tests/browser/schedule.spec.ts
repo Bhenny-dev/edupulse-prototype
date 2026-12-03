@@ -13,10 +13,11 @@ const openSchedule = async (page: Page, isMobile: boolean) => {
 
 const expectCenteredCompactCalendar = async (page: Page) => {
   const calendar = page.getByRole('region', { name: 'Scrollable weekly calendar' })
-  await expect(calendar).toHaveCSS('max-width', '1120px')
+  await expect(calendar).toHaveCSS('max-width', '1320px')
   const calendarBox = (await calendar.boundingBox())!
   const pageBox = (await page.locator('.schedule-page').boundingBox())!
   expect(Math.abs(calendarBox.x + calendarBox.width / 2 - (pageBox.x + pageBox.width / 2))).toBeLessThanOrEqual(1)
+  expect(await calendar.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true)
 }
 
 test('an instructor sees the classes they teach on a weekly calendar, opens one, and sees classes without a time apart', async ({ page, isMobile }) => {

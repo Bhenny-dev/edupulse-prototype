@@ -1,0 +1,403 @@
+{
+  "summary": {
+    "label": "qwen25-3b-2026-12-02-aggregatefit2",
+    "model": "qwen2.5:3b",
+    "generatedAt": "2026-12-02T04:07:17.737Z",
+    "weeks": 6,
+    "succeeded": 3,
+    "topicCoverage": 1,
+    "outcomeCoverage": 1,
+    "meanFullCoverage": 1,
+    "meanReportedCoverage": 0.811,
+    "plannedActivities": 3,
+    "plannedAssessments": 0,
+    "activityFollowsPlan": 0.333,
+    "assessmentFollowsPlan": 0,
+    "answerKeysConsistent": "0/0",
+    "resourcesCarried": "0/0",
+    "inventedUrls": 4
+  },
+  "results": [
+    {
+      "course": "IT 102",
+      "week": 5,
+      "ok": true,
+      "seconds": 152,
+      "writerAttempts": 6,
+      "topics": 4,
+      "topicsCovered": 4,
+      "outcomes": 1,
+      "outcomesCovered": 1,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.8333333333333334,
+      "reportedItems": 6,
+      "activityPlanned": true,
+      "assessmentPlanned": false,
+      "activityFollowsPlan": 0,
+      "assessmentFollowsPlan": null,
+      "questions": 0,
+      "keysConsistent": 0,
+      "keys": [],
+      "resourcesListed": 0,
+      "resourcesCarried": 0,
+      "inventedUrls": [
+        "https://www.w3schools.com/cpp/",
+        "https://cplusplus.com/reference/"
+      ],
+      "statementsSupported": 0,
+      "statementsChecked": 98,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "IT 102 - Week 5: Computer Programming 1",
+          "sections": [
+            {
+              "heading": "Introduction to Loops",
+              "body": "<p>Loops are fundamental control structures in programming that allow a sequence of instructions to be executed repeatedly until a specific condition is met. They are essential for automating repetitive tasks and are used extensively in solving problems that involve iteration or repetition.</p>\n<p>In this section, we will explore the basic syntax and types of loops available in programming languages, including <strong>for loops</strong> and <strong>while loops</strong>. We will also discuss the importance of loops in solving computational problems.</p>"
+            },
+            {
+              "heading": "For Loops",
+              "body": "<p>A <strong>for loop</strong> is a control structure that allows you to execute a block of code a specific number of times. It is particularly useful when you know the exact number of iterations you need to perform.</p>\n<p>The basic syntax of a for loop is:</p>\n<code>\nfor (initialization; condition; increment/decrement) {\n    // code to be executed\n}\n</code>\n<p>Here, the initialization statement is executed first, followed by the condition. If the condition is true, the code block is executed, and then the increment/decrement statement is executed. This process repeats until the condition becomes false.</p>\n<p>Let's practice using a for loop to print the numbers from 1 to 5.</p>"
+            },
+            {
+              "heading": "For Loop Practice",
+              "body": "<p><strong>Practical Example:</strong> Write a program that uses a for loop to print the first 10 even numbers.</p>\n<p><strong>Code:</strong></p>\n<code>\nfor (int i = 0; i < 10; i++) {\n    System.out.println(i * 2);\n}\n</code>\n<p><strong>Result:</strong> The program will output the numbers 0, 2, 4, 6, 8, 10, 12, 14, 16, and 18.</p>\n<p><strong>Checking:</strong> Verify the result by running the code and comparing it with the expected output.</p>"
+            },
+            {
+              "heading": "Understanding While Loops",
+              "body": "<p>While loops are a fundamental control structure in programming that allows a block of code to be executed repeatedly as long as a specified condition remains true. This lesson will cover how to use while loops to solve iterative problems efficiently.</p>\n<p><strong>Practical Relevance:</strong> While loops are essential for tasks that require repeated execution of a block of code until a certain condition is met. They are commonly used in scenarios such as searching for elements in a list, processing data in batches, or performing repetitive calculations.</p>\n<p><strong>Example:</strong> Suppose you need to print the numbers from 1 to 10. A while loop can be used to achieve this by incrementing a counter variable until it reaches 10.</p>"
+            },
+            {
+              "heading": "While Loop Structure",
+              "body": "<p>The basic structure of a while loop is as follows:</p>\n<pre><code>\nwhile (condition) {\n    // code to be executed\n}\n</code></pre>\n<p>Here, the condition is a boolean expression that determines whether the loop should continue executing. The code within the loop body is executed as long as the condition is true.</p>\n<p><strong>Example:</strong> Let's use a while loop to print numbers from 1 to 5.</p>\n<pre><code>\nint i = 1;\nwhile (i &lt;= 5) {\n    System.out.println(i);\n    i++;\n}\n</code></pre>"
+            },
+            {
+              "heading": "Iterative Problem: Printing Numbers from 1 to 10",
+              "body": "<p><strong>Task:</strong> Write a program that uses a while loop to print the numbers from 1 to 10.</p>\n<p><strong>Guided Practice:</strong> Follow the structure of the while loop and write the code to solve the problem.</p>\n<p><strong>Example Solution:</strong>\n<pre><code>\nint i = 1;\nwhile (i &lt;= 10) {\n    System.out.println(i);\n    i++;\n}\n</code></pre>\n<p><strong>Checking:</strong> Run the program and verify that it prints the numbers from 1 to 10.</p>"
+            },
+            {
+              "heading": "Introduction to do-while Loop",
+              "body": "<p>The do-while loop is a control structure in programming that ensures the loop body is executed at least once, even if the condition is false. This is in contrast to the while loop, where the body might not execute at all if the condition is initially false. The syntax of a do-while loop is as follows:</p>\n\n```plaintext\ndo-while(condition) {\n    // loop body\n}\n```\n\n<p>Here, the loop body is executed at least once, and then the condition is checked. If the condition is true, the loop continues to execute the body again. This makes the do-while loop a good choice when you want to ensure that a block of code is executed at least once, regardless of the initial condition.</p>\n\n<p>For example, consider a scenario where you need to repeatedly ask the user for input until they provide a valid input. A do-while loop is ideal for this situation because the input validation check is performed after the input is already attempted once.</p>"
+            },
+            {
+              "heading": "Practical Example: Repeated Input Validation",
+              "body": "<p>Let's implement a program that repeatedly asks the user for a valid integer input until a valid input is provided. We will use a do-while loop to ensure that the input validation is performed after the input is attempted once.</p>\n\n```python\n# Function to validate input\ndef validate_input(input_str):\n    while True:\n        try:\n            num = int(input(input_str))\n            return num\n        except ValueError:\n            print('Invalid input. Please enter an integer.')\n\n# Main program\nif __name__ == '__main__':\n    num = validate_input('Enter an integer: ')\n    print(f'You entered: {num}')\n```\n\n<p>In this example, the `validate_input` function uses a do-while loop to repeatedly ask the user for input until a valid integer is provided. The `try` block attempts to convert the input to an integer, and if a `ValueError` is raised (indicating an invalid input), the loop continues. Once a valid integer is entered, the loop exits and the program prints the valid input.</p>\n\n<p>To test the program, run it and observe how the do-while loop ensures that the input validation is performed at least once.</p>"
+            },
+            {
+              "heading": "Practical Exercise: Do-while Loop Application",
+              "body": "<p>Now, let's apply your understanding of the do-while loop to solve a practical problem. Write a program that repeatedly asks the user to enter a positive integer until they enter a negative integer. The program should then print the sum of all the positive integers entered.</p>\n\n<p>Here's a step-by-step guide to solving this problem:</p>\n\n1. Define a function `get_positive_integer` that uses a do-while loop to repeatedly ask the user for input until a positive integer is entered. The function should return the valid input.</p>\n\n2. In the main program, call the `get_positive_integer` function to get the first positive integer. Initialize a variable `sum` to store the sum of all positive integers entered.</p>\n\n3. Use a do-while loop to repeatedly ask the user for input until they enter a negative integer. In each iteration of the loop, add the input to the `sum` variable.</p>\n\n4. After the loop ends, print the final sum.</p>\n\n<p>Here's a sample solution:</p>\n\n```python\n# Function to get a positive integer\ndef get_positive_integer(prompt):\n    while True:\n        try:\n            num = int(input(prompt))\n            if num < 0:\n                raise ValueError\n            return num\n        except ValueError:\n            print('Invalid input. Please enter a positive integer.')\n\n# Main program\nif __name__ == '__main__':\n    sum = 0\n    num = get_positive_integer('Enter a positive integer: ')\n    while True:\n        sum += num\n        num = get_positive_integer('Enter another positive integer (negative to stop): ')\n        if num < 0:\n            break\n    print(f'The sum of all positive integers entered is: {sum}')\n```\n\n<p>To test your solution, run the program and observe how the do-while loop ensures that the input validation is performed at least once and how the loop continues to ask for input until a negative integer is entered.</p>"
+            },
+            {
+              "heading": "Introduction to Loops and Iteration",
+              "body": "<p>Loops are fundamental control structures in programming that allow a sequence of instructions to be executed repeatedly until a specified condition is met. In this lesson, we will focus on two specific loop control statements: `break` and `continue`. These statements are used to control the flow of loops and can significantly impact the execution of iterative solutions.</p>\n<p><strong>Break Statement:</strong> This statement is used to exit a loop prematurely, even if the loop condition is still true. It is particularly useful when you want to terminate a loop under certain conditions.</p>\n<p><strong>Continue Statement:</strong> This statement is used to skip the rest of the current iteration of a loop and move on to the next iteration. It is useful when you want to skip certain iterations based on a condition.</p>\n"
+            },
+            {
+              "heading": "Practical Example: Using Break and Continue in a Loop",
+              "body": "<p><strong>Example:</strong> Consider a scenario where you are writing a program to process a list of numbers. You want to find the first even number in the list and stop processing further numbers. You can use the `break` statement to exit the loop once you find the even number.</p>\n<p><strong>Code Example:</strong>\n```python\nnumbers = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19]\neven_number = None\nfor number in numbers:\n    if number % 2 == 0:  # Check if the number is even\n        even_number = number\n        break  # Exit the loop once the first even number is found\nprint(f'First even number: {even_number}')\n```\n<p><strong>Result:</strong> The program will output the first even number in the list, which is 2.</p>\n"
+            },
+            {
+              "heading": "Practical Example: Using Continue in a Loop",
+              "body": "<p><strong>Example:</strong> Suppose you are writing a program to print numbers from 1 to 10, but you want to skip the numbers that are divisible by 3. You can use the `continue` statement to skip the iteration when the number is divisible by 3.</p>\n<p><strong>Code Example:</strong>\n```python\nfor number in range(1, 11):\n    if number % 3 == 0:  # Check if the number is divisible by 3\n        continue  # Skip the iteration if the number is divisible by 3\n    print(number)\n```\n<p><strong>Result:</strong> The program will output the numbers from 1 to 10, excluding the numbers that are divisible by 3 (i.e., 3, 6, and 9).</p>\n"
+            },
+            {
+              "heading": "Practical Exercise: Using Break and Continue in a List Processing Program",
+              "body": "<p><strong>Exercise:</strong> Write a program that reads a list of integers and finds the first negative number. If the list does not contain any negative numbers, the program should print a message indicating that no negative numbers were found. Use the `break` statement to exit the loop once the first negative number is found.</p>\n<p><strong>Guidelines:</strong>\n- Use a `for` loop to iterate through the list.\n- Use the `break` statement to exit the loop once the first negative number is found.</p>\n<p><strong>Example:</strong>\n```python\nnumbers = [1, 2, 3, -4, 5, 6]\nfor number in numbers:\n    if number < 0:  # Check if the number is negative\n        print(f'First negative number: {number}')\n        break  # Exit the loop once the first negative number is found\nelse:  # If no negative number is found\n    print('No negative numbers found in the list.')\n```\n<p><strong>Checking:</strong>\n- Ensure the program correctly identifies the first negative number in the list.\n- Verify that the program exits the loop once the first negative number is found.</p>\n"
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Gaddis, T.. (2023). Starting Out with C++: From Control Structures to Objects. Pearson\n- Raju, M.. (2024). Programming Fundamentals: A Structured Approach. Cengage Learning\n- W3Schools C++ Tutorial - https://www.w3schools.com/cpp/\n- cplusplus.com Reference - https://cplusplus.com/reference/"
+            }
+          ]
+        },
+        "activity": {
+          "title": "Loop Structures Practice Lab",
+          "sections": [
+            {
+              "heading": "Introduction to Loop Structures",
+              "body": "In this section, you will practice using `for`, `while`, `do-while`, and `break/continue` loop structures to solve programming problems. These loops are essential for iterating through data or repeating a block of code until a certain condition is met. Understanding how to use these structures effectively will help you implement iterative solutions to complex problems."
+            },
+            {
+              "heading": "Preparation",
+              "body": "Before starting the lab, make sure you have completed the lectures on loop structures and have a basic understanding of the syntax and functionality of `for`, `while`, `do-while`, and `break/continue` loops. You should also have a basic understanding of the programming language you will be using for this lab."
+            },
+            {
+              "heading": "Step 1: Understanding the Problem",
+              "body": "Read the problem statement carefully and identify the type of loop structure that is most appropriate for solving the problem. Consider whether you need to iterate a fixed number of times, repeat until a condition is met, or continue until a condition is met. This step is crucial for choosing the right loop structure."
+            },
+            {
+              "heading": "Step 2: Implementing the Solution",
+              "body": "Write your code to solve the problem using the appropriate loop structure. Use comments to explain your code and the logic behind your solution. Remember to include error handling and input validation to ensure your program works as expected."
+            },
+            {
+              "heading": "Step 3: Testing and Debugging",
+              "body": "Test your program with various inputs to ensure it works as expected. Use breakpoints and print statements to debug your code. Make sure to test for edge cases and unexpected inputs to ensure your program is robust."
+            },
+            {
+              "heading": "Step 4: Submitting Your Work",
+              "body": "Once you are satisfied with your solution, submit your code. Make sure to include comments explaining your code and the logic behind your solution. Your submission should be clear and well-organized."
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Gaddis, T.. (2023). Starting Out with C++: From Control Structures to Objects. Pearson\n- Raju, M.. (2024). Programming Fundamentals: A Structured Approach. Cengage Learning\n- W3Schools C++ Tutorial - https://www.w3schools.com/cpp/\n- cplusplus.com Reference - https://cplusplus.com/reference/"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "course": "IT 106",
+      "week": 1,
+      "ok": true,
+      "seconds": 66,
+      "writerAttempts": 5,
+      "topics": 3,
+      "topicsCovered": 3,
+      "outcomes": 1,
+      "outcomesCovered": 1,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.8,
+      "reportedItems": 5,
+      "activityPlanned": true,
+      "assessmentPlanned": false,
+      "activityFollowsPlan": 0,
+      "assessmentFollowsPlan": null,
+      "questions": 0,
+      "keysConsistent": 0,
+      "keys": [],
+      "resourcesListed": 0,
+      "resourcesCarried": 0,
+      "inventedUrls": [
+        "https://www.geeksforgeeks.org/c-plus-plus/"
+      ],
+      "statementsSupported": 0,
+      "statementsChecked": 90,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "IT 106 - Week 1: Computer Programming 2",
+          "sections": [
+            {
+              "heading": "Introduction to Classes and Objects",
+              "body": "<p>In object-oriented programming (OOP), a **class** is a blueprint or template for creating objects. It defines the properties and behaviors that objects of that class will have. An **object**, on the other hand, is an instance of a class. It is a specific realization of the class, with its own unique state and behavior. For example, in a program that models a library system, a `Book` class could define properties like `title`, `author`, and `isbn`, and methods like `borrow` and `return`.</p>\n<p><strong>Practical Relevance:</strong> Understanding classes and objects is fundamental to OOP. It allows for the creation of reusable code and the modeling of real-world entities in a structured manner. This lesson will help you grasp the core concepts of OOP, which are essential for advanced programming tasks.</p>"
+            },
+            {
+              "heading": "Creating Classes and Objects",
+              "body": "<p>To create a class, you define a class name followed by a set of properties and methods. Here is a simple example of a `Book` class in Python:</p>\n\n```python\n# Define the Book class\nclass Book:\n    def __init__(self, title, author, isbn):\n        self.title = title\n        self.author = author\n        self.isbn = isbn\n\n    def borrow(self):\n        print(f'{self.title} has been borrowed by a reader.')\n\n    def return_(self):\n        print(f'{self.title} has been returned by a reader.')\n``\n\n<p>To create an object (instance) of the `Book` class, you use the class name followed by parentheses, passing the required parameters:</p>\n\n```python\n# Create an object of the Book class\nbook1 = Book('The Great Gatsby', 'F. Scott Fitzgerald', '9780743273565')\n``\n\n<p>Now, `book1` is an object of the `Book` class, and you can call its methods:</p>\n\n```python\n# Call methods on the object\nbook1.borrow()\nbook1.return_()\n```\n\n<p><strong>Practical Relevance:</strong> This lesson teaches you how to create and use objects in Python. It's a crucial step in mastering OOP, as it allows you to model real-world entities and interact with them in your programs.</p>"
+            },
+            {
+              "heading": "Encapsulation and Inheritance",
+              "body": "<p>Encapsulation is the principle of bundling data and methods that operate on that data into a single unit. In OOP, this is achieved by making the data private and providing public methods to access and modify it. Inheritance allows a class to inherit properties and methods from another class, promoting code reuse and modularity. Here is an example of a `Library` class that inherits from the `Book` class:</p>\n\n```python\n# Define the Library class\nclass Library:\n    def __init__(self, name):\n        self.name = name\n        self.books = []\n\n    def add_book(self, book):\n        self.books.append(book)\n\n    def display_books(self):\n        for book in self.books:\n            print(book.title)\n``\n\n<p>Here, the `Library` class has a list of `Book` objects. The `add_book` method adds a book to the list, and the `display_books` method prints the titles of all books in the library.</p>\n\n<p><strong>Practical Relevance:</strong> Encapsulation and inheritance are powerful OOP concepts that help in organizing and managing code. They are essential for creating maintainable and scalable software systems.</p>"
+            },
+            {
+              "heading": "Introduction to Attributes in Object-Oriented Programming",
+              "body": "<p>Attributes in object-oriented programming (OOP) refer to the characteristics or properties of an object. They are encapsulated within the object and are used to define the state of an object. Attributes are also known as fields or member variables. Understanding attributes is crucial for grasping how objects interact and behave within a program.</p>\n<p><strong>Practical Relevance:</strong> Attributes are fundamental in defining the structure of an object. They allow objects to store data and define their state, which is essential for implementing complex systems and applications.</p>\n<p><strong>Example:</strong> Consider a `Car` object. Attributes of this object might include `make`, `model`, `year`, and `color`. These attributes define the state of the car, such as its make, model, year of manufacture, and color.</p>"
+            },
+            {
+              "heading": "Defining Attributes in OOP",
+              "body": "<p>In OOP, attributes are defined within the class definition. They are declared within the class body and are prefixed with the `private`, `protected`, or `public` access modifiers. This allows control over who can access the attributes.</p>\n<p><strong>Practical Relevance:</strong> Access modifiers control the visibility of attributes, which is important for maintaining the integrity and security of the program. They also help in organizing the code by controlling the scope of the attributes.</p>\n<p><strong>Example:</strong> In the `Car` class, attributes might be defined as follows:</p>\n<pre><code>class Car {\n    private String make;\n    private String model;\n    private int year;\n    private String color;\n}</code></pre>"
+            },
+            {
+              "heading": "Encapsulation and Attributes",
+              "body": "<p>Encapsulation is a key principle in OOP that involves bundling the data (attributes) and methods that operate on the data into a single unit. This unit is the class. Attributes are encapsulated within the class, which means they are not directly accessible from outside the class. This helps in maintaining the integrity of the object and prevents unauthorized access to its internal state.</p>\n<p><strong>Practical Relevance:</strong> Encapsulation ensures that the internal state of an object is hidden from the outside world, which is crucial for security and maintainability. It also allows for easier modification of the object's behavior without affecting the external code that uses the object.</p>\n<p><strong>Example:</strong> In the `Car` class, the attributes are encapsulated within the class, and they can only be accessed through methods defined within the class. For instance, a method to set the `color` attribute might look like this:</p>\n<pre><code>public void setColor(String color) {\n    this.color = color;\n}</code></pre>"
+            },
+            {
+              "heading": "Introduction to Methods",
+              "body": "<p>Methods are functions that are associated with a class and are used to perform specific tasks. They are a fundamental part of object-oriented programming (OOP) and allow for the encapsulation of functionality within objects. Methods can be called on objects to execute operations defined within the method.</p>\n<p><strong>Practical Relevance:</strong> Methods are essential for creating reusable and maintainable code. They allow for the separation of concerns, making the code more organized and easier to understand and modify.</p>\n<blockquote>\n<p><strong>Example:</strong> In a class representing a bank account, methods such as `deposit`, `withdraw`, and `getBalance` encapsulate the functionality of managing account transactions.</p>\n</blockquote>"
+            },
+            {
+              "heading": "Method Definitions and Invocations",
+              "body": "<p>Methods are defined within a class and are invoked on objects of that class. The syntax for defining a method includes the method name, parameters (if any), and the method body. The method body contains the code that the method will execute.</p>\n<p><strong>Practical Relevance:</strong> Proper method definitions and invocations are crucial for the correct functioning of OOP-based applications. They ensure that the methods are called on the correct objects and that the parameters are passed correctly.</p>\n<blockquote>\n<p><strong>Example:</strong> Consider a class `Car` with a method `startEngine`. The method definition might look like `void startEngine() { ... }`, and it would be invoked on a `Car` object like `car.startEngine();`.</p>\n</blockquote>"
+            },
+            {
+              "heading": "Encapsulation and Methods",
+              "body": "<p>Encapsulation is a key principle of OOP that involves hiding the internal details of an object and exposing only the necessary information. Methods play a crucial role in encapsulation by controlling access to the internal state of an object. They can be used to ensure that only authorized operations can be performed on the object.</p>\n<p><strong>Practical Relevance:</strong> By controlling access to the internal state of an object through methods, developers can prevent unauthorized modifications and ensure that the object remains in a consistent state.</p>\n<blockquote>\n<p><strong>Example:</strong> In a class representing a bank account, the `withdraw` method might be defined to ensure that the account balance cannot be decreased below zero, thus maintaining the integrity of the account state.</p>\n</blockquote>"
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Lafore, R.. (2023). Object-Oriented Programming in C++. Pearson\n- Weiss, M. A.. (2024). Data Structures and Algorithm Analysis in C++. Pearson\n- GeeksforGeeks C++ Programming - https://www.geeksforgeeks.org/c-plus-plus/"
+            }
+          ]
+        },
+        "activity": {
+          "title": "Understanding Classes and Objects in Object-Oriented Programming",
+          "sections": [
+            {
+              "heading": "Introduction to Classes and Objects",
+              "body": "In object-oriented programming (OOP), a class is a blueprint or template for creating objects. An object is an instance of a class. Let's start by understanding the basic principles of classes and objects. Classes define the structure and behavior of objects, while objects are the instances of these classes. For example, consider a class named `Car`. This class could have attributes like `make`, `model`, and `year`, and methods like `start`, `stop`, and `accelerate`. Each `Car` object would be an instance of the `Car` class, with its own unique values for `make`, `model`, and `year`, and it would have its own `start`, `stop`, and `accelerate` methods."
+            },
+            {
+              "heading": "Attributes and Methods in Classes",
+              "body": "Attributes are the properties or characteristics of an object, and they are defined within the class. Methods are the functions or behaviors that an object can perform. In the `Car` class example, `make`, `model`, and `year` are attributes, and `start`, `stop`, and `accelerate` are methods. Let's create a simple class in Python to demonstrate these concepts. We'll create a `Car` class with attributes for `make`, `model`, and `year`, and methods for `start` and `accelerate`."
+            },
+            {
+              "heading": "Creating and Using Objects",
+              "body": "Once we have defined a class, we can create objects (instances) of that class. Each object will have its own set of attributes and can perform the methods defined in the class. Let's create a `Car` object and use its methods. We'll also demonstrate how to modify attributes of an object."
+            },
+            {
+              "heading": "Encapsulation and Abstraction",
+              "body": "Encapsulation is the process of hiding the internal details of an object and exposing only the necessary information to the outside world. Abstraction is the process of simplifying complex systems by allowing the user to focus on the essential features of an object. In our `Car` class, we can encapsulate the attributes and methods by making them private, and we can abstract the class by only exposing the necessary methods and attributes to the user."
+            },
+            {
+              "heading": "Inheritance and Polymorphism",
+              "body": "Inheritance allows us to create new classes based on existing classes. Polymorphism allows objects of different classes to be treated as objects of a common superclass. In our `Car` class, we can create a `SportsCar` class that inherits from the `Car` class and adds its own attributes and methods. We can also demonstrate polymorphism by creating a `Vehicle` superclass and having `Car` and `SportsCar` objects behave similarly when called with a method like `start`."
+            },
+            {
+              "heading": "Practical Exercise",
+              "body": "Now that we've covered the basics of classes and objects, let's put what we've learned into practice. You will create a class named `Book` with attributes for `title`, `author`, and `year`, and methods for `publish` and `display`. Then, create an object of the `Book` class and use its methods. Finally, demonstrate encapsulation and abstraction by making the attributes and methods of the `Book` class private and only exposing the necessary methods and attributes."
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Lafore, R.. (2023). Object-Oriented Programming in C++. Pearson\n- Weiss, M. A.. (2024). Data Structures and Algorithm Analysis in C++. Pearson\n- GeeksforGeeks C++ Programming - https://www.geeksforgeeks.org/c-plus-plus/"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "course": "IT 209",
+      "week": 8,
+      "ok": false,
+      "seconds": 273,
+      "error": "This part did not pass the draft checks after two attempts. Saved parts and existing courseware are preserved. Resume to retry this part, or check the source text and model connection."
+    },
+    {
+      "course": "WMAD 303-1",
+      "week": 7,
+      "ok": false,
+      "seconds": 63,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    },
+    {
+      "course": "CP 2",
+      "week": 1,
+      "ok": true,
+      "seconds": 86,
+      "writerAttempts": 6,
+      "topics": 3,
+      "topicsCovered": 3,
+      "outcomes": 1,
+      "outcomesCovered": 1,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.8,
+      "reportedItems": 5,
+      "activityPlanned": true,
+      "assessmentPlanned": false,
+      "activityFollowsPlan": 0.365,
+      "assessmentFollowsPlan": null,
+      "questions": 0,
+      "keysConsistent": 0,
+      "keys": [],
+      "resourcesListed": 0,
+      "resourcesCarried": 0,
+      "inventedUrls": [
+        "https://standards.ieee.org/"
+      ],
+      "statementsSupported": 0,
+      "statementsChecked": 90,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "CP 2 - Week 1: Capstone Project 2",
+          "sections": [
+            {
+              "heading": "Understanding Stakeholders",
+              "body": "<p>Stakeholders are individuals or groups who can affect, are affected by, or perceive themselves to be affected by the achievement of the project objectives. They can be internal (e.g., team members, project manager) or external (e.g., clients, suppliers, community members).</p>\n<p><strong>Example:</strong> In a software development project, stakeholders might include the project manager, team members, clients, potential users, and community representatives. Each group has different levels of influence and interest in the project's success.</p>"
+            },
+            {
+              "heading": "Identifying Stakeholders",
+              "body": "<p>To identify stakeholders, consider the project's objectives, audience, and potential impacts. Use tools like affinity diagrams, mind maps, or interviews to gather input and insights.</p>\n<p><strong>Worked Example:</strong> For a project to develop an educational app, stakeholders might include:</p>\n<ul>\n  <li>Project Manager: Ensures the project stays on track</li>\n  <li>Team Members: Developers, designers, testers</li>\n  <li>Client: School district, educational institution</li>\n  <li>Users: Students, teachers, parents</li>\n  <li>Community Representatives: Local government, community organizations</li>\n</ul>\n<p><strong>Instructions:</strong> List 5 stakeholders for a project you are working on and explain why they are important to the project's success.</p>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input",
+              "body": "<p>Gather input from stakeholders through surveys, interviews, or focus groups. This helps understand their needs, expectations, and concerns. Use this information to tailor the project plan and ensure it meets their needs.</p>\n<p><strong>Worked Example:</strong> Conduct a survey to gather feedback from the educational app stakeholders. Analyze the responses to identify key areas for improvement and incorporate them into the project plan.</p>"
+            },
+            {
+              "heading": "Introduction to User Stories",
+              "body": "<p>User stories are a key component in gathering stakeholder input and defining project requirements. They are concise, simple, and written from the perspective of a user. The goal is to capture the essence of a feature or requirement from the user's point of view.</p>\n<p><strong>Example:</strong> As a student, I want to be able to track my academic progress so that I can monitor my grades and deadlines.</p>"
+            },
+            {
+              "heading": "Writing Effective User Stories",
+              "body": "<p>To write effective user stories, it's important to focus on the user's needs and desires. User stories should be short, simple, and written in the first person. They should also be specific and include acceptance criteria.</p>\n<p><strong>Example:</strong> As a student, I want to be able to view my upcoming assignments and deadlines so that I can plan my study schedule.</p>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input",
+              "body": "<p>Stakeholders can include students, faculty, and other users of the software. It's important to understand their needs and expectations to ensure the project meets their requirements.</p>\n<p><strong>Example:</strong> As a faculty member, I want to be able to view student progress reports so that I can provide timely feedback and support.</p>"
+            },
+            {
+              "heading": "Creating a User Story Map",
+              "body": "<p>A user story map is a visual representation of all the user stories related to a specific feature or requirement. It helps in organizing and prioritizing the user stories based on their importance and impact.</p>\n<p><strong>Example:</strong> A user story map for a student tracking system might include stories related to viewing assignments, tracking grades, and receiving notifications.</p>"
+            },
+            {
+              "heading": "Practical Application: Creating User Stories",
+              "body": "<p>Let's practice creating user stories for a hypothetical project. Suppose we are developing a project management tool for students.</p>\n<p><strong>Task 1:</strong> Write a user story for a student who wants to view their upcoming assignments and deadlines.</p>\n<p><strong>Task 2:</strong> Write a user story for a faculty member who wants to view student progress reports.</p>\n<p><strong>Task 3:</strong> Write a user story for a project manager who wants to track the progress of a student's project.</p>"
+            },
+            {
+              "heading": "Review and Feedback",
+              "body": "<p>After writing the user stories, it's important to review them with the stakeholders to ensure they are clear, concise, and meet their needs. Feedback can help refine the user stories and ensure they are aligned with the project goals.</p>\n<p><strong>Example:</strong> After reviewing the user stories, the stakeholders provide feedback that the student tracking system should also include a feature for students to submit assignments.</p>"
+            },
+            {
+              "heading": "Conclusion",
+              "body": "<p>User stories are a powerful tool for gathering stakeholder input and defining project requirements. By writing clear, concise, and specific user stories, we can ensure that the project meets the needs of all stakeholders.</p>"
+            },
+            {
+              "heading": "Understanding Use Case Diagrams",
+              "body": "<p>Use Case Diagrams are graphical representations used in software engineering to describe the interactions between actors and use cases in a system. They are a key tool in project planning as they help define the system's requirements and gather stakeholder input. The diagram consists of actors, use cases, and the relationships between them. Actors are the external entities that interact with the system, such as users, administrators, or other systems. Use cases represent the system's capabilities and are the actions that actors can perform. Relationships can be one-to-one, one-to-many, or many-to-many, indicating the flow of interaction between actors and use cases.</p>\n<p><strong>Example:</strong> In a library management system, actors could be 'User', 'Librarian', and 'System Administrator'. Use cases could include 'Check Out Book', 'Return Book', 'Search for Book', and 'Manage User Accounts'. Relationships might show that a user can check out a book, but a librarian can also check out a book, and an administrator can manage user accounts.</p>"
+            },
+            {
+              "heading": "Creating a Use Case Diagram",
+              "body": "<p>To create a Use Case Diagram, follow these steps:</p>\n<ol>\n<li>Identify the actors involved in the system. For a library management system, these could be 'User', 'Librarian', and 'System Administrator'.</li>\n<li>Identify the use cases that actors can perform. For the library system, these could be 'Check Out Book', 'Return Book', 'Search for Book', and 'Manage User Accounts'.</li>\n<li>Draw actors as circles and use cases as rectangles. Connect actors to use cases with a line, indicating the interaction.</li>\n<li>Label the lines with the type of interaction, such as 'Read' or 'Write'.</li>\n</ol>\n<p><strong>Worked Example:</strong> For a simple online shopping system, the actors could be 'Customer' and 'Seller'. Use cases could include 'Place Order', 'Cancel Order', 'View Order History', and 'Manage Account'. A possible diagram might show a customer interacting with the system to place an order, while a seller can also place orders and manage account information.</p>"
+            },
+            {
+              "heading": "Gathering Stakeholder Input",
+              "body": "<p>Use Case Diagrams are not just a tool for visualizing the system; they also serve as a platform for gathering stakeholder input. Stakeholders are individuals or groups who are affected by or have an interest in the system. By discussing the Use Case Diagram with stakeholders, you can ensure that all requirements are captured and that the system meets the needs of all parties involved.</p>\n<p><strong>Practical Relevance:</strong> In the context of a capstone project, Use Case Diagrams help define the project's scope and requirements, ensuring that the final solution meets the needs of all stakeholders, including users, developers, and management.</p>"
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Pressman, R.. (2024). Software Engineering: A Practitioner's Approach. McGraw-Hill\n- IEEE Software Engineering Standards - https://standards.ieee.org/"
+            }
+          ]
+        },
+        "activity": {
+          "title": "Stakeholder Analysis and User Stories Workshop",
+          "sections": [
+            {
+              "heading": "Introduction to Stakeholder Analysis",
+              "body": "In the previous weeks, we've covered the basics of user stories and use case diagrams. Today, we'll delve deeper into stakeholder analysis. Stakeholder analysis is crucial for understanding the perspectives and needs of all parties involved in the project. Let's start by defining what a stakeholder is. A stakeholder is any individual or group that can affect, is affected by, or perceives itself to be affected by the achievement of the project objectives. For example, in a software project, stakeholders might include developers, project managers, end-users, and external partners. Each stakeholder has different levels of influence and interest in the project. We'll begin by identifying all stakeholders in our project and categorizing them based on their level of influence and interest. This will help us tailor our communication and engagement strategies effectively."
+            },
+            {
+              "heading": "Creating User Stories",
+              "body": "User stories are a way to capture the requirements and expectations of end-users in a concise and human-readable format. They are typically written from the perspective of the end-user and describe a feature from the user's point of view. For instance, a user story might read: 'As a user, I want to be able to log in to the system so that I can access my account.' User stories are essential for creating a shared understanding of the project requirements among all stakeholders. We'll work in small groups to create user stories for our project. Each user story should be clear, concise, and written from the perspective of a user. We'll also discuss how to prioritize user stories based on their importance and feasibility."
+            },
+            {
+              "heading": "Developing Use Case Diagrams",
+              "body": "Once we have a good understanding of the user stories, we can start developing use case diagrams. A use case diagram is a visual representation of the system's functionality and the interactions between the system and its users. It helps us map out the different use cases and identify the actors (users or systems that interact with the system). We'll use the user stories we've created to develop use case diagrams. Each use case will be represented by a box, and the actors will be represented by a circle. The arrows between the boxes indicate the flow of control. We'll also discuss how to refine our use case diagrams to ensure they accurately reflect the system's behavior."
+            },
+            {
+              "heading": "Stakeholder Analysis and User Stories Workshop",
+              "body": "In the previous sections, we've covered stakeholder analysis and user stories. Today, we'll focus on how to integrate these concepts into our project. We'll start by revisiting our stakeholder analysis and categorizing them based on their level of influence and interest. We'll then use this information to prioritize our user stories and ensure that we're addressing the needs of all stakeholders. We'll also discuss how to create a use case diagram that accurately reflects our user stories and stakeholder analysis. This will help us create a comprehensive project proposal."
+            },
+            {
+              "heading": "Project Proposal",
+              "body": "Now that we have a solid understanding of our stakeholders and user stories, we're ready to draft a project proposal. The project proposal should include a summary of the project, the stakeholders involved, the user stories, and the use case diagrams. It should also outline the project's objectives, timelines, and budget. We'll work in groups to draft our project proposals. Each proposal should be clear, concise, and well-organized. We'll also discuss how to present our project proposals effectively to stakeholders and decision-makers."
+            },
+            {
+              "heading": "Recitation and Presentation",
+              "body": "In the next class, we'll have a recitation session where each group will present their project proposals. This will give us an opportunity to refine our proposals and receive feedback from our peers. After the recitation, we'll have a class discussion to address any remaining questions or concerns. Finally, we'll finalize our project proposals and submit them for review."
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Pressman, R.. (2024). Software Engineering: A Practitioner's Approach. McGraw-Hill\n- IEEE Software Engineering Standards - https://standards.ieee.org/"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "course": "IT 102",
+      "week": 7,
+      "ok": false,
+      "seconds": 93,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    }
+  ]
+}

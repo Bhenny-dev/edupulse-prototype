@@ -72,6 +72,8 @@ export default function Schedule() {
   const [params,setParams]=useSearchParams()
   const { term } = useAcademicTerm()
   const classes = useScheduleClasses(term)
+  const student = user?.role === 'student'
+  const staff = user?.role === 'dean' || user?.role === 'associate_dean'
   const subject = ['major', 'minor'].includes(params.get('subject')) ? params.get('subject') : 'all'
   const setFilter = (key, value) => {
     // Read the committed hash so rapid changes preserve the previous navigation,
@@ -107,11 +109,9 @@ export default function Schedule() {
   const days = week.filter(date => date.getDay() !== 0 || hasSunday), span = hourSpan(meetings)
   const dayMeetings = days.map(date => layoutDay(meetings.filter(item => item.day === date.getDay())))
   const widths = dayMeetings.map(items => items.reduce((max, item) => Math.max(max, item.lanes), 1) * LANE_WIDTH)
-  const columns = widths.map(width => `minmax(${width}px, 1fr)`).join(' ')
+  const columns = widths.map(width => staff ? `minmax(${width}px, 1fr)` : 'minmax(0, 1fr)').join(' ')
   const hours = Array.from({ length: (span.to - span.from) / 60 + 1 }, (_, index) => span.from + index * 60)
   const next = useMemo(() => nextMeeting(meetings, now), [meetings, now])
-  const student = user?.role === 'student'
-  const staff=user?.role==='dean'||user?.role==='associate_dean'
   const open = meeting => { if (!meeting.courseId) return; navigate(student ? studentClassPath(meeting.courseId, { term, studentTab: 'announcements' }) : staff ? `/dashboard?${new URLSearchParams({ q: meeting.code, term })}` : `/dashboard?${new URLSearchParams({ course: meeting.courseId, ...(meeting.block ? { block: meeting.block } : {}), term })}`) }
   const shift = weeks => { const date=new Date(anchor);date.setDate(date.getDate()+weeks*7);setFilter('week',dateKey(date)) }
   const today=()=>setFilter('week','')

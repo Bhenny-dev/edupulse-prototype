@@ -1,0 +1,64 @@
+{
+  "summary": {
+    "label": "qwen15-2026-12-02-aggregatefit",
+    "model": "qwen2.5:1.5b",
+    "generatedAt": "2026-12-02T03:54:01.995Z",
+    "weeks": 6,
+    "succeeded": 0,
+    "topicCoverage": 0,
+    "outcomeCoverage": 0,
+    "meanFullCoverage": 0,
+    "meanReportedCoverage": 0,
+    "plannedActivities": 0,
+    "plannedAssessments": 0,
+    "activityFollowsPlan": 0,
+    "assessmentFollowsPlan": 0,
+    "answerKeysConsistent": "0/0",
+    "resourcesCarried": "0/0",
+    "inventedUrls": 0
+  },
+  "results": [
+    {
+      "course": "IT 102",
+      "week": 5,
+      "ok": false,
+      "seconds": 55,
+      "error": "This part did not pass the draft checks after two attempts. Saved parts and existing courseware are preserved. Resume to retry this part, or check the source text and model connection."
+    },
+    {
+      "course": "IT 106",
+      "week": 1,
+      "ok": false,
+      "seconds": 35,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    },
+    {
+      "course": "IT 209",
+      "week": 8,
+      "ok": false,
+      "seconds": 8,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    },
+    {
+      "course": "WMAD 303-1",
+      "week": 7,
+      "ok": false,
+      "seconds": 29,
+      "error": "This part did not pass the draft checks after two attempts. Saved parts and existing courseware are preserved. Resume to retry this part, or check the source text and model connection."
+    },
+    {
+      "course": "CP 2",
+      "week": 1,
+      "ok": false,
+      "seconds": 29,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    },
+    {
+      "course": "IT 102",
+      "week": 7,
+      "ok": false,
+      "seconds": 25,
+      "error": "The local model could not finish the draft. Check Ollama and available memory, then retry."
+    }
+  ]
+}

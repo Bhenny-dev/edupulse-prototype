@@ -71,7 +71,7 @@ In the course scan, find the block and choose **Edit meeting**. If the block has
 
 ## Read the weekly calendar
 
-Open **Schedule** and select **Week**. Overlapping meetings stay side by side with enough space for the course code, block, time and room. Scroll horizontally inside the calendar when the week exceeds the available width. The time labels stay in view. **Agenda** lists the same meetings in chronological order. Use **Course type** to show **All courses**, **Major**, or **Minor (GE)**. The filter also updates Next class and the list of courses without meeting times. All courses includes institutional and unclassified courses. The selected week, view and course type return on reload. You can change the academic term and keep your course type selection.
+Open **Schedule** and select **Week**. Overlapping meetings stay side by side with enough space for the course code, block, time and room. On student and verified **Admin · Student** views, the seven-day calendar fits the available width without horizontal scrolling. The time labels stay in view. **Agenda** lists the same meetings in chronological order. Student views receive the meeting days, times and room from the enrolled block's saved course load; a class belongs in **No meeting time recorded** only if that load has no usable schedule. Use **Course type** to show **All courses**, **Major**, or **Minor (GE)**. The filter also updates Next class and the list of courses without meeting times. All courses includes institutional and unclassified courses. The selected week, view and course type return on reload. You can change the academic term and keep your course type selection.
 
 ![Wider weekly calendar with seven simultaneous sample classes](wide-week-calendar.png)
 

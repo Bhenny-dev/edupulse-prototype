@@ -16,7 +16,7 @@ export const registeredStudents = [
 export async function accountSupportUI(page: Page, role = 'admin') {
   await automaticRecordsUI(page, role)
   const calls: { action: string; method:string; subject?: string; lookupSubject?:string; authorization?: string; operation?: string; role?: string; q?: string }[] = []
-  let failEnter = false, failRead = false, withRegistered = false
+  let failEnter = false, failRead = false, withRegistered = false, classSchedule: object[] = [], assignedCourses: object[] = []
   let resolveFailure:number|'network'=0,resolveRole:string|null=null,resolveGate:Promise<void>|null=null
   await page.route('**/api/ai?*', async route => {
     const request = route.request(), url = new URL(request.url()), action = url.searchParams.get('action') || ''
@@ -46,7 +46,7 @@ export async function accountSupportUI(page: Page, role = 'admin') {
       const students = registeredStudents.filter(item => !q || `${item.full_name} ${item.student_number}`.toLowerCase().includes(q))
       return route.fulfill({ json: { students, total: students.length, offset: 0, pageSize: 50 } })
     }
-    if (action === 'academic' && headers['x-edupulse-subject']) return route.fulfill({ json: { mode: 'cloud', courses: [], enrollments: [], publications: [], attempts: [], accesses: [], notices: [], events: [], faculty: [], institutional: [] } })
+    if (action === 'academic' && headers['x-edupulse-subject']) return route.fulfill({ json: { mode: 'cloud', courses: [], enrollments: [], publications: [], attempts: [], accesses: [], notices: [], events: [], faculty: [], institutional: [], classSchedule, assignedCourses } })
     if (action === 'operator') return route.fulfill({ json: { tool: 'chat', generated: true } })
     if (action === 'chat') {
       const web = /photosynthesis/i.test(body.message)
@@ -58,6 +58,7 @@ export async function accountSupportUI(page: Page, role = 'admin') {
   })
   return { calls, failEnter(value: boolean) { failEnter = value }, failRead(value: boolean) { failRead = value }, registered(value: boolean) { withRegistered = value },
     failResolve(value:number|'network'){resolveFailure=value},resolveRole(value:string|null){resolveRole=value},
+    setSchedule(meetings: object[], courses: object[]) { classSchedule = meetings; assignedCourses = courses },
     holdResolve(){let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve});resolveGate=gate;return()=>{if(resolveGate===gate)resolveGate=null;release()}},
   }
 }

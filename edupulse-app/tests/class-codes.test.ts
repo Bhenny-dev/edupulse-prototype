@@ -145,6 +145,12 @@ test('verified Admin enrolls only the selected active student through the ordina
   try {
     await maintenance()
     await db.exec(await readFile('supabase/migrations/20261202034227_admin_student_class_join.sql', 'utf8'))
+    await db.exec(await readFile('supabase/migrations/20261203223600_admin_student_schedule.sql', 'utf8'))
+    await as(2)
+    await db.query('SELECT public.edupulse_dean_command($1)', [JSON.stringify({
+      action: 'block.add', assignment: parent.record_key, expected_instructor: ids[0],
+      block: 'A', days: 'TTH', time: '7:30 - 9:00', room: 'A310',
+    })])
     await as(0)
     const a = await rpc('edupulse_class_code_command', { action: 'create', assignment: parent.record_key, block: 'A' })
     const b = await rpc('edupulse_class_code_command', { action: 'create', assignment: parent.record_key, block: 'B' })
@@ -154,6 +160,12 @@ test('verified Admin enrolls only the selected active student through the ordina
     assert.equal((await support(ids[3], 'join', a.code)).status, 'member')
     assert.equal((await support(ids[3], 'lookup', b.code)).status, 'other_block')
     await assert.rejects(support(ids[3], 'join', b.code), /already in IT 101 block A/)
+    const delegatedRecords = await db.query<{ result: any }>(
+      'SELECT public.edupulse_support_action($1,$2,$3) result', [ids[3], 'academic.read', '{}'],
+    )
+    assert.deepEqual(delegatedRecords.rows[0].result.classSchedule.map((row: any) => [row.course_code, row.block, row.slots]), [
+      ['IT 101', 'A', [{ days: 'TTH', time: '7:30 - 9:00', room: 'A310' }]],
+    ], 'Admin student support receives the selected student’s authorized class meeting times')
     await assert.rejects(support(ids[0], 'join', a.code), { code: '42501' })
     assert.equal((await db.query<{ uid: string }>('SELECT auth.uid()::text uid')).rows[0].uid, ids[4])
     await as(5)

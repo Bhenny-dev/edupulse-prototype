@@ -262,6 +262,7 @@ typing dates; an instructor can still save other dates for a block.
 
 | T9.5 | Accept instructor-supplied source URLs, clean HTML publication text and show the verified reference quotation on each generated section. | `courseware.test.ts`, `draft-source-passages.test.ts`, desktop and phone source-passage captures | Complete |
 | T9.6 | Source dialogs identify the actual source type and recorded page/section. Built-in EduPulse product guidance is labelled general help and cannot be mistaken for an attached course reference. Generated section/item **Source passage** notes remain exact excerpts matched to the supplied reference or covered teaching file; no generic description stands in for a quotation | `instructor-courses.spec.ts` (account origin and section label; exact source passages); `system-search.spec.ts` (product guide is not course evidence); `draft-passages-scenes.ts` desktop/phone | Ready (`9812c89e`; deployment `dpl_FvVikaX79xkqcYwbbVYXtn5BYkmU` READY; canonical alias HTTP 200) |
+| T9.7 | If a provider stream is empty or truncated, retry that generation part once with a compact instruction before treating it as failed. Keep contract repair bounded to its existing four attempts and do not retry unrelated provider errors. | `tests/ai.test.ts` (one compact retry, followed by the next part); stored-syllabus evaluation `2026-12-03-compactretry.json` (3/6 completed; retry rescued a dense truncated week; remaining quality limits recorded) | Complete |
 
 ### G10. Assessment generation from preceding materials (R-I7)
 
@@ -485,7 +486,7 @@ Owner request (25 November): add a Schedule station to the top bar for instructo
 
 | Task | Work | Acceptance | Stage |
 |---|---|---|---|
-| T16.1 | Migration `20261125030000_student_class_schedule.sql`: `edupulse_student_class_schedule()` returns only the meeting days, times and room (with code, title, block, term, instructor name) of the classes a student is in: enrolled classes, and classes joined with a code that are still on the instructor's class list. Instructors keep reading their own loads. Read into `classSchedule` (additive; a failure sets `scheduleError`) | `tests/class-codes.test.ts` (PGlite) | Complete |
+| T16.1 | Migration `20261125030000_student_class_schedule.sql` returns only meeting days, times and room for the student's enrolled or joined classes. Migration `20261203223600_admin_student_schedule.sql` adds that same projection to the verified Admin support read while the selected student's claims are active. The gateway does not expose institutional load rows and restores Admin claims/audit behavior. The compact Week grid fits without horizontal scrolling; phones use Agenda. A read failure remains visible as `scheduleError`. | `tests/class-codes.test.ts` (PGlite direct/delegated reads and claim restoration); desktop and mobile Admin student Schedule captures (reload restores the selected account without replay) | Complete |
 | T16.2 | `/schedule` (`pages/Schedule.jsx`, top-bar Schedule for instructors and students, after Home): a week calendar with real dates, previous/next week and Today, a Next class line, an Agenda view (default on phones), overlapping meetings side by side, and classes with no recorded day and time listed apart. The URL restores the Major or Minor (GE) course filter with the selected week and view. A meeting opens its class page over Home. `utils/classSchedule.ts` | `tests/class-schedule.test.ts`, `tests/browser/schedule.spec.ts` (instructor, student, empty) | Complete |
 
 Not done: the calendar shows the weekly class meetings, not due dates or week openings (those stay in Home's Upcoming page); Dean and Program Coordinator have no Schedule.
@@ -710,6 +711,10 @@ The existing publication and topic-work operations retain their authorization an
 1 December 2026. Schedule filters already authorized classes by Major or Minor (GE) before calculating Week lanes, Agenda entries, the next class, and classes without meeting times. All courses includes institutional and unclassified courses. Verified the filter, reload, empty state and seven-lane calendar in the Schedule browser and capture tests.
 
 1 December 2026. The hosted Schedule check exposed a race when clearing the course type and immediately changing the term. Schedule controls now preserve the latest search parameters from the current URL between consecutive changes.
+
+3 December 2026. The Admin · Student support academic read now includes the selected student's `edupulse_student_class_schedule()` result, matching ordinary student Schedule data without exposing load records. The regression exercises a joined student with a recorded TTh meeting through the verified Admin path; the student Week grid fits without a horizontal scrollbar. Captured the delegated view with its recorded time and room.
+
+4 December 2026. Completed the Admin student Schedule projection, added phone Agenda coverage and checked reload restoration does not replay account entry. The courseware Writer now retries one empty or truncated provider stream with a shorter instruction before the existing contract correction loop; other provider failures continue through the existing failure path.
 
 1 December 2026. Replaced the three Syllabi & Delivery tabs with a course progress table and an aggregate read for Dean and Program Coordinator, including verified Admin support views.
 

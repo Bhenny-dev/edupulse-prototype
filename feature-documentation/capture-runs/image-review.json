@@ -7682,6 +7682,22 @@
       "reviewedAt": "2026-12-04T00:02:17+08:00",
       "captureRun": "2026-12-03T15-59-03-447Z-89420911",
       "method": "Opened the image and checked that the shared announcement card matches across roles, with role-specific controls retained where shown. This is not a human approval."
+    },
+    {
+      "sha256": "e0392ba6d3fd79a587ea0062b8eef819f9e34aa174ecfa8fdfb04cf012d0f45d",
+      "reviewedAt": "2026-12-04T07:24:12+08:00",
+      "path": "feature-documentation/system-manual/41-student-learning/32-admin-student-schedule.png",
+      "method": "Opened the exact captured image and checked the Admin · Student identity, recorded Tuesday/Thursday days, times and room, readable day columns, and absence of horizontal overflow. Synthetic UI transport only; this is not hosted authorization proof.",
+      "reviewer": "Codex agent",
+      "captureRun": "2026-12-03T23-23-31-531Z-5910205a"
+    },
+    {
+      "sha256": "99cc4eeae600c90531b6ae93cf1d4f0eef35e07acef59228067d7b3b242399bf",
+      "reviewedAt": "2026-12-04T07:24:12+08:00",
+      "path": "feature-documentation/system-manual/41-student-learning/33-admin-student-schedule-phone.png",
+      "method": "Opened the exact captured image and checked the Admin · Student identity, phone Agenda layout, Tuesday/Thursday meetings, visible times/room, and no page overflow. Synthetic UI transport only; this is not hosted authorization proof.",
+      "reviewer": "Codex agent",
+      "captureRun": "2026-12-03T23-23-31-531Z-5910205a"
     }
   ]
 }

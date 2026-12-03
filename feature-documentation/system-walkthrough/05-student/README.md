@@ -2,7 +2,10 @@
 
 Delivered assessments use radio choices for multiple choice and true or false, a single-line identification answer, and labeled response fields for enumeration, essay and step-by-step documentation. In matching, select a question and then an answer to connect their nodes. Matching and other written scores appear after instructor review. Objective answer feedback is available through the student's submitted attempt. [Student answer formats and phone capture](../../system-manual/41-student-learning/README.md#enter-assessment-responses).
 
-Signed-in students use **Home**, **Schedule**, **Practice Assessments** and **Performance**. In Schedule, use **Course type** to narrow Week or Agenda to **Major** or **Minor (GE)**. Students see only what is published to their block, and Pulse guides them without answering assessment items.
+Signed-in students use **Home**, **Schedule**, **Practice Assessments** and **Performance**. In Schedule, enrolled blocks show the days, times and rooms recorded on their course loads. Use **Course type** to narrow Week or Agenda to **Major** or **Minor (GE)**. The verified Admin · Student view uses the same selected-student schedule projection. Students see only what is published to their block, and Pulse guides them without answering assessment items.
+
+![Admin-selected student Schedule with recorded class meeting times](../../system-manual/41-student-learning/32-admin-student-schedule.png)
+![Admin-selected student Schedule on a phone](../../system-manual/41-student-learning/33-admin-student-schedule-phone.png)
 
 In a verified Admin student support view, explicit assessment submissions are saved as attributed demonstrations. The **Scores** tab displays the saved result and authorized answer review after submission. Written formats such as matching remain pending instructor marking.
 

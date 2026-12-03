@@ -6,6 +6,7 @@ Start with the [required workflow register](WORKFLOW-REGISTER.md) before changin
 
 | Folder | Covers | Contents |
 | --- | --- | --- |
+| [4 December Copilot continuation](versions/2026-12-04-copilot-unfinished/README.md) | Compact recovery for truncated courseware output and completed Admin-selected student schedule projection | Focused SQL, desktop/phone reload and layout checks; migration/deployment status in [validation](versions/2026-12-04-copilot-unfinished/validation/results.md). |
 | [3 December practice seed](versions/2026-12-03-practice-seed/README.md) | Course-linked sample sessions and required workflow documentation | Seed scope, maintenance commands and validation. |
 | [2 December custom practice sessions](versions/2026-12-02-custom-practice-sessions.md) | Practice-only generation, feedback and session history | Course-week material selection and regenerated attempts. |
 | [2 December student Stream](versions/2026-12-02-student-stream/README.md) | One-column student feed with teaching-first assessment visibility | Desktop and phone browser checks. |

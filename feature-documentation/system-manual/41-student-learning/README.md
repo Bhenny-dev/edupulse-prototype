@@ -32,6 +32,13 @@ The **Assessment** tab displays the questions in one scrollable page. Answer eve
 
 An uploaded assessment opens the original assignment file. In **Your work and comments**, submit a file, a link, or a written response and confirm the saved submission. A question assessment may also include this area for supporting work alongside its question form. Uploaded teaching materials open in the original-file reader. Use **Download original** when the file requires a separate application.
 
+## Schedule
+
+![Admin-selected student Schedule with recorded class meeting times](32-admin-student-schedule.png)
+![Admin-selected student Schedule on a phone](33-admin-student-schedule-phone.png)
+
+Open **Schedule** to see each enrolled block's meeting days, times and room from its saved course load in **Week** or **Agenda**. Verified **Admin · Student** support uses the same selected student's authorized schedule; it does not omit recorded meetings. The seven-day Week calendar fits the available width without horizontal scrolling. A class appears under **No meeting time recorded** only when its saved load has no usable day/time.
+
 ## Practice Assessments
 
 Open a course card on **Practice Assessments**. Choose **Generate your first practice assessment** to begin, or choose **New practice session** if the course has saved sessions. Choose a **Week**, up to six delivered **Teaching materials**, an **Assessment format**, and the **Number of questions** (3–10). Select **Generate practice**. The connected AI provider uses the selected teaching to generate multiple-choice, true-or-false, or identification questions.
