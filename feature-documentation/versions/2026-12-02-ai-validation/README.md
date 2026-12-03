@@ -2,7 +2,7 @@
 
 **Status:** fresh live local Ollama runs pass provider health, cited retrieval, operator generation and save/reload, Pulse component editing, and the strict five-step courseware harness. The final strict run also passes after assessment-plan prompt and retry fixes. The broader stored-syllabus evaluation remains uncertified (3/6 rows); do not treat the synthetic harness pass as broad quality certification.
 
-The changes and evidence in this continuation are still local and have not been pushed or deployed.
+The changes and evidence in this continuation were pushed to `main` as `8b943e4e` and deployed to production on 2026-12-03. The live inference evidence itself remains local and synthetic; the deployment verifies the source build and public service, not hosted provider inference.
 
 This record is a continuation point for testing provider setup, courseware generation, and Pulse component edits. It distinguishes simulated provider/model responses from actual inference; a green fixture test is not evidence that a provider key, quota, network route, or model is working. The live run used a local Ollama model, not a hosted key.
 
@@ -19,8 +19,7 @@ The code fixes found by the tests are described in [validation/results.md](valid
 
 - No hosted provider key was configured or used. The live run used a portable Ollama server at `127.0.0.1:11434` with `qwen2.5:3b` (and `qwen2.5:1.5b` installed for comparison).
 - The production browser had no signed-in account. No production generation, account mutation, or provider change was attempted.
-- The production deployment recorded in [validation/results.md](validation/results.md) predates the current uncommitted changes; it is not evidence that these validation fixes are deployed.
-- The latest read-only production health response reports `provider: none`, `ready: false`, and guest identity; no production provider connection or inference is available to test.
+- Commit `8b943e4e` is deployed as `dpl_54BH8cEHBFurMS7Htq6JdsZvG24x` and Ready on `edupulse-prototype.vercel.app`. The deployment build passed its serverless health and public-retrieval checks. The latest read-only health response still reports `provider: none`, `ready: false`, and guest identity, so no production provider connection or inference was tested.
 - Provider, model, and browser proposals in the synthetic suites are fixtures. The separate live harness, smoke test and evaluations are identified as such in [validation/results.md](validation/results.md).
 - The live model is not certified for quality at production scale. `qwen2.5:3b` occasionally ends a long courseware step with `INCOMPLETE_RESPONSE`; the same request succeeds on replay. Retry before treating one failure as a provider regression.
 - The separate broad stored-syllabus evaluation is still uncertified: the latest `qwen2.5:3b` label completed 3/6 rows with repeated incomplete drafts and two invented URLs, though topic/outcome coverage stayed 1.000 and activity-plan fit passed 3/3. `qwen2.5:1.5b` completed 0/6 even in an isolated rerun. See [validation/results.md](validation/results.md).

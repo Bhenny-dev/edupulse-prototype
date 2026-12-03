@@ -114,6 +114,10 @@ Course generation also excludes catalog/search HTML that an earlier version had 
 
 Teacher AI review data stays in the authoring workspace. Learner-facing publications omit private review traces, raw retrieval excerpts and answer-key review metadata; published instructional sections and bibliographic references remain. Question keys still live in private scoring storage.
 
+## Automatic correction and complete drafts
+
+Each teaching topic is planned as its own lesson step, followed by the planned activity and assessment steps. A part is accepted only when it matches its planned format, keeps the exact outline topic labels, answers every planned activity and assessment prompt, covers its topics and outcomes, and has an answer key that agrees with each explanation. When the model returns an incomplete or contradictory draft, Pulse sends the specific problems back for correction and tries again, up to four attempts for that part. If the part still fails, generation stops with the reason, keeps existing courseware, and leaves the earlier validated parts available to resume. The model's own claims of success are not accepted as a pass.
+
 ## Interrupted generation
 
 Validated parts now appear as an **Unfinished** preview while the next part is generated. **Stop generation**, later content failures and deliberate reload retain acknowledged progress. **Resume** completes missing compatible parts without regenerating successful ones. The unfinished reader allows viewing/printing/PDF but no editing, checking or release. Complete saved materials stay intact until the replacement finishes. [Manual 26](../26-outline-driven-courseware/README.md#save-parts-and-resume) shows the current progress and recovery screens.

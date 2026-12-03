@@ -111,6 +111,8 @@ Open a syllabus builder, lecture/activity document, presentation or assessment e
 
 ![Generated outcome placed with optional review](14-generated-edit-preview.png)
 
+A proposed revision may name only the fields it changes. Every field it leaves out keeps the saved wording exactly, so an explanation-only request does not rewrite the question, choices or answer key. The review card shows the fields that actually change; a proposal that copies the current wording without a real change is corrected once and then rejected, and position or order metadata inside a proposed value is ignored. Ids and items outside the selected targets are never accepted.
+
 This capture uses a synthetic model response to demonstrate direct draft placement and optional review; it is not an inference-quality evaluation. Model schema, field scope and forged-role rejection are tested separately in `tests/pulse-tools.test.ts`.
 
 For a class list, ask *Remove student B102 from the IT 102 class list* or attach an updated export. **Review class-list changes** requires an owned class list and exact selected rows for removal or field edits. **Roster operation** offers merge, replacement, removal and field update. Review **Preview roster changes**, then **Confirm roster changes**. Replacement removes old rows absent from the file. A changed roster invalidates the preview; no model-generated student identities are inserted.

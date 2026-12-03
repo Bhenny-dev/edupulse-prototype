@@ -255,3 +255,7 @@ Apply migration `20261202034227_admin_student_class_join.sql` before deploying t
 Apply migration `20261202062938_custom_practice_sessions.sql` before deploying the matching practice page. The current AI provider generates structured questions with an explanation and private marking key. Verify delivery-aware generation, saved feedback and grouped retries from the canonical deployment.
 
 Apply `20261202075741_cited_course_practice.sql` before deploying the course-first practice view. Verify restored course and session dialogs, grading against private keys, and a highlighted citation opened from a saved attempt.
+
+## AI validation deployment - 3 December 2026
+
+Commit `8b943e4e41e4a56ab81a53a854c503870060b3f0` is deployed from the remote `main` archive as `dpl_54BH8cEHBFurMS7Htq6JdsZvG24x` and **READY** on `edupulse-prototype.vercel.app`. The build log reports “Deployment checks passed: built assets, API routing, serverless health and public retrieval.” No database migration, environment variable, provider credential or billing change is included. The release hardens courseware retries, topic labels, plan-fit checks and Pulse partial rewrites; deployment evidence and the separate local-model limits are in the [AI validation record](../versions/2026-12-02-ai-validation/validation/results.md). Production provider inference remains unverified because the public health response reports `provider: none`.

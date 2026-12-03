@@ -134,13 +134,13 @@ The initial local-model comparison, `EVAL_MODEL=qwen2.5:1.5b EVAL_LABEL=qwen25-1
 
 The isolated comparison, `EVAL_MODEL=qwen2.5:1.5b EVAL_LABEL=qwen25-1p5b-2026-12-02-isolated npm run eval:courseware`, also completed **0/6** rows with `INCOMPLETE_RESPONSE`. One attempt returned complete JSON with more than eight material sections and failed the schema check. This confirms that the 1.5B model does not pass the broad evaluation even without concurrent browser work.
 
-## Last recorded production deployment
+## Production deployment (2026-12-03)
 
-Commit `20e34eaa6476b618d83da3277b135b020a28a90d` was deployed from the pushed remote `main` archive before the current AI-validation changes. Vercel reported deployment `dpl_8DSU5Yiz3me1HbfgXNCuvUzxxf2b` as **READY** with `edupulse-prototype.vercel.app` as its canonical production alias. The alias inspection resolved to that same READY deployment; the site and `/api/ai?action=health` both returned HTTP 200, with health version `0.4.0`. This verifies only that earlier deployment and service health; it does not verify a connected provider or live inference, and the current local changes have not been pushed or deployed.
+The reviewed commit `8b943e4e41e4a56ab81a53a854c503870060b3f0` was pushed to `main` and deployed from that exact remote archive with the project-local school-account sign-in. Vercel reported deployment `dpl_54BH8cEHBFurMS7Htq6JdsZvG24x` as **READY**; it lists `edupulse-prototype.vercel.app` and `edupulse-prototype-bhennys-projects.vercel.app` as aliases. The build log ends with “Deployment checks passed: built assets, API routing, serverless health and public retrieval.” The canonical alias served HTTP 200 for both the site and `/api/ai?action=health` after the deployment became Ready. This verifies the source build and public service, not a connected hosting provider or live inference.
 
 ### Current read-only production health check
 
-At `2026-12-02T06:30:44.860Z`, the public `/api/ai?action=health` endpoint returned version `0.4.0`, `provider: "none"`, `model: null`, `ready: false`, and identity `public-guide` / `guest`. The private database reports that sign-in is required. No production generation or account/provider mutation was attempted. The response still advertises `generationAttempts: 2`, while the local code now bounds generation to four total attempts; this confirms the current validation changes are not deployed.
+At `2026-12-03T14:32:58.534Z`, the public health endpoint returned version `0.4.0`, `provider: "none"`, `model: null`, `ready: false`, and identity `public-guide` / `guest`. The private database reports that sign-in is required. CSP and `nosniff` headers were present. No production generation, account change or provider mutation was attempted. The payload still advertises `generationAttempts: 2`, but that value is a static pipeline description, not a build marker; the deployed courseware graph uses its own four-attempt internal budget. This deployment therefore carries the validation fixes, while production provider inference remains unverified.
 
 ## Prompt and contract changes made from live evidence
 
@@ -156,7 +156,7 @@ The live runs found correctness gaps that the synthetic suites did not expose, a
 8. **An invalid assessment retry could discard the prior correction or return a wrong key.** The graph now keeps previous semantic feedback when a retry also fails schema validation, allows at most four attempts, and returns an explicit failure if an objective answer key still conflicts with its explanation.
 9. **Assessment prompts did not require all planned skills to appear in the generated tasks.** The assessment writer now explicitly matches each planned concept, skill and deliverable in the question text or response task.
 
-The connected model was also conditioned through prompts and validation rather than weight training: the writer requires “3 to 5, never fewer than 3” questions, exactly one correct answer, a complete answer key, the exact question topic, and valid JavaScript reassignment examples; validation retries once with contract feedback before failing closed.
+The connected model was also conditioned through prompts and validation rather than weight training: the writer requires “3 to 5, never fewer than 3” questions, exactly one correct answer, a complete answer key, the exact question topic, and valid JavaScript reassignment examples; validation retries with contract feedback up to the four-attempt bound, then fails closed.
 
 ## Model quality status
 
