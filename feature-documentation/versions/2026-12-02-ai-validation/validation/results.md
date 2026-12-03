@@ -139,13 +139,15 @@ The initial local-model comparison, `EVAL_MODEL=qwen2.5:1.5b EVAL_LABEL=qwen25-1
 
 The isolated comparison, `EVAL_MODEL=qwen2.5:1.5b EVAL_LABEL=qwen25-1p5b-2026-12-02-isolated npm run eval:courseware`, also completed **0/6** rows with `INCOMPLETE_RESPONSE`. One attempt returned complete JSON with more than eight material sections and failed the schema check. This confirms that the 1.5B model does not pass the broad evaluation even without concurrent browser work.
 
-## Production deployment (2026-12-03)
+## Production deployment (2026-12-03 and 2026-12-04)
 
 The reviewed commit `8b943e4e41e4a56ab81a53a854c503870060b3f0` was pushed to `main` and deployed from that exact remote archive with the project-local school-account sign-in. Vercel reported deployment `dpl_54BH8cEHBFurMS7Htq6JdsZvG24x` as **READY**; it lists `edupulse-prototype.vercel.app` and `edupulse-prototype-bhennys-projects.vercel.app` as aliases. The build log ends with “Deployment checks passed: built assets, API routing, serverless health and public retrieval.” The canonical alias served HTTP 200 for both the site and `/api/ai?action=health` after the deployment became Ready. This verifies the source build and public service, not a connected hosting provider or live inference.
 
+The truncated-stream retry was then committed as `fc3b6a6d230378662ba4bdb9856ee7600e2332d5` and deployed from the same remote archive as `dpl_8kTjTyXoVWYecRQbksG7Mu6GMtzX`, which Vercel reported **READY** with both production aliases. Its build log again ends with the deployment-check pass, and the canonical alias answered HTTP 200 for the site and health endpoint at `2026-12-03T22:52:25Z`. That commit sits on the shared `main` after other agents' `e4de1d53` and `5b9e1e52`, so the deployment covers the whole reviewed remote state, not only this validation branch.
+
 ### Current read-only production health check
 
-At `2026-12-03T14:32:58.534Z`, the public health endpoint returned version `0.4.0`, `provider: "none"`, `model: null`, `ready: false`, and identity `public-guide` / `guest`. The private database reports that sign-in is required. CSP and `nosniff` headers were present. No production generation, account change or provider mutation was attempted. The payload still advertises `generationAttempts: 2`, but that value is a static pipeline description, not a build marker; the deployed courseware graph uses its own four-attempt internal budget. This deployment therefore carries the validation fixes, while production provider inference remains unverified.
+At `2026-12-03T22:52:25.685Z`, the public health endpoint returned version `0.4.0`, `provider: "none"`, `model: null`, `ready: false`, and identity `public-guide` / `guest`. The private database reports that sign-in is required. CSP and `nosniff` headers were present. No production generation, account change or provider mutation was attempted. The payload still advertises `generationAttempts: 2`, but that value is a static pipeline description, not a build marker; the deployed courseware graph uses its own four-attempt internal budget. This deployment therefore carries the validation fixes, while production provider inference remains unverified.
 
 ## Prompt and contract changes made from live evidence
 
