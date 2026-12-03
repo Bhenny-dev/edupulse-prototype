@@ -258,6 +258,8 @@ Apply `20261202075741_cited_course_practice.sql` before deploying the course-fir
 
 Apply `20261203143123_label_seeded_practice.sql` before deploying sample practice labels. The data seeder is an explicit linked maintenance operation, run separately from deployment. Verify the sample label, source popover, and separate personal baseline on the canonical release. [Seed runbook](../versions/2026-12-03-practice-seed/README.md)
 
+Use a clean checkout of the reviewed remote commit for linked migration commands. Compare every version reported by the linked dry run to the migrations reviewed for the release before applying. A Vercel archive excludes working-tree changes, while the linked database CLI reads migrations from its current checkout.
+
 ## AI validation deployment - 3 December 2026
 
 Commit `8b943e4e41e4a56ab81a53a854c503870060b3f0` is deployed from the remote `main` archive as `dpl_54BH8cEHBFurMS7Htq6JdsZvG24x` and **READY** on `edupulse-prototype.vercel.app`. The build log reports “Deployment checks passed: built assets, API routing, serverless health and public retrieval.” No database migration, environment variable, provider credential or billing change is included. The release hardens courseware retries, topic labels, plan-fit checks and Pulse partial rewrites; deployment evidence and the separate local-model limits are in the [AI validation record](../versions/2026-12-02-ai-validation/validation/results.md). Production provider inference remains unverified because the public health response reports `provider: none`.
