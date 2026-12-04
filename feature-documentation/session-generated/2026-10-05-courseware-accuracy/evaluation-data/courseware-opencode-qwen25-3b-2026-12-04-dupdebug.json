@@ -1,0 +1,321 @@
+{
+  "summary": {
+    "label": "opencode-qwen25-3b-2026-12-04-dupdebug",
+    "model": "qwen2.5:3b",
+    "generatedAt": "2026-12-04T02:31:12.501Z",
+    "weeks": 1,
+    "succeeded": 1,
+    "topicCoverage": 1,
+    "outcomeCoverage": 1,
+    "meanFullCoverage": 1,
+    "meanReportedCoverage": 0.875,
+    "plannedActivities": 1,
+    "plannedAssessments": 1,
+    "activityFollowsPlan": 1,
+    "assessmentFollowsPlan": 0,
+    "answerKeysConsistent": "5/5",
+    "resourcesCarried": "2/2",
+    "inventedUrls": 0
+  },
+  "results": [
+    {
+      "course": "IT 102",
+      "week": 7,
+      "ok": true,
+      "seconds": 340,
+      "writerAttempts": 14,
+      "topics": 7,
+      "topicsCovered": 7,
+      "outcomes": 3,
+      "outcomesCovered": 3,
+      "fullCoverage": 1,
+      "reportedCoverage": 0.875,
+      "reportedItems": 12,
+      "activityPlanned": true,
+      "assessmentPlanned": true,
+      "activityFollowsPlan": 0.961,
+      "assessmentFollowsPlan": 0.185,
+      "questions": 5,
+      "keysConsistent": 5,
+      "keys": [
+        {
+          "correctIndex": 0,
+          "explanationSupports": 0,
+          "consistent": true
+        },
+        {
+          "correctIndex": 0,
+          "explanationSupports": 0,
+          "consistent": true
+        },
+        {
+          "correctIndex": 0,
+          "explanationSupports": 0,
+          "consistent": true
+        },
+        {
+          "correctIndex": 1,
+          "explanationSupports": 1,
+          "consistent": true
+        },
+        {
+          "correctIndex": 0,
+          "explanationSupports": 0,
+          "consistent": true
+        }
+      ],
+      "resourcesListed": 2,
+      "resourcesCarried": 2,
+      "inventedUrls": [],
+      "statementsSupported": 0,
+      "statementsChecked": 180,
+      "missing": [],
+      "draft": {
+        "material": {
+          "title": "IT 102 - Week 7: Computer Programming 1",
+          "sections": [
+            {
+              "heading": "Understanding Nested Loops",
+              "body": "<p>Nested loops are loops within loops, allowing for the iteration of one loop inside another. This structure is particularly useful for processing data in tables or matrices, where each element is accessed based on its row and column position. For example, a nested loop can be used to print a multiplication table, where the outer loop controls the rows and the inner loop controls the columns.</p>\n<p><strong>Practical Relevance:</strong> Nested loops are essential in many applications, such as generating tables, matrices, and even in complex algorithms like sorting or searching. They are also used in game development, where they can be used to handle multiple objects or elements in a game environment.</p>\n<p><strong>Example:</strong> Consider a simple multiplication table for numbers 1 through 5. The outer loop iterates over the rows (1 through 5), and the inner loop iterates over the columns (1 through 5). Each iteration of the inner loop prints the product of the current row and column numbers.</p>"
+            },
+            {
+              "heading": "Choosing Between Loops",
+              "body": "<p>When writing programs that require nested loops, it's important to choose the appropriate loop type. The three types of loops are:</p>\n<ul>\n<li><strong>For Loops</strong>: These are ideal for fixed iterations where the number of iterations is known beforehand. They are straightforward and efficient for simple tasks.</li>\n<li><strong>While Loops</strong>: These are used when the number of iterations is not known beforehand and depends on a condition. They are more flexible but can lead to infinite loops if not managed properly.</li>\n<li><strong>Do-While Loops</strong>: Similar to While loops, but the loop body is executed at least once before checking the condition. This is useful when you want to ensure that the loop body is executed at least once, regardless of the condition.</li>\n</ul>\n<p><strong>Practical Relevance:</strong> Choosing the right loop type can significantly impact the efficiency and readability of your code. For instance, a nested loop for generating a multiplication table is best suited for a For loop because the number of iterations is fixed and known beforehand.</p>\n<p><strong>Example:</strong> Consider a program that needs to print a multiplication table for numbers 1 through 5. The choice of loop type depends on the specific requirements of the task. If the number of iterations is known and fixed, a For loop is the best choice. If the number of iterations depends on a condition, a While or Do-While loop might be more appropriate.</p>"
+            },
+            {
+              "heading": "Nested Loops in Action: Multiplication Table",
+              "body": "<p><strong>Example Program:</strong> Let's write a program that generates a multiplication table for numbers 1 through 5 using nested For loops. The outer loop will iterate over the rows, and the inner loop will iterate over the columns.</p>\n\n```c\n#include <stdio.h>\n\nint main() {\n    int i, j;\n    for (i = 1; i <= 5; i++) {\n        for (j = 1; j <= 5; j++) {\n            printf(\"%d * %d = %d\\t\", i, j, i * j);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n```\n\n<p><strong>Output:</strong> When you run this program, it will output a multiplication table for numbers 1 through 5, as shown below:</p>\n\n|   | 1 | 2 | 3 | 4 | 5 |\n|---|---|---|---|---|---|\n| 1 | 1 | 2 | 3 | 4 | 5 |\n| 2 | 2 | 4 | 6 | 8 | 10 |\n| 3 | 3 | 6 | 9 | 12| 15 |\n| 4 | 4 | 8 | 12| 16| 20 |\n| 5 | 5 | 10| 15| 20| 25 |\n\n<p><strong>Practical Relevance:</strong> This example demonstrates how nested loops can be used to generate a structured output, such as a multiplication table. It's a fundamental skill in programming and is used in many applications, including data processing and game development.</p>"
+            },
+            {
+              "heading": "Practice with Nested Loops",
+              "body": "<p><strong>Exercise:</strong> Write a program that generates a multiplication table for numbers 1 through 10 using nested For loops. The program should print the table in a similar format as the previous example.</p>\n\n<p><strong>Hint:</strong> Use nested For loops, where the outer loop iterates over the rows and the inner loop iterates over the columns.</p>\n\n<p><strong>Checking:</strong> The program should output a multiplication table for numbers 1 through 10, with each row and column labeled appropriately.</p>"
+            },
+            {
+              "heading": "Understanding Nested Loops",
+              "body": "<p>Nested loops are loops within loops, allowing for the iteration of one loop inside another. This structure is particularly useful for processing data in tables or matrices. For instance, a nested loop can be used to print a multiplication table, where the outer loop controls the rows and the inner loop controls the columns.</p>\n<p><strong>Example:</strong> Consider a simple 4x4 multiplication table. The outer loop iterates over the rows, and the inner loop iterates over the columns. Each iteration of the inner loop prints the product of the current row and column values.</p>\n"
+            },
+            {
+              "heading": "Practical Example: 4x4 Multiplication Table",
+              "body": "<p>To create a 4x4 multiplication table using nested loops, we first need to understand the structure of the loops. The outer loop will iterate 4 times (for the rows), and the inner loop will also iterate 4 times (for the columns).</p>\n\n<p>Here is a step-by-step guide to creating this table:</p>\n\n<ol>\n  <li>Initialize the outer loop to iterate 4 times (for the rows).</li>\n  <li>Initialize the inner loop to iterate 4 times (for the columns).</li>\n  <li>Inside the inner loop, print the product of the current row and column values.</li>\n  <li>After the inner loop completes, move to the next row and repeat the process.</li>\n</ol>\n\n<p>Here is a Python code snippet that demonstrates this:</p>\n"
+            },
+            {
+              "heading": "Learner Practice: Create a 4x4 Multiplication Table",
+              "body": "<p>Write a Python program that prints a 4x4 multiplication table using nested loops. The program should output the table in the following format:</p>\n\n<table>\n  <tr>\n    <th></th>\n    <th>1</th>\n    <th>2</th>\n    <th>3</th>\n    <th>4</th>\n  </tr>\n  <tr>\n    <td>1</td>\n    <td>1</td>\n    <td>2</td>\n    <td>3</td>\n    <td>4</td>\n  </tr>\n  <tr>\n    <td>2</td>\n    <td>2</td>\n    <td>4</td>\n    <td>6</td>\n    <td>8</td>\n  </tr>\n  <tr>\n    <td>3</td>\n    <td>3</td>\n    <td>6</td>\n    <td>9</td>\n    <td>12</td>\n  </tr>\n  <tr>\n    <td>4</td>\n    <td>4</td>\n    <td>8</td>\n    <td>12</td>\n    <td>16</td>\n  </tr>\n</table>\n\n<p>After writing the program, run it and compare the output with the expected table. If the output is correct, you have successfully created a 4x4 multiplication table using nested loops.</p>\n"
+            },
+            {
+              "heading": "Understanding Nested Loops",
+              "body": "<p>Nested loops are loops within loops, allowing for the iteration of multiple levels of repetition. For example, a nested loop can be used to print a multiplication table, where the outer loop iterates over the rows and the inner loop iterates over the columns.</p>\n<p><strong>Example:</strong> A simple nested loop can be used to print a 5x5 multiplication table.</p>\n<pre><code>\nfor (int i = 1; i &lt;= 5; i++) {\n  for (int j = 1; j &lt;= 5; j++) {\n    printf(\"%d * %d = %d\\n\", i, j, i * j);\n  }\n  printf(\"\\n\");\n}\n</code></pre>\n<p>This nested loop structure ensures that each row of the table is printed, with each inner loop iteration printing a new column of the table.</p>"
+            },
+            {
+              "heading": "Choosing Between Loops",
+              "body": "<p>When deciding between a for loop, while loop, or do-while loop, consider the specific requirements of your program. For loops are ideal when you know the number of iterations in advance and want to initialize and increment the loop counter at the start of the loop. While loops are useful when you need to check a condition before each iteration, and do-while loops are used when you want to execute the loop body at least once, regardless of the condition.</p>\n<p><strong>Example:</strong> Consider a scenario where you need to print a pattern of asterisks. A for loop can be used to ensure the pattern is printed correctly, while a while loop or do-while loop can be used if you need to check a condition before each iteration.</p>"
+            },
+            {
+              "heading": "do-while Loop Example",
+              "body": "<p>The do-while loop is a type of loop that guarantees the body of the loop is executed at least once, even if the condition is false. This is useful when you need to ensure a certain action is performed at least once before checking the condition.</p>\n<p><strong>Example:</strong> A do-while loop can be used to print a pattern of asterisks in a specific pattern.</p>\n<pre><code>\nint i = 1;\ndo {\n  printf(\"*\");\n  i++;\n} while (i &lt;= 5);\n</code></pre>\n<p>This do-while loop will print 5 asterisks, ensuring that the loop body is executed at least once, even if the condition is false.</p>"
+            },
+            {
+              "heading": "Practical Application: Multiplication Table",
+              "body": "<p>To apply what you've learned, let's create a program that prints a multiplication table using a nested loop. The outer loop will iterate over the rows, and the inner loop will iterate over the columns.</p>\n<p><strong>Example:</strong> Write a program that prints a 5x5 multiplication table using nested loops.</p>\n<pre><code>\n#include &lt;stdio.h&gt;\n\nint main() {\n  for (int i = 1; i &lt;= 5; i++) {\n    for (int j = 1; j &lt;= 5; j++) {\n      printf(\"%d * %d = %d\\n\", i, j, i * j);\n    }\n    printf(\"\\n\");\n  }\n  return 0;\n}\n</code></pre>\n<p>Run the program and compare its output with the expected multiplication table. This will help you understand how nested loops work and how to use them effectively.</p>"
+            },
+            {
+              "heading": "Understanding Nested Loops",
+              "body": "<p>Nested loops are loops within loops, allowing for the iteration of one loop inside another. This structure is particularly useful for processing data in tables or matrices. For instance, a nested loop can be used to print a multiplication table, where the outer loop controls the rows and the inner loop controls the columns.</p>\n<p><strong>Example:</strong> Consider a simple 4x4 multiplication table. The outer loop iterates over the rows, and the inner loop iterates over the columns.</p>\n"
+            },
+            {
+              "heading": "Practical Example: 4x4 Multiplication Table",
+              "body": "<p>To create a 4x4 multiplication table, we can use nested loops. The outer loop will iterate 4 times (for the rows), and the inner loop will iterate 4 times (for the columns).</p>\n<p><strong>Code Example:</strong></p>\n```c\n#include <stdio.h>\n\nint main() {\n    int i, j;\n    for (i = 1; i <= 4; i++) {\n        for (j = 1; j <= 4; j++) {\n            printf(\"%d \", i * j);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n```\n<p><strong>Explanation:</strong> The outer loop `for (i = 1; i <= 4; i++)` iterates over the rows, and the inner loop `for (j = 1; j <= 4; j++)` iterates over the columns. The `printf` statement inside the inner loop prints the product of the current row and column, followed by a space. After each row is printed, the inner loop ends with `printf(\"\\n\");` to move to the next line.</p>\n<p><strong>Result:</strong> Running the above code will produce the following 4x4 multiplication table:</p>\n<table>\n  <tr>\n    <th>1</th>\n    <th>2</th>\n    <th>3</th>\n    <th>4</th>\n  </tr>\n  <tr>\n    <td>1</td>\n    <td>2</td>\n    <td>3</td>\n    <td>4</td>\n  </tr>\n  <tr>\n    <td>2</td>\n    <td>4</td>\n    <td>6</td>\n    <td>8</td>\n  </tr>\n  <tr>\n    <td>3</td>\n    <td>6</td>\n    <td>9</td>\n    <td>12</td>\n  </tr>\n</table>\n<p><strong>Practice:</strong> Write a program to print a 5x5 multiplication table using nested loops. Compare your output with the expected result.</p>\n"
+            },
+            {
+              "heading": "Choosing Between Loops",
+              "body": "<p>When using nested loops, you might need to choose between `for`, `while`, and `do-while` loops. The choice depends on the specific requirements of your task.</p>\n<ul>\n  <li><strong>For Loop:</strong> Use a `for` loop when you know the number of iterations in advance and want a simple, concise syntax. It is ideal for simple, repetitive tasks.</li>\n  <li><strong>While Loop:</strong> Use a `while` loop when you need to repeat a block of code until a condition is met. It is useful when the number of iterations is not known in advance.</li>\n  <li><strong>Do-While Loop:</strong> Use a `do-while` loop when you want to execute a block of code at least once, regardless of the condition. It is useful when you need to ensure that a loop runs at least once before checking the condition.</li>\n</ul>\n<p><strong>Example:</strong> Consider a scenario where you need to print a pyramid of numbers. You can use a `while` loop to ensure that the pyramid is printed at least once, regardless of the condition.</p>\n"
+            },
+            {
+              "heading": "Conclusion",
+              "body": "<p>Nested loops are a powerful tool in programming, allowing for the iteration of one loop inside another. Understanding how to use nested loops effectively can greatly enhance your ability to process data in tables and matrices. In this lesson, you learned how to trace and write programs using nested loops, and how to choose between different loop structures based on the specific requirements of your task.</p>\n<p><strong>Next Steps:</strong> Practice writing programs that use nested loops to process tables and matrices. Compare your output with the expected results to ensure accuracy.</p>\n"
+            },
+            {
+              "heading": "Understanding Loop Counters and Accumulators",
+              "body": "<p>In C programming, loop counters and accumulators are essential for controlling the number of iterations in loops. A loop counter is a variable that keeps track of the number of times a loop has been executed. An accumulator, on the other hand, is a variable that holds the cumulative result of a series of operations within a loop. Understanding these concepts is crucial for writing efficient and accurate programs.</p>\n<p><strong>Example:</strong> Consider a program that calculates the sum of the first 10 natural numbers. Here, the loop counter would be used to control the number of iterations, and the accumulator would be used to store the sum.</p>\n"
+            },
+            {
+              "heading": "Nested Loops",
+              "body": "<p>Nested loops are loops within loops. They are used when a task needs to be performed multiple times for each iteration of an outer loop. The inner loop is executed for each iteration of the outer loop.</p>\n<p><strong>Example:</strong> A nested loop can be used to print a multiplication table. The outer loop controls the rows, and the inner loop controls the columns.</p>\n"
+            },
+            {
+              "heading": "Choosing Between Loops",
+              "body": "<p>When writing a program, you may need to choose between different types of loops (for, while, and do-while). The choice depends on the specific requirements of the task. For instance, a for loop is ideal for tasks where the number of iterations is known beforehand, while a while loop is suitable for tasks where the condition for termination is not known beforehand.</p>\n<p><strong>Example:</strong> If you need to print a series of numbers in a specific pattern, a for loop might be more appropriate because you can easily specify the range of numbers. If the pattern is more complex and the number of iterations is not known in advance, a while loop could be more suitable.</p>\n"
+            },
+            {
+              "heading": "Practical Example: Nested Loops for a Multiplication Table",
+              "body": "<p><strong>Objective:</strong> Write a program that prints a multiplication table for numbers 1 through 10.</p>\n<p><strong>Steps:</strong></p>\n<ol>\n<li>Initialize a loop counter for the outer loop (for the numbers 1 through 10).</li>\n<li>Initialize an accumulator for the current row of the table.</li>\n<li>Initialize a loop counter for the inner loop (for the numbers 1 through 10).</li>\n<li>Inside the inner loop, print the current row and column values, and increment the accumulator.</li>\n<li>After the inner loop completes, print a new line.</li>\n<li>Increment the outer loop counter after the inner loop completes.</li>\n</ol>\n"
+            },
+            {
+              "heading": "Worked Example: Multiplication Table for Numbers 1 through 10",
+              "body": "<p><strong>Program:</strong></p>\n<pre>\n<code>\n#include &lt;stdio.h&gt;\n\nint main() {\n    int i, j;\n    for (i = 1; i &lt;= 10; i++) {\n        for (j = 1; j &lt;= 10; j++) {\n            printf(\"%d * %d = %d\\n\", i, j, i * j);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n</code>\n</pre>\n<p><strong>Output:</strong></p>\n<pre>\n<code>\n1 * 1 = 1\n1 * 2 = 2\n1 * 3 = 3\n...\n10 * 9 = 90\n10 * 10 = 100\n</code>\n</pre>\n"
+            },
+            {
+              "heading": "Learner Practice: Write a Program to Print a Multiplication Table",
+              "body": "<p><strong>Instructions:</strong></p>\n<ol>\n<li>Write a program that prints a multiplication table for numbers 1 through 5.</li>\n<li>Ensure your program uses nested loops and accumulators.</li>\n<li>Test your program with the following data points: 1 * 1 = 1, 1 * 2 = 2, 1 * 3 = 3, 1 * 4 = 4, 1 * 5 = 5, 2 * 1 = 2, 2 * 2 = 4, 2 * 3 = 6, 2 * 4 = 8, 2 * 5 = 10, and so on.</li>\n</ol>\n"
+            },
+            {
+              "heading": "Checking Your Work",
+              "body": "<p><strong>Instructions:</strong></p>\n<ol>\n<li>Run your program and compare its output with the expected output.</li>\n<li>Ensure that your program correctly handles the multiplication table for numbers 1 through 5.</li>\n</ol>\n"
+            },
+            {
+              "heading": "Understanding Nested Loops",
+              "body": "<p>Nested loops are loops within loops, allowing for the iteration over multiple data sets or conditions. In a nested loop, the inner loop is executed for each iteration of the outer loop. This structure is useful for processing tables or matrices, where each row and column interaction is necessary.</p>\n<p>For example, consider a nested loop that prints a multiplication table. The outer loop iterates over the rows, and the inner loop iterates over the columns. Each iteration of the inner loop will print a value based on the current row and column indices.</p>\n"
+            },
+            {
+              "heading": "Using Break and Continue in Nested Loops",
+              "body": "<p>Break and continue statements are essential for controlling the flow of nested loops. The break statement can be used to exit the inner loop prematurely, while the continue statement can be used to skip the rest of the current iteration of the inner loop and move to the next iteration.</p>\n<p>For instance, in a nested loop that processes a matrix, you might want to skip a row or column if a certain condition is met, such as a value being zero. This can be achieved using the continue statement.</p>\n"
+            },
+            {
+              "heading": "Nested Loops in Practice: Multiplication Table",
+              "body": "<p>To illustrate the use of nested loops, let's create a program that prints a multiplication table. The outer loop will iterate over the rows, and the inner loop will iterate over the columns. We will use break and continue statements to handle certain conditions.</p>\n<p>Here is a step-by-step guide to creating this program:</p>\n<ol>\n<li>Initialize the outer loop with a variable `outer` that iterates from 1 to 5 (for a 5x5 table).</li>\n<li>Initialize the inner loop with a variable `inner` that iterates from 1 to 5.</li>\n<li>Print the current row and column values.</li>\n<li>Use a break statement to exit the inner loop if the product of the row and column is greater than 20.</li>\n<li>Use a continue statement to skip the current iteration of the inner loop if the product is even.</li>\n</ol>\n"
+            },
+            {
+              "heading": "Practical Example: Multiplication Table Program",
+              "body": "<p>Here is a complete program that prints a 5x5 multiplication table, using break and continue statements to handle certain conditions:</p>\n\n```c\n#include <stdio.h>\n\nint main() {\n    int outer, inner, product;\n\n    for (outer = 1; outer <= 5; outer++) {\n        for (inner = 1; inner <= 5; inner++) {\n            product = outer * inner;\n            printf(\"%d x %d = %d\\t\", outer, inner, product);\n\n            // Use break if product > 20\n            if (product > 20) {\n                break;\n            }\n\n            // Use continue if product is even\n            if (product % 2 == 0) {\n                continue;\n            }\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n```\n"
+            },
+            {
+              "heading": "Learner Practice: Multiplication Table",
+              "body": "<p>Now, let's practice creating a multiplication table program. Follow the steps below to create a program that prints a 4x4 multiplication table, using break and continue statements to handle certain conditions:</p>\n\n<ol>\n<li>Initialize the outer loop with a variable `outer` that iterates from 1 to 4.</li>\n<li>Initialize the inner loop with a variable `inner` that iterates from 1 to 4.</li>\n<li>Print the current row and column values.</li>\n<li>Use a break statement to exit the inner loop if the product of the row and column is greater than 10.</li>\n<li>Use a continue statement to skip the current iteration of the inner loop if the product is odd.</li>\n</ol>\n"
+            },
+            {
+              "heading": "Checking Your Work: Multiplication Table",
+              "body": "<p>After you have written your program, run it and compare its output with the expected output. The expected output for a 4x4 multiplication table should be:</p>\n\n```plaintext\n1 x 1 = 1\t1 x 2 = 2\t1 x 3 = 3\t1 x 4 = 4\n2 x 1 = 2\t2 x 2 = 4\t2 x 3 = 6\t2 x 4 = 8\n3 x 1 = 3\t3 x 2 = 6\t3 x 3 = 9\t3 x 4 = 12\n4 x 1 = 4\t4 x 2 = 8\t4 x 3 = 12\t4 x 4 = 16\n```\n"
+            },
+            {
+              "heading": "Conclusion",
+              "body": "<p>Understanding nested loops and their control structures is crucial for writing efficient and effective programs. By using break and continue statements, you can control the flow of nested loops and handle specific conditions. In this lesson, you have learned how to create a multiplication table program using nested loops and control structures. Practice writing programs that use nested loops and control structures to process tables or matrices.</p>\n"
+            },
+            {
+              "heading": "Understanding Nested Loops",
+              "body": "<p>Nested loops are loops within loops, allowing for the iteration of multiple levels of conditions. For example, a nested loop can be used to print a multiplication table, where the outer loop iterates over the rows and the inner loop iterates over the columns.</p>\n<p><strong>Example:</strong> Consider a simple nested loop that prints a 5x5 multiplication table.</p>\n"
+            },
+            {
+              "heading": "Tracing a Nested Loop",
+              "body": "<p>To trace a nested loop, we start by understanding the structure of the loop. For instance, a nested loop that prints a 5x5 multiplication table can be structured as follows:</p>\n\n```plaintext\nfor (i = 1; i <= 5; i++) {\n    for (j = 1; j <= 5; j++) {\n        printf(\"%d x %d = %d\\n\", i, j, i * j);\n    }\n}\n```\n<p>Here, the outer loop iterates over the rows (i), and the inner loop iterates over the columns (j). Each iteration of the inner loop prints the multiplication result for the current row and column.</p>\n\n<p><strong>Tracing:</strong> Let's trace the output of the above nested loop. For the first iteration of the outer loop (i = 1), the inner loop will iterate 5 times, printing the multiplication results for i = 1. For the second iteration of the outer loop (i = 2), the inner loop will again iterate 5 times, printing the multiplication results for i = 2, and so on.</p>\n"
+            },
+            {
+              "heading": "Writing a Program to Print a Multiplication Table",
+              "body": "<p>Now, let's write a program that uses nested loops to print a 5x5 multiplication table. We'll use a combination of `for` and `printf` statements to achieve this.</p>\n\n```c\n#include <stdio.h>\n\nint main() {\n    for (int i = 1; i <= 5; i++) {\n        for (int j = 1; j <= 5; j++) {\n            printf(\"%d x %d = %d\\n\", i, j, i * j);\n        }\n    }\n    return 0;\n}\n```\n<p>This program uses two nested `for` loops. The outer loop iterates over the rows (i), and the inner loop iterates over the columns (j). The `printf` function is used to print the multiplication results for each iteration of the inner loop.</p>\n"
+            },
+            {
+              "heading": "Practical Example: Tracing and Writing a Program",
+              "body": "<p><strong>Task:</strong> Trace the output of the following nested loop and write a program to print the same output.</p>\n\n```plaintext\nfor (i = 1; i <= 3; i++) {\n    for (j = 1; j <= 3; j++) {\n        printf(\"%d x %d = %d\\n\", i, j, i * j);\n    }\n}\n```\n<p><strong>Tracing:</strong> Let's trace the output of the above nested loop. For the first iteration of the outer loop (i = 1), the inner loop will iterate 3 times, printing the multiplication results for i = 1. For the second iteration of the outer loop (i = 2), the inner loop will again iterate 3 times, printing the multiplication results for i = 2, and so on.</p>\n"
+            },
+            {
+              "heading": "Learner Practice",
+              "body": "<p><strong>Exercise:</strong> Write a program to print a 4x4 multiplication table using nested loops. Trace the output of the program and compare it with the expected output.</p>\n\n```c\n#include <stdio.h>\n\nint main() {\n    for (int i = 1; i <= 4; i++) {\n        for (int j = 1; j <= 4; j++) {\n            printf(\"%d x %d = %d\\n\", i, j, i * j);\n        }\n    }\n    return 0;\n}\n```\n<p><strong>Checking:</strong> Compare the output of your program with the expected output. If the output matches, you have successfully traced and written the program.</p>\n"
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Deitel, P. & Deitel, H. (2016). C How to Program, 8th ed., Chapter 4\n- CS50 Week 1 notes on loops - https://cs50.harvard.edu/x/2024/notes/1/"
+            }
+          ]
+        },
+        "activity": {
+          "title": "Nested Loop Multiplication Table Laboratory",
+          "sections": [
+            {
+              "heading": "Introduction to Loops",
+              "body": "In this laboratory, you will practice tracing and writing programs that use nested loops to generate a multiplication table. You will work in pairs to trace a multiplication table and then write a program to produce the same output. The multiplication table will be a 10x10 grid, where each cell contains the product of its row and column numbers. You will use for, while, and do-while loops to complete this task. Your program should be able to handle any combination of loop types for the same task."
+            },
+            {
+              "heading": "Tracing the Multiplication Table",
+              "body": "Your first task is to trace the multiplication table using the provided trace table. The trace table shows the output of the multiplication table for a 10x10 grid. Your job is to understand how the loops are structured and how the values are computed. Pay attention to the sequence of loops and the values of the loop counters. You will need to fill in the missing values in the trace table to complete the task."
+            },
+            {
+              "heading": "Writing the Program",
+              "body": "Once you have traced the multiplication table, you will write a program that generates the same output. You can choose to use for, while, or do-while loops for this task. Your program should be able to handle any combination of loop types for the same task. Make sure to include comments in your code to explain your logic and the structure of your loops."
+            },
+            {
+              "heading": "Comparing Output",
+              "body": "After writing your program, you will compare the output of your program with the trace table. Your program should produce the same output as the trace table. If there are any discrepancies, you should identify and correct the issue in your code. Your pair should discuss and resolve any issues together."
+            },
+            {
+              "heading": "Review and Reflection",
+              "body": "Finally, you should reflect on your experience. Discuss with your partner how you approached the task, what challenges you faced, and how you resolved them. What did you learn about loops and how to use them effectively? Write a brief reflection on your experience in the lab."
+            },
+            {
+              "heading": "References",
+              "body": "Listed in the syllabus; readable text was not used for this draft:\n- Deitel, P. & Deitel, H. (2016). C How to Program, 8th ed., Chapter 4\n- CS50 Week 1 notes on loops - https://cs50.harvard.edu/x/2024/notes/1/"
+            }
+          ]
+        },
+        "assessment": {
+          "title": "Nested Loops Quiz",
+          "questions": [
+            {
+              "text": "Which loop type is best suited for generating a multiplication table for numbers 1 through 5?",
+              "explanation": "For loops are ideal for fixed iterations where the number of iterations is known beforehand. They are straightforward and efficient for simple tasks like generating a multiplication table.",
+              "type": "multiple_choice",
+              "options": [
+                "For loop",
+                "While loop",
+                "Do-While loop",
+                "All of the above"
+              ],
+              "correctIndex": 0,
+              "topic": "nested loops"
+            },
+            {
+              "text": "Consider a nested loop structure to print a 4x4 multiplication table. Which loop should be the outer loop?",
+              "explanation": "The outer loop should be a For loop iterating over the rows (1 through 4) because it is ideal for fixed iterations where the number of iterations is known beforehand.",
+              "type": "multiple_choice",
+              "options": [
+                "The outer loop should be a For loop iterating over the rows (1 through 4)",
+                "The outer loop should be a While loop iterating over the rows (1 through 4)",
+                "The outer loop should be a Do-While loop iterating over the rows (1 through 4)",
+                "The outer loop can be any type of loop as long as it iterates over the rows (1 through 4)"
+              ],
+              "correctIndex": 0,
+              "topic": "nested loops"
+            },
+            {
+              "text": "Which of the following options correctly represents the inner loop for a 4x4 multiplication table?",
+              "explanation": "A For loop iterating over the columns (1 through 4) is correct because it is ideal for fixed iterations where the number of iterations is known beforehand.",
+              "type": "multiple_choice",
+              "options": [
+                "A For loop iterating over the columns (1 through 4)",
+                "A While loop iterating over the columns (1 through 4)",
+                "A Do-While loop iterating over the columns (1 through 4)",
+                "Any type of loop as long as it iterates over the columns (1 through 4)"
+              ],
+              "correctIndex": 0,
+              "topic": "nested loops"
+            },
+            {
+              "text": "In a nested loop structure for a 4x4 multiplication table, which loop should be used to print the current row and column values?",
+              "explanation": "The inner loop should be a For loop iterating over the columns (1 through 4) because it is ideal for fixed iterations where the number of iterations is known beforehand.",
+              "type": "multiple_choice",
+              "options": [
+                "The outer loop should be a For loop iterating over the rows (1 through 4)",
+                "The inner loop should be a For loop iterating over the columns (1 through 4)",
+                "The inner loop should be a While loop iterating over the columns (1 through 4)",
+                "The inner loop can be any type of loop as long as it iterates over the columns (1 through 4)"
+              ],
+              "correctIndex": 1,
+              "topic": "nested loops"
+            },
+            {
+              "text": "Which of the following options correctly represents the loop structure for a 4x4 multiplication table?",
+              "explanation": "The correct loop structure for a 4x4 multiplication table is a For (int i = 1; i <= 4; i++) { For (int j = 1; j <= 4; j++) { printf(\"%d * %d = %d\\n\", i, j, i * j); } printf(\"\\n\"); } because it is ideal for fixed iterations where the number of iterations is known beforehand.",
+              "type": "multiple_choice",
+              "options": [
+                "For (int i = 1; i <= 4; i++) {\n  For (int j = 1; j <= 4; j++) {\n    printf(\"%d * %d = %d\\n\", i, j, i * j);\n  }\n  printf(\"\\n\");\n}",
+                "While (i <= 4) {\n  While (j <= 4) {\n    printf(\"%d * %d = %d\\n\", i, j, i * j);\n  }\n  printf(\"\\n\");\n}",
+                "Do-While (i <= 4) {\n  Do-While (j <= 4) {\n    printf(\"%d * %d = %d\\n\", i, j, i * j);\n  }\n  printf(\"\\n\");\n}",
+                "Any type of loop as long as it iterates over the rows (1 through 4) and columns (1 through 4)"
+              ],
+              "correctIndex": 0,
+              "topic": "nested loops"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

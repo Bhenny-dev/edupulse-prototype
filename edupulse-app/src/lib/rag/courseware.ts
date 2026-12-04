@@ -92,6 +92,34 @@ export function repairDraft(raw: unknown, maxQuestions = 5): { value: unknown; r
   return { value, repairs }
 }
 
+/**
+ * A repeated choice is a schema failure, but "Options must be distinct" does not tell the Writer
+ * which entries collide. Report the first position each repeated choice appeared at so the
+ * correction can name the exact pair without echoing the generated text.
+ */
+export function duplicateChoiceIssues(value: unknown) {
+  const assessment = value && typeof value === 'object' ? (value as Record<string, unknown>).assessment : null
+  const questions = assessment && typeof assessment === 'object' && Array.isArray((assessment as { questions?: unknown }).questions)
+    ? (assessment as { questions: unknown[] }).questions
+    : []
+  const issues: string[] = []
+  questions.forEach((question, i) => {
+    if (!question || typeof question !== 'object') return
+    const options = (question as { options?: unknown }).options
+    if (!Array.isArray(options)) return
+    const firstSeen = new Map<string, number>(), pairs: string[] = []
+    options.forEach((option, j) => {
+      if (typeof option !== 'string') return
+      const key = option.trim().toLowerCase()
+      const first = firstSeen.get(key)
+      if (first === undefined) firstSeen.set(key, j)
+      else pairs.push(`${first + 1} and ${j + 1}`)
+    })
+    if (pairs.length) issues.push(`Question ${i + 1} repeats a choice at positions ${pairs.join(', ')}; make every option different.`)
+  })
+  return issues
+}
+
 /** Keep generated topic metadata within the supplied outline without inventing topic labels. */
 export function exactTopic(topic: string | undefined, topics: string[]) {
   if (!topic || topics.includes(topic)) return topic
@@ -354,7 +382,10 @@ async function draftStepGraph(input: CourseInput, part:CoursewareStep, signal: A
         if (contentIssues.length) return { draft: null, attempts: s.attempts + 1, feedback: contentIssues.join(' '), steps: [step('Writer', 'writer', `draft attempt ${s.attempts + 1}`, 'Draft rejected: lesson content is too thin or contains placeholders.', started, 'fallback')] }
         return { draft, attempts: s.attempts + 1, feedback: '', steps: [step('Writer', 'writer', `draft attempt ${s.attempts + 1}`, `Valid ${part.format}: ${draft.material?.sections.length||draft.activity?.sections.length||draft.assessment?.questions.length||0} sections/questions.${repairs.length ? ` Repaired: ${repairs.join('; ')}.` : ''}`, started)] }
       } catch (error) {
-        const feedback = error instanceof z.ZodError ? error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; ').slice(0, 1500) : error instanceof Error && error.message === contractFeedback ? contractFeedback : `Return one complete JSON object for the requested ${part.type} only, following its planned format and content requirements.`
+        let feedback = error instanceof z.ZodError ? error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; ').slice(0, 1500) : error instanceof Error && error.message === contractFeedback ? contractFeedback : `Return one complete JSON object for the requested ${part.type} only, following its planned format and content requirements.`
+        if (error instanceof z.ZodError && error.issues.some(issue => /Options must be distinct/.test(issue.message))) {
+          try { feedback = [feedback, ...duplicateChoiceIssues(parseModelJson(text))].join(' ') } catch { /* keep the schema message when the JSON cannot be parsed */ }
+        }
         // Schema messages only (they never quote the generated text), so the log stays free of course content.
         console.info(JSON.stringify({ event: 'courseware_validation_failed', attempt: s.attempts + 1, fields: error instanceof z.ZodError ? error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`) : error instanceof Error && error.message === contractFeedback ? ['response format or topic'] : ['json'], outputLength: text.length, completeObject: text.trimEnd().endsWith('}') }))
         return { draft: null, attempts: s.attempts + 1, feedback: [s.feedback, feedback].filter(Boolean).join(' ').slice(-1500), steps: [step('Writer', 'writer', `draft attempt ${s.attempts + 1}`, 'Draft rejected by the structure check.', started, 'fallback')] }

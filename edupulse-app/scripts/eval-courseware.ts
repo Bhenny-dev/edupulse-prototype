@@ -43,11 +43,16 @@ const dense: Syllabus = {
 }
 samples.push({ syllabus: dense, row: dense.courseOutline[0]! })
 
+// Optional targeted rerun: EVAL_ONLY="IT 102:7,WMAD 303-1:7" limits the samples, and
+// EVAL_TIMEOUT_MS raises the per-week budget when a dense outline needs longer than ten minutes.
+const only = (process.env.EVAL_ONLY || '').split(',').map(value => value.trim()).filter(Boolean)
+const timeout = Number(process.env.EVAL_TIMEOUT_MS || 600000)
+if (!Number.isFinite(timeout) || timeout <= 0) throw new Error('EVAL_TIMEOUT_MS must be a positive number of milliseconds.')
 const best = (row: number[]) => row.reduce((b, v, j) => v > row[b]! ? j : b, 0)
 const rounded = (score: number | null): number | null => score === null ? null : Number(score.toFixed(3))
-const signal = () => AbortSignal.timeout(600000)
+const signal = () => AbortSignal.timeout(timeout)
 const results: (Record<string, unknown> & { ok: boolean })[] = []
-for (const { syllabus, row } of samples) {
+for (const { syllabus, row } of samples.filter(sample => !only.length || only.includes(`${sample.syllabus.courseCode}:${sample.row.week}`))) {
   const input = buildCourseInput(syllabus, row.week)
   // Only score the steps this outline actually plans. A row with no assessment wording
   // produces teaching and an activity by design, so treating its assessment as a zero

@@ -143,6 +143,7 @@ test('the courseware graph searches every topic, revises a wrong answer key and 
   assert.ok(prompts.some(p=>p.plannedActivity==='Pair-programming laboratory'))
   assert.equal(assessmentAttempts, 4)
   assert.ok(prompts.some(p=>/Options must be distinct/.test(p.correction)))
+  assert.ok(prompts.some(p=>/Question 1 repeats a choice at positions 1 and 2; make every option different\./.test(p.correction)))
   assert.ok(prompts.some(p=>/Question 1: the explanation supports option 1 but correctIndex is 0/.test(p.correction)))
   assert.ok(prompts.some(p=>/Too small: expected array to have >=3 items/.test(p.correction) && /Question 1: the explanation supports option 1 but correctIndex is 0/.test(p.correction)))
   assert.deepEqual(result.answerKey.issues, [])

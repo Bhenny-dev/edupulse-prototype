@@ -1,0 +1,29 @@
+{
+  "summary": {
+    "label": "opencode-qwen25-3b-2026-12-04-targeted-it102w7",
+    "model": "qwen2.5:3b",
+    "generatedAt": "2026-12-04T02:24:38.880Z",
+    "weeks": 1,
+    "succeeded": 0,
+    "topicCoverage": 0,
+    "outcomeCoverage": 0,
+    "meanFullCoverage": 0,
+    "meanReportedCoverage": 0,
+    "plannedActivities": 0,
+    "plannedAssessments": 0,
+    "activityFollowsPlan": 0,
+    "assessmentFollowsPlan": 0,
+    "answerKeysConsistent": "0/0",
+    "resourcesCarried": "0/0",
+    "inventedUrls": 0
+  },
+  "results": [
+    {
+      "course": "IT 102",
+      "week": 7,
+      "ok": false,
+      "seconds": 504,
+      "error": "This part did not pass the draft checks after 4 attempts. Saved parts and existing courseware are preserved. Resume to retry this part, or check the source text and model connection."
+    }
+  ]
+}
