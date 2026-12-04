@@ -32,4 +32,6 @@ No directory read occurred. The public search transport is synthetic; this does 
 
 - `npm run verify` passed: documentation check, lint, typecheck, embedding-model verification, **627/627** native tests, production build and deployment checks. The build emitted the existing large-chunk advisory.
 - `npm run docs:check` passed after the manual, walkthrough table, backend note and version record were updated. No visible screen or capture changed, so existing screenshots remain valid.
-- Production migration and deployment results are recorded after the push and Ready check.
+- Commit `efd04a42dfea44cec9749a461d6dba1982aedf4a` triggered from the remote `main` archive as `dpl_6xZrMfXeuMV1ymSg1cKYo4xV3utF`; Vercel reports **READY** and the deployment carries the canonical `edupulse-prototype.vercel.app` alias.
+- `https://edupulse-prototype.vercel.app` returned HTTP 200, and `/api/ai?action=health` returned HTTP 200 with `version: 0.4.0`, `provider: none`, `ready: false` and embeddings loaded. Hosted provider inference remains unverified because no production provider is connected.
+- No database migration was part of this release.
