@@ -23,6 +23,7 @@ test('student Home offers the class code form before the first enrollment', asyn
 test('management-loaded Home and in-class approved syllabus intake',async({page})=>{
  await managedClassUI(page)
  await page.goto('/#/dashboard');await expect(page.locator('.instructor-course-card')).toHaveCount(2)
+ await expect(page.getByRole('navigation',{name:'Across your classes',exact:true})).toHaveCount(0)
  await page.screenshot({path:`${folder}/01-instructor-home.png`,animations:'disabled'})
  await page.locator('.instructor-course-card').filter({hasText:'IT 201'}).click()
  await page.getByRole('button',{name:'Upload approved syllabus',exact:true}).click()

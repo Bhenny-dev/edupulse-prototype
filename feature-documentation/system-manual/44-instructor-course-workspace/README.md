@@ -4,7 +4,7 @@
 
 ## Class codes and announcements in an Admin support view
 
-Open a loaded class from **Home**. **Stream** shows **Class Code** and **Upcoming** beside the delivered work and announcements on desktop. On a phone, the sidebar follows the feed. The class also has **Scores**, **Teaching Material Access**, **Class List** and **Performance**. The class header has **Block section** and shows **Syllabus** after an approved file is saved.
+Open a loaded class from the cards on **Home**. Home has no floating **To review** or **Upcoming** shortcuts. **Stream** shows **Class Code** and **Upcoming** beside the delivered work and announcements on desktop. On a phone, the sidebar follows the feed. The class also has **Scores**, **Teaching Material Access**, **Class List** and **Performance**. The class header has **Block section** and shows **Syllabus** after an approved file is saved.
 
 A System Admin viewing a selected instructor sees the same active class codes as that instructor. The **Class Code** card shows only the code and an enlarge icon. Select it to open the code, QR and **Invitation link**, with **Copy code**, **Copy link** and the existing code-management menu inside the popover. Codes are generated when management loads the class; this card does not ask the instructor to create a block or a code. [Manual 55](../55-class-code-invitations/README.md) shows the current popover in both themes and on a phone.
 

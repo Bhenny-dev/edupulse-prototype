@@ -1,20 +1,7 @@
-import { CalendarClock, ClipboardCheck } from 'lucide-react'
 import PageModal from '../ui/PageModal'
 import './classroom.css'
 
 const when = value => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-
-/** The two circle buttons on the left edge of Home. Each opens its own page; a count badge shows what is waiting. */
-export function HomeRail({ reviewCount, upcomingCount, onOpen }) {
-  return <nav className="class-home-rail" aria-label="Across your classes">
-    <button type="button" className="class-rail-button" data-panel="review" data-label="To review" aria-label={reviewCount ? `To review, ${reviewCount} waiting` : 'To review'} onClick={() => onOpen('review')}>
-      <ClipboardCheck size={22} aria-hidden="true" />{reviewCount > 0 && <span className="class-rail-badge" aria-hidden="true">{reviewCount}</span>}
-    </button>
-    <button type="button" className="class-rail-button" data-panel="upcoming" data-label="Upcoming" aria-label={upcomingCount ? `Upcoming, ${upcomingCount} coming up` : 'Upcoming'} onClick={() => onOpen('upcoming')}>
-      <CalendarClock size={22} aria-hidden="true" />{upcomingCount > 0 && <span className="class-rail-badge" aria-hidden="true">{upcomingCount}</span>}
-    </button>
-  </nav>
-}
 
 /** To review: written responses waiting for the instructor's marking, class by class and assessment by assessment. */
 export function ReviewPanel({ classes, named, onOpenClass, onClose }) {

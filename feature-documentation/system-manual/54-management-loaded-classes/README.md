@@ -1,6 +1,6 @@
 # 54 ? Management-loaded classes and approved syllabus intake
 
-The Dean or Program Coordinator loads the course, instructor, block sections and class list. The assigned class appears automatically on Instructor Home and the enrolled student's Home, including classes awaiting an approved syllabus. Instructors do not create classes or new blocks.
+The Dean or Program Coordinator loads the course, instructor, block sections and class list. The assigned class appears automatically on Instructor Home and the enrolled student's Home, including classes awaiting an approved syllabus. Instructor Home contains the assigned class cards without floating **To review** or **Upcoming** shortcuts; use each class's **Scores** and **Stream** for assessment review and delivery dates. Instructors do not create classes or new blocks.
 
 ![Instructor Home lists management-loaded classes without Create class](01-instructor-home.png)
 

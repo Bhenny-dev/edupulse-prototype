@@ -7698,6 +7698,46 @@
       "method": "Opened the exact captured image and checked the Admin · Student identity, phone Agenda layout, Tuesday/Thursday meetings, visible times/room, and no page overflow. Synthetic UI transport only; this is not hosted authorization proof.",
       "reviewer": "Codex agent",
       "captureRun": "2026-12-03T23-23-31-531Z-5910205a"
+    },
+    {
+      "path": "feature-documentation/system-manual/54-management-loaded-classes/01-instructor-home.png",
+      "sha256": "5091b03bddabdf5c966f022b99298a961af1181f0671cb96cddd79f8a0f2a4e2",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T07:40:57+08:00",
+      "captureRun": "2026-12-03T23-39-52-184Z-d9b434fe",
+      "method": "Opened the exact capture and checked the Instructor identity, assigned class cards, and absence of the floating To review and Upcoming buttons. Synthetic UI transport; not hosted authorization proof."
+    },
+    {
+      "path": "feature-documentation/system-manual/54-management-loaded-classes/02-empty-course-upload.png",
+      "sha256": "2ea603ac2a1ce0ab2cc59d425cfbe84b41671b1ebc203340e7ea0b20f3373027",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T07:40:57+08:00",
+      "captureRun": "2026-12-03T23-39-52-184Z-d9b434fe",
+      "method": "Opened the exact capture and checked the empty approved-syllabus upload state, supported file types and size. Synthetic UI transport; not hosted authorization proof."
+    },
+    {
+      "path": "feature-documentation/system-manual/54-management-loaded-classes/03-approved-outline.png",
+      "sha256": "1b489c8250c1210e410dbc3e0506434897f4917b6fe98482250a51622979a664",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T07:40:57+08:00",
+      "captureRun": "2026-12-03T23-39-52-184Z-d9b434fe",
+      "method": "Opened the exact capture and checked the saved approved outline, class code, Stream topics and visible class controls. Synthetic UI transport; not hosted authorization proof."
+    },
+    {
+      "path": "feature-documentation/system-manual/54-management-loaded-classes/04-original-syllabus.png",
+      "sha256": "bc4002c88bf0a9bae7ed80f1ac2dc8d65d00b17be58ff04e338026526075bba4",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T07:40:57+08:00",
+      "captureRun": "2026-12-03T23-39-52-184Z-d9b434fe",
+      "method": "Opened the exact capture and checked the uploaded original syllabus card, outline table and selected class context. Synthetic UI transport; not hosted authorization proof."
+    },
+    {
+      "path": "feature-documentation/system-manual/54-management-loaded-classes/05-existing-class-list.png",
+      "sha256": "ffc214ae27237bcd1551f6f95130434782257575c8cf740883244ee902b7cbb6",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T07:40:57+08:00",
+      "captureRun": "2026-12-03T23-39-52-184Z-d9b434fe",
+      "method": "Opened the exact capture and checked the existing Class List, active code, and add-students and invitation controls. Synthetic UI transport; not hosted authorization proof."
     }
   ]
 }

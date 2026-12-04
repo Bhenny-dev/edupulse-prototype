@@ -14,7 +14,7 @@ import { ClassCard, EmptyClasses } from './ClassCards'
 import { codeFor } from './ClassCodes'
 import { classInvitationUrl } from '../../utils/classInvitation'
 import { classUpcoming, pendingAssessments, pendingReview } from './classWork'
-import { HomeRail, ReviewPanel, UpcomingPanel } from './HomePanels'
+import { ReviewPanel, UpcomingPanel } from './HomePanels'
 import './classroom.css'
 
 const ClassPage = lazy(() => import('../courseware/InstructorCourses'))
@@ -36,12 +36,10 @@ export default function InstructorHome({ data, loaded, status, actions }) {
     requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-class-id="${CSS.escape(id || '')}"]`)?.focus({ preventScroll: true })))
   }
   const panel = ['review', 'upcoming'].includes(params.get('panel')) && !params.get('course') ? params.get('panel') : null
-  const openPanel = name => setParams({ panel: name, ...(params.get('term') ? { term: params.get('term') } : {}) })
   const closePanel = () => {
-    const name = params.get('panel')
     setParams(params.get('term') ? { term: params.get('term') } : {})
-    // The keyboard goes back to the circle button that opened the page.
-    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-panel="${CSS.escape(name || '')}"]`)?.focus({ preventScroll: true })))
+    // Restored panel links have no Home shortcut; return keyboard focus to the class list.
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector('[data-class-id]')?.focus({ preventScroll: true })))
   }
   const named = course => `${course.code}${course.block ? ` - ${course.block}` : ''}`
   const [now] = useState(() => Date.now())
@@ -77,7 +75,6 @@ export default function InstructorHome({ data, loaded, status, actions }) {
         chips={course.block ? [studentCount(students.get(course.block)?.size || 0)] : ['No block section yet']}
         status={syllabus ? `Syllabus: ${SYLLABUS_STATUS_META[syllabus.status]?.label || syllabus.status}` : 'Syllabus not added'} />
     })}</section>}
-    {courses.length > 0 && <HomeRail reviewCount={review.reduce((sum, item) => sum + item.count, 0)} upcomingCount={upcoming.length} onOpen={openPanel} />}
     {panel === 'review' && <ReviewPanel classes={review} named={named} onOpenClass={open} onClose={closePanel} />}
     {panel === 'upcoming' && <UpcomingPanel items={upcoming} named={named} onOpenClass={open} onClose={closePanel} />}
     {params.get('course') && <Suspense fallback={<LoadingStatus className="class-opening-status" label="Opening class..." />}><ClassPage onClose={close} /></Suspense>}

@@ -443,7 +443,7 @@ Sources: Classroom Help "Get started with Classroom for teachers", "Invite stude
 | T14.1 | A class opens as a page modal over Home (`?course=` on `/dashboard`); Back, Escape and Close return to Home; the instructor Course station is gone and old `/courseware` links open the same modal | Home: "To enter a class, click the class name on the card" | Complete |
 | T14.2 | Class header: one identity line (code, title, term) in the modal header, tabs fixed under it, Block sections with its own heading and a way back | Stream: class Settings, tabs at the top | Complete |
 | T14.3 | Class card More menu on Home: Copy class code, Open Class List, Open Scores, Open Block sections; the card shows blocks, students and syllabus | Class card More: Copy invite link, Open gradebook | Complete |
-| T14.4 | Home "To review" and "Upcoming" across classes: submissions waiting for review and the next due assessments, each opening its class | Home To Review module, Upcoming | Complete |
+| T14.4 | Home has no floating "To review" or "Upcoming" shortcuts. Class Scores and Stream provide the respective review and date views; an already-restored panel URL remains reloadable | `instructor-classroom.spec.ts`; Home capture | Complete |
 | T14.5 | Announcements: class code card with Copy and Display (large code for a projector); Upcoming lists the next items with View all | Stream: class code with Full screen display | Complete |
 | T14.6 | Teaching Materials & Assessments: week filter (All weeks or one week), Expand all / Collapse all; add actions stay inside their topic | Classwork: Create menu, topic filter, collapse all | Complete |
 | T14.7 | Class List: the instructor then each block with its student count, search and Invite students (makes and copies the class code) | People: Teachers, Students, Invite students | Complete |
@@ -457,6 +457,7 @@ Not done in G14, and why:
 - A gradebook grid of students by assessments with status colours needs a new data view and was not built; Scores shows the existing per-assessment tables with a marking banner.
 
 - 2026-11-24: G14 built in ten iterations, each pushed (a03312d7 class modal, a4b7db94 header, c6716d3b card menu and Home To review/Upcoming, 227401f8 code display, 821fb075 week filter, 017c3dec Invite students, 4fbbb1d9 Scores banner, 80ed2be7 focus return) and deployed from PowerShell. Deploying from Git Bash fails silently (GNU tar cannot read C: paths), so the first two iterations reached production with the next deploy.
+- 2026-12-04: Removed the floating review/upcoming rail from Instructor Home at the owner's request. Class Scores and Stream remain the ordinary entry points; captured Home verifies the rail is absent, and the regression keeps previously opened panel URLs reloadable.
 
 ## 25 November 2026 - Claude: automatic class codes and the class as a page (G15)
 

@@ -142,23 +142,17 @@ test('the class page fills the area under the top bar and leaves the Pulse panel
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
 })
 
-test('To review and Upcoming are circle buttons on the left of Home that open their own pages, each opening its class', async ({ page, isMobile }) => {
+test('Instructor Home has no floating review or upcoming buttons and restored panel links still work', async ({ page }) => {
   const fixture = await classroomUI(page)
   const records = fixture.records as any, publication = records.publications[0], member = records.enrollments[0]
   records.attempts = [{ publication_id: publication.id, source_version: publication.source_version, student_email: member.student_email, score: 0, max_score: 2, submitted_at: new Date().toISOString(), attempt_no: 1, grading_status: 'pending_review' }]
   records.deliverySchedules = [{ ...records.deliverySchedules[0], windows: [{ week: 4, opens_at: new Date(Date.now() + 3 * 86400000).toISOString(), closes_at: null }] }]
   await page.goto('/#/dashboard')
-  const rail = page.getByRole('navigation', { name: 'Across your classes', exact: true })
-  const reviewButton = rail.getByRole('button', { name: 'To review, 1 waiting', exact: true }), upcomingButton = rail.getByRole('button', { name: /^Upcoming, \d+ coming up$/ })
-  await expect(reviewButton).toBeVisible()
-  await expect(upcomingButton).toBeVisible()
-  // Circles on the left edge, not cards after the class cards.
-  const circle = (await reviewButton.boundingBox())!, grid = (await page.getByRole('region', { name: 'Your classes', exact: true }).boundingBox())!
-  expect(Math.abs(circle.width - circle.height)).toBeLessThan(1)
-  if (!isMobile) { expect(circle.x).toBeLessThan(30); expect(circle.x + circle.width).toBeLessThanOrEqual(grid.x) }
+  await expect(page.getByRole('navigation', { name: 'Across your classes', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /To review|Upcoming/ })).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'To review', exact: true })).toHaveCount(0)
 
-  await reviewButton.click()
+  await page.goto('/#/dashboard?panel=review')
   const review = page.getByRole('dialog', { name: 'To review', exact: true })
   await expect(review).toBeVisible()
   await expect(page).toHaveURL(/panel=review/)
@@ -166,8 +160,8 @@ test('To review and Upcoming are circle buttons on the left of Home that open th
   await expect(review).toContainText('1 written response to mark')
   await page.keyboard.press('Escape')
   await expect(review).toHaveCount(0)
-  await expect(reviewButton).toBeFocused()
-  await reviewButton.click()
+  await expect(page.locator('.instructor-course-card').first()).toBeFocused()
+  await page.goto('/#/dashboard?panel=review')
   await review.getByRole('button', { name: 'Open Scores', exact: true }).click()
   await expect(page).toHaveURL(/tab=scores/)
   await expect(review).toHaveCount(0)
@@ -176,7 +170,7 @@ test('To review and Upcoming are circle buttons on the left of Home that open th
   await banner.getByRole('button', { name: 'Go to review', exact: true }).click()
   await page.keyboard.press('Escape')
 
-  await upcomingButton.click()
+  await page.goto('/#/dashboard?panel=upcoming')
   const upcoming = page.getByRole('dialog', { name: 'Upcoming', exact: true })
   await expect(upcoming).toContainText('Week 4 opens for block BSIT-1A')
   await expect(page).toHaveURL(/panel=upcoming/)
