@@ -131,12 +131,31 @@ export async function studentAnnouncementScene(page: Page, mobile = false) {
   await topic.getByRole('button', { name: 'Assessments', exact: true }).click()
   await expect(topic.locator('.student-resource-subtitle')).toHaveText('Variables quiz')
   await page.screenshot({ path: `${guide}/${mobile ? '21-topic-assessments-phone' : '19-topic-assessments'}.png`, animations: 'disabled' })
-  if (mobile) return
   await topic.getByRole('button', { name: 'Close topic', exact: true }).click()
   const tabs = page.getByRole('navigation', { name: 'Student course sections' })
+  if (mobile) {
+    await tabs.getByRole('button', { name: 'Performance', exact: true }).click()
+    const performance = page.getByRole('region', { name: 'Course performance', exact: true })
+    await expect(performance.getByRole('region', { name: 'Overall course progress' })).toBeVisible()
+    await expect(performance.getByRole('progressbar', { name: 'Overall course progress' })).toBeVisible()
+    await expect(performance).toContainText('Your material access')
+    await expect(performance).toContainText('Your average score')
+    expect(await performance.locator('h3, .class-result-summary dt').allTextContents()).toEqual(['Overall course progress', 'Your material access', 'Your average score'])
+    await page.setViewportSize({ width: 390, height: 1050 })
+    await page.screenshot({ path: `${guide}/22-course-performance-phone.png`, animations: 'disabled', fullPage: true })
+    return
+  }
   for (const [tab, file] of [['Scores', '11-assessments-tab'], ['Teaching Material Access', '16-course-material-access'], ['Performance', '17-course-performance']]) {
     await tabs.getByRole('button', { name: tab, exact: true }).click()
-    await expect(page.getByRole('region', { name: tab === 'Performance' ? 'Course performance' : tab, exact: true }).first()).toBeVisible()
+    const section = page.getByRole('region', { name: tab === 'Performance' ? 'Course performance' : tab, exact: true }).first()
+    await expect(section).toBeVisible()
+    if (tab === 'Performance') {
+      await expect(section.getByRole('region', { name: 'Overall course progress' })).toBeVisible()
+      await expect(section.getByRole('progressbar', { name: 'Overall course progress' })).toBeVisible()
+      await expect(section).toContainText('Your material access')
+      await expect(section).toContainText('Your average score')
+      expect(await section.locator('h3, .class-result-summary dt').allTextContents()).toEqual(['Overall course progress', 'Your material access', 'Your average score'])
+    }
     await page.screenshot({ path: `${guide}/${file}.png`, animations: 'disabled' })
   }
 }

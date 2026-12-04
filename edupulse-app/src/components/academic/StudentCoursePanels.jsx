@@ -83,7 +83,7 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
  }))
  const streamItems = [...groupsByWeek.values()].flatMap(groups => groups.flatMap(group => group.entries))
  const weeks = [...new Set([...streamItems.map(item => item.week), ...announcedWeeks])].sort((a, b) => b - a)
- const progress = courseProgress({ ...data, publications: tab === 'stream' ? streamItems : items }, course.id, now)
+ const progress = courseProgress({ ...data, publications: items }, course.id, now)
  const scope = `class:student:${course.id}`
  const [topicKey, setTopicKey] = useWorkspaceViewState(`${scope}:stream-topic-reader`, null)
  const focusedPost = tab === 'stream' ? posts.find(post => post.id === params.get('item')) : null
@@ -146,7 +146,6 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
   controls[next]?.focus()
  }
  return <>
- {progress.total > 0 && <StudentProgressBar value={progress.done} total={progress.total} label={course.course_code+' items done'} text={progress.label}/>}
  <nav className="student-course-tabs" aria-label="Student course sections" onKeyDown={moveSectionFocus}>
   {tabs.map(([id,label])=><button type="button" key={id} className={id===tab?'btn btn-primary':'btn btn-ghost'} aria-pressed={id===tab} onClick={event=>{
    if(id!==tab)event.currentTarget.closest('.page-modal-body')?.scrollTo(0,0)
@@ -212,7 +211,7 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
    initialTab={['assessment', 'submission'].includes(activeFilter) || openedTopic.entries.every(item => kindOf(item) !== 'material') ? 'assessments' : 'materials'}/>}
  </section>
  </div>}
- {tab==='performance'&&<ClassPerformanceSummary results={results} personal/>}
+ {tab==='performance'&&<ClassPerformanceSummary results={results} personal progress={progress}/>}
  {(tab==='scores'||tab==='access')&&<ClassResultMatrix results={results} kind={tab} personal onOpen={onOpen} busy={busy}/>}
  {tab==='outline'&&<section><h2>Published Course Outline</h2>{course.active&&course.outline?.length?<Table label="Published outline" headers={['Week','Contents','Learning outcomes']} rows={course.outline.map(row=>[row.week,Array.isArray(row.contents)?row.contents.join('\n'):row.contents,row.ilos||'Not recorded'])}/>:<p>No approved course outline has been published for this class.</p>}
   {course.active&&course.source_links?.length>0&&<section aria-label="Recorded course sources">

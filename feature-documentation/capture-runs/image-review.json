@@ -7738,6 +7738,48 @@
       "reviewedAt": "2026-12-04T07:40:57+08:00",
       "captureRun": "2026-12-03T23-39-52-184Z-d9b434fe",
       "method": "Opened the exact capture and checked the existing Class List, active code, and add-students and invitation controls. Synthetic UI transport; not hosted authorization proof."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/10-teaching-materials-tab.png",
+      "sha256": "9c057d1d9240f73390e9a209e09a946177acca55bf74e4495d92ac29f18b4e9d",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T00:19:58+00:00"
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/11-assessments-tab.png",
+      "sha256": "1f9244c0fb149dee81534141b4fefd355ddd6f58da242c31bcc7f85bac607593",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T00:19:58+00:00"
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/12-placed-announcements.png",
+      "sha256": "9c057d1d9240f73390e9a209e09a946177acca55bf74e4495d92ac29f18b4e9d",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T00:19:58+00:00"
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/16-course-material-access.png",
+      "sha256": "b3c42916d10ba4247ef6eb79fce38a0d088199ab4c56f5c8c6792b4fae383772",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T00:19:58+00:00"
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/17-course-performance.png",
+      "sha256": "16761c0d042fa0ccad77547a1b6f986d286523f17a161f5827c7fc1a4d28c26e",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T00:19:58+00:00"
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/20-student-stream-phone.png",
+      "sha256": "7a0e81b3e7574c77e14e070f07bf8584dad1b27e5b7c938f7b0b875467bbdc39",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T00:19:58+00:00"
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/22-course-performance-phone.png",
+      "sha256": "c6c453b26d36b1b6382c4be02e85d7cf6a73bac4d615980245f558685a06f9e4",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T00:19:58+00:00"
     }
   ]
 }

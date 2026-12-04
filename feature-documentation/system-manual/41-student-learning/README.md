@@ -107,13 +107,14 @@ After **Confirm and submit responses**, open your **Answer review** to read the 
 ![Student Stream with weekly topic cards and personal completion bars](10-teaching-materials-tab.png)
 ![Personal scores by assessment with an average column](11-assessments-tab.png)
 ![Personal teaching material access by material](16-course-material-access.png)
-![Personal access and average score in Performance](17-course-performance.png)
+![Overall course progress, material access and average score in Performance](17-course-performance.png)
+![Performance progress and result summary on a phone](22-course-performance-phone.png)
 ![All assessment questions together in a separate dialog](12-all-assessment-questions.png)
 ![Assessment dialog on a phone](13-phone-assessment-dialog.png)
 
 Each tab keeps the course and instructor context. Dialogs use the existing focus and Escape behavior, keep the background page in place, and scroll within the viewport. A long assessment remains one continuous question list. The server remains responsible for active enrollment, release dates, time limits, attempt limits and marks.
 
-**Scores** shows each opened assessment in its own column. Select an assessment title to open it and review any saved attempt. **Teaching Material Access** shows which delivered materials you opened. Select a title to open the reader and continue reading. **Performance** shows your overall material access and your average score from marked submissions.
+**Scores** shows each opened assessment in its own column. Select an assessment title to open it and review any saved attempt. **Teaching Material Access** shows which delivered materials you opened. Select a title to open the reader and continue reading. **Performance** starts with **Overall course progress**, a percentage and the count of delivered items completed. Your material access and your average score from marked submissions follow. The course progress denominator includes delivered course items only; with no delivered items, it shows 0% and **No delivered items yet**.
 
 ## Consistent summary cards
 

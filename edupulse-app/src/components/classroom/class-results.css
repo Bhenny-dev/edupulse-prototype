@@ -10,3 +10,8 @@
 .class-result-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 12px; }
 .class-result-summary div { background: var(--gray-50); border: 1px solid var(--gray-200); padding: 1rem; border-radius: var(--radius-lg); }
 .class-result-summary dd { margin: .25rem 0 0; font-size: 1.55rem; font-weight: 700; }
+.class-course-progress { margin-bottom: 16px; padding: 1rem; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); background: var(--gray-50); }
+.class-course-progress h3 { margin: 0 0 8px; font-size: 1rem; }
+.class-course-progress-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.class-course-progress-bar progress { width: 100%; min-width: 0; height: 12px; accent-color: var(--sky-500); }
+.class-course-progress p { margin: 6px 0 0; color: var(--gray-600); }

@@ -494,6 +494,10 @@ The Student Home Stream uses the shared topic modal with student publication rec
 
 The Student Stream displays announcements and weekly topics in one column. Its list, topic modal and progress bars share the same assessment eligibility rule. An assessment with linked materials waits for every linked teaching material to be delivered in the course by the assessment's week. A legacy assessment without links waits for teaching material in its own topic. The existing Scores view retains recorded results.
 
+### 4 December 2026 - Student course progress placement
+
+In a student's selected course, keep the overall completion bar inside **Performance**, not above the course tabs. It is the first Performance section, labelled **Overall course progress**, and displays a percentage plus the completed/available delivered-item count. Follow it with personal material access and average marked score. The percentage counts only items delivered in the selected course and does not change official score or grade calculations. With no delivered items, show 0% and an explicit empty state.
+
 
 ### 2 December 2026 · Admin joins a class for a selected student
 

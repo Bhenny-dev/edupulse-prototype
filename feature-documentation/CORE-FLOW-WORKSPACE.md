@@ -658,7 +658,7 @@ The owner’s empty and populated Student Home examples were both from Admin sup
 
 | Task | Work | Acceptance | Stage |
 | --- | --- | --- | --- |
-| T13.10 | Combine student announcements and weekly work in **Stream**. Show course summaries, assessments and material access in **Performance**. Move saved scores and answers into the assessment page. | Student classroom, assessment-attempt and populated workspace browser scenarios cover ordering, formats, legacy links and reload. The release gate and 14 documentation capture scenes passed. | Tested |
+| T13.10 | Combine student announcements and weekly work in **Stream**. In **Performance**, show **Overall course progress** and its percentage over delivered course items first, then personal material access and marked average score. Keep the progress bar inside Performance, not above the tabs. Move saved scores and answers into the assessment page. | `student-classroom.spec.ts` (28 desktop/phone cases), `class-stream.spec.ts` and its phone companion; `npm run verify` passed with 626 native tests and production build. | Complete |
 | T13.11 | Deliver all seven Week 1 formats across current loads. Keep current publications, keys, attempts and schedule constraints. | Eight rehearsed and applied batches added 179 publications for 27 courses. The linked audit confirms all seven formats in each course and a second plan proposes zero inserts. | Complete |
 
 [Release verification](versions/2026-11-28-student-stream/validation/results.md).
@@ -759,3 +759,5 @@ T16.4 keeps the original PDF page reader and restores it on reload for the curre
 ### Student Home
 
 Student Home shows class search, course cards, course progress, Join Class and compact alerts. Students open a course Stream for announcements and assessments. The Student Progress browser scenario checks the Home layout, server-time assessment alerts and the route into an unanswered assessment. [Student guide](system-manual/41-student-learning/README.md#open-an-enrolled-course).
+
+4 December 2026. Student course completion now appears in the Performance tab as the first section, with a visible percentage and delivered-item count. Material access and marked average score follow. Desktop and phone classroom captures and browser checks verify the order; progress remains scoped to the selected course and delivered items. `npm run verify` passed with 626 native tests and the production build; the focused student classroom browser suite passed all 28 desktop/phone cases. The 974-case serial browser run was stopped at 75 cases due its duration, so it is not claimed as passed. [Manual 41](system-manual/41-student-learning/README.md#content-filters-and-complete-assessment-view).

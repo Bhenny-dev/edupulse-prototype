@@ -35,9 +35,17 @@ export function classResults(data, { personal = false, includeDemonstrations = f
   return { assessments, materials, rows, accessByMaterial, accessAverage: percent(totals.opened, totals.eligible), scoreAverage: percent(totals.earned, totals.possible) }
 }
 
-export function ClassPerformanceSummary({ results, personal = false }) {
+export function ClassPerformanceSummary({ results, personal = false, progress }) {
   return <section aria-label="Course performance" className="class-section">
     <div className="class-section-heading"><h2>Performance</h2></div>
+    {personal && progress && <section aria-label="Overall course progress" className="class-course-progress">
+      <h3>Overall course progress</h3>
+      <div className="class-course-progress-bar">
+        <progress aria-label="Overall course progress" value={progress.percent ?? 0} max="100" />
+        <strong>{progress.percent ?? 0}%</strong>
+      </div>
+      <p>{progress.total ? `${progress.done} of ${progress.total} items done` : 'No delivered items yet'}</p>
+    </section>}
     <dl className="class-result-summary">
       <div><dt>{personal ? 'Your material access' : 'Overall material access'}</dt><dd>{label(results.accessAverage)}</dd></div>
       <div><dt>{personal ? 'Your average score' : 'Overall average score'}</dt><dd>{label(results.scoreAverage)}</dd></div>
