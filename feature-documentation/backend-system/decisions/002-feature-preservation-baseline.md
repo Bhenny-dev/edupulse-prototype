@@ -494,6 +494,10 @@ The Student Home Stream uses the shared topic modal with student publication rec
 
 The Student Stream feed displays announcements and weekly topics. Its list, topic modal and progress bars share the same assessment eligibility rule. An assessment with linked materials waits for every linked teaching material to be delivered in the course by the assessment's week. A legacy assessment without links waits for teaching material in its own topic. The existing Scores view retains recorded results.
 
+### 4 December 2026 · Staff Home course loading
+
+The Dean and Program Coordinator Home Course loading header offers Excel upload only. The separate Course route retains its catalog and class-list controls. This presentation change uses the existing intake and row actions, with no change to permissions or persistence.
+
 ### 4 December 2026 · Student Stream Upcoming
 
 Use the shared instructor **Upcoming** card on the left of the student Stream feed, and stack it after the feed on phones. The card reads the selected course's existing authorized publication records. It shows scheduled teaching week openings without exposing future content, plus future deadlines for unfinished assessments that already qualify for Stream. The earliest deadline or delivery close applies. The card uses Philippine time and requires no extra read or write.

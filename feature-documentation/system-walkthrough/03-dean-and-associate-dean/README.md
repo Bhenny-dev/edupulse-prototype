@@ -12,7 +12,7 @@ Both roles open **Dashboard** to assign courses and monitor instructors in the s
 
 ![Course catalog and instructor loads](02-course-loading-loaded-courses.png)
 
-**Course** lists catalog courses, their instructors and blocks, and student counts. Meeting times are on **Schedule**. Its row Actions cover course assignment and class-list management. **Upload course load (Excel)** and **Upload class lists** open intake from the same page. Excel review uses the printed course code and separate block. Course-load review, manual loads and new blocks accept up to three meeting days. If a row needs a mapping, choose an active instructor or recorded course in the review, or use **Keep only ready rows** in the footer. See the [Excel review guide](../../system-manual/47-teaching-load-documents/README.md#review-an-official-excel-schedule).
+On **Home**, **Course loading** has one header action: **Upload course load (Excel)**. The table still has its row Actions. Open **Course** for catalog controls and **Upload class lists**. Meeting times are on **Schedule**. Excel review uses the printed course code and separate block. Course-load review, manual loads and new blocks accept up to three meeting days. If a row needs a mapping, choose an active instructor or recorded course in the review, or use **Keep only ready rows** in the footer. See the [Excel review guide](../../system-manual/47-teaching-load-documents/README.md#review-an-official-excel-schedule).
 
 Ask Pulse for help loading courses to get the current workflow and an **Open Course** button. It follows the selected Dean or Program Coordinator view, including a verified Admin support view. [Course-loading help in Pulse](../../system-manual/24-system-first-search/README.md#course-loading-help).
 

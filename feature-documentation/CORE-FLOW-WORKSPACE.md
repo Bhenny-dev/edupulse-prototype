@@ -5,6 +5,8 @@ One shared plan for the core academic flow of EduPulse:
 Everyone who works on this flow (Claude, Codex, the owner) reads this file first, works one goal at a
 time and updates the task rows and the log **in the same commit** as the work.
 
+4 December: Dean and Program Coordinator Home Course loading header cleanup is **Complete**. Both role captures verify Excel upload is the sole header action, with row Actions still available. Catalog controls remain on Course. See [Manual 46](system-manual/46-course-load-workspace/README.md).
+
 - Owner request: 18 November 2026. The owner's original wording governs; the refined prompt the owner
   supplied with it is used where it states the same goal more precisely.
 - Live site: https://edupulse-prototype.vercel.app (a push to `main` deploys).

@@ -4,7 +4,12 @@
 
 The Course page combines the catalog and instructor loads in one table. **Search courses** and **All / Loaded / Not yet loaded** filter course records in the selected term. The Actions menu at the end of each row contains course edits, suspensions, load changes and class-list actions.
 
-**Add Course** takes **Course code**, **Course title** and **Units**. **Academic term** supplies the semester and academic year. Editing updates title and units. The code stays fixed. The menu offers **Reactivate** and **Remove** after suspension.
+On **Home**, **Course loading** shows **Upload course load (Excel)** above the search, filters and course table. For the other catalog controls, open **Course**.
+
+![Dean Home course loading with Excel upload](dean-home-course-loading.png)
+![Program Coordinator Home course loading with Excel upload](associate_dean-home-course-loading.png)
+
+On **Course**, **Add Course** takes **Course code**, **Course title** and **Units**. **Academic term** supplies the semester and academic year. Editing updates title and units. The code stays fixed. The menu offers **Reactivate** and **Remove** after suspension.
 
 In a Course row, choose **Actions → Add instructor** and complete the instructor and schedule fields. To start with the instructor selected, use **Dashboard → Instructor course loads → Assign course**. Existing loads can be edited from either page. The assignment becomes the instructor's course load. Use **Upload class lists** on Course or **Add block section** in the relevant load to manage class membership. The manual load and new block forms accept up to three meeting days, Monday through Saturday.
 

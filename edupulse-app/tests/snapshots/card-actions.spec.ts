@@ -1,6 +1,20 @@
 import {test,expect} from './fixtures'
 import {deanManagementUI} from '../dean-management-fixture'
 
+for (const role of ['dean', 'associate_dean']) test(`${role} Home course loading header`, async ({ page }) => {
+ await page.setViewportSize({ width: 1440, height: 1100 })
+ await deanManagementUI(page, role)
+ await page.goto('/#/dashboard')
+ const panel = page.locator('section.card').filter({ has: page.getByRole('heading', { name: 'Course loading', exact: true }) })
+ const header = panel.locator('.card-header')
+ await expect(header.getByText('Upload course load (Excel)', { exact: true })).toBeVisible()
+ await expect(header).toHaveText('Course loading Upload course load (Excel)', { useInnerText: true })
+ await expect(panel.getByRole('link', { name: 'Student directory' })).toHaveCount(0)
+ await expect(panel.getByText(/Open a course’s Actions menu|Course loads come from the College/)).toHaveCount(0)
+ await expect(panel.getByRole('button', { name: /^Course actions for IT 102/ })).toBeVisible()
+ await panel.screenshot({ path: `../feature-documentation/system-manual/46-course-load-workspace/${role}-home-course-loading.png`, animations: 'disabled' })
+})
+
 for(const role of ['dean','associate_dean'])test(`${role} catalog and instructor card menus`,async({page})=>{
  await deanManagementUI(page,role)
  await page.goto('/#/records')

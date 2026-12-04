@@ -7828,6 +7828,20 @@
       "reviewedAt": "2026-12-04T01:30:09Z",
       "captureRun": "2026-12-04T01-28-09-034Z-a228f785",
       "method": "Opened the capture and checked the student Stream layout, content and visible class dates against the guide. Synthetic records."
+    },
+    {
+      "path": "feature-documentation/system-manual/46-course-load-workspace/dean-home-course-loading.png",
+      "sha256": "8395404174b0ba94cdf1acc7650c190064880c779bad0c0ee79ef815a724d6f2",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T02:40:00Z",
+      "captureRun": "2026-12-04T02-39-13-852Z-c5f958eb"
+    },
+    {
+      "path": "feature-documentation/system-manual/46-course-load-workspace/associate_dean-home-course-loading.png",
+      "sha256": "8395404174b0ba94cdf1acc7650c190064880c779bad0c0ee79ef815a724d6f2",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T02:40:00Z",
+      "captureRun": "2026-12-04T02-39-13-852Z-c5f958eb"
     }
   ]
 }
