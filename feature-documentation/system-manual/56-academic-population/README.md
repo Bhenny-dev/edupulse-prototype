@@ -17,7 +17,7 @@ Students in open classes have recorded reading progress and graded work, with fu
 On Student **Home**, open a course card to read class announcements and find assessments in **Stream**. The **Assessments** alert button lists unanswered work across your courses.
 
 ![Student Home with Join Class, enrolled course cards and recorded progress](student-home.png)
-![Student Stream filtered to Week 1](student-stream.png)
+![Student Stream filtered to Week 1, with the class-wide Upcoming card on the left](student-stream.png)
 ![Student Performance with marked scores and material access](student-scores.png)
 ![Matching type assessment before starting, with the Questions and Answers columns](student-matching.png)
 ![Scores inside a student assessment with submitted answers](student-assessment-scores.png)

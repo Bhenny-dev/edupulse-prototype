@@ -492,7 +492,11 @@ An uploaded assessment uses the assessment publication type, original private at
 
 The Student Home Stream uses the shared topic modal with student publication records scoped to the active class. It lists work that has reached its opening time, keeps closed items available for permitted review, and reads completion from the existing personal records. Restoring a topic and its tab is navigation only. Student reads, starts and submissions continue through the existing academic operations.
 
-The Student Stream displays announcements and weekly topics in one column. Its list, topic modal and progress bars share the same assessment eligibility rule. An assessment with linked materials waits for every linked teaching material to be delivered in the course by the assessment's week. A legacy assessment without links waits for teaching material in its own topic. The existing Scores view retains recorded results.
+The Student Stream feed displays announcements and weekly topics. Its list, topic modal and progress bars share the same assessment eligibility rule. An assessment with linked materials waits for every linked teaching material to be delivered in the course by the assessment's week. A legacy assessment without links waits for teaching material in its own topic. The existing Scores view retains recorded results.
+
+### 4 December 2026 · Student Stream Upcoming
+
+Use the shared instructor **Upcoming** card on the left of the student Stream feed, and stack it after the feed on phones. The card reads the selected course's existing authorized publication records. It shows scheduled teaching week openings without exposing future content, plus future deadlines for unfinished assessments that already qualify for Stream. The earliest deadline or delivery close applies. The card uses Philippine time and requires no extra read or write.
 
 ### 4 December 2026 - Student course progress placement
 

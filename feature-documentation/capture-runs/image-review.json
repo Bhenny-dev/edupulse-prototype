@@ -7780,6 +7780,54 @@
       "sha256": "c6c453b26d36b1b6382c4be02e85d7cf6a73bac4d615980245f558685a06f9e4",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-04T00:19:58+00:00"
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/02-delivered-course.png",
+      "sha256": "ca6d53805b6c355c591c889970f2651a99ee896dffda8bc89be790fdafff3526",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T01:30:09Z",
+      "captureRun": "2026-12-04T01-28-46-975Z-3949289c",
+      "method": "Opened the capture and checked the student Stream layout, content and visible class dates against the guide. Synthetic records."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/10-teaching-materials-tab.png",
+      "sha256": "0c68a2be0572eede40bdc9873fd665990456e353a554594427c3c378afb1f090",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T01:30:09Z",
+      "captureRun": "2026-12-04T01-28-09-034Z-a228f785",
+      "method": "Opened the capture and checked the student Stream layout, content and visible class dates against the guide. Synthetic records."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/12-placed-announcements.png",
+      "sha256": "0c68a2be0572eede40bdc9873fd665990456e353a554594427c3c378afb1f090",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T01:30:09Z",
+      "captureRun": "2026-12-04T01-28-09-034Z-a228f785",
+      "method": "Opened the capture and checked the student Stream layout, content and visible class dates against the guide. Synthetic records."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/20-student-stream-phone.png",
+      "sha256": "1684907ea923cbb5ed4a98eef0dacc6150325462cc8e07334fc3b043ca2924a0",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T01:30:09Z",
+      "captureRun": "2026-12-04T01-28-09-034Z-a228f785",
+      "method": "Opened the capture and checked the student Stream layout, content and visible class dates against the guide. Synthetic records."
+    },
+    {
+      "path": "feature-documentation/system-manual/56-academic-population/phone-student-stream.png",
+      "sha256": "d47d5b7e2b0b1e4f483f649744f8ba4f3207a583afa16cbcffb597c0aa65070a",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T01:30:09Z",
+      "captureRun": "2026-12-04T01-28-09-034Z-a228f785",
+      "method": "Opened the capture and checked the student Stream layout, content and visible class dates against the guide. Synthetic records."
+    },
+    {
+      "path": "feature-documentation/system-manual/56-academic-population/student-stream.png",
+      "sha256": "a6133cd76d765a17f912d38c5edcad2a598cbc3388c85bd6f3eb4528cd3f42b7",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T01:30:09Z",
+      "captureRun": "2026-12-04T01-28-09-034Z-a228f785",
+      "method": "Opened the capture and checked the student Stream layout, content and visible class dates against the guide. Synthetic records."
     }
   ]
 }

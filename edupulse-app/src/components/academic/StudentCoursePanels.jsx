@@ -5,7 +5,7 @@ import {coversMaterial,isTeachingMaterial,teachingSequence,weekTopics} from '../
 import ResourceLinks from './StudentResourceLinks'
 import {useLocation,useSearchParams} from 'react-router-dom'
 import {currentAttempts} from './academicData'
-import {deliveryState} from '../../utils/blockDelivery'
+import {deliveryState,deliveryTimeLabel} from '../../utils/blockDelivery'
 import {courseProgress,dueOf,isDelivered,itemProgress,recordsNow} from './studentProgress'
 import { assessmentTitle } from '../../data/assessmentFormats'
 import StudentProgressBar from './StudentProgressBar'
@@ -15,6 +15,7 @@ import TeachingAttachments from '../courseware/TeachingAttachments'
 import {Table} from './AcademicUI'
 import TopicReader from '../classroom/TopicReader'
 import ClassAnnouncement from '../classroom/ClassAnnouncement'
+import ClassUpcomingCard from '../classroom/ClassUpcomingCard'
 import '../classroom/classroom.css'
 import './student-classroom.css'
 
@@ -82,6 +83,21 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
   return [week, [...groups, other].filter(group => group.entries.length || group.posts.length)]
  }))
  const streamItems = [...groupsByWeek.values()].flatMap(groups => groups.flatMap(group => group.entries))
+ const upcoming = []
+ if (tab === 'stream' && !course.suspended) {
+  const openings = new Map()
+  for (const item of items) {
+   if (!isTeachingMaterial(item) || deliveryState(item, now) !== 'scheduled') continue
+   const at = item.delivery_open_at
+   if (Date.parse(at) > now && (!openings.has(item.week) || Date.parse(at) < Date.parse(openings.get(item.week)))) openings.set(item.week, at)
+  }
+  for (const [week, at] of openings) upcoming.push({ key: `open:${week}`, at, text: `Week ${week} opens` })
+  for (const item of streamItems) {
+   const at = dueOf(item)
+   if (item.type === 'assessment' && Date.parse(at) > now && !itemProgress(data, item).done) upcoming.push({ key: `due:${item.id}`, at, text: `Due: ${item.title}` })
+  }
+  upcoming.sort((first, second) => Date.parse(first.at) - Date.parse(second.at))
+ }
  const weeks = [...new Set([...streamItems.map(item => item.week), ...announcedWeeks])].sort((a, b) => b - a)
  const progress = courseProgress({ ...data, publications: items }, course.id, now)
  const scope = `class:student:${course.id}`
@@ -152,7 +168,11 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
    changeSection(id)
   }}>{label}</button>)}
  </nav>
- {tab==='stream'&&<div className="student-class-stream">
+ {tab==='stream'&&<div className="class-stream student-class-stream">
+  <aside className="class-aside" aria-label="Class schedule reminders">
+   <ClassUpcomingCard items={upcoming} formatDate={deliveryTimeLabel} emptyMessage="No upcoming openings or due dates for this class." />
+  </aside>
+  <div className="class-feed">
   {data.classroomError&&<p role="alert">{data.classroomError}</p>}
   {showPosts && !focusedWeek && posts.some(post => !post.week) && <section aria-label="Class announcements">
    {posts.filter(post => !post.week).map(post => <ClassAnnouncement key={post.id} post={post} authorName={course.instructor_name}/>)}
@@ -210,6 +230,7 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
    hideEmptyAssessments
    initialTab={['assessment', 'submission'].includes(activeFilter) || openedTopic.entries.every(item => kindOf(item) !== 'material') ? 'assessments' : 'materials'}/>}
  </section>
+ </div>
  </div>}
  {tab==='performance'&&<ClassPerformanceSummary results={results} personal progress={progress}/>}
  {(tab==='scores'||tab==='access')&&<ClassResultMatrix results={results} kind={tab} personal onOpen={onOpen} busy={busy}/>}

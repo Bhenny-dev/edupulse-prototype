@@ -1,6 +1,6 @@
 import { LoadingStatus, Spinner } from '../ui/LoadingFeedback'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CalendarClock, ClipboardCheck, FileText, Megaphone, Pencil, Trash2, X } from 'lucide-react'
+import { ClipboardCheck, FileText, Megaphone, Pencil, Trash2, X } from 'lucide-react'
 import ModalLayer from '../ui/ModalLayer'
 import PageModal from '../ui/PageModal'
 import TopicReader from './TopicReader'
@@ -18,6 +18,7 @@ import { deliveryTimeLabel } from '../../utils/blockDelivery'
 import ClassCodesCard from './ClassCodes'
 import ClassAnnouncement from './ClassAnnouncement'
 import { classUpcoming } from './classWork'
+import ClassUpcomingCard from './ClassUpcomingCard'
 import { classStreamWeekOrder } from '../../utils/classStreamOrder'
 import { percent } from '../academic/academicData'
 import { streamParticipation } from '../../utils/streamParticipation'
@@ -26,7 +27,6 @@ import { LinkCard, LinkForm } from './LinkAttachments'
 import { assessmentTitle } from '../../data/assessmentFormats'
 import './classroom.css'
 
-const when = value => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 export const classAnnouncements = (data, course) => (data.announcements || []).filter(post => sameCourseCode(post.course_code, course.code) && sameTerm(post, course) && (!post.block || course.blocks.includes(post.block))).sort((a, b) => b.created_at.localeCompare(a.created_at))
 const blank = { title: '', body: '', block: '', week: '', topic_id: '', placement: 'within', attachments: [] }
 const topicsFor = row => row && !isOutlineExam(row) ? weekTopics(row) : []
@@ -80,11 +80,8 @@ function Composer({ course, rows, draft, setDraft, authorName, onCancel, onSaved
 
 function Upcoming({ course, syllabus, data }) {
   const workspace = useWorkspace(), [now] = useState(() => Date.now())
-  const items = classUpcoming({ content: workspace.content, data, course, syllabus, now }).slice(0, 4)
-  return <section className="card" aria-label="Upcoming">
-    <div className="card-header"><h2><CalendarClock size={16} aria-hidden="true" /> Upcoming</h2></div>
-    <div className="card-body">{items.length ? items.map(item => <p key={item.key} className="text-sm"><strong>{when(item.at)}</strong><br />{item.text}</p>) : <p className="text-sm text-muted">No saved openings or due dates soon. Blocks without saved dates follow their class schedule (Block section).</p>}</div>
-  </section>
+  const items = classUpcoming({ content: workspace.content, data, course, syllabus, now })
+  return <ClassUpcomingCard items={items} emptyMessage="No saved openings or due dates soon. Blocks without saved dates follow their class schedule (Block section)." />
 }
 
 /** Saved class publications and announcements, with the latest opened teaching week first. */

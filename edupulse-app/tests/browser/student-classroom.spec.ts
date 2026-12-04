@@ -64,6 +64,40 @@ test('student support restores the empty join form and explicitly enrolls the ve
  expect(fixture.calls.filter(call => call.operation === 'enter')).toHaveLength(1)
 })
 
+test('student Stream shows only relevant upcoming dates beside the feed or below it on phones', async ({page,isMobile}) => {
+ const now = new Date('2026-11-27T08:00:00+08:00')
+ await page.clock.setFixedTime(now)
+ const commands = trackCommands(page)
+ const { records } = await baselineUI(page, 'student')
+ const [lesson, quiz, orphan] = records.publications
+ const due = '2026-11-28T02:00:00Z'
+ const opens = '2026-11-29T03:00:00Z'
+ quiz.due_at = due
+ orphan.due_at = due
+ records.attempts = records.attempts.filter(attempt => attempt.publication_id !== quiz.id)
+ const scheduled = { ...lesson, id: 'scheduled-teaching', week: 2, title: 'Future lesson', content: null, delivery_mode: 'block_schedule', delivery_open_at: opens }
+ records.publications.push(scheduled, { ...scheduled, id: 'second-lesson' },
+  { ...scheduled, id: 'other-class-lesson', course_id: 'other-class', week: 3 },
+  { ...quiz, id: 'finished-quiz', title: 'Completed quiz', due_at: due })
+ records.attempts.push({ ...records.attempts[0], publication_id: 'finished-quiz', source_version: quiz.source_version })
+
+ await page.goto(`/#/courseware?course=${lesson.course_id}`)
+ const card = page.getByRole('region', { name: 'Upcoming', exact: true })
+ const feed = page.getByRole('region', { name: 'Weekly teaching materials and assessments' })
+ await expect(card.locator('time')).toHaveCount(2)
+ await expect(card.locator('p')).toHaveText([/Due: Variables quiz/, /Week 2 opens/])
+ await expect(card.locator('time').first()).toHaveAttribute('datetime', due)
+ await expect(feed.getByRole('region', { name: 'Week 2', exact: true })).toHaveCount(0)
+ await expect(page.getByRole('heading', { name: 'Class assessments', exact: true })).toHaveCount(0)
+ const panel = await card.boundingBox(), content = await feed.boundingBox()
+ expect(panel && content).toBeTruthy()
+ if (isMobile) expect(panel!.y).toBeGreaterThan(content!.y)
+ else expect(panel!.x + panel!.width).toBeLessThan(content!.x)
+ await page.reload()
+ await expect(card.locator('p')).toHaveText([/Due: Variables quiz/, /Week 2 opens/])
+ expect(commands.filter(command => ['open', 'respond', 'class-join'].includes(command.operation))).toHaveLength(0)
+})
+
 test('student Home opens Stream and preserves Performance and outline tabs',async({page},info)=>{
  const commands=trackCommands(page),fixture=await baselineUI(page,'student');Object.assign(fixture.records.courses[0],{academic_year:'2026-2027',semester:'1st Semester'});(fixture.records as any).classSchedule=[{load_key:'IT 102|BSIT-1A|1st Semester|2026-2027',course_code:'IT 102',course_title:'Computer Programming 1',block:'BSIT-1A',academic_year:'2026-2027',semester:'1st Semester',slots:[{days:'MWF',time:'7:30 - 10:00'}]}];await page.goto('/#/dashboard');await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible({timeout:20000});await expect(page.getByRole('button',{name:'Join Class',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Create Class',exact:true})).toHaveCount(0)
  const opener=page.getByRole('region',{name:'Your classes'}).getByRole('button').first()

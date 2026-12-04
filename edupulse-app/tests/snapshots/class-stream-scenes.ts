@@ -104,11 +104,13 @@ export async function classStreamScene(page: Page, mobile = false) {
 }
 
 export async function studentAnnouncementScene(page: Page, mobile = false) {
+  await page.clock.setFixedTime(new Date('2026-11-27T08:00:00+08:00'))
   const { records } = await baselineUI(page, 'student')
   const course = records.courses[0], material = records.publications[0], quiz = records.publications[1]
   course.outline = [{ week: 1, contents: ['Variables and named values'], ilos: 'Describe how a variable stores a value.' }]
   material.content = { ...material.content, courseTopicId: 'week-1', courseItemId: 'variables-reading' }
   quiz.content = { ...quiz.content, courseTopicId: 'week-1', coverage: { materialIds: ['variables-reading'] } }
+  records.publications.push({ ...material, id: 'next-week-reading', week: 2, content: null, delivery_mode: 'block_schedule', delivery_open_at: '2026-11-30T02:00:00Z' })
   const index = records.publications.indexOf(quiz)
   records.publications.splice(index, 1)
   records.publications.unshift(quiz)
@@ -119,18 +121,24 @@ export async function studentAnnouncementScene(page: Page, mobile = false) {
   await expect(page.locator('#announcement-orientation + .class-stream-week')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Class assessments', exact: true })).toHaveCount(0)
   const guide = '../feature-documentation/system-manual/41-student-learning'
+  const shot = async (name: string, fullPage = false) => {
+    if (process.env.SNAPSHOT_SCENES && !new RegExp(process.env.SNAPSHOT_SCENES).test(name)) return
+    await page.screenshot({ path: `${guide}/${name}.png`, animations: 'disabled', fullPage, ...(name === '20-student-stream-phone' ? { scale: 'css' } : {}) })
+  }
   const summary = page.getByRole('region', { name: 'Variables and named values', exact: true })
   await expect(summary.getByText('Worked example reminder', { exact: true })).toBeVisible()
-  if (mobile) await summary.getByRole('button', { name: /^Open topic/ }).scrollIntoViewIfNeeded()
-  await page.screenshot({ path: `${guide}/${mobile ? '20-student-stream-phone' : '10-teaching-materials-tab'}.png`, animations: 'disabled' })
-  if (!mobile) await page.screenshot({ path: `${guide}/12-placed-announcements.png`, animations: 'disabled' })
+  await expect(page.getByRole('region', { name: 'Upcoming', exact: true })).toContainText('Week 2 opens')
+  if (mobile) await page.setViewportSize({ width: 390, height: 1340 })
+  await shot(mobile ? '20-student-stream-phone' : '10-teaching-materials-tab')
+  if (mobile) await page.setViewportSize({ width: 390, height: 664 })
+  else await shot('12-placed-announcements')
   await summary.getByRole('button', { name: /^Open topic/ }).click()
   const topic = page.getByRole('dialog', { name: 'Variables and named values', exact: true })
   await expect(topic.getByRole('heading', { level: 3 })).toHaveText(['Variables lesson'])
-  if (!mobile) await page.screenshot({ path: `${guide}/18-topic-teaching-materials.png`, animations: 'disabled' })
+  if (!mobile) await shot('18-topic-teaching-materials')
   await topic.getByRole('button', { name: 'Assessments', exact: true }).click()
   await expect(topic.locator('.student-resource-subtitle')).toHaveText('Variables quiz')
-  await page.screenshot({ path: `${guide}/${mobile ? '21-topic-assessments-phone' : '19-topic-assessments'}.png`, animations: 'disabled' })
+  await shot(mobile ? '21-topic-assessments-phone' : '19-topic-assessments')
   await topic.getByRole('button', { name: 'Close topic', exact: true }).click()
   const tabs = page.getByRole('navigation', { name: 'Student course sections' })
   if (mobile) {
@@ -142,7 +150,7 @@ export async function studentAnnouncementScene(page: Page, mobile = false) {
     await expect(performance).toContainText('Your average score')
     expect(await performance.locator('h3, .class-result-summary dt').allTextContents()).toEqual(['Overall course progress', 'Your material access', 'Your average score'])
     await page.setViewportSize({ width: 390, height: 1050 })
-    await page.screenshot({ path: `${guide}/22-course-performance-phone.png`, animations: 'disabled', fullPage: true })
+    await shot('22-course-performance-phone', true)
     return
   }
   for (const [tab, file] of [['Scores', '11-assessments-tab'], ['Teaching Material Access', '16-course-material-access'], ['Performance', '17-course-performance']]) {
@@ -156,7 +164,7 @@ export async function studentAnnouncementScene(page: Page, mobile = false) {
       await expect(section).toContainText('Your average score')
       expect(await section.locator('h3, .class-result-summary dt').allTextContents()).toEqual(['Overall course progress', 'Your material access', 'Your average score'])
     }
-    await page.screenshot({ path: `${guide}/${file}.png`, animations: 'disabled' })
+    await shot(file)
   }
 }
 

@@ -10,9 +10,9 @@ These screenshots use fictional student records, controlled provider/API respons
 
 ![Weekly topic cards in a selected course](02-delivered-course.png)
 
-Select a course card. The **Stream** header shows your completion for work available in the Stream. Announcements and topic progress appear in one column. Announcement cards use the same presentation as the instructor Stream: a megaphone icon, title, author and date, week/topic placement, body and links. Use **Week** and **Show resources** to narrow the list. Select **Open** to see a topic's teaching materials and eligible assessments. Assessments appear after the materials they cover have been delivered to your class. An older assessment without linked materials needs a delivered teaching material in the same topic.
+Select a course card. In **Stream**, **Upcoming** sits to the left of the announcements and weekly topic feed on desktop, and below the feed on phones. It shows up to four dates, soonest first: scheduled teaching week openings and upcoming deadlines for unfinished assessments available in this class. Dates use Philippine time. Use **Week** and **Show resources** to narrow the feed. Topic cards show your teaching material and assessment progress. Select **Open** to see the delivered content. Assessments appear after the materials they cover have been delivered to your class. An older assessment without linked materials needs a delivered teaching material in the same topic.
 
-![Student Stream with a week announcement and topic reminder](12-placed-announcements.png)
+![Student Stream with Upcoming on the left and a week announcement and topic reminder on the right](12-placed-announcements.png)
 
 Select **Open** beside a topic to see its **Teaching materials** and **Assessments** tabs. Use **Open material** to read the lesson. The **Assessments** tab shows each format, title and status, and identifies the material it covers when that relationship was recorded. Open or resume an assessment to answer it, or review a saved submission.
 
@@ -20,7 +20,7 @@ Select **Open** beside a topic to see its **Teaching materials** and **Assessmen
 
 ![Delivered assessments in the topic modal](19-topic-assessments.png)
 
-![Student topic progress on a phone](20-student-stream-phone.png)
+![Student topic progress with Upcoming below the feed on a phone](20-student-stream-phone.png)
 
 ![Assessments in the phone topic modal](21-topic-assessments-phone.png)
 
