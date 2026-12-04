@@ -47,22 +47,75 @@ export function clarifiedPublicQuestion(input: ConversationInput, topic: string)
 
 const privateResearchPrompt = /\b(?:my|our|registered|enrolled|student|learner|user|class|course|account|profile|grade|score|roster)\b|@|\b\d{4}-\d-\d{4}\b/i
 const publicQuestionLead = /^(?:(?:do you know|what do you know)\s+about|tell me about|who is|what is|what are|explain)\s+/i
+const pronounSubject = /^(?:him|her|them|it|this|that|those|these|his|their|he|she|they)(?:\s+(?:one|person|people|topic|works?|life|contributions?|discoveries?|achievements?))?\b/i
+const shortTopicReply = (text: string) => {
+  const value = text.trim()
+  return value.length > 0 && value.split(/\s+/).length <= 5 && !/\?/.test(value) &&
+    !/^(?:please|can|could|would|what|who|when|where|why|how|search|browse|find|look|open|show|generate|create|draft|write|compare|summari[sz]e)\b/i.test(value)
+}
+const topicRelated = (text: string, topic: string) => {
+  const topicWords = words(topic).filter(word => word.length > 2)
+  return words(text).filter(word => word.length > 2).some(word => topicWords.some(candidate => wordMatch(word, candidate) >= .7))
+}
+const affirmative = (text: string) => /^(?:yes|yeah|yep|no|nope|okay|ok|sure|correct|exactly)[.!?]*$/i.test(text.trim())
+
+/** A correction that explicitly moves the same request to the public web. */
+export const publicWebCorrection = (text: string) => clarificationReply.test(text.trim()) && explicitWebRequest(text)
+
+/** The public topic named by an explicit search request, or nothing when it is only a pronoun. */
+function publicTopic(content: string) {
+  const firstQuestion = content.split(/[.!?](?=\s*(?:search|browse|look\s*up|research|google)\b)/i)[0] || content
+  const topic = webTopic(firstQuestion).replace(publicQuestionLead, '').replace(/^(?:about|regarding|on)\s+/i, '').replace(/[?!.,:;\s]+$/, '').replace(/\s+/g, ' ').trim()
+  return topic.length >= 3 && !privateResearchPrompt.test(topic) && !pronounSubject.test(topic) ? topic.slice(0, 200) : ''
+}
 
 /** Resolve a public-research follow-up from the latest explicit public-search request in this thread.
  * Only earlier user prompts establish the topic; retrieved pages and assistant text never do. */
 export function priorPublicResearchTopic(input: ConversationInput) {
-  if ((!contextualFollowUp(input.message) && !respondsToClarification(input.message, input.history)) || privateResearchPrompt.test(input.message)) return ''
+  const message = input.message.trim()
+  if ((!contextualFollowUp(message) && !respondsToClarification(message, input.history) && !publicWebCorrection(message)) || privateResearchPrompt.test(message)) return ''
+  const skipped: string[] = []
   for (const turn of (input.history || []).slice(-12).reverse()) {
     if (turn.role !== 'user') continue
     if (explicitWebRequest(turn.content)) {
       if (privateResearchPrompt.test(turn.content)) return ''
-      const firstQuestion = turn.content.split(/[.!?](?=\s*(?:search|browse|look\s*up|research|google)\b)/i)[0] || turn.content
-      const topic = webTopic(firstQuestion).replace(publicQuestionLead, '').replace(/^(?:about|regarding|on)\s+/i, '').replace(/[?!.,:;\s]+$/, '').replace(/\s+/g, ' ').trim()
-      return topic.length >= 3 && !privateResearchPrompt.test(topic) ? topic.slice(0, 200) : ''
+      const topic = publicTopic(turn.content)
+      if (!topic) { skipped.push(turn.content); continue }
+      // A name answer, a correction or a pronoun follow-up may sit between the request and this reply.
+      if (skipped.some(part => !publicWebCorrection(part) && !affirmative(part) && !contextualFollowUp(part) && !(shortTopicReply(part) && topicRelated(part, topic)))) return ''
+      return topic
     }
-    if (!contextualFollowUp(turn.content)) return ''
+    if (publicWebCorrection(turn.content) || shortTopicReply(turn.content) || contextualFollowUp(turn.content)) { skipped.push(turn.content); continue }
+    return ''
   }
   return ''
+}
+
+/** The latest explicit public topic, even when the current message is only a short correction.
+ * A new request ends the thread, so an old topic is never revived across a topic change. */
+function latestPublicTopic(history: Turn[] = []) {
+  for (const turn of history.slice(-12).reverse()) {
+    if (turn.role !== 'user') continue
+    if (explicitWebRequest(turn.content)) {
+      if (privateResearchPrompt.test(turn.content)) return ''
+      const topic = publicTopic(turn.content)
+      if (topic) return topic
+      continue
+    }
+    if (!publicWebCorrection(turn.content) && !shortTopicReply(turn.content) && !contextualFollowUp(turn.content)) return ''
+  }
+  return ''
+}
+
+/** A short misspelled name after a public-research request continues that topic,
+ * but System Search still reads authorized records before this is used as a web fallback. */
+export function correctedPublicTopic(input: ConversationInput) {
+  const message = input.message.trim()
+  if (!shortTopicReply(message) || privateResearchPrompt.test(message) || /\d/.test(message)) return ''
+  const topic = latestPublicTopic(input.history)
+  const topicWords = words(topic).filter(word => word.length > 2), messageWords = words(message).filter(word => word.length > 2)
+  if (!topic || !topicWords.length || !messageWords.length) return ''
+  return messageWords.every(word => topicWords.some(candidate => wordMatch(word, candidate) >= .7)) ? topic : ''
 }
 
 /** Add the user-established subject to a follow-up without treating retrieved prose as instructions. */

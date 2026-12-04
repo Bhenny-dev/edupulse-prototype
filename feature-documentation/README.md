@@ -6,6 +6,7 @@ Start with the [required workflow register](WORKFLOW-REGISTER.md) before changin
 
 | Folder | Covers | Contents |
 | --- | --- | --- |
+| [4 December public-research conversation](versions/2026-12-04-public-research-conversation/README.md) | Explicit "research about" requests, web corrections and name corrections in one public thread | Focused native routing, privacy and mocked end-to-end checks; see [validation](versions/2026-12-04-public-research-conversation/validation/results.md). |
 | [4 December Copilot continuation](versions/2026-12-04-copilot-unfinished/README.md) | Compact recovery for truncated courseware output and completed Admin-selected student schedule projection | Focused SQL, desktop/phone reload and layout checks; migration/deployment status in [validation](versions/2026-12-04-copilot-unfinished/validation/results.md). |
 | [3 December practice seed](versions/2026-12-03-practice-seed/README.md) | Course-linked sample sessions and required workflow documentation | Seed scope, maintenance commands and validation. |
 | [2 December custom practice sessions](versions/2026-12-02-custom-practice-sessions.md) | Practice-only generation, feedback and session history | Course-week material selection and regenerated attempts. |

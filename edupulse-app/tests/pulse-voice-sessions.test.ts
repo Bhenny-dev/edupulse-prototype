@@ -10,9 +10,9 @@ import { chatInput } from '../server/contracts.js'
 import { systemLookup } from '../server/systemLookup.js'
 
 test('an explicit Internet search is recognized, and its topic is the subject without the request words', () => {
-  for (const text of ['search for donald trump on the internet', 'Can you search the internet for Donald Trump?', 'google donald trump', 'look up the Philippine Constitution online', 'hanapin sa internet si Jose Rizal', 'Search online for photosynthesis', 'research on the web: latest AI news', 'find Donald Trump on google'])
+  for (const text of ['search for donald trump on the internet', 'Can you search the internet for Donald Trump?', 'google donald trump', 'look up the Philippine Constitution online', 'hanapin sa internet si Jose Rizal', 'Search online for photosynthesis', 'research on the web: latest AI news', 'find Donald Trump on google', 'can you research about albert einstein', 'no not in edupulse, in the internet'])
     assert.equal(explicitWebRequest(text), true, text)
-  for (const text of ['find the online quiz for week 3', 'look at the internet connection settings', 'search for Ana Ramos', 'what is photosynthesis?'])
+  for (const text of ['find the online quiz for week 3', 'look at the internet connection settings', 'search for Ana Ramos', 'what is photosynthesis?', 'research my syllabus', 'research the student named Ana Ramos', 'is Ana Ramos on the internet?', 'no, do not search the internet', 'no internet sources for this lesson'])
     assert.equal(explicitWebRequest(text), false, text)
   assert.equal(webTopic('search for donald trump on the internet'), 'donald trump')
   assert.equal(webTopic('Can you search the internet for Donald Trump?'), 'Donald Trump')
@@ -22,6 +22,7 @@ test('an explicit Internet search is recognized, and its topic is the subject wi
   assert.equal(webTopic('Search online for photosynthesis'), 'photosynthesis')
   assert.equal(webTopic('search the web about binary search trees'), 'binary search trees', 'only the leading request verb is removed')
   assert.equal(webTopic('research on the web: latest AI news'), 'latest AI news')
+  assert.equal(webTopic('can you research about albert einstein'), 'albert einstein')
   assert.equal(webTopic('Please search the internet'), '')
 })
 

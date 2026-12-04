@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { conversationSubject, profileName } from '../src/lib/rag/conversation.js'
+import { conversationSubject, correctedPublicTopic, priorPublicResearchTopic, profileName } from '../src/lib/rag/conversation.js'
 import { planRequest } from '../src/lib/rag/plan.js'
 
 const history=[{role:'user',content:'do you know alexandra?'},{role:'assistant',content:'Did you mean ALEXANDRA SAMPLE?\nRegistered student: ALEXANDRA SAMPLE; student number SYN-001; year 4.'}]
@@ -41,4 +41,21 @@ test('explicit user and student name questions and corrections resolve the named
     assert.equal(result.person,name,message)
     assert.equal(result.followUp,false,message)
   }
+})
+test('a public research thread keeps its topic through pronouns, name corrections and a web correction',()=>{
+  const history=[
+    {role:'user',content:'can you research about albert einstein'},
+    {role:'assistant',content:'Albert Einstein developed special and general relativity.'},
+    {role:'user',content:'find him on the internet give me the top 5 of his greatest works'},
+    {role:'assistant',content:'Albert Einstein developed special and general relativity.'},
+  ]
+  assert.equal(priorPublicResearchTopic({message:'find him on the internet give me the top 5 of his greatest works',history:history.slice(0,2)}),'albert einstein')
+  assert.equal(priorPublicResearchTopic({message:'no not in edupulse, in the internet',history}),'albert einstein')
+  assert.equal(priorPublicResearchTopic({message:'no not in edupulse, in the internet',history:[...history,{role:'user',content:'albert eisntein'},{role:'assistant',content:'Did you mean albert einstein?'}]}),'albert einstein')
+  assert.equal(correctedPublicTopic({message:'albert eisntein',history}),'albert einstein')
+  assert.equal(correctedPublicTopic({message:'photosynthesis',history}),'', 'an unrelated name remains a System Search query')
+  assert.equal(priorPublicResearchTopic({message:'no not in edupulse, in the internet',history:[{role:'user',content:'search the internet for the French Revolution'}]}),'the French Revolution')
+  assert.equal(priorPublicResearchTopic({message:'no search my syllabus instead',history}),'', 'a private request never inherits a public topic')
+  assert.equal(correctedPublicTopic({message:'albert eisntein',history:[...history,{role:'assistant',content:'Albert Einstein developed special and general relativity.'},{role:'user',content:'what is photosynthesis?'},{role:'assistant',content:'Photosynthesis converts light into chemical energy.'}]}),'', 'a changed topic is not revived by a later short name')
+  assert.equal(priorPublicResearchTopic({message:'no not in edupulse, in the internet',history:[...history,{role:'assistant',content:'Albert Einstein developed special and general relativity.'},{role:'user',content:'what is photosynthesis?'},{role:'assistant',content:'Photosynthesis converts light into chemical energy.'}]}),'', 'a web correction after a topic change does not reuse the old topic')
 })

@@ -10,7 +10,7 @@ import { keywordSearch } from './rag/keyword.js'
 import { searchWeb } from './external/web.js'
 import { findReferences } from './external/references.js'
 import { keywordMatch, words, informationalQuestion } from '../src/lib/rag/lookup.js'
-import { clarifiedPublicQuestion, conversationSubject, priorPublicResearchTopic, resolvePublicReference, respondsToClarification, selfAccountQuestion } from '../src/lib/rag/conversation.js'
+import { clarifiedPublicQuestion, conversationSubject, correctedPublicTopic, priorPublicResearchTopic, publicWebCorrection, resolvePublicReference, respondsToClarification, selfAccountQuestion } from '../src/lib/rag/conversation.js'
 import { planRequest, allowsPublicResearch, casualConversation } from '../src/lib/rag/plan.js'
 import { checkAppropriateUse } from '../src/lib/rag/policy.js'
 import { courseLoadHelp, explicitWebRequest, webTopic } from '../src/lib/systemChatPolicy.js'
@@ -123,7 +123,8 @@ async function continuedPublicSearch(input:ChatInput,topic:string,signal:AbortSi
   if (!question) return null
   const message=resolvePublicReference(question,topic)
   if(accountQuestion(message)||/@|\b\d{4}-\d-\d{4}\b|\b(?:my|our|registered|enrolled|student|learner|user|class|course|account|profile|grade|score|roster)\b/i.test(message))return null
-  const query=`${topic} ${message.replace(/^(?:can|could|would) you\s+/i,'')}`.slice(0,300)
+  // "No, not in EduPulse, in the internet" only moves the same topic; it adds no new search words.
+  const query=publicWebCorrection(question)?topic:`${topic} ${message.replace(/^(?:can|could|would) you\s+/i,'')}`.slice(0,300)
   const web=await searchWeb(query,signal)
   const result=await lookupAnswer({...input,message},web.evidence.slice(0,4),signal,'web',undefined,web.warning||(!web.evidence.length?'No trusted scholarly or institutional web sources were found for this follow-up.':''),true)
   result.plan=planRequest(input)
@@ -142,6 +143,9 @@ export async function socialProfileAnswer(input:ChatInput,sources:Evidence[],sig
 
 /** Read-only System Search agent. Existing RLS helpers are the sole source of private data. */
 export async function systemLookup(input:ChatInput,owner:Identity,subject:Identity,signal:AbortSignal,options:{force?:boolean;allowWeb?:boolean;providerStatus?:ProviderStatusSnapshot}={}):Promise<AgentAnswer|null> {
+  // Resolve the public thread before the bounded window drops earlier turns that
+  // introduced its topic; the window keeps the prompt budget, not the thread state.
+  const threadResearchTopic=priorPublicResearchTopic(input), threadCorrectionTopic=correctedPublicTopic(input)
   input={...input,history:conversationWindow(input.history,14000,input.message).history}
   if (!options.force && !simpleLookup(input)) return null
   if (subject.role === 'guest' && (input.attachments.length || input.documentIds.length)) throw new ApiError(401, 'SIGN_IN_REQUIRED', 'Sign in to search private files. Public product guidance remains available.')
@@ -162,7 +166,7 @@ export async function systemLookup(input:ChatInput,owner:Identity,subject:Identi
     result.lookup={scope:'system',...result.lookup,destination:{path:'/records',label:'Open Course'}}
     return result
   }
-  const priorTopic=!plan.sourceOnly&&!input.attachments.length&&allowsPublicResearch(input.message)?priorPublicResearchTopic(input):''
+  const priorTopic=!plan.sourceOnly&&!input.attachments.length&&allowsPublicResearch(input.message)?threadResearchTopic||priorPublicResearchTopic(input):''
   if(priorTopic){const continued=await continuedPublicSearch(input,priorTopic,signal);if(continued)return continued}
   if (options.allowWeb && explicitWebRequest(input.message) && !plan.sourceOnly && !input.attachments.length && allowsPublicResearch(input.message)) {
     const web=await requestedWebSearch(input,signal)
@@ -233,6 +237,17 @@ export async function systemLookup(input:ChatInput,owner:Identity,subject:Identi
     return lookupAnswer(input,found,signal,'system',!exact&&ranked[0]!.score<1?found[0]!.title:undefined,warnings.join(' '))
   }
   const privateQuestion=accountQuestion(input.message)||/@|\b\d{4}-\d-\d{4}\b/.test(input.message)
+  // A short misspelled name in a public-research thread continues that topic, but only
+  // after authorized records were read and produced no match above.
+  const correctionTopic=!scoped&&!selectedFiles&&!privateQuestion&&allowsPublicResearch(input.message)?threadCorrectionTopic||correctedPublicTopic(input):''
+  if (correctionTopic) {
+    const web=await searchWeb(correctionTopic,signal)
+    if (web.evidence.length) {
+      const corrected={...input,message:correctionTopic}
+      return lookupAnswer(corrected,web.evidence.slice(0,4),signal,'web',correctionTopic.toLowerCase()!==input.message.trim().toLowerCase()?correctionTopic:undefined,web.warning,true)
+    }
+    if(web.warning)warnings.push(web.warning)
+  }
   if (!scoped && !selectedFiles && !privateQuestion && allowsPublicResearch(input.message) && (!options.force || options.allowWeb && explicitWebRequest(input.message))) {
     // Preserve the existing provider's broader/current web research on explicit requests.
     if (!options.force && /\b(?:latest|recent|today|news|breaking|up.to.date)\b|\b(?:search|browse)\s+(?:the\s+)?(?:broader?\s+)?(?:web|internet)\b/i.test(input.message)) return null

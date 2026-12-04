@@ -11,9 +11,19 @@ export function contentGenerationRequest(message: string, task = 'auto', hasEdit
 }
 // "Online" names a place only when it is not an EduPulse thing ("the online quiz").
 const WEB_PLACE = String.raw`(?:web|internet(?!\s+(?:connection|access|speed|settings?))|google|wikipedia|online(?!\s+(?:class|classes|course|courses|learning|module|modules|quiz|quizzes|exam|exams|assessments?|lessons?|submissions?|portal|materials?)))`
-const WEB_VERB = String.raw`(?:search|browse|look\s*up|look\s+(?:for|on|in)|find|research|check|google|hanapin|i-?search)`
+const WEB_VERB = String.raw`(?:find\s+out\s+about|look\s+into|learn\s+about|search|browse|look\s*up|look\s+(?:for|on|in)|find|research|check|google|hanapin|i-?search)`
 const WEB_REQUEST = new RegExp(String.raw`\b${WEB_VERB}\b.{0,45}\b${WEB_PLACE}\b|\b(?:web|internet|online|google)\s+(?:search|research)\b|^\s*(?:please\s+)?google\s+\S`, 'i')
-export const explicitWebRequest = (text: string) => WEB_REQUEST.test(text)
+// A correction can name the place on its own ("no, not in EduPulse, in the internet"),
+// but an ordinary question about a person or setting is not a search request.
+const WEB_PLACE_CORRECTION = new RegExp(String.raw`^(?:no|actually|wait|correction)\b[^.!?]{0,120}\b(?:on|in|from|via|through|using)\s+(?:the\s+)?${WEB_PLACE}\b`, 'i')
+// "Research about X" is a public request even when the speaker omits "internet".
+const RESEARCH_REQUEST = /^\s*(?:(?:can|could|would|will)\s+you\s+|please\s+|kindly\s+|i\s+(?:want|need|would\s+like)\s+(?:you\s+)?to\s+)*(?:research|look\s+into|find\s+out\s+about|learn\s+about)\b\s+(?:about\s+|on\s+|into\s+)?\S/i
+// Research about private academic records stays in System Search.
+const PRIVATE_RESEARCH = /\b(?:my|our|this|these|selected|enrolled|registered)\b|\b(?:students?|learners?|users?|accounts?|profiles?|rosters?|grades?|scores?|classes?|courses?|syllab(?:us|i)|lessons?|modules?|enrol(?:l)?ments?|attendance|records?)\b/i
+// An instruction not to search overrides a phrase that would otherwise look like a request.
+const NO_WEB = /\b(?:do not|don't|dont|never)\b.{0,35}\b(?:search|browse|use|consult|access|web|internet|online|external)\b|\b(?:without|no|skip)\s+(?:web|internet|online|external)\s*(?:search|research|sources?|access|browsing)?\b/i
+export const explicitWebRequest = (text: string) =>
+  !NO_WEB.test(text) && (WEB_REQUEST.test(text) || WEB_PLACE_CORRECTION.test(text) || (!PRIVATE_RESEARCH.test(text) && RESEARCH_REQUEST.test(text)))
 
 /** Workflow requests and questions about a document are different intents. */
 export function courseLoadHelp(message: string, history: { role: string; content: string }[] = []) {

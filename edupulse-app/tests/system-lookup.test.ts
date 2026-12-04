@@ -124,9 +124,21 @@ test('actual chat and on-device preflight answer system records and continue key
   const clarificationHistory=[...researchHistory,{role:'user',content:'Can you cite 10 of his most valuable contributions?'},{role:'assistant',content:'Who do you mean? Please give a name so I can check the accessible EduPulse records first.'}]
   const correctedFollowup=await ask('no albert eistein','chat',[],clarificationHistory)
   assert.equal(correctedFollowup.lookup.scope,'web');assert.match(correctedFollowup.answer,/Albert Einstein/i);assert.equal(web,3,'a short correction answers the prior clarification and keeps its public-search topic');assert.equal(directory,directoryBeforePublicFollowup,'a public clarification does not fall through to private identity lookup')
+  const naturalHistory=[{role:'user',content:'can you research about albert einstein'}]
+  const naturalFirst=await ask('can you research about albert einstein')
+  assert.equal(naturalFirst.lookup.scope,'web');assert.equal(naturalFirst.lookup.requested,true);assert.match(naturalFirst.answer,/Albert Einstein/i);assert.equal(web,4,'research about a public topic is an Internet request, not a failed System Search')
+  naturalHistory.push({role:'assistant',content:naturalFirst.answer},{role:'user',content:'find him on the internet give me the top 5 of his greatest works'})
+  const naturalFollow=await ask('find him on the internet give me the top 5 of his greatest works','chat',[],naturalHistory.slice(0,2))
+  assert.equal(naturalFollow.lookup.scope,'web');assert.match(naturalFollow.answer,/Albert Einstein/i);assert.equal(web,5,'a pronoun follow-up resolves the earlier public topic');assert.equal(directory,directoryBeforePublicFollowup,'the public follow-up does not reinterpret the subject as a private directory lookup')
+  naturalHistory.push({role:'assistant',content:naturalFollow.answer},{role:'user',content:'albert eisntein'})
+  const naturalTypo=await ask('albert eisntein','chat',[],naturalHistory.slice(0,4))
+  assert.equal(naturalTypo.lookup.scope,'web');assert.match(naturalTypo.answer,/Did you mean albert einstein/i);assert.equal(web,6,'a misspelled name continues the public topic only after System Search finds no record');assert.equal(directory,directoryBeforePublicFollowup)
+  naturalHistory.push({role:'assistant',content:naturalTypo.answer})
+  const naturalCorrection=await ask('no not in edupulse, in the internet','chat',[],naturalHistory)
+  assert.equal(naturalCorrection.lookup.scope,'web');assert.match(naturalCorrection.answer,/Albert Einstein/i);assert.equal(web,7,'a correction that names the Internet keeps the same public topic');assert.equal(directory,directoryBeforePublicFollowup)
   const staff={id:'11111111-1111-4111-8111-111111111111',role:'instructor' as const,local:false,token:'synthetic-only'}
   assert.equal(await systemLookup(chatInput.parse({message:'What is the latest computing news?'}),staff,staff,AbortSignal.timeout(5000)),null,'explicit current research retains the existing provider path after the system search')
-  assert.equal(providers,0);assert.equal(web,3)
+  assert.equal(providers,0);assert.equal(web,7)
   const previous=web
   await ask('Who is 2024-1-0278?');assert.equal(web,previous,'IDs never become public research')
   failDirectory=true
