@@ -1,5 +1,7 @@
 # 56 - Populated academic workspaces
 
+For an isolated view of Weeks 1 and 2 using the supplied historical CIT PDFs, see the [local CIT demo](cit-week-demo.md).
+
 The owner requested persistent teaching and learning records across the active instructor and student accounts. Suspended and disabled accounts retain their restrictions. Existing directory identities, uploaded originals, authored work and recorded results are preserved. These records use the application's database and normal course, publication, answer and review structures; they are not preview-persona results.
 
 The current-term population follows the retained instructor loads: CIT students receive courses appropriate to their recorded year; other departments are included only for explicitly loaded subjects. Existing individual cross-department memberships remain. Population fills only existing management-loaded sections, up to 35 registered students each. It never assigns catalog subjects or creates extra sections to seat more students. Unplaced memberships are reported for management review. Unrelated registered accounts are preserved and excluded. New outlines contain 18 weeks; retained original outlines keep their existing rows. Authored course files contain no fabricated institutional signatures. Existing uploaded syllabus files remain unchanged. The first five weeks include delivered content; later weeks include checked teaching work and editable final-week drafts, so instructors can continue the delivery workflow.

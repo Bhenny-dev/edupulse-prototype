@@ -7842,6 +7842,14 @@
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-04T02:40:00Z",
       "captureRun": "2026-12-04T02-39-13-852Z-c5f958eb"
+    },
+    {
+      "path": "feature-documentation/system-manual/56-academic-population/37-local-cit-week-demo.png",
+      "sha256": "331ab48ca464f7f566291f7beb2b41a12be437c893530c00a102385b59cb1a19",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-04T03:15:57Z",
+      "captureRun": "2026-12-04T03-15-10-118Z-ce7d03eb",
+      "method": "Opened screenshot and checked the fictional course, visible sample labels, week filters, practice score and source link."
     }
   ]
 }

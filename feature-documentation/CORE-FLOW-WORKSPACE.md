@@ -7,6 +7,8 @@ time and updates the task rows and the log **in the same commit** as the work.
 
 4 December: Dean and Program Coordinator Home Course loading header cleanup is **Complete**. Both role captures verify Excel upload is the sole header action, with row Actions still available. Catalog controls remain on Course. See [Manual 46](system-manual/46-course-load-workspace/README.md).
 
+4 December: The isolated [CIT Weeks 1 and 2 demo](system-manual/56-academic-population/cit-week-demo.md) is **Complete**. It uses reviewed AY 2025–2026 outlines as labelled historical references for a 2026–2027 sample. The local smoke check covers source links, completion and scored practice. The production academic data is unchanged.
+
 - Owner request: 18 November 2026. The owner's original wording governs; the refined prompt the owner
   supplied with it is used where it states the same goal more precisely.
 - Live site: https://edupulse-prototype.vercel.app (a push to `main` deploys).

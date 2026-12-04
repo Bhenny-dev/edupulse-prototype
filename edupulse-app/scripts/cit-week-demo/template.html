@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CIT · Weeks 1 and 2 demo</title>
+<style>
+:root{font:16px/1.5 system-ui;color:#182841;background:#eef5fa}*{box-sizing:border-box}
+main{max-width:1040px;margin:auto;padding:24px}header,section,details.card{background:#fff;border:1px solid #d5e3ed;border-radius:16px;padding:20px;margin-bottom:16px}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(1.5rem,4vw,2.25rem)}.tag{display:inline-block;background:#dff4fb;color:#064e70;padding:4px 9px;border-radius:9px;font-weight:650}
+.filters,.stats{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}.stats{grid-template-columns:repeat(3,1fr)}
+label{display:grid;gap:4px}select,button,textarea{font:inherit;padding:8px;border:1px solid #8da9ba;border-radius:8px;min-width:0}.filters select{width:100%}
+.stats>div{background:#f1f7fc;border-radius:10px;padding:10px}.muted{color:#375167}.source{overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:680}.item{border-top:1px solid #dce7ef;padding:12px 0}.item:first-of-type{border-top:0}.item p:last-child{margin-bottom:0}
+progress{width:100%;accent-color:#08658b}.options label{display:flex;gap:8px;align-items:flex-start;margin:8px 0}
+button{color:#fff;background:#095c82;cursor:pointer}button.secondary{color:#094b6c;background:white}button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #007fba;outline-offset:3px}
+blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid #8dc9e1;background:#f4f9fc}
+@media(max-width:600px){main{padding:12px}.filters,.stats{grid-template-columns:1fr}header,section,details.card{padding:16px}}
+</style>
+<main>
+ <header>
+  <p><span class="tag">CIT · Local demo</span></p>
+  <h1>Weeks 1 and 2 · AY 2026–2027</h1>
+  <p>Explore sample delivery and completion by course and class. The teaching references are your original AY 2025–2026 PDFs. All answers, scores and activity in this demo are simulated and stay separate from EduPulse records.</p>
+  <div class="filters">
+   <label>Course<select id="course" aria-label="Course"></select></label>
+   <label>Class block<select id="block" aria-label="Class block"></select></label>
+   <label>Week<select id="week" aria-label="Week"><option value="0">Week 1</option><option value="1">Week 2</option></select></label>
+  </div>
+ </header>
+ <div id="content"></div>
+ <details class="card"><summary>Courses without a matching source</summary><ul id="excluded"></ul></details>
+</main>
+<script type="application/json" id="seed">__CIT_DEMO_DATA__</script>
+<script>
+const model = JSON.parse(document.getElementById('seed').textContent);
+const course = document.getElementById('course'), block = document.getElementById('block'), week = document.getElementById('week');
+const content = document.getElementById('content');
+function make(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function option(select, label, value) {
+  const item = make('option', label);
+  item.value = value;
+  select.append(item);
+}
+function panel(title) {
+  const section = make('section');
+  section.append(make('h2', title));
+  content.append(section);
+  return section;
+}
+function disclosure(label) {
+  const details = make('details', '', 'item');
+  details.append(make('summary', label));
+  return details;
+}
+function reference(details, selected, unit) {
+  const source = make('p', '', 'source');
+  const link = make('a', selected.file + ' · original page ' + unit.page);
+  link.href = selected.url + '#page=' + unit.page;
+  source.append(link);
+  details.append(source, make('blockquote', unit.topics));
+}
+model.courses.forEach((item, index) => option(course, item.code + ' — ' + item.title, index));
+model.skipped.forEach(label => document.getElementById('excluded').append(make('li', label)));
+function setBlocks() {
+  block.replaceChildren();
+  model.courses[Number(course.value)].blocks.forEach(name => option(block, name, name));
+}
+function render() {
+  if (!model.courses.length) return;
+  content.replaceChildren();
+  const selected = model.courses[Number(course.value)], unit = selected.weeks[Number(week.value)];
+  const overview = panel(unit.topic);
+  overview.append(make('p', selected.code + ' · Block ' + block.value + ' · Week ' + (Number(week.value) + 1), 'muted'));
+  const stats = make('div', '', 'stats');
+  ['Teaching materials: 3/3 opened', 'Assessments: 2/2 answered', 'Practice: 2 scored attempts'].forEach(label => {
+    const metric = make('div', label);
+    const bar = make('progress');
+    bar.setAttribute('aria-label', label);
+    bar.max = 1;
+    bar.value = 1;
+    metric.append(bar);
+    stats.append(metric);
+  });
+  overview.append(stats);
+  const materials = panel('Delivered teaching materials');
+  const lessons = [
+    ['Week guide', unit.outcome || 'Read the syllabus topics and identify the expected learning outcomes.'],
+    ['Application exercise', unit.task],
+    ['Review checklist', 'Name a key topic from the syllabus excerpt. Give a concrete example, describe how to verify it, and note one limitation.']
+  ];
+  lessons.forEach(([title, body]) => {
+    const details = disclosure(title + ' · Opened in sample');
+    details.append(make('p', body));
+    reference(details, selected, unit);
+    materials.append(details);
+  });
+  const assessments = panel('Delivered assessments');
+  const quiz = disclosure('Syllabus checkpoint · Answered · 1/1');
+  quiz.append(make('p', 'Question: Which excerpt belongs to this week?'),
+              make('p', 'Sample answer: ' + unit.topics), make('p', 'Answer key: This answer matches the syllabus excerpt on the original page.'));
+  reference(quiz, selected, unit);
+  const application = disclosure('Applied response · Answered · Awaiting review');
+  application.append(make('p', 'Prompt: ' + unit.task),
+    make('p', 'Sample response: I chose an example related to ' + unit.topic + '. I would explain the inputs and expected result, record what happens, and compare it with my prediction. One example would not show whether the result holds in all cases.'),
+    make('p', 'Review criteria: A relevant example, a clear link to the topic, visible evidence, and a reasonable limitation.'));
+  reference(application, selected, unit);
+  assessments.append(quiz, application);
+  const practice = panel('Practice assessments');
+  practice.append(make('p', 'Saved sample attempts: 0/1 on attempt 1, 1/1 on attempt 2.'),
+    make('p', 'Strength: recognized the week’s focus. Review point: distinguish that focus from unrelated topics.'));
+  const form = make('form');
+  form.append(make('h3', 'Try a practice question'));
+  form.append(make('p', 'Which plan starts with the material assigned for this week?'));
+  const options = make('div', '', 'options');
+  [unit.topic, 'An unrelated topic chosen without checking the outline'].forEach((label, index) => {
+    const choice = make('label');
+    const radio = make('input');
+    radio.type = 'radio'; radio.name = 'practice-choice'; radio.value = String(index); radio.required = true;
+    choice.append(radio, make('span', label)); options.append(choice);
+  });
+  const result = make('p');
+  result.setAttribute('role', 'status');
+  const submit = make('button', 'Check practice answer');
+  form.append(options, submit, result);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const correct = new FormData(form).get('practice-choice') === '0';
+    result.textContent = (correct ? '1/1 · Correct. ' : '0/1 · Review this topic: ' + unit.topic + '. ') + 'See the cited syllabus excerpt below.';
+    source.open = true;
+  });
+  const source = disclosure('Practice source');
+  reference(source, selected, unit);
+  practice.append(form, source);
+}
+if (model.courses.length) { setBlocks(); render(); }
+course.addEventListener('change', () => { setBlocks(); render(); });
+block.addEventListener('change', render);
+week.addEventListener('change', render);
+</script>
+</html>
