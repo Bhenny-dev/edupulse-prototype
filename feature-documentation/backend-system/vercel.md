@@ -278,3 +278,7 @@ Commit `ad3f8b4fe68fb11fd6c39d319a700b2d51dfb951` is deployed from the remote `m
 
 Commit `8324913b2fa821d2ebd8783609e4f6dc30aebadb` is deployed from the remote `main` archive as `dpl_Bq9QL77HxedtpGnSUBKvMJmB3uzJ` and **READY** on `edupulse-prototype.vercel.app`. The AI health response now reports the limits the server actually enforces: `maxAttachments: 4` from `MAX_CHAT_SOURCES`, `generationAttempts: 4` from `COURSEWARE_MAX_ATTEMPTS`, and `maxDocumentCharacters: 150000` from `DOCUMENT_CHARACTERS`. The live canonical health endpoint returned HTTP 200, version `0.4.0`, `provider: "none"`, `ready: false` and `{"maxDocuments":50,"maxDocumentCharacters":150000,"maxUploadBytes":4000000,"maxAttachments":4,"generationAttempts":4,"requestTimeoutMs":110000}`. No schema migration, environment variable, provider credential or billing change is included. Production provider inference remains unverified. Evidence is in the [AI health limit alignment record](../versions/2026-12-07-ai-health-limits/validation/results.md).
 
+## Topic generation controls · 7 December 2026
+
+The remote `main` archive for `dd5bb4b74dffc454af2e6633fd0b9810b5a39123` deployed as `dpl_Dw44bt5ahwLWVGHsVeaAjU7W1Npv`. Vercel reported **READY** with the canonical alias assigned. The live home page and health response returned HTTP 200, and the instructor assets contain the revised generation controls. The existing workspace write and AI endpoints serve the form. [Release evidence](../versions/2026-12-07-frontend-audit/validation/results.md)
+

@@ -29,7 +29,7 @@ The checkout matched the supplied audit baseline, `796a91c46ad955f57456e4a931b57
 | Stop or close | Stop retains form entries. Closing offers **Keep working** or **Stop and close**. | The interrupted form does not start the draft write |
 | Saving | **Saving draft…** with the close and Stop actions unavailable | Existing workspace revision and receipt handling |
 | Complete or partial | Authorized reader and partial count when applicable | Private saved draft |
-| Retryable request error or conflict | Visible issue and retained form; workspace conflict is handled by existing recovery | The form waits for a confirmed save before opening a reader |
+| Retryable request error or conflict | Visible issue and retained form. Workspace conflicts use the existing recovery controls. | The form waits for a confirmed save before opening a reader |
 | Reload | Authorized route and reader restore | No request, save or delivery replay |
 
 The review distinguishes source inspection from browser evidence. The audit still needs a component-by-component inventory, dark theme and tablet checks, a complete role and support-mode matrix, measured performance and verification of the remaining priority journeys. Older partial drafts still display the warning recorded when they were generated. The new count near the title uses the structured request count saved by this change. See [verification](validation/results.md) for command results and limits.
