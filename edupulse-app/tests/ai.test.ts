@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { chatInput, courseOutput, ApiError, type Identity } from '../server/contracts.js'
+import { chatInput, courseOutput, ApiError, DOCUMENT_CHARACTERS, MAX_CHAT_SOURCES, COURSEWARE_MAX_ATTEMPTS, type Identity } from '../server/contracts.js'
 import { runChat, runCourseware, validateCitations } from '../server/graph.js'
 import { handleRequest, enforceOrigin, authenticate, bodyLimit } from '../server/http.js'
 import { invokeModel } from '../server/providers.js'
@@ -318,6 +318,8 @@ test('public client cannot forge role or access private documents or generation'
   delete process.env.AI_LOCAL_MODE
   const request = (action: string, method: string, body?: unknown) => new Request(`https://edupulse.test/api/ai?action=${action}`, { method, headers: { 'Content-Type': 'application/json', 'x-user-role': 'admin' }, ...(body ? { body: JSON.stringify(body) } : {}) })
   assert.equal((await authenticate(request('health', 'GET'))).role, 'guest')
+  const health = await (await handleRequest(request('health', 'GET'))).json() as { limits: { maxDocumentCharacters: number; maxAttachments: number; generationAttempts: number } }
+  assert.deepEqual([health.limits.maxDocumentCharacters, health.limits.maxAttachments, health.limits.generationAttempts], [DOCUMENT_CHARACTERS, MAX_CHAT_SOURCES, COURSEWARE_MAX_ATTEMPTS])
   assert.equal((await handleRequest(request('documents', 'GET'))).status, 401)
   assert.equal((await handleRequest(request('courseware', 'POST', { role: 'admin', courseCode: 'SAMPLE', courseTitle: 'Sample programming', week: 1, topics: ['Loops'], outcomes: 'Explain loops', referenceText: '', research: 'sources', planVersion: 3, stepKey: 'lesson-1' }))).status, 403)
   assert.equal((await handleRequest(request('chat', 'POST', { message: 'Hi', attachments: [{ title: 'Private', text: 'Data' }] }))).status, 401)

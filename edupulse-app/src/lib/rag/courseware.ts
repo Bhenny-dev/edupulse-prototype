@@ -2,7 +2,7 @@ import {ASSESSMENT_FORMATS,writtenFormat} from '../../data/assessmentFormats.js'
 import { bibliographicLabel, referenceToken, type SyllabusReference } from './syllabusReferences.js'
 import { StateGraph, StateSchema, ReducedValue, Send, START, END } from '@langchain/langgraph'
 import { z } from 'zod'
-import { ApiError, courseInput, courseOutput, type CourseInput } from '../../../server/contracts.js'
+import { ApiError, COURSEWARE_MAX_ATTEMPTS, courseInput, courseOutput, type CourseInput } from '../../../server/contracts.js'
 import type { AgentDeps, AgentStep, Evidence, Verification } from './types.js'
 import { lexicalRelevance, mergeCandidates, selectEvidence } from './rank.js'
 import { SUPPORT, supportMatrix, verifyAnswer, correctCitations } from './verify.js'
@@ -18,7 +18,7 @@ export type Coverage = { items: CoverageItem[]; coverage: number; method: 'seman
 export type AnswerKeyCheck = { checked: number; consistent: number; issues: { question: number; marked: number; supported: number }[] }
 type Draft = Partial<z.infer<typeof courseOutput>>
 type Plan = z.infer<typeof courseInput>['plan']
-const MAX_ATTEMPTS = 4
+const MAX_ATTEMPTS = COURSEWARE_MAX_ATTEMPTS
 const append = <T>() => ({ reducer: (current: T[], next: T[]) => [...current, ...next] })
 const state = new StateSchema({
   query: z.string().default(''),

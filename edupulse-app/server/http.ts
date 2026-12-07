@@ -10,7 +10,7 @@ import { sourceCommand } from './sources/contracts.js'
 import { randomUUID } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
-import { ApiError, chatInput, chatMemoryInput, courseInput, documentInput, referencesInput, researchInput, similarityInput, type Identity } from './contracts.js'
+import { ApiError, COURSEWARE_MAX_ATTEMPTS, DOCUMENT_CHARACTERS, MAX_CHAT_SOURCES, chatInput, chatMemoryInput, courseInput, documentInput, referencesInput, researchInput, similarityInput, type Identity } from './contracts.js'
 import { COURSEWARE_PLAN_VERSION } from '../src/lib/rag/coursewarePlan.js'
 import { providerStatusQuestion, simpleLookup, systemLookup } from './systemLookup.js'
 import { config } from './config.js'
@@ -284,7 +284,7 @@ export async function handleRequest(request: Request): Promise<Response> {
         version: VERSION, ...health, connection: publicConnection(connection), database: { ...database, kind: config().database },
         pipeline: { ...models, vectorStore: config().database === 'local' ? 'PGlite + pgvector (HNSW) + Postgres full-text' : 'Supabase pgvector (HNSW) + Postgres full-text', retrieval: 'hybrid (vector + keyword, reciprocal rank fusion) → cross-encoder reranking', extraction: { formats: EXTRACTION_FORMATS, maxBytes: EXTRACTION_LIMITS.bytes, sandbox: `worker thread · ${SANDBOX_LIMITS.heapLimitMb} MB heap · ${SANDBOX_LIMITS.timeoutMs / 1000} s · empty environment` }, agents: AGENT_ORDER },
         identity: { mode: identity.local ? 'local-workspace' : identity.token ? 'authenticated' : 'public-guide', role: identity.role },
-        limits: { maxDocuments: MAX_DOCUMENTS, maxDocumentCharacters: 150_000, maxUploadBytes: EXTRACTION_LIMITS.bytes, maxAttachments: 3, generationAttempts: 2, requestTimeoutMs: config().timeoutMs }, checkedAt: new Date().toISOString(),
+        limits: { maxDocuments: MAX_DOCUMENTS, maxDocumentCharacters: DOCUMENT_CHARACTERS, maxUploadBytes: EXTRACTION_LIMITS.bytes, maxAttachments: MAX_CHAT_SOURCES, generationAttempts: COURSEWARE_MAX_ATTEMPTS, requestTimeoutMs: config().timeoutMs }, checkedAt: new Date().toISOString(),
       })
     }
     if (action === 'documents' && identity.role === 'guest') throw new ApiError(401, 'SIGN_IN_REQUIRED', 'Sign in to manage private knowledge. Preview access only includes the public guide.')

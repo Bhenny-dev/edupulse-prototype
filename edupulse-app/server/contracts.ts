@@ -2,6 +2,8 @@ import { z } from 'zod'
 
 /** Instructor-provided sources one Pulse message may carry (owner specification G1: up to four). */
 export const MAX_CHAT_SOURCES = 4
+/** Courseware draft/correction attempts per part (transport compact retry is handled inside the writer). */
+export const COURSEWARE_MAX_ATTEMPTS = 4
 export const tasks = ['auto','answer', 'summarize', 'compare', 'draft', 'references', 'general'] as const
 export const chatInput = z.object({
   buddy: z.enum(['pip','luma','quill','ro','sage','milo']).optional(),
