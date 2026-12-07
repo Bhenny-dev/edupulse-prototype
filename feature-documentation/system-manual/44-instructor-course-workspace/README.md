@@ -98,6 +98,8 @@ Select **Advanced reading (students can take a mock quiz from it)** when this de
 
 **Save material draft** creates a private draft and opens it in a separate reader. Teaching files are stored privately as original bytes, with no extraction during upload or save. The reader opens the file from storage. An added link opens its original address.
 
+The form heading names the week and topic. **Generate draft** checks AI availability before reading sources. The initiating button shows what is happening as the form prepares sources, generates material and saves the draft. A provider or source error leaves the form open with your entries so you can address the issue and try again.
+
 ### Read and attach files in the page modal
 
 **Open** displays a page-sized reader with a padded course-content heading, week/type context and a persistent close button. The document scrolls beneath that header; long titles and controls wrap on a phone. The reader uses larger teaching text and one document action toolbar. **Edit**, **Print** and **Download PDF** remain available where applicable. The reader displays original PDFs, DOCX, PPTX, images, the first worksheet from Excel files, and text, code or HTML as source. Use **Download original** to open files whose format needs a separate application or to see a workbook's other sheets or embedded charts.
@@ -124,9 +126,24 @@ Choose **Upload assessment files** to add original instructions or questions as 
 
 An extracted assessment type preselects **Assessment type**. When generating without a specified type, leave **Choose automatically from the teaching content** or explicitly select Multiple choice, True or false, Enumeration, Identification, Essay, Matching type, or the single combined **Follow-along / Step-by-step documentation guide or criteria**. Manual authoring uses **Multiple choice (default)** when no type is selected. **Write assessment questions** opens the question editor; complete the question text and required choices, then **Save Assessment**. An incomplete assessment remains unsaved. Written formats retain instructor marking; they do not acquire automatic official grades.
 
-To use AI, choose **Generate content with AI** from **Add as**, review the covered material names, choose the assessment type and select **Generate draft**. The assessment uses readable text from those materials, including supported uploads attached to a material. To use a link, add readable teaching text or upload a readable copy. If the covered materials have no readable text, the form asks you to add a readable source before generation. Review the resulting **Draft**, including its answers and scoring criteria, before checking and delivering it.
+To use AI, choose **Generate content with AI** from **Add as**. Review the topic and covered material names, choose the assessment type, enter 3 to 200 questions and select **Generate draft**. The assessment uses readable text from those materials, including supported uploads attached to a material. To use a link, add readable teaching text or upload a readable copy. If the covered materials have no readable text, the form asks you to add a readable source before generation.
 
 ![Overall assessment form listing the covered lesson and AI source guidance](20-ai-assessment-sources.png)
+
+The progress bar counts unique questions after each batch passes the generation checks. The status shows the current batch and counts any exact duplicates removed. **Saving draft…** appears while the workspace confirms the save.
+
+![Assessment generation on desktop with 10 of 20 questions validated](37-ai-assessment-progress.png)
+![Assessment generation actions and progress on a phone](38-ai-assessment-progress-phone.png)
+
+**Stop generation** stops the current request before the form saves a draft and keeps your form entries. Closing the form via its close button, backdrop or Escape during generation opens a choice. Select **Keep working** to leave the request running or **Stop and close** to discard this attempt. When the save starts, wait for its result. Closing a form with unsaved entries asks you to confirm discarding them.
+
+![Desktop choice to continue generation or stop and close](39-ai-assessment-stop.png)
+![The same stop and close choice on a phone](40-ai-assessment-stop-phone.png)
+
+If a later batch fails and there are at least three valid questions, the form can save them. After a confirmed save, the reader shows **Partial assessment draft** and the requested and saved counts near the title. Review the questions, answers and scoring criteria and add any questions still needed before checking and delivering. Reload can reopen an authorized form or saved draft without restarting the provider request or saving again. Form entries and in-flight batches are temporary.
+
+![Saved partial assessment draft showing 10 of 20 requested questions](41-partial-assessment.png)
+![Saved partial assessment draft on a phone](42-partial-assessment-phone.png)
 
 ### Check and deliver from the topic
 

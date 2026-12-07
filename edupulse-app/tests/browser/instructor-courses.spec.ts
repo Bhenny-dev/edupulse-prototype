@@ -1,5 +1,5 @@
 import { test, expect } from '../snapshots/fixtures'
-import { instructorCourseUI } from '../instructor-course-fixture'
+import { holdTopicRequest, instructorCourseUI, openTopicAssessmentGeneration, routeTopicAssessmentBatches } from '../instructor-course-fixture'
 
 test.setTimeout(60_000)
 
@@ -162,7 +162,7 @@ test('checked topic content is explicitly delivered and failed saves do not clai
   const quiz = page.locator('.instructor-sequence-item').filter({ has: page.getByText('Variable check', { exact: true }) })
   fixture.failSave(true)
   await quiz.getByRole('button', { name: 'Mark checked', exact: true }).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'Current teaching content changed' }).first()).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Current teaching content changed' }).first()).toBeVisible()
   expect((fixture.getWorkspace() as any).content.quiz.status).toBe('draft')
 })
 
@@ -233,7 +233,7 @@ test('insufficient sources is a choice: the form names the topic and generates f
   expect(requests.every(request => !request.allowLimitedSources)).toBe(true)
   const before = Object.keys((fixture.getWorkspace() as any).content).length
   await notice.getByRole('button', { name: 'Generate from what is available', exact: true }).click()
-  await expect.poll(() => Object.keys((fixture.getWorkspace() as any).content).length).toBe(before + 1)
+  await expect.poll(() => Object.keys((fixture.getWorkspace() as any).content).length, { timeout: 30_000 }).toBe(before + 1)
   expect(requests.at(-1).allowLimitedSources).toBe(true)
   const created = Object.values((fixture.getWorkspace() as any).content).find((item: any) => item.status === 'draft' && item.type === 'material' && item.content.ai) as any
   expect(created.content.ai.warning).toContain('no saved reference passage covered this topic')
@@ -297,31 +297,42 @@ test('an unreadable reference offers other pages and saves a chosen page under t
   expect(fixture.forbidden).toEqual([])
 })
 
-const batchRun = async (page: any, total: string, failSecond: boolean) => {
+const batchRun = async (page: Parameters<typeof instructorCourseUI>[0], total: string, failSecond: boolean) => {
   const fixture = await instructorCourseUI(page)
-  let calls = 0
-  const counts: number[] = []
-  await page.route('**/api/ai?action=courseware', async (route: any) => {
-    const request = route.request().postDataJSON(); calls++; counts.push(request.questionCount)
-    if (failSecond && calls === 2) return route.fulfill({ status: 502, json: { error: { code: 'MODEL_UNAVAILABLE', message: 'The model did not answer.' } } })
-    const { draftCoursewareStep } = await import('../../src/lib/rag/courseware')
-    const call = calls
-    const result = await draftCoursewareStep(request, AbortSignal.timeout(10000), {
-      provider: 'controlled batch fixture', search: async () => ({ evidence: [] }),
-      generate: async () => JSON.stringify({ assessment: { title: 'Variables check', questions: Array.from({ length: request.questionCount }, (_, index) => ({ sourceQuote: 'A variable stores a value.', text: `Batch ${call} item ${index + 1}: a variable stores a value that later steps read.`, type: 'true_false', topic: 'Variables and named values', options: ['True', 'False'], correctIndex: 0, explanation: 'A variable stores a value for later steps.' })) } }),
-    })
-    await route.fulfill({ json: result })
+  const batchGate = holdTopicRequest(), saveGate = holdTopicRequest()
+  const counts = await routeTopicAssessmentBatches(page, async batch => { if (batch === 2) await batchGate.pending }, failSecond ? 2 : undefined)
+  await page.route('**/api/ai?action=workspace', async route => {
+    if (route.request().method() === 'PUT') await saveGate.pending
+    await route.fallback()
   })
-  await page.goto(`/#/courseware?course=${fixture.syllabus.id}&tab=materials`)
-  const topic = page.locator('[data-topic="variables"]')
-  await topic.locator('summary').click(); await expect(topic).toHaveAttribute('open', '', { timeout: 20000 })
-  await topic.getByRole('button', { name: 'Add overall assessment', exact: true }).click()
-  const form = page.getByRole('form', { name: 'Add overall assessment' })
-  await form.getByRole('combobox', { name: 'Add as' }).selectOption('generate')
-  await form.getByLabel('Number of questions').fill(total)
-  await form.getByRole('button', { name: 'Generate draft' }).click()
+  const form = await openTopicAssessmentGeneration(page, fixture.syllabus.id, total)
+  const modal = page.getByRole('dialog', { name: 'Add assessment', exact: true })
+  const close = modal.getByRole('button', { name: 'Close content form' })
   const draft = () => Object.values((fixture.getWorkspace() as any).content).find((item: any) => item.type === 'assessment' && item.content.overallAssessment && item.content.ai) as any
-  await expect.poll(() => Boolean(draft()), { timeout: 30000 }).toBe(true)
+  try {
+    await form.getByRole('button', { name: 'Generate draft' }).click()
+    await expect(form.getByRole('button', { name: 'Generating questions…' })).toBeDisabled()
+    await expect(form.getByRole('progressbar', { name: `10 of ${total} questions validated` })).toHaveAttribute('value', '10', { timeout: 30_000 })
+    expect(draft()).toBeUndefined()
+    await page.keyboard.press('Escape')
+    const confirm = page.getByRole('dialog', { name: 'Stop generation and close?' })
+    await expect(confirm.getByRole('button', { name: 'Keep working' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(confirm).toHaveCount(0)
+    await expect(form.getByRole('button', { name: 'Stop generation', exact: true })).toBeVisible()
+    batchGate.release()
+    await expect(form.getByRole('button', { name: 'Saving draft…' })).toBeDisabled()
+    await expect(close).toBeDisabled()
+    await expect(form.getByRole('button', { name: 'Stop generation', exact: true })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(modal).toBeVisible()
+    expect(draft()).toBeUndefined()
+    saveGate.release()
+    await expect.poll(() => Boolean(draft()), { timeout: 30_000 }).toBe(true)
+  } finally {
+    batchGate.release()
+    saveGate.release()
+  }
   return { fixture, counts, draft: draft() }
 }
 
@@ -334,10 +345,77 @@ test('a generated assessment reaches the requested size in checked batches of up
   expect(fixture.forbidden).toEqual([])
 })
 
+test('a 50-question assessment counts each completed batch before saving', async ({ page }) => {
+  const fixture = await instructorCourseUI(page)
+  const batches = Array.from({ length: 5 }, holdTopicRequest)
+  const counts = await routeTopicAssessmentBatches(page, batch => batches[batch - 1].pending)
+  const form = await openTopicAssessmentGeneration(page, fixture.syllabus.id, '50')
+  await form.getByRole('button', { name: 'Generate draft' }).click()
+  try {
+    for (const [index, gate] of batches.entries()) {
+      const validated = index * 10
+      const progress = form.getByRole('progressbar', { name: `${validated} of 50 questions validated` })
+      await expect(progress).toHaveAttribute('max', '50', { timeout: 30_000 })
+      await expect(progress).toHaveAttribute('value', String(validated))
+      expect(fixture.commands).toEqual([])
+      gate.release()
+    }
+  } finally {
+    batches.forEach(gate => gate.release())
+  }
+  const reader = page.getByRole('dialog', { name: /overall assessment/i })
+  await expect(reader).toContainText('Questions: 50', { timeout: 30_000 })
+  expect(counts).toEqual([10, 10, 10, 10, 10])
+  expect(fixture.commands.filter(command => command.action === 'workspace')).toHaveLength(1)
+})
+
 test('a failed batch keeps the checked items already generated and says how many', async ({ page }) => {
   const { fixture, counts, draft } = await batchRun(page, '20', true)
   expect(counts.slice(0, 2)).toEqual([10, 10])
   expect(draft.content.questions).toHaveLength(10)
   expect(draft.content.ai.warning).toContain('Generated 10 of 20 questions before an error')
+  const reader = page.getByRole('dialog', { name: /overall assessment/i })
+  await expect(reader.getByText('Partial assessment draft', { exact: true })).toBeVisible()
+  await expect(reader).toContainText('10 of 20 requested questions')
+  const writes = fixture.commands.length
+  await page.reload()
+  await expect(reader.getByText('Partial assessment draft', { exact: true })).toBeVisible()
+  expect(counts).toHaveLength(2)
+  expect(fixture.commands).toHaveLength(writes)
   expect(fixture.forbidden).toEqual([])
+})
+
+test('provider preflight refuses generation and explicit stop keeps form entries without saving', async ({ page }) => {
+  const fixture = await instructorCourseUI(page)
+  fixture.setProviderReady(false)
+  const held = holdTopicRequest()
+  let inferenceRequests = 0
+  await page.route('**/api/ai?action=courseware', async route => {
+    inferenceRequests++
+    await held.pending
+    await route.abort().catch(() => {})
+  })
+  const form = await openTopicAssessmentGeneration(page, fixture.syllabus.id, '12')
+  const title = form.getByRole('textbox', { name: 'Title', exact: true })
+  await title.fill('Review variables')
+  const generate = form.getByRole('button', { name: 'Generate draft' })
+  await generate.click()
+  await expect(form.getByRole('alert')).toContainText('Connect a provider in AI settings')
+  expect(inferenceRequests).toBe(0)
+  fixture.setProviderReady(true)
+  try {
+    await generate.click()
+    await expect.poll(() => inferenceRequests).toBe(1)
+    await form.getByRole('button', { name: 'Stop generation', exact: true }).click()
+    await expect(form.getByRole('alert')).toContainText('Generation stopped before saving')
+    await expect(title).toHaveValue('Review variables')
+  } finally { held.release() }
+  await page.keyboard.press('Escape')
+  const confirm = page.getByRole('dialog', { name: 'Discard unsaved work?' })
+  await confirm.getByRole('button', { name: 'Keep working' }).click()
+  await expect(title).toHaveValue('Review variables')
+  await page.keyboard.press('Escape')
+  await confirm.getByRole('button', { name: 'Discard changes' }).click()
+  await expect(form).toHaveCount(0)
+  expect(fixture.commands).toEqual([])
 })

@@ -4,6 +4,11 @@ import { baselineUI } from '../baseline-fixture'
 import { deliveredAssessmentUI } from '../delivered-assessment-fixture'
 
 const folder = '../feature-documentation/system-manual/44-instructor-course-workspace'
+async function instructorStreamShot(target: Page | ReturnType<Page['locator']>, name: string) {
+  if (process.env.SNAPSHOT_SCENES && !new RegExp(process.env.SNAPSHOT_SCENES).test(name)) return
+  await target.screenshot({ path: `${folder}/${name}.png`, animations: 'disabled' })
+}
+
 export async function classStreamScene(page: Page, mobile = false) {
   await page.clock.setFixedTime(new Date('2026-11-18T11:00:00+08:00'))
   if (!mobile) await page.setViewportSize({ width: 1440, height: 1100 })
@@ -33,7 +38,7 @@ export async function classStreamScene(page: Page, mobile = false) {
   const latest = page.getByRole('region', { name: 'Week 2', exact: true })
   await expect(latest.getByRole('heading', { name: 'Functions and parameters' })).toBeVisible()
   if (mobile) await latest.scrollIntoViewIfNeeded()
-  await page.screenshot({ path: `${folder}/${mobile ? '17-stream-phone' : '16-stream'}.png`, animations: 'disabled' })
+  await instructorStreamShot(page, mobile ? '17-stream-phone' : '16-stream')
   const week = page.getByRole('region', { name: 'Week 1', exact: true })
   const summary = week.getByRole('region', { name: 'Variables and named values' })
   await expect(summary.getByRole('progressbar', { name: 'Teaching materials opened' })).toHaveAttribute('value', '1')
@@ -41,13 +46,13 @@ export async function classStreamScene(page: Page, mobile = false) {
   await expect(week.getByRole('article', { name: 'Worked example reminder' })).toBeVisible()
   if (mobile) {
     await summary.scrollIntoViewIfNeeded()
-    await page.screenshot({ path: `${folder}/34-stream-progress-phone.png`, animations: 'disabled' })
+    await instructorStreamShot(page, '34-stream-progress-phone')
   }
   if (!mobile) {
     await week.getByRole('button', { name: /Announce for Variables and named values/ }).click()
     const composer = page.getByRole('region', { name: 'New announcement', exact: true })
     await composer.getByLabel('Placement').selectOption('before')
-    await composer.screenshot({ path: `${folder}/18-announcement-placement.png`, animations: 'disabled' })
+    await instructorStreamShot(composer, '18-announcement-placement')
     await composer.getByRole('button', { name: 'Cancel' }).click()
   }
   await summary.getByRole('button', { name: /Open topic Variables and named values/ }).click()
@@ -56,18 +61,18 @@ export async function classStreamScene(page: Page, mobile = false) {
   if (!mobile) {
     await topic.getByRole('button', { name: 'Actions for Variables lesson', exact: true }).click()
     await expect(page.getByRole('menuitem', { name: 'Remove from delivery', exact: true })).toBeVisible()
-    await page.screenshot({ path: `${folder}/33-stream-item-actions.png`, animations: 'disabled' })
+    await instructorStreamShot(page, '33-stream-item-actions')
     await page.keyboard.press('Escape')
   }
   await topic.getByRole('button', { name: 'Assessments', exact: true }).click()
   await expect(topic.locator('.class-stream-item-title')).toHaveText(['Assignment concept check', 'Assignment reflection', 'Variable check'])
   if (!mobile) {
-    await page.screenshot({ path: `${folder}/21-shared-teaching-plan.png`, animations: 'disabled' })
+    await instructorStreamShot(page, '21-shared-teaching-plan')
     await topic.getByLabel('Per teaching material').selectOption('lesson')
     const upload = page.getByRole('dialog', { name: 'Add assessment', exact: true })
     await upload.getByLabel('Add as', { exact: true }).selectOption('file')
     await expect(upload.getByLabel('Include a submission bin')).toBeChecked()
-    await upload.screenshot({ path: `${folder}/35-upload-assessment.png`, animations: 'disabled' })
+    await instructorStreamShot(upload, '35-upload-assessment')
     await upload.getByRole('button', { name: 'Close content form' }).click()
     await page.route('**/api/ai?action=teaching-files', route => {
       if (route.request().postDataJSON().operation === 'download') return route.fulfill({ json: { url: 'https://files.example.invalid/example.html' } })
@@ -85,7 +90,7 @@ export async function classStreamScene(page: Page, mobile = false) {
     await teachingForm.getByRole('button', { name: 'Save material draft' }).click()
     const original = page.getByRole('dialog', { name: 'Variable assignment example', exact: true })
     await expect(original.getByRole('region', { name: 'Original file example.html' })).toContainText('Trace the value after every assignment.')
-    await original.screenshot({ path: `${folder}/36-original-teaching-file.png`, animations: 'disabled' })
+    await instructorStreamShot(original, '36-original-teaching-file')
     await original.getByRole('button', { name: 'Close course content' }).click()
     await topic.getByRole('button', { name: 'Close topic', exact: true }).click()
     const tabs = page.getByRole('navigation', { name: 'Class sections' })
@@ -98,7 +103,7 @@ export async function classStreamScene(page: Page, mobile = false) {
         await expect(scores).toContainText('Pending review')
         await expect(scores).toContainText('67%')
       }
-      await page.screenshot({ path: `${folder}/${file}.png`, animations: 'disabled' })
+      await instructorStreamShot(page, file)
     }
   }
 }

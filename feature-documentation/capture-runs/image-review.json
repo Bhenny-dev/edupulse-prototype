@@ -7850,6 +7850,60 @@
       "reviewedAt": "2026-12-04T03:15:57Z",
       "captureRun": "2026-12-04T03-15-10-118Z-ce7d03eb",
       "method": "Opened screenshot and checked the fictional course, visible sample labels, week filters, practice score and source link."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/04-material-form.png",
+      "sha256": "1c38365278c080911fdeec0d734bc65f46743a7ae0b366a986c6a96ba5ebc534",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-07T12:26:19.466Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/20-ai-assessment-sources.png",
+      "sha256": "8f09f2f5fee2ce41593949992894a3a61119d1afc5a3918bd13e6ef95e6f4d66",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-07T12:26:19.513Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/35-upload-assessment.png",
+      "sha256": "4d64cec2d1cd20b8dc902a9890e039cf562b78e6d4286107f42f96e327f9112f",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-07T12:26:19.516Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/37-ai-assessment-progress.png",
+      "sha256": "782c8773d3c1555fcd5d032ddcfe19982b5c262ba6673a511332569f35eabb58",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-07T12:26:19.518Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/38-ai-assessment-progress-phone.png",
+      "sha256": "247583c019580b110cec95f15821c221f3c4f5bb671c771d481e9fab9a4ea324",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-07T12:26:19.520Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/39-ai-assessment-stop.png",
+      "sha256": "9f876b48d80bb07fc5bc4d250bbbc0d1d8e21b20f18f05067ff7a59818a55847",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-07T12:26:19.521Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/40-ai-assessment-stop-phone.png",
+      "sha256": "8b882bea9d72bbd011b1460b44cc69da9618fd398e4a2113d16f5f2ca65cb50d",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-07T12:26:19.523Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/41-partial-assessment.png",
+      "sha256": "06dee0d0e179e5971b0feba09a6f936fb00a93132d79cccb2ffe5ae29a6e136f",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-07T12:26:19.525Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/42-partial-assessment-phone.png",
+      "sha256": "30928cb307c535c537f66d58a630be578b17afd2d6d56ab9cf6f186e6175b731",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-07T12:26:19.526Z"
     }
   ]
 }

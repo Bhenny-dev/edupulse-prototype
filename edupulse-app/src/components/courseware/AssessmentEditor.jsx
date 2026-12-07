@@ -145,6 +145,9 @@ export default function AssessmentEditor({ content, onBack, isStudent = false, o
 
         {/* Title */}
         <h1 className="assessment-title">{content.title}</h1>
+        {!isStudent && content.ai?.requestedQuestionCount > questions.length && <p className="reader-notice" role="status">
+          <strong>Partial assessment draft</strong> · {questions.length} of {content.ai.requestedQuestionCount} requested questions. Review the draft and add any questions still needed.
+        </p>}
         {onSubmissionBinChange && <SubmissionBinToggle checked={Boolean(content.submissionBin)} disabled={Boolean(attachBlocked)} save={onSubmissionBinChange}/>}
         <TeachingAttachments attachments={content.attachments} onAttachFile={onAttachFile} onAttachLink={onAttachLink} attachBlocked={attachBlocked} />
         <div className="assessment-subtitle">{content.subtitle}</div>

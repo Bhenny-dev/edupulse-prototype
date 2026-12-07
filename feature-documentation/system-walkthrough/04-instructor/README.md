@@ -238,6 +238,8 @@ Population preserves management-loaded subject and section counts; it does not e
 Pending dialog actions, reads and file operations use the shared themed spinner or skeleton. Failed requests retain the existing input and error/retry flow; reduced motion keeps labels visible without animation. [Current desktop and phone examples](../../system-manual/57-loading-audit/README.md).
 
 The instructor class opens **Stream** at the latest opened week for its block. Earlier weeks follow it. Upcoming dates remain in **Upcoming**. The working outline starts at the first week in **Manage teaching plan**. In a topic's **Assessments** tab, assessment formats appear above their individual titles. [Desktop and phone walkthrough](../../system-manual/44-instructor-course-workspace/README.md#deliver-and-announce-in-stream).
+
+The topic authoring form names the week and topic. **Generate draft** shows the current operation, and assessment generation reports how many questions have passed its checks. An attempt to close during generation presents **Keep working** and **Stop and close**. The assessment reader identifies a saved partial draft near its title. [Topic forms and desktop and phone examples](../../system-manual/44-instructor-course-workspace/README.md#add-an-assessment-after-the-relevant-materials).
 ## Official uploads and assessment explanations in Pulse
 
 Pulse offers an **Assigned block** selector for registrar `.xls` lists and **Review in the approved syllabus intake** for approved PDF or DOCX syllabi. In an open assessment editor, ask Pulse to elaborate a question's explanation and review its proposal before applying it. [Pulse actions](../../system-manual/09-pulse-actions/README.md)

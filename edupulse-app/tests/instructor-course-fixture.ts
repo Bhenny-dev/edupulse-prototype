@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { baselineUI, baselineWorkspace } from './baseline-fixture'
 import type { Evidence } from '../src/lib/rag/types'
 
@@ -21,9 +21,14 @@ export async function instructorCourseUI(page: Page) {
   fixture.records.accesses = [{ publication_id: fixture.records.publications[0].id, student_email: 'ui.fixture@example.invalid', first_opened_at: '2026-11-01T00:00:00Z' }]
   fixture.records.institutional!.push({ kind: 'courses', record_key: 'IT 201', data: { CourseCode: 'IT 201', CourseTitle: 'Algorithms', Units: '3', YearLevel: '2', Semester: '1' } }, { kind: 'loads', record_key: 'IT 201|BSIT-2A|1', data: { CourseCode: 'IT 201', InstructorID: fixture.records.courses[0].instructor_id!, Block: 'BSIT-2A', Semester: '1',AcademicYear:'2026-2027' } })
   const commands: { action: string; body: any }[] = [], forbidden: string[] = [], threads = new Map<string, any[]>()
-  let failSave = false, denySource = false
+  let failSave = false, denySource = false, providerReady = true
   await page.route('**/api/ai?*', async route => {
     const action = new URL(route.request().url()).searchParams.get('action')!, method = route.request().method(), body = method === 'POST' ? route.request().postDataJSON() : null
+    if (action === 'health') return route.fulfill({ json: {
+      version: 'synthetic-ui', ready: providerReady, provider: 'controlled test provider', model: 'test model',
+      message: providerReady ? 'Controlled provider available.' : 'Connect a provider in AI settings, then try again.',
+      identity: { mode: 'account', role: 'instructor' }, database: { ready: true, kind: 'synthetic' },
+    } })
     if (['chat', 'chat-context', 'operator', 'courseware', 'web-search'].includes(action)) { forbidden.push(action); return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED_INFERENCE', message: 'No model call permitted in this fixture.' } } }) }
     if (action === 'conversations') {
       if (body?.operation === 'create' && !threads.has(body.id)) threads.set(body.id, [])
@@ -57,5 +62,43 @@ export async function instructorCourseUI(page: Page) {
     fixture.records.deliverySchedules=[...fixture.records.deliverySchedules!.filter(row=>row!==current),saved]
     return route.fulfill({json:saved})
   })
-  return { ...fixture, syllabus, commands, forbidden, threads, failSave: (value: boolean) => { failSave = value }, denySource: () => { denySource = true } }
+  return { ...fixture, syllabus, commands, forbidden, threads, failSave: (value: boolean) => { failSave = value }, denySource: () => { denySource = true }, setProviderReady: (value: boolean) => { providerReady = value } }
+}
+
+export async function openTopicAssessmentGeneration(page: Page, syllabusId: string, total: string) {
+  await page.goto(`/#/courseware?course=${syllabusId}&tab=materials`)
+  const topic = page.locator('[data-topic="variables"]')
+  await topic.locator('summary').click()
+  await expect(topic).toHaveAttribute('open', '', { timeout: 20_000 })
+  await topic.getByRole('button', { name: 'Add overall assessment', exact: true }).click()
+  const form = page.getByRole('form', { name: 'Add overall assessment' })
+  await form.getByRole('combobox', { name: 'Add as' }).selectOption('generate')
+  await form.getByLabel('Number of questions').fill(total)
+  return form
+}
+
+export function holdTopicRequest() {
+  let release!: () => void
+  const pending = new Promise<void>(resolve => { release = resolve })
+  return { pending, release }
+}
+
+export async function routeTopicAssessmentBatches(page: Page, beforeBatch = async (_batch: number) => {}, failBatch?: number) {
+  const counts: number[] = []
+  await page.route('**/api/ai?action=courseware', async route => {
+    const request = route.request().postDataJSON()
+    const batch = counts.push(request.questionCount)
+    await beforeBatch(batch)
+    if (batch === failBatch) return route.fulfill({ status: 502, json: { error: { code: 'MODEL_UNAVAILABLE', message: 'The model did not answer.' } } })
+    const { draftCoursewareStep } = await import('../src/lib/rag/courseware')
+    const result = await draftCoursewareStep(request, AbortSignal.timeout(10_000), {
+      provider: 'controlled batch fixture', search: async () => ({ evidence: [] }),
+      generate: async () => JSON.stringify({ assessment: { title: 'Variables check', questions: Array.from({ length: request.questionCount }, (_, index) => ({
+        sourceQuote: 'A variable stores a value.', text: `Batch ${batch} item ${index + 1}: a variable stores a value that later steps read.`,
+        type: 'true_false', topic: 'Variables and named values', options: ['True', 'False'], correctIndex: 0, explanation: 'A variable stores a value for later steps.',
+      })) } }),
+    })
+    await route.fulfill({ json: result })
+  })
+  return counts
 }

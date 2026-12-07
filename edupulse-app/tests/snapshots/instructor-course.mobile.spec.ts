@@ -1,6 +1,7 @@
 import {draftPassagesScene} from './draft-passages-scenes'
 import { test, expect } from './fixtures'
 import { instructorCourseUI } from '../instructor-course-fixture'
+import { topicGenerationScene } from './instructor-course-generation-scenes'
 test('assigned instructor course topics on a phone', async ({ page }) => {
   const fixture = await instructorCourseUI(page)
   await page.goto('/#/syllabus?tab=mine')
@@ -29,3 +30,5 @@ test('assigned instructor course topics on a phone', async ({ page }) => {
 })
 
 test('source passages and direct reference URL on a phone',async({page})=>draftPassagesScene(page,true))
+
+test('topic assessment generation shows validated progress and the saved partial draft on a phone', async ({ page }) => topicGenerationScene(page, true))
