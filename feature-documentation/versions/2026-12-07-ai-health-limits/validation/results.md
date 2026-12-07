@@ -11,6 +11,12 @@
 
 - A local `handleRequest` health call returned `{"maxDocuments":50,"maxDocumentCharacters":150000,"maxUploadBytes":4000000,"maxAttachments":4,"generationAttempts":4,"requestTimeoutMs":300000}`.
 
+## Production release
+
+- Commit `8324913b2fa821d2ebd8783609e4f6dc30aebadb` was pushed to `main` and deployed from the remote `main` archive as `dpl_Bq9QL77HxedtpGnSUBKvMJmB3uzJ`; Vercel reported **READY**.
+- The canonical `https://edupulse-prototype.vercel.app/api/ai?action=health` returned HTTP 200, version `0.4.0`, `provider: "none"`, `ready: false`, and limits `{"maxDocuments":50,"maxDocumentCharacters":150000,"maxUploadBytes":4000000,"maxAttachments":4,"generationAttempts":4,"requestTimeoutMs":110000}`, matching the server contracts.
+- `npm run verify` passed on the reviewed commit before the push.
+
 ## Scope / limits
 
 - No database migration, provider credential, or production data change.
