@@ -148,7 +148,7 @@ Pulse compacts the current thread around each new request, retaining relevant ex
 
 Syllabus import accepts DOCX and PDF up to 2 MB. PDF text extraction preserves lines and table columns; scanned pages use the existing on-device OCR worker. Approved-file intake also accepts PDF, with the existing 750 KB retained-file limit, matching course-code validation and outline validation. Both flows require human review; OCR does not validate signatures or infer unrecognized week ranges.
 
-Local Ollama draft calls use JSON mode over an internal NDJSON stream. Tokens are assembled until a valid final completion marker arrives; partial content never reaches the editor or courseware save. Provider errors and incomplete responses are reported without exposing raw exceptions. The courseware graph checks the schema and limits generation to two attempts; the transport adds no hidden retries.
+Local Ollama draft calls use JSON mode over an internal NDJSON stream. Tokens are assembled until a valid final completion marker arrives; partial content never reaches the editor or courseware save. Provider errors and incomplete responses are reported without exposing raw exceptions. The courseware graph checks the schema and allows at most four generation attempts (`COURSEWARE_MAX_ATTEMPTS`); a truncated or empty stream gets one explicit compact repeat, and the provider transport adds no further hidden retries.
 
 What runs behind the EduPulse interface in v0.4.0: the API, the agents, the data stores and the security boundaries. The two hosted services are documented separately because their configuration lives in dashboards, not in the interface:
 

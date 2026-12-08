@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { aiRequest } from '../../lib/aiClient'
+import { archivedMessage } from './archivedMessage'
 
-const archivedMessage = message => ({
-  id: message.id, role: message.from === 'user' ? 'user' : 'assistant',
-  text: (message.text || message.proposals?.map(proposal => proposal.text || `${proposal.type}: ${proposal.label || proposal.courseCode || proposal.attachment?.fileName || 'reviewable proposal'}`).join('\n') || '').slice(0, 20000),
-  attachments: (message.attachedNames || message.fileNames || []).slice(0, 3),
-  kind: message.mode === 'actions' ? 'action' : message.mode === 'receipt' ? 'receipt' : 'chat',
-})
 /**
  * Archive text and file names only. Restored action cards cannot replay mutations.
  * `resume` continues a thread across an account view switch (pulseContinuity): same id, and its saved messages are not sent again.

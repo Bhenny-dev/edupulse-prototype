@@ -26,7 +26,7 @@ When Pulse is dropped on **Course Outline**, asking it to generate all fields fi
 
 ## Drop references into chat
 
-Drop files onto the open panel or the closed Pulse avatar, or use **Attach reference**. Pulse accepts up to three files per message through its existing document reader. Dropping attaches the files and keeps the unsent prompt; press **Send** to make a request. It does not import, save or publish data by itself. Remove an attachment with its chip's remove control. An invalid batch leaves earlier attachments intact.
+Drop files onto the open panel or the closed Pulse avatar, or use **Attach reference**. Pulse accepts up to four files per message through its existing document reader. Dropping attaches the files and keeps the unsent prompt; press **Send** to make a request. It does not import, save or publish data by itself. Remove an attachment with its chip's remove control. An invalid batch leaves earlier attachments intact.
 
 ![File drop area](04-file-drop.png)
 

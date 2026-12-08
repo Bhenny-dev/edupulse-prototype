@@ -60,12 +60,11 @@ import { quickReply } from '../../agents/quickReplies'
 import usePulseVoice from './usePulseVoice'
 import PulseVoice from './PulseVoice'
 import { registerCourseStudents } from '../../utils/courseRoster'
+import { MAX_CHAT_SOURCES } from '../../lib/chatSources'
 const WorkspaceOffice = lazy(() => import('./office/WorkspaceOffice'))
 
 // The server accepts up to 18,000 characters per chat reference; longer files are sent as an excerpt and can be added to the library whole.
 const CHAT_REFERENCE = 18000
-// Same limit as MAX_CHAT_SOURCES in server/contracts.ts (kept local so the chat bundle does not load zod).
-const MAX_CHAT_SOURCES = 4
 const chatReference = a => ({ title: a.text.length > CHAT_REFERENCE ? `${a.title} (first ${CHAT_REFERENCE.toLocaleString()} characters)` : a.title, text: a.text.slice(0, CHAT_REFERENCE) })
 
 export default function Pulse() {
@@ -771,9 +770,9 @@ export default function Pulse() {
       <form className="connected-pulse-form" onSubmit={event => { event.preventDefault(); if (!voice.hearing) { voice.stop(); void send() } }}>
         <input ref={fileRef} type="file" hidden multiple accept={CHAT_UPLOAD_ACCEPT} onChange={e => { void attachFiles(Array.from(e.target.files || [])); e.target.value = ''; e.target.accept = CHAT_UPLOAD_ACCEPT }} />
         <div className="pulse-composer-tool" data-pulse-popover="attach">
-          <button type="button" disabled={busy || fileBusy} aria-haspopup="menu" aria-expanded={popover === 'attach'} onClick={() => togglePopover('attach')} aria-label="Attach reference" title="Attach files or pictures, or drop up to three onto Pulse"><Plus size={19} /></button>
+          <button type="button" disabled={busy || fileBusy} aria-haspopup="menu" aria-expanded={popover === 'attach'} onClick={() => togglePopover('attach')} aria-label="Attach reference" title={`Attach files or pictures, or drop up to ${MAX_CHAT_SOURCES} onto Pulse`}><Plus size={19} /></button>
           {popover === 'attach' && <div className="pulse-popover pulse-dropup" role="menu" aria-label="Attach">
-            <button type="button" role="menuitem" className="pulse-popover-item" onClick={() => { setPopover(null); if (fileRef.current) { fileRef.current.accept = CHAT_UPLOAD_ACCEPT; fileRef.current.click() } }}><Paperclip size={15} aria-hidden="true" /><span>Upload files<small>PDF, Word, PowerPoint, Excel, CSV, text or pictures. Up to three.</small></span></button>
+            <button type="button" role="menuitem" className="pulse-popover-item" onClick={() => { setPopover(null); if (fileRef.current) { fileRef.current.accept = CHAT_UPLOAD_ACCEPT; fileRef.current.click() } }}><Paperclip size={15} aria-hidden="true" /><span>Upload files<small>{`PDF, Word, PowerPoint, Excel, CSV, text or pictures. Up to ${MAX_CHAT_SOURCES}.`}</small></span></button>
             <button type="button" role="menuitem" className="pulse-popover-item" onClick={() => { setPopover(null); if (fileRef.current) { fileRef.current.accept = IMAGE_ACCEPT; fileRef.current.click() } }}><ImagePlus size={15} aria-hidden="true" /><span>Upload a picture<small>Text in the picture is read on this device (OCR).</small></span></button>
           </div>}
         </div>

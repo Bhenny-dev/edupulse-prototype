@@ -6,6 +6,7 @@ Start with the [required workflow register](WORKFLOW-REGISTER.md) before changin
 
 | Folder | Covers | Contents |
 | --- | --- | --- |
+| [7 December Pulse four-source contract](versions/2026-12-07-pulse-four-sources/README.md) | One four-file limit across the chat contract, page sources, saved conversations and planner edits | [Audit matrix and validation](versions/2026-12-07-pulse-four-sources/validation/results.md) |
 | [4 December public-research conversation](versions/2026-12-04-public-research-conversation/README.md) | Explicit "research about" requests, web corrections and name corrections in one public thread | Focused native routing, privacy and mocked end-to-end checks; see [validation](versions/2026-12-04-public-research-conversation/validation/results.md). |
 | [7 December frontend audit](versions/2026-12-07-frontend-audit/README.md) | Instructor topic generation, dismissal safeguards and saved partial assessment drafts | [Verification and release status](versions/2026-12-07-frontend-audit/validation/results.md) |
 | [4 December Copilot continuation](versions/2026-12-04-copilot-unfinished/README.md) | Compact recovery for truncated courseware output and completed Admin-selected student schedule projection | Focused SQL, desktop/phone reload and layout checks; migration/deployment status in [validation](versions/2026-12-04-copilot-unfinished/validation/results.md). |

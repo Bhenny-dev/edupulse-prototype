@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ApiError, type Identity } from '../../server/contracts.js'
+import { ApiError, MAX_CHAT_SOURCES, type Identity } from '../../server/contracts.js'
 import { contentGenerationRequest } from '../lib/systemChatPolicy.js'
 import { scheduledSyllabusDraft } from './draftValidation.js'
 import { draftHarness, type DraftState } from './draftHarness.js'
@@ -18,7 +18,7 @@ export const operatorInput = z.object({
   context: z.string().max(6000).default(''), history: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().max(3000) })).max(8).default([]),
   editor: editor.nullable().default(null), section: z.string().max(80).nullable().default(null),
   targetPath:z.string().max(240).optional(),
-  attachments: z.array(z.object({ title: z.string().max(255), text: z.string().max(18000), kind: z.enum(['syllabus', 'roster', 'material']) })).max(3).default([]),
+  attachments: z.array(z.object({ title: z.string().max(255), text: z.string().max(18000), kind: z.enum(['syllabus', 'roster', 'material']) })).max(MAX_CHAT_SOURCES).default([]),
   staged: z.boolean().optional(), continuation: z.string().min(1).max(220000).optional(),
   referenceSyllabi:z.array(referenceSyllabus).max(2).default([]),
 }).strict().refine(input => JSON.stringify({ ...input, continuation: undefined }).length <= 100000, 'Planning context is too large.')

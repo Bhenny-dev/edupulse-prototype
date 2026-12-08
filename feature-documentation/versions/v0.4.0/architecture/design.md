@@ -46,7 +46,7 @@ The agent graph (`src/lib/rag/agents.ts`) is shared code. On the server it uses 
 | Corrector | `corrector` | Repairs wrong/missing/out-of-range citations deterministically; one model revision for unsupported claims; replaces an answer with no supported claim by cited excerpts | provider (revision only) |
 | Librarian | `librarian` | Searches open catalogs in parallel, ranks by semantic similarity to the topic | MiniLM embedding |
 
-State channels with reducers (`ReducedValue`) merge parallel Researcher output and the agent trace. Recursion limit 20; at most two model calls per chat answer and two per courseware draft. The courseware graph (`src/lib/rag/courseware.ts`) runs Planner → Researcher per topic → Ranker → Writer (JSON) → Checker (schema, Verifier, Comparator coverage) ⇄ Corrector, and keeps the best checked draft if a revision fails.
+State channels with reducers (`ReducedValue`) merge parallel Researcher output and the agent trace. Recursion limit 20; at most two model calls per chat answer and four generation attempts per courseware draft (`COURSEWARE_MAX_ATTEMPTS`), with one explicit compact repeat for an empty or incomplete stream. The courseware graph (`src/lib/rag/courseware.ts`) runs Planner → Researcher per topic → Ranker → Writer (JSON) → Checker (schema, Verifier, Comparator coverage) ⇄ Corrector, and keeps the best checked draft if a revision fails.
 
 ## 3. Ingestion pipeline (LangChain runnables)
 

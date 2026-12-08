@@ -76,7 +76,7 @@ type Recognized = { blocks?: { paragraphs: { lines: { baseline: { y1: number }; 
 const ocrWords = (data: Recognized) => (data.blocks || []).flatMap(block => block.paragraphs.flatMap(paragraph => paragraph.lines.flatMap(line => line.words.map(word => ({ text: word.text, ...word.bbox, baseline: line.baseline.y1 })))))
 
 const ocrQueue: { tail: Promise<unknown> } = { tail: Promise.resolve() }
-/** One picture at a time: each reader holds an OCR engine in memory, and up to three pictures can be attached together. */
+/** One picture at a time: each reader holds an OCR engine in memory, and up to four attachments can be read per message. */
 const inTurn = <T>(task: () => Promise<T>): Promise<T> => {
   const run = ocrQueue.tail.then(task, task)
   ocrQueue.tail = run.catch(() => undefined)

@@ -1,5 +1,6 @@
 import { ALL_FIELDS, sectionFor, sourceSyllabusPatch } from './workTools'
 import {explicitOutlineTask} from './syllabusConversation'
+import { MAX_CHAT_SOURCES } from '../lib/chatSources'
 
 const WHOLE_SYLLABUS = /\b(?:whole|entire|complete)\s+(?:(?:this|my|the)\s+)?syllabus\b(?!\s+(?:course\s+)?(?:outline|description|program\s+outcomes?|outcomes?|requirements?|grading|polic(?:y|ies)|references?|books?|section|field)\b)|\b(?:all|every)\s+(?:the\s+)?(?:fields?|sections?)\s+(?:in|of)\s+(?:(?:this|my|the)\s+)?syllabus\b(?!\s+(?:course\s+)?(?:outline|description|program\s+outcomes?|outcomes?|requirements?|grading|polic(?:y|ies)|references?|books?|section|field)\b)|\b(?:all|every)\s+(?:the\s+)?sections?\b(?!\s+(?:of|in)\s+(?:(?:the|my|this)\s+)?(?:course\s+)?outline\b)/i
 
@@ -34,5 +35,5 @@ export function sourceContext(file, section = 'all') {
 export function activeSources(attached, pageSources) {
   // Explicit chat files take precedence. A different file with the same name
   // replaces the earlier one; page sources stay owned by their mounted editor.
-  return [...attached, ...pageSources.filter(source => !attached.some(file => file.fileName === source.fileName))].slice(0,3)
+  return [...attached, ...pageSources.filter(source => !attached.some(file => file.fileName === source.fileName))].slice(0,MAX_CHAT_SOURCES)
 }

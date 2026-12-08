@@ -1,7 +1,7 @@
 import { z } from 'zod'
+import { MAX_CHAT_SOURCES } from '../src/lib/chatSources.js'
 
-/** Instructor-provided sources one Pulse message may carry (owner specification G1: up to four). */
-export const MAX_CHAT_SOURCES = 4
+export { MAX_CHAT_SOURCES }
 /** Courseware draft/correction attempts per part (transport compact retry is handled inside the writer). */
 export const COURSEWARE_MAX_ATTEMPTS = 4
 export const tasks = ['auto','answer', 'summarize', 'compare', 'draft', 'references', 'general'] as const
