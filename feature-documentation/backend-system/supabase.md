@@ -171,10 +171,6 @@ Migration `20261107073514_account_provider_connections.sql` adds `edupulse_provi
 
 Follow-up migration `20261107084843_atomic_provider_cookie_import.sql` adds invoker import/disconnect RPCs using the same per-account advisory lock as selection. Import checks for connection history inside the transaction; a request that began before a disconnect cannot overwrite its marker. Local storage uses the equivalent transaction boundary.
 
-## Voice and limit recovery, 7 November 2026
-
-Voice dictation now uses a bounded transient audio upload through the existing account-owned provider connection. It adds no Supabase audio table, storage object or schema/policy change. Only text explicitly sent in chat reaches normal conversation storage. Removed language/mode preferences do not affect recording; old conversation mode never resumes or sends automatically. Admin support views continue to use the actual admin's connection, not the selected person's credential. Reload never records, transcribes or replays audio. Existing encrypted provider retention and explicit disconnect remain. [Current manual](../system-manual/20-voice-and-provider-errors/README.md).
-
 ## Instructor membership decisions ? 7 November 2026
 
 The owner-authorized **Student Monitoring → Students** workflow saves additions, block changes and removals through the existing owner workspace revision check. `enrollmentOverrides` records per-course/email removal or block decisions. Migration `20261107131810_instructor_roster_overrides.sql` adds private workspace/enrollment triggers so confirmed removals survive both projection and direct institutional imports. It changes neither official profiles nor retained attempts. The capacity guard serializes with the existing institutional-import lock and enforces 35 members per course block. The follow-up validation migration bounds and validates decisions before any workspace projection, including direct workspace RPC callers. Private trigger functions have fixed empty search paths and no direct authenticated/anonymous execution grants. No raw enrollment-write privilege is introduced.

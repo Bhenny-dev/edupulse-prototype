@@ -4,4 +4,4 @@ Pulse now records from the microphone icon beside the input field. The same posi
 
 The new bounded transient transcription action uses the actual account's active OpenRouter/OpenAI/Gemini connection. It does not store audio or change the selected chat model. Existing permissions, encrypted credentials, leases, rate limits and cancellation apply. Reply playback remains available and can also be stopped from the composer.
 
-See [current manual and captures](../../system-manual/20-voice-and-provider-errors/README.md) and [validation](validation/results.md).
+See [current manual and captures](../../system-manual/05-ask-pulse/README.md) and [validation](validation/results.md).

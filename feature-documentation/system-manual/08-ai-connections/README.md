@@ -1,10 +1,10 @@
-# 8 · Connect educational generation and voice transcription
+# 8 - Connect educational generation
 
 **Who:** every account: each admin, instructor and student connects a separate key of their own · **Where:** Settings → *AI & Knowledge* · Requirements FR-SET (as corrected 2026-09-16), NFR-AI-01/02, FR-RAG-05/06.
 
 ## What needs a connection
 
-Ordinary Pulse greetings, application navigation and authorized record/content searches are system chat. They do not use a connected generation model as a fallback when no match is found. Connect a provider or download an on-device model for explicit educational drafting/revision. Explicit microphone transcription uses the actual account's supported provider connection; replaying a text reply uses browser speech playback. A saved connection never authorizes a record, approval or publication.
+Ordinary Pulse greetings, application navigation and authorized record/content searches are system chat. They do not use a connected generation model as a fallback when no match is found. Connect a provider or download an on-device model for explicit educational drafting/revision. A saved connection never authorizes a record, approval or publication.
 
 See [the current system-first chat and source dialog](../44-instructor-course-workspace/README.md#use-pulse-as-system-chat). In a selected Instructor course, manual teaching text, files, links, assessment authoring and source reading remain available without asking a generation model.
 
@@ -114,7 +114,7 @@ In the downloaded local app, **Ollama · local app server** uses separately inst
 
 ## A first request can be rejected
 
-Listing a GPT-5.6 or other model does not establish available API credits. Pulse now distinguishes OpenAI credit-balance exhaustion, project/organization spend caps, approved usage limits and temporary throttling. Billing/usage errors need provider-side review; reconnecting a key does not restore credit. Valid Retry-After guidance is shown for temporary limits. The selected connection and failed prompt remain available, without automatic paid retries or model switches. [Manual 20](../20-voice-and-provider-errors/README.md) documents each category and the stopped voice loop on failure.
+Listing a GPT-5.6 or other model does not establish available API credits. Pulse now distinguishes OpenAI credit-balance exhaustion, project/organization spend caps, approved usage limits and temporary throttling. Billing/usage errors need provider-side review; reconnecting a key does not restore credit. Valid Retry-After guidance is shown for temporary limits. The selected connection and failed prompt remain available, without automatic paid retries or model switches. See [Manual 17](../17-pulse-navigation-and-provider-recovery/README.md) for tested credit-recovery examples.
 
 ## Compact provider cards
 

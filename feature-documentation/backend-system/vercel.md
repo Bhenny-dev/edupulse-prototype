@@ -50,7 +50,7 @@ The settings below come from the repository (`edupulse-app/vercel.json`, `.verce
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `DENY` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
-| `Permissions-Policy` | `camera=(), microphone=(self), geolocation=(), payment=(), usb=()` |
+| `Permissions-Policy` | `camera=(), geolocation=(), payment=(), usb=()` |
 | `Cross-Origin-Opener-Policy` | `same-origin` |
 
 `'wasm-unsafe-eval'` allows WebAssembly (the on-device model and ONNX) without allowing JavaScript `eval`. The UI screenshots in the System Walkthrough and System Manual were captured with this policy enforced; the capture logs record no violations.
@@ -152,9 +152,9 @@ Provider persistence reuses `AI_CONNECTION_SECRET` on the server and the signed-
 
 The loading/retention source `bf6fc38` is Ready in production as `dpl_65oiuT5MLBW9wwFqWMfEM87YyfAB`, independently passing 213 tests on Vercel. Both provider migrations were applied before the source push. Public checks confirm updated assets and denied unauthenticated courseware; signed paid-provider inference remains unverified. [Deployment evidence](../versions/2026-11-07-loading-and-connections/validation/results.md#deployed-result).
 
-## Browser voice permission and provider recovery, 7 November 2026
+## OpenAI provider recovery, 7 November 2026
 
-The Permissions-Policy now allows `microphone=(self)` so EduPulse can request browser permission on its own origin; camera, geolocation, payment and USB remain disabled. Vite preview mirrors this header for capture verification. Recording uses MediaRecorder with explicit permission; reply playback remains browser/device speech. The later one-button dictation correction adds POST transcribe under the existing AI function, capped at 1 MB and the existing request timeout/rate/lease boundaries. Audio passes transiently to the active account's OpenRouter/OpenAI/Gemini provider. No shared API key, audio storage or new environment variable is introduced. OpenAI error responses include bounded Retry-After guidance for transient limits, while billing/spend/usage categories direct the owner to the provider. [Manual 20](../system-manual/20-voice-and-provider-errors/README.md).
+OpenAI errors retain bounded Retry-After guidance for transient limits, while billing/spend/usage categories direct the owner to the provider. [OpenAI error guidance](https://developers.openai.com/api/docs/guides/error-codes).
 
 Automatic record/workspace refresh uses bounded browser-side scheduling with existing private API routes. It adds no server timer, paid-model background call, new origin permission or shared CDN cache for academic data. Offline errors preserve local edits; changed revisions require review. Course membership guards are database migrations, deployed before the matching workspace schema/UI.
 

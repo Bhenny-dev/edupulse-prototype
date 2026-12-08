@@ -7904,6 +7904,22 @@
       "sha256": "30928cb307c535c537f66d58a630be578b17afd2d6d56ab9cf6f186e6175b731",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-07T12:26:19.526Z"
+    },
+    {
+      "path": "feature-documentation/system-manual/05-ask-pulse/07-typed-chat-no-audio.png",
+      "sha256": "7c85c088aaad21f027c76cc2dcfed0c2cb7b7d69a0c6ba3239ceca5aab2e10b3",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-07T13:40:00Z",
+      "method": "Opened with view_image. Confirmed the typed question and answer, text composer, attachment and Send controls, and absence of microphone and reply playback controls. Synthetic account/chat UI evidence only.",
+      "captureRun": "2026-12-07T13-39-09-873Z-321b1821"
+    },
+    {
+      "path": "feature-documentation/system-manual/05-ask-pulse/mobile-07-typed-chat-no-audio.png",
+      "sha256": "5c1ed2adb17d4435015f6f436070d2a34e7b94ee517243a20905309e48e75227",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-07T13:40:00Z",
+      "method": "Opened with view_image. Confirmed phone layout, typed question and answer, text composer, attachment and Send controls, and absence of microphone and reply playback controls. Synthetic account/chat UI evidence only.",
+      "captureRun": "2026-12-07T13-39-09-873Z-321b1821"
     }
   ]
 }

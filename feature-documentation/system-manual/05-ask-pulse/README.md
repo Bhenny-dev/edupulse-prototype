@@ -10,11 +10,15 @@ A system-answer citation opens **Source reference**. The dialog checks current a
 
 ## Steps
 
-Voice messages use the microphone beside the chat input. It becomes Stop recording; stopping transcribes Filipino/English/mixed speech into the editable text field through the active supported provider. Send remains explicit. There are no speech-language or mode dropdowns and no automatic voice conversation submission. Reply playback retains Read aloud / Stop reading, also stoppable from the composer. See [the current voice controls, privacy and desktop/phone captures](../20-voice-and-provider-errors/README.md).
-
 Ask **do you know me?**, **who am I?** or **kilala mo ba ako?** to see your verified name, username, role and role functions. Pulse answers these directly from the signed-in session without a provider or public search. A support view identifies the signed-in admin and the selected person separately. [Manual 24](../24-system-first-search/README.md) shows the desktop/mobile self-account response.
 
-1. Click **Pulse**, type a question and press **Enter** (Shift+Enter for a new line). Attach up to four files with the paperclip; they are read in the same sandbox as the library.
+Pulse chat uses typed messages. The composer has file attachment, text input and **Send** controls; replies do not include audio playback controls.
+
+![Typed Pulse chat without audio controls](07-typed-chat-no-audio.png)
+
+![Typed Pulse chat without audio controls on a phone](mobile-07-typed-chat-no-audio.png)
+
+1. Click **Pulse**, type a question and press **Enter** (Shift+Enter for a new line). Use the **+** menu to attach up to four files; they are read in the same sandbox as the library.
 2. Read the answer and its citations. Expand **Verification details** for grounding, citation and agent indicators. The compact conversation does not underline every sentence by default; these checks describe evidence support, not a guarantee of correctness.
 
    ![Verified answer](01-verified-answer.png)

@@ -6,4 +6,4 @@ Pulse now distinguishes OpenAI credit balances, project/organization spend limit
 
 Optional browser speech input supports transcript review or a conversation mode that submits completed speech and can read replies with device voices. English and Filipino are the primary choices; mixed-language accuracy depends on the browser service. Ilocano and Kankanaey are explicitly experimental and may be rejected. Listening/playback stop on closure, hidden tabs and account changes. Browser microphone permission remains necessary and restricted to the app’s origin. Speech does not bypass existing role/confirmation checks.
 
-[Manual 20](../../system-manual/20-voice-and-provider-errors/README.md) contains the current controls and recovery steps. [Validation](validation/results.md) records test and deployment boundaries; no live recognition accuracy or account billing balance is claimed.
+[Manual 20](../../system-manual/05-ask-pulse/README.md) records the historical workflow; Pulse chat is now typed-only. [Validation](validation/results.md) records test and deployment boundaries; no live recognition accuracy or account billing balance is claimed.

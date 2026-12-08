@@ -172,10 +172,6 @@ Provisioned students also see read-only **Student number**, **Year level** and *
 
 Saved provider keys and selected models now survive sign-out under the same account. **ChatGPT plan** and **OpenAI API** are separate choices; the former links to OpenAI hosted-app approval requirements. Initial account/connection/list reads use skeletons, pending actions use spinners, and Pulse uses animated dots. Notifications wait for their record request before showing an empty state. Static popovers open immediately. [Manual 19](../../system-manual/19-loading-and-saved-connections/README.md) contains the current captures and surface-by-surface audit.
 
-## Optional microphone in Pulse
-
-The **Voice input** microphone button beside the Pulse message box starts recording and becomes **Stop recording**. There are no language/mode selectors. Stopping releases the microphone, transcribes Filipino/English/mixed speech through the active supported provider, and places editable text into the message box; only **Send** submits chat. The same icon cancels pending transcription or stops reply playback. Each Pulse text reply retains **Read aloud / Stop reading**. Closing, account/view changes, hidden tabs and reload never replay audio. [Manual 20](../../system-manual/20-voice-and-provider-errors/README.md) shows the compact controls, privacy, provider limits, dark and mobile views.
-
 ## Account support and contextual Pulse, 8 November 2026
 
 The existing role chooser now leads to a searchable account dialog. A selected account is identified through its existing account menu; use **Switch view > System Admin** to exit, with no bottom indicator or return shortcut; the admin keeps their own AI connection. Pulse source details distinguish authorized account records from public references and remembered outcomes. [Manual 23](../../system-manual/23-account-support-and-pulse-context/README.md) shows the picker in light, dark and mobile layouts and the three conversation types.

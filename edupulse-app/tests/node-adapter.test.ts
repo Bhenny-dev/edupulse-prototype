@@ -45,7 +45,7 @@ test('Node transport enforces route methods, byte limits and safe failures over 
     const result = await send('/api/ai?action=health', method)
     assert.equal(result.status, 405); assert.equal(result.headers.allow, 'GET')
   }
-  for (const action of ['missing', '__proto__', 'constructor', 'toString']) {
+  for (const action of ['missing', '__proto__', 'constructor', 'toString', 'transcribe']) {
     assert.equal(allowedMethods(action), undefined)
     assert.equal((await send(`/api/ai?action=${action}`, 'POST')).status, 404)
     assert.equal((await handleRequest(new Request(`http://localhost/api/ai?action=${action}`, { method: 'POST' }))).status, 404)

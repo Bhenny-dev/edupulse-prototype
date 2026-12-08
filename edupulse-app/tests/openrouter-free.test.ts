@@ -8,7 +8,7 @@ const declined = (metadata?: Record<string, string>) => new Response(JSON.string
 
 test('a free OpenRouter model is recognized by its :free id or the free router', () => {
   for (const model of ['google/gemma-4-31b-it:free', 'openrouter/free']) assert.equal(isFreeOpenRouterModel(model), true, model)
-  for (const model of ['google/gemma-4-31b-it', 'openai/whisper-large-v3', '']) assert.equal(isFreeOpenRouterModel(model), false, model)
+  for (const model of ['google/gemma-4-31b-it', 'openai/gpt-4o', '']) assert.equal(isFreeOpenRouterModel(model), false, model)
 })
 
 test('an OpenRouter 402 says which limit refused it instead of asking a free model for credits', async () => {
@@ -22,7 +22,7 @@ test('an OpenRouter 402 says which limit refused it instead of asking a free mod
   const settling = await modelResponseError(declined({ limit_source: 'openrouter_in_flight_budget' }), 'google/gemma-4-31b-it:free', 'openrouter')
   assert.equal(settling.status, 429)
   assert.match((await modelResponseError(declined(), 'google/gemma-4-31b-it:free', 'openrouter')).message, /balance is below zero or this key’s credit limit is used up/, 'a 402 without its source names both account causes')
-  assert.match(openRouterPaymentError('', 'openai/whisper-large-v3').message, /Whisper, which is paid even when your chat model is free/)
+  assert.match(openRouterPaymentError('', 'openai/gpt-4o').message, /paid OpenRouter model/)
   assert.match(openRouterPaymentError('openrouter_credits', 'anthropic/claude-sonnet-4.5').message, /paid OpenRouter model/)
   assert.match((await modelResponseError(declined(), 'some-model', 'groq')).message, /needs API credits/, 'other providers keep the general message')
 })

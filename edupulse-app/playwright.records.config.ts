@@ -1,3 +1,3 @@
 import { defineConfig } from '@playwright/test'
-import voice from './playwright.voice.config'
-export default defineConfig({ ...voice, testMatch: 'automatic-records.spec.ts', outputDir: '.data/records-browser-results' })
+import browser from './playwright.config'
+export default defineConfig({ ...browser, testMatch: 'automatic-records.spec.ts', outputDir: '.data/records-browser-results' })

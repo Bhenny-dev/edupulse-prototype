@@ -4,7 +4,7 @@ import { downloadMaterialPdf } from '../../utils/pdfExport'
 import { jsonValue } from '../../utils/jsonValue'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { X, Send, Paperclip, Square, Route, Sparkles, MoreHorizontal, Mic, Volume2, History, SquarePen, Plus, Pencil, Copy, Archive, Trash2, ImagePlus, AudioLines, MessagesSquare, Check } from 'lucide-react'
+import { X, Send, Paperclip, Square, Route, Sparkles, MoreHorizontal, History, SquarePen, Plus, Pencil, Copy, Archive, Trash2, ImagePlus, Check } from 'lucide-react'
 import PulseAvatar from './PulseAvatar'
 import { pulse as pulseBus } from './pulseBus'
 import { useAuth } from '../../context/AuthContext'
@@ -20,7 +20,6 @@ import { getAgentForZone, intentsForRole } from '../../agents'
 import { approvalResumeStep, prepareIntent, previewAgents, stepReadiness, stepTarget } from '../../agents/guidance'
 import { accountRequest, courseCatalog, findCourseMentions, pageFor, pagesForTopic, PAGES, planOperator, searchRecords, syllabusReference } from '../../agents/operator'
 import { RECALL, REMEMBER, requestGoal } from '../../agents/requestGoal'
-import { affirmative, declines, endsConversation, spokenSummary } from './voiceConversation'
 import { lastOffer, refersToEarlierFile, shortAnswer } from './followUp'
 import { clearParkedConversation, parkConversation, resumeConversation } from './pulseContinuity'
 import { loadSummary } from '../../utils/teachingLoad'
@@ -57,8 +56,6 @@ import useOffice from './useOffice'
 import PulseLoading from './PulseLoading'
 import { buddyForRequest } from '../../agents/buddies'
 import { quickReply } from '../../agents/quickReplies'
-import usePulseVoice from './usePulseVoice'
-import PulseVoice from './PulseVoice'
 import { registerCourseStudents } from '../../utils/courseRoster'
 import { MAX_CHAT_SOURCES } from '../../lib/chatSources'
 const WorkspaceOffice = lazy(() => import('./office/WorkspaceOffice'))
@@ -90,7 +87,7 @@ export default function Pulse() {
   const syllabusScope=`${user?.accountId||user?.id}:${user?.id}:${user?.role}:${archive.contextKey}`
   const office = useOffice(user?.accountId || user?.id)
   const [officeOpen, setOfficeOpen] = useState(false)
-  // One popover at a time: 'options', 'sessions', 'model', 'attach' or 'mic'.
+  // One popover at a time: 'options', 'sessions', 'model' or 'attach'.
   const [popover, setPopover] = useState(null), [guidanceOpen, setGuidanceOpen] = useState(false)
   const togglePopover = useCallback(name => setPopover(previous => previous === name ? null : name), [])
   const [renaming, setRenaming] = useState(null), [confirmDelete, setConfirmDelete] = useState(false), [info, setInfo] = useState('')
@@ -109,11 +106,8 @@ export default function Pulse() {
   const [missingTarget, setMissingTarget] = useState(false), [side, setSide] = useState('right')
   const requestRef = useRef(null), feedRef = useRef(null), inputRef = useRef(null), fileRef = useRef(null), dockRef = useRef(null), sendRef = useRef(null)
   const fileRead = useRef({ epoch: 0, busy: false })
-  // Voice turns read the conversation after React has rendered a request's replies.
-  const messagesRef = useRef(messages), errorRef = useRef(''), voiceRef = useRef(null), turnDone = useRef(null), spokenProgress = useRef({ text: '', at: 0 })
-  const voiceTurn = useRef({ suggestion: '', askedElse: false })
-  const [turnTick, setTurnTick] = useState(0)
-  messagesRef.current = messages; errorRef.current = error
+  const messagesRef = useRef(messages)
+  messagesRef.current = messages
   // Parked when the System Admin opens another account view (pulseBus 'view-change'), with the reply that opened it.
   const handoffReply = useRef([]), openRef = useRef(open), parkRef = useRef(null)
   openRef.current = open
@@ -122,38 +116,6 @@ export default function Pulse() {
     if (openRef.current || carried.length) parkConversation({ owner: principalKey, view: viewKey, open: openRef.current, messages: carried, thread: archive.snapshot() })
   }
   useEffect(() => { if (resumed) clearParkedConversation() }, [resumed])
-  useEffect(() => { turnDone.current?.(); turnDone.current = null }, [turnTick])
-  const voice = usePulseVoice({
-    owner: `${user?.id || 'guest'}:${user?.role || 'guest'}`, active: open && !officeOpen && !historyOpen, blocked: busy || fileBusy,
-    // Dictation is the request: anything already typed comes first, and the whole text is sent.
-    onDictation: text => { void sendRef.current?.([inputRef.current?.value.trim(), text].filter(Boolean).join(' ').slice(0, 4000), { voice: true }) },
-    onUtterance: async text => {
-      const turn = voiceTurn.current
-      voiceTurn.current = { suggestion: '', askedElse: false }
-      if (endsConversation(text) || (turn.askedElse && declines(text))) { await voiceRef.current.endWith('Okay. Voice conversation is off.'); return }
-      const since = messagesRef.current.length
-      spokenProgress.current = { text: '', at: 0 }
-      await sendRef.current?.(turn.suggestion && affirmative(text) ? turn.suggestion : text, { voice: true })
-      await new Promise(resolve => { turnDone.current = resolve; setTurnTick(value => value + 1) })
-      if (!voiceRef.current?.conversing) return
-      const summary = spokenSummary(messagesRef.current.slice(since), errorRef.current)
-      voiceTurn.current = { suggestion: summary.suggestion || '', askedElse: !summary.suggestion }
-      await voiceRef.current.say(`${summary.speech} ${summary.follow}`)
-      voiceRef.current.listen()
-    },
-  })
-  voiceRef.current = voice
-  // A long request says what it is doing; a quick one is answered without a progress line first.
-  useEffect(() => {
-    if (!busy || !draftProgress || voice.mode !== 'conversation') return
-    const timer = setTimeout(() => {
-      if (spokenProgress.current.text === draftProgress || Date.now() - spokenProgress.current.at < 8000) return
-      spokenProgress.current = { text: draftProgress, at: Date.now() }
-      void voiceRef.current?.say(draftProgress.replace(/(?:\.\.\.|…)$/, '.').replace(/[“”]/g, ''))
-    }, 1200)
-    return () => clearTimeout(timer)
-  }, [busy, draftProgress, voice.mode])
-
   useEffect(() => pulseBus.subscribe(event => {
     if (event.type === 'progress') { setEvents(previous => new Set([...previous, event.name])); setExpression('cheerful') }
     if(event.type==='progress'&&['syllabus-saved','syllabus-editor-ready'].includes(event.name)){
@@ -535,8 +497,8 @@ export default function Pulse() {
     requestAnimationFrame(() => document.getElementById(`pulse-message-${offer.messageId}`)?.scrollIntoView({ block: 'nearest' }))
     say(offer.type === 'teaching-load-import' ? 'Opened the review. Check each row’s instructor, course, block and term against the form, then press Confirm selected loads. Nothing is saved before you confirm.' : 'Review the card above and press its confirm button to apply it. I change records only after you confirm there.')
   }
-  const startNewChat = () => { voice.stop(); try { archive.newThread(); clearContext(); setPopover(null) } catch (failure) { setError(failure.message) } }
-  const openSession = async id => { voice.stop(); await archive.openThread(id); clearContext(); setPopover(null) }
+  const startNewChat = () => { try { archive.newThread(); clearContext(); setPopover(null) } catch (failure) { setError(failure.message) } }
+  const openSession = async id => { await archive.openThread(id); clearContext(); setPopover(null) }
   const currentThread = archive.threads.find(thread => thread.id === archive.threadId)
   const sessionAction = async (action, done) => { try { await action(); setPopover(null); setConfirmDelete(false); if (done) setInfo(done) } catch (failure) { setError(failure.message) } }
   const renameSession = () => sessionAction(async () => { await archive.rename(archive.threadId, renaming || ''); setRenaming(null) }, 'Conversation renamed.')
@@ -567,7 +529,7 @@ export default function Pulse() {
     const webSearch = goal.kind === 'web-search' && !pending.length && !options.skipOperator
     const progress = options.skipOperator && goal.route === 'app' ? contentGenerationRequest(instruction, options.task, Boolean(editor)) ? 'Preparing educational content' : 'Searching EduPulse' : goal.label
     setBusy(true); setDraftProgress(`${progress}...`);setExpression('thinking')
-    setError(''); setErrorCode(''); if (text === undefined || options.voice) setInput('')
+    setError(''); setErrorCode(''); if (text === undefined) setInput('')
     if (!options.attachments && attachments.length) { lastFiles.current = attachments; setAttachments([]) }
     const named = item => item.fileName || item.title
     setMessages(previous => [...previous, { id: crypto.randomUUID(), from: 'user', text: typed || `Attached ${pending.map(named).join(', ')}`, fileNames: earlier.length ? [] : pending.map(named), ...(earlier.length ? { usedNames: earlier.map(named) } : {}), scope: options.scope }])
@@ -663,7 +625,7 @@ export default function Pulse() {
     } catch (err) {
       mutationTickets.forEach(id=>office.finish(id,controller.signal.aborted?'stopped':'error','Proposal preparation did not finish.'))
       office.finish(ticket,controller.signal.aborted?'stopped':'error',controller.signal.aborted?'Request stopped.':'Request failed; inspect the error in Pulse.')
-      if (requestRef.current === controller) { setError(controller.signal.aborted ? editor?.kind==='syllabus'?'Request stopped. Any completed draft weeks remain in the form; review and save them before continuing.':'Request stopped. You can edit and resend your question.' : err.message); setErrorCode(err.code || ''); if (text === undefined || options.voice) setInput(typed); if (!options.attachments) setAttachments(pending); setExpression('concern') }
+      if (requestRef.current === controller) { setError(controller.signal.aborted ? editor?.kind==='syllabus'?'Request stopped. Any completed draft weeks remain in the form; review and save them before continuing.':'Request stopped. You can edit and resend your question.' : err.message); setErrorCode(err.code || ''); if (text === undefined) setInput(typed); if (!options.attachments) setAttachments(pending); setExpression('concern') }
       return false
     } finally { office.finish(ticket,controller.signal.aborted?'stopped':'done','Request handling ended. See Pulse for the result.',true); if (requestRef.current === controller) { setBusy(false); requestRef.current = null } }
   }
@@ -750,8 +712,7 @@ export default function Pulse() {
           <small>{message.from === 'user' ? 'You' : 'Pulse'}</small>
           {message.from === 'pulse' && message.trace ? <AgentAnswer compact message={message} onCiteSource={message.lookup?.scope === 'system' || message.sources?.some(source=>source.retained) ? source => openCitation(message,source) : undefined} onDownload={message.mode === 'generated' ? () => downloadMaterialPdf({ title: 'Pulse learning material', text: message.text, sources: message.sources }).catch(error => setError(error.message)) : undefined} onRevise={note => void send(`Revise your previous answer: ${note}`, { task: message.task, skipOperator: true })} /> : message.mode === 'actions' ? <div className="pulse-actions">{message.proposals.map((proposal, i) => <PulseAction key={i} proposal={proposal} ctx={{...actionContext,activeSyllabus:message.id===latestSyllabusAction}} />)}</div> : <div className="connected-pulse-text">{message.text}</div>}
           {message.from === 'pulse' && message.text && message.mode === 'generated' && !message.trace && <details><summary>Response actions</summary><button className="btn btn-secondary btn-sm" onClick={() => downloadMaterialPdf({ title: 'Pulse learning material', text: message.text, sources: message.sources }).catch(error => setError(error.message))}>Download response as PDF</button></details>}
-          {message.from === 'pulse' && message.text && <button type="button" className="pulse-read-aloud" aria-pressed={voice.readingId === message.id} aria-disabled={!voice.canSpeak} title={voice.canSpeak ? 'Read a spoken excerpt of this reply' : 'Spoken replies are unavailable in this browser'} onClick={() => voice.readingId === message.id ? voice.stop() : void voice.read(message.text, message.id)}>{voice.readingId === message.id ? <Square size={15} /> : <Volume2 size={15} />}{voice.readingId === message.id ? 'Stop reading' : 'Read aloud'}</button>}
-          {message.from === 'user' && message.text && !(message.fileNames?.length && message.text.startsWith('Attached ')) && <button type="button" className="pulse-message-edit" aria-label="Edit this message" title="Put this message back in the box to change it and send it again" disabled={busy || voice.hearing} onClick={() => { setInput(message.text); requestAnimationFrame(() => inputRef.current?.focus()) }}><Pencil size={12} aria-hidden="true" />Edit</button>}
+          {message.from === 'user' && message.text && !(message.fileNames?.length && message.text.startsWith('Attached ')) && <button type="button" className="pulse-message-edit" aria-label="Edit this message" title="Put this message back in the box to change it and send it again" disabled={busy} onClick={() => { setInput(message.text); requestAnimationFrame(() => inputRef.current?.focus()) }}><Pencil size={12} aria-hidden="true" />Edit</button>}
           {message.attachedNames?.length > 0 && <small>References: {message.attachedNames.join(', ')}</small>}
           {/* Files used only by an action card are attached, not sent to the answer agents as references. */}
           {message.fileNames?.length > 0 && <small>Attached: {message.fileNames.join(', ')}</small>}
@@ -766,8 +727,7 @@ export default function Pulse() {
       {archive.error && archive.unsaved && messages.length > 0 && !historyOpen && <div role="status" className="connected-pulse-warning">Chat not saved. <button className="btn btn-ghost btn-sm" onClick={archive.retry}>Retry history save</button></div>}
       <span className="sr-only pulse-context-status" role="status">{archive.saving || archive.unsaved ? 'Saving conversation' : archive.threadId ? 'Conversation saved' : ''}</span>
       {attachments.length > 0 && <ul className="connected-pulse-attachments">{attachments.map((a, i) => <li key={i}><span>{a.title}{a.ocr ? ` · text read by OCR, ${a.ocr.confidence}% confidence${a.ocr.low ? ': check it against the picture' : ''}` : ''}{a.teachingLoad ? ` · teaching load, ${a.teachingLoad.entries.length} class${a.teachingLoad.entries.length===1?'':'es'}` : a.roster ? ` · class list, ${a.roster.students.length} students` : a.text.length > CHAT_REFERENCE ? ' · long file: chat reads the first 18,000 characters' : ''}</span><button aria-label={`Remove ${a.title}`} onClick={() => setAttachments(previous => previous.filter((_, index) => i !== index))}><X size={13} /></button></li>)}</ul>}
-      <PulseVoice voice={voice} />
-      <form className="connected-pulse-form" onSubmit={event => { event.preventDefault(); if (!voice.hearing) { voice.stop(); void send() } }}>
+            <form className="connected-pulse-form" onSubmit={event => { event.preventDefault(); void send() }}>
         <input ref={fileRef} type="file" hidden multiple accept={CHAT_UPLOAD_ACCEPT} onChange={e => { void attachFiles(Array.from(e.target.files || [])); e.target.value = ''; e.target.accept = CHAT_UPLOAD_ACCEPT }} />
         <div className="pulse-composer-tool" data-pulse-popover="attach">
           <button type="button" disabled={busy || fileBusy} aria-haspopup="menu" aria-expanded={popover === 'attach'} onClick={() => togglePopover('attach')} aria-label="Attach reference" title={`Attach files or pictures, or drop up to ${MAX_CHAT_SOURCES} onto Pulse`}><Plus size={19} /></button>
@@ -776,18 +736,11 @@ export default function Pulse() {
             <button type="button" role="menuitem" className="pulse-popover-item" onClick={() => { setPopover(null); if (fileRef.current) { fileRef.current.accept = IMAGE_ACCEPT; fileRef.current.click() } }}><ImagePlus size={15} aria-hidden="true" /><span>Upload a picture<small>Text in the picture is read on this device (OCR).</small></span></button>
           </div>}
         </div>
-        <div className="pulse-composer-tool" data-pulse-popover="mic">
-          <button type="button" className="pulse-voice-toggle" aria-label={voice.conversing ? 'End voice conversation' : voice.state === 'listening' ? 'Stop recording' : voice.state === 'starting' ? 'Cancel recording' : voice.state === 'transcribing' ? 'Cancel transcription' : voice.state === 'speaking' ? 'Stop reading' : 'Voice input'} title={voice.conversing ? 'End the voice conversation' : voice.state === 'listening' ? 'Stop and send your request' : voice.engaged ? 'Stop voice' : 'Dictate a request, or talk with Pulse'} aria-pressed={voice.engaged} aria-haspopup={voice.engaged ? undefined : 'menu'} aria-expanded={voice.engaged ? undefined : popover === 'mic'} disabled={!voice.engaged && (busy || fileBusy)} onClick={() => voice.conversing ? voice.stop() : voice.state === 'listening' ? voice.finish() : voice.engaged ? voice.stop() : togglePopover('mic')}>{voice.engaged ? <Square size={18} /> : <Mic size={18} />}</button>
-          {popover === 'mic' && <div className="pulse-popover pulse-dropup" role="menu" aria-label="Voice">
-            <button type="button" role="menuitem" className="pulse-popover-item" aria-label="Dictate" onClick={() => { setPopover(null); void voice.start('dictate') }}><AudioLines size={15} aria-hidden="true" /><span>Dictate<small>Long listening. Tap Stop and your request is sent.</small></span></button>
-            <button type="button" role="menuitem" className="pulse-popover-item" aria-label="Voice conversation" onClick={() => { setPopover(null); void voice.start('conversation', 'Voice conversation is on. Tell me what you need, and say stop when you are done.') }}><MessagesSquare size={15} aria-hidden="true" /><span>Voice conversation<small>Hands-free. Pulse works on each request, answers aloud and listens again until you say stop.</small></span></button>
-          </div>}
-        </div>
-        <textarea ref={inputRef} value={input} onChange={e => setInput(e.target.value)} maxLength={4000} rows={2} placeholder="Ask, draft, compare or find references…" aria-label="Ask Pulse" onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!voice.hearing) { voice.stop(); void send() } } }} />
-        {busy ? <button type="button" onClick={() => { voice.stop(); requestRef.current?.abort() }} aria-label="Stop response"><Square size={17} /></button> : <button type="submit" disabled={(!input.trim() && !attachments.length) || fileBusy || voice.hearing} aria-label="Send"><Send size={18} /></button>}
+        <textarea ref={inputRef} value={input} onChange={e => setInput(e.target.value)} maxLength={4000} rows={2} placeholder="Ask, draft, compare or find references…" aria-label="Ask Pulse" onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} />
+        {busy ? <button type="button" onClick={() => requestRef.current?.abort()} aria-label="Stop response"><Square size={17} /></button> : <button type="submit" disabled={(!input.trim() && !attachments.length) || fileBusy} aria-label="Send"><Send size={18} /></button>}
       </form>
       <div className="connected-pulse-footer">
-        <PulseModelPicker open={popover === 'model'} disabled={busy || fileBusy || voice.hearing} user={user} onToggle={() => togglePopover('model')} onClose={() => setPopover(null)} onManage={() => { close(); navigate('/settings?tab=ai-provider') }} />
+        <PulseModelPicker open={popover === 'model'} disabled={busy || fileBusy} user={user} onToggle={() => togglePopover('model')} onClose={() => setPopover(null)} onManage={() => { close(); navigate('/settings?tab=ai-provider') }} />
         {fileBusy && <small className="connected-pulse-footnote" role="status">{fileNotice || 'Reading files…'}</small>}
       </div>
     </section>}

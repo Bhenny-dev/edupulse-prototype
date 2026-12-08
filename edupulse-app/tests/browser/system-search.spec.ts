@@ -8,6 +8,9 @@ test('self questions show the account username, role and work without Internet s
  await panel.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill('do you know me?');await panel.getByRole('button',{name:'Send',exact:true}).click()
  await expect(panel).toContainText('Username: teacher@example.invalid');await expect(panel).toContainText('Role: Instructor');await expect(panel).toContainText('upload approved syllabi')
  await expect(panel).not.toContainText('Internet suggestions');await expect(panel.getByRole('img')).toHaveCount(0)
+ await expect(panel.locator('.pulse-voice-toggle, .pulse-read-aloud')).toHaveCount(0)
+ await expect(panel.getByRole('textbox',{name:'Ask Pulse',exact:true})).toBeVisible()
+ await expect(panel.getByRole('button',{name:'Send',exact:true})).toBeVisible()
  expect(fixture.calls.filter(call=>['operator','provider-test'].includes(call.action))).toHaveLength(0)
 })
 
