@@ -11,16 +11,18 @@
 
 - `npm run verify` on the change — **629 tests passed, 0 failed**, then `docs:check`, `lint`, `typecheck`, `models:fetch`, `build` and `deployment:check` all passed. The suite count moved 627 → 629 with the two new chat-source tests; no baseline test was removed or skipped.
 
-## White-box scope
-
-These checks prove the limit is enforced at every entry point that previously disagreed: the server contract, `activeSources`, `usePulseArchive`, `toolPlanner` and the intake/upload UI text. They are not a browser or model check.
-
 ## Production release
 
-- Recorded after the push and deployment below.
+- Commit `7b7fbc778eede5dc559d750913eaaf3b74aac5f7` was pushed to `main` and deployed from the remote `main` archive as `dpl_2jJuFZUw8ipQKaWELcFgib4QG3ZZ`; Vercel reported **READY** for that commit.
+- Live content check against the production domain: `https://edupulse-prototype.vercel.app/assets/Layout-CeS76JAw.js` contains the new attach menu text `Attach files or pictures, or drop up to 4 onto Pulse` and `PDF, Word, PowerPoint, Excel, CSV, text or pictures. Up to 4.`, plus the error string `Attach up to four files per message`. The pre-fix strings `drop up to three onto Pulse`, `Up to three.` and `Up to 3` are absent from every served chunk. This confirms the production alias serves this commit's bundle rather than an earlier one.
+- `https://edupulse-prototype.vercel.app/api/ai?action=health` returned HTTP 200, version `0.4.0`, and limits `{"maxDocuments":50,"maxDocumentCharacters":150000,"maxUploadBytes":4000000,"maxAttachments":4,"generationAttempts":4,"requestTimeoutMs":110000}`.
+
+## White-box scope
+
+The native checks prove the limit is enforced at every entry point that previously disagreed: the server contract, `activeSources`, `usePulseArchive`, `toolPlanner` and the intake/upload UI text. The production content check above is an HTTP probe of built assets, not a browser interaction or a model call.
 
 ## Scope / limits
 
 - No database migration, provider credential, deployment setting or production record is touched.
 - The correction changes no answer content, ranking, retrieval or policy behaviour; it only makes four the single enforced source count.
-- Hosted-provider inference remains unverified (`provider: "none"`, `ready: false` on the live health endpoint), so no live-model claim is made here.
+- Hosted-provider inference remains unverified: the live health endpoint reports `provider: "none"` and `ready: false`. No live-model, transcription or embedding-provider claim is made here.
