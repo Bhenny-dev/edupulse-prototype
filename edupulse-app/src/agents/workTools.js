@@ -5,6 +5,12 @@ export { ALL_FIELDS, DRAFT_REQUEST, WEB_REQUEST }
 
 export const EDIT_REQUEST = /make\s+(?:it|this|these|the.*?)\s+(?:more\s+)?(?:accurate|complete|correct)|\b(?:update|modify|change|revise|edit|fix|correct|adjust|improve|rewrite|rephrase|shorten|expand|elaborate|simplify|polish|insert|append|replace|remove|delete|integrate|fill|record)\b/i
 export const ACTION_REQUEST = /\b(?:redirect|navigate|walkthrough|guide\s+me|walk\s+me|take\s+me|open|generate|create|draft|write|compose|fill|populate|complete|build|change|correct|adjust|rephrase|shorten|expand|simplify|polish|update|modify|revise|edit|fix|improve|accurate|complete|rewrite|insert|append|replace|remove|delete|integrate)\b/i
+const GENERATE = /\b(generate|create|draft|make|prepare|build|produce)\b/i
+const WEEK = /\b(?:week|wk)\.?\s*(\d{1,2})\b/i
+const COURSEWARE = /\b(courseware|materials?|lessons?|lecture\s+notes|activit(?:y|ies)|assessments?|quiz(?:zes)?|content)\b/i
+const REFERENCES = /\b(books?|textbooks?|readings?|articles?|papers?|journals?|bibliograph\w*|scholarly|references?)\b/i
+/** A week of teaching material for a course: the courseware card uses the workspace syllabus, not a syllabus field draft. */
+export const coursewareGeneration = message => GENERATE.test(message) && (WEEK.test(message) || COURSEWARE.test(message)) && !REFERENCES.test(message)
 export function sectionFor(text) {
   if(/\b(?:week|wk)\.?\s*\d+\b/i.test(text)&&(/\bsections?\s*\d+/i.test(text)||!/course\s+(?:description|requirements?|polic(?:y|ies))|institutional context|program\s+outcomes?|grading\s+(?:system|policy|rules?)|online\s+references?|\bbooks?\b/i.test(text)))return 'courseOutline'
   if (ALL_FIELDS.test(text)) return 'all'

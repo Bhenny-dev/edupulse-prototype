@@ -1,7 +1,7 @@
 import { terms } from '../lib/rag/text.js'
 import { PERFORMANCE_ROLES } from '../lib/access.js'
 import { ROLE_TITLES } from '../lib/authRoles.js'
-import { WEB_REQUEST } from './workTools.js'
+import { WEB_REQUEST, coursewareGeneration } from './workTools.js'
 import { correctActionWords } from './typos.js'
 
 // Operator: turns a Pulse conversation into proposed app actions. Rule-based and
@@ -404,7 +404,7 @@ export function planOperator({ message, attachments = [], role, canSwitchRoles =
     proposals.push({ type: 'notice', text: 'Attach the material with the paper clip. I will suggest the course it belongs to, show why, and add it to your knowledge library only after you confirm.', attach: true })
     return { proposals, chat: false, task: 'auto', mentioned }
   }
-  if (role === 'instructor' && GENERATE.test(text) && (WEEK.test(text) || COURSEWARE.test(text)) && !REFERENCES.test(text)) {
+  if (role === 'instructor' && coursewareGeneration(text)) {
     const course = mentioned[0] || currentCourse
     if (course) {
       const week = Number(WEEK.exec(text)?.[1]) || null

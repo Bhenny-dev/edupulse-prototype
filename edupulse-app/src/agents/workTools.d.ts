@@ -5,6 +5,7 @@ import type { parseSyllabusText } from '../utils/syllabusParser.js'
 export { ALL_FIELDS, DRAFT_REQUEST, WEB_REQUEST } from './skills.js'
 export const EDIT_REQUEST: RegExp
 export const ACTION_REQUEST: RegExp
+export function coursewareGeneration(message: string): boolean
 export function sectionFor(text: string): string
 export function sourceSyllabusPatch(parsed: ReturnType<typeof parseSyllabusText>): Record<string, unknown>
 export type WorkAttachment = Partial<Attachment> & { syllabus?: ReturnType<typeof parseSyllabusText> }
