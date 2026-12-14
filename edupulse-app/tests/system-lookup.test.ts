@@ -5,6 +5,7 @@ import { handleRequest } from '../server/http.js'
 import { nameMatch, keywordMatch, wordMatch } from '../src/lib/rag/lookup.js'
 import { profileQuery } from '../server/domains/accountContext.js'
 import { simpleLookup, systemLookup } from '../server/systemLookup.js'
+import { needsSystemAnswer } from '../src/lib/systemChatPolicy.js'
 import { runAgents } from '../src/lib/rag/agents.js'
 import { publicSourceUrl } from '../server/external/web.js'
 import type { Evidence } from '../src/lib/rag/types.js'
@@ -23,6 +24,14 @@ test('lookup recognizes initials, transposed names and topic typos, but never co
   assert.ok(keywordMatch('How do I publsih a sylabus?','Publish a syllabus after instructor review')>0.7)
   assert.equal(simpleLookup(chatInput.parse({message:'What is photosynthesis?'})),true)
   assert.equal(simpleLookup(chatInput.parse({message:'Generate a course outline'})),false)
+  // A workspace-buddy conversation (task general) reaches the model, not System Search,
+  // even when it starts with "how" or "what"; ordinary record questions still search first.
+  assert.equal(needsSystemAnswer('How do you decide which example helps me?','general'),false)
+  assert.equal(needsSystemAnswer('What do you do?','general'),false)
+  assert.equal(needsSystemAnswer('Can you explain your approach a little more?','general'),false)
+  assert.equal(needsSystemAnswer('How many students are enrolled in my course?','auto'),true)
+  assert.equal(needsSystemAnswer('What is photosynthesis?','auto'),true)
+  assert.equal(needsSystemAnswer('Generate a course outline','auto'),false)
   assert.equal(simpleLookup(chatInput.parse({message:'Kumusta'})),false)
   assert.equal(simpleLookup(chatInput.parse({message:'How do I create a syllabus?'})),true)
 })

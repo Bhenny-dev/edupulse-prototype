@@ -9,6 +9,9 @@ export function contentGenerationRequest(message: string, task = 'auto', hasEdit
   const content = /\b(?:courseware|syllab(?:us|i)|outline|lesson|teaching|learning material|assessment|quiz|questions?|activity|activities|presentation|slides?|educational|document|summary)\b/i.test(text)
   return action && (content || hasEditor)
 }
+/** Ordinary Pulse requests try System Search before a model; a workspace-buddy conversation (task `general`) is a
+ * persona exchange and always reaches the model, even when it opens with "how" or "what". */
+export const needsSystemAnswer = (message: string, task = 'auto') => task !== 'general' && !contentGenerationRequest(message, task)
 // "Online" names a place only when it is not an EduPulse thing ("the online quiz").
 const WEB_PLACE = String.raw`(?:web|internet(?!\s+(?:connection|access|speed|settings?))|google|wikipedia|online(?!\s+(?:class|classes|course|courses|learning|module|modules|quiz|quizzes|exam|exams|assessments?|lessons?|submissions?|portal|materials?)))`
 const WEB_VERB = String.raw`(?:find\s+out\s+about|look\s+into|learn\s+about|search|browse|look\s*up|look\s+(?:for|on|in)|find|research|check|google|hanapin|i-?search)`

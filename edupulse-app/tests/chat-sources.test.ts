@@ -24,8 +24,12 @@ test('all four attached files reach the request and the saved conversation inste
   // Page sources fill only the remaining slots and never displace an explicit attachment.
   const page = [file(2), file(5)]
   assert.deepEqual(activeSources(attached.slice(0, 3), page).map(item => item.fileName), ['source-1.txt', 'source-2.txt', 'source-3.txt', 'source-5.txt'])
+  // Four explicit attachments leave no room, so a page source cannot make the request five.
+  assert.deepEqual(activeSources(attached, page).map(item => item.fileName), attached.map(item => item.fileName))
   const saved = archivedMessage({ id: 'm1', from: 'user', text: 'Compare these', fileNames: attached.map(item => item.fileName) })
   assert.deepEqual(saved.attachments, attached.map(item => item.fileName))
+  // A saved message with a stray fifth name keeps only the four the contract allows.
+  assert.equal(archivedMessage({ id: 'm2', from: 'user', text: 'Compare these', fileNames: [...attached, file(5)].map(item => item.fileName) }).attachments.length, MAX_CHAT_SOURCES)
 })
 
 test('a planner edit accepts the same four sources and still refuses a fifth', () => {

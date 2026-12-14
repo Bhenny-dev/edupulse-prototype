@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { accountSupportUI } from './account-support-fixture'
-import { lookupAnswer, socialProfileAnswer, selfAccountAnswer } from '../server/systemLookup'
+import { lookupAnswer, socialProfileAnswer, selfAccountAnswer, systemLookup } from '../server/systemLookup'
 import { conversationSubject, priorPublicResearchTopic, profileName, resolvePublicReference, selfAccountQuestion } from '../src/lib/rag/conversation'
 import { chatInput } from '../server/contracts'
 import type { Evidence } from '../src/lib/rag/types'
@@ -12,10 +12,17 @@ import { createHash } from 'node:crypto'
 export async function systemSearchUI(page:Page,role:'instructor'|'associate_dean'|'admin'='instructor') {
   const base=await accountSupportUI(page,role==='instructor'?'instructor':role)
   let fileStatus=200
-  const original=Buffer.from(makePdf([['Orbital tracker calibration', 'The antenna aligns on the tracked target.'], ['Calibration log', 'Calibrate the antenna against the reference beacon.'], ['Orbital tracker', 'Highlighted matched passage: calibrate the antenna every 30 minutes.']]))
+  const passage='Calibrate the antenna against the reference beacon every 30 minutes.'
+  // A real three-page PDF: the cited passage sits on page 3 so the reader must both
+  // open the retained copy and locate the highlighted text on the stated page.
+  const original=Buffer.from(makePdf([
+    ['Fictional ground station handbook','Section 1. Setup and shared equipment'],
+    ['Section 2. Receiver settings','Review the receiver display and record its voltage.'],
+    ['Section 3. Orbital tracker calibration',...Array.from({length:19},(_,index)=>`Preparation check ${index+1}: verify the ground station configuration.`),passage,'Compare the reading with the calibration log.'],
+  ]))
   const sha256=createHash('sha256').update(original).digest('hex')
-  const originalSource={id:'orbital-tracker-source',name:'orbital-tracker.pdf',mime:'application/pdf',sha256,size:original.length}
-  const retained={id:'orbital-tracker-retained',sourceId:originalSource.id}
+  const retained={id:'88888888-8888-4888-8888-888888888888',sha256,readAt:'2026-11-30T00:00:00.000Z',reference:{title:'Ground station handbook',authors:'Sample Operations Team',year:'2026',publisher:'Fictional Observatories',kind:'book' as const,url:''},truncated:false}
+  const originalSource:Evidence={id:'99999999-9999-4999-8999-999999999999',documentId:'88888888-8888-4888-8888-888888888888',title:retained.reference.title,text:passage,page:3,section:'Orbital tracker calibration',flagged:false,origin:'private',method:'keyword',similarity:null,relevance:null,rrf:1,query:'',retained}
   const searchCalls:string[]=[]
   await page.route('**/api/ai?*',async route=>{
     const action=new URL(route.request().url()).searchParams.get('action')||''
@@ -30,6 +37,12 @@ export async function systemSearchUI(page:Page,role:'instructor'|'associate_dean
     if(action!=='chat'&&action!=='chat-context'&&action!=='system-chat')return route.fallback()
     if(action==='system-chat'||action==='chat-context')searchCalls.push(action)
     const input=chatInput.parse(route.request().postDataJSON()),web=/photosynthesis/i.test(input.message),help=/publsih|How do I create/i.test(input.message)
+    if(courseLoadHelp(input.message,input.history)){
+      const owner={id:'11111111-1111-4111-8111-111111111111',role,local:false}
+      const effective=supportSubject?{...owner,id:supportSubject,role:'associate_dean' as const,supportActor:owner.id}:owner
+      const answer=await systemLookup(input,owner,effective,AbortSignal.timeout(5000),{force:true})
+      if(answer)return route.fulfill({json:answer})
+    }
     const topic=priorPublicResearchTopic(input)
     if (/Einstein/i.test(input.message) || /Einstein/i.test(topic)) {
       const message = topic ? resolvePublicReference(input.message, topic) : input.message
@@ -43,15 +56,8 @@ export async function systemSearchUI(page:Page,role:'instructor'|'associate_dean
       return route.fulfill({ json: answer })
     }
     if(/orbital tracker/i.test(input.message)){
-      const source:Evidence={
-        id:originalSource.id,documentId:originalSource.id,title:'Orbital tracker calibration reference',
-        text:'Calibrate the antenna against the reference beacon every 30 minutes.',
-        page:3,section:'Orbital tracker',flagged:false,origin:'account',method:'provided',
-        similarity:null,relevance:null,rrf:1,query:input.message,retainedId:retained.id,
-        passageId:'orbital-passage-3',
-      } as Evidence
-      const answer=await lookupAnswer(input,[source],AbortSignal.timeout(5000),'system')
-      return route.fulfill({json:action==='chat'||action==='system-chat'?answer:{input,evidence:[source],warnings:[],privateContext:true,answer,identity:{id:'synthetic-staff',role:'instructor',local:false}}})
+      const answer=await lookupAnswer(input,[originalSource],AbortSignal.timeout(5000),'system')
+      return route.fulfill({json:action==='chat'||action==='system-chat'?answer:{input,evidence:[originalSource],warnings:[],privateContext:true,answer,identity:{id:'synthetic-staff',role:'instructor',local:false}}})
     }
     if(selfAccountQuestion(input.message)){
       const identity={id:'11111111-1111-4111-8111-111111111111',name:'Synthetic Instructor',email:'teacher@example.invalid',role:'instructor' as const,local:false}

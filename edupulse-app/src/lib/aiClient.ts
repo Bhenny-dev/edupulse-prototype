@@ -2,7 +2,7 @@ import type { ChatInput, CourseInput, Identity } from '../../server/contracts'
 import type { AgentDeps, Evidence, Reference } from './rag/types'
 import type { AgentAnswer } from './rag/agents'
 import { aiPreference, browserAIState, invokeBrowserModel } from './browserAI'
-import { contentGenerationRequest, explicitWebRequest } from './systemChatPolicy'
+import { explicitWebRequest, needsSystemAnswer } from './systemChatPolicy'
 
 let accessToken: string | undefined
 let sessionVersion = 0
@@ -49,6 +49,7 @@ export type AiHealth = {
 }
 export type AiAnswer = AgentAnswer
 export const getAiHealth = (signal?: AbortSignal) => aiRequest<AiHealth>('health', 'GET', undefined, signal)
+export const transcribeVoice = (audio: Blob, signal: AbortSignal) => aiRequest<{ text: string }>('transcribe', 'POST', undefined, signal, { raw: audio, headers: { 'X-Audio-Type': audio.type } })
 
 export type ExtractionReport = {
   fileName: string; kind: string; mime: string; bytes: number; text: string; truncated: boolean; meta: Record<string, unknown>
@@ -153,7 +154,10 @@ function browserDeps(signal: AbortSignal, session: Identity, generate = invokeBr
 }
 
 export async function askPulse(input: Partial<ChatInput> & { message: string }, signal?: AbortSignal): Promise<AiAnswer> {
-  if (!contentGenerationRequest(input.message, input.task)) return aiRequest<AiAnswer>('system-chat', 'POST', { ...input, allowWeb: explicitWebRequest(input.message) }, signal)
+  // A workspace-buddy conversation is explicitly a general (persona) exchange, so it
+  // must reach the model even when it opens with "how" or "what". Record questions
+  // still take the System Search path.
+  if (needsSystemAnswer(input.message, input.task)) return aiRequest<AiAnswer>('system-chat', 'POST', { ...input, allowWeb: explicitWebRequest(input.message) }, signal)
   if (aiPreference() !== 'browser') return aiRequest<AiAnswer>('chat', 'POST', input, signal)
   const abort = AbortSignal.any([AbortSignal.timeout(240000), ...(signal ? [signal] : [])])
   const [{ runAgents }, { chatInput }, { contextualDeps }] = await Promise.all([import('./rag/agents'), import('../../server/contracts'), import('./rag/context')])

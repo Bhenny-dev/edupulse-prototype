@@ -56,6 +56,8 @@ test('a public research thread keeps its topic through pronouns, name correction
   assert.equal(correctedPublicTopic({message:'photosynthesis',history}),'', 'an unrelated name remains a System Search query')
   assert.equal(priorPublicResearchTopic({message:'no not in edupulse, in the internet',history:[{role:'user',content:'search the internet for the French Revolution'}]}),'the French Revolution')
   assert.equal(priorPublicResearchTopic({message:'no search my syllabus instead',history}),'', 'a private request never inherits a public topic')
+  assert.equal(priorPublicResearchTopic({message:'summarize this',history:[{role:'user',content:'search the internet for the French Revolution'}]}),'the French Revolution', 'a “this” follow-up continues the explicit public request')
+  assert.equal(priorPublicResearchTopic({message:'summarize this in my syllabus',history:[{role:'user',content:'search the internet for the French Revolution'}]}),'', 'a private request never inherits a public topic')
   assert.equal(correctedPublicTopic({message:'albert eisntein',history:[...history,{role:'assistant',content:'Albert Einstein developed special and general relativity.'},{role:'user',content:'what is photosynthesis?'},{role:'assistant',content:'Photosynthesis converts light into chemical energy.'}]}),'', 'a changed topic is not revived by a later short name')
   assert.equal(priorPublicResearchTopic({message:'no not in edupulse, in the internet',history:[...history,{role:'assistant',content:'Albert Einstein developed special and general relativity.'},{role:'user',content:'what is photosynthesis?'},{role:'assistant',content:'Photosynthesis converts light into chemical energy.'}]}),'', 'a web correction after a topic change does not reuse the old topic')
 })

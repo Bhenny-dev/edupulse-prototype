@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { ApiError, MAX_CHAT_SOURCES, type Identity } from '../../server/contracts.js'
+import { ApiError, type Identity } from '../../server/contracts.js'
+import { MAX_CHAT_SOURCES } from '../lib/chatSources.js'
 import { contentGenerationRequest } from '../lib/systemChatPolicy.js'
 import { scheduledSyllabusDraft } from './draftValidation.js'
 import { draftHarness, type DraftState } from './draftHarness.js'

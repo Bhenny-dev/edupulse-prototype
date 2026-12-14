@@ -5,7 +5,8 @@ import { mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
-import { pageFor } from '../src/agents/operator.js'
+import { pageFor, planOperator } from '../src/agents/operator.js'
+import { coursewareGeneration } from '../src/agents/workTools.js'
 import { parseToolPlan, parseModelJson, conversationWindow } from '../src/agents/skills.js'
 import { registerEditor, currentEditor, applyEditorProposal, syllabusPatch, literalEdit } from '../src/agents/editorTools.js'
 import { conversationCommand, executeConversation, readConversations, conversationRecall, agentMemory, preferenceCandidate, safeMemory } from '../server/domains/conversations.js'
@@ -50,9 +51,36 @@ test('conversational redirects route to the builder and typed plans reject arbit
     'Can you cite 10 of his most valuable contributions?',
     'Who do you mean? Please give a name so I can check the accessible EduPulse records first.',
   ])
+  // A short "this" instruction continues the previous turn instead of becoming a
+  // context-free request once the relevance window is applied.
+  const continued=conversationWindow([
+    {role:'user',content:'Create learning materials based on the course outline in my uploaded syllabus'},
+    {role:'assistant',content:'Draft: explain variables with a worked example.'},
+  ],14000,'generate me this')
+  assert.deepEqual(continued.history.map(turn=>turn.content),[
+    'Create learning materials based on the course outline in my uploaded syllabus',
+    'Draft: explain variables with a worked example.',
+  ])
+  // A longer follow-up ("explain ... a little more") also keeps the prior exchange.
+  const elaborated=conversationWindow([
+    {role:'user',content:'How do you decide which example helps me?'},
+    {role:'assistant',content:'Let us choose one useful example together.'},
+  ],14000,'Can you explain your approach a little more?')
+  assert.deepEqual(elaborated.history.map(turn=>turn.content),[
+    'How do you decide which example helps me?',
+    'Let us choose one useful example together.',
+  ])
 })
-test('quick replies never absorb real tasks and buddy achievements come only from session events',()=>{
-  assert.ok(quickReply('Hello!'))
+test('a week of courseware is a courseware card, not a syllabus field draft',()=>{
+  const catalog=[{code:'IT 102',title:'Computer Programming 1',description:'',outcomes:[],yearLevel:1,syllabus:null,yours:true}]
+  assert.equal(coursewareGeneration('Generate week 2 materials for IT 102'),true)
+  assert.equal(coursewareGeneration('Generate a reading list of references for week 2'),false,'references are not courseware')
+  assert.equal(coursewareGeneration('Revise the program outcomes to emphasize worked examples'),false,'an edit without a week or material word is not a new week')
+  const plan=planOperator({message:'Generate week 2 materials for IT 102',role:'instructor',catalog})
+  assert.deepEqual(plan.proposals,[{type:'generate-week',courseCode:'IT 102',week:2,request:'Generate week 2 materials for IT 102'}])
+  assert.equal(plan.chat,false)
+})
+test('quick replies never absorb real tasks and buddy achievements come only from session events',()=>{  assert.ok(quickReply('Hello!'))
   for(const text of ['Hello, delete my syllabus','Hi I am feeling hopeless','Thanks, now explain this PDF','What are my grades?']) assert.equal(quickReply(text),null)
   assert.match(buddyReply('ro','What have you accomplished?',[]).text,/haven’t recorded/)
   assert.equal(buddyReply('ro','Open my syllabus builder',[]).handoff,'pip')
