@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+﻿import { test, expect } from '@playwright/test'
 import { componentBuilder, focusComponent, exampleFieldModel, fileTransfer } from '../pulse-component-fixture'
 import { researchMethodsDraft } from '../syllabus-draft-fixture'
 
@@ -56,7 +56,7 @@ test('files drop onto the closed mascot or chat without sending, while invalid b
   await expect(pulse.locator('.connected-pulse-message.from-user')).toHaveCount(0)
   const tooMany = await fileTransfer(page, [{ name: 'third.txt', text: 'Third file' }, { name: 'fourth.txt', text: 'Fourth file' }, { name: 'fifth.txt', text: 'Fifth file' }])
   await pulse.dispatchEvent('drop', { dataTransfer: tooMany })
-  await expect(pulse.getByRole('alert')).toContainText('up to four files')
+  await expect(pulse.getByRole('alert')).toContainText('up to 4 files')
   await expect(pulse.locator('.connected-pulse-attachments li')).toHaveCount(2)
   // A readable and an unreadable file together: the readable one is kept and the other is named.
   const mixed = await fileTransfer(page, [{ name: 'third.txt', text: 'Sampling methods decide which participants are studied and how far the findings can be generalized to the population.' }, { name: 'unsupported.exe', text: 'Unsupported reference' }])
