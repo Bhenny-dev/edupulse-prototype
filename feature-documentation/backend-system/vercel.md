@@ -1,5 +1,9 @@
 # Vercel configuration
 
+## Second-pass course workflow and hosted-only AI — 22 December 2026
+
+Remote `main` commit `e06dc3415dbd1f5079d4256c76451e30886d7534` deployed from the remote archive as `dpl_4eU5NHmVSRE1fKuQQkbwH9gsDqmY`. Vercel reported **Ready** and assigned the canonical alias `edupulse-prototype.vercel.app`. The canonical home and `/api/ai?action=health` both returned HTTP 200; health reports version `0.4.0`, `provider: none`, `ready: false`, so no hosted provider is connected and live inference is unavailable. The clean-worktree linked migration review listed only `20261213065108_retire_ollama_provider.sql`; it was applied and confirmed before this deployment. No Vercel project settings, environment variables or billing were changed. Full verification limits and local-model cleanup status are in the [second-pass validation](../versions/2026-12-08-second-pass-audit/validation/results.md) and [hosted-generation record](../versions/2026-12-12-hosted-generation/validation/results.md).
+
 ## Bounded operator requests, 7 November 2026
 
 The configured `api/ai.ts` maximum duration remains 120 seconds. Whole-syllabus/outline drafting is split across requests: research initializes the task, then one harness stage runs per step. The operator adapter starts an 85-second signal before body intake and the handler caps model work at 70 seconds; existing bounded lease cleanup can finish before the platform cutoff. Response errors retain typed timeout/network categories. No new environment variable, deployment-duration increase, background worker or database migration is required. [ADR-003](decisions/003-bounded-syllabus-drafting.md) and the [release validation](../versions/2026-11-07-bounded-syllabus-drafting/validation/results.md) separate local/synthetic checks from hosted and live-provider evidence.
