@@ -2,7 +2,7 @@
 
 ## On-device inference retirement — 12 December 2026
 
-EduPulse no longer runs OCR, embedding or semantic-reranking models. Searchable document text is extracted deterministically, and active private-source search uses PostgreSQL full-text/keyword matching. Older migrations, nullable embedding columns, the vector extension and historical rows remain documented for compatibility; this application does not produce, refresh or query those vectors. The forward `20261213065108_retire_ollama_provider.sql` migration retires Ollama credentials/provider values, not the retained academic or source records. Apply it only through the reviewed production migration process.
+EduPulse no longer runs OCR, embedding or semantic-reranking models. Searchable document text is extracted deterministically, and active private-source search uses PostgreSQL full-text/keyword matching. Older migrations, nullable embedding columns, the vector extension and historical rows remain documented for compatibility; this application does not produce, refresh or query those vectors. The forward `20261213065108_retire_ollama_provider.sql` migration retires saved Ollama credentials/provider values and legacy vector-search RPCs, not retained source/vector records. It was applied after the full linked dry-run list matched the single migration in pushed commit `bf5fe664`.
 
 ## Private teaching attachments - 14 November 2026
 
@@ -58,6 +58,7 @@ The shared-record API currently bounds each table response to 1,000 authorized r
 | 20261024065254 | `request_leases` | Atomic authenticated AI concurrency/rate leases across hosted instances |
 | 20261024071459 | `academic_record_labels` | Retained student email labels for authorized result views |
 | 20261024073036 | `academic_lint_cleanup` | Remove a redundant grading loop variable; linked SQL lint passes |
+| 20261213065108 | `retire_ollama_provider` | Delete saved Ollama provider rows, constrain hosted-provider values, remove historical vector-search RPCs and make new ingestion keyword-only while retaining legacy vector records |
 
 The SQL files are in `edupulse-app/supabase/migrations/`. Apply new ones in order with `supabase db push` or the SQL Editor, then run both advisors.
 
@@ -406,4 +407,4 @@ Migration `20261203143123_label_seeded_practice.sql` adds one sample marker per 
 
 ## Hosted generation provider retirement - 12 December 2026
 
-Migration `20261213065108_retire_ollama_provider.sql` removes saved `ollama` provider rows (including their encrypted credentials), replaces the provider check constraint with the hosted-provider allowlist and makes new source ingestion keyword-only by accepting `search_method` and nullable vectors. Existing source vector data is retained; no new vectors are produced or queried. Account ownership, provider encryption, hosted connections and course data remain. `tests/provider-retirement-migration.test.ts` verifies provider retirement, old-vector preservation and new keyword-only rows in isolated PGlite. This migration is not yet applied to production; follow the clean-worktree dry-run and pending-list comparison in [the Vercel runbook](vercel.md) before applying it.
+Migration `20261213065108_retire_ollama_provider.sql` removes saved `ollama` provider rows (including their encrypted credentials), replaces the provider check constraint with the hosted-provider allowlist and makes new source ingestion keyword-only by accepting `search_method` and nullable vectors. Existing source vector data is retained; no new vectors are produced or queried. Account ownership, provider encryption, hosted connections and course data remain. `tests/provider-retirement-migration.test.ts` verifies provider retirement, old-vector preservation and new keyword-only rows in isolated PGlite. The linked dry run on the clean worktree at `bf5fe664` listed only this migration; it is applied and verified in the linked migration history.

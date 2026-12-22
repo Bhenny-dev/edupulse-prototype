@@ -17,4 +17,4 @@ The final integrated release gates passed on 22 December: `npm run verify` passe
 
 ## Database and deployment
 
-The Ollama cleanup migration is not applied. Before any production write, use a clean worktree of the reviewed remote commit, run the linked dry-run, compare its full pending migration list to that commit, then apply only the reviewed migration list. Production deployment and Ready verification follow `feature-documentation/backend-system/vercel.md` after the release gates pass.
+From a clean worktree at pushed commit `bf5fe66459ec1b52b1221966a89222e8ee063a65`, `npx --yes supabase db push --linked --dry-run` listed exactly `20261213065108_retire_ollama_provider.sql`. The file was verified in that commit and only that migration was applied. A subsequent `supabase migration list --linked` showed the migration on both local and remote sides. Vercel deployment has not started: the documented `.data/vercel-auth` school-account session expired, and the CLI device sign-in is waiting for the owner to authorize it. No credentials, project settings or billing were changed.
