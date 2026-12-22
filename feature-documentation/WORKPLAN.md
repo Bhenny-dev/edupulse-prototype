@@ -1,5 +1,9 @@
 # Execution plan
 
+## 12 December 2026: hosted generation only
+
+The owner directs EduPulse to stop using all on-device AI models because the laptop cannot run them. This supersedes the Ollama/browser-generation and OCR/embedding/reranking items below: retain hosted provider connections and source-grounded generation, remove local inference runtimes and download controls, clear legacy browser model data, and remove saved Ollama connections by forward migration. Keep deterministic extraction for searchable documents and PostgreSQL full-text/keyword retrieval; image-only and textless documents require a searchable copy. Implementation and validation status are in [the all-model-retirement record](versions/2026-12-12-hosted-generation/README.md).
+
 ## 18 November 2026: core flow workspace
 
 The Dean / Program Coordinator -> Instructor -> Student flow now has its own plan, audit and progress log: [CORE-FLOW-WORKSPACE.md](CORE-FLOW-WORKSPACE.md). Goals there are built, tested, pushed and migrated one at a time.
@@ -31,7 +35,7 @@ User request: LangChain/LangGraph agentic workflow with named agents; real docum
 
 Constraints found: 8 GB RAM, ~2 GB free disk, Ollama installed but optional, Vercel has no generation key or Ollama. FR-CW-18/NFR-AI-08 forbid plagiarism/integrity scoring, so comparison means alignment and coverage, never authorship detection. NFR-USE-03 still forbids user-facing retrieval tuning. CHED's site blocks automated download; evaluation uses openly licensed Wikipedia PDFs (CC BY-SA 4.0) and the project's own specifications.
 
-- [x] Free in-process models: all-MiniLM-L6-v2 embeddings and ms-marco-MiniLM cross-encoder via onnxruntime-web (WASM), pinned revisions with SHA-256 checks; no API key, works locally and on Vercel.
+- [x] Historical v0.4.0 local-model implementation: all-MiniLM-L6-v2 embeddings and ms-marco-MiniLM cross-encoder via onnxruntime-web (WASM). Retired by the 12 December 2026 owner correction above; current retrieval uses deterministic PostgreSQL full-text/keyword search.
 - [x] Ingestion pipeline as a LangChain runnable sequence: type sniffing, sandboxed extraction (PDF, DOCX, PPTX, HTML, TXT/MD/CSV) in a resource-limited worker with an empty environment, zip-bomb and page caps, cleaning, quality and prompt-injection evaluation, structure-aware chunking with page/section metadata.
 - [x] Vector database: pgvector HNSW + Postgres full-text index (local PGlite and an additive Supabase migration), hybrid search fused with reciprocal rank fusion, cross-encoder reranking and diversity selection.
 - [x] LangGraph multi-agent workflow with named agents (Planner, Researcher ×N in parallel, Ranker, Writer, Verifier, Corrector, Comparator, Librarian) and a visible agent trace.
@@ -70,7 +74,7 @@ The user's correction takes precedence over earlier restrictions on provider/mod
 - [x] Test drag/click distinction, touch/keyboard/reduced motion, guided completion, provider isolation/model discovery, general generation without retrieved sources, cancellation and failures.
 - [x] Run lint, typecheck, meaningful tests, browser checks, build, deployment checks and live inference; publish a versioned requirement-to-evidence snapshot, push and verify production. Shipped as part of v0.4.0 (no separate v0.3.0 release); see the v0.4.0 validation record for the GitHub Actions billing lock.
 
-No new administrative workflows are part of this correction. Existing offline approval and instructor review requirements remain. Hosted APIs require the user's own eligible provider key; browser/local inference provides the no-API-fee option. Model capabilities and hardware limits must be stated accurately.
+No new administrative workflows are part of this correction. Existing offline approval and instructor review requirements remain. Hosted APIs require the user's own eligible provider key; local inference is no longer available. State provider capabilities and usage costs accurately.
 
 ## Initial compatibility findings (historical)
 

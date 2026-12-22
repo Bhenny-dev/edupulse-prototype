@@ -2,11 +2,10 @@ import { Spinner } from '../ui/LoadingFeedback'
 import { useEffect, useMemo, useState } from 'react'
 import { Check, ChevronDown, Loader2, Plus, Sparkles } from 'lucide-react'
 import { aiRequest } from '../../lib/aiClient'
-import { setAiPreference, stopBrowserAI } from '../../lib/browserAI'
 import { recordAudit } from '../../lib/audit'
 import { useAI } from '../../context/AIContext'
 
-const NAMES = { ollama: 'Ollama', gemini: 'Google Gemini', groq: 'Groq', openrouter: 'OpenRouter', huggingface: 'Hugging Face', openai: 'OpenAI', anthropic: 'Claude (Anthropic)', deepseek: 'DeepSeek', hermes: 'Hermes (Nous Portal)' }
+const NAMES = { gemini: 'Google Gemini', groq: 'Groq', openrouter: 'OpenRouter', huggingface: 'Hugging Face', openai: 'OpenAI', anthropic: 'Claude (Anthropic)', deepseek: 'DeepSeek', hermes: 'Hermes (Nous Portal)' }
 const providerName = provider => NAMES[provider] || provider
 
 /**
@@ -26,8 +25,7 @@ export default function PulseModelPicker({ open, disabled, user, onToggle, onClo
       .catch(failure => { if (!controller.signal.aborted) setData(previous => ({ ...previous, loading: false, error: failure.message })) })
     return () => controller.abort()
   }, [open, ai.connectionRevision])
-  const onDevice = ai.preference === 'browser'
-  const active = !onDevice ? data.connection : null
+  const active = data.connection
   const models = useMemo(() => {
     const wanted = filter.trim().toLowerCase()
     return data.models.filter(model => !wanted || `${model.name} ${model.id}`.toLowerCase().includes(wanted)).slice(0, 60)
@@ -38,7 +36,6 @@ export default function PulseModelPicker({ open, disabled, user, onToggle, onClo
     setBusy(model || provider); setData(previous => ({ ...previous, error: '' }))
     try {
       const result = await aiRequest('providers', 'POST', { provider, ...(model ? { model } : {}), ...(provider === 'anthropic' ? { workspaceId: (model ? data.connection : saved)?.workspaceId || '' } : {}) })
-      setAiPreference('server'); stopBrowserAI()
       void recordAudit(user, 'ai_connection', 'success', provider)
       setData(previous => ({ ...previous, connection: result.connection, models: result.models || [], connections: previous.connections.map(item => item.provider === provider ? { ...item, ...result.connection, active: true } : { ...item, active: false }) }))
       await ai.refresh().catch(() => {})
@@ -54,10 +51,9 @@ export default function PulseModelPicker({ open, disabled, user, onToggle, onClo
     </button>
     {open && <div className="pulse-popover pulse-model-menu" role="dialog" aria-label="AI provider and model">
       <strong>AI provider and model</strong>
-      {onDevice && <p className="pulse-popover-note">Pulse is using the on-device model. Choose a saved provider below to switch.</p>}
       {data.loading && <p className="pulse-popover-note" role="status"><Loader2 size={13} className="pulse-spin" aria-hidden="true" /> Loading your saved connections...</p>}
       {data.connections.length > 0 && <section aria-label="Saved providers"><small>Saved providers</small>
-        {data.connections.map(item => { const current = item.active && !onDevice; return <button aria-busy={Boolean(busy === item.provider)} key={item.provider} type="button" className="pulse-popover-item" aria-pressed={current} disabled={Boolean(busy)} onClick={() => current ? onClose() : void choose(item.provider)}>
+        {data.connections.map(item => { const current = item.active; return <button aria-busy={Boolean(busy === item.provider)} key={item.provider} type="button" className="pulse-popover-item" aria-pressed={current} disabled={Boolean(busy)} onClick={() => current ? onClose() : void choose(item.provider)}>
           <span>{providerName(item.provider)}</span><small>{Boolean(busy === item.provider) && <Spinner />}{busy === item.provider ? 'Switching...' : item.model}</small>{current && <Check size={14} aria-label="Active" />}
         </button> })}
       </section>}

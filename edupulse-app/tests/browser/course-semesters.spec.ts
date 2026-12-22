@@ -4,6 +4,22 @@ import {instructorCourseUI} from '../instructor-course-fixture'
 
 for(const role of ['dean','associate_dean'])test(`${role} uses one semester across pages and hides completed-semester actions`,async({page},info)=>{
  const fixture=await deanManagementUI(page,role)
+ if(role==='associate_dean'){
+  await page.goto('/#/dashboard?tab=loads')
+  const select=page.getByLabel('Academic term',{exact:true})
+  await select.selectOption('2026-2027|2nd Semester')
+  await expect(select).toHaveValue('2026-2027|2nd Semester')
+  await expect(page).toHaveURL(/term=2026-2027/)
+  await page.goto('/#/records?tab=courses&term=2026-2027%7C2nd%20Semester')
+  await expect(page.getByLabel('Academic term',{exact:true})).toHaveValue('2026-2027|2nd Semester')
+  await expect(page.getByRole('button',{name:'Add Course',exact:true})).toHaveCount(0)
+  await expect(page.getByRole('button',{name:/Course actions for/})).toHaveCount(0)
+  await page.goto('/#/dashboard?tab=loads&term=2026-2027%7C2nd%20Semester')
+  await page.reload()
+  await expect(page.getByLabel('Academic term',{exact:true})).toHaveValue('2026-2027|2nd Semester')
+  expect(fixture.commands).toHaveLength(0)
+  return
+ }
  await page.goto('/#/records')
  await page.getByLabel('Academic term',{exact:true}).selectOption('2026-2027|2nd Semester')
  await page.getByRole('button',{name:'Add Course',exact:true}).click()
@@ -44,7 +60,7 @@ test('an assigned instructor confirms individual directory students in an existi
   fixture.setWorkspace({...fixture.getWorkspace(),registrations:[{id:'confirmed',assignmentKey:input.assignment,academicYear:'2026-2027',semester:'1st Semester',courseCode:'IT 201',blockSection:input.block,status:'active',uploadedBy:parent.data.InstructorID,students:[{StudentID:student.student_number,Name:student.full_name,Email:student.email,YearLevel:'2'}]}]})
   return route.fulfill({json:{students:1,key:'confirmed-class'}})
  })
- await page.goto('/#/courseware')
+ await page.goto('/#/dashboard')
  await page.locator('.instructor-course-card').filter({hasText:'IT 201'}).click()
  await page.getByRole('button',{name:'Class List',exact:true}).click()
  await page.getByRole('button',{name:'Add students',exact:true}).click()

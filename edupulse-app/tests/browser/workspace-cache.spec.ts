@@ -1,61 +1,145 @@
 import {test,expect} from '@playwright/test'
 import {automaticRecordsUI} from '../automatic-records-fixture'
-import {unifiedCoursewareUI} from '../courseware-unified-fixture'
+import {instructorCourseUI} from '../instructor-course-fixture'
 import {restorationUI} from '../role-restoration-fixture'
 
-async function nav(page:any,name:string){if(await page.getByRole('button',{name:'Open menu',exact:true}).isVisible())await page.getByRole('button',{name:'Open menu',exact:true}).click();await page.getByRole('link',{name,exact:true}).click()}
-test('instructor reader, selected course and slide survive route return and focus without a workspace read',async({page})=>{
-  await page.clock.install();await unifiedCoursewareUI(page)
-  let reads=0;page.on('request',r=>{if(new URL(r.url()).searchParams.get('action')==='workspace'&&r.method()==='GET')reads++})
-  await page.goto('/#/courseware?course=baseline-syllabus&week=1')
-  await page.locator('[data-content-id="unified-material"]').getByRole('button',{name:'Actions for Variables lesson',exact:true}).click()
-  await page.getByRole('menuitem',{name:'View presentation',exact:true}).click();await page.getByRole('button',{name:'Next slide',exact:true}).click();await expect(page.locator('.pres-topbar-counter')).toHaveText('2 / 2')
-  const before=reads;await page.clock.fastForward(601000);await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('online'));document.dispatchEvent(new Event('visibilitychange'))})
-  expect(reads).toBe(before);await expect(page.locator('.pres-topbar-counter')).toHaveText('2 / 2')
-  await nav(page,'Dashboard');await nav(page,'Course');await expect(page.locator('.pres-topbar-counter')).toHaveText('2 / 2');expect(reads).toBe(before)
+async function openInstructorClass(page:any){
+ await page.goto('/#/dashboard')
+ const opener=page.getByRole('button',{name:'Open course IT 102 - BSIT-1A',exact:true})
+ await expect(opener).toBeVisible()
+ await opener.click()
+ const course=page.getByRole('dialog',{name:/IT 102/})
+ await expect(course).toBeVisible()
+ return course
+}
+
+async function openInstructorLesson(page:any){
+ const week=page.getByRole('region',{name:'Week 1',exact:true})
+ const topic=week.getByRole('region',{name:'Variables and named values',exact:true})
+ await topic.getByRole('button',{name:/^Open topic Variables and named values/}).click()
+ const topicReader=page.getByRole('dialog',{name:'Variables and named values',exact:true})
+ await expect(topicReader).toBeVisible()
+ const lesson=topicReader.getByRole('button',{name:'Open Variables lesson',exact:true})
+ await expect(lesson).toBeVisible()
+ await lesson.click()
+ const reader=page.getByRole('dialog',{name:'Variables lesson',exact:true})
+ await expect(reader).toContainText('A variable stores a value.')
+ return reader
+}
+
+async function openStudentMaterial(page:any,courseId:string){
+ await page.goto(`/#/dashboard?course=${courseId}&studentTab=stream`)
+ const course=page.getByRole('dialog',{name:/IT 102/})
+ const week=course.getByRole('region',{name:'Week 1',exact:true})
+ await week.getByRole('button',{name:/^Open topic/}).first().click()
+ await page.getByRole('button',{name:'Open material',exact:true}).click()
+ const reader=page.getByRole('dialog',{name:'Variables lesson',exact:true})
+ await expect(reader).toBeVisible()
+ return {course,reader}
+}
+
+test('instructor reader restores when returning to the assigned class and foreground events do not reload workspace',async({page})=>{
+ const fixture=await instructorCourseUI(page)
+ fixture.records.courses[0].outline=fixture.syllabus.courseOutline
+ await page.clock.install()
+ let reads=0;page.on('request',request=>{if(new URL(request.url()).searchParams.get('action')==='workspace'&&request.method()==='GET')reads++})
+ await openInstructorClass(page)
+ let reader=await openInstructorLesson(page)
+ const before=reads
+ await page.clock.fastForward(601000)
+ await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('online'));document.dispatchEvent(new Event('visibilitychange'))})
+ expect(reads).toBe(before)
+ await expect(reader).toContainText('A variable stores a value.')
+
+ // Back closes the class page; reopening the same assigned class restores its reader hint.
+ await page.goBack()
+ await expect(page.getByRole('dialog',{name:/IT 102/})).toHaveCount(0)
+ await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible()
+ await page.getByRole('button',{name:'Open course IT 102 - BSIT-1A',exact:true}).click()
+ reader=page.getByRole('dialog',{name:'Variables lesson',exact:true})
+ await expect(reader).toContainText('A variable stores a value.')
+ expect(fixture.forbidden).toEqual([])
 })
-test('student reader return restores presentation without recording another material open',async({page})=>{
-  await restorationUI(page,'student');let opens=0
-  page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('action=academic')&&r.postDataJSON()?.operation==='open')opens++})
-  await page.goto('/#/courseware');await page.getByRole('button',{name:'Open material',exact:true}).click();await page.getByRole('button',{name:'Presentation',exact:true}).click();await page.getByRole('button',{name:'Next slide',exact:true}).click()
-  const counter=await page.locator('.pres-topbar-counter').textContent();await nav(page,'Dashboard');await nav(page,'My Courses');await expect(page.locator('.pres-topbar-counter')).toHaveText(counter!);expect(opens).toBe(1)
-  await page.getByRole('button',{name:'Close material',exact:true}).click();await nav(page,'Dashboard');await nav(page,'My Courses');await expect(page.getByRole('region',{name:'Opened courseware'})).toHaveCount(0)
+
+test('hard reload restores instructor presentation mode and slide without generating, publishing or saving',async({page})=>{
+ const fixture=await instructorCourseUI(page)
+ fixture.records.courses[0].outline=fixture.syllabus.courseOutline
+ const writes:string[]=[]
+ page.on('request',request=>{
+  const url=new URL(request.url()),action=url.searchParams.get('action')
+  if(request.method()==='PUT'&&action==='workspace')writes.push('workspace')
+  if(request.method()==='POST'&&['academic','courseware','operator','chat','provider-test'].includes(action||''))writes.push(action||'')
+ })
+ await openInstructorClass(page)
+ const reader=await openInstructorLesson(page)
+ await reader.getByRole('button',{name:'Presentation',exact:true}).click()
+ await reader.getByRole('button',{name:'Next slide',exact:true}).click()
+ await expect(page.locator('.pres-topbar-counter')).toHaveText('2 / 2')
+ const address=new URL(page.url()).hash
+ expect(address).toContain('course=')
+ await page.reload()
+ const restoredReader=page.getByRole('dialog',{name:'Variables lesson',exact:true})
+ await expect(restoredReader.getByRole('button',{name:'Presentation',exact:true})).toHaveAttribute('aria-pressed','true')
+ await expect(page.locator('.pres-topbar-counter')).toHaveText('2 / 2')
+ await expect(restoredReader).toContainText('A variable stores a value.')
+ expect(new URL(page.url()).hash).toBe(address)
+ expect(writes).toEqual([])
+ expect(fixture.forbidden).toEqual([])
 })
+
+test('student reader back and forward restores Presentation without recording another material open',async({page})=>{
+ const fixture=await restorationUI(page,'student'),operations:string[]=[]
+ const courseId=fixture.records.courses[0].id
+ page.on('request',request=>{
+  if(request.method()==='POST'&&request.url().includes('action=academic')){
+   const operation=request.postDataJSON()?.operation
+   if(operation)operations.push(operation)
+  }
+ })
+ const {course,reader}=await openStudentMaterial(page,courseId)
+ await reader.getByRole('button',{name:'Presentation',exact:true}).click()
+ await reader.getByRole('button',{name:'Next slide',exact:true}).click()
+ const counter=await page.locator('.pres-topbar-counter').textContent()
+ expect(counter).toBe('2 / 3')
+ expect(operations.filter(operation=>operation==='open')).toHaveLength(1)
+
+ await page.goBack()
+ await expect(page.getByRole('dialog',{name:'Variables lesson',exact:true})).toHaveCount(0)
+ const topic=page.getByRole('dialog',{name:'Variables',exact:true})
+ await expect(topic.getByRole('navigation',{name:'Topic sections'})).toBeVisible()
+ await expect(topic.getByRole('button',{name:'Open material',exact:true})).toBeVisible()
+ await page.goForward()
+ const restored=page.getByRole('dialog',{name:'Variables lesson',exact:true})
+ await expect(restored).toBeVisible()
+ await expect(page.locator('.pres-topbar-counter')).toHaveText(counter!)
+ expect(operations.filter(operation=>operation==='open')).toHaveLength(1)
+})
+
+test('hard reload restores the current student reader and slide without another access or attempt',async({page})=>{
+ const fixture=await restorationUI(page,'student'),operations:string[]=[]
+ const courseId=fixture.records.courses[0].id
+ page.on('request',request=>{
+  if(request.method()==='POST'&&request.url().includes('action=academic')){
+   const operation=request.postDataJSON()?.operation
+   if(operation)operations.push(operation)
+  }
+ })
+ const {reader}=await openStudentMaterial(page,courseId)
+ await reader.getByRole('button',{name:'Presentation',exact:true}).click()
+ await reader.getByRole('button',{name:'Next slide',exact:true}).click()
+ const counter=await page.locator('.pres-topbar-counter').textContent()
+ expect(operations.filter(operation=>operation==='open')).toHaveLength(1)
+ operations.length=0
+ await page.reload()
+ const restored=page.getByRole('dialog',{name:'Variables lesson',exact:true})
+ await expect(restored).toBeVisible()
+ await expect(page.locator('.pres-topbar-counter')).toHaveText(counter!)
+ expect(operations.filter(operation=>['open','start','respond','submit'].includes(operation))).toEqual([])
+})
+
 test('Settings manual refresh revalidates data without business commands or writes',async({page})=>{
-  const fixture=await automaticRecordsUI(page);await page.goto('/#/settings?tab=privacy')
-  await expect(page.getByRole('button',{name:'Refresh workspace and records',exact:true})).toBeEnabled()
-  const before=fixture.counts().gets;await page.getByRole('button',{name:'Refresh workspace and records',exact:true}).click();await expect.poll(()=>fixture.counts().gets).toBeGreaterThan(before)
-  expect(fixture.counts().puts).toBe(0);expect(fixture.counts().business).toBe(0)
-})
-
-test('hard reload restores a course reader and slide without generating or publishing',async({page})=>{
-  await unifiedCoursewareUI(page)
-  const actions:string[]=[]
-  page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/api/ai?'))actions.push(new URL(r.url()).searchParams.get('action')||'')})
-  await page.goto('/#/courseware?course=baseline-syllabus&week=1')
-  await page.locator('[data-content-id="unified-material"]').getByRole('button',{name:'Actions for Variables lesson',exact:true}).click()
-  await page.getByRole('menuitem',{name:'View presentation',exact:true}).click()
-  await page.getByRole('button',{name:'Next slide',exact:true}).click()
-  await expect(page.locator('.pres-topbar-counter')).toHaveText('2 / 2')
-  actions.length=0
-  await page.reload()
-  await expect(page.locator('.pres-topbar-counter')).toHaveText('2 / 2')
-  expect(new URL(page.url()).hash).toBe('#/courseware?course=baseline-syllabus&week=1')
-  expect(actions.filter(action=>['courseware','operator','chat','provider-test'].includes(action))).toEqual([])
-})
-
-test('hard reload restores a student reader without another access or attempt',async({page})=>{
-  await restorationUI(page,'student')
-  const operations:string[]=[]
-  page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('action=academic'))operations.push(r.postDataJSON()?.operation)})
-  await page.goto('/#/courseware')
-  await page.getByRole('button',{name:'Open material',exact:true}).click()
-  await page.getByRole('button',{name:'Presentation',exact:true}).click()
-  await page.getByRole('button',{name:'Next slide',exact:true}).click()
-  const counter=await page.locator('.pres-topbar-counter').textContent()
-  expect(operations.filter(op=>op==='open')).toHaveLength(1)
-  operations.length=0
-  await page.reload()
-  await expect(page.locator('.pres-topbar-counter')).toHaveText(counter!)
-  expect(operations.filter(op=>['open','start','respond','submit'].includes(op))).toEqual([])
+ const fixture=await automaticRecordsUI(page);await page.goto('/#/settings?tab=privacy')
+ await expect(page.getByRole('button',{name:'Refresh workspace and records',exact:true})).toBeEnabled()
+ const before=fixture.counts().gets;await page.getByRole('button',{name:'Refresh workspace and records',exact:true}).click();await expect.poll(()=>fixture.counts().gets).toBeGreaterThan(before)
+ expect(fixture.counts().puts).toBe(0);expect(fixture.counts().business).toBe(0)
 })

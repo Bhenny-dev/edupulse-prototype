@@ -10,18 +10,16 @@
 .syllabus-source-list>li{display:flex;gap:16px;justify-content:space-between;align-items:start;padding:16px 0;border-bottom:1px solid var(--gray-200)}
 .syllabus-source-description{display:flex;flex-direction:column;gap:5px;min-width:0;overflow-wrap:anywhere}
 .syllabus-source-actions{display:flex;gap:8px;flex-shrink:0;align-items:center}
-.modal-content.retained-source-dialog{width:min(850px,calc(100vw - 24px));max-width:850px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;overflow-wrap:anywhere}
-.retained-source-dialog .modal-header{flex-shrink:0;align-items:flex-start}
-.retained-source-dialog .retained-source-heading{font-size:1.15rem;line-height:1.4;margin:0;min-width:0}
-.retained-source-scroll{min-height:0;overflow:auto;padding:0 4px 8px}
+.retained-source-page{overflow-wrap:anywhere}
+.retained-source-page .page-modal-header h2{font-size:1.15rem;line-height:1.4}
+.retained-source-scroll{min-height:0;overflow:visible;padding:0 4px 8px}
 .retained-source-details{margin-bottom:12px}
 .retained-source-details summary{cursor:pointer;font-size:.875rem;color:var(--gray-600)}
 .retained-source-details p{margin:8px 0}
 .retained-source-text{overflow-wrap:anywhere;padding:16px;max-width:75ch;margin:12px auto;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius-md);font-family:inherit;line-height:1.7}
-.retained-source-dialog .modal-actions{flex-shrink:0;flex-wrap:wrap;margin-top:12px}
-.retained-source-dialog .modal-actions .btn{min-height:44px}
+.retained-source-text .courseware-table th{white-space:nowrap}
 @media(max-width:600px){.syllabus-source-list>li{flex-wrap:wrap}.syllabus-source-actions{margin-left:auto}.syllabus-source-actions button{min-height:44px}.syllabus-sources-toolbar .btn{min-height:44px}}
-@media(max-width:600px){.retained-source-dialog .modal-actions .btn:first-child{width:100%}}
+@media(max-width:600px){.retained-source-page .page-modal-footer .btn:nth-child(1){width:100%}.retained-source-page .page-modal-footer{justify-content:stretch}.retained-source-page .page-modal-footer .btn{flex:1 1 auto}}
 .syllabus-source-candidates { display:grid; gap:8px; margin-top:8px; padding:10px 12px; border:1px solid var(--gray-200); border-radius:var(--radius-md); background:var(--gray-50); }
 .syllabus-source-candidates ul { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
 .syllabus-source-candidates li { display:grid; gap:4px; }

@@ -97,5 +97,13 @@ test('chat source reload stores only bounded source/message/thread IDs and topic
  saveWorkspaceViews(key,new Map<string,unknown>([['pulse-source',hint],['course:s:topic-expanded',new Set(['1:topic'])]]),tab)
  assert.deepEqual(readWorkspaceViews(key,tab).get('pulse-source'),hint)
  assert.deepEqual(readWorkspaceViews(key,tab).get('course:s:topic-expanded'),new Set(['1:topic']))
+ const accountCitation={...hint,returnFocusKey:'pulse-citation:reply:1'}
+ saveWorkspaceViews(key,new Map([['pulse-source',accountCitation]]),tab);assert.deepEqual(readWorkspaceViews(key,tab).get('pulse-source'),accountCitation)
  for(const invalid of [{...hint,text:'private source'},{...hint,sourceId:'x'.repeat(201)},{...hint,command:'publish'}]){saveWorkspaceViews(key,new Map([['pulse-source',invalid]]),tab);assert.equal(readWorkspaceViews(key,tab).size,0)}
+})
+
+test('chat source reload accepts only the stable citation focus reference',()=>{
+ const tab=memory(),key=workspaceViewKey('owner','instructor'),hint={threadId:'thread',messageId:'reply',sourceId:'88888888-8888-4888-8888-888888888888',indexed:true,start:12,end:34,returnFocusKey:'pulse-citation:reply:1'}
+ saveWorkspaceViews(key,new Map([['pulse-source',hint]]),tab);assert.deepEqual(readWorkspaceViews(key,tab).get('pulse-source'),hint)
+ for(const value of [{...hint,returnFocusKey:'pulse-citation:reply:1:extra'},{...hint,returnFocusKey:'x'.repeat(201)},{...hint,response:'private source text'}]){saveWorkspaceViews(key,new Map([['pulse-source',value]]),tab);assert.equal(readWorkspaceViews(key,tab).size,0)}
 })

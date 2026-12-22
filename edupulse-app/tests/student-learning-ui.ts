@@ -33,6 +33,73 @@ export async function studentLearningUI(page:Page,support=false){
  })
  return {store,sets,attempts,commands}
 }
+
+export async function studentMaterialReaderBackScene(page: Page, capture: () => Promise<void> = async () => {}) {
+ await page.emulateMedia({ reducedMotion: 'reduce' })
+ const fixture = await studentLearningUI(page)
+ const material = fixture.store.records.publications.find((item: any) => item.type === 'material')!
+ await page.goto('/#/dashboard')
+ await page.getByRole('button', { name: 'Open IT 102 - BSIT-1A Computer Programming 1', exact: true }).click()
+ const classPage = page.getByRole('dialog', { name: /IT 102/ })
+ await classPage.getByRole('region', { name: 'Week 1', exact: true }).getByRole('button', { name: /^Open topic/ }).click()
+ const opener = page.getByRole('button', { name: 'Open material', exact: true }).first()
+ await opener.click()
+ const reader = page.getByRole('dialog', { name: material.title, exact: true })
+ await expect(reader).toBeVisible()
+ await page.goBack()
+ await expect(reader).toHaveCount(0)
+ await expect(opener).toBeFocused()
+ await capture()
+}
+
+export async function practiceTopicScopeScene(page: Page, capture = async () => {}) {
+ const fixture = await studentLearningUI(page)
+ const { courses, publications } = fixture.store.records
+ const original = publications[0]
+ const topic = (id: string, title: string) => ({ id, contents: [title], ilos: '', assessments: '', activities: '', assessmentTypes: [] })
+ courses[0].outline![0].sections = [topic('variables', 'Variables'), topic('conditionals', 'Conditional expressions')]
+ original.content = { ...original.content, courseTopicId: 'variables' }
+ const secondReading = { ...original, id: '7'.repeat(32), title: 'Worked assignment example' }
+ publications.push(secondReading, {
+  ...original, id: '8'.repeat(32), title: 'Branching lesson', content: { ...original.content, outlineSectionId: 'conditionals', courseTopicId: undefined },
+ }, {
+  ...original, id: '9'.repeat(32), title: 'Future variables reading', release_at: '2099-01-01T00:00:00Z',
+ })
+
+ await page.goto('/#/assessment', { waitUntil: 'domcontentloaded' })
+ await page.getByRole('button', { name: /^Open practice for IT 102/ }).click()
+ await page.getByRole('button', { name: 'Generate your first practice assessment' }).click()
+ const week = page.getByRole('combobox', { name: 'Week', exact: true })
+ const topics = page.getByRole('combobox', { name: 'Topic', exact: true })
+ const materials = page.getByRole('group', { name: 'Teaching materials', exact: true })
+ const generate = page.getByRole('button', { name: 'Generate practice', exact: true })
+ const selectAll = materials.getByRole('button', { name: 'Select all listed materials', exact: true })
+ await week.selectOption('1')
+ await expect(materials.getByRole('checkbox')).toHaveCount(3)
+ await expect(materials.getByRole('checkbox', { name: 'Future variables reading' })).toHaveCount(0)
+ await selectAll.click()
+ await expect(materials.getByRole('checkbox', { checked: true })).toHaveCount(3)
+
+ await topics.selectOption('variables')
+ await expect(materials.getByRole('checkbox', { name: 'Branching lesson' })).toHaveCount(0)
+ await expect(materials.getByRole('checkbox', { checked: true })).toHaveCount(0)
+ await expect(generate).toBeDisabled()
+ await selectAll.click()
+ await expect(materials.getByRole('checkbox', { checked: true })).toHaveCount(2)
+ await capture()
+
+ await materials.getByRole('checkbox', { name: original.title, exact: true }).uncheck()
+ await generate.click()
+ const practice = page.getByRole('dialog', { name: 'Sample advanced practice', exact: true })
+ await expect(practice.getByRole('button', { name: 'Save practice attempt' })).toBeVisible()
+ const generates = () => fixture.commands.filter(command => command.operation === 'customize')
+ expect(generates()).toHaveLength(1)
+ expect(generates()[0].context.materials).toEqual([{ publication: secondReading.id, version: secondReading.source_version }])
+ await page.reload({ waitUntil: 'domcontentloaded' })
+ await expect(practice).toBeVisible()
+ expect(generates()).toHaveLength(1)
+}
+
 export async function adminAssessmentDemoScene(page:Page,shot:()=>Promise<unknown>=async()=>{}){
  const fixture=await studentLearningUI(page,true),records=fixture.store.records
  records.attempts=[];records.sessions=[]
@@ -94,6 +161,11 @@ export async function studentLearningScene(page:Page,shot:((name:string)=>Promis
  await page.getByRole('region',{name:'Your classes'}).getByRole('button',{name:/^Open IT 102 /}).click();await page.reload({waitUntil:'domcontentloaded',timeout:20000});await expect(page.getByRole('button',{name:'Close class and return to Home',exact:true})).toBeVisible();await shot('02-delivered-course')
  await page.getByRole('region',{name:'Week 1',exact:true}).getByRole('button',{name:/^Open topic/}).first().click()
  await page.getByRole('button',{name:'Open material',exact:true}).first().click();await expect(page.getByRole('region',{name:'Opened courseware',exact:true})).toBeVisible();await shot('03-material-reader');await page.keyboard.press('Escape')
+ // Leave the nested reader, topic and class layers explicitly before opening
+ // the separate Practice Assessments route. Reload restoration must not carry
+ // a stale classroom modal over the route change.
+ await page.getByRole('button',{name:'Close topic',exact:true}).click()
+ await page.getByRole('button',{name:'Close class and return to Home',exact:true}).click()
  await practiceSessionScene(page, shot, fixture)
  await page.goto('/#/dashboard');await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible();await expect(page.getByRole('region',{name:'Your classes'})).toContainText('Rowan Sample Instructor')
  await page.goto('/#/performance');await expect(page.getByRole('heading',{name:'Performance',exact:true})).toBeVisible();await shot('08-student-performance')

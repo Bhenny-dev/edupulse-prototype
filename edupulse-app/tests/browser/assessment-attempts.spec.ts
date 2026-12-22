@@ -4,7 +4,7 @@ import { instructorCourseUI } from '../instructor-course-fixture'
 
 test('an instructor answers their own assessment as a student, marked with the answer key and never saved', async ({ page }) => {
   const fixture = await instructorCourseUI(page)
-  await page.goto('/#/courseware')
+  await page.goto('/#/dashboard')
   await page.locator('.instructor-course-card').filter({ hasText: 'IT 102' }).first().click()
   await page.getByRole('button', { name: /^(Weeks and topics|Manage teaching plan)$/ }).click()
   await expect(page.locator('details.instructor-topic').first()).toBeAttached()

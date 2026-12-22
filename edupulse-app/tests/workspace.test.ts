@@ -48,7 +48,7 @@ test('local workspace persists per owner and rejects concurrent stale saves', as
     assert.equal(pdfSaved.data?.syllabi[0].approvedFile?.base64, pdf.toString('base64'))
     await assert.rejects(saveWorkspace(a, { ...pdfData, revision: 3, data: { ...pdfData.data, syllabi: pdfData.data.syllabi.map(item => ({ ...item, approvedFile: { ...item.approvedFile!, name: 'renamed.docx' } })) } }), { code: 'INVALID_ATTACHMENT' })
     await assert.rejects(saveWorkspace(a, { revision: 2, data: { ...empty, registrations: [{ excessive: 'x'.repeat(3_000_000) }] } }), { status: 413 })
-    process.env.AI_LOCAL_MODE = 'true'
+    process.env.LOCAL_WORKSPACE_MODE = 'true'
     const put = await handleRequest(new Request('http://localhost/api/ai?action=workspace', { method: 'PUT', body: JSON.stringify({ revision: 0, data: empty }) }))
     assert.equal(put.status, 200)
     const stale = await handleRequest(new Request('http://localhost/api/ai?action=workspace', { method: 'PUT', body: JSON.stringify({ revision: 0, data: empty }) }))
@@ -64,7 +64,7 @@ test('local workspace persists per owner and rejects concurrent stale saves', as
     assert.equal((await readWorkspace(a)).data?.syllabi[0].id, 'syllabus-a')
     assert.equal(workspaceInput.safeParse({ ...direct, data: { ...direct.data, syllabi: [{ ...direct.data.syllabi[0], approvedFile: undefined }] } }).success, false)
     assert.equal(workspaceInput.safeParse({ ...direct, data: { ...direct.data, syllabi: [{ ...direct.data.syllabi[0], courseOutline: [] }] } }).success, false)
-    delete process.env.AI_LOCAL_MODE
+    delete process.env.LOCAL_WORKSPACE_MODE
     const guest = await handleRequest(new Request('http://localhost/api/ai?action=workspace'))
     assert.deepEqual(await guest.json(), { revision: 0, data: null, updated_at: null, mode: 'preview' })
     const denied = await handleRequest(new Request('http://localhost/api/ai?action=workspace', { method: 'PUT', body: JSON.stringify({ revision: 0, data: empty }) }))

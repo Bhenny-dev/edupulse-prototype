@@ -1,6 +1,6 @@
 # Generate an outline week by week
 
-Select the course in **Course Information**, open Pulse, then ask it to complete the outline. Both connected providers and on-device models use the same validated contract. Each completed week is placed directly in the open draft fields as the next step runs. The placed-week indicator reports progress. Examination slots and completed weeks remain unchanged for completion requests.
+Select the course in **Course Information**, open Pulse, then ask it to complete the outline. The connected hosted provider uses the validated contract. Each completed week is placed directly in the open draft fields as the next step runs. The placed-week indicator reports progress. Examination slots and completed weeks remain unchanged for completion requests.
 
 ![Completed draft fields while generation continues](01-weeks-arrive.png)
 

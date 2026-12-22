@@ -18,7 +18,11 @@ test('a student sees recorded progress on the Home card and inside the class', a
   await expect(card).toContainText('2 of 4 items done')
   await card.getByRole('button',{name:/^Open IT 102 /}).click()
   const course = page.getByRole('dialog',{name:/IT 102/})
-  await expect(course.getByRole('progressbar', { name: 'IT 102 items done' })).toHaveAttribute('value', '2')
+  await course.getByRole('button', { name: 'Performance', exact: true }).click()
+  const performance = course.getByRole('region', { name: 'Course performance', exact: true })
+  await expect(performance.getByRole('progressbar', { name: 'Overall course progress', exact: true })).toBeVisible()
+  await expect(performance.getByRole('progressbar', { name: 'Overall course progress', exact: true })).toHaveAttribute('value', '50')
+  await expect(performance.getByRole('progressbar', { name: 'Overall course progress', exact: true })).toHaveAttribute('max', '100')
 })
 
 test('assessment alerts use server time for due and missed work', async ({ page }) => {

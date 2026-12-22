@@ -2,6 +2,7 @@ import {test,expect,type Page} from '@playwright/test'
 import {ADMIN_VIEW_KEY,ADMIN_ACTOR_ID,adminReloadUI,roleReloadCases} from '../admin-reload-fixture'
 import {accountSupportUI,supportAccounts} from '../account-support-fixture'
 import {ADMIN_PICKER_KEY} from '../../src/lib/adminViewState'
+import {ACADEMIC_CACHE_SCOPE,academicCacheKey} from '../../src/lib/academicSnapshotCache'
 
 type Fixture=Awaited<ReturnType<typeof adminReloadUI>>
 const noReplayedActions=(fixture:Pick<Fixture,'calls'>)=>{
@@ -77,6 +78,120 @@ test('choosing a person records only minimal view hints and restores that choice
   await expect(page.getByRole('button',{name:'Account menu',exact:true})).toHaveAttribute('title',account.name)
   expect(new URL(page.url()).hash).toBe('#/assessment')
   expect(fixture.calls.filter(call=>call.lookupSubject===account.id).length).toBeGreaterThan(0)
+  noReplayedActions(fixture)
+})
+
+test('academic snapshots stay scoped to the verified support subject and remain hidden during verification',async({page})=>{
+  const subjectA=supportAccounts[0],subjectB=supportAccounts[1]
+  const viewA={id:subjectA.id,accountId:ADMIN_ACTOR_ID,supportActor:ADMIN_ACTOR_ID,supportSubject:subjectA.id,role:'student'}
+  const viewB={id:subjectB.id,accountId:ADMIN_ACTOR_ID,supportActor:ADMIN_ACTOR_ID,supportSubject:subjectB.id,role:'student'}
+  const keyA=academicCacheKey(viewA,'student')!,keyB=academicCacheKey(viewB,'student')!
+  expect(keyA).not.toBe(keyB)
+  const snapshot=(courseCode:string)=>({classSchedule:[],announcements:[],classCodes:[],classJoins:[],courses:[{id:courseCode,course_code:courseCode,course_title:`Private ${courseCode}`,academic_year:'2026-2027',semester:'1st Semester',active:true}],assignedCourses:[],publications:[],deliverySchedules:[],enrollments:[],attempts:[],accesses:[],reading:[],sessions:[],institutional:[],faculty:[],events:[],notices:[]})
+  const legacyKey=`edupulse-academic-snapshot:v1:${ADMIN_ACTOR_ID}:student`
+  const legacyData=snapshot('LEGACY-LEAK')
+  const validData=snapshot('AUTHORIZED-B')
+  const fixture=await adminReloadUI(page,'student',{subjectId:subjectB.id})
+  await page.addInitScript(({legacyKey,legacyData,keyA,keyB,validData,scope})=>{
+    sessionStorage.setItem(legacyKey,JSON.stringify({savedAt:Date.now(),data:legacyData}))
+    sessionStorage.setItem(keyA,JSON.stringify({cacheKey:keyA,scope,savedAt:Date.now(),data:{...legacyData,courses:[{...legacyData.courses[0],course_code:'SUBJECT-A-PRIVATE'}]}}))
+    sessionStorage.setItem(keyB,JSON.stringify({cacheKey:keyB,scope,savedAt:Date.now(),data:validData}))
+  },{legacyKey,legacyData,keyA,keyB,validData,scope:ACADEMIC_CACHE_SCOPE})
+  const releaseVerification=fixture.holdResolve()
+  const releaseAcademic=fixture.holdAcademic(subjectB.id)
+  await page.goto('/#/dashboard')
+  await expect(page.getByText('Restoring your session…',{exact:true})).toBeVisible()
+  await expect(page.getByRole('button',{name:/SUBJECT-A-PRIVATE|LEGACY-LEAK|AUTHORIZED-B/})).toHaveCount(0)
+  releaseVerification()
+  await expect(page.getByRole('button',{name:/^Open AUTHORIZED-B/})).toBeVisible()
+  await expect(page.getByRole('button',{name:/SUBJECT-A-PRIVATE|LEGACY-LEAK/})).toHaveCount(0)
+  expect(await page.evaluate(key=>sessionStorage.getItem(key),legacyKey)).toBeNull()
+  expect(fixture.calls.some(call=>call.action==='academic'&&call.subject===subjectB.id)).toBe(true)
+  releaseAcademic()
+})
+
+test('switching between instructors discards a late response from the previous account',async({page})=>{
+  const instructorA=supportAccounts.find(account=>account.name==='Rowan Instructor Demo')!
+  const instructorB={id:'77777777-7777-4777-8777-777777777777',name:'Morgan Instructor Demo',role:'instructor',email:'teacher2@example.invalid',department:'College of IT',program:'BSIT'}
+  const fixture=await adminReloadUI(page,'instructor',{additionalAccounts:[instructorB]})
+  const snapshot=(subject:string,code:string)=>({classSchedule:[],classCodes:[],classJoins:[],courses:[],assignedCourses:[],publications:[],deliverySchedules:[],enrollments:[],attempts:[],accesses:[],reading:[],sessions:[],institutional:[
+    {kind:'loads',record_key:`load:${subject}`,data:{LoadType:'course',CourseCode:code,CourseTitle:`Private ${code}`,InstructorID:subject,TeachingSyllabusID:`syllabus:${subject}`,AcademicYear:'2026-2027',Semester:'1st Semester'}},
+    {kind:'loads',record_key:`load:${subject}|BSIT-1A`,data:{LoadType:'class',ParentLoadKey:`load:${subject}`,CourseCode:code,CourseTitle:`Private ${code}`,InstructorID:subject,AcademicYear:'2026-2027',Semester:'1st Semester',Block:'BSIT-1A'}}
+  ],faculty:[],events:[],notices:[]})
+  const dataA=snapshot(instructorA.id,'LATE-A-COURSE'),dataB=snapshot(instructorB.id,'AUTHORIZED-B-COURSE')
+  fixture.setAcademic(instructorA.id,dataA);fixture.setAcademic(instructorB.id,dataB)
+  const userA={id:instructorA.id,accountId:ADMIN_ACTOR_ID,supportActor:ADMIN_ACTOR_ID,supportSubject:instructorA.id,role:'instructor'}
+  const keyA=academicCacheKey(userA,'instructor')!
+  await page.addInitScript(({key,scope,data})=>sessionStorage.setItem(key,JSON.stringify({cacheKey:key,scope,savedAt:Date.now(),data})),{key:keyA,scope:ACADEMIC_CACHE_SCOPE,data:dataA})
+  // Model a transport that ignores AbortSignal so the prior request can return after the new view.
+  await page.addInitScript(subjectA=>{
+    const state=window as any,realFetch=window.fetch.bind(window)
+    state.__heldAcademicPending=false
+    window.fetch=((input:RequestInfo|URL,init?:RequestInit)=>{
+      const requestUrl=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url,window.location.href)
+      const subject=new Headers(init?.headers).get('X-EduPulse-Subject')
+      if(requestUrl.searchParams.get('action')!=='academic'||subject!==subjectA||state.__heldAcademicRelease)return realFetch(input,init)
+      state.__heldAcademicPending=true
+      return new Promise<Response>((resolve,reject)=>{
+        state.__heldAcademicRelease=async()=>{
+          state.__heldAcademicPending=false
+          state.__heldAcademicRelease=null
+          try{resolve(await realFetch(input,{...init,signal:undefined}))}catch(error){reject(error)}finally{state.__heldAcademicPending=false}
+        }
+      })
+    }) as typeof window.fetch
+  },instructorA.id)
+
+  await page.goto('/#/dashboard',{waitUntil:'domcontentloaded'})
+  await expect(page.getByRole('button',{name:'Account menu',exact:true})).toHaveAttribute('title',instructorA.name)
+  await expect(page.getByRole('button',{name:'Open course LATE-A-COURSE - BSIT-1A',exact:true})).toBeVisible()
+  await expect.poll(()=>page.evaluate(()=>Boolean((window as any).__heldAcademicPending))).toBe(true)
+
+  await page.getByRole('button',{name:'Account menu',exact:true}).click()
+  await page.getByRole('button',{name:'Switch view',exact:true}).click()
+  await page.locator('.popover-content').getByRole('button',{name:/^Instructor\b/}).click()
+  const picker=page.getByRole('dialog',{name:'Choose instructor account',exact:true})
+  await picker.getByRole('button',{name:`View ${instructorB.name}`,exact:true}).click()
+  await expect(page.getByRole('button',{name:'Account menu',exact:true})).toHaveAttribute('title',instructorB.name)
+  await expect(page.getByRole('button',{name:'Open course AUTHORIZED-B-COURSE - BSIT-1A',exact:true})).toBeVisible()
+  await expect(page.getByRole('button',{name:/Open course LATE-A-COURSE/})).toHaveCount(0)
+
+  await page.evaluate(async()=>{await (window as any).__heldAcademicRelease()})
+  await expect.poll(()=>fixture.calls.some(call=>call.action==='academic'&&call.subject===instructorA.id)).toBe(true)
+  await expect(page.getByRole('button',{name:'Open course AUTHORIZED-B-COURSE - BSIT-1A',exact:true})).toBeVisible()
+  await expect(page.getByRole('button',{name:/Open course LATE-A-COURSE/})).toHaveCount(0)
+  await page.getByRole('button',{name:'Open course AUTHORIZED-B-COURSE - BSIT-1A',exact:true}).click()
+  await expect(page.getByRole('dialog',{name:'Class AUTHORIZED-B-COURSE block BSIT-1A',exact:true})).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button',{name:'Account menu',exact:true})).toHaveAttribute('title',instructorB.name)
+  await expect(page.getByRole('dialog',{name:'Class AUTHORIZED-B-COURSE block BSIT-1A',exact:true})).toBeVisible()
+  expect(fixture.calls.filter(call=>call.action==='support'&&call.method==='POST').map(call=>call.operation)).toEqual(['enter'])
+  expect(fixture.calls.filter(call=>call.action==='academic'&&call.method==='POST')).toEqual([])
+})
+
+test('an unavailable Courseware reference stays in the verified Admin instructor view after reload', async ({ page }) => {
+  const instructor = supportAccounts.find(account => account.role === 'instructor')!
+  const fixture = await adminReloadUI(page, 'instructor', { subjectId: instructor.id })
+  fixture.setAcademic(instructor.id, {
+    classSchedule: [], classCodes: [], classJoins: [], courses: [], assignedCourses: [], publications: [], deliverySchedules: [],
+    enrollments: [], attempts: [], accesses: [], reading: [], sessions: [], faculty: [], events: [], notices: [],
+    institutional: [
+      { kind: 'loads', record_key: 'SUPPORT-COURSE', data: { LoadType: 'course', CourseCode: 'SUPPORT-COURSE', InstructorID: instructor.id, AcademicYear: '2026-2027', Semester: '1st Semester' } },
+      { kind: 'loads', record_key: 'SUPPORT-COURSE|BSIT-1A', data: { LoadType: 'class', ParentLoadKey: 'SUPPORT-COURSE', CourseCode: 'SUPPORT-COURSE', InstructorID: instructor.id, AcademicYear: '2026-2027', Semester: '1st Semester', Block: 'BSIT-1A' } },
+    ],
+  })
+
+  await page.goto('/#/courseware?course=UNKNOWN-COURSE')
+  await expect(page.getByRole('button', { name: 'Account menu', exact: true })).toHaveAttribute('title', instructor.name)
+  const unavailable = page.getByRole('dialog', { name: 'Class unavailable' })
+  await expect(unavailable).toContainText('This course is not in your current teaching load.')
+  expect(new URL(page.url()).hash).toBe('#/dashboard?course=UNKNOWN-COURSE')
+  fixture.calls.length = 0
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Account menu', exact: true })).toHaveAttribute('title', instructor.name)
+  await expect(unavailable).toContainText('This course is not in your current teaching load.')
+  expect(new URL(page.url()).hash).toBe('#/dashboard?course=UNKNOWN-COURSE')
+  expect(fixture.calls.filter(call => call.action === 'academic' && call.subject === instructor.id).length).toBeGreaterThan(0)
   noReplayedActions(fixture)
 })
 

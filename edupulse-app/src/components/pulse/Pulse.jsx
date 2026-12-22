@@ -4,11 +4,11 @@ import { downloadMaterialPdf } from '../../utils/pdfExport'
 import { jsonValue } from '../../utils/jsonValue'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { X, Send, Paperclip, Square, Route, Sparkles, MoreHorizontal, History, SquarePen, Plus, Pencil, Copy, Archive, Trash2, ImagePlus, Check } from 'lucide-react'
+import { X, Send, Paperclip, Square, Route, Sparkles, MoreHorizontal, History, SquarePen, Plus, Pencil, Copy, Archive, Trash2, Check } from 'lucide-react'
 import PulseAvatar from './PulseAvatar'
 import { pulse as pulseBus } from './pulseBus'
 import { useAuth } from '../../context/AuthContext'
-import { aiRequest, askPulse, readReferenceFile, CHAT_UPLOAD_ACCEPT, IMAGE_ACCEPT } from '../../lib/aiClient'
+import { aiRequest, askPulse, readReferenceFile, CHAT_UPLOAD_ACCEPT } from '../../lib/aiClient'
 import { requestOperator } from '../../lib/operatorClient'
 import {relatedSyllabi} from '../../agents/relatedSyllabi'
 import {scheduledSyllabusDraft} from '../../agents/draftValidation'
@@ -35,7 +35,9 @@ import { activeSources, focusedSection, focusedFields, sourceContext } from '../
 import { DRAFT_REQUEST, EDIT_REQUEST, ALL_FIELDS, coursewareGeneration, receiptText, workProposal } from '../../agents/workTools'
 import usePulseArchive from './usePulseArchive'
 import PulseHistory from './PulseHistory'
-import PulseSourceDialog, { pulseSourceReference } from './PulseSourceDialog'
+import PulseSourceDialog from './PulseSourceDialog'
+import { pulseSourceReference } from './pulseSourceReference'
+import { coursewareReviewPath, resolveInstructorCoursewarePath } from './coursewareNavigation'
 import { useAI } from '../../context/AIContext'
 import { useWorkspace,useWorkspaceViewState } from '../../context/WorkspaceContext'
 import { useContentStore } from '../../context/ContentStoreContext'
@@ -47,7 +49,7 @@ import { useToast } from '../../context/ToastContext'
 import { generateWeekDraft } from '../../utils/aiCourseware'
 import usePulseInteraction, { DwellHelp, FocusSpotlight } from './usePulseInteraction'
 import usePulseFileDrop from './usePulseFileDrop'
-import { briefText, componentTour, describeTarget, liveStepBody } from './targets'
+import { activePulseZoneElement, briefText, componentTour, describeTarget, liveStepBody } from './targets'
 import AgentAnswer from '../ai/AgentAnswer'
 import PulseAction from './PulseActions'
 import './connected-pulse.css'
@@ -140,16 +142,16 @@ export default function Pulse() {
     setMessages([]); setAttachments([]); setInput(''); setError(''); setBusy(false); setFocus(null); setGuide(null); setEvents(new Set()); setCompleted(false); setOfficeOpen(false); setHistoryOpen(false); setPopover(null); setRenaming(null); setConfirmDelete(false); setGuidanceOpen(false)
   }, [user?.id])
   useEffect(() => {
-    const zone = document.querySelector('[data-pulse-zone]')?.getAttribute('data-pulse-zone') || 'general'
+    const zone = activePulseZoneElement()?.getAttribute('data-pulse-zone') || 'general'
     const next = getAgentForZone(zone, user?.role)
     setAgent(next)
     setFocus(previous => previous?.element?.isConnected && previous.agent?.id === next?.id ? previous : null)
     setGuide(previous => previous?.agentId === next?.id ? previous : null)
-  }, [location.pathname, user?.role])
+  }, [location.pathname, location.search, user?.role])
   useEffect(() => {
     if (!pendingGuide || location.pathname !== pendingGuide.split('?')[0]) return
     const frame = requestAnimationFrame(() => {
-      const zone = document.querySelector('[data-pulse-zone]')?.getAttribute('data-pulse-zone') || 'general'
+      const zone = activePulseZoneElement()?.getAttribute('data-pulse-zone') || 'general'
       const selected = getAgentForZone(zone, user?.role)
       const intent = intentsForRole(selected, user?.role).find(item => item.key === 'walkthrough') || intentsForRole(selected, user?.role)[0]
       if (selected && intent) { setAgent(selected); setGuide(prepareIntent(selected, intent, user)); setStepIndex(0); setCompleted(false); setEvents(new Set()); setPendingGuide(null) }
@@ -338,8 +340,10 @@ export default function Pulse() {
     setMessages(previous => [...previous, { id: crypto.randomUUID(), from: 'pulse', mode: 'receipt', text: `Filed ${fullTitle} in your knowledge library; the server confirmed the document record.` }])
     return { ...result, title: fullTitle, course: courseCode }
   }, [user?.role,user?.canSwitchRoles])
+  const generationRole = user?.role
+  const generationAuthenticated = Boolean(user?.authenticated)
   const runGenerate = useCallback(async ({ syllabus, week, request }, signal) => {
-    if (user?.role !== 'instructor') throw new Error('Only an authorized instructor view can generate courseware.')
+    if (generationRole !== 'instructor') throw new Error('Only an authorized instructor view can generate courseware.')
     setExpression('thinking')
     try {
       const skipTypes=[...new Set(Object.values(content).filter(item=>item.syllabusId===syllabus.id&&item.week===week&&['checked','published'].includes(item.status)).map(item=>item.type))]
@@ -363,22 +367,12 @@ export default function Pulse() {
       })
       setMessages(previous => [...previous, { id: crypto.randomUUID(), from: 'pulse', mode: 'receipt', text: `${syllabus.courseCode}, week ${week}: ${Object.keys(updates).length} drafts. ${receiptText(receipt)} Review before checking or publishing.` }])
       if (Object.keys(updates).length) pulseBus.progress('courseware-generated', `${syllabus.courseCode}, week ${week}`)
-      const path = `/courseware?tab=builder&course=${encodeURIComponent(syllabus.id)}&week=${week}`
+      const path = coursewareReviewPath({ authenticated: generationAuthenticated, role: generationRole }, syllabus.id, week)
       navigate(path)
       setExpression('cheerful')
       return { saved: Object.keys(updates).length, persisted: receipt.persisted, kept, titles: Object.values(updates).map(u => u.title), sources: draft.items[0]?.content.ai?.sources?.length || 0, path }
     } catch (error) { setExpression('concern'); throw error }
-  }, [content, commit, navigate, user?.role])
-  // The API runs one request per account at a time, so a course ranking that overlaps another request waits and retries.
-  const similarity = useCallback(async (left, right, signal) => {
-    for (let attempt = 0; ; attempt++) {
-      try { return (await aiRequest('similarity', 'POST', { left, right }, signal)).matrix }
-      catch (error) {
-        if (error?.status !== 429 || attempt >= 4 || signal?.aborted) throw error
-        await new Promise(resolve => setTimeout(resolve, 800 * (attempt + 1)))
-      }
-    }
-  }, [])
+  }, [content, commit, navigate, generationAuthenticated, generationRole])
   // The reply a view switch carries into the remounted panel, since this one unmounts before it can show it.
   const opened = (path, label) => ({ id: crypto.randomUUID(), from: 'pulse', mode: 'actions', text: '', proposals: [{ type: 'navigate', path, label }] })
   const switchingView = async (reply, change) => {
@@ -398,7 +392,8 @@ export default function Pulse() {
       setOfficeOpen(false)
       if (user?.role !== 'admin' || !user.canSwitchRoles || !allowed('instructor') || !(await switchingView(reply, () => switchRole('instructor')))) throw new Error('This page is unavailable for your current view.')
     }
-    navigate(path)
+    const destinationUser = { ...user, role: viewRole || (user?.role === 'admin' ? 'instructor' : user?.role) }
+    navigate(resolveInstructorCoursewarePath(path, destinationUser))
   }
   const openAccountView = async account => {
     setOfficeOpen(false)
@@ -457,7 +452,7 @@ export default function Pulse() {
     setClassListReceipt(null)
     setClassListReview(true)
   }
-  const actionContext = { reviewClassLists, classListReceipt, fileFor: attachment => droppedFiles.current.get(attachment), user, role: user?.role, userId: user?.id, catalog, registrations, content, navigate: navigateAllowed, openAccount: openAccountView, runRegister: input=>tracked('ro','Save confirmed class list',()=>runRegister(input)), undoRegister: input=>tracked('ro','Undo registration',()=>undoRegister(input)), runFile: input=>tracked('luma','File material in library',()=>runFile(input)), runGenerate: (input,signal)=>tracked('quill','Generate and save courseware drafts',()=>runGenerate(input,signal)), similarity, prepareEdit,
+  const actionContext = { reviewClassLists, classListReceipt, fileFor: attachment => droppedFiles.current.get(attachment), user, role: user?.role, userId: user?.id, catalog, registrations, content, navigate: navigateAllowed, openAccount: openAccountView, runRegister: input=>tracked('ro','Save confirmed class list',()=>runRegister(input)), undoRegister: input=>tracked('ro','Undo registration',()=>undoRegister(input)), runFile: input=>tracked('luma','File material in library',()=>runFile(input)), runGenerate: (input,signal)=>tracked('quill','Generate and save courseware drafts',()=>runGenerate(input,signal)), prepareEdit,
     openEditableSyllabus:id=>{const syllabus=syllabi.find(item=>item.id===id&&!item.sample&&!item.suspended);if(user?.role!=='instructor'||!syllabus)throw new Error('This editable syllabus is no longer available in your workspace.');setSyllabusReader(null);return navigateAllowed(editableSyllabusPath(id))},
     continueSyllabus:(reference,message)=>{const editor=currentEditor();if(user?.role!=='instructor'||editor?.kind!=='syllabus'||editor.data.id!==reference.id||editor.data.courseCode!==reference.courseCode)throw new Error('Open this editable syllabus before continuing.');return send(message)},
     finishTicket: (id,status='done') => office.finish(id,status,status==='done'?'Confirmed tool completed. Inspect its receipt in Pulse.':status==='working'?'Confirmed tool is running.':status==='error'?'Tool did not finish; inspect the error in Pulse.':'Tool cancelled; no change made.'),
@@ -533,7 +528,9 @@ export default function Pulse() {
     if (!options.attachments && attachments.length) { lastFiles.current = attachments; setAttachments([]) }
     const named = item => item.fileName || item.title
     setMessages(previous => [...previous, { id: crypto.randomUUID(), from: 'user', text: typed || `Attached ${pending.map(named).join(', ')}`, fileNames: earlier.length ? [] : pending.map(named), ...(earlier.length ? { usedNames: earlier.map(named) } : {}), scope: options.scope }])
-    const instant = !options.buddy && !supplied.length && !options.documentIds?.length && !options.task ? quickReply(question) : null
+    // Editor sources count as live context even when they were not attached in
+    // the chat composer. Keep those requests on the grounded generation path.
+    const instant = !options.buddy && !pending.length && !options.documentIds?.length && !options.task ? quickReply(question) : null
     const ticket = instant ? null : office.begin(options.buddy || buddyForRequest(question, pending.length>0), 'Handle request: '+(question || 'attached files').slice(0,100))
     const mutationTickets = []
     try {
@@ -569,7 +566,8 @@ export default function Pulse() {
       const accountAsk = options.skipOperator || webSearch || !permitted || informational || findCourseMentions(question, catalog).length ? null : accountRequest(question)
       const destination = accountAsk || webSearch ? null : pageFor(question, role === 'admin' && user?.canSwitchRoles ? 'instructor' : role, { canSwitchRoles: Boolean(user?.canSwitchRoles), history })
       const work = options.skipOperator || webSearch || !permitted || informational || accountAsk ? null : workProposal({ message: instruction, attachments: pending, role, editor, registrations: registrations.filter(item => item.uploadedBy === user?.id), catalog, section: selectedSection, target, scopeFields })
-      const draftFromSource = !informational && !target && pending.length && /\b(?:generate|create|draft|make|prepare|build)\b/i.test(question) && (/learning materials?|lessons?|lecture|courseware/i.test(question) || /^(?:please\s+)?generate\s+(?:me\s+)?(?:this|it|these)[.!?]?$/i.test(question) && /learning materials?|lessons?|lecture|courseware/i.test(history.at(-2)?.content || history.at(-1)?.content || ''))
+      const previousUserPrompt = [...history].reverse().find(item => item.role === 'user')?.content || ''
+      const draftFromSource = !informational && !target && pending.length && /\b(?:generate|create|draft|make|prepare|build)\b/i.test(question) && (/learning materials?|lessons?|lecture|courseware/i.test(question) || /^(?:please\s+)?generate\s+(?:me\s+)?(?:this|it|these)[.!?]?$/i.test(question) && /learning materials?|lessons?|lecture|courseware/i.test(previousUserPrompt))
       let plan = webSearch ? { proposals: [], chat: true, task: 'answer', mentioned: [] } : draftFromSource ? { proposals: [], chat: true, task: 'draft', mentioned: [] } : workflowHelp || options.skipOperator || !permitted || informational ? { proposals: [], chat: true, task: options.task || 'auto', mentioned: workflowHelp ? [] : findCourseMentions(question, catalog) }
         : work ? { proposals: [work], chat: false, mentioned: [] } : destination ? { proposals: [destination.denied ? { type: 'notice', text: `${destination.label} is not available for your role.` } : { type: /\b(?:guide|walkthrough|walk\s+me|step.by.step|help\s+me)\b/i.test(question) ? 'guide' : 'navigate', path: destination.path, label: destination.label, ...(destination.viewRole ? { viewRole: destination.viewRole } : {}) }], chat: false, mentioned: [] }
           : /\b(?:guide|walkthrough|walk\s+me)\b/i.test(question) && /\b(?:this|current)\s+(?:page|section|component)\b/i.test(question) ? { proposals: [{ type: 'guide', path: `${location.pathname}${location.search}`, label: agent?.label || 'this page' }], chat: false, mentioned: [] }
@@ -684,7 +682,7 @@ export default function Pulse() {
             <button disabled={!archive.threadId || busy || archive.saving} onClick={() => setConfirmDelete(true)}><Trash2 size={14} /> Delete conversation</button>
             <hr />
             <button onClick={() => { setHistoryOpen(value => !value); setPopover(null) }}>Conversations and memory</button>
-            <button onClick={() => { const target = focus || describeTarget(document.querySelector('[data-pulse-zone]') || document.querySelector('#main-content'), user?.role); if (target && !focus) focusTarget(target); setGuidanceOpen(true); setPopover(null) }}>{focus ? 'Guide selected component' : 'Guide this page'}</button>
+            <button onClick={() => { const target = focus || describeTarget(activePulseZoneElement(), user?.role); if (target && !focus) focusTarget(target); setGuidanceOpen(true); setPopover(null) }}>{focus ? 'Guide selected component' : 'Guide this page'}</button>
             <button aria-label="Open workspace buddies" onClick={() => { setOfficeOpen(true); setPopover(null) }}>Workspace buddies</button>
             <button onClick={() => { close(); navigate('/settings?tab=ai-provider') }}>AI and knowledge settings</button>
           </>}
@@ -725,15 +723,14 @@ export default function Pulse() {
       {error && <div role="alert" className="connected-pulse-error">{error}{['PROVIDER_CREDITS', 'PROVIDER_QUOTA'].includes(errorCode) && <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/settings?tab=ai-provider')}>AI settings</button>}</div>}
       {info && <div role="status" className="connected-pulse-info">{info}</div>}
       {archive.error && archive.unsaved && messages.length > 0 && !historyOpen && <div role="status" className="connected-pulse-warning">Chat not saved. <button className="btn btn-ghost btn-sm" onClick={archive.retry}>Retry history save</button></div>}
-      <span className="sr-only pulse-context-status" role="status">{archive.saving || archive.unsaved ? 'Saving conversation' : archive.threadId ? 'Conversation saved' : ''}</span>
-      {attachments.length > 0 && <ul className="connected-pulse-attachments">{attachments.map((a, i) => <li key={i}><span>{a.title}{a.ocr ? ` · text read by OCR, ${a.ocr.confidence}% confidence${a.ocr.low ? ': check it against the picture' : ''}` : ''}{a.teachingLoad ? ` · teaching load, ${a.teachingLoad.entries.length} class${a.teachingLoad.entries.length===1?'':'es'}` : a.roster ? ` · class list, ${a.roster.students.length} students` : a.text.length > CHAT_REFERENCE ? ' · long file: chat reads the first 18,000 characters' : ''}</span><button aria-label={`Remove ${a.title}`} onClick={() => setAttachments(previous => previous.filter((_, index) => i !== index))}><X size={13} /></button></li>)}</ul>}
+      <span className="sr-only pulse-context-status" role="status">{archive.error && archive.unsaved ? 'Conversation not saved' : archive.saving || archive.unsaved ? 'Saving conversation' : archive.threadId ? 'Conversation saved' : ''}</span>
+      {attachments.length > 0 && <ul className="connected-pulse-attachments">{attachments.map((a, i) => <li key={i}><span>{a.title}{a.unreadablePages?.length ? ` · pages ${a.unreadablePages.join(', ')} have no selectable text` : ''}{a.teachingLoad ? ` · teaching load, ${a.teachingLoad.entries.length} class${a.teachingLoad.entries.length===1?'':'es'}` : a.roster ? ` · class list, ${a.roster.students.length} students` : a.text.length > CHAT_REFERENCE ? ' · long file: chat reads the first 18,000 characters' : ''}</span><button aria-label={`Remove ${a.title}`} onClick={() => setAttachments(previous => previous.filter((_, index) => i !== index))}><X size={13} /></button></li>)}</ul>}
             <form className="connected-pulse-form" onSubmit={event => { event.preventDefault(); void send() }}>
         <input ref={fileRef} type="file" hidden multiple accept={CHAT_UPLOAD_ACCEPT} onChange={e => { void attachFiles(Array.from(e.target.files || [])); e.target.value = ''; e.target.accept = CHAT_UPLOAD_ACCEPT }} />
         <div className="pulse-composer-tool" data-pulse-popover="attach">
-          <button type="button" disabled={busy || fileBusy} aria-haspopup="menu" aria-expanded={popover === 'attach'} onClick={() => togglePopover('attach')} aria-label="Attach reference" title={`Attach files or pictures, or drop up to ${MAX_CHAT_SOURCES} onto Pulse`}><Plus size={19} /></button>
+          <button type="button" disabled={busy || fileBusy} aria-haspopup="menu" aria-expanded={popover === 'attach'} onClick={() => togglePopover('attach')} aria-label="Attach reference" title={`Attach readable files or drop up to ${MAX_CHAT_SOURCES} onto Pulse`}><Plus size={19} /></button>
           {popover === 'attach' && <div className="pulse-popover pulse-dropup" role="menu" aria-label="Attach">
-            <button type="button" role="menuitem" className="pulse-popover-item" onClick={() => { setPopover(null); if (fileRef.current) { fileRef.current.accept = CHAT_UPLOAD_ACCEPT; fileRef.current.click() } }}><Paperclip size={15} aria-hidden="true" /><span>Upload files<small>{`PDF, Word, PowerPoint, Excel, CSV, text or pictures. Up to ${MAX_CHAT_SOURCES}.`}</small></span></button>
-            <button type="button" role="menuitem" className="pulse-popover-item" onClick={() => { setPopover(null); if (fileRef.current) { fileRef.current.accept = IMAGE_ACCEPT; fileRef.current.click() } }}><ImagePlus size={15} aria-hidden="true" /><span>Upload a picture<small>Text in the picture is read on this device (OCR).</small></span></button>
+            <button type="button" role="menuitem" className="pulse-popover-item" onClick={() => { setPopover(null); if (fileRef.current) { fileRef.current.accept = CHAT_UPLOAD_ACCEPT; fileRef.current.click() } }}><Paperclip size={15} aria-hidden="true" /><span>Upload files<small>{`PDF, Word, PowerPoint, Excel, CSV or text. Up to ${MAX_CHAT_SOURCES}. Images and scanned PDFs need a searchable text copy.`}</small></span></button>
           </div>}
         </div>
         <textarea ref={inputRef} value={input} onChange={e => setInput(e.target.value)} maxLength={4000} rows={2} placeholder="Ask, draft, compare or find references…" aria-label="Ask Pulse" onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} />

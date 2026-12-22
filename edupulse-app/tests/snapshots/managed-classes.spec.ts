@@ -22,12 +22,13 @@ test('student Home offers the class code form before the first enrollment', asyn
 
 test('management-loaded Home and in-class approved syllabus intake',async({page})=>{
  await managedClassUI(page)
- await page.goto('/#/dashboard');await expect(page.locator('.instructor-course-card')).toHaveCount(2)
+ await page.goto('/#/dashboard');await expect(page.locator('.instructor-course-card')).toHaveCount(3)
  await expect(page.getByRole('navigation',{name:'Across your classes',exact:true})).toHaveCount(0)
  await page.screenshot({path:`${folder}/01-instructor-home.png`,animations:'disabled'})
- await page.locator('.instructor-course-card').filter({hasText:'IT 201'}).click()
+ await page.getByRole('button',{name:'Open course IT 201 - BSIT-2A',exact:true}).click()
  await page.getByRole('button',{name:'Upload approved syllabus',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Upload syllabi',exact:true})).toBeVisible()
+ await expect(page.getByText('PDF or DOCX, up to 750 KB. Image-only PDFs need a searchable copy.',{exact:true})).toBeVisible()
  await page.screenshot({path:`${folder}/02-empty-course-upload.png`,animations:'disabled'})
  await uploadInClass(page)
  await page.locator('.class-modal .page-modal-body').evaluate(node => { node.scrollTop=0 })
@@ -57,7 +58,7 @@ test('signed-out invitation retains its class code for sign-in',async({page})=>{
 test('class syllabus original opens in a full-page PDF reader', async ({ page }) => {
  await localSyllabusUI(page)
  await page.goto('/#/dashboard')
- await page.locator('.instructor-course-card').filter({ hasText: 'IT 102' }).click()
+ await page.getByRole('button', { name: 'Open course IT 102 - BSIT-1A', exact: true }).click()
  await page.getByRole('button', { name: 'Syllabus', exact: true }).click()
  await page.getByRole('button', { name: 'View original file', exact: true }).click()
  const reader = page.getByRole('dialog', { name: 'Uploaded syllabus', exact: true })

@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { aiRequest } from '../../lib/aiClient'
 import { deliveryState } from '../../utils/blockDelivery'
+import { publishedTopic, weekTopics } from '../../utils/instructorCourses'
+import { isOutlineExam } from '../../utils/outlineSections'
 import { isTeachingMaterial } from '../../utils/teachingCoverage'
 import { ClassCard } from '../classroom/ClassCards'
 import ModalLayer from '../ui/ModalLayer'
@@ -15,7 +17,8 @@ import { isDelivered, recordsNow } from './studentProgress'
 import { practiceTopics, PracticeProgress, StreamPracticeComparison } from './PracticeProgress'
 
 const formats = { multiple_choice: 'Multiple choice', true_false: 'True or false', identification: 'Identification' }
-const initialConfig = { week: '', materials: [], format: 'multiple_choice', itemCount: 5 }
+const initialConfig = { week: '', topic: '', materials: [], format: 'multiple_choice', itemCount: 5 }
+const MAX_PRACTICE_MATERIALS = 6
 const emptyHistory = { sets: [], attempts: [] }
 const sessionKey = set => set.session_id || set.id
 const chronological = (a, b) => a.submitted_at.localeCompare(b.submitted_at)
@@ -158,7 +161,13 @@ export default function StudentPractice({ data, adminTest = false }) {
   const publications = data.publications.filter(item => item.course_id === course?.id)
   const reading = publications.filter(item => isTeachingMaterial(item) && item.content && isDelivered(item, now) && deliveryState(item, now) !== 'closed')
   const weeks = [...new Set(reading.map(item => item.week))].sort((a, b) => a - b)
-  const available = reading.filter(item => String(item.week) === config.week)
+  const weeklyReading = reading.filter(item => String(item.week) === config.week)
+  const outlineWeek = course?.outline?.find(row => String(row.week) === config.week)
+  const weekPlan = outlineWeek && !isOutlineExam(outlineWeek) ? weekTopics(outlineWeek) : []
+  const topicByMaterial = new Map(weeklyReading.map(item => [item.id, publishedTopic(weekPlan, item.content)?.id]))
+  const topicsWithReading = new Set(topicByMaterial.values())
+  const topicOptions = weekPlan.filter(topic => topicsWithReading.has(topic.id))
+  const available = config.topic ? weeklyReading.filter(item => topicByMaterial.get(item.id) === config.topic) : weeklyReading
   const checked = available.filter(item => config.materials.includes(item.id))
   const advanced = reading.filter(item => item.content.advancedReading === true)
   const finished = publications.filter(item => item.active && item.type === 'assessment' &&
@@ -248,11 +257,18 @@ export default function StudentPractice({ data, adminTest = false }) {
         <div className="practice-filters">
           <label className="form-label">Week
             <select className="form-input" value={config.week} disabled={!weeks.length || !!saving}
-              onChange={event => setConfig({ ...config, week: event.target.value, materials: [] })}>
+              onChange={event => setConfig({ ...config, week: event.target.value, topic: '', materials: [] })}>
               <option value="">Choose a week</option>
               {weeks.map(week => <option key={week} value={week}>Week {week}</option>)}
             </select>
           </label>
+          {topicOptions.length > 0 && <label className="form-label">Topic
+            <select className="form-input" value={config.topic} disabled={!!saving}
+              onChange={event => setConfig({ ...config, topic: event.target.value, materials: [] })}>
+              <option value="">All topics in this week</option>
+              {topicOptions.map(topic => <option key={topic.id} value={topic.id}>{topic.title}</option>)}
+            </select>
+          </label>}
           <label className="form-label">Assessment format
             <select className="form-input" value={config.format} disabled={!!saving} onChange={event => setConfig({ ...config, format: event.target.value })}>
               {Object.entries(formats).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
@@ -268,8 +284,13 @@ export default function StudentPractice({ data, adminTest = false }) {
         {available.length > 0 && <fieldset className="practice-materials mt-16" disabled={!!saving}>
           <legend>Teaching materials</legend>
           <p className="text-sm text-muted">Choose up to six materials.</p>
+          {available.length <= MAX_PRACTICE_MATERIALS && <div>
+            <button type="button" className="btn btn-secondary btn-sm"
+              disabled={checked.length === available.length}
+              onClick={() => setConfig({ ...config, materials: available.map(item => item.id) })}>Select all listed materials</button>
+          </div>}
           {available.map(item => <label key={item.id}><input type="checkbox" checked={config.materials.includes(item.id)}
-            disabled={checked.length >= 6 && !config.materials.includes(item.id)}
+            disabled={checked.length >= MAX_PRACTICE_MATERIALS && !config.materials.includes(item.id)}
             onChange={event => setConfig({ ...config, materials: event.target.checked ? [...config.materials, item.id] : config.materials.filter(id => id !== item.id) })} />{item.title}</label>)}
         </fieldset>}
         <button className="btn btn-primary mt-16" disabled={!checked.length || !!saving || !allowed} aria-busy={saving === 'customize'}

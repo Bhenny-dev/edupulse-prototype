@@ -55,6 +55,8 @@ test('failed authorization remains visible when no previous provider is connecte
   await page.getByRole('button', { name: 'Instructor', exact: true }).click()
   await page.goto('/auth/provider/openrouter?code=synthetic-code&state=synthetic-callback-state-12345678901234567890')
   await expect(page.getByRole('alert')).toContainText('Authorization could not finish')
+  await expect(page.getByLabel('AI provider', { exact: true })).toHaveValue('openrouter')
+  await expect(page.getByRole('alert')).toContainText('OpenRouter')
   await page.locator('[data-pulse-target="AI connection"]').screenshot({ path: '../feature-documentation/system-manual/08-ai-connections/10-authorization-error.png', animations: 'disabled', style: '.app-topbar{position:static !important}' })
 })
 

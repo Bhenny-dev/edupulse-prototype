@@ -4,20 +4,21 @@ import { chatInput, courseOutput, ApiError, DOCUMENT_CHARACTERS, MAX_CHAT_SOURCE
 import { runChat, runCourseware, validateCitations } from '../server/graph.js'
 import { handleRequest, enforceOrigin, authenticate, bodyLimit } from '../server/http.js'
 import { invokeModel } from '../server/providers.js'
-import { discoverModels } from '../server/connections.js'
+import { connectionInput, discoverModels, providerNames } from '../server/connections.js'
+import { config } from '../server/config.js'
 import { planRequest } from '../src/lib/rag/plan.js'
 import { bibliographicShare, isBibliographic } from '../src/lib/rag/text.js'
 import { verifyAnswer } from '../src/lib/rag/verify.js'
-import type { AgentDeps, Evidence, Similarity } from '../src/lib/rag/types.js'
+import type { AgentDeps, Evidence } from '../src/lib/rag/types.js'
 
 const identity: Identity = { id: 'test-instructor', role: 'instructor', local: true }
 const signal = () => AbortSignal.timeout(10000)
-const evidence = (id: string, title: string, text: string): Evidence => ({ id, documentId: id, title, text, page: null, section: null, flagged: false, origin: 'private', method: 'hybrid', similarity: 0.6, rrf: 0.03, relevance: null, query: '' })
+const evidence = (id: string, title: string, text: string): Evidence => ({ id, documentId: id, title, text, page: null, section: null, flagged: false, origin: 'private', method: 'keyword', rrf: 0.03, relevance: null, query: '' })
 const policy = evidence('s1', 'Courseware policy', 'Courseware must be checked by the instructor before publishing.')
 const exams = evidence('s2', 'Calendar', 'Weeks 9 and 18 are examination weeks and are excluded from generation.')
 const deps = (over: Partial<AgentDeps> = {}): AgentDeps => ({ search: async () => ({ evidence: [policy] }), provider: 'test', ...over })
 const agents = (result: { trace: { agent: string }[] }) => result.trace.map(s => s.agent)
-process.env.AI_PROVIDER = 'ollama'
+process.env.AI_PROVIDER = 'retrieval'
 
 test('input rejects oversized prompts, unknown tasks and unsupported attachment shapes', () => {
   assert(!chatInput.safeParse({ message: ' ' }).success)
@@ -172,34 +173,30 @@ test('a failed provider fetch has a typed response without transport details', a
   const originalFetch = globalThis.fetch
   globalThis.fetch = async () => { throw new TypeError('fetch failed: SECRET_SHOULD_NOT_APPEAR') }
   try {
-    for (const provider of ['openai', 'ollama'] as const) {
-      await assert.rejects(invokeModel('Be concise.', 'Hello', signal(), false, { provider, model: 'test-model', apiKey: 'test-key', owner: 'test', expires: Date.now() + 1000, id: 'test' }), error => {
+    await assert.rejects(invokeModel('Be concise.', 'Hello', signal(), false, { provider: 'openai', model: 'test-model', apiKey: 'test-key', owner: 'test', expires: Date.now() + 1000, id: 'test' }), error => {
         assert.equal((error as { status: number }).status, 502)
         assert.equal((error as { code: string }).code, 'PROVIDER_UNAVAILABLE')
         assert(!String(error).includes('SECRET_SHOULD_NOT_APPEAR'))
         return true
-      })
-    }
+    })
   } finally { globalThis.fetch = originalFetch }
 })
 
-test('model discovery reports a failed fetch as provider unavailability', async () => {
-  const hosted = process.env.VERCEL, ollamaUrl = process.env.OLLAMA_BASE_URL
-  delete process.env.OLLAMA_BASE_URL
+test('local generation is removed and hosted model discovery reports connection failures safely', async () => {
+  assert(!providerNames.includes('ollama' as never))
+  assert.equal(connectionInput.safeParse({ provider: 'ollama', apiKey: 'synthetic-only' }).success, false)
+  const names = ['AI_PROVIDER', 'GEMINI_API_KEY'] as const, saved = Object.fromEntries(names.map(name => [name, process.env[name]]))
   try {
-    // Hosted builds (VERCEL=1) have no local Ollama: discovery is refused before any fetch.
-    process.env.VERCEL = '1'
-    await assert.rejects(discoverModels('ollama', undefined, signal(), async () => { throw new Error('fetch must not be called') }), { status: 400, code: 'LOCAL_SERVER_REQUIRED' })
-    delete process.env.VERCEL // The rest exercises the local runtime, also during a hosted build.
-    await assert.rejects(discoverModels('ollama', undefined, signal(), async () => { throw new TypeError('fetch failed: SECRET_SHOULD_NOT_APPEAR') }), error => {
+    delete process.env.AI_PROVIDER; delete process.env.GEMINI_API_KEY
+    assert.equal(config().provider, 'retrieval')
+    await assert.rejects(discoverModels('openai', 'synthetic-key', signal(), async () => { throw new TypeError('fetch failed: SECRET_SHOULD_NOT_APPEAR') }), error => {
       assert.equal((error as { status: number }).status, 502)
       assert.equal((error as { code: string }).code, 'PROVIDER_UNAVAILABLE')
       assert(!String(error).includes('SECRET_SHOULD_NOT_APPEAR'))
       return true
     })
   } finally {
-    if (hosted === undefined) delete process.env.VERCEL; else process.env.VERCEL = hosted
-    if (ollamaUrl !== undefined) process.env.OLLAMA_BASE_URL = ollamaUrl
+    for (const name of names) { if (saved[name] === undefined) delete process.env[name]; else process.env[name] = saved[name] }
   }
 })
 
@@ -209,19 +206,17 @@ test('without a model the Writer quotes cited source sentences that verify', asy
   assert.equal(result.verification!.unsupported, 0)
 })
 
-test('a sentence quoted word for word from its cited passage is supported even when the embedding match is weak', async () => {
+test('a sentence quoted word for word from its cited passage is supported despite extra passage text', async () => {
   const handbook = evidence('h1', 'Courseware handbook', 'Instructors draft weekly material from the outline. Mark an item checked before publishing it. Students see published items only. Drafts stay private until review.')
   const calendar = evidence('h2', 'Calendar', 'Weeks 9 and 18 are examination weeks.')
-  // A single sentence against a long passage often scores a low cosine; production saw about 0.26.
-  const weak: Similarity = async (left, right) => left.map(() => right.map(() => 0.26))
-  const quoted = await verifyAnswer('Mark an item checked before publishing it. [1] Students see published items only. [1]', [handbook, calendar], signal(), weak)
+  const quoted = await verifyAnswer('Mark an item checked before publishing it. [1] Students see published items only. [1]', [handbook, calendar], signal())
   assert.deepEqual(quoted.claims.map(c => c.status), ['supported', 'supported'])
   assert.equal(quoted.citationAccuracy, 1)
   // A verbatim quote cited to the wrong source is still caught, and a paraphrase gets no verbatim pass.
-  assert.equal((await verifyAnswer('Mark an item checked before publishing it. [2]', [handbook, calendar], signal(), weak)).claims[0]!.status, 'miscited')
-  assert.notEqual((await verifyAnswer('Students may only view items once they are published. [1]', [handbook, calendar], signal(), weak)).claims[0]!.status, 'supported')
+  assert.equal((await verifyAnswer('Mark an item checked before publishing it. [2]', [handbook, calendar], signal())).claims[0]!.status, 'miscited')
+  assert.notEqual((await verifyAnswer('Students may only view items once they are published. [1]', [handbook, calendar], signal())).claims[0]!.status, 'supported')
   const warning = evidence('h3', 'Warning', 'The claim “Students see published items only” is false; students can preview drafts in this example.')
-  assert.notEqual((await verifyAnswer('Students see published items only. [1]', [warning], signal(), weak)).claims[0]!.status, 'supported', 'a negated quotation is not a supported source sentence')
+  assert.notEqual((await verifyAnswer('Students see published items only. [1]', [warning], signal())).claims[0]!.status, 'supported', 'a negated quotation is not a supported source sentence')
 })
 
 test('request cancellation halts the agents', async () => {
@@ -244,14 +239,13 @@ test('Comparator aligns two documents for a comparison request', async () => {
   assert.ok(result.comparison!.shared.length >= 1); assert.ok(result.comparison!.onlyRight.some(s => /Attendance/.test(s)))
 })
 
-test('explicit comparison retains both selected documents despite uneven reranker scores', async () => {
+test('explicit comparison retains both selected documents with keyword evidence', async () => {
   const leftId = '00000000-0000-4000-8000-000000000001', rightId = '00000000-0000-4000-8000-000000000002'
   const left = evidence('left-passage', 'First source', 'Algorithms are precise steps that process data structures such as arrays and trees.')
   const right = evidence('right-passage', 'Second source', 'Arrays and trees are data structures that algorithms traverse or update.')
   left.documentId = leftId; right.documentId = rightId
   const result = await runChat(chatInput.parse({ message: 'Compare these two selected documents.', task: 'compare', documentIds: [leftId, rightId] }), identity, signal(), deps({
     search: async () => ({ evidence: [left, right] }),
-    rerank: async (_query, passages) => passages.map(p => p.includes('First source') ? 9 : -12),
     generate: async () => 'Both discuss algorithms and data structures. [1] [2]',
   }))
   assert.deepEqual(result.sources.map(s => s.documentId), [leftId, rightId])
@@ -278,7 +272,7 @@ const course = { courseCode: 'IT 102', courseTitle: 'Computer Programming 1', we
 
 test('courseware agents verify the draft and check outline coverage automatically', async () => {
   let calls = 0
-  const result = await runCourseware(course, identity, signal(), async () => { calls++; return draft(calls <= 2 ? 'Bounded loops' : 'Sentinel values') }, undefined, false, { search: async () => ({ evidence: [] }), similarity:async(left,right)=>left.map(q=>right.map(text=>Number(text.toLowerCase().includes(q.toLowerCase())))) })
+  const result = await runCourseware(course, identity, signal(), async () => { calls++; return draft(calls <= 2 ? 'Bounded loops' : 'Sentinel values') }, undefined, false, { search: async () => ({ evidence: [] }) })
   assert.equal(calls, 3, 'the second single-topic part needs one coverage revision')
   assert.ok(result.coverage!.items.find(i => i.text === 'Sentinel values')!.status !== 'missing')
   assert.ok(['Guardian', 'Planner', 'Researcher', 'Ranker', 'Writer', 'Verifier', 'Comparator', 'Corrector'].every(a => result.trace.some(s => s.agent === a)))
@@ -286,7 +280,7 @@ test('courseware agents verify the draft and check outline coverage automaticall
 
 test('an incomplete lesson remains blocked when the repair fails, preserving saved courseware', async () => {
   let calls = 0
-  await assert.rejects(runCourseware(course, identity, signal(), async () => {calls++;return draft('Bounded loops')}, undefined, false, { search: async () => ({ evidence: [] }), similarity:async(left,right)=>left.map(q=>right.map(text=>Number(text.toLowerCase().includes(q.toLowerCase())))) }),{code:'INCOMPLETE_COURSEWARE'})
+  await assert.rejects(runCourseware(course, identity, signal(), async () => {calls++;return draft('Bounded loops')}, undefined, false, { search: async () => ({ evidence: [] }) }),{code:'INCOMPLETE_COURSEWARE'})
   // The first single-topic part passes on its first draft; the second never covers its own topic, so it uses every allowed attempt.
   assert.equal(calls, 1 + 4, 'each part may retry up to MAX_ATTEMPTS before the incomplete lesson is blocked')
 })
@@ -295,11 +289,11 @@ test('a truncated draft stream is asked again once in fewer words', async () => 
   let calls = 0, compact = 0
   const result = await runCourseware(course, identity, signal(), async (system, prompt) => {
     calls++
-    if (calls === 1) throw new ApiError(502, 'INCOMPLETE_RESPONSE', 'The local model could not finish the draft.')
+    if (calls === 1) throw new ApiError(502, 'INCOMPLETE_RESPONSE', 'The hosted model could not finish the draft.')
     if (/Answer compactly/.test(system)) compact++
     const topics = (JSON.parse(prompt) as { topics: string[] }).topics
     return draft(topics[0] === 'Bounded loops' ? 'Bounded loops' : 'Sentinel values')
-  }, undefined, false, { search: async () => ({ evidence: [] }), similarity:async(left,right)=>left.map(q=>right.map(text=>Number(text.toLowerCase().includes(q.toLowerCase())))) })
+  }, undefined, false, { search: async () => ({ evidence: [] }) })
   assert.equal(calls, 3, 'the truncated part is asked again once, then the second part is drafted')
   assert.equal(compact, 1, 'the second request asks for a shorter answer')
   assert.ok(result.content.material!.sections.length >= 3)
@@ -315,7 +309,7 @@ test('cross-origin requests are rejected', () => {
   enforceOrigin(new Request('http://localhost/api/ai', { headers: { origin: 'http://localhost' } }))
 })
 test('public client cannot forge role or access private documents or generation', async () => {
-  delete process.env.AI_LOCAL_MODE
+  delete process.env.LOCAL_WORKSPACE_MODE
   const request = (action: string, method: string, body?: unknown) => new Request(`https://edupulse.test/api/ai?action=${action}`, { method, headers: { 'Content-Type': 'application/json', 'x-user-role': 'admin' }, ...(body ? { body: JSON.stringify(body) } : {}) })
   assert.equal((await authenticate(request('health', 'GET'))).role, 'guest')
   const health = await (await handleRequest(request('health', 'GET'))).json() as { limits: { maxDocumentCharacters: number; maxAttachments: number; generationAttempts: number } }

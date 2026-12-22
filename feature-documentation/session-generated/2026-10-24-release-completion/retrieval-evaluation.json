@@ -1,17 +1,17 @@
 {
-  "evaluatedAt": "2026-10-24T07:06:10.863Z",
-  "commitSha": "5e7d95638c7abf8f74e85ec96cbf90ae491ed674",
+  "evaluatedAt": "2026-12-21T04:08:38.040Z",
+  "commitSha": "68461a5533c8285d176987fbd1b9266c40b957bc",
   "corpusHash": "e9be492ecaeef6ee6a1b9f624a2306f0e4a558ef63f5d681442897d550fbe9e0",
   "provider": "retrieval-only",
-  "models": "pinned MiniLM embeddings + cross-encoder; no generative model",
+  "retrieval": "PostgreSQL full-text and deterministic lexical ranking; no on-device models or hosted generation",
   "sampleCount": 8,
   "taskSuccesses": 8,
   "privateOwnerIsolation": true,
   "latency": {
-    "p50Ms": 84,
-    "p95Ms": 352
+    "p50Ms": 33,
+    "p95Ms": 507
   },
-  "limitations": "Synthetic institutional regression corpus, explicit document/version selection, exact-phrase checks. This is not representative production factual accuracy, OCR quality, generative model completion or a before/after performance claim.",
+  "limitations": "Synthetic institutional regression corpus, explicit document/version selection and exact-phrase checks. This is not representative production factual accuracy, document-extraction coverage, generative model completion or a before/after performance claim.",
   "cases": [
     {
       "id": "COURSE-102",
@@ -21,7 +21,7 @@
       "sourceFaithfulness": 1,
       "citationAccuracy": 1,
       "taskSuccess": true,
-      "latencyMs": 352,
+      "latencyMs": 507,
       "mode": "retrieval"
     },
     {
@@ -32,7 +32,7 @@
       "sourceFaithfulness": 1,
       "citationAccuracy": 1,
       "taskSuccess": true,
-      "latencyMs": 83,
+      "latencyMs": 56,
       "mode": "retrieval"
     },
     {
@@ -43,7 +43,7 @@
       "sourceFaithfulness": 1,
       "citationAccuracy": 1,
       "taskSuccess": true,
-      "latencyMs": 87,
+      "latencyMs": 33,
       "mode": "retrieval"
     },
     {
@@ -54,7 +54,7 @@
       "sourceFaithfulness": 1,
       "citationAccuracy": 1,
       "taskSuccess": true,
-      "latencyMs": 74,
+      "latencyMs": 32,
       "mode": "retrieval"
     },
     {
@@ -65,7 +65,7 @@
       "sourceFaithfulness": 1,
       "citationAccuracy": 1,
       "taskSuccess": true,
-      "latencyMs": 84,
+      "latencyMs": 24,
       "mode": "retrieval"
     },
     {
@@ -76,7 +76,7 @@
       "sourceFaithfulness": 1,
       "citationAccuracy": 1,
       "taskSuccess": true,
-      "latencyMs": 77,
+      "latencyMs": 30,
       "mode": "retrieval"
     },
     {
@@ -87,7 +87,7 @@
       "sourceFaithfulness": 1,
       "citationAccuracy": 1,
       "taskSuccess": true,
-      "latencyMs": 114,
+      "latencyMs": 44,
       "mode": "retrieval"
     },
     {
@@ -98,7 +98,7 @@
       "sourceFaithfulness": 1,
       "citationAccuracy": 1,
       "taskSuccess": true,
-      "latencyMs": 106,
+      "latencyMs": 38,
       "mode": "retrieval"
     }
   ],

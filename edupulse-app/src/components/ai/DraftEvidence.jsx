@@ -14,7 +14,7 @@ export default function DraftEvidence({ metadata }) {
     <strong>AI draft review</strong>
     <p>Verify the content and answer key before marking this item checked. The checks below are automatic aids, not approval.</p>
     {metadata.warning && <p role="status">{metadata.warning}</p>}
-    {coverage && <details open><summary>Outline alignment · {Math.round(coverage.coverage * 100)}% coverage ({coverage.method === 'semantic+lexical' ? 'semantic + lexical' : 'lexical'} check)</summary>
+    {coverage && <details open><summary>Outline alignment · {Math.round(coverage.coverage * 100)}% coverage (lexical check)</summary>
       <table className="aa-compare"><thead><tr><th scope="col">Outline {`item`}</th><th scope="col" style={{ width: 90 }}>Status</th><th scope="col" style={{ width: 100 }}>Found in</th></tr></thead><tbody>
         {coverage.items.map(item => <tr key={`${item.kind}-${item.text}`}><td><small>{KIND[item.kind] || item.kind}</small><div>{item.text}</div></td><td><span className={`badge ${STATUS[item.status].badge}`}>{STATUS[item.status].label}</span></td><td>{item.matchedIn || '—'}</td></tr>)}
       </tbody></table>

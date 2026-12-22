@@ -25,7 +25,8 @@ test('the uploaded PDF is displayed as the original, and weeks printed as one ra
   await page.getByRole('button', { name: 'View syllabus', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Approved syllabus preview', exact: true })
   await expect(dialog.locator('.retained-page')).toHaveCount(2)
-  const sheet = dialog.locator('.retained-page[data-drawn="true"]').first()
+  // Pages can finish drawing out of order. The table bounds below describe page 1.
+  const sheet = dialog.locator('.retained-page[data-page="1"][data-drawn="true"]')
   await expect(sheet).toBeVisible()
   const ink = await sheet.locator('canvas').evaluate(element => {
     const canvas = element as HTMLCanvasElement, data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data

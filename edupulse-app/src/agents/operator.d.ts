@@ -6,7 +6,7 @@ export type OutlineRow = { week: number; ilos?: string; contents?: string[]; act
 export type SyllabusRecord = { id: string; courseCode: string; courseTitle?: string; courseDescription?: string; status: string; version?: number; lastUpdated?: string; sample?: boolean; instructorId?: string | number; courseOutline?: OutlineRow[] }
 export type CurriculumCourse = { code: string; title: string; description?: string; programOutcomes?: string[]; yearLevel?: number }
 export type CatalogCourse = { code: string; title: string; description: string; outcomes: string[]; yearLevel?: number; syllabus: SyllabusRecord | null; yours: boolean }
-export type CourseMatch = { code: string; title: string; yours: boolean; named: boolean; lexical: number; score: number; semantic?: number; matched: { word: string; where: string }[]; strength: 'named' | 'strong' | 'possible' }
+export type CourseMatch = { code: string; title: string; yours: boolean; named: boolean; lexical: number; score: number; matched: { word: string; where: string }[]; strength: 'named' | 'strong' | 'possible' }
 export type Page = { path: string; label: string; words: RegExp; roles: string[] | 'all'; denied?: boolean; viewRole?: string }
 export type Attachment = Pick<ReferenceFile, 'title' | 'fileName' | 'text' | 'syllabus' | 'classList'> & { roster?: Roster | null; detectedCourse?: string; sourceType?: string }
 export type Proposal =
@@ -28,9 +28,7 @@ export const PAGES: Page[]
 export function pickSyllabus(syllabi: SyllabusRecord[], code: string): SyllabusRecord | null
 export function courseCatalog(input: { curriculum: CurriculumCourse[]; syllabi?: SyllabusRecord[]; registrations?: Registration[]; enrolled?: Set<string> | null; role?: string; userId?: string | number }): CatalogCourse[]
 export function findCourseMentions(text: string, catalog: { code: string; title: string }[]): CatalogCourse[]
-export function profileText(course: CatalogCourse): string
 export function rankCourses(text: string, catalog: CatalogCourse[], options?: { fileName?: string; limit?: number; floor?: number }): CourseMatch[]
-export function refineCourses(text: string, ranked: CourseMatch[], catalog: CatalogCourse[], similarity: ((left: string[], right: string[], signal?: AbortSignal) => Promise<number[][]>) | null | undefined, signal?: AbortSignal): Promise<{ ranked: CourseMatch[]; method: string }>
 export function syllabusReference(course: CatalogCourse): { title: string; text: string } | null
 export function searchQuery(message: string): string
 export function searchRecords(query: string, data: { role?: string; userId?: string | number; catalog?: CatalogCourse[]; registrations?: Registration[]; rosters?: { fileName: string; students: RosterStudent[] }[]; syllabi?: SyllabusRecord[]; content?: Record<string, ContentItem>; documents?: LibraryDocument[] }): SearchHit[]

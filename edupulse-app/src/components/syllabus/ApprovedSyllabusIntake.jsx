@@ -33,7 +33,7 @@ export default function ApprovedSyllabusIntake({ onUse, focusUpload = false, pul
       const next = approvedSyllabusCandidate(parsed, approvedFile)
       if (courseCode && next.courseCode.replace(/\s/g, '').toLowerCase() !== courseCode.replace(/\s/g, '').toLowerCase()) throw new Error(`Choose the approved syllabus for ${courseCode}. The uploaded file belongs to ${next.courseCode}.`)
       setCandidate(next)
-      setWarnings([...(parsed.warnings || []), ...(parsed.metadata?.scannedPages ? ['OCR was used. Check the extracted wording and week numbers against the original.'] : [])])
+      setWarnings([...(parsed.warnings || []), ...(parsed.metadata?.unreadablePages?.length ? [`Pages ${parsed.metadata.unreadablePages.join(', ')} have no selectable text and were not read. Check these pages against the original before using the outline.`] : [])])
     } catch (failure) { setError(failure.message || 'The syllabus could not be read. Choose a readable PDF or DOCX and try again.') }
     finally { locked.current = false; setBusy(false) }
   }
@@ -57,7 +57,7 @@ export default function ApprovedSyllabusIntake({ onUse, focusUpload = false, pul
       onClick={() => input.current?.click()} onDragOver={event => { event.preventDefault(); if (!locked.current) setDragOver(true) }} onDragLeave={() => setDragOver(false)}
       onDrop={event => { event.preventDefault(); setDragOver(false); if (event.dataTransfer.files.length !== 1) { if (!locked.current) setError('Upload one syllabus at a time so you can review each course.'); return } void scan(event.dataTransfer.files[0]) }}>
       {busy ? <><Spinner size={24} /><LoadingProgress label={courseCode ? 'Reading approved syllabus...' : progress} /></> : <><Upload size={24} aria-hidden="true" /><strong>{candidate ? 'Drop another approved syllabus or browse' : 'Drop an approved syllabus here or browse'}</strong></>}
-      <span id={hint}>PDF or DOCX, up to {APPROVED_FILE_LIMIT / 1000} KB. Scanned PDFs use OCR.</span>
+      <span id={hint}>PDF or DOCX, up to {APPROVED_FILE_LIMIT / 1000} KB. Image-only PDFs need a searchable copy.</span>
     </button>
     {error && <p role="alert" className="approved-intake-error">{error}</p>}
     {candidate && <div className="approved-intake-preview">

@@ -99,14 +99,14 @@ export function buildAssistantGraph(input: ChatInput & { task?: Plan['task'] | '
       const started = performance.now()
       const plan = planRequest(input)
       // General conversation must not inherit document grounding from an unrelated attachment.
-      const attached: Evidence[] = (plan.needsEvidence ? input.attachments : []).map((a, i) => ({ id: `attachment-${i + 1}`, documentId: `attachment-${i + 1}`, title: a.title, text: a.text, page: null, section: null, flagged: false, origin: 'attachment', method: 'provided', similarity: null, rrf: 1, relevance: null, query: '' }))
+      const attached: Evidence[] = (plan.needsEvidence ? input.attachments : []).map((a, i) => ({ id: `attachment-${i + 1}`, documentId: `attachment-${i + 1}`, title: a.title, text: a.text, page: null, section: null, flagged: false, origin: 'attachment', method: 'provided', rrf: 1, relevance: null, query: '' }))
       return { plan, groups: attached.length ? [attached] : [], steps: [step('Planner', 'planner', `task: ${plan.task}`, `${plan.rationale} ${plan.needsEvidence ? `Search plan: ${plan.queries.map(q => `“${q.slice(0, 80)}”`).join(', ')}.` : ''}`.trim(), started)] }
     })
     .addNode('researcher', async s => {
       const started = performance.now()
       const result = await deps.search(s.query, { focus: input.message, documentIds: input.documentIds }, signal)
       const kinds = [...new Set(result.evidence.map(e => e.origin === 'public-guide' ? 'product guide' : e.method))].join(', ')
-      return { groups: [result.evidence], warnings: result.warning ? [result.warning] : [], steps: [step('Researcher', 'researcher', 'hybrid search', `“${s.query.slice(0, 80)}” → ${result.evidence.length} candidate passages${kinds ? ` (${kinds})` : ''}.`, started, 'done', { passages: result.evidence.length })] }
+      return { groups: [result.evidence], warnings: result.warning ? [result.warning] : [], steps: [step('Researcher', 'researcher', 'keyword search', `“${s.query.slice(0, 80)}” → ${result.evidence.length} candidate passages${kinds ? ` (${kinds})` : ''}.`, started, 'done', { passages: result.evidence.length })] }
     })
     .addNode('web', async s => {
       const started = performance.now()
@@ -118,20 +118,13 @@ export function buildAssistantGraph(input: ChatInput & { task?: Plan['task'] | '
     .addNode('ranker', async s => {
       const started = performance.now()
       const focus = s.plan?.queries[0] || input.message
-      let candidates = mergeCandidates(s.groups).slice(0, 24), method = 'fused rank'
+      let candidates = mergeCandidates(s.groups).slice(0, 24), method = 'fused keyword rank'
       // A supplied source/current editor is authoritative for file-specific work.
       // Product-help pages must not substitute for missing academic content.
       if (s.plan?.sourceOnly || input.attachments.length && !/\b(?:how (?:do|can)|where|help|settings|upload limit)\b/i.test(input.message)) candidates = candidates.filter(candidate => candidate.origin !== 'public-guide')
-      const unscored = candidates.filter(c => c.relevance === null && c.origin !== 'attachment' && c.origin !== 'account')
-      if (deps.rerank && unscored.length) {
-        const scores = await deps.rerank(focus, unscored.map(c => `${sourceLabel(c)}\n${c.text}`.slice(0, 1600)), signal)
-        const byId = new Map(unscored.map((c, i) => [c.id, scores[i]!]))
-        candidates = candidates.map(c => byId.has(c.id) ? { ...c, relevance: byId.get(c.id)! } : c)
-        method = 'cross-encoder reranking'
-      } else if (candidates.some(c => c.relevance !== null)) method = 'cross-encoder scores from the knowledge service'
-      else {
+      if (candidates.every(c => c.relevance === null)) {
         candidates = candidates.filter(c => c.origin === 'attachment' || c.origin === 'private' || c.origin === 'account' || lexicalRelevance(focus, `${c.title} ${c.text}`) >= 0.2)
-        method = 'lexical relevance (no reranker available)'
+        method = 'lexical relevance'
       }
       // A comparison is about what two documents say, so reference-list passages are left out.
       let bibliography = 0
@@ -146,7 +139,7 @@ export function buildAssistantGraph(input: ChatInput & { task?: Plan['task'] | '
       const [left, right] = [...groups.values()]
       if (!left || !right) return { steps: [step('Comparator', 'comparator', 'align sources', 'Only one source matched this request; a comparison needs two documents. Select two documents in the knowledge library.', started, 'skipped')] }
       const statements = (list: Evidence[]) => list.flatMap(e => sentences(e.text)).filter(t => terms(t).length >= 4 && !isBibliographic(t)).slice(0, 10)
-      const comparison = await alignStatements(statements(left), statements(right), signal, deps.similarity, { left: left[0]!.title, right: right[0]!.title })
+      const comparison = await alignStatements(statements(left), statements(right), signal, { left: left[0]!.title, right: right[0]!.title })
       return { comparison, steps: [step('Comparator', 'comparator', 'align sources', `${comparison.shared.length} shared, ${comparison.related.length} related, ${comparison.onlyLeft.length} only in “${comparison.leftTitle}”, ${comparison.onlyRight.length} only in “${comparison.rightTitle}”; coverage ${Math.round(comparison.coverage * 100)}% (${comparison.method}).`, started, 'done', { coverage: Math.round(comparison.coverage * 100) })] }
     })
     .addNode('writer', async s => {
@@ -164,7 +157,7 @@ export function buildAssistantGraph(input: ChatInput & { task?: Plan['task'] | '
     })
     .addNode('verifier', async s => {
       const started = performance.now()
-      const verification = await verifyAnswer(s.answer, s.evidence, signal, deps.similarity)
+      const verification = await verifyAnswer(s.answer, s.evidence, signal)
       const detail = s.evidence.length
         ? `${verification.claims.length} claims checked (${verification.method}): ${verification.supported} supported, ${verification.unsupported} unsupported, ${verification.corroborated} corroborated by two or more sources${verification.invalidCitations.length ? `; invalid citation numbers ${verification.invalidCitations.join(', ')}` : ''}.`
         : `${verification.claims.length} statements from general knowledge; no references to check against${verification.invalidCitations.length ? '; invented citation markers found' : ''}.`
@@ -173,7 +166,7 @@ export function buildAssistantGraph(input: ChatInput & { task?: Plan['task'] | '
     .addNode('corrector', async s => {
       const started = performance.now()
       const fixed = correctCitations(s.answer, s.verification!, s.evidence.length)
-      const verification = fixed.fixes ? await verifyAnswer(fixed.text, s.evidence, signal, deps.similarity) : s.verification!
+      const verification = fixed.fixes ? await verifyAnswer(fixed.text, s.evidence, signal) : s.verification!
       const unsupported = verification.claims.filter(c => needsCorrection(c, groundedTask(s.plan) && s.evidence.length > 0))
       if (groundedTask(s.plan) && s.evidence.length && unsupported.length && deps.generate && s.revisions < MAX_REVISIONS) {
         const { system, prompt } = writerPrompt(s.plan!.task, input, identity, s.evidence, s.comparison, { previous: fixed.text, feedback: unsupported.map(c => c.text.slice(0, 300)) })
@@ -198,7 +191,7 @@ export function buildAssistantGraph(input: ChatInput & { task?: Plan['task'] | '
       return {
         answer: deps.generate
           ? 'I could not find this in your knowledge library or the product guide. Attach or index the document that contains it, or ask without requiring sources.'
-          : 'I need a connected model for this conversation, and no matching sources were found. Enable the free on-device model or connect a provider in AI settings, or attach the relevant document.',
+          : 'I need a connected hosted provider for this conversation, and no matching sources were found. Connect a provider in AI settings or attach the relevant document.',
         mode: 'insufficient-evidence' as const, steps: [step('Ranker', 'missing', 'stop', 'Stopped: no passage met the relevance requirements, so no answer was generated.', started, 'skipped')],
       }
     })
@@ -244,7 +237,7 @@ export async function runAgents(input: ChatInput & { task?: Plan['task'] | 'auto
   return {
     // A declined request never reaches the Planner, so there is no plan.
     requestId, answer: result.answer as string, mode: result.mode as string, task: (result.plan as Plan | null)?.task ?? 'general', plan: result.plan as Plan | null,
-    sources: (result.evidence as Evidence[]).map((e, i) => ({ ...e, citation: i + 1, score: e.relevance ?? e.similarity ?? e.rrf })),
+    sources: (result.evidence as Evidence[]).map((e, i) => ({ ...e, citation: i + 1, score: e.relevance ?? e.rrf })),
     verification: result.verification as Verification | null, comparison: result.comparison as Comparison | null, references: result.references as Reference[],
     trace: steps, agents: [...new Set(steps.map(s => s.agent))],
     warning: [...new Set(result.warnings as string[])].join(' ') || null,

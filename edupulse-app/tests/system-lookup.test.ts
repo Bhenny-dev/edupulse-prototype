@@ -36,10 +36,10 @@ test('lookup recognizes initials, transposed names and topic typos, but never co
   assert.equal(simpleLookup(chatInput.parse({message:'How do I create a syllabus?'})),true)
 })
 
-test('actual chat and on-device preflight answer system records and continue keyless trusted web research',async t=>{
-  const oldFetch=globalThis.fetch,names=['SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY','AI_LOCAL_MODE','AI_VECTOR_STORE'] as const
+test('actual chat answers system records and continues keyless trusted web research',async t=>{
+  const oldFetch=globalThis.fetch,names=['SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY','LOCAL_WORKSPACE_MODE','AI_VECTOR_STORE'] as const
   const old=Object.fromEntries(names.map(name=>[name,process.env[name]]))
-  process.env.SUPABASE_URL='https://synthetic.invalid';process.env.SUPABASE_PUBLISHABLE_KEY='sb_publishable_synthetic';process.env.AI_VECTOR_STORE='supabase';delete process.env.AI_LOCAL_MODE
+  process.env.SUPABASE_URL='https://synthetic.invalid';process.env.SUPABASE_PUBLISHABLE_KEY='sb_publishable_synthetic';process.env.AI_VECTOR_STORE='supabase';delete process.env.LOCAL_WORKSPACE_MODE
   t.after(()=>{globalThis.fetch=oldFetch;for(const name of names){if(old[name]===undefined)delete process.env[name];else process.env[name]=old[name]}})
   let providers=0,web=0,library=0,directory=0,privateHit=false,workspaceHit=false,role='instructor',failDirectory=false,denyProfiles=false
   let person={full_name:'ALEXANDRA BENLOR DAYSA SAMPLE',student_number:'SYN-001',year_level:4,department:'College of IT',program:'BSIT'}
@@ -94,13 +94,13 @@ test('actual chat and on-device preflight answer system records and continue key
   const facebook=await ask('do you know him on fb?','chat',[],history)
   assert.match(facebook.answer,/You mean ALEXANDRA BENLOR DAYSA SAMPLE/);assert.match(facebook.answer,/does not provide a verified Facebook link/);assert.match(facebook.answer,/facebook\.com\/search\/top\?q=ALEXANDRA%20BENLOR/)
   assert.equal(facebook.verification,null);assert.equal(web,0);assert.equal(providers,0);assert.ok(directory>reads,'follow-up reads current authorized records again')
-  const tagalog=await ask('kilala mo ba siya sa fb?','chat-context',[],[...history,{role:'user',content:'do you know him on fb?'},{role:'assistant',content:facebook.answer}]);assert.match(tagalog.answer,/ALEXANDRA BENLOR DAYSA SAMPLE/);assert.equal(web,0)
+  const tagalog=await ask('kilala mo ba siya sa fb?','chat',[],[...history,{role:'user',content:'do you know him on fb?'},{role:'assistant',content:facebook.answer}]);assert.match(tagalog.answer,/ALEXANDRA BENLOR DAYSA SAMPLE/);assert.equal(web,0)
   const year=await ask('What year is he?','chat',[],history);assert.match(year.answer,/year 4/);assert.equal(web,0)
   const missing=await ask('Do you know him on fb?');assert.match(missing.answer,/Who do you mean/);assert.equal(web,0)
   const ambiguous=await ask('Do you know him on fb?','chat',[],[{role:'assistant',content:'Registered student: ALEX SAMPLE; year 1.\nRegistered student: ALEX OTHER; year 2.'}]);assert.match(ambiguous.answer,/Which of the people/);assert.equal(web,0)
   denyProfiles=true
   const revoked=await ask('Do you know him on fb?','chat',[],history);assert.match(revoked.answer,/accessible records/);assert.doesNotMatch(revoked.answer,/SYN-001|ALEXANDRA BENLOR/);assert.equal(web,0);denyProfiles=false
-  const typo=await ask('do you know alexandra benlro d. sample','chat-context');assert.match(typo.answer,/SYN-001/);assert.equal(providers,0)
+  const typo=await ask('do you know alexandra benlro d. sample','chat');assert.match(typo.answer,/SYN-001/);assert.equal(providers,0)
   const retained=await ask('Do you know Alexandra Benlor D. Sample?','chat',[{title:'Unrelated earlier file',text:'An earlier attachment discusses another topic.'}]);assert.match(retained.answer,/SYN-001/);assert.equal(web,0)
   const help=await ask('How do I publsih a sylabus?');assert.equal(help.lookup.scope,'system');assert.match(help.answer,/Did you mean/);assert.equal(web,0)
   const howTo=await ask('How do I create a syllabus?');assert.equal(howTo.lookup.scope,'system');assert.equal(providers,0);assert.equal(web,0)
@@ -160,7 +160,7 @@ test('actual chat and on-device preflight answer system records and continue key
 })
 
 test('graph checks system evidence before web and skips web when a system passage answers',async()=>{
-  const local:Evidence={id:'system',documentId:null,title:'Local topic',text:'A zyglotron stores compressed botanical measurements.',page:null,section:null,flagged:false,origin:'private',method:'keyword',similarity:null,relevance:null,rrf:1,query:''}
+  const local:Evidence={id:'system',documentId:null,title:'Local topic',text:'A zyglotron stores compressed botanical measurements.',page:null,section:null,flagged:false,origin:'private',method:'keyword',relevance:null,rrf:1,query:''}
   const order:string[]=[]
   const deps={provider:'none',search:async()=>{order.push('system');return {evidence:[local]}},webSearch:async()=>{order.push('web');return {evidence:[{...local,id:'web',origin:'web' as const}]}}}
   await runAgents(chatInput.parse({message:'What is a zyglotron?'}),{id:'guest',role:'guest',local:false},AbortSignal.timeout(5000),deps)
@@ -177,16 +177,16 @@ test('public research citations require trusted HTTPS academic or institutional 
   assert.equal(publicSourceUrl('https://fake-news.example.com/einstein'),null)
 })
 
-test('local keyword retrieval skips stale-model reindexing and enforces owner and selected document scope',async t=>{
+test('local keyword retrieval makes no model request and enforces owner and selected document scope',async t=>{
   const directory=await mkdtemp(join(tmpdir(),'edupulse-keyword-'))
   const oldStore=process.env.AI_VECTOR_STORE,oldPath=process.env.AI_DATA_DIR,oldFetch=globalThis.fetch,hosted=process.env.VERCEL
   delete process.env.VERCEL // Exercise local storage in builds too; never relax the hosted application guard.
   process.env.AI_VECTOR_STORE='local';process.env.AI_DATA_DIR=join(directory,'db')
   globalThis.fetch=async()=>{throw new Error('No model download or provider request is permitted')}
   t.after(async()=>{await closeLocalDb();globalThis.fetch=oldFetch;if(hosted===undefined)delete process.env.VERCEL;else process.env.VERCEL=hosted;if(oldStore===undefined)delete process.env.AI_VECTOR_STORE;else process.env.AI_VECTOR_STORE=oldStore;if(oldPath===undefined)delete process.env.AI_DATA_DIR;else process.env.AI_DATA_DIR=oldPath;assert.equal(dirname(resolve(directory)),resolve(tmpdir()));assert.ok(basename(directory).startsWith('edupulse-keyword-'));await rm(directory,{recursive:true,force:true})})
-  const pg=await localDb(),zero=JSON.stringify(Array(384).fill(0))
-  await pg.query("INSERT INTO ai_documents(id,owner_id,title,content_hash,embedding_model) VALUES ('own','owner','Saved manual','one','all-minilm'),('other','outsider','Private manual','two','all-minilm')")
-  for(const id of ['own','other'])await pg.query('INSERT INTO ai_chunks(id,document_id,text,embedding) VALUES ($1,$2,$3,$4::vector)',[id,id,`${id} zyglotron stores botanical measurements.`,zero])
+  const pg=await localDb()
+  await pg.query("INSERT INTO ai_documents(id,owner_id,title,content_hash,search_method) VALUES ('own','owner','Saved manual','one','postgres-keyword-v1'),('other','outsider','Private manual','two','postgres-keyword-v1')")
+  for(const id of ['own','other'])await pg.query('INSERT INTO ai_chunks(id,document_id,text) VALUES ($1,$2,$3)',[id,id,`${id} zyglotron stores botanical measurements.`])
   const found=await keywordSearch({id:'owner',role:'instructor',local:true},'zyglotorn',[],AbortSignal.timeout(5000))
   assert.deepEqual(found.map(row=>row.id),['own']);assert.equal(found[0].method,'keyword')
   assert.equal((await readIndexedCitation({id:'owner',role:'instructor',local:true},'own',AbortSignal.timeout(5000)))?.text,found[0].text)

@@ -6,7 +6,7 @@ test('phone canonical section reference links and retained copies',async({page})
 })
 test('mobile selected text finds retained source and explains the basis',async({page})=>{
  const root='../feature-documentation/system-manual/31-retained-syllabus-sources'
- await sourceSelectionScene(page,async name=>{await page.getByRole('dialog',{name:name==='source-popover'?'Source basis for selected passage':'Pulse',exact:true}).screenshot({path:`${root}/mobile-${name}.png`,animations:'disabled'})})
+ await sourceSelectionScene(page,async name=>{await page.getByRole('dialog',{name:name.startsWith('source-popover')?'Source basis for selected passage':'Pulse',exact:true}).screenshot({path:`${root}/mobile-${name}.png`,animations:'disabled'})})
 })
 
 

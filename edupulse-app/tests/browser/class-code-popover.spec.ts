@@ -5,8 +5,8 @@ import { classroomSupportUI } from '../classroom-support-ui'
 
 test.setTimeout(60000)
 for (const dark of [false,true]) for (const support of [false,true]) test(`compact class code and readable invitation QR (${support?'Admin support':'Instructor'}, ${dark?'dark':'light'})`,async({page})=>{
- const fixture=await classroomSupportUI(page,support)
  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async(text:string)=>{(window as any).__copied=text}},configurable:true}))
+ const fixture=await classroomSupportUI(page,support)
  await page.goto('/#/dashboard?course=IT%20201&tab=announcements')
  if(dark) await page.getByRole('button',{name:'Dark mode',exact:true}).click()
  const card=page.getByRole('region',{name:'Class Code',exact:true})

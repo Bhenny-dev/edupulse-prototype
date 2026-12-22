@@ -1,6 +1,15 @@
-import {expect,type Page} from '@playwright/test'
+import {expect,type Locator,type Page} from '@playwright/test'
 import {instructorUpdatesUI,sender,recipient,sharedStore} from './instructor-updates-fixture'
 type Capture=(name:string,target?:any)=>Promise<void>
+async function clickAfterPulseClears(page:Page,control:Locator){
+ await control.scrollIntoViewIfNeeded()
+ const dock=page.locator('.connected-pulse-dock')
+ await expect.poll(async()=>{
+  const [targetBox,dockBox]=await Promise.all([control.boundingBox(),dock.boundingBox()])
+  return !targetBox||!dockBox||targetBox.x+targetBox.width<=dockBox.x||targetBox.x>=dockBox.x+dockBox.width||targetBox.y+targetBox.height<=dockBox.y||targetBox.y>=dockBox.y+dockBox.height
+ }).toBe(true)
+ await control.click()
+}
 export async function instructorDashboardScene(page:Page,capture?:Capture){
  await instructorUpdatesUI(page)
  // Home lists the classes; blocks and scores live in each class and on Student Monitoring.
@@ -23,12 +32,12 @@ export async function instructorSyllabusScene(page:Page,capture?:Capture){
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
  await capture?.('my-syllabus',table)
  await expect(table.getByTitle('Delete syllabus',{exact:true})).toHaveCount(0)
- await table.getByTitle('Suspend syllabus',{exact:true}).click();await page.reload();const suspension=page.getByRole('dialog',{name:'Suspend syllabus',exact:true});await expect(suspension).toBeVisible();await capture?.('suspend-syllabus',suspension)
+ const suspend=table.getByTitle('Suspend syllabus',{exact:true});await clickAfterPulseClears(page,suspend);await page.reload();const suspension=page.getByRole('dialog',{name:'Suspend syllabus',exact:true});await expect(suspension).toBeVisible();await capture?.('suspend-syllabus',suspension)
  await suspension.getByRole('button',{name:'Confirm suspension',exact:true}).click();await expect(table).toContainText('Suspended');expect(store.workspaces[sender].syllabi[0].suspended).toBe(true)
  await expect(table.getByRole('button',{name:'Resume syllabus',exact:true})).toBeVisible()
- await table.getByTitle('Delete syllabus',{exact:true}).click();await page.reload();const dialog=page.getByRole('dialog',{name:'Delete syllabus',exact:true});await expect(dialog).toBeVisible();await capture?.('delete-syllabus',dialog)
+ const remove=table.getByTitle('Delete syllabus',{exact:true});await clickAfterPulseClears(page,remove);await page.reload();const dialog=page.getByRole('dialog',{name:'Delete syllabus',exact:true});await expect(dialog).toBeVisible();await capture?.('delete-syllabus',dialog)
  await dialog.getByRole('button',{name:'Cancel',exact:true}).click();expect(store.workspaces[sender].syllabi).toHaveLength(1)
- await table.getByTitle('Delete syllabus',{exact:true}).click();store.failDelete=true
+ const retry=table.getByTitle('Delete syllabus',{exact:true});await clickAfterPulseClears(page,retry);store.failDelete=true
  await dialog.getByRole('button',{name:'Confirm delete',exact:true}).click();await expect(dialog.getByRole('alert')).toContainText('Synthetic unavailable save');expect(store.workspaces[sender].syllabi).toHaveLength(1)
  await dialog.getByRole('button',{name:'Confirm delete',exact:true}).click();await expect(table).toHaveCount(0);expect(store.workspaces[sender].syllabi).toHaveLength(0);expect(store.workspaces[sender].content).toEqual({})
  await page.reload();await expect(table).toHaveCount(0)

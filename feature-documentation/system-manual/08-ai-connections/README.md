@@ -4,7 +4,7 @@
 
 ## What needs a connection
 
-Ordinary Pulse greetings, application navigation and authorized record/content searches are system chat. They do not use a connected generation model as a fallback when no match is found. Connect a provider or download an on-device model for explicit educational drafting/revision. A saved connection never authorizes a record, approval or publication.
+Ordinary Pulse greetings, application navigation and authorized record/content searches are system chat. They do not use a connected generation model as a fallback when no match is found. Connect a hosted provider for explicit educational drafting/revision. Local generative models are no longer supported. A saved connection never authorizes a record, approval or publication.
 
 See [the current system-first chat and source dialog](../44-instructor-course-workspace/README.md#use-pulse-as-system-chat). In a selected Instructor course, manual teaching text, files, links, assessment authoring and source reading remain available without asking a generation model.
 
@@ -12,9 +12,9 @@ See [the current system-first chat and source dialog](../44-instructor-course-wo
 
 On browser reload, connection health checks wait until the signed-in account and any selected admin person view have been verified. Restoration retains the current page and does not run generation or a model test. The provider connection still belongs to the actual signed-in account. See the [restoration and retry screens](../23-account-support-and-pulse-context/README.md#reload-the-selected-account-without-returning-to-dashboard); an unavailable verification step offers retry before the requested view and its connection controls reopen.
 
-**Agentic RAG pipeline** shows what is working right now: the generation model, the free embedding model and reranker (always available, no key), the vector database, the document sandbox and the nine named agents, starting with the Guardian, which checks appropriate use before the others work. The agents’ tasks, goals and tracked results are listed in the System Admin console ([System Walkthrough 07](../../system-walkthrough/07-system-admin/README.md)). Use **Check status** after changing anything.
+**Agentic RAG pipeline** shows the hosted generation connection, PostgreSQL full-text/keyword search and the document sandbox. It does not run local OCR, embedding, reranking or generation models. The nine named agents start with the Guardian, which checks appropriate use before the others work. Their tasks, goals and tracked results are listed in the System Admin console ([System Walkthrough 07](../../system-walkthrough/07-system-admin/README.md)). Use **Check status** after changing anything.
 
-The current pipeline capture shows local **Ollama / qwen2.5:1.5b** as **Not connected** because that local server could not be reached, with bundled embeddings/reranking and an empty library. Connect a reachable provider and use **Test selected model** to verify inference. Synthetic credential UI captures below are labelled separately.
+The pipeline reports hosted generation separately from deterministic document extraction and keyword search. Connect a provider and use **Test selected model** to verify hosted inference. Synthetic credential UI captures below are labelled separately.
 
 ![Pipeline status](01-pipeline-status.png)
 
@@ -64,7 +64,7 @@ The return uses `/auth/provider/openrouter`, separate from EduPulse sign-in. If 
 
 An unsuccessful code exchange shows an alert in settings, including when you have no previously saved provider. Starting another connection or checking status clears the old authorization notice.
 
-![Authorization failure remains visible without a previous connection](10-authorization-error.png)
+![OpenRouter remains selected when its authorization fails without a previous connection](10-authorization-error.png)
 
 ![Authorized credential retained while models need a retry](08-openrouter-catalog-retry.png)
 
@@ -76,7 +76,7 @@ The redirect, callback, expiry, identity binding and failure paths are regressio
 
 The owner confirmed that EduPulse has no approved hosted ChatGPT OAuth client. Direct **Continue with ChatGPT** therefore remains unavailable. [OpenAI's hosted-app requirements](https://developers.openai.com/siwc/token-sharing-open-source) require approval; [Claude's public authentication methods](https://platform.claude.com/docs/en/manage-claude/authentication) currently provide API keys and workload/native-app methods rather than consumer Claude sign-in for this web app. API keys and authorized OpenRouter models remain supported.
 
-Keys are never shared between accounts. When the owner admin switches to another view, the account and its key stay the same. The hosted site has no shared server key: ordinary Pulse system chat remains available without a key. Explicit educational generation can use a prepared on-device model or the connected personal provider; there is no silent provider switch.
+Keys are never shared between accounts. When the owner admin switches to another view, the account and its key stay the same. The hosted site has no shared server key: ordinary Pulse system chat remains available without a key. Explicit educational generation uses the connected personal provider; no on-device model or silent provider switch is available. Without a connected provider, system search and keyword retrieval-only replies remain available, while generation asks the user to connect a provider.
 
 API-key saves, failed replacements and disconnects by a signed-in account are recorded in the system audit log, which the system admin sees in *Audit activity* ([System Walkthrough 07](../../system-walkthrough/07-system-admin/README.md)). The log records only the provider name, never the key.
 
@@ -88,25 +88,13 @@ A saved/tested connection does not guarantee that every free-model request will 
 
 Whole-syllabus and course-outline preparation use small requests with one final review. A transient network/timeout failure retries the unfinished step once; repeated failure retains the prompt and leaves the form unchanged. **Stop response** cancels further steps. [Manual 9](../09-pulse-actions/README.md#slow-models-and-interrupted-connections) shows the preview and connection-recovery screens, with their synthetic validation limits.
 
-## Run a model on this device (no key)
+## On-device models have been retired
 
-Choose **On this device · no API key**, then an **On-device model**. Twelve choices cover Qwen 2.5, SmolLM 2, Llama 3.2, Qwen 3 and Gemma 2. The selected model shows its approximate weight download and upstream GPU-memory estimate. Tokenizer and runtime files need extra storage; available memory also depends on context and other applications. **Download source** and the model-card/license link identify the original files and usage terms.
+EduPulse no longer uses on-device models for generation, OCR, embeddings or semantic reranking. The Settings page has no local-model selector, download, load or removal controls. The application clears the old WebLLM cache stores and saved model preference the next time the updated app opens in that browser. Saved Ollama provider connections and the old vector-search RPCs are removed by the accompanying database migration. Historical source rows and stored vectors remain intact; newly indexed sources use keyword search and the app does not query the legacy vectors. Searchable text extraction and keyword search continue to work without inference; scanned/image-only PDFs need a searchable copy.
 
-![Local model catalog and size information](03-on-device-model.png)
+The capture shows **Google Gemini · free tier** selected in **AI provider**, with the **Provider API key** field empty. **Connect and load models** becomes available after entering a key. The model selector appears after the provider returns a catalog. Historical captures and validation for the retired local-model feature remain in the dated release archive.
 
-Choose **Download / load local model** to download the selected model and initialize it. A compatible WebGPU browser and graphics runtime are required. Unsupported half-precision choices are disabled; FP32 choices remain available on compatible adapters without half precision. A load error is not a successful installation. Try a smaller model, current Chrome/Edge with acceleration, or the existing Ollama connection when your graphics runtime cannot initialize.
-
-The downloaded-model count checks complete weight files in this browser's cache. It distinguishes **downloaded** from **loaded**: cached files still need initialization before inference. **Load downloaded model** reuses completed files. Selecting a model and reloading preserves the choice without generating a response. Browser storage is specific to this device, browser profile and site; it can be cleared or evicted.
-
-![Cached model selected after reload](10-cached-local-model.png)
-
-**Remove downloaded model** deletes the selected model's cache. Removing another cached model does not stop an independently loaded model. Removing the loaded model stops that engine; removal is blocked while it is producing a response.
-
-![Selected model removed from cache](11-local-model-removed.png)
-
-These captures use synthetic WebGPU capability and tiny cache records to exercise the real cache inspection/removal controls. They do not show downloaded weights or successful inference. Separately, a real 203,614,080-byte SmolLM 2 360M FP32 weight download was checked across reload in an isolated browser profile. Actual GPU initialization in the automated Windows environment did not succeed; inference is not claimed. See [release validation](../../versions/2026-11-11-local-model-catalog/validation/results.md).
-
-In the downloaded local app, **Ollama · local app server** uses separately installed models through the existing setup workflow.
+![Hosted provider setup with Gemini selected and no key entered](03-hosted-provider.png)
 
 ## Loading and account retention
 

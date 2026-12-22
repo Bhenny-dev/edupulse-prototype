@@ -7,7 +7,8 @@ test('Dean Home shows course loading and exposes the five staff pages',async({pa
  const mobile=page.viewportSize()!.width<800
  if(mobile)await page.getByRole('button',{name:'Open menu',exact:true}).click()
  const navigation=page.getByRole('navigation',{name:mobile?'Mobile navigation':'Main navigation'})
- for(const label of ['Home','Schedule','Syllabi & Delivery','Instructors','Students'])await expect(navigation.getByRole('link',{name:label,exact:true})).toBeVisible()
+ for(const label of ['Home','Schedule','Syllabi & Delivery','Instructors'])await expect(navigation.getByRole('link',{name:label,exact:true})).toBeVisible()
+ await expect(navigation.getByRole('link',{name:'Students',exact:true})).toHaveCount(0)
  if(mobile)await page.getByRole('button',{name:'Close menu',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible()
  await expect(page.getByRole('heading',{name:'Course loading',exact:true})).toBeVisible()
@@ -19,20 +20,22 @@ test('Dean Home shows course loading and exposes the five staff pages',async({pa
  await page.reload()
  await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible()
  expect(await page.locator('.dean-course-loading-table thead th').first().evaluate(element=>getComputedStyle(element).borderBottomWidth)).toBe('3px')
- for(const upload of ['Upload course load','Upload class lists'])await expect(page.locator('label.dean-upload',{hasText:upload}).locator('input[type=file]')).toBeDisabled()
+ await expect(page.locator('label.dean-upload',{hasText:'Upload course load'}).locator('input[type=file]')).toHaveCount(1)
+ await expect(page.locator('label.dean-upload',{hasText:'Upload class lists'})).toHaveCount(0)
 })
 
-test('Program Coordinator opens the same Course, Instructors and Students pages as the Dean',async({page})=>{
+test('Program Coordinator Records exposes File Import and student directory and reaches instructor accounts',async({page})=>{
  await deanRecordsUI(page,'associate_dean');await page.goto('/#/dashboard')
  const mobile=page.viewportSize()!.width<800
  if(mobile)await page.getByRole('button',{name:'Open menu',exact:true}).click()
  const navigation=page.getByRole('navigation',{name:mobile?'Mobile navigation':'Main navigation'})
- for(const label of ['Home','Schedule','Syllabi & Delivery','Instructors','Students'])await expect(navigation.getByRole('link',{name:label,exact:true})).toBeVisible()
+ for(const label of ['Home','Schedule','Syllabi & Delivery','Instructors'])await expect(navigation.getByRole('link',{name:label,exact:true})).toBeVisible()
+ await expect(navigation.getByRole('link',{name:'Students',exact:true})).toHaveCount(0)
  if(mobile)await page.getByRole('button',{name:'Close menu',exact:true}).click()
  await page.goto('/#/records')
- await expect(page.getByRole('heading',{name:'Courses',level:2,exact:true})).toBeVisible()
- await expect(page.getByLabel('Choose CSV for preview')).toHaveCount(0)
- await page.goto('/#/students');await expect(page).toHaveURL(/#\/students/);await expect(page.getByRole('heading',{name:'Student list',exact:true})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'Records',level:1,exact:true})).toBeVisible()
+ await expect(page.getByRole('link',{name:'File Import',exact:true})).toBeVisible()
+ await page.getByRole('link',{name:'Student directory',exact:true}).click();await expect(page).toHaveURL(/#\/students/);await expect(page.getByRole('heading',{name:'Student list',exact:true})).toBeVisible()
  await page.goto('/#/instructors');await expect(page).toHaveURL(/#\/instructors/);await expect(page.getByRole('link',{name:'View instructor Alex Sample Instructor',exact:true})).toBeVisible()
  await page.goto('/#/course-loading');await expect(page).toHaveURL(/#\/records\?tab=loads/)
 })
@@ -67,7 +70,7 @@ test('legacy Dean links resolve to the right workspace and instructor selection 
  await page.getByRole('link',{name:'View instructor Alex Sample Instructor',exact:true}).click()
  await page.reload();await expect(page.getByRole('article',{name:'Alex Sample Instructor',exact:true})).toBeVisible()
  await expect(page.getByRole('article',{name:'Morgan Sample Instructor',exact:true})).toHaveCount(0)
- await page.goto('/#/records?tab=sections');await expect(page).toHaveURL(/#\/students$/)
+ await page.goto('/#/records?tab=sections');await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'Courses',level:2,exact:true})).toBeVisible()
  await page.goto('/#/performance');await expect(page.getByRole('heading',{name:'Performance',exact:true})).toBeVisible()
 })
 

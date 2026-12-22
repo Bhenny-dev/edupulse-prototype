@@ -1,6 +1,7 @@
 import { test, expect, type Page } from './fixtures'
-import { mkdir,readFile,writeFile } from 'node:fs/promises'
+import { copyFile, mkdir } from 'node:fs/promises'
 import { restorationUI } from '../role-restoration-fixture'
+import { registerTaskWalkthroughImages, walkthroughRoot } from './walkthrough-manifest'
 
 const root = '../feature-documentation/system-walkthrough/09-restored-role-pages'
 async function shot(page: Page, name: string, selector?: string) {
@@ -11,7 +12,7 @@ async function shot(page: Page, name: string, selector?: string) {
   await (selector ? page.locator(selector).first() : page).screenshot({ path: `${root}/${name}.png`, animations: 'disabled', fullPage: !selector, style: '.app-topbar{position:static !important}' })
 }
 // The same role dashboards as the preview personas, filled from the synthetic account records.
-for (const [role, number, section] of [['instructor', '01', 'Score Snapshot'], ['student', '02', 'Home']]) {
+for (const [role, number, section] of [['instructor', '01', 'Home'], ['student', '02', 'Home']]) {
   test(`synthetic restored ${role} dashboard`, async ({ page }) => {
     const fixture = await restorationUI(page, role)
     if (role === 'student') fixture.records.assignedCourses = [{id:'d'.repeat(32),course_code:'IT 104',course_title:'Research Methods',active:false,block_section:'BSIT-1A',suspended:false,units:'3',year_level:'1',semester:'1',academic_year:'2026-2027'}]
@@ -26,13 +27,9 @@ for (const [role, number, section] of [['instructor', '01', 'Score Snapshot'], [
     }
     await shot(page, `${number}-${role}-dashboard`)
     if (role === 'student') {
-      await writeFile('../feature-documentation/system-walkthrough/05-student/01-dashboard.png',await readFile(`${root}/02-student-dashboard.png`))
-      const file = '../feature-documentation/system-walkthrough/capture-manifest.json'
-      const manifest = JSON.parse(await readFile(file,'utf8'))
-      const entries = Array.isArray(manifest) ? manifest : manifest.scenes
-      const entry = entries.find((scene:any) => scene.folder === '05-student' && scene.file === '01-dashboard.png')
-      if (entry) Object.assign(entry, {role:'Student',route:'/dashboard',ok:true})
-      await writeFile(file,JSON.stringify(manifest,null,2)+'\n')
+      const alias = '05-student/01-dashboard'
+      await copyFile(`${root}/02-student-dashboard.png`, `${walkthroughRoot}/${alias}.png`)
+      await registerTaskWalkthroughImages([alias], 'Student', 'Student Home with Join Class and course cards', page.url())
     }
   })
 }
@@ -59,8 +56,9 @@ test('synthetic restored student course cards and notices', async ({ page }) => 
 })
 test('synthetic restored student assessment result', async ({ page }) => {
   const fixture = await restorationUI(page, 'student')
-  await page.goto('/#/courseware?course=' + fixture.records.courses[0]!.id + '&studentTab=scores')
-  await page.getByRole('button', { name: 'Review attempt', exact: true }).first().click()
+  const quiz=fixture.records.publications.find(item=>item.type==='assessment'&&fixture.records.attempts.some(attempt=>attempt.publication_id===item.id))!
+  await page.goto('/#/dashboard?'+new URLSearchParams({course:quiz.course_id,item:quiz.id,studentTab:'stream'}))
+  await expect(page.getByRole('dialog').getByRole('region',{name:'Submitted answers'})).toBeVisible()
   const dialog = page.getByRole('dialog')
   const saved = dialog.getByRole('status').filter({ hasText: 'Saved score:' })
   await expect(saved).toBeVisible()

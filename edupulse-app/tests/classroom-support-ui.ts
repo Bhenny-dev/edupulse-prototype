@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { PNG } from 'pngjs'
 import jsQR from 'jsqr'
+import { writeFile } from 'node:fs/promises'
 import { instructorCourseUI } from './instructor-course-fixture'
 import { adminReloadUI } from './admin-reload-fixture'
 
@@ -28,6 +29,10 @@ export async function classroomSupportUI(page: Page, support = false) {
     }
     return route.fulfill({ status: 500, json: {} })
   })
+  // Admin support state is seeded after the instructor fixture. A hash-only
+  // navigation keeps the current document and would leave the instructor
+  // session active, so establish the seeded Admin view before returning.
+  if (support) await page.goto('/')
   return { ...fixture, writes }
 }
 
@@ -52,4 +57,27 @@ export async function expectInvitationQr(page: Page) {
   const pixels=PNG.sync.read(await qr.screenshot({animations:'disabled'}))
   return jsQR(new Uint8ClampedArray(pixels.data),pixels.width,pixels.height)?.data
  }).toBe(url)
+}
+
+/** Save a page image only after its own QR pixels decode to the invitation. */
+export async function captureInvitation(page: Page, path: string) {
+  const url = await page.getByLabel('Invitation link', { exact: true }).inputValue()
+  await expect.poll(async () => {
+    const screenshot = await page.screenshot({ animations: 'disabled' })
+    const pixels = PNG.sync.read(screenshot)
+    const decoded = jsQR(new Uint8ClampedArray(pixels.data), pixels.width, pixels.height)?.data
+    if (decoded === url) await writeFile(path, screenshot)
+    return decoded
+  }).toBe(url)
+}
+
+/** A restored code display returns keyboard focus to the current class card. */
+export async function expectInvitationFocusReturn(page: Page) {
+  const display = page.getByRole('dialog', { name: 'Class code display, IT 201 block BSIT-2A', exact: true })
+  const card = page.getByRole('region', { name: 'Class Code', exact: true })
+  await page.reload()
+  await expect(display).toBeVisible({ timeout: 20000 })
+  await page.keyboard.press('Escape')
+  await expect(display).toHaveCount(0)
+  await expect(card.getByRole('button', { name: 'Display the class code of block BSIT-2A', exact: true })).toBeFocused()
 }

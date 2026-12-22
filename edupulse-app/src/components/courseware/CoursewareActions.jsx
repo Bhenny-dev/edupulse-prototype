@@ -23,20 +23,39 @@ export default function CoursewareActions({ label, actions, disabled = false, op
       setPosition(previous => previous.left === left && previous.top === top ? previous : { left, top })
     }
     updatePosition()
-    const focusMenu=()=>menu.current?.querySelector('button:not(:disabled)')?.focus({ preventScroll: true })
+    const focusMenu=()=>{
+      // A late retry is only for a parent modal restoring its own focus. Do not
+      // move focus after the user has already selected another menu item.
+      if(menu.current?.contains(document.activeElement))return
+      menu.current?.querySelector('button:not(:disabled)')?.focus({ preventScroll: true })
+    }
     focusMenu()
     // A restored parent dialog sets its own focus after child layout effects.
     const frame=requestAnimationFrame(()=>{updatePosition();focusMenu()})
+    const restoredFocus=window.setTimeout(focusMenu,50)
     window.addEventListener('scroll', updatePosition, true)
-    return () => {cancelAnimationFrame(frame);window.removeEventListener('scroll', updatePosition, true)}
+    return () => {cancelAnimationFrame(frame);window.clearTimeout(restoredFocus);window.removeEventListener('scroll', updatePosition, true)}
   }, [open])
   useEffect(() => {
     if (!open) return
     const dismiss = event => { if (!menu.current?.contains(event.target) && !trigger.current?.contains(event.target)) setOpen(false) }
+    const dismissOnKeyboard = event => {
+      if (!menu.current?.contains(event.target)) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        setOpen(false)
+        trigger.current?.focus({ preventScroll: true })
+      } else if (event.key === 'Tab') {
+        setOpen(false)
+        trigger.current?.focus({ preventScroll: true })
+      }
+    }
     const reposition = () => setOpen(false)
     document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('keydown', dismissOnKeyboard, true)
     window.addEventListener('resize', reposition)
-    return () => { document.removeEventListener('pointerdown', dismiss); window.removeEventListener('resize', reposition) }
+    return () => { document.removeEventListener('pointerdown', dismiss); document.removeEventListener('keydown', dismissOnKeyboard, true); window.removeEventListener('resize', reposition) }
   }, [open,setOpen])
   const onKeyDown = event => {
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); return }

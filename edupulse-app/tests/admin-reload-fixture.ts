@@ -1,5 +1,5 @@
 import type {Page} from '@playwright/test'
-import {accountSupportUI,supportAccounts} from './account-support-fixture'
+import {accountSupportUI,supportAccounts,type SupportAccount} from './account-support-fixture'
 
 export const ADMIN_VIEW_KEY='edupulse-admin-view-v1'
 export const ADMIN_ACTOR_ID='fe67b9d2-719b-4b10-91cd-76031ab115fe'
@@ -23,8 +23,8 @@ export async function seedAdminView(page:Page,hint:{accountId:string;role:Academ
 }
 
 /** Controlled account/workspace transport only; this fixture never exercises hosted authorization. */
-export async function adminReloadUI(page:Page,role:AcademicRole='instructor',options:{subjectId?:string|null;accountId?:string}={}){
-  const fixture=await accountSupportUI(page)
+export async function adminReloadUI(page:Page,role:AcademicRole='instructor',options:{subjectId?:string|null;accountId?:string;additionalAccounts?:SupportAccount[]}={}){
+  const fixture=await accountSupportUI(page,'admin',options.additionalAccounts)
   const account=supportAccounts.find(item=>item.role===role)!
   const hint={accountId:options.accountId||ADMIN_ACTOR_ID,role,subjectId:options.subjectId===undefined?account.id:options.subjectId}
   await seedAdminView(page,hint)

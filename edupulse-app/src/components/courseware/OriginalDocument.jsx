@@ -10,17 +10,19 @@ import '../documents/file-pages.css'
 
 /** A teaching material that came from an uploaded file: the file itself is the document, not the text read from it. */
 export default function OriginalDocument({ content, files, others, isStudent, canEdit, onBack, onEdit, trackReading, embedded, onAttachFile, onAttachLink, attachBlocked }) {
-  const [busy, setBusy] = useState(''), [error, setError] = useState('')
+  const [downloading, setDownloading] = useState(() => new Set()), [error, setError] = useState('')
   const download = async file => {
-    setBusy(file.path); setError('')
-    try { await downloadTeachingFile(file) } catch (failure) { setError(failure.message) } finally { setBusy('') }
+    setDownloading(previous => new Set([...previous, file.path])); setError('')
+    try { await downloadTeachingFile(file) }
+    catch (failure) { setError(failure.message) }
+    finally { setDownloading(previous => { const next = new Set(previous); next.delete(file.path); return next }) }
   }
-  return <div className="doc-original">
+  return <div className="doc-original" aria-busy={downloading.size > 0}>
     <div className="doc-original-bar">
       {!embedded&&<button className="btn btn-ghost btn-sm" onClick={onBack}><ArrowLeft size={14} /> Back</button>}
       <div className="doc-original-title"><strong>{content.title}</strong>{files.length === 1 && <span className="text-sm text-muted">{files[0].name}</span>}</div>
       {canEdit && <button className="btn btn-secondary btn-sm" onClick={onEdit}><Pencil size={14} /> Edit text</button>}
-      {files.map(file => <button key={file.path} className="btn btn-secondary btn-sm" disabled={Boolean(busy)} onClick={() => void download(file)}>{busy === file.path ? <Spinner size={14} /> : <Download size={14} />} {busy === file.path ? 'Preparing download...' : files.length === 1 ? 'Download original' : file.name}</button>)}
+      {files.map(file => <button key={file.path} className="btn btn-secondary btn-sm" disabled={downloading.has(file.path)} onClick={() => void download(file)}>{downloading.has(file.path) ? <Spinner size={14} /> : <Download size={14} />} {downloading.has(file.path) ? 'Preparing download...' : files.length === 1 ? 'Download original' : file.name}</button>)}
     </div>
     {error && <p role="alert">{error}</p>}
     <TeachingAttachments attachments={others} onAttachFile={onAttachFile} onAttachLink={onAttachLink} attachBlocked={attachBlocked} />

@@ -14,7 +14,7 @@ import { assessmentIntent, coursewarePlan, type CoursewareStep } from './coursew
 import { draftPassage, type DraftPassage } from './draftPassages.js'
 
 export type CoverageItem = { kind: 'topic' | 'outcome' | 'activity' | 'assessment'; text: string; score: number; status: 'covered' | 'partial' | 'missing'; matchedIn: string | null }
-export type Coverage = { items: CoverageItem[]; coverage: number; method: 'semantic+lexical' | 'lexical' }
+export type Coverage = { items: CoverageItem[]; coverage: number; method: 'lexical' }
 export type AnswerKeyCheck = { checked: number; consistent: number; issues: { question: number; marked: number; supported: number }[] }
 type Draft = Partial<z.infer<typeof courseOutput>>
 type Plan = z.infer<typeof courseInput>['plan']
@@ -162,7 +162,7 @@ export function draftStatements(draft: Draft) {
   ].filter(s => terms(s.text).length >= 2)
 }
 
-const statusOf = (score: number): CoverageItem['status'] => score >= 0.5 ? 'covered' : score >= SUPPORT.partial ? 'partial' : 'missing'
+const statusOf = (score: number): CoverageItem['status'] => score >= SUPPORT.supported ? 'covered' : score >= SUPPORT.partial ? 'partial' : 'missing'
 
 /**
  * Comparator agent for courseware: how well the draft covers every outline topic and learning outcome,
@@ -170,7 +170,7 @@ const statusOf = (score: number): CoverageItem['status'] => score >= 0.5 ? 'cove
  */
 /**
  * A topic made only of common words ("for", "while", "do-while" in a programming week) has no terms for
- * the similarity check, which would skip it. It names a keyword, so it counts as covered only where the
+ * the keyword check, which would skip it. It names a keyword, so it counts as covered only where the
  * draft uses it as one: quoted, called with "(", followed by loop, statement and the like, or named as a
  * keyword. Ordinary prose ("for example") does not count. Returns null for topics with content terms.
  */
@@ -181,15 +181,14 @@ export function keywordUse(topic: string) {
   return new RegExp(`[\`'"“‘]${word}[\`'"”’]|\\b${word}\\s*\\(|\\b${word}[\\s-]+(?:loops?|statements?|keywords?|clauses?|blocks?|conditions?|operators?|constructs?|structures?|iterations?)\\b|\\b(?:keywords?|statements?)\\s+${word}\\b`, 'i')
 }
 
-export async function outlineCoverage(input: Pick<CourseInput, 'topics' | 'outcomes'> & { plan?: Plan }, draft: Draft, signal: AbortSignal, similarity?: AgentDeps['similarity']): Promise<Coverage> {
+export async function outlineCoverage(input: Pick<CourseInput, 'topics' | 'outcomes'> & { plan?: Plan }, draft: Draft, signal: AbortSignal): Promise<Coverage> {
   const topics = input.topics.slice(0, 40).map(text => ({ kind: 'topic' as const, text: text.slice(0, 300), keyword: keywordUse(text) })).filter(t => t.keyword || terms(t.text).length)
   const items = [
     ...topics.filter(t => !t.keyword).map(({ kind, text }) => ({ kind, text })),
     ...sentences(input.outcomes).filter(t => terms(t).length >= 2).slice(0, 10).map(text => ({ kind: 'outcome' as const, text: text.slice(0, 300) })),
   ]
   const statements = draftStatements(draft)
-  const { matrix, method: outlineMethod } = await supportMatrix(items.map(i => i.text), statements.map(s => s.text), signal, similarity)
-  let method = outlineMethod
+  const { matrix } = await supportMatrix(items.map(i => i.text), statements.map(s => s.text), signal)
   const covered = items.map((item, i): CoverageItem => {
     const row = matrix[i]!, best = row.reduce((b, v, j) => v > row[b]! ? j : b, 0), score = row[best] ?? 0
     return { ...item, score: Number(score.toFixed(3)), status: statusOf(score), matchedIn: score >= SUPPORT.partial ? statements[best]!.where : null }
@@ -204,21 +203,20 @@ export async function outlineCoverage(input: Pick<CourseInput, 'topics' | 'outco
   // The plan is checked only against the item it describes: the planned activity against the activity, and so on.
   for (const [kind, planned, part] of [['activity', input.plan?.activities, [draft.activity?.title||'', ...statements.filter(s => s.where === 'activity').map(s => s.text)]], ['assessment', assessmentIntent(input.plan?.assessments || ''), [draft.assessment?.title||'', ...statements.filter(s => s.where === 'assessment').map(s => s.text)]]] as const) {
     if (!planned?.trim() || terms(planned).length < 1) continue
-    const result = await supportMatrix([planned.slice(0, 300)], [part.filter(Boolean).join('\n').slice(0, 6000)], signal, similarity)
-    if (result.method === 'semantic+lexical') method = result.method
+    const result = await supportMatrix([planned.slice(0, 300)], [part.filter(Boolean).join('\n').slice(0, 6000)], signal)
     const score = result.matrix[0]?.[0] ?? 0
     covered.push({ kind, text: planned.slice(0, 300), score: Number(score.toFixed(3)), status: statusOf(score), matchedIn: score >= SUPPORT.partial ? kind : null })
   }
   const total = covered.reduce((n, c) => n + (c.status === 'covered' ? 1 : c.status === 'partial' ? 0.5 : 0), 0)
-  return { items: covered, coverage: covered.length ? Number((total / covered.length).toFixed(3)) : 0, method }
+  return { items: covered, coverage: covered.length ? Number((total / covered.length).toFixed(3)) : 0, method: 'lexical' }
 }
 
 /** Answer-key check: each question's explanation should support the option marked correct more than any other. */
-export async function answerKeyCheck(draft: Draft, signal: AbortSignal, similarity?: AgentDeps['similarity']): Promise<AnswerKeyCheck> {
+export async function answerKeyCheck(draft: Draft, signal: AbortSignal): Promise<AnswerKeyCheck> {
   const issues: AnswerKeyCheck['issues'] = []
   for (const [i, q] of (draft.assessment?.questions||[]).entries()) {
     if(q.type==='short_answer')continue
-    const scores = (await supportMatrix([q.explanation], q.options, signal, similarity, true)).matrix[0]!
+    const scores = (await supportMatrix([q.explanation], q.options, signal, true)).matrix[0]!
     const best = scores.reduce((b, v, j) => v > scores[b]! ? j : b, 0)
     if (best !== q.correctIndex && scores[best]! - scores[q.correctIndex]! > 0.1) issues.push({ question: i + 1, marked: q.correctIndex, supported: best })
   }
@@ -269,7 +267,7 @@ async function draftStepGraph(input: CourseInput, part:CoursewareStep, signal: A
   const syllabusOnly = sourceOnly && /\b(?:syllabus|outline)\b/i.test(request)
   const webAllowed = input.research !== 'sources' && allowsPublicResearch(request) && !sourceOnly
   const plan: Plan = courseInput.shape.plan.parse(input.plan ?? {})
-  const outlineEvidence: Evidence = { id: 'outline', documentId: 'outline', title: `${input.courseCode} week ${input.week} outline`, text: `${input.topics.join('; ')}. ${input.outcomes}. ${plan.activities} ${plan.assessments} ${input.referenceText}`.slice(0, 6000), page: null, section: null, flagged: false, origin: 'attachment', method: 'provided', similarity: null, rrf: 1, relevance: null, query: '' }
+  const outlineEvidence: Evidence = { id: 'outline', documentId: 'outline', title: `${input.courseCode} week ${input.week} outline`, text: `${input.topics.join('; ')}. ${input.outcomes}. ${plan.activities} ${plan.assessments} ${input.referenceText}`.slice(0, 6000), page: null, section: null, flagged: false, origin: 'attachment', method: 'provided', rrf: 1, relevance: null, query: '' }
   const focus = `${input.topics.slice(0, 8).join('; ')} ${input.outcomes.slice(0, 300)}`
   // Every topic is searched: topics are grouped into at most four parallel queries.
   const groupCount = Math.min(4, input.topics.length)
@@ -299,16 +297,11 @@ async function draftStepGraph(input: CourseInput, part:CoursewareStep, signal: A
         if (error instanceof ApiError && [401, 403].includes(error.status)) throw error
         result = { evidence: [], warning: 'Knowledge search was unavailable; the draft uses the outline and any available public research. No library findings are claimed.' }
       }
-      return { groups: [result.evidence], warnings: result.warning ? [result.warning] : [], steps: [step('Researcher', 'researcher', 'hybrid search', `“${s.query.slice(0, 80)}” → ${result.evidence.length} candidate passages.`, started, 'done', { passages: result.evidence.length })] }
+      return { groups: [result.evidence], warnings: result.warning ? [result.warning] : [], steps: [step('Researcher', 'researcher', 'keyword search', `“${s.query.slice(0, 80)}” → ${result.evidence.length} candidate passages.`, started, 'done', { passages: result.evidence.length })] }
     })
     .addNode('web', async s => {
       if (!webAllowed || !deps.webSearch) return {}
       const privateCandidates = mergeCandidates(s.groups).filter(e => e.origin === 'private')
-      const unscored = privateCandidates.filter(e => e.relevance === null)
-      if (deps.rerank && unscored.length) {
-        const scores = await deps.rerank(focus, unscored.map(e => `${e.title}\n${e.text}`.slice(0, 1600)), signal)
-        for (const [index, candidate] of unscored.entries()) candidate.relevance = scores[index]!
-      }
       const relevant = privateCandidates.filter(e => e.relevance !== null || lexicalRelevance(focus, e.text) >= 0.2)
       if (selectEvidence(relevant, 3).selected.length) return { groups: [relevant] }
       const started = performance.now()
@@ -323,12 +316,6 @@ async function draftStepGraph(input: CourseInput, part:CoursewareStep, signal: A
     .addNode('ranker', async s => {
       const started = performance.now()
       let candidates = mergeCandidates(s.groups).slice(0, 20)
-      const unscored = candidates.filter(c => c.relevance === null && c.origin !== 'attachment')
-      if (deps.rerank && unscored.length) {
-        const scores = await deps.rerank(focus, unscored.map(c => `${c.title}\n${c.text}`.slice(0, 1600)), signal)
-        const byId = new Map(unscored.map((c, i) => [c.id, scores[i]!]))
-        candidates = candidates.map(c => byId.has(c.id) ? { ...c, relevance: byId.get(c.id)! } : c)
-      }
       const result = selectEvidence(candidates.filter(c => c.origin !== 'public-guide' && (c.origin === 'attachment' || c.relevance !== null || lexicalRelevance(focus, c.text) >= 0.2)), 4)
       return { evidence: result.selected, steps: [step('Ranker', 'ranker', 'evaluate and rank', `${candidates.length} candidates → outline plus ${result.selected.length - 1} reference passage${result.selected.length === 2 ? '' : 's'}.`, started)] }
     })
@@ -396,15 +383,15 @@ async function draftStepGraph(input: CourseInput, part:CoursewareStep, signal: A
       let draft = s.draft!
       const factualEvidence=s.evidence.filter(e=>e.id!=='outline')
       const bodies=[...draft.material?.sections||[],...draft.activity?.sections||[]].map(section=>section.body).join('\n')
-      const initial=await verifyAnswer(bodies,factualEvidence,signal,deps.similarity)
+      const initial=await verifyAnswer(bodies,factualEvidence,signal)
       const fix=(document:NonNullable<Draft['material']>)=>({...document,sections:document.sections.map(section=>({...section,body:correctCitations(section.body,initial,factualEvidence.length).text}))})
       draft={...draft,...(draft.material?{material:fix(draft.material)}:{}),...(draft.activity?{activity:fix(draft.activity)}:{})}
-      const coverage = await outlineCoverage({ ...input, topics:part.type==='material'?input.topics:[], plan }, draft, signal, deps.similarity)
+      const coverage = await outlineCoverage({ ...input, topics:part.type==='material'?part.topics:[], plan }, draft, signal)
       const material = [...draft.material?.sections||[], ...draft.activity?.sections||[]].map(x => x.body).join('\n')
-      const verification = await verifyAnswer(material, factualEvidence, signal, deps.similarity)
-      const answerKey = await answerKeyCheck(draft, signal, deps.similarity)
+      const verification = await verifyAnswer(material, factualEvidence, signal)
+      const answerKey = await answerKeyCheck(draft, signal)
       const links = inventedLinks(draft, plan)
-      const missing = coverage.items.filter(i => i.status === 'missing' && i.kind!=='outcome')
+      const missing = coverage.items.filter(i => i.status !== 'covered' && i.kind!=='outcome')
       const problems = [
         ...(missing.length ? [`Revise so the draft explicitly covers: ${missing.map(m => `${m.kind === 'activity' ? 'the planned activity: ' : m.kind === 'assessment' ? 'the planned assessment: ' : ''}${m.text}`).join('; ').slice(0, 800)}.`] : []),
         ...answerKey.issues.map(k => `Question ${k.question}: the explanation supports option ${k.supported} but correctIndex is ${k.marked}; make the key and the explanation agree.`),
@@ -438,7 +425,7 @@ async function draftStepGraph(input: CourseInput, part:CoursewareStep, signal: A
   const best = result.best as { draft: Draft; coverage: Coverage; verification: Verification; answerKey: AnswerKeyCheck } | null
   if (!best) throw new ApiError(502, 'INVALID_GENERATION', `This part did not pass the draft checks after ${MAX_ATTEMPTS} attempts. Saved parts and existing courseware are preserved. Resume to retry this part, or check the source text and model connection.`)
   if (best.answerKey.issues.length) throw new ApiError(502, 'INVALID_GENERATION', 'The assessment answer key still conflicts with its explanation after correction. Existing courseware was preserved. Resume to retry this part, or check the source text and model connection.')
-  if(part.type==='material'&&best.coverage.items.some(item=>item.kind==='topic'&&item.status==='missing'))throw new ApiError(502,'INCOMPLETE_COURSEWARE','The lesson still omits an outline topic after correction. Existing courseware was preserved.')
+  if(part.type==='material'&&best.coverage.items.some(item=>item.kind==='topic'&&item.status!=='covered'))throw new ApiError(502,'INCOMPLETE_COURSEWARE','The lesson still omits or only partially covers an outline topic after correction. Existing courseware was preserved.')
   const sources = (result.evidence as Evidence[]).filter(e => e.id !== 'outline')
   const passages:DraftPassage[]=[]
   for(const item of best.draft.assessment?.questions || best.draft.material?.sections || best.draft.activity?.sections || []) {
@@ -473,11 +460,11 @@ function review(results:StepResult[]) {
   }
   const coverageItems=[...items.values()],claims=results.flatMap(result=>result.verification.claims)
   const supported=results.reduce((sum,result)=>sum+result.verification.supported,0)
-  const verification:Verification={claims,method:results.some(r=>r.verification.method==='semantic+lexical')?'semantic+lexical':'lexical',supported,unsupported:results.reduce((sum,r)=>sum+r.verification.unsupported,0),corroborated:results.reduce((sum,r)=>sum+r.verification.corroborated,0),invalidCitations:[...new Set(results.flatMap(r=>r.verification.invalidCitations))],groundedness:claims.length?supported/claims.length:null,citationAccuracy:null}
+  const verification:Verification={claims,method:'lexical',supported,unsupported:results.reduce((sum,r)=>sum+r.verification.unsupported,0),corroborated:results.reduce((sum,r)=>sum+r.verification.corroborated,0),invalidCitations:[...new Set(results.flatMap(r=>r.verification.invalidCitations))],groundedness:claims.length?supported/claims.length:null,citationAccuracy:null}
   const trace=results.flatMap(result=>result.trace.map(stage=>({...stage,detail:result.step.key+': '+stage.detail})))
   const sources=[...new Map(results.flatMap(result=>result.sources).map(source=>[source.id,source])).values()]
   return {requestId:first.requestId,provider:first.provider,model:first.model,passages:results.flatMap(result=>result.passages||[]),parts:results.map(result=>({key:result.step.key,requestId:result.requestId,provider:result.provider,model:result.model})),sources,trace,warning:[...new Set(results.map(result=>result.warning).filter(Boolean))].join(' ')||null,
-    coverage:{items:coverageItems,coverage:coverageItems.length?coverageItems.reduce((sum,item)=>sum+(item.status==='covered'?1:item.status==='partial'?0.5:0),0)/coverageItems.length:0,method:results.some(r=>r.coverage.method==='semantic+lexical')?'semantic+lexical' as const:'lexical' as const},verification,
+    coverage:{items:coverageItems,coverage:coverageItems.length?coverageItems.reduce((sum,item)=>sum+(item.status==='covered'?1:item.status==='partial'?0.5:0),0)/coverageItems.length:0,method:'lexical' as const},verification,
     answerKey:{checked:results.reduce((sum,r)=>sum+r.answerKey.checked,0),consistent:results.reduce((sum,r)=>sum+r.answerKey.consistent,0),issues:results.flatMap(r=>r.answerKey.issues)},
     agentReport:agentReport(trace,{mode:'courseware',verification,sources:sources.length})}
 }

@@ -17,8 +17,8 @@ async function seeded(page: Parameters<typeof baselineUI>[0]) {
   return { fixture, plan }
 }
 const openWeeks = async (page: Parameters<typeof baselineUI>[0]) => {
-  await page.goto('/#/courseware')
-  await page.locator('.instructor-course-card').filter({ hasText: 'IT 102' }).first().click()
+  await page.goto('/#/dashboard')
+  await page.getByRole('button', { name: 'Open course IT 102 - BSIT-1A', exact: true }).click()
   await page.getByRole('button', { name: 'Manage teaching plan', exact: true }).click()
   await expect(page.locator('details.instructor-topic').first()).toBeAttached()
   await page.locator('details.instructor-topic').evaluateAll(nodes => nodes.forEach(node => { (node as HTMLDetailsElement).open = true }))
@@ -30,11 +30,18 @@ test('pack courseware shows on every teaching week as drafts, and practice conte
   await openWeeks(page)
   for (const [week, title] of [[1, 'Orientation to Sample Studies and Course Basics'], [2, 'Sample Concepts and Limits'], [3, 'Matching Sample Terms']] as const) {
     const section = page.locator(`[data-week="${week}"]`), items = section.locator('.instructor-sequence-item')
-    await expect(items).toHaveCount(2)
-    await expect(items.nth(0)).toContainText(`Week ${week}: ${title}`)
-    await expect(items.nth(0)).toContainText('Draft')
-    await expect(items.nth(1)).toContainText(`Week ${week} assessment: ${title}`)
+    const materialTitle = `Week ${week}: ${title}`, assessmentTitle = `Week ${week} assessment: ${title}`
+    const material = items.filter({ hasText: materialTitle }), assessment = items.filter({ hasText: assessmentTitle })
+    await expect(material).toHaveCount(1)
+    await expect(material).toContainText('Draft')
+    await expect(assessment).toHaveCount(1)
+    const renderedTitles = await items.allTextContents()
+    expect(renderedTitles.findIndex(text => text.includes(materialTitle))).toBeLessThan(renderedTitles.findIndex(text => text.includes(assessmentTitle)))
   }
+  const firstWeek = page.locator('[data-week="1"]')
+  await expect(firstWeek.getByText('Other saved content for this week')).toBeVisible()
+  await expect(firstWeek).toContainText('Variables lesson')
+  await expect(firstWeek).toContainText('Variables quiz')
   const exam = page.locator('[data-week="4"]')
   await expect(exam).toContainText('Examination')
   await expect(exam.getByText('Other saved content for this week')).toBeVisible()

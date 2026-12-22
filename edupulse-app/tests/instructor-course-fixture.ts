@@ -3,8 +3,8 @@ import { baselineUI, baselineWorkspace } from './baseline-fixture'
 import type { Evidence } from '../src/lib/rag/types'
 
 // UI transport fixtures only. No real accounts, inference, or learner achievement is claimed.
-export async function instructorCourseUI(page: Page) {
-  const fixture = await baselineUI(page)
+export async function instructorCourseUI(page: Page, options: { demo?: boolean } = {}) {
+  const fixture = await baselineUI(page, 'instructor', Boolean(options.demo))
   const syllabus = { ...structuredClone(baselineWorkspace.syllabi[0]), books: [], onlineReferences: [{ title: 'Programming source', url: 'https://example.invalid/programming' }], courseOutline: [
     { week: 1, ilos: 'Explain named values.', contents: ['Variables and named values'], activities: 'Read the worked example and trace its values.', assessments: 'Check variable naming and assignment.', assessmentTypes: ['True or false'], sections: [{ id: 'variables', ilos: 'Explain named values.', contents: ['Variables and named values'], activities: 'Read the worked example and trace its values.', assessments: 'Check variable naming and assignment.', assessmentTypes: ['True or false'], resources: [] }] },
     { week: 2, ilos: 'Explain function parameters.', contents: ['Functions and parameters'], activities: 'Trace function calls.', assessments: 'Identify parameters.' },
@@ -29,7 +29,7 @@ export async function instructorCourseUI(page: Page) {
       message: providerReady ? 'Controlled provider available.' : 'Connect a provider in AI settings, then try again.',
       identity: { mode: 'account', role: 'instructor' }, database: { ready: true, kind: 'synthetic' },
     } })
-    if (['chat', 'chat-context', 'operator', 'courseware', 'web-search'].includes(action)) { forbidden.push(action); return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED_INFERENCE', message: 'No model call permitted in this fixture.' } } }) }
+    if (['chat', 'operator', 'courseware', 'web-search'].includes(action)) { forbidden.push(action); return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED_INFERENCE', message: 'No model call permitted in this fixture.' } } }) }
     if (action === 'conversations') {
       if (body?.operation === 'create' && !threads.has(body.id)) threads.set(body.id, [])
       if (body?.operation === 'append') { const old = threads.get(body.id) || []; threads.set(body.id, [...old, ...body.messages.filter((message: any) => !old.some(existing => existing.id === message.id))]) }
@@ -39,7 +39,7 @@ export async function instructorCourseUI(page: Page) {
     if (action === 'system-chat') {
       const [{lookupAnswer},{chatInput}]=await Promise.all([import('../server/systemLookup'),import('../server/contracts')])
       commands.push({ action, body })
-      const source: Evidence = { id: `release:${fixture.records.publications[0].id}`, documentId: null, title: material.content.title, text: material.content.sections[0].body, page: null, section: 'Named values', flagged: false, origin: 'account', method: 'keyword', similarity: null, relevance: null, rrf: 1, query: body.message, destination: { path: `/courseware?course=${syllabus.id}&publication=${fixture.records.publications[0].id}&week=1`, label: 'Open teaching material' } }
+      const source: Evidence = { id: `release:${fixture.records.publications[0].id}`, documentId: null, title: material.content.title, text: material.content.sections[0].body, page: null, section: 'Named values', flagged: false, origin: 'account', method: 'keyword', relevance: null, rrf: 1, query: body.message, destination: { path: `/courseware?course=${syllabus.id}&publication=${fixture.records.publications[0].id}&week=1`, label: 'Open teaching material' } }
       return route.fulfill({ json: await lookupAnswer(chatInput.parse(body), denySource ? [] : [source], AbortSignal.timeout(3000), 'system') })
     }
     if (action === 'syllabus-sources') return route.fulfill({ json: { sources: [{ key: 'programming', reference: { kind: 'online', title: 'Programming source', url: 'https://example.invalid/programming', authors: '', year: '', publisher: '' }, status: 'unread', message: 'Attach a readable copy for teaching context.' }] } })

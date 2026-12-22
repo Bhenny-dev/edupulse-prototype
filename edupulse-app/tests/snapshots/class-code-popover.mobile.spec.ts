@@ -1,5 +1,5 @@
-import { test, expect } from './fixtures'
-import { classroomSupportUI, expectInvitationQr } from '../classroom-support-ui'
+import { test } from './fixtures'
+import { captureInvitation, classroomSupportUI, expectInvitationFocusReturn } from '../classroom-support-ui'
 const folder='../feature-documentation/system-manual/55-class-code-invitations'
 test('class code and invitation popover on a phone',async({page})=>{
  await classroomSupportUI(page,true)
@@ -8,6 +8,6 @@ test('class code and invitation popover on a phone',async({page})=>{
  await card.scrollIntoViewIfNeeded()
  await page.screenshot({path:`${folder}/phone-card.png`,animations:'disabled'})
  await card.getByRole('button').click()
- await expectInvitationQr(page)
- await page.screenshot({path:`${folder}/phone-popover.png`,animations:'disabled'})
+ await captureInvitation(page, `${folder}/phone-popover.png`)
+ await expectInvitationFocusReturn(page)
 })

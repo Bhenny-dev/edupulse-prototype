@@ -8,10 +8,8 @@ import {citationMetadata} from '../server/ingest/formats.mjs'
 import {sandboxedExtract} from '../server/ingest/sandbox.js'
 import {executeSources,retainedSourceEvidence,sourceManifest} from '../server/sources/service.js'
 import {readSnapshot} from '../server/sources/store.js'
-import {closeLocalDb,listDocuments,searchPrivate} from '../server/database.js'
+import {closeLocalDb,listDocuments} from '../server/database.js'
 import {keywordSearch} from '../server/rag/keyword.js'
-import {embedTexts} from '../server/ml/onnx.js'
-import {indexedSourceMetadata} from '../server/sources/contracts.js'
 import {addSyllabusReference,removeSyllabusReference,collectSyllabusReferences} from '../src/lib/rag/syllabusReferences.js'
 import {syllabusBlocks} from '../src/utils/syllabusFiles.js'
 import {syllabusPatch} from '../src/agents/editorTools.js'
@@ -46,8 +44,8 @@ test('reference intake persists exact source bytes, indexes reusable private pas
   const repeated=await executeSources(owner,{operation:'index',id:snapshot.id,course:'IT 202'},signal) as any;assert.equal(repeated.duplicate,true);assert.equal(repeated.documentId,indexed.documentId)
   const hits=await keywordSearch(owner,'network switch forwarding',[],signal);assert(hits.length);assert.equal(hits[0]!.retained!.id,snapshot.id);assert.equal(hits[0]!.retained!.sha256,snapshot.sha256);assert.equal(hits[0]!.url,imported.reference.url)
   assert.deepEqual(await keywordSearch(other,'network switch forwarding',[],signal),[])
-  const [embedding]=await embedTexts(['network switch forwarding'],signal),vectors=await searchPrivate(owner,embedding!,['network','switch'],8,undefined,signal)
-  assert(vectors.some(hit=>hit.document_id===indexed.documentId));assert.equal(indexedSourceMetadata(vectors[0]!.quality).retained?.id,snapshot.id)
+  const indexedHits=await keywordSearch(owner,'network switch forwarding',[indexed.documentId],signal)
+  assert(indexedHits.length>0);assert.equal(indexedHits[0]!.retained?.id,snapshot.id)
   await assert.rejects(executeSources(other,{operation:'index',id:snapshot.id},signal),{code:'SOURCE_NOT_FOUND'})
   await assert.rejects(executeSources({...owner,role:'student'},{operation:'import-link',url:imported.reference.url},signal),{code:'FORBIDDEN'})
   const catalog=await executeSources(owner,{operation:'import-link',url:'https://openlibrary.org/works/example'},signal,async()=>({bytes:Buffer.from(html),mime:'text/html',url:'https://openlibrary.org/works/example',metadataOnly:true})) as any

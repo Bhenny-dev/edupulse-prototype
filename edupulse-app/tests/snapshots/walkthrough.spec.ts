@@ -1,14 +1,15 @@
 import { test, expect, type Page, type Locator } from './fixtures.js'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
+import { readWalkthroughManifest, walkthroughRoot, writeWalkthroughManifest, type WalkthroughScene } from './walkthrough-manifest'
 
 // System walkthrough: every role's pages, tabs, popovers and modals, captured
 // from the production build. Output: feature-documentation/system-walkthrough/<folder>/<name>.png
-const ROOT = '../feature-documentation/system-walkthrough'
+const ROOT = walkthroughRoot
 // `style` adds capture-only CSS, for example to show a scroll-linked effect in its finished state.
 type Scene = { folder: string; name: string; title: string; path?: string; act?: (page: Page) => Promise<unknown>; element?: (page: Page) => Locator; fullPage?: boolean; keepPointer?: boolean; hide?: string; style?: string }
 // `route` is the page each image shows; scripts/docs-check.mjs uses it to confirm every app route is documented.
-const manifest: { role: string; folder: string; file: string; title: string; route?: string; ok: boolean; error?: string }[] = []
+const manifest: WalkthroughScene[] = []
 const problems: string[] = []
 test.describe.configure({ mode: 'serial' })
 
@@ -139,6 +140,7 @@ const windowOnYard = async (page: Page) => {
   await page.waitForTimeout(7000)
 }
 test('public site: the walk through the 3D school', async ({ page }) => {
+  test.setTimeout(1_800_000)
   await page.context().addInitScript(() => localStorage.setItem('edupulse-walk', 'on'))
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
@@ -160,6 +162,12 @@ test('public site: the walk through the 3D school', async ({ page }) => {
     { folder: f, name: '27-walk-courtyard', title: 'The walk: community photographs on lines above the KCP building', act: room('campus') },
     { folder: f, name: '28-walk-notebook', title: 'The walk: FAQ in an open notebook on the desk', act: room('faq') },
     { folder: f, name: '29-walk-door', title: 'The walk: sign-in on the door of the study', act: room('login') },
+    { folder: f, name: '43-night-walk-campus', title: 'Night: the hero on the campus lawn, stars and the moon over the KCP building', act: async p => {
+      await p.getByRole('button', { name: 'Dark mode', exact: true }).click()
+      await p.evaluate(() => window.scrollTo(0, Math.round(window.innerHeight * 0.85) + 8))
+      await p.waitForTimeout(6000)
+    } },
+    { folder: f, name: '44-night-walk-teachers-desk', title: "Night: Pulse at the teacher's end of the classroom", act: room('ai') },
   ])
 })
 
@@ -188,6 +196,10 @@ const pulseChat = (...lines: string[]) => async (page: Page) => {
 }
 // The robot walks to the cabinet, reaches for the keys and plays on the screen.
 const playAtCabinet = async (page: Page) => {
+  // This scene documents the active game state. Reduced motion keeps the 3D
+  // room and its control stable long enough for the capture without changing
+  // the visible cabinet or game content.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await themed('/play', 'Guardian Gate')(page)
   await page.locator('.ps-panel').getByRole('button', { name: 'Play', exact: true }).click()
   const screen = page.locator('.ps-arcade-screen')
@@ -211,6 +223,7 @@ const annoyTheCat = async (page: Page) => {
 }
 const night = async (page: Page, on: boolean) => { await page.evaluate(on => localStorage.setItem('edupulse-dark-mode', String(on)), on); await page.reload() }
 test('public site: the themed pages, night and the dial', async ({ page }) => {
+  test.setTimeout(300_000)
   await page.context().addInitScript(() => localStorage.setItem('edupulse-walk', 'on'))
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/#/features')
@@ -232,8 +245,6 @@ test('public site: the themed pages, night and the dial', async ({ page }) => {
     { folder: f, name: '41-page-dial', title: 'A page with the speed dial open: the things in the room and the pause control', keepPointer: true, act: async p => { await p.goto('/#/faq'); await themed('/play')(p); await p.getByRole('button', { name: /speed dial/ }).click(); await p.waitForTimeout(700) } },
     { folder: f, name: '41b-page-cat', title: 'Colleges page: the black cat after three quick taps, off its bench with an angry mark, following the pointer', keepPointer: true, act: annoyTheCat },
     { folder: f, name: '42-night-page-features', title: 'Night: the science lab with moonlight and the lamps on', act: async p => { await p.goto('/#/features'); await night(p, true); await themed('/features')(p) } },
-    { folder: f, name: '43-night-walk-campus', title: 'Night: the hero on the campus lawn, stars and the moon over the KCP building', act: async p => { await p.goto('/'); await night(p, true); await expect(p.locator('.world-canvas')).toHaveClass(/is-ready/, { timeout: 120_000 }); await p.evaluate(() => window.scrollTo(0, Math.round(window.innerHeight * 0.85) + 8)); await p.waitForTimeout(6000) } },
-    { folder: f, name: '44-night-walk-teachers-desk', title: "Night: Pulse at the teacher's end of the classroom", act: room('ai') },
   ])
   await night(page, false)
 })
@@ -321,7 +332,7 @@ test('student', async ({ page }) => {
   await signIn(page, 'Student')
   const f = '05-student'
   await run(page, 'student', [
-    { folder: f, name: '01-dashboard', title: 'Student dashboard', path: '/dashboard', fullPage: true },
+    // The Student Home image comes from role-restoration.spec.ts, which shows the signed-in class cards.
     { folder: f, name: '02-my-materials', title: 'My Courses · course list', path: '/courseware', fullPage: true },
     { folder: f, name: '03-my-assessments', title: 'My Courses · My Assessments', path: '/assessment', fullPage: true },
     { folder: f, name: '04-performance-overview', title: 'Performance · Overview', path: '/performance?tab=overview', fullPage: true },
@@ -336,11 +347,12 @@ test('student', async ({ page }) => {
 
 test.afterAll(async () => {
   await mkdir(ROOT, { recursive: true })
-  const previous = process.env.SNAPSHOT_SCENES ? JSON.parse(await readFile(`${ROOT}/capture-manifest.json`, 'utf8')) : { scenes: [] }
+  const previous = await readWalkthroughManifest()
   const replaced = new Set(manifest.map(scene => `${scene.folder}/${scene.file}`))
   // Earlier entries for renamed or removed scenes are dropped once their image is gone.
-  const kept = (scene: { folder: string; file: string }) => !replaced.has(`${scene.folder}/${scene.file}`) && existsSync(`${ROOT}/${scene.folder}/${scene.file}`)
+  const kept = (scene: WalkthroughScene) => (process.env.SNAPSHOT_SCENES || scene.taskCapture) &&
+    !replaced.has(`${scene.folder}/${scene.file}`) && existsSync(`${ROOT}/${scene.folder}/${scene.file}`)
   const scenes = [...previous.scenes.filter(kept), ...manifest]
-  await writeFile(`${ROOT}/capture-manifest.json`, `${JSON.stringify({ capturedAt: new Date().toISOString(), problems, scenes }, null, 2)}\n`)
+  await writeWalkthroughManifest({ capturedAt: new Date().toISOString(), problems, scenes })
   expect(manifest.filter(scene => !scene.ok), 'every selected scene must capture successfully').toEqual([])
 })

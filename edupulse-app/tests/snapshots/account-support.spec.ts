@@ -71,7 +71,7 @@ test('synthetic Pulse account answer, public reference and mixed-language exchan
   const panel = page.getByRole('dialog', { name: 'Pulse', exact: true })
   for (const [message, expected, file] of [
     ['What can you tell me about my current account?', 'You have 1 accessible course', '05-authorized-context'],
-    ['What is photosynthesis?', 'Photosynthesis converts light energy', '06-public-reference'],
+    ['Search the internet for photosynthesis.', 'Photosynthesis converts light energy', '06-public-reference'],
     ['Kumusta, can we talk in mixed Tagalog and English?', 'Maaari tayong mag-usap', '07-mixed-language'],
   ]) {
     await page.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill(message)
@@ -90,7 +90,9 @@ test('workspace navigation handoff keeps Tab and Escape within the office', asyn
   await page.getByRole('button', { name: 'Pulse options', exact: true }).click()
   await page.getByRole('button', { name: 'Open workspace buddies' }).click()
   const office = page.getByRole('dialog', { name: 'Meet your crew.' })
-  await expect(office.locator('.buddy-office-viewport[data-assembled]')).toBeVisible()
+  const viewport = office.getByRole('img', { name: 'Animated three-dimensional workspace' })
+  await expect(viewport).toBeVisible()
+  await expect(office.getByRole('button', { name: 'Talk to Pip, Workspace guide' })).toBeVisible()
   await office.getByRole('button', { name: 'Pause office animation' }).click()
   await office.getByLabel('Message Pip', { exact: true }).fill('Open my syllabus builder')
   await office.getByRole('button', { name: 'Send to buddy' }).click()

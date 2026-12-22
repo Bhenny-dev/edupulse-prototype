@@ -49,11 +49,27 @@ test('section tour reads visible controls and waits for input', async ({ page })
   const mascot = page.getByRole('button', { name: 'Open Pulse assistant' })
   const heading = page.locator('[data-section="1"] h3')
   await heading.scrollIntoViewIfNeeded()
+  // Scrolling can queue the dock's collision-avoidance pass. Let that layout
+  // settle before reading the drag origin, especially in the mobile project.
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
   const from = (await mascot.boundingBox())!, to = (await heading.boundingBox())!
-  await page.mouse.move(from.x + 30, from.y + 30)
-  await page.mouse.down()
-  await page.mouse.move(to.x + 20, to.y + 10, { steps: 15 })
-  await page.mouse.up()
+  const startX = from.x + from.width / 2, startY = from.y + from.height / 2
+  const endX = to.x + 20, endY = to.y + 10
+  if (test.info().project.name === 'mobile') {
+    const client = await page.context().newCDPSession(page)
+    const point = (x: number, y: number) => [{ x, y, id: 1 }]
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(startX, startY) })
+    for (let i = 1; i <= 10; i++) {
+      await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(startX + (endX - startX) * i / 10, startY + (endY - startY) * i / 10) })
+    }
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await client.detach()
+  } else {
+    await page.mouse.move(startX, startY)
+    await page.mouse.down()
+    await page.mouse.move(endX, endY, { steps: 15 })
+    await page.mouse.up()
+  }
   await expect(page.locator('.pulse-focus-heading')).toContainText('Course Information')
   await page.getByRole('button', { name: 'Pulse options', exact: true }).click(); await page.getByRole('button', { name: 'Guide selected component', exact: true }).click()
   await page.getByRole('button', { name: 'Walk me through Course Information', exact: true }).click()
@@ -102,6 +118,30 @@ test('invalid drop returns to the dock and reduced motion disables cursor animat
   expect(await page.locator('.pulse-eye-blink').evaluate(el => getComputedStyle(el).animationName)).toBe('none')
 })
 
+test('the dock clears controls after layout changes and its launcher still opens Pulse', async ({ page }) => {
+  const control = page.locator('.app-topbar button[title="Dark mode"], .app-topbar button[title="Light mode"]').first()
+  await expect(control).toBeVisible()
+  const previousTitle = await control.getAttribute('title')
+  const box = (await control.boundingBox())!
+  const x = box.x + box.width / 2, y = box.y + box.height / 2
+  const mascot = page.getByRole('button', { name: 'Open Pulse assistant' })
+  await mascot.evaluate((element, point) => {
+    const dock = element as HTMLElement
+    dock.style.left = `${point.x - dock.offsetWidth / 2}px`
+    dock.style.top = `${point.y - dock.offsetHeight / 2}px`
+    dock.style.right = 'auto'
+    dock.style.bottom = 'auto'
+  }, { x, y })
+  await expect.poll(async () => {
+    const [target, dock] = await Promise.all([control.boundingBox(), mascot.boundingBox()])
+    return !target || !dock || target.x + target.width <= dock.x || target.x >= dock.x + dock.width || target.y + target.height <= dock.y || target.y >= dock.y + dock.height
+  }).toBe(true)
+  await control.click()
+  await expect(control).toHaveAttribute('title', previousTitle === 'Dark mode' ? 'Light mode' : 'Dark mode')
+  await mascot.click()
+  await expect(page.getByRole('dialog', { name: 'Pulse', exact: true })).toBeVisible()
+})
+
 test('touch drag opens focused guidance on a form control', async ({ page }) => {
   test.skip(test.info().project.name !== 'mobile')
   const control = page.getByRole('combobox', { name: 'Course', exact: true })
@@ -120,15 +160,14 @@ test('touch drag opens focused guidance on a form control', async ({ page }) => 
   await expect(page.locator('.pulse-focus-heading')).toContainText('Course')
 })
 
-test('provider settings expose real connections, model discovery and local download controls', async ({ page }) => {
+test('provider settings expose hosted connections and model discovery without local model controls', async ({ page }) => {
   await page.goto('/#/settings?tab=ai-provider')
   await expect(page.getByRole('heading', { name: 'Pulse AI connection', exact: true })).toBeVisible()
-  await expect(page.getByLabel('On-device model')).toBeVisible()
-  await expect(page.getByText(/870 MB of weights/)).toBeVisible()
+  await expect(page.getByLabel('On-device model')).toHaveCount(0)
+  await expect(page.getByRole('option', { name: /Ollama|On this device/ })).toHaveCount(0)
   await page.getByLabel('AI provider', { exact: true }).selectOption('openai')
   await expect(page.getByLabel('Provider API key')).toHaveAttribute('type', 'password')
   await expect(page.getByRole('button', { name: 'Connect and load models' })).toBeDisabled()
-  await page.getByLabel('AI provider', { exact: true }).selectOption('ollama')
   const catalog = await page.request.get('/api/ai?action=providers')
   expect(catalog.status()).toBe(200)
   expect(JSON.stringify(await catalog.json())).not.toContain('apiKey')

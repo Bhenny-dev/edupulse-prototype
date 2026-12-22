@@ -15,7 +15,7 @@ const clean = (value: string) => value.replace(/\s+/g, ' ').trim()
 const numeric = (value: string): number | null => /^\d+(?:\.\d+)?$/.test(clean(value)) ? Number(value) : null
 /** "IT 101 A", "PROF ED 16", "CP 2A": letters, an optional second word, then the course number. */
 const COURSE_CODE = /^[A-Z]{2,8}(?:\s+[A-Z]{1,8})?\s*\d/i
-/** At most one letter added, dropped or changed: OCR reads DESCRIPTIVE as DRSCRIPTIVE. */
+/** Allow one text-extraction error in a long table heading. */
 function nearlyEqual(a: string, b: string) {
   if (Math.abs(a.length - b.length) > 1) return false
   let i = 0, j = 0, edits = 0
@@ -29,7 +29,7 @@ function nearlyEqual(a: string, b: string) {
 /** The first word of a text item, in capitals (a PDF item can hold "DESCRIPTIVE TITLE"). */
 const headingWord = (value: string | undefined) => (value || '').trim().split(/\s+/)[0].toUpperCase().replace(/[^A-Z]/g, '')
 const HEADINGS = ['SUBJECT', 'DESCRIPTIVE', 'TITLE', 'TIME', 'DAY', 'UNIT', 'LEC', 'LAB', 'HOURS', 'ROOM', 'STUDENT', 'COURSE']
-/** One OCR misread is tolerated: a letter added, dropped or changed in long headings, only changed in short ones (LRC for LEC). */
+/** Allow a one-letter text-extraction error in long headings and a substitution in short ones. */
 const misread = (word: string, name: string) => word !== name && !HEADINGS.includes(word) && (name.length >= 5 || word.length === name.length) && nearlyEqual(word, name)
 /** The item for a heading: an exact heading first, so a misread DAY ("LAY") never takes LAB's column. */
 function headingItem<T extends { str?: string }>(items: T[], name: string) {
@@ -104,7 +104,7 @@ export function readTeachingLoadLayouts(pages: Layout[]): TeachingLoadDocument |
         continue
       }
       const positions = columns.map(c => {const x=c?.transform?.[4];return x===undefined?-1:xs.findIndex((left,i)=>x>=left&&x<xs[i+1])})
-      // Recover a missing OCR heading only when known neighbors leave exactly one ruled cell.
+      // Recover a missing heading only when known neighbors leave exactly one ruled cell.
       // Never use an ordinal fallback for merged, missing or ambiguous grid columns.
       const recovered:string[]=[]
       const values = columns.map((_,index) => {
@@ -114,7 +114,7 @@ export function readTeachingLoadLayouts(pages: Layout[]): TeachingLoadDocument |
       })
       const [subjectCode,printedTitle,time,days,units,lecture,lab,hours,room,students,program] = values
       const title = printedTitle.replace(/^[^\p{L}\p{N}(]+/u, '')
-      // A printed row number marks a class row. OCR can miss a lone digit, so a row whose cells read as a course code
+      // A printed row number marks a class row. Text extraction can miss a lone digit, so a row whose cells read as a course code
       // and a title still counts, numbered by its position, with a note to check it against the source.
       const numbered = /^\d+$/.test(cells[0] || '')
       if (!numbered && !(COURSE_CODE.test(subjectCode) && title)) continue
@@ -149,14 +149,4 @@ export function loadSummary(doc: TeachingLoadDocument) {
   const units = doc.entries.some(entry => entry.units === null) ? '' : `, ${doc.entries.reduce((sum, entry) => sum + (entry.units || 0), 0)} units`
   const whose = people.length === 1 ? `${people[0]}’s teaching load` : people.length > 3 ? `Teaching loads for ${people.length} instructors` : people.length ? `Teaching loads for ${people.join(', ')}` : 'Teaching load'
   return `${whose}: ${doc.entries.length} class${doc.entries.length === 1 ? '' : 'es'}${units}${terms.length ? `, ${terms.join('; ')}` : ''}.`
-}
-
-/** OCR word boxes supply columns when the original scan has no PDF text/path cells. */
-export function ocrLoadLayout(words: { text: string; x0: number; x1: number; y0: number; y1: number;baseline?:number }[], page: number, grid?: import('../lib/ocrText').OcrGrid,text?:string): Layout {
-  const heights=words.filter(w=>/^[a-z]{3,}$/i.test(w.text)).map(w=>w.y1-w.y0).sort((a,b)=>a-b)
-  const scale=10/(heights[Math.floor(heights.length/2)]||40),maxY=Math.max(0,...words.map(w=>w.y1),...(grid?.horizontal||[]))
-  const items=words.map(w=>({str:w.text,width:(w.x1-w.x0)*scale,transform:[1,0,0,1,w.x0*scale,(maxY-(w.baseline??w.y1))*scale]}))
-  if(!grid?.horizontal.length||!grid.vertical.length)return {number:page,items,edges:[],rules:[],text}
-  const top=(maxY-grid.horizontal[0])*scale,bottom=(maxY-grid.horizontal.at(-1)!)*scale
-  return {number:page,items,edges:grid.vertical.map(x=>[x*scale,bottom,x*scale,top]),rules:grid.horizontal.map(y=>[grid.vertical[0]*scale,(maxY-y)*scale,grid.vertical.at(-1)!*scale,(maxY-y)*scale]),text}
 }

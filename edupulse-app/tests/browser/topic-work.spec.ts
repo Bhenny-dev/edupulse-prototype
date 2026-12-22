@@ -20,7 +20,7 @@ test('instructor saves uploaded assessments with a submission bin and original f
     return route.fulfill({ json: { bucket: 'edupulse-teaching-files', path: 'teacher/' + crypto.randomUUID() + '/' + name, token: 'fixture' } })
   })
   await page.route('**/storage/v1/object/upload/sign/**', route => route.fulfill({ json: { Key: 'fixture' } }))
-  await page.goto('/#/courseware?course=' + fixture.syllabus.id)
+  await page.goto('/#/courseware?course=' + fixture.syllabus.id + '&block=BSIT-1A&tab=stream')
   await page.route('https://files.example.invalid/**', route => route.fulfill({
     body: route.request().url().endsWith('.html') ? '<main>Original lesson</main>' : 'function trace(value) { return value + 1 }',
     contentType: 'text/plain',

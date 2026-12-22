@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures'
 import {systemSearchUI} from '../system-search-fixture'
+import {originalCitedPdfScene} from './system-search-scenes'
 const folder='../feature-documentation/system-manual/24-system-first-search'
 
 test('verified account self recognition uses username and role',async({page})=>{
@@ -84,4 +85,8 @@ test('public research follow-up carries the session topic', async ({ page }) => 
   expect(history[0].content).toMatch(/Albert Einstein/)
   expect(JSON.stringify(history)).not.toMatch(/publsih/)
   await panel.screenshot({ path: `${folder}/13-public-research-follow-up.png`, animations: 'disabled' })
+})
+
+test('retained PDF citations open full-screen at the matched passage',async({page})=>{
+  await originalCitedPdfScene(page)
 })

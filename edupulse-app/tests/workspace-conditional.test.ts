@@ -37,7 +37,7 @@ test('a workspace read that names the current revision is answered without the d
     assert.equal(other.unchanged, undefined)
 
     // Through the route a whole number is read as the revision; anything else is ignored.
-    process.env.AI_LOCAL_MODE = 'true'
+    process.env.LOCAL_WORKSPACE_MODE = 'true'
     const put = await handleRequest(new Request('http://localhost/api/ai?action=workspace', { method: 'PUT', body: JSON.stringify({ revision: 0, data: empty }) }))
     assert.equal(put.status, 200)
     const unchanged = await (await handleRequest(new Request('http://localhost/api/ai?action=workspace&known=1'))).json()
@@ -48,6 +48,6 @@ test('a workspace read that names the current revision is answered without the d
       assert.equal(body.revision, 1, `known=${known}`)
       assert.ok(body.data, `known=${known} returns the document`)
     }
-    delete process.env.AI_LOCAL_MODE
-  } finally { delete process.env.AI_LOCAL_MODE; await (await localDb()).close(); if (hosted !== undefined) process.env.VERCEL = hosted }
+    delete process.env.LOCAL_WORKSPACE_MODE
+  } finally { delete process.env.LOCAL_WORKSPACE_MODE; await (await localDb()).close(); if (hosted !== undefined) process.env.VERCEL = hosted }
 })

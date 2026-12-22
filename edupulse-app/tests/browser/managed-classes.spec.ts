@@ -9,7 +9,7 @@ test.setTimeout(60_000)
 
 test('in-class drag and drop saves one approved original, hides intake, and reload does not save again',async({page})=>{
  const fixture=await managedClassUI(page)
- await page.goto('/#/dashboard?course=IT%20201&tab=materials')
+ await page.goto('/#/dashboard?course=IT%20201&block=BSIT-2A&tab=stream&intake=1')
  await expect(page.getByRole('button',{name:'Syllabus',exact:true})).toHaveCount(0)
  await expect(page.getByLabel('Upload approved syllabus PDF or DOCX')).toHaveCount(1)
  await uploadInClass(page)
@@ -105,7 +105,7 @@ test('signed-out invitation keeps its code through student email sign-in, then j
 
 test('an uploaded approved file for another semester cannot replace the selected class identity',async({page})=>{
  const fixture=await managedClassUI(page)
- await page.goto('/#/dashboard?course=IT%20201&tab=materials')
+ await page.goto('/#/dashboard?course=IT%20201&block=BSIT-2A&tab=stream&intake=1')
  const lines=approvedLines.map(line=>line.replace('IT 202','IT 201').replace('Fundamentals of Networking','Algorithms'))
  await page.getByLabel('Upload approved syllabus PDF or DOCX').setInputFiles({name:'second-semester.pdf',mimeType:'application/pdf',buffer:Buffer.from(makePdf([lines]))})
  await expect(page.getByRole('region',{name:'Extracted approved course outline',exact:true})).toBeVisible()

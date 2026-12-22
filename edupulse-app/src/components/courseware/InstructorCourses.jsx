@@ -23,7 +23,7 @@ import ApprovedSyllabusIntake from '../syllabus/ApprovedSyllabusIntake'
 import './instructor-courses.css'
 import '../classroom/classroom.css'
 
-const TABS = [['stream', 'Stream'], ['scores', 'Scores'], ['access', 'Teaching Material Access'], ['class-list', 'Class List'], ['performance', 'Performance']]
+const TABS = [['stream', 'Stream'], ['drafting', 'Drafting'], ['scores', 'Scores'], ['access', 'Teaching Material Access'], ['class-list', 'Class List'], ['performance', 'Performance']]
 
 /** The class as a page over Home (`/dashboard?course=`). `onClose` returns to Home. */
 export default function InstructorCourses({ onClose }) {
@@ -34,7 +34,8 @@ export default function InstructorCourses({ onClose }) {
   const termData = useMemo(() => recordsForLoadTerm(records.data,term), [records.data,term])
   const courses = useMemo(() => instructorCourses(termData, user.id, workspace.syllabi), [termData, user.id, workspace.syllabi])
   const requested = params.get('course'), legacySyllabus = workspace.syllabi.find(item => item.id === requested)
-  const matching = courses.filter(course => course.id === requested || requested===course.id.split('~').slice(0,3).join('~') || course.courseIds.includes(requested) || (legacySyllabus && syllabusForCourse([legacySyllabus], course)) || sameCourseCode(course.code, requested || ''))
+  const exact = courses.filter(course => course.id === requested)
+  const matching = exact.length ? exact : courses.filter(course => requested===course.id.split('~').slice(0,3).join('~') || course.courseIds.includes(requested) || (legacySyllabus && syllabusForCourse([legacySyllabus], course)) || sameCourseCode(course.code, requested || ''))
   const course = matching.length===1?matching[0]:undefined
   // A class is one block section: ?block= picks it; without a valid one the course's first block is used.
   const blockParam = params.get('block') || '', block = course ? (course.blocks.includes(blockParam) ? blockParam : course.blocks[0] || '') : ''
@@ -43,7 +44,7 @@ export default function InstructorCourses({ onClose }) {
   const ready = Boolean(syllabus)
   const schedules=selected?loadRows(records.data,true).filter(load=>load.instructorId===user.id&&sameCourseCode(load.code,selected.code)&&(load.loadType==='course'||selected.blocks.includes(load.block))&&load.academicYear===selected.academicYear&&load.semester===selected.semester&&(load.time||load.source||load.sourceRows?.length)):[]
   const rawView = params.get('view') || ''
-  const tab = params.get('tab'), section = rawView === 'blocks' ? 'blocks' : rawView === 'class-syllabus' ? 'class-syllabus' : TABS.some(([key]) => key === tab) ? tab : 'stream'
+  const tab = params.get('tab'), section = rawView === 'blocks' ? 'blocks' : rawView === 'class-syllabus' ? 'class-syllabus' : tab === 'materials' ? 'drafting' : TABS.some(([key]) => key === tab) ? tab : 'stream'
   const own = selected ? { course: selected.id, ...(selected.block ? { block: selected.block } : {}) } : {}
   const go = next => { setError(''); setNotice(''); setParams({ ...own, term, ...(next === 'blocks' || next === 'class-syllabus' ? { view: next } : { tab: next }) }) }
   const scoped = useMemo(() => instructorRecords(termData, course ? [classOf(course, block)] : courses), [termData, course, block, courses])
@@ -69,7 +70,18 @@ export default function InstructorCourses({ onClose }) {
     const query = new URLSearchParams(params); query.set('view', 'blocks')
     return <Navigate replace to={`/dashboard?${query}`} />
   }
-  if (selected && workspace.mode && !workspace.loading && (tab === 'materials' || rawView === 'topics')) {
+  if (selected && tab === 'announcements') {
+    const query = new URLSearchParams(params)
+    query.set('tab', 'stream')
+    return <Navigate replace to={`/dashboard?${query}`} />
+  }
+  if (selected && tab === 'materials') {
+    const query = new URLSearchParams(params)
+    query.set('tab', 'drafting')
+    query.delete('view')
+    return <Navigate replace to={`/dashboard?${query}`} />
+  }
+  if (selected && workspace.mode && !workspace.loading && rawView === 'topics') {
     const query = new URLSearchParams(params)
     query.set('tab', 'stream')
     query.delete('view')
@@ -114,6 +126,13 @@ export default function InstructorCourses({ onClose }) {
         : <>{renderStream(null)}{!ready && writable && params.get('intake') === '1' && <PageModal title="Upload approved syllabus" onClose={() => go('stream')}>
           <ApprovedSyllabusIntake key={selected.id} courseCode={selected.code} onUse={useApproved} />
         </PageModal>}</>)}
+      {section === 'drafting' && (workspace.loading && !workspace.mode ? <LoadingStatus label="Loading the approved teaching plan..." /> : ready && syllabus.courseOutline?.length > 0
+        ? <CourseTopicWeeks key={selected.id + ':' + selected.block + ':drafting'} planDisplay="inline" readOnly={!writable} syllabus={syllabus} plan={plan} data={scoped} course={selected} announcements={classAnnouncements(scoped, selected)} onOpenAnnouncement={openAnnouncement} onSchedule={() => go('blocks')} />
+        : <section className="class-empty" aria-label="Approved syllabus needed for drafting">
+          <h2>Drafting needs an approved syllabus</h2>
+          <p>Upload the approved syllabus for this assigned course first. Its saved weeks and topics will guide teaching materials and assessments.</p>
+          {writable && <button type="button" className="btn btn-primary" onClick={() => setParams({ ...own, term, tab: 'stream', intake: '1' })}>Upload approved syllabus</button>}
+        </section>)}
       {section === 'class-syllabus' && (syllabus?.approvedFile ? <ClassSyllabus course={selected} syllabus={syllabus} onOpenStream={() => go('stream')} /> : <p>No uploaded syllabus is recorded for this class.</p>)}
       {section === 'class-list' && <ClassPeople course={selected} data={scoped} readOnly={!writable} />}
       {['scores', 'access', 'performance'].includes(section) && (records.projectionCurrent ? <ClassScores course={selected} data={scoped} view={section} /> : records.loading ? <LoadingStatus label="Loading class results..." /> : <button type="button" className="btn btn-secondary" disabled={!records.online} onClick={() => void records.load(true)}>Retry loading class results</button>)}

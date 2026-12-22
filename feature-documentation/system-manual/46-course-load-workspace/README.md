@@ -4,7 +4,14 @@
 
 The Course page combines the catalog and instructor loads in one table. **Search courses** and **All / Loaded / Not yet loaded** filter course records in the selected term. The Actions menu at the end of each row contains course edits, suspensions, load changes and class-list actions.
 
+The sample Dean menu shows **Add instructor**, **View syllabus and contents**, load actions and course edits for a loaded course. The Program Coordinator's **Records → Courses** view lists authorized course records with **File Import** and **Student directory** shortcuts.
+
+![Dean course-row Actions menu for a sample loaded course](dean-course-actions.png)
+![Program Coordinator Records course view with import and directory shortcuts](associate_dean-records-course-view.png)
+
 On **Home**, **Course loading** shows **Upload course load (Excel)** above the search, filters and course table. For the other catalog controls, open **Course**.
+
+For a Program Coordinator, opening **Course loading** goes to the shared **Records** workspace. Use the header's **File Import** and **Student directory** links to open the supported import and directory pages.
 
 ![Dean Home course loading with Excel upload](dean-home-course-loading.png)
 ![Program Coordinator Home course loading with Excel upload](associate_dean-home-course-loading.png)
@@ -16,9 +23,16 @@ In a Course row, choose **Actions → Add instructor** and complete the instruct
 Pulse answers course-loading help with the current **Course** controls and a direct link in the active management view. [Course-loading help in Pulse](../24-system-first-search/README.md#course-loading-help).
 **Academic term** supplies the semester and academic year automatically. No course year level or default-semester input is required. Year levels come from the registered students in instructor-confirmed class lists. Edit can rename the title or change units; the code stays fixed. Course cards retain their three-dot Edit/Suspend menu and offer Reactivate/Remove after suspension. Removal preserves the identity, original teaching files, assignments and learner history.
 
-Instructor cards use the same three-dot action menu for **Edit instructor**, **Suspend instructor**, and, after suspension, **Reactivate instructor** or **Remove instructor**. The instructor detail dialog also keeps these actions in a menu. Menu actions do not open the card detail at the same time. Arrow keys navigate, Escape closes the menu and returns focus, and menus stay within the viewport on desktop and phone. Reload restores only current authorized record references and action dialogs, never unsaved form values or mutations.
+The **Instructors** page is an account table. Select an instructor's name to open **Home → Instructor course loads** filtered to that person. The filtered view lists their current assignments and delivery status; when no load is assigned, it shows **0 course loads** and **No courses assigned for this term**. The instructor filter returns on reload after the records are verified again. Clear it with **Show all instructors**.
 
-If the Instructor dialog and its menu are open during reload, the menu keeps keyboard focus. Escape closes the menu first, leaving the Instructor dialog open; a later Escape closes the dialog.
+The instructor row's **Actions** menu offers **Edit instructor**, **Suspend instructor**, and, after suspension, **Reactivate instructor** or **Remove instructor**. For an instructor with a course load, it also offers **View [course] syllabus and contents**, which opens the read-only course scan. Menu actions do not open that scan at the same time. Arrow keys navigate, Escape closes the menu and returns focus, and menus stay within the viewport on desktop and phone. Reload restores only current authorized record references and action dialogs, never unsaved form values or mutations.
+
+The selected instructor's menu restores with its first action focused after a deliberate reload.
+
+![Dean instructor-row Actions menu](dean-instructor-actions.png)
+![Dean instructor menu restored with the first action focused](dean-instructor-dialog-actions.png)
+![Program Coordinator instructor-row Actions menu](associate_dean-instructor-actions.png)
+![Program Coordinator instructor menu restored with the first action focused](associate_dean-instructor-dialog-actions.png)
 
 Select a card for its page modal, summaries and loaded instructors. **Add instructor** assigns the course to an active instructor in the selected semester. It has no block or student fields and does not enroll students. The instructor sees the assignment in Course, adds the approved syllabus, and opens **Block sections → Add block section**. Upload a class list or use **Choose individual students** to select registered students, including students from other blocks or departments. Confirmation verifies every official student identifier and the 35-student class limit. Home directory records remain unchanged. A class list may be confirmed before the syllabus; students see its course/instructor labels while awaiting content release.
 
@@ -41,7 +55,9 @@ For the same course and academic term, **Edit → Instructor → Save instructor
 
 If the original instructor retains other blocks, their syllabus and teaching workspace remain unchanged. If the replacement already teaches another block of this course, the inherited block has its own bound syllabus and course card; existing content is not overwritten. Each card names its blocks. Owned repository drafts remain independent of teaching assignments.
 
-The Instructor detail modal lists only syllabi belonging to assigned courses in the selected term. With no loads, its Course loads and Syllabi and delivery sections are empty even when that instructor owns repository files. A removal clears those teaching rows; reload rechecks current records.
+The filtered instructor course-load view uses only assigned loads in the selected term. With no loads, it shows no course assignments even when the instructor owns repository drafts. Removing a load clears the teaching rows; reload rechecks current records.
+
+![Dean instructor course loads after the selected instructor has no assigned courses](empty-instructor-loads.png)
 
 Handover is atomic: invalid approved-file integrity, unavailable accounts, insufficient workspace/source capacity or another invalid record aborts the assignment and copies together. Unsaved local edits stay on their original device; the recipient's workspace revision advances so an older save must resolve the existing conflict recovery. Retained sources explicitly referenced by ID or source URL in the teaching package are copied with their provenance. Unavailable or unassociated source copies are not described as readable context. No paid inference, indexing, student-open event or assessment submission is triggered.
 

@@ -152,6 +152,7 @@ test('a failed provider exchange stays visible for a signed-in account with no p
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('edupulse_user') || 'null')?.role)).toBe('instructor')
   await page.goto('/auth/provider/openrouter?code=synthetic-code&state=synthetic-callback-state-12345678901234567890')
   await expect(page.getByRole('alert')).toContainText('Authorization could not finish')
+  await expect(page.getByLabel('AI provider', { exact: true })).toHaveValue('openrouter')
   await page.getByRole('button', { name: 'Connect Claude API', exact: true }).click()
   await expect(page.getByRole('alert')).toHaveCount(0)
 })

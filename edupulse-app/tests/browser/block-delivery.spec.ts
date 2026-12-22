@@ -1,14 +1,18 @@
 import { test, expect } from '../snapshots/fixtures'
 import { instructorCourseUI } from '../instructor-course-fixture'
 
-test('Instructor class space has Stream and results sections alongside Block section, including legacy review routes',async({page})=>{
+test('legacy review routes resolve to the assigned class Block section and preserve the supported sections',async({page})=>{
  const fixture=await instructorCourseUI(page)
- await page.goto(`/#/courseware?course=${fixture.syllabus.id}&view=review`)
- await expect(page).toHaveURL(/view=blocks/, { timeout: 20_000 })
+ for(const view of ['review','drafts','blocks']){
+  await page.goto(`/#/courseware?course=${fixture.syllabus.id}&view=${view}`)
+  await expect(page).toHaveURL(/view=blocks/, { timeout: 20_000 })
+  await expect(page).toHaveURL(/dashboard\?/)
+  const sections=page.getByRole('navigation',{name:'Class sections'})
+  await expect(sections.getByRole('button')).toHaveText(['Stream','Drafting','Scores','Teaching Material Access','Class List','Performance'])
+  await expect(page.getByRole('heading',{name:'Block section',exact:true})).toBeVisible()
+  await expect(page.getByRole('button',{name:'Schedule BSIT-1A'})).toBeVisible()
+ }
  const tabs=page.getByRole('navigation',{name:'Class sections'})
- await expect(tabs.getByRole('button')).toHaveText(['Stream','Scores','Teaching Material Access','Class List','Performance'])
- await expect(page.getByRole('heading',{name:'Block section',exact:true})).toBeVisible()
- await expect(page.getByRole('button',{name:'Schedule BSIT-1A'})).toBeVisible()
  await expect(page.getByText('15 items generated')).toHaveCount(0)
  await tabs.getByRole('button',{name:'Stream',exact:true}).click()
  await page.getByRole('button',{name:'Manage teaching plan',exact:true}).click()

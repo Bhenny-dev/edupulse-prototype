@@ -24,7 +24,7 @@ export async function navigationUI(page: Page, role = 'admin', workspaceRecovery
   if(action==='provider-test')return route.fulfill({status:402,json:{error:{code:'PROVIDER_CREDITS',message:CREDIT_ERROR}}})
   if(action==='operator'||action==='chat'){modelCalls++;return route.fulfill({status:503,json:{error:{code:'MODEL_UNAVAILABLE',message:'Synthetic model must not run for navigation.'}}})}
   if(action==='conversations')return route.fulfill({json:{conversations:[],messages:[],memories:[]}})
-  if(action==='health')return route.fulfill({json:{version:'synthetic-ui',provider:'anthropic',model:connection.model,connection,ready:true,embeddings:false,message:'Credential saved and model listed. Generation has not been tested.',database:{ready:true,kind:'synthetic',message:'Synthetic UI records'},identity:{mode:'account',role},checkedAt:'2026-11-03T00:00:00.000Z'}})
+  if(action==='health')return route.fulfill({json:{version:'synthetic-ui',provider:'anthropic',model:connection.model,connection,ready:true,message:'Credential saved and model listed. Generation has not been tested.',database:{ready:true,kind:'synthetic',message:'Synthetic UI records'},identity:{mode:'account',role},checkedAt:'2026-11-03T00:00:00.000Z'}})
   return route.fallback()
  })
  return {modelCalls:()=>modelCalls}

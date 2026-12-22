@@ -31,7 +31,6 @@ const SECTIONS = [
   { key: 'schedule', path: '/schedule', label: 'Schedule', icon: CalendarDays, roles: ['dean','associate_dean','instructor','student'] },
   { key: 'dean-monitor', path: '/syllabi-delivery', label: 'Syllabi & Delivery', icon: BookOpen, roles: ['dean','associate_dean'], relatedPaths: ['/monitor'] },
   { key: 'dean-instructors', path: '/instructors', label: 'Instructors', icon: GraduationCap, roles: ['dean','associate_dean'] },
-  { key: 'dean-students', path: '/students', label: 'Students', icon: Users, roles: ['dean','associate_dean'], relatedPaths:['/performance'] },
 
 
   // ── Instructor ────────────────────────────────────────────────────────

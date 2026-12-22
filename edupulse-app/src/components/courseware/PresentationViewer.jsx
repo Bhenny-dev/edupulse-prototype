@@ -30,14 +30,16 @@ function keyPointsToBody(points) {
   return points.map(p => `• ${p}`).join('\n')
 }
 
-export default function PresentationViewer({ content, onBack, isStudent = false, onSave, cacheKey = null }) {
+export default function PresentationViewer({ content, onBack, isStudent = false, readOnly = false, onSave, onEditingChange, cacheKey = null }) {
+  const locked = isStudent || readOnly
   const [currentSlide, setCurrentSlide] = useWorkspaceViewState(cacheKey?`slide:${cacheKey}`:null,0)
   useEffect(()=>{if(currentSlide>(content?.sections?.length||0))setCurrentSlide(0)},[currentSlide,content?.sections?.length,setCurrentSlide])
   const [fullscreen, setFullscreen] = useState(false)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(null)
+  const [saveError, setSaveError] = useState('')
   const containerRef = useRef(null)
-  useContentEditorTool(content, { ...content, sections: editing ? draft : content?.sections }, next => { setDraft(next.sections); setEditing(true) }, isStudent, onBack)
+  useContentEditorTool(content, { ...content, sections: editing ? draft : content?.sections }, next => { setDraft(next.sections); setEditing(true); onEditingChange?.(true) }, locked, onBack)
 
   useEffect(() => {
     const handler = () => setFullscreen(!!document.fullscreenElement)
@@ -68,11 +70,15 @@ export default function PresentationViewer({ content, onBack, isStudent = false,
   const startEditing = () => {
     setDraft(JSON.parse(JSON.stringify(content.sections || [])))
     setEditing(true)
+    setSaveError('')
+    onEditingChange?.(true)
   }
 
   const cancelEditing = () => {
     setDraft(null)
     setEditing(false)
+    setSaveError('')
+    onEditingChange?.(false)
   }
 
   const updateSlideHeading = (idx, value) => {
@@ -136,12 +142,16 @@ export default function PresentationViewer({ content, onBack, isStudent = false,
     })
   }
 
-  const saveEdits = () => {
-    if (onSave) {
-      onSave(draft)
+  const saveEdits = async () => {
+    try {
+      if (onSave) await onSave(draft)
+      setDraft(null)
+      setEditing(false)
+      setSaveError('')
+      onEditingChange?.(false)
+    } catch (error) {
+      setSaveError(error?.message || 'The presentation changes could not be saved.')
     }
-    setDraft(null)
-    setEditing(false)
   }
 
   const renderSlide = (idx, isEdit) => {
@@ -244,7 +254,7 @@ export default function PresentationViewer({ content, onBack, isStudent = false,
         </button>
         <div className="pres-topbar-title">{content.title}</div>
         <div className="pres-topbar-right">
-          {!isStudent && (
+          {!locked && (
             editing ? (
               <>
                 <button className="btn btn-ghost btn-sm" onClick={cancelEditing}>
@@ -267,6 +277,7 @@ export default function PresentationViewer({ content, onBack, isStudent = false,
         </div>
       </div>
 
+      {saveError && <p role="alert" className="reader-notice">{saveError}</p>}
       <TeachingAttachments attachments={content.attachments} />
       {/* Slide area */}
       <div className="pres-viewport">

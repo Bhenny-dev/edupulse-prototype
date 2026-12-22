@@ -17,7 +17,7 @@ test('natural conversation redirects and starts the real interactive syllabus gu
   const pulse = await open(page)
   await say(page, 'ok then, can you redirect me to where i can start with building my syllabus')
   await expect(page).toHaveURL(/syllabus\?tab=builder/)
-  await expect(pulse).toContainText('Opened Syllabus Builder')
+  await expect(pulse).toContainText('Opened Syllabus > Syllabus Builder')
   await say(page, 'Guide me through this page')
   await expect(pulse.getByText(/Step 1 of/)).toBeVisible()
   await expect(pulse.getByRole('button', { name: 'Next step' })).toBeVisible()
@@ -63,6 +63,17 @@ test('private history saves preferences, recalls across chats, forgets and delet
   await expect(history.getByText(preference, { exact: true })).toHaveCount(0)
 })
 
+test('a failed private-history save reports the failure and keeps an explicit retry', async ({ page }) => {
+  const pulse = await open(page)
+  await page.route('**/api/ai?action=conversations', async route => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    await route.fulfill({ status: 409, json: { error: { code: 'CONVERSATION_CAPACITY', message: 'Private history capacity reached. Delete an old conversation or preference, then retry.' } } })
+  })
+  await say(page, 'Remember that I prefer concise bullet points for testing.')
+  await expect(pulse.getByRole('button', { name: 'Retry history save', exact: true })).toBeVisible({ timeout: 15000 })
+  await expect(pulse.locator('.pulse-context-status')).toHaveText('Conversation not saved')
+})
+
 test('roster removal previews exact rows and persists only after confirmation', async ({ page, request }) => {
   const snapshot = await (await request.get('/api/ai?action=workspace')).json()
   await request.put('/api/ai?action=workspace', { data: { revision: snapshot.revision, data: { syllabi: [], content: {}, registrations: [] } } })
@@ -75,6 +86,8 @@ test('roster removal previews exact rows and persists only after confirmation', 
   await expect(pulse).toContainText('now lists 2 students')
   await say(page, 'Remove student B102 from the IT 102 class list')
   const card = pulse.getByRole('region', { name: 'Review roster changes' })
+  await card.getByLabel('Class list to change').selectOption({ index: 1 })
+  await card.getByLabel('Find student rows').fill('B102')
   await card.getByRole('checkbox', { name: /B102/ }).check()
   await card.getByRole('button', { name: 'Preview roster changes' }).click()
   await expect(card).toContainText('Proposed: 1 students')

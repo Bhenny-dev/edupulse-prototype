@@ -1,5 +1,9 @@
 # Supabase configuration
 
+## On-device inference retirement — 12 December 2026
+
+EduPulse no longer runs OCR, embedding or semantic-reranking models. Searchable document text is extracted deterministically, and active private-source search uses PostgreSQL full-text/keyword matching. Older migrations, nullable embedding columns, the vector extension and historical rows remain documented for compatibility; this application does not produce, refresh or query those vectors. The forward `20261213065108_retire_ollama_provider.sql` migration retires Ollama credentials/provider values, not the retained academic or source records. Apply it only through the reviewed production migration process.
+
 ## Private teaching attachments - 14 November 2026
 
 Migration `20261114100000_private_teaching_files.sql` adds the private `edupulse-teaching-files` Storage bucket with a 4,000,000-byte object limit and no MIME whitelist. Existing workspace JSON stores only attachment name/path/size/MIME references; binary payloads are uploaded separately. The ordinary 3 MB workspace and 750 KB approved-syllabus attachment limits are not raised.
@@ -61,8 +65,8 @@ The SQL files are in `edupulse-app/supabase/migrations/`. Apply new ones in orde
 
 | Table | Row-level security | Policies | Notes |
 | --- | --- | --- | --- |
-| `edupulse_ai_documents` | enabled | `documents_owner` (ALL, `authenticated`, own rows only) | Unique per owner and content hash, so the same file is not indexed twice |
-| `edupulse_ai_chunks` | enabled | `chunks_owner` (ALL, `authenticated`, own rows only) | `embedding vector(384)`, generated `fts` column |
+| `edupulse_ai_documents` | enabled | `documents_owner` (ALL, `authenticated`, own rows only) | Unique per owner/content hash. `search_method` records current PostgreSQL keyword indexing; old model labels are retained as historical metadata. |
+| `edupulse_ai_chunks` | enabled | `chunks_owner` (ALL, `authenticated`, own rows only) | `embedding vector(384)` is legacy nullable data; current ingestion stores no vectors. Generated `fts` supports PostgreSQL full-text/keyword retrieval. |
 | `edupulse_workspaces` | enabled | `workspace_read`, `workspace_insert`, `workspace_update` (`authenticated`) | One row per owner; there is no delete policy |
 | `edupulse_audit_events` | enabled | `audit_self_insert` (`authenticated`) | Signed-in users can append their own activity; only the system admin overview can read it |
 | `edupulse_agent_runs` | enabled | `agent_runs_self_insert` (`authenticated`, own rows under the assigned role) | One row per Pulse or courseware run by a signed-in account: workflow, task, outcome, rule, provider, model, duration, counts and per-agent goal results (OpenTelemetry names). No prompt, answer or document text. No one can read rows directly; only the admin function aggregates them. |
@@ -73,7 +77,7 @@ The document and workspace tables held 0 rows at the earlier verification, which
 
 | Index | Type | Used for |
 | --- | --- | --- |
-| `edupulse_chunks_vector_idx` | HNSW, `vector_cosine_ops` | Semantic (vector) search |
+| `edupulse_chunks_vector_idx` | HNSW, `vector_cosine_ops` | Legacy index retained for compatibility; the application does not run vector search |
 | `edupulse_chunks_fts_idx` | GIN on `fts` | Keyword (full-text) search |
 | `edupulse_chunks_document_idx` | B-tree on `document_id` | Scoping a search to selected documents; cascading deletes |
 | `edupulse_ai_documents_owner_id_content_hash_key` | B-tree, unique | Duplicate upload detection |
@@ -200,19 +204,19 @@ Named-person questions first check registered profiles under existing directory 
 
 Explicit source-only requests skip live account/directory enrichment, preserving the user-selected evidence boundary. Reusable preferences remain untrusted conversation context and cannot authorize an operation.
 
-The server and on-device paths call the same `prepareChatContext` and `contextualDeps` helpers. On-device preflight uses `chat-context` with the verified principal/subject, then local inference receives the same authorized account evidence, memory and public-search guard. `chat-memory` stores bounded, explicitly client-reported outcomes under owner/thread/subject RLS; it cannot change academic records or approve an action. Offline local conversation continues with a clear online-context limitation. Account evidence has its own source origin and is not labelled as an uploaded library document or assigned an invented reranker score.
+Hosted server generation calls the shared `prepareChatContext` and `contextualDeps` helpers after principal/subject verification. The retired browser preflight and `chat-memory` client-report routes are no longer exposed; server-side conversation recall and handoff persistence remain owner/thread/subject scoped and cannot change academic records or approve an action. Account evidence keeps its source origin and is not labelled as an uploaded library document or assigned an invented reranker score.
 
 ## System Search, 9 November 2026
 
-`server/systemLookup.ts` handles simple `chat` and on-device `chat-context` requests before loading a provider. Role policy runs first. It reuses authorized academic, workspace and directory helpers; no service-role client, new schema or grant is added. The admin keeps their own private library while selected-account academic reads retain the existing invoker RPC and RLS.
+`server/systemLookup.ts` handles simple `system-chat` and `chat` requests before optional hosted generation. Role policy runs first. It reuses authorized academic, workspace and directory helpers; no service-role client, new schema or grant is added. The admin keeps their own private library while selected-account academic reads retain the existing invoker RPC and RLS.
 
-`server/rag/keyword.ts` uses the existing chunk full-text index and parent-document RLS through the authenticated client. Local PGlite queries bind owner and selected document IDs. Candidates are bounded to 100 and reranked with deterministic keyword/edit matching; neither indexing-model refresh nor embedding/generation runs during lookup. Directory queries progressively try the supplied name, useful tokens and short prefixes, return at most eight sufficiently close profiles, and state candidate truncation. Numeric identifiers stay exact. Failures do not mean zero records.
+`server/rag/keyword.ts` uses the existing chunk full-text index and parent-document RLS through the authenticated client. Local PGlite queries bind owner and selected document IDs. Candidates are bounded to 100 and reranked with deterministic keyword/edit matching; neither model inference nor generation runs during lookup. Directory queries progressively try the supplied name, useful tokens and short prefixes, return at most eight sufficiently close profiles, and state candidate truncation. Numeric identifiers stay exact. Failures do not mean zero records.
 
 Directory and private-keyword fetches compose caller cancellation with the existing per-read deadline. Simple requests have a bounded 60-per-minute in-process read budget and a 25-second signal; this is not a new durable distributed rate-limit claim. Completed server replies retain existing scoped handoffs and agent-run logging. Lookup does not publish materials, record student activity or change enrollment. Generation and detailed reasoning keep provider behavior and confirmation.
 
 The inference graph searches authorized system content before its optional public-research stage. Explicit broader/current web requests can use native provider research; provider citations are retained only from trusted HTTPS academic, government, research and selected reference domains. When provider search is unavailable, the keyless fallback retrieves readable scholarly abstracts through OpenAlex. It never queries Wikipedia or Wikimedia, fetches public images, or sends retrieved private content. If no trusted source text is available, Pulse reports that it found no findings. Public results remain suggestions distinct from authorized account records.
 
-When both searches miss a general public explanation, the existing connected model remains available; a no-provider session retains the deterministic missing-result reply. Private failures, name uncertainty and source-only misses do not authorize invented facts. On-device preflight returns the same fallback separately so a loaded local model can continue while an unloaded one can still display the search result. The Node HTTP adapter retains and forwards the hosted operator deadline through its request controller until cleanup, preserving cancellation across asynchronous Request handling. Native socket tests cover dispatched work and incomplete body intake.
+When both searches miss a general public explanation, the connected hosted model remains available; a no-provider session retains the deterministic missing-result reply. Private failures, name uncertainty and source-only misses do not authorize invented facts. The Node HTTP adapter retains and forwards the hosted operator deadline through its request controller until cleanup, preserving cancellation across asynchronous Request handling. Native socket tests cover dispatched work and incomplete body intake.
 
 ## Named staff test accounts, 9 November 2026
 
@@ -399,3 +403,7 @@ Migration `20261202062938_custom_practice_sessions.sql` adds practice context, s
 Migration `20261202075741_cited_course_practice.sql` validates the configured item count, stores per-item passage evidence with the private practice key, and reveals evidence on the saved attempt. The API matches quotes against the selected teaching text or isolated file extraction before saving. The student publication projection supplies eligible material IDs for scheduled or closed assessment comparisons while retaining its existing question and attachment boundaries.
 
 Migration `20261203143123_label_seeded_practice.sql` adds one sample marker per student and course. Sample sessions remain readable through the existing owner scope and cannot receive new submissions or retries. The linked maintenance seeder checks active registered membership and both delivery windows. It uses embedded teaching passages explicitly linked to an instructor's assessment and records two example results via the normal grading RPC before marking the set as seeded. It writes practice records only. See the [seed runbook](../versions/2026-12-03-practice-seed/README.md).
+
+## Hosted generation provider retirement - 12 December 2026
+
+Migration `20261213065108_retire_ollama_provider.sql` removes saved `ollama` provider rows (including their encrypted credentials), replaces the provider check constraint with the hosted-provider allowlist and makes new source ingestion keyword-only by accepting `search_method` and nullable vectors. Existing source vector data is retained; no new vectors are produced or queried. Account ownership, provider encryption, hosted connections and course data remain. `tests/provider-retirement-migration.test.ts` verifies provider retirement, old-vector preservation and new keyword-only rows in isolated PGlite. This migration is not yet applied to production; follow the clean-worktree dry-run and pending-list comparison in [the Vercel runbook](vercel.md) before applying it.

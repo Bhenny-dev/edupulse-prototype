@@ -1,6 +1,6 @@
 import records from '../../assets/product/records.webp'
 import syllabus from '../../assets/product/syllabus.webp'
-import courseware from '../../assets/product/courseware.webp'
+import courseware from '../../assets/product/courseware-drafting.png'
 import performance from '../../assets/product/performance.webp'
 
 // Landing copy. Sources: the EduPulse study (Rivera, Botay & De Vera, 2026; Chapters 1–2),
@@ -29,10 +29,10 @@ export const CHAPTERS = [
     points: ['AI drafts wait for your check', 'Signed outside EduPulse; its outline maps the rest'],
   },
   {
-    key: 'courseware', who: 'Instructor', title: 'Courseware from the course outline', image: courseware, screen: 'My Courseware list',
-    alt: 'EduPulse Courseware page listing sample courses, each with Start Generating',
-    body: 'Each outline week becomes materials and assessments, drawn from your sources first.',
-    points: ['By week, by term or the whole outline', 'Only published items reach students'],
+    key: 'courseware', who: 'Instructor', title: 'Draft and deliver by topic', image: courseware, screen: 'Class Drafting tab',
+    alt: 'Instructor Drafting tab with the approved outline, topic materials and class progress',
+    body: 'The approved syllabus sets the plan. Prepare teaching materials first, then build assessments from their readable sources.',
+    points: ['Keep materials and assessments in topic order', 'Review drafts before delivering to students'],
   },
   {
     key: 'performance', who: 'Students · Instructors · Dean', title: 'Performance by syllabus topic', image: performance, screen: 'My Performance page',
@@ -47,7 +47,7 @@ export const PHASES = [
   { phase: 0, icon: 'records', title: 'Records intake', who: ['Dean', 'Program Coordinator'], what: 'Upload the EduSuite exports.', ai: 'Reads and previews them', human: 'Confirm before saving' },
   { phase: 1, icon: 'loading', title: 'Course loading', who: ['Dean', 'Program Coordinator'], what: 'Load each course to an instructor.', ai: "Ranks by master's degree, then specialization", human: 'Confirm every assignment' },
   { phase: 2, icon: 'syllabus', title: 'Syllabus building', who: ['Instructor'], what: 'Build or upload the seven-section syllabus.', ai: 'Co-writes each section', human: 'Check, then sign outside EduPulse' },
-  { phase: 3, icon: 'courseware', title: 'Courseware generation', who: ['Instructor'], what: 'Turn each outline week into courseware.', ai: 'Drafts from the approved syllabus', human: 'Review, edit and publish' },
+  { phase: 3, icon: 'courseware', title: 'Courseware drafting', who: ['Instructor'], what: 'Prepare teaching material and assessments for each approved topic.', ai: 'Uses readable teaching sources and shows citations', human: 'Review, check and deliver' },
   { phase: 4, icon: 'access', title: 'Student access', who: ['Students'], what: 'Open materials, answer assessments.', ai: 'Reminders and missed work only', human: 'Pulse never answers assessment items' },
   { phase: 5, icon: 'monitoring', title: 'Monitoring', who: ['Everyone'], what: 'Scores, delivery progress and notices.', ai: 'Summarizes the charts', human: 'No grades: the KCP sheet stays official' },
 ]
@@ -57,7 +57,7 @@ export const ROLES = [
     key: 'instructor', label: 'Instructor', kicker: 'Prepare and deliver', title: 'Teach from one organized place',
     summary: 'Build the syllabus, generate courseware, publish it, follow every student.',
     tasks: [['courses', 'Loaded courses and syllabus status'], ['syllabus', 'Build or upload the syllabus'], ['drafts', 'Review, edit and publish drafts'], ['scores', 'Scores and access per student']],
-    sections: ['Home', 'Syllabus', 'Courseware', 'Student Monitoring', 'Performance'],
+    sections: ['Home', 'Schedule', 'Syllabus', 'Student Monitoring'],
     benefit: 'Less repetitive preparation; you keep control. SDG 4.c.',
   },
   {
@@ -65,7 +65,7 @@ export const ROLES = [
     summary: 'Materials, assessments and your own progress, together.',
     tasks: [['materials', 'My Materials, ready to open'], ['assessments', 'My Assessments and results'], ['mastery', 'Mastery by topic'], ['reminders', 'Reminders for missed work']],
     boundary: 'Pulse will not answer or hint at assessment items.',
-    sections: ['Home', 'My Courses', 'Assessments', 'Performance'],
+    sections: ['Home', 'Schedule', 'Practice Assessments', 'Performance'],
     benefit: 'Syllabus-aligned courseware. SDG 4.3 and 4.4.',
   },
   {

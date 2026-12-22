@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { makePdf, makeScannedPdf } from '../fixtures'
-import { scanPage } from '../scans'
+import { makePdf } from '../fixtures'
 
 const syllabus = ['Section 1: Course Information', 'Course Code: IT 102', 'Course Title: Computer Programming 1', 'Section 5: Course Outline', 'Week 1', 'ILOs: Explain variable declarations.', 'Topics: Variables and assignment']
 
@@ -35,14 +34,10 @@ test('an imported draft retains an unfamiliar course identity and its offered ye
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })
 
-test('a scanned PDF syllabus uses OCR and still fills the course and outline', async ({ page, browser, isMobile }) => {
-  test.skip(isMobile, 'OCR extraction is viewport independent; desktop covers the scanned document.')
-  test.setTimeout(300000)
+test('an image-only syllabus PDF is rejected with a searchable-copy explanation and is not imported', async ({ page }) => {
   await openBuilder(page)
-  const buffer = makeScannedPdf([{ jpeg: await scanPage(browser, syllabus, { dpi: 300, degraded: false }) }])
-  await page.getByLabel('Upload syllabus DOCX or PDF').setInputFiles({ name: 'scanned-syllabus.pdf', mimeType: 'application/pdf', buffer: Buffer.from(buffer) })
-  await expect(page.getByText(/OCR read 1 scanned page/)).toBeVisible({ timeout: 240000 })
-  await page.getByRole('button', { name: 'Use This Syllabus', exact: true }).click()
-  await expect(page.getByRole('combobox', { name: 'Course', exact: true })).toHaveValue('IT 102')
-  await expect(page.getByPlaceholder('Contents...', { exact: true }).first()).toHaveValue('Variables and assignment')
+  await page.getByLabel('Upload syllabus DOCX or PDF').setInputFiles({ name: 'image-only-syllabus.pdf', mimeType: 'application/pdf', buffer: Buffer.from(makePdf([[]])) })
+  await expect(page.getByRole('alert')).toContainText('searchable PDF with selectable text', { timeout: 30000 })
+  await expect(page.getByText('Extracted Sections Preview', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Use This Syllabus', exact: true })).toHaveCount(0)
 })

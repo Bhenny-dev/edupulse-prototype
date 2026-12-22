@@ -1,10 +1,10 @@
 # 40 · Instructor teaching sets and labelled delivery
 
-Each instructor's primary **My Syllabus** view shows four owned syllabus entries, two complete drafts and two received entries under **Shared with me**. Received copies identify the actual sender and remain read-only. **Show all syllabi** retains access to other assigned syllabi; no existing assignment is deleted to force the count to eight. **Show teaching set** returns to the primary selection. The selected list and authorized readers survive reload without repeating a share or save.
+**My Syllabus** lists owned syllabi and received copies in tables with the course, instructor, status, next step and available actions. Received entries appear under **Shared with me**, identify the sender and remain read-only. This synthetic sample shows eight table rows, including two received copies; these are sample records, not summary counters. The selected list and authorized readers survive reload without repeating a share or save.
 
-![Four owned, two drafts and two received syllabi](01-primary-eight.png)
+![My Syllabus with owned and received sample entries](01-primary-eight.png)
 ![Two received copies with sender attribution](03-two-received-syllabi.png)
-![Teaching set on a phone](07-phone-teaching-set.png)
+![My Syllabus repository on a phone](07-phone-teaching-set.png)
 
 The two selected drafts have all eighteen proposed outline slots, requirements, policies, grading proposal and identified readings. Their application-template examination slots are Weeks 9 and 18. Instructors reconcile the calendar, proposed policies/weights and course-specific pacing with actual institutional requirements before approval. Proposed grading weights are explicitly labelled proposals; no signature, human approval or official grading policy is invented.
 
@@ -17,7 +17,7 @@ The two selected drafts have all eighteen proposed outline slots, requirements, 
 ![Owned courses with prepared content](04-owned-courseware.png)
 ![Approval boundary in the weekly workspace](05-approval-boundary.png)
 
-The four own entries include existing approved courses and complete Checked syllabi where offline approval is still pending. The two complete draft entries remain Drafted. Sharing supplies a syllabus reference, not ownership of the sender's courseware, private source copies or approval attachment.
+The synthetic teaching set includes approved courses and complete Checked syllabi where offline approval is still pending, alongside Drafted entries. Sharing supplies a syllabus reference, not ownership of the sender's courseware, private source copies or approval attachment.
 
 ## Released examples and untouched assessments
 
@@ -25,7 +25,7 @@ The owner authorized a course-delivery demonstration on existing enrolled accoun
 
 The AI-authored practice set contains all seven supported formats across actual saved assessments: Multiple choice, True or false, Enumeration, Identification, Essay, Matching type and the combined Follow-along / Step-by-step documentation guide or criteria. Formats follow the authored task: fixed factual checks use objective types, reasoning uses Essay, and documented application uses the combined type. These are direct coding-session choices, not a claim of a connected provider run.
 
-![Saved True/False assessment](06-true-false.png)
+![Instructor test attempt for the released True/False assessment, with True and False choices and the note that it is never saved or scored](06-true-false.png)
 
 Three actual registered members of each enrolled course/block exercise the Weeks 1–3 pipeline. Activity remains visibly **Pipeline test**. Scripted complete/incomplete responses produce server scores; written responses use the normal instructor review operation. Materials have full, partial and first-section confirmation examples. A scripted confirmation is integration evidence, not proof that a person read or learned the content. Actual timestamps are retained; historical dates are not fabricated to decorate a chart.
 

@@ -6,6 +6,7 @@ import PageModal from '../ui/PageModal'
 import TopicReader from './TopicReader'
 import CoursewareActions from '../courseware/CoursewareActions'
 import DocumentViewer from '../courseware/DocumentViewer'
+import PresentationViewer from '../courseware/PresentationViewer'
 import DeliveredAssessment from './DeliveredAssessment'
 import TopicWorkPanel from './TopicWorkPanel'
 import { useAuth } from '../../context/AuthContext'
@@ -95,6 +96,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
   const [itemMenu, setItemMenu] = useWorkspaceViewState(`${scope}:stream-item-menu`, null)
   const [removeId, setRemoveId] = useWorkspaceViewState(`${scope}:stream-delete`, null)
   const [readerId, setReaderId] = useWorkspaceViewState(`course:stream-${course.id}:${course.block}:reader`, null)
+  const [readerMode, setReaderMode] = useWorkspaceViewState(`course:stream-${course.id}:${course.block}:mode`, 'document')
   const [topicKey, setTopicKey] = useWorkspaceViewState(`${scope}:stream-topic-reader`, null)
   const [draft, setDraft] = useState(blank)
   const draftTarget = useRef(null)
@@ -272,9 +274,19 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
       items={openedTopic.entries.filter(visibleEntry)} isAssessment={isAssessment} renderItem={renderItem} />}
     {readPublication && <PageModal title={readPublication.type==='assessment'&&!readPublication.content.fileAssessment?assessmentTitle(readPublication.content.questions):readPublication.title}
       label={readPublication.title} subtitle={`Week ${readPublication.week} · ${readPublication.type==='assessment'?readPublication.title:itemKind(readPublication)}`}
-      closeLabel="Close delivered content" onClose={() => setReaderId(null)} bodyClassName="reader-page-body" className={readPublication.type==='assessment'?'student-assessment-reader':''}>
+      closeLabel="Close delivered content" onClose={() => { setReaderId(null); setReaderMode('document') }} bodyClassName="reader-page-body" className={readPublication.type==='assessment'?'student-assessment-reader':''}>
       {user?.authenticated && !user.supportSubject && <TopicWorkPanel publication={readPublication} teacher readOnly={readOnly}/>}
-      {readPublication.type === 'assessment' && !readPublication.content.fileAssessment ? <DeliveredAssessment key={readPublication.id + ":" + readPublication.source_version} publication={readPublication} course={course} data={data} readOnly={readOnly} /> : <DocumentViewer key={readPublication.id} content={{ ...readPublication.content, title: readPublication.title }} embedded readOnly />}
+      {readPublication.type === 'assessment' && !readPublication.content.fileAssessment ? <DeliveredAssessment key={readPublication.id + ":" + readPublication.source_version} publication={readPublication} course={course} data={data} readOnly={readOnly} /> : <>
+        {!readPublication.content?.submissionOnly && <div className="reader-notice course-reader-mode">
+          <div className="instructor-topic-actions" role="group" aria-label="Teaching material view">
+            <button type="button" className={readerMode === 'document' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'} aria-pressed={readerMode === 'document'} onClick={() => setReaderMode('document')}>Document</button>
+            <button type="button" className={readerMode === 'presentation' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'} aria-pressed={readerMode === 'presentation'} onClick={() => setReaderMode('presentation')}>Presentation</button>
+          </div>
+        </div>}
+        {readerMode === 'presentation' && !readPublication.content?.submissionOnly
+          ? <PresentationViewer key={readPublication.id} cacheKey={`stream:${course.id}:${course.block}:${readPublication.id}`} content={{ ...readPublication.content, title: readPublication.title }} readOnly onBack={() => setReaderMode('document')} />
+          : <DocumentViewer key={readPublication.id} content={{ ...readPublication.content, title: readPublication.title }} embedded readOnly />}
+      </>}
     </PageModal>}
     {removing && <ModalLayer onDismiss={() => { if (!busy) setRemoveId(null) }}><section className="modal-content class-dialog" role="dialog" aria-modal="true" aria-label="Delete announcement">
       <div className="modal-header"><h2>Delete announcement</h2><button type="button" className="modal-close" aria-label="Close" disabled={busy} onClick={() => setRemoveId(null)}><X size={20} aria-hidden="true" /></button></div>

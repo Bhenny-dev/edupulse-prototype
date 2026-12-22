@@ -7,12 +7,12 @@ test('synthetic owner opens named role dashboards and retains the correction con
  await mkdir(DIR,{recursive:true});const fixture=await navigationUI(page)
  await page.goto('/#/dashboard')
  await page.getByRole('button',{name:'Open Pulse assistant',exact:true}).click()
- for(const [request,title,file] of [['open me the instructors dashboard','Instructor','01-instructor-view'],["open the dean's dashboard",'Dean','02-role-correction']]) {
+ for(const [request,title,file] of [['open me the instructors dashboard','Instructor','01-instructor-view'],["no, not mine, the dean's",'Dean','02-role-correction']]) {
   if(!await page.getByRole('dialog',{name:'Pulse',exact:true}).isVisible())await page.getByRole('button',{name:'Open Pulse assistant',exact:true}).click()
   await page.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill(request)
   await page.getByRole('button',{name:'Send',exact:true}).click()
   await page.getByRole('button',{name:`View ${title==='Instructor'?'Rowan Instructor Demo':title==='Dean'?'Dana Dean Demo':'Alex Sample'}`,exact:true}).click()
-  await expect(page.getByRole('heading',{name:`${title} Dashboard`,exact:true})).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible()
   await expect(page.getByRole('button',{name:'Account menu',exact:true})).toHaveAttribute('title',title==='Instructor'?'Rowan Instructor Demo':'Dana Dean Demo')
   await page.screenshot({path:`${DIR}/${file}.png`,animations:'disabled'})
  }

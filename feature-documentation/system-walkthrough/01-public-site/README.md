@@ -63,7 +63,7 @@ A white pill with a shield icon closes the board: “AI drafts. Instructors revi
 A green chalkboard in an oak frame. **Features** · “From the syllabus to every class”: “Four parts, one approved syllabus. Prototype screens with sample data.” As captured (reduced motion), the four parts follow one another, each with its number and roles handwritten in yellow chalk, a heading, one line, two short points and its prototype screen in a white frame with a caption naming the screen:
 * **01 · Dean · Program Coordinator: Records and course loading** (*Records page*). “EduSuite stays the system of record. Upload its exports, check them, confirm.” *Loads by rule: master's degree, then specialization. Pulse suggests instructors; people decide.*
 * **02 · Instructor: The Syllabus Builder** (*Syllabus Builder*). “Build the seven-section KCP syllabus, upload one, or co-write it with Pulse.” *AI drafts wait for your check. Signed outside EduPulse; its outline maps the rest.*
-* **03 · Instructor: Courseware from the course outline** (*My Courseware list*). “Each outline week becomes materials and assessments, drawn from your sources first.” *By week, by term or the whole outline. Only published items reach students.*
+* **03 · Instructor: Draft and deliver by topic** (*Class Drafting tab*). “The approved syllabus sets the plan. Prepare teaching materials first, then build assessments from their readable sources.” *Keep materials and assessments in topic order. Review drafts before delivering to students.*
 * **04 · Students · Instructors · Dean: Performance by syllabus topic** (*My Performance page*). “Mastery by topic for students, missed work for instructors, delivery for the Dean.” *Reminders for unopened and missed work. Scores shown; grades stay official.*
 
 ## 5. How it works
@@ -74,7 +74,7 @@ On the left, a paper card: **How it works** · “Six phases. People decide each
 * **Records intake** (Dean, Program Coordinator). Upload the EduSuite exports. AI: reads and previews them → People: confirm before saving.
 * **Course loading** (Dean, Program Coordinator). Load each course to an instructor. AI: ranks by master's degree, then specialization → People: confirm every assignment.
 * **Syllabus building** (Instructor). Build or upload the seven-section syllabus. AI: co-writes each section → People: check, then sign outside EduPulse.
-* **Courseware generation** (Instructor). Turn each outline week into courseware. AI: drafts from the approved syllabus → People: review, edit and publish.
+* **Courseware drafting** (Instructor). Prepare teaching material and assessments for each approved topic. AI: uses readable teaching sources and shows citations → People: review, check and deliver.
 * **Student access** (Students). Open materials, answer assessments. AI: reminders and missed work only → People: Pulse never answers assessment items.
 * **Monitoring** (Everyone). Scores, delivery progress and notices. AI: summarizes the charts → People: no grades: the KCP sheet stays official.
 
@@ -84,9 +84,9 @@ On the left, a paper card: **How it works** · “Six phases. People decide each
 
 ![Roles: Student](07-landing-roles-student.png)
 
-**Roles** · “Five roles, one platform”: “One role per account. Each sees only its own pages.” The tabs on the left (**Instructor**, **Student**, **Dean**, **Program Coordinator** and **System Admin**) switch the panel on the right; the selected tab is blue with white text. The arrow keys, **Home** and **End** move between tabs. Each panel opens with the role's icon on a blue disc beside a handwritten label and a heading, then a one-line summary, the role's four tasks as tiles with icons, its **Top bar** drawn in miniature (the role's pages, **Dashboard** underlined) and one benefit:
-* **Instructor** (image 6), *Prepare and deliver*: “Teach from one organized place”: build the syllabus, generate courseware, publish it, follow every student. Tasks: loaded courses and syllabus status; build or upload the syllabus; review, edit and publish drafts; scores and access per student. Top bar: **Dashboard**, **Syllabus**, **Courseware**, **Student Monitoring** and **Performance**. Benefit: less repetitive preparation; you keep control (SDG 4.c).
-* **Student** (image 7), *Learn*: “Everything for your courses, in one place”: materials, assessments and your own progress, together. Tasks: **My Materials**, ready to open; **My Assessments** and results; mastery by topic; reminders for missed work. A yellow line with a shield icon reads “Pulse will not answer or hint at assessment items.” Top bar: **Dashboard**, **My Courses**, **Assessments** and **Performance**. Benefit: syllabus-aligned courseware (SDG 4.3 and 4.4).
+**Roles** · “Five roles, one platform”: “One role per account. Each sees only its own pages.” The tabs on the left (**Instructor**, **Student**, **Dean**, **Program Coordinator** and **System Admin**) switch the panel on the right; the selected tab is blue with white text. The arrow keys, **Home** and **End** move between tabs. Each panel opens with the role's icon on a blue disc beside a handwritten label and a heading, then a one-line summary, the role's four tasks as tiles with icons, its **Top bar** drawn in miniature (the role's pages, **Home** underlined for academic roles) and one benefit:
+* **Instructor** (image 6), *Prepare and deliver*: “Teach from one organized place”: manage assigned classes, build the syllabus, draft and deliver topic work, follow every student. Tasks: loaded courses and syllabus status; build or upload the syllabus; review, edit and deliver drafts; scores and access per student. Top bar: **Home**, **Schedule**, **Syllabus** and **Student Monitoring**. Benefit: less repetitive preparation; you keep control (SDG 4.c).
+* **Student** (image 7), *Learn*: “Everything for your courses, in one place”: materials, assessments and your own progress, together. Tasks: **My Materials**, ready to open; **My Assessments** and results; mastery by topic; reminders for missed work. A yellow line with a shield icon reads “Pulse will not answer or hint at assessment items.” Top bar: **Home**, **Schedule**, **Practice Assessments** and **Performance**. Benefit: syllabus-aligned courseware (SDG 4.3 and 4.4).
 
 The Dean, Program Coordinator and System Admin tabs use the same layout (not shown).
 
@@ -289,7 +289,7 @@ Each page in the bar is one themed classroom in 3D, seen from a corner, that fil
 
 ![Features: the Courseware flask zoomed in](30b-page-features-zoom.png)
 
-**30b. Features: zoomed in.** Picking **Courseware** has flown the camera in on the flask, a stack of coloured books beside it; the card at the left reads *Instructor* · **Courseware from the course outline** with the chips *Week by week*, *From your sources* and *Publish when ready*, and a picture of the Courseware page.
+**30b. Features: zoomed in.** Picking **Courseware** has flown the camera in on the flask, a stack of coloured books beside it; the card at the left reads *Instructor* · **Draft and deliver by topic** with the chips *By syllabus topic*, *From teaching materials* and *Review before delivery*, and a picture of the class Drafting tab.
 
 ![How It Works: the physics room](31-page-how-it-works.png)
 
@@ -321,7 +321,7 @@ Each page in the bar is one themed classroom in 3D, seen from a corner, that fil
 
 ![Roles: the board](38-page-roles-board.png)
 
-**38. Roles: the board.** Picking **The board** flies the camera to the chalkboard and opens **Who opens what** at the left: the pages down the side (**Dashboard**, **Syllabus**, **Courseware**, **Student Monitoring**, **Performance**, **My Courses**, **Assessments**, **Records**, **Course Loading** and **Monitor**) and the five roles across the top (**Instructor**, **Student**, **Dean**, **Program Coordinator** and **System Admin**), each in its own colour. A tick in the role's colour marks a page the role opens; a dash marks one it does not. The whole grid fits the card without scrolling sideways.
+**38. Roles: the board.** Picking **The board** flies the camera to the chalkboard and opens **Who opens what** at the left: the pages down the side (**Home**, **Schedule**, **Syllabus**, **Student Monitoring**, **Practice Assessments**, **Performance**, **Records**, **Course Loading** and **Syllabi & Delivery**) and the five roles across the top (**Instructor**, **Student**, **Dean**, **Program Coordinator** and **System Admin**), each in its own colour. A tick in the role's colour marks a page the role opens; a dash marks one it does not. The whole grid fits the card without scrolling sideways.
 
 ![Pulse: the Guardian answering firmly](39-page-pulse-chat.png)
 

@@ -14,6 +14,9 @@ export async function componentBuilder(page: Page) {
 
 export async function focusComponent(page: Page, field: Locator, touch = false) {
   await field.scrollIntoViewIfNeeded()
+  // The dock may move after scrolling to keep nearby controls reachable.
+  // Wait for its observer/animation-frame placement before measuring the drag.
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
   const mascot = page.locator('[data-pulse-ui="mascot"]')
   const a = (await mascot.boundingBox())!, b = (await field.boundingBox())!
   const x = a.x + a.width / 2, y = a.y + a.height / 2, endX = b.x + Math.min(30, b.width / 2), endY = b.y + b.height / 2

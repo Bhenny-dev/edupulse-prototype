@@ -15,7 +15,7 @@ export function normalizeDraft(raw: unknown): unknown {
   return Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, ['programOutcomes', 'courseRequirements', 'coursePolicy'].includes(key) && typeof value === 'string' ? [value] : value]))
 }
 
-/** Shared by hosted and on-device planning. A model response is never a save. */
+/** A provider response is never a save. */
 type DraftInput = { editor: EditorSnapshot; message: string; section: string | null; context: string; targetPath?:string }
 export const wholeSyllabusDraft = (input: Omit<DraftInput, 'editor'> & { editor: EditorSnapshot | null }) => input.editor?.kind === 'syllabus' && DRAFT_REQUEST.test(input.message) && (!input.section || input.section === 'all') && !/Selected section fields:|Editable field path:/i.test(input.context) && (ALL_FIELDS.test(input.message) || /\bsyllabus\b/i.test(input.message))
 export const scheduledSyllabusDraft = (input: Omit<DraftInput, 'editor'> & { editor: EditorSnapshot | null }) => !resolveOutlineEdit(input)&&(wholeSyllabusDraft(input) || input.editor?.kind === 'syllabus' && input.section === 'courseOutline' && DRAFT_REQUEST.test(input.message) && !/Editable field path:/i.test(input.context))

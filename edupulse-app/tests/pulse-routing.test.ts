@@ -7,6 +7,15 @@ import { sessionAge } from '../src/components/pulse/sessionAge.js'
 import { conversationCommand } from '../server/domains/conversations.js'
 import { chatInput } from '../server/contracts.js'
 import { systemLookup } from '../server/systemLookup.js'
+import { coursewareReviewPath, resolveInstructorCoursewarePath } from '../src/components/pulse/coursewareNavigation.js'
+
+test('courseware generation and legacy Pulse links return authenticated instructors to Drafting', () => {
+  const instructor = { role: 'instructor', authenticated: true }
+  assert.equal(coursewareReviewPath(instructor, 'course-1', 4), '/dashboard?course=course-1&week=4&tab=drafting')
+  assert.equal(resolveInstructorCoursewarePath('/courseware?tab=builder&course=course-1&week=4', instructor), '/dashboard?tab=drafting&course=course-1&week=4')
+  assert.equal(coursewareReviewPath({ role: 'instructor', authenticated: false }, 'course-1', 4), '/courseware?course=course-1&week=4')
+  assert.equal(resolveInstructorCoursewarePath('/courseware?course=course-1', { role: 'student', authenticated: true }), '/courseware?course=course-1')
+})
 
 test('an explicit Internet search is recognized, and its topic is the subject without the request words', () => {
   for (const text of ['search for donald trump on the internet', 'Can you search the internet for Donald Trump?', 'google donald trump', 'look up the Philippine Constitution online', 'hanapin sa internet si Jose Rizal', 'Search online for photosynthesis', 'research on the web: latest AI news', 'find Donald Trump on google', 'can you research about albert einstein', 'no not in edupulse, in the internet'])

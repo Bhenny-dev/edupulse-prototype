@@ -111,7 +111,7 @@ test('topic pills use real current enrolled learner work, include a genuine zero
 
 test('normal questions and navigation cannot invoke authoring; typos suggest a destination without correcting IDs', async () => {
   for (const text of ['hello', 'Where is the syllabus?', 'explain my progress', 'open dashbaord', 'How do I generate a lesson?']) assert.equal(contentGenerationRequest(text), false)
-  for (const text of ['Generate a lesson on loops', 'Write assessment questions', 'Gumawa ng lesson']) assert.equal(contentGenerationRequest(text), true)
+  for (const text of ['Generate a lesson on loops', 'Write assessment questions', 'Gumawa ng lesson', 'Revise your previous answer: keep it to two sentences.']) assert.equal(contentGenerationRequest(text), true)
   assert.equal(navigationCorrection('open dashbaord'), 'open dashboard'); assert.equal(navigationCorrection('IT 102'), null)
   for (const path of ['https://evil.invalid', '//evil.invalid', '/courseware\\evil', '/unknown']) assert.equal(sourceDestination({ path }), null)
   assert.equal(sourceDestination({ path: '/courseware?course=course', label: 'Open course' })?.path, '/courseware?course=course')

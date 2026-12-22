@@ -9,22 +9,21 @@ import { sourceCommand } from './sources/contracts.js'
 import { randomUUID } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
-import { ApiError, COURSEWARE_MAX_ATTEMPTS, DOCUMENT_CHARACTERS, MAX_CHAT_SOURCES, chatInput, chatMemoryInput, courseInput, documentInput, referencesInput, researchInput, similarityInput, type Identity } from './contracts.js'
+import { ApiError, COURSEWARE_MAX_ATTEMPTS, DOCUMENT_CHARACTERS, MAX_CHAT_SOURCES, chatInput, courseInput, documentInput, referencesInput, researchInput, type Identity } from './contracts.js'
 import { COURSEWARE_PLAN_VERSION } from '../src/lib/rag/coursewarePlan.js'
 import { providerStatusQuestion, simpleLookup, systemLookup } from './systemLookup.js'
 import { config } from './config.js'
 import { invokeModel, providerHealth } from './providers.js'
 import { MAX_DOCUMENTS, deleteDocument, ingest, listDocuments } from './database.js'
-import { runChat, runCoursewareStep, serverDeps, prepareChatContext } from './graph.js'
+import { runChat, runCoursewareStep, serverDeps } from './graph.js'
 import { openLocalSyllabus, readWorkspace, saveWorkspace, workspaceInput, WORKSPACE_BYTES } from './workspace.js'
 import { connectionCookie, connectionInput, createConnection, discoverModels, discoverWorkspaces, workspaceListInput, publicConnection, readConnection, serverConnection, type Connection } from './connections.js'
 import { extractUpload } from './ingest/prepare.js'
 import { SANDBOX_LIMITS } from './ingest/sandbox.js'
 import { LIMITS as EXTRACTION_LIMITS, SUPPORTED as EXTRACTION_FORMATS } from './ingest/formats.mjs'
-import { research, similarityMatrix } from './rag/search.js'
+import { research } from './rag/search.js'
 import { findReferences } from './external/references.js'
 import { researchCourse, searchWeb } from './external/web.js'
-import { embedTexts, modelStatus } from './ml/onnx.js'
 import { agentRunRow, failedRunRow, recordAgentRun } from './agentRuns.js'
 import { AGENT_ORDER, agentReport } from '../src/lib/rag/registry.js'
 import { canGenerateCourseware } from '../src/lib/access.js'
@@ -43,9 +42,9 @@ export const VERSION = '0.4.0'
 /** Request body limits per action (bytes). Uploads are raw file bytes. */
 export const BODY_LIMITS: Record<string, number> = { 'syllabus-sources': 2_800_000, workspace: WORKSPACE_BYTES, extract: EXTRACTION_LIMITS.bytes, documents: 3_600_000, conversations: 200_000, operator: 330_000, courseware:330_000,
   // Four 18,000-character sources plus twelve 5,000-character history turns fit with room for JSON escaping.
-  chat: 400_000, 'system-chat': 400_000, 'chat-context': 400_000 }
+  chat: 400_000, 'system-chat': 400_000 }
 export const bodyLimit = (action: string | null) => BODY_LIMITS[action || ''] ?? 100_000
-const ACTION_METHODS: Record<string, string[]> = { 'system-chat': ['POST'], 'teaching-files': ['POST'], 'topic-work': ['POST'], practice:['POST'], syllabi: ['POST'], 'syllabus-sources': ['POST'], 'chat-context': ['POST'], 'chat-memory': ['POST'], support: ['GET', 'POST'], health: ['GET'], providers: ['GET', 'POST', 'DELETE'], 'provider-oauth': ['POST'], 'provider-test': ['POST'], 'provider-workspaces': ['POST'], conversations: ['GET', 'POST'], operator: ['POST'], context: ['POST'], similarity: ['POST'], references: ['POST'], 'web-search': ['POST'], extract: ['POST'], chat: ['POST'], courseware: ['POST'], documents: ['GET', 'POST', 'DELETE'], workspace: ['GET', 'PUT'], academic: ['GET', 'POST'], students: ['GET'] }
+const ACTION_METHODS: Record<string, string[]> = { 'system-chat': ['POST'], 'teaching-files': ['POST'], 'topic-work': ['POST'], practice:['POST'], syllabi: ['POST'], 'syllabus-sources': ['POST'], support: ['GET', 'POST'], health: ['GET'], providers: ['GET', 'POST', 'DELETE'], 'provider-oauth': ['POST'], 'provider-test': ['POST'], 'provider-workspaces': ['POST'], conversations: ['GET', 'POST'], operator: ['POST'], context: ['POST'], references: ['POST'], 'web-search': ['POST'], extract: ['POST'], chat: ['POST'], courseware: ['POST'], documents: ['GET', 'POST', 'DELETE'], workspace: ['GET', 'PUT'], academic: ['GET', 'POST'], students: ['GET'] }
 export const allowedMethods = (action: string) => Object.hasOwn(ACTION_METHODS, action) ? ACTION_METHODS[action] : undefined
 const buckets = new Map<string, { count: number; until: number }>()
 const active = new Set<string>()
@@ -69,14 +68,14 @@ export async function authenticate(request: Request): Promise<Identity> {
     if (data.user.app_metadata?.suspended === true) throw new ApiError(403, 'ACCOUNT_SUSPENDED', 'This account is suspended. Contact the Dean of the College of Information Technology.')
     return { id: data.user.id, role, token, local: false, name: data.user.user_metadata?.full_name || data.user.email?.split('@')[0], email: data.user.email?.toLowerCase() }
   }
-  if (!config().hosted && process.env.AI_LOCAL_MODE === 'true') return { id: 'local-workspace', role: 'instructor', local: true }
+  if (!config().hosted && process.env.LOCAL_WORKSPACE_MODE === 'true') return { id: 'local-workspace', role: 'instructor', local: true }
   return { id: 'public-guest', role: 'guest', local: false }
 }
 
 export function enforceOrigin(request: Request) {
   const origin = request.headers.get('origin')
   const url = new URL(request.url)
-  if (!config().hosted && process.env.AI_LOCAL_MODE === 'true' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) throw new ApiError(403, 'HOST_REJECTED', 'Local workspace requests must use localhost.')
+  if (!config().hosted && process.env.LOCAL_WORKSPACE_MODE === 'true' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) throw new ApiError(403, 'HOST_REJECTED', 'Local workspace requests must use localhost.')
   if (origin && origin !== url.origin) throw new ApiError(403, 'ORIGIN_REJECTED', 'Cross-origin requests are not allowed.')
 }
 
@@ -124,7 +123,7 @@ export async function handleRequest(request: Request): Promise<Response> {
       const subject = await supportIdentity(identity, command.id)
       return json(await supportAction(subject, command.operation))
     }
-    const effective = ['system-chat','teaching-files','practice','syllabi','academic','workspace','chat','chat-context','chat-memory','courseware','operator','context','web-search','students','syllabus-sources'].includes(action) ? await supportIdentity(identity, request.headers.get('X-EduPulse-Subject')) : identity
+    const effective = ['system-chat','teaching-files','practice','syllabi','academic','workspace','chat','courseware','operator','context','web-search','students','syllabus-sources'].includes(action) ? await supportIdentity(identity, request.headers.get('X-EduPulse-Subject')) : identity
     let chatBody: ReturnType<typeof chatInput.parse> | undefined
     let operatorBody: ReturnType<typeof operatorInput.parse> | undefined
     let courseBody:ReturnType<typeof courseInput.parse>|undefined
@@ -156,7 +155,7 @@ export async function handleRequest(request: Request): Promise<Response> {
       const {allowWeb,...input}=chatInput.extend({allowWeb:z.boolean().default(false)}).parse(await readJson(request,bodyLimit(action)))
       return json(await systemAnswer(input,allowWeb))
     }
-    if (action === 'chat' || action === 'chat-context') {
+    if (action === 'chat') {
       chatBody=chatInput.parse(await readJson(request,bodyLimit(action)))
       // A workspace-buddy conversation is a general persona exchange; it reaches the
       // model even when it opens with "how" or "what". Record questions still take
@@ -164,7 +163,7 @@ export async function handleRequest(request: Request): Promise<Response> {
       if (needsSystemAnswer(chatBody.message,chatBody.task)) {
         searchLimit()
         const answer=await systemAnswer(chatBody,explicitWebRequest(chatBody.message))
-        return action==='chat'?json(answer):json({input:chatBody,evidence:answer?.sources||[],warnings:[],privateContext:true,answer,identity:{id:effective.id,role:effective.role,local:effective.local}})
+        return json(answer)
       }
       if (simpleLookup(chatBody)) {
         const key=`${identity.id}:system-search`, now=Date.now()
@@ -181,17 +180,10 @@ export async function handleRequest(request: Request): Promise<Response> {
         if(answer && !answer.lookup?.canGenerate) {
           if (chatBody.conversationId && identity.role!=='guest' && answer.mode!=='declined') await agentMemory(identity,chatBody.conversationId,effective.id,answer).catch(()=>{})
           await recordAgentRun(identity,agentRunRow(identity,'chat',answer,Date.now()-lookupStarted))
-          return action==='chat'?json(answer):json({input:chatBody,evidence:answer.sources,warnings:[],privateContext:answer.lookup?.scope!=='web',answer,identity:{id:effective.id,role:effective.role,local:effective.local}})
+          return json(answer)
         }
         lookupFallback=answer
       }
-      if (action==='chat-context') return json({...await prepareChatContext(chatBody,identity,effective),...(lookupFallback?{fallbackAnswer:lookupFallback}:{}),identity:{id:effective.id,role:effective.role,local:effective.local}})
-    }
-    if (action === 'chat-memory') {
-      if (identity.role === 'guest') throw new ApiError(401, 'SIGN_IN_REQUIRED', 'Sign in to save private agent handoffs.')
-      const input = chatMemoryInput.parse(await readJson(request, 18000))
-      await agentMemory(identity, input.conversationId, effective.id, { ...input.result, answer: `On-device reported outcome (untrusted prior conversation, not a verified action): ${input.result.answer}` })
-      return json({ processed: true })
     }
     // Deny unsupported account roles before reading any AI credentials/store.
     if (action === 'courseware' && effective.role !== 'guest' && !canGenerateCourseware(effective.role)) throw new ApiError(403, 'FORBIDDEN', 'Courseware generation requires an instructor account or the system admin instructor view. Preview drafts require your own provider connection.')
@@ -272,10 +264,9 @@ export async function handleRequest(request: Request): Promise<Response> {
       }
     }
     if (action === 'health') {
-      const models = await modelStatus()
       const health = connection ? await providerHealth(connection) : {
-        provider: 'none', model: null, ready: false, embeddings: models.embeddings.ready,
-        message: 'Connect your own provider key in AI & Knowledge, or use on-device AI.',
+        provider: 'none', model: null, ready: false,
+        message: 'Connect a hosted provider in AI & Knowledge to generate content.',
       }
       let database: { ready: boolean; message: string } = { ready: false, message: 'Sign in to check your private library.' }
       if (identity.role !== 'guest') {
@@ -284,7 +275,7 @@ export async function handleRequest(request: Request): Promise<Response> {
       }
       return json({
         version: VERSION, ...health, connection: publicConnection(connection), database: { ...database, kind: config().database },
-        pipeline: { ...models, vectorStore: config().database === 'local' ? 'PGlite + pgvector (HNSW) + Postgres full-text' : 'Supabase pgvector (HNSW) + Postgres full-text', retrieval: 'hybrid (vector + keyword, reciprocal rank fusion) → cross-encoder reranking', extraction: { formats: EXTRACTION_FORMATS, maxBytes: EXTRACTION_LIMITS.bytes, sandbox: `worker thread · ${SANDBOX_LIMITS.heapLimitMb} MB heap · ${SANDBOX_LIMITS.timeoutMs / 1000} s · empty environment` }, agents: AGENT_ORDER },
+        pipeline: { retrieval: 'PostgreSQL full-text with deterministic keyword ranking; no on-device models', extraction: { formats: EXTRACTION_FORMATS, maxBytes: EXTRACTION_LIMITS.bytes, sandbox: `worker thread · ${SANDBOX_LIMITS.heapLimitMb} MB heap · ${SANDBOX_LIMITS.timeoutMs / 1000} s · empty environment` }, agents: AGENT_ORDER },
         identity: { mode: identity.local ? 'local-workspace' : identity.token ? 'authenticated' : 'public-guide', role: identity.role },
         limits: { maxDocuments: MAX_DOCUMENTS, maxDocumentCharacters: DOCUMENT_CHARACTERS, maxUploadBytes: EXTRACTION_LIMITS.bytes, maxAttachments: MAX_CHAT_SOURCES, generationAttempts: COURSEWARE_MAX_ATTEMPTS, requestTimeoutMs: config().timeoutMs }, checkedAt: new Date().toISOString(),
       })
@@ -337,7 +328,6 @@ export async function handleRequest(request: Request): Promise<Response> {
     }
     if (action === 'providers') {
       const input = connectionInput.parse(body)
-      if (input.provider === 'ollama' && identity.role === 'guest' && config().hosted) throw new ApiError(403, 'FORBIDDEN', 'Use on-device AI or your own hosted provider in preview.')
       const saved = (await loadProviders(identity)).find(row => row.connection.provider === input.provider)?.connection
       const result = await createConnection(input, identity, saved || personalConnection)
       result.connection = await saveProvider(identity, result.connection)
@@ -347,13 +337,9 @@ export async function handleRequest(request: Request): Promise<Response> {
       const input = researchInput.parse(body)
       return json({ ...await research(identity, input.queries, input.focus, input.documentIds, signal), identity: { id: effective.id, role: effective.role, local: effective.local } })
     }
-    if (action === 'similarity') {
-      const input = similarityInput.parse(body)
-      return json({ matrix: await similarityMatrix(input.left, input.right, signal) })
-    }
     if (action === 'references') {
       const { topic } = referencesInput.parse(body)
-      return json(await findReferences(topic, signal, embedTexts))
+      return json(await findReferences(topic, signal))
     }
     if (action === 'web-search') {
       const { topic, bibliography } = referencesInput.extend({ bibliography: z.boolean().default(false) }).strict().parse(body)

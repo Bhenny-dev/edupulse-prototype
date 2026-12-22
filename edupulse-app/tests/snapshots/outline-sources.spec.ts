@@ -7,7 +7,7 @@ test('canonical section reference links and retained copies',async({page})=>{
 })
 test('selected generated text locates its retained source and carries it into Pulse',async({page})=>{
  const root='../feature-documentation/system-manual/31-retained-syllabus-sources';await mkdir(root,{recursive:true})
- await sourceSelectionScene(page,async name=>{await page.getByRole('dialog',{name:name==='source-popover'?'Source basis for selected passage':'Pulse',exact:true}).screenshot({path:`${root}/${name}.png`,animations:'disabled'})})
+ await sourceSelectionScene(page,async name=>{await page.getByRole('dialog',{name:name.startsWith('source-popover')?'Source basis for selected passage':'Pulse',exact:true}).screenshot({path:`${root}/${name}.png`,animations:'disabled'})})
 })
 
 

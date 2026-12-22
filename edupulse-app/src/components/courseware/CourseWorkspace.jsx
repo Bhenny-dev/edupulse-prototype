@@ -42,21 +42,11 @@ export default function CourseWorkspace({ syllabusId, focusWeek, contentStore, o
   const reportIssue = (err, saved = 0) => setGenerationIssue({ message: err.message, setup: SETUP_ERRORS.has(err.code), saved })
   const generationAvailable = async () => {
     if (ai.ready) return true
-    if (ai.preference === 'browser') {
-      const loading = ai.local.status === 'loading'
-      reportIssue({
-        code: loading ? 'AI_CONNECTION_UNAVAILABLE' : 'MODEL_UNAVAILABLE',
-        message: loading
-          ? 'The on-device model is still loading. Wait for it to finish, then retry.'
-          : ai.local.error || 'The on-device model is not ready. Finish setting it up or choose a connected provider in AI settings.',
-      })
-      return false
-    }
     if (ai.checking) {
       try {
         const health = await ai.refresh()
         if (health.ready) return true
-        reportIssue({ code: 'MODEL_UNAVAILABLE', message: health.message || 'Connect a provider or enable the free on-device model in AI settings.' })
+        reportIssue({ code: 'MODEL_UNAVAILABLE', message: health.message || 'Connect a hosted provider in AI settings.' })
       } catch (error) {
         const message = error instanceof Error ? error.message : 'The AI connection could not be verified.'
         reportIssue({ code: 'AI_CONNECTION_UNAVAILABLE', message: `Could not verify the AI connection: ${message}` })
@@ -67,12 +57,7 @@ export default function CourseWorkspace({ syllabusId, focusWeek, contentStore, o
       reportIssue({ code: 'AI_CONNECTION_UNAVAILABLE', message: `Could not verify the AI connection: ${ai.healthError}` })
       return false
     }
-    reportIssue({
-      code: 'MODEL_UNAVAILABLE',
-      message: ai.preference === 'browser'
-        ? 'The on-device model is not ready. Finish setting it up or choose a connected provider in AI settings.'
-        : ai.health?.message || 'Connect a provider or enable the free on-device model in AI settings.',
-    })
+    reportIssue({ code: 'MODEL_UNAVAILABLE', message: ai.health?.message || 'Connect a hosted provider in AI settings.' })
     return false
   }
 
@@ -290,7 +275,7 @@ export default function CourseWorkspace({ syllabusId, focusWeek, contentStore, o
       {syllabus.status!=='active'&&<p role="status" className="mb-16">Awaiting syllabus approval. Review these prepared drafts here; publication is available after the approved syllabus is activated.</p>}
       {generationProgress && <div className="ai-actions cw-generation-progress" role="status"><Loader2 size={16} className="spin" /><span>{generationProgress}</span><button className="btn btn-secondary btn-sm" onClick={() => generationRef.current?.abort()}>Stop generation</button></div>}
       {!busy && unfinished.length>0 && <p role="status">Saved parts are available below. Resume generation to finish; unfinished drafts cannot be checked or published.</p>}
-      {generationIssue ? <div className="cw-ai-notice is-error" role="alert"><TriangleAlert size={18} aria-hidden="true" /><div className="cw-ai-notice-body"><strong>Generation did not finish</strong><span>{generationIssue.message}{generationIssue.saved ? ` ${generationIssue.saved} completed drafts remain available for review.` : ''}</span></div>{generationIssue.setup && <button className="btn btn-primary btn-sm" onClick={() => navigate('/settings?tab=ai-provider')}><PlugZap size={14} /> Set up Pulse AI</button>}<button className="btn btn-ghost btn-sm" onClick={() => setGenerationIssue(null)}>Dismiss</button></div> : !ai.ready && <div className="cw-ai-notice" role="status"><PlugZap size={18} aria-hidden="true" /><div className="cw-ai-notice-body"><strong>Pulse AI is not set up yet</strong><span>Generation needs a connected provider or the on-device model. Your outline and any saved drafts stay as they are.</span></div><button className="btn btn-secondary btn-sm" onClick={() => navigate('/settings?tab=ai-provider')}><PlugZap size={14} /> Set up Pulse AI</button></div>}
+      {generationIssue ? <div className="cw-ai-notice is-error" role="alert"><TriangleAlert size={18} aria-hidden="true" /><div className="cw-ai-notice-body"><strong>Generation did not finish</strong><span>{generationIssue.message}{generationIssue.saved ? ` ${generationIssue.saved} completed drafts remain available for review.` : ''}</span></div>{generationIssue.setup && <button className="btn btn-primary btn-sm" onClick={() => navigate('/settings?tab=ai-provider')}><PlugZap size={14} /> Set up Pulse AI</button>}<button className="btn btn-ghost btn-sm" onClick={() => setGenerationIssue(null)}>Dismiss</button></div> : !ai.ready && <div className="cw-ai-notice" role="status"><PlugZap size={18} aria-hidden="true" /><div className="cw-ai-notice-body"><strong>Pulse AI is not set up yet</strong><span>Generation needs a connected hosted provider. Your outline and any saved drafts stay as they are.</span></div><button className="btn btn-secondary btn-sm" onClick={() => navigate('/settings?tab=ai-provider')}><PlugZap size={14} /> Set up Pulse AI</button></div>}
       {totalGenerated > 0 && <div className="cw-summary"><strong>{totalGenerated} {totalGenerated === 1 ? 'item' : 'items'} generated</strong>{totalDrafts > 0 && <span>{totalDrafts} draft</span>}{totalChecked > 0 && <span>{totalChecked} checked</span>}{totalPublished > 0 && <span>{totalPublished} published</span>}{selectedItems.size > 0 && <button className="btn btn-primary btn-sm" onClick={checkSelected}><Check size={14} /> Check Selected ({selectedItems.size})</button>}</div>}
       <SyllabusSources syllabus={syllabus} />
       <div className="cw-week-list">

@@ -20,9 +20,13 @@ export async function managementSupportScene(page: Page, role: 'dean' | 'associa
     { kind: 'loads', record_key: 'course:IT 102:teacher-a', data: { CourseCode: 'IT 102', InstructorID: 'teacher-a', InstructorName: 'Alex Sample Instructor', LoadType: 'course', AcademicYear: '2026-2027', Semester: '1st Semester' } },
   ]
   let unavailable = true
+  let holdRecovery = false
+  let releaseRecovery!: () => void
+  const recovery = new Promise<void>(resolve => { releaseRecovery = resolve })
   await page.route('**/api/ai?action=academic', async route => {
     if (route.request().method() !== 'GET' || route.request().headers()['x-edupulse-subject'] !== subject.id) return route.fallback()
     if (unavailable) return route.fulfill({ status: 503, json: { error: { code: 'ACADEMIC_UNAVAILABLE', message: retryMessage } } })
+    if (holdRecovery) await recovery
     return route.fulfill({ json: { ...records, institutional, directory, ...(role === 'associate_dean' ? { attempts: [], accesses: [] } : {}) } })
   })
 
@@ -33,8 +37,11 @@ export async function managementSupportScene(page: Page, role: 'dean' | 'associa
   await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
   await expect(page.getByRole('alert')).toContainText(retryMessage)
   await expect(page.getByLabel('Switch admin view', { exact: true })).toHaveText('Admin · ' + title)
+  const retry = page.getByRole('button', { name: 'Retry connection', exact: true })
+  await expect(retry).toBeVisible()
+  holdRecovery = true
   unavailable = false
-  await page.getByRole('button', { name: 'Retry connection', exact: true }).click()
+  try { await retry.click() } finally { holdRecovery = false; releaseRecovery() }
 
   await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
   const courseTable = page.getByRole('region', { name: 'Course catalog and instructor loads', exact: true })

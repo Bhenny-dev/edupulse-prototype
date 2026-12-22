@@ -1,6 +1,6 @@
 # System Manual
 
-Task-by-task instructions for EduPulse v0.4.0, illustrated with captured screens. Preview personas demonstrate sample academic data; AI guides identify their real local inputs and inference. Section 10 covers authenticated records separately. Use it to explain **how to do something**. For a tour of every screen by role, use the [System Walkthrough](../system-walkthrough/README.md).
+Task-by-task instructions for EduPulse v0.4.0, illustrated with captured screens. Preview personas demonstrate sample academic data; AI guides identify their hosted inputs and deterministic retrieval behavior. Section 10 covers authenticated records separately. Use it to explain **how to do something**. For a tour of every screen by role, use the [System Walkthrough](../system-walkthrough/README.md).
 
 | # | Task | Who | Where |
 | --- | --- | --- | --- |
@@ -11,7 +11,7 @@ Task-by-task instructions for EduPulse v0.4.0, illustrated with captured screens
 | [5](05-ask-pulse/README.md) | Ask Pulse and read a verified, cited answer | Everyone | Pulse panel |
 | [6](06-compare-and-references/README.md) | Find references in open catalogs | Every signed-in account | Pulse panel |
 | [7](07-pulse-guidance/README.md) | Drag Pulse onto any component for guidance; follow a section tour | Everyone | Any page |
-| [8](08-ai-connections/README.md) | Choose where Pulse thinks: local model, free providers, own key, on-device | Everyone (each account connects its own key) | Settings → AI & Knowledge |
+| [8](08-ai-connections/README.md) | Connect a hosted provider for educational generation | Everyone (each account connects its own key) | Settings → AI & Knowledge |
 | [9](09-pulse-actions/README.md) | Ask Pulse to act: register a class list, file a material under a course, search records, generate a week, open a page | Instructors; students for materials; everyone for search and pages | Pulse panel |
 | [10](10-authenticated-academic-records/README.md) | Publish and use authenticated academic records | Instructors, enrolled students, Dean, Program Coordinator | Shared academic records, scoring, material access and role boundaries |
 | [11](11-workspace-buddies/README.md) | Meet the office crew, ask domain questions and follow real task states | Every signed-in account | Pulse options / Workspace buddies |
@@ -22,12 +22,12 @@ Task-by-task instructions for EduPulse v0.4.0, illustrated with captured screens
 
 [Manual 44: Assigned Instructor course workspace](44-instructor-course-workspace/README.md) documents the current Dashboard summaries, course-contained syllabus intake, chronological topics, sequential assessments, private attachments, week moves and system-first source dialogs. Earlier screenshots in the task guides identify their preview or legacy layout; use Manual 44 for the current signed-in entry point.
 
-Sections 3–8 cover the AI features added in v0.4.0 (named LangGraph agents, sandboxed document extraction, free in-process embeddings and reranking, hybrid vector search, verification, correction, comparison, references and accurate on-page guidance). Sections 1–2 document the core workflow those features plug into.
+Sections 3–8 cover the AI features added in v0.4.0 (named LangGraph agents, sandboxed text extraction, PostgreSQL full-text and deterministic keyword search, verification, correction, comparison, references and accurate on-page guidance). All inference uses an account-connected hosted generation provider; on-device OCR, embeddings and reranking are retired. Image-only or textless PDFs require a searchable copy. Sections 1–2 document the core workflow those features plug into.
 
 ## Conventions
 
 * **Bold** names a button, tab or field exactly as it appears on screen.
-* Images are captures of the running application. Guides identify sample academic data, real local inference (the model shown in each capture; current refresh uses *qwen2.5:3b* through Ollama), authenticated canaries, and synthetic provider responses used to exercise connection or proposal states. Synthetic transport captures are UI checks, not model-quality evidence.
+* Images are captures of the running application. Guides identify sample academic data, authenticated canaries, and synthetic provider responses used to exercise connection or proposal states. Synthetic transport captures are UI checks, not model-quality evidence. Local generative models were retired on 12 December 2026.
 * Pulse normally chats/searches/navigates through system rules and authorized content; explicit educational requests can draft with AI. It never saves, registers, approves, publishes or grades on its own: an action it proposes runs only after you press the confirm button on its card ([manual 9](09-pulse-actions/README.md)), and every AI draft is marked for instructor review.
 
 ## How the images were made
@@ -44,7 +44,7 @@ Section 10 explains authenticated account workflows. Its current screenshots use
 
 The [baseline restoration](../versions/2026-10-28-baseline-workflows/README.md) extends the authenticated sections with 50 illustrated account scenes and shared workflow contracts. See [Manual 13](../system-manual/13-restored-account-sections/README.md) and [Role guide 9](../system-walkthrough/09-restored-role-pages/README.md). Its four migrations were applied on 28 October; the release validation records their hosted verification.
 
-[Generate content and verify its save](15-backend-content-delivery/README.md) documents the real local model, existing Pulse confirmation card, persisted receipt and reloaded syllabus. The backend harness changes do not change the restored header, settings, charts or layout.
+[Generate content and verify its save](15-backend-content-delivery/README.md) documents the hosted provider, existing Pulse confirmation card, persisted receipt and reloaded syllabus. The backend harness changes do not change the restored header, settings, charts or layout.
 
 [Manual 16: Student accounts and course rosters](16-student-directory/README.md) covers the official directory, instructor selection, confirmed enrollment and imported profile fields.
 
@@ -104,7 +104,7 @@ The [baseline restoration](../versions/2026-10-28-baseline-workflows/README.md) 
 [Manual 42: Editable syllabus workspace](42-editable-syllabus-workspace/README.md) covers direct validated field placement, owned-draft reopening, scoped week continuations, optional review, progressive completion and explicit save-in-place.
 
 
-[Manual 47: Teaching-load documents and academic terms](47-teaching-load-documents/README.md) covers restored all-department students, PDF/OCR intake through Pulse or Course, instructor/course/block mapping, schedules/hours, explicit import and current/next/previous record filters.
+[Manual 47: Teaching-load documents and academic terms](47-teaching-load-documents/README.md) covers restored all-department students, searchable-text PDF and Excel intake through Pulse or Course, instructor/course/block mapping, schedules/hours, explicit import and current/next/previous record filters.
 [Manual 53: Flat Interface Icons](53-flat-interface-icons/README.md) documents the shared icon treatment, all-role audit, dark mode and phone examples.
 
 [Manual 54: Management-loaded classes](54-management-loaded-classes/README.md) covers automatic classes, existing-class enrollment, invitation links and direct approved-file intake.

@@ -132,7 +132,7 @@ export async function authorizedAccountContext(identity: Identity, question: str
       text += `\nThe saved workspace contains ${workspace.data?.syllabi.length || 0} syllabi and ${Object.keys(workspace.data?.content || {}).length} authored items. Saved workspace revision: ${workspace.revision}.`
       for (const syllabus of workspace.data?.syllabi.slice(0, 12) || []) text += `\nSaved syllabus: ${syllabus.courseCode} ${syllabus.courseTitle}; status ${syllabus.status}; ${syllabus.courseOutline.length} outline weeks.`
     }
-    return { correction:correction||(!name&&normalized!==question?normalized:undefined), evidence: [{ id: 'authorized-account-snapshot', documentId: null, title: `Live authorized ${identity.role.replace('_',' ')} records`, text: text.slice(0, 9500), page: null, section: 'Account records', flagged: false, origin: 'account', method: 'provided', similarity: null, relevance: null, rrf: 1, query: question }] }
+    return { correction:correction||(!name&&normalized!==question?normalized:undefined), evidence: [{ id: 'authorized-account-snapshot', documentId: null, title: `Live authorized ${identity.role.replace('_',' ')} records`, text: text.slice(0, 9500), page: null, section: 'Account records', flagged: false, origin: 'account', method: 'provided', relevance: null, rrf: 1, query: question }] }
   } catch {
     signal?.throwIfAborted()
     return { evidence: [], warning: 'Live account records could not be loaded. Do not infer zero courses, students, scores or releases from this failure. Open the relevant page and retry when connected.' }

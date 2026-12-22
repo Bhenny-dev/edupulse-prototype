@@ -9,11 +9,12 @@ type Upload = { name: string; mime: string; bytes: Uint8Array }
 const ID = '4a5b6c7d-1111-4222-8333-444455556666'
 const EXTRACTED = 'Extracted words from the uploaded file'
 
-async function openMaterial(page: Page, file: Upload, options: { unavailable?: boolean } = {}) {
+async function openMaterial(page: Page, file: Upload, options: { unavailable?: boolean; readableTeaching?: boolean } = {}) {
   const fixture = await instructorCourseUI(page)
   const workspace = fixture.getWorkspace() as any
   workspace.content.lesson.status = 'draft'
-  workspace.content.lesson.content = { ...workspace.content.lesson.content, subtitle: 'Instructor teaching material', sections: [{ heading: 'Variables and named values', body: `${EXTRACTED}\n[[Slide 1]]` }], attachments: [{ name: file.name, path: `${ID}/${ID}/${file.name}`, size: file.bytes.length, mime: file.mime }] }
+  workspace.content.lesson.content = { ...workspace.content.lesson.content, subtitle: 'Instructor teaching material', ...(options.readableTeaching ? { originalAttachments: true, readableTeaching: true } : {}), sections: [{ heading: 'Variables and named values', body: `${EXTRACTED}\n[[Slide 1]]` }], attachments: [{ name: file.name, path: `${ID}/${ID}/${file.name}`, size: file.bytes.length, mime: file.mime }] }
+  if (options.readableTeaching) fixture.records.publications[0]!.content = { ...workspace.content.lesson.content, title: 'Variables lesson' }
   fixture.setWorkspace(workspace)
   // The API hands out a short-lived signed address; the stored bytes come from that address.
   await page.route('**/api/ai?action=teaching-files', route => route.fulfill({ json: { url: `https://files.example.invalid/${encodeURIComponent(file.name)}?token=t&download=${encodeURIComponent(file.name)}` } }))
@@ -104,8 +105,8 @@ test('a picture upload is drawn as the picture', async ({ page }) => {
 })
 
 test('when the stored file cannot be opened the extracted text stands in and the original stays downloadable', async ({ page }) => {
-  const dialog = await openMaterial(page, { name: 'lesson.pptx', mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', bytes: await makePptx() }, { unavailable: true })
-  await expect(dialog.getByRole('alert').filter({ hasText: 'could not be displayed here' })).toBeVisible()
-  await expect(dialog.getByText(EXTRACTED)).toBeVisible()
-  await expect(dialog.getByRole('button', { name: 'lesson.pptx', exact: true })).toBeVisible()
+  const dialog = await openMaterial(page, { name: 'lesson.pptx', mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', bytes: await makePptx() }, { unavailable: true, readableTeaching: true })
+  await expect(dialog.locator('.doc-original-instructions')).toContainText(EXTRACTED)
+  await expect(dialog.locator('.retained-viewer-error')).toContainText('A preview is unavailable for this file.')
+  await expect(dialog.getByRole('button', { name: 'Download original', exact: true })).toBeEnabled()
 })

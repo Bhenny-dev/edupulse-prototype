@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Reference } from '../../src/lib/rag/types.js'
+import { lexicalRelevance } from '../../src/lib/rag/rank.js'
 
 // Librarian agent tools. Free, keyless public catalogs only. Requests go to
 // fixed origins, never follow redirects, time out, cap response size and are
@@ -56,10 +57,10 @@ async function searchOpenAlex(topic: string, signal: AbortSignal, transport: typ
 }
 
 /**
- * Searches open catalogs in parallel and ranks results by semantic similarity
- * to the topic. A failing catalog is reported, not fatal.
+ * Searches open catalogs in parallel and ranks visible title and author terms.
+ * Catalog ranking uses no on-device model. A failing catalog is reported, not fatal.
  */
-export async function findReferences(topic: string, signal: AbortSignal, embed?: (texts: string[], signal: AbortSignal) => Promise<number[][]>, transport: typeof fetch = fetch): Promise<ReferenceResult> {
+export async function findReferences(topic: string, signal: AbortSignal, transport: typeof fetch = fetch): Promise<ReferenceResult> {
   const key = topic.toLowerCase().trim()
   const hit = cache.get(key)
   if (hit && Date.now() - hit.at < 600_000 && transport === fetch) return hit.value
@@ -70,15 +71,10 @@ export async function findReferences(topic: string, signal: AbortSignal, embed?:
   let references = settled.flatMap(r => r.status === 'fulfilled' ? r.value : []).filter(r => r.title)
   const seen = new Set<string>()
   references = references.filter(r => { const id = r.title.toLowerCase().replace(/\W+/g, ' ').trim(); if (seen.has(id)) return false; seen.add(id); return true })
-  if (embed && references.length) {
-    try {
-      const [query, ...vectors] = await embed([topic, ...references.map(r => `${r.title}. ${r.summary} ${r.venue}`)], signal)
-      references = references.map((r, i) => ({ ...r, relevance: Number(vectors[i]!.reduce((dot, v, d) => dot + v * query![d]!, 0).toFixed(3)) }))
-    } catch { signal.throwIfAborted() }
-  }
+  references = references.map(reference => ({ ...reference, relevance: Number(lexicalRelevance(topic, `${reference.title} ${reference.authors.join(' ')} ${reference.venue}`).toFixed(3)) }))
   references.sort((a, b) => (b.relevance ?? 0) - (a.relevance ?? 0))
   const perSource = new Map<string, number>()
-  references = references.filter(r => (r.relevance === null || r.relevance >= 0.2) && (perSource.set(r.source, (perSource.get(r.source) || 0) + 1).get(r.source)! <= 4)).slice(0, 8)
+  references = references.filter(r => (r.relevance === null || r.relevance > 0) && (perSource.set(r.source, (perSource.get(r.source) || 0) + 1).get(r.source)! <= 4)).slice(0, 8)
   const failed = status.filter(s => !s.ok).map(s => s.name)
   const value: ReferenceResult = { references, status, warning: failed.length ? `${failed.join(' and ')} did not respond; results come from the other catalogs.` : undefined }
   if (transport === fetch) { cache.set(key, { at: Date.now(), value }); if (cache.size > 100) cache.delete(cache.keys().next().value!) }

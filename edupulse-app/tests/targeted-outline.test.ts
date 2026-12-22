@@ -87,11 +87,11 @@ test('repair starts from the same baseline; invalid output never applies and rep
  assert('courseOutline' in exact&&exact.courseOutline);assert.equal(exact.courseOutline![0]!.sections![0]!.ilos,'Existing outcome');assert('courseOutline' in exact&&exact.courseOutline);assert.equal(exact.courseOutline![0]!.sections![1]!.ilos,'Revised outcome')
 })
 
-test('hosted provider adapters and local inference use identical target aliases and strict edit validation',async()=>{
+test('hosted provider adapters use the same target aliases and strict edit validation',async()=>{
  const originalFetch=globalThis.fetch
  const task=request('Complete Week 1 Section 1 only without web research')
  const output=JSON.stringify({edits:[{target:1,changes:completedSection}]})
- const providers=['openrouter','anthropic','openai','ollama'] as const
+ const providers=['openrouter','anthropic','openai'] as const
  try{
   for(const provider of providers){
    const connection:Connection={provider,model:provider==='openai'?'gpt-synthetic':'synthetic-model',apiKey:'synthetic-not-a-real-credential',owner:'instructor',id:'synthetic-connection',expires:Date.now()+60000}
@@ -100,7 +100,6 @@ test('hosted provider adapters and local inference use identical target aliases 
    globalThis.fetch=async(url,init)=>{
     calls++;const body=JSON.parse(String(init?.body)),prompt=body.messages?.at(-1)?.content||body.input?.[0]?.content?.[0]?.text
     assert.equal(JSON.parse(prompt).targets[0].target,1);assert(!prompt.includes('stored-'))
-    if(provider==='ollama')return Response.json({done:true,done_reason:'stop',message:{content:output}})
     if(provider==='anthropic')return Response.json({stop_reason:'end_turn',content:[{type:'text',text:output}]})
     if(provider==='openai')return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:output}]}]})
     assert.match(String(url),/^https:\/\/openrouter.ai\/api\/v1\/chat\/completions/)
@@ -109,10 +108,6 @@ test('hosted provider adapters and local inference use identical target aliases 
    const result=await operatorRequest(task,{id:'instructor',role:'instructor',local:true},connection,AbortSignal.timeout(10000))
    assert('patch' in result&&result.patch&&'courseOutline' in result.patch&&result.patch.courseOutline)
    assert.equal(result.patch.courseOutline[0]!.sections![0]!.id,'stored-shared-id');assert.equal(calls,1)
-   // The browser runtime calls this same validator with its own generation
-   // function; no alternate permissive local-model parsing is involved.
-   const local=await planValidatedTool(task,{id:'on-device',role:'instructor',local:true},AbortSignal.timeout(10000),(s,p,signal,json)=>invokeModel(s,p,signal,json,connection),6000)
-   assert('patch' in local&&local.patch);assert.deepEqual(local.patch,result.patch)
   }
  }finally{globalThis.fetch=originalFetch}
 })

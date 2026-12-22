@@ -26,9 +26,9 @@ The settings below come from the repository (`edupulse-app/vercel.json`, `.verce
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Build command | `npm run verify` | Vercel runs the full gate: lint → typecheck → fetch pinned models → unit and integration tests → production build → deployment check. A failing test fails the deployment. |
-| Output | `dist/` (Vite) | Static app. `dist/ocr/` holds the on-device OCR files (Tesseract worker, three LSTM engine builds, the English model and PDF.js's JBIG2, JPEG 2000 and colour-profile decoders, about 15 MB). They are served from the app's own origin because the Content-Security-Policy allows scripts only from `'self'`; a browser downloads one engine build, the model and the decoders the first time someone runs OCR. The deployment check fails the build if any of them is missing. |
-| Ignored on upload | `.data`, `.env.local`, `node_modules`, `test-results`, `supabase/.temp`, `models/` | Local databases and secrets never leave the machine; models are re-downloaded and checksum-verified during the build |
+| Build command | `npm run verify` | Vercel runs docs, lint, typecheck, unit and integration tests, production build and deployment checks. The build does not download or package model weights. |
+| Output | `dist/` (Vite) | Static app with PDF.js assets for selectable-text extraction and original-file previews. No OCR worker, OCR model, ONNX runtime or inference weights are bundled. |
+| Ignored on upload | `.data`, `.env.local`, `node_modules`, `test-results`, `supabase/.temp`, `models/` | Local databases, secrets and legacy model files never leave the machine. The application build does not fetch models. |
 
 ## Function
 
@@ -36,8 +36,7 @@ The settings below come from the repository (`edupulse-app/vercel.json`, `.verce
 | --- | --- |
 | Function | `api/ai.ts` (the single API endpoint) on Fluid Compute, Node.js runtime |
 | `maxDuration` | 120 s (the API itself stops AI work at 110 s and returns a clear timeout message) |
-| `includeFiles` | `models/**` (MiniLM embeddings and ms-marco reranker, ONNX int8) and the ONNX WebAssembly runtime (`ort-wasm-simd-threaded.mjs`, `.wasm`), which is loaded by a computed path the bundler cannot trace |
-| ONNX threads | 1 on Vercel (`AI_ONNX_THREADS` overrides) |
+| `includeFiles` | No model weights or ONNX runtime are packaged. |
 
 ## Routing and headers
 
@@ -53,7 +52,7 @@ The settings below come from the repository (`edupulse-app/vercel.json`, `.verce
 | `Permissions-Policy` | `camera=(), geolocation=(), payment=(), usb=()` |
 | `Cross-Origin-Opener-Policy` | `same-origin` |
 
-`'wasm-unsafe-eval'` allows WebAssembly (the on-device model and ONNX) without allowing JavaScript `eval`. The UI screenshots in the System Walkthrough and System Manual were captured with this policy enforced; the capture logs record no violations.
+`'wasm-unsafe-eval'` permits PDF.js preview decoders while the policy blocks JavaScript `eval`. The deployment check verifies that the decoder is served as WebAssembly. The retired OCR worker URL may return a 404 or the same HTML shell as Home under the SPA rewrite. The check rejects any other response at that URL. The capture logs record policy violations separately.
 
 ## Environment variables
 
@@ -65,8 +64,7 @@ Names only; values stay in the Vercel dashboard and are never written to the rep
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | API access to Supabase as the signed-in user |
 | `SUPABASE_JWKS_URL` | Configured in Vercel but currently unused; the API validates tokens through Supabase `auth.getUser` |
 | `AI_CONNECTION_SECRET` | 64 hex characters; encrypts personal provider keys into the connection cookie. Without it, connecting a provider on the hosted site is refused. |
-| `AI_PROVIDER`, `GEMINI_API_KEY` / `GROQ_API_KEY` / `OPENROUTER_API_KEY` / `HF_TOKEN` / `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` and matching `*_MODEL` | Used by the local workspace only. Hosted accounts never use a server-wide key: each account connects its own provider, otherwise Pulse runs in *retrieval* mode (quoted, verified source excerpts) or on the device. |
-| `AI_MODEL_DOWNLOAD`, `AI_MODEL_DIR`, `AI_ONNX_THREADS` | Optional model packaging overrides |
+| `AI_PROVIDER`, hosted provider keys and matching `*_MODEL` | Explicitly configured hosted provider for local development only; hosted accounts use their own encrypted account connections. Guests without a connection receive retrieval-only excerpts, never an on-device fallback. |
 
 The Vercel REST API lists the five Supabase variables above and two separate `AI_CONNECTION_SECRET` entries, scoped to production and preview. Both secrets are write-only (`type: sensitive`, `visibility: secret`); their values were generated independently and never entered into the repository. The production deployment was rebuilt after they were added. No server-wide generation provider is configured, so hosted guest sessions use retrieval. A personal provider connection with a valid key has not been tested end to end on production.
 
@@ -74,10 +72,10 @@ The Vercel REST API lists the five Supabase variables above and two separate `AI
 
 `scripts/check-deployment.ts` runs inside every build and fails the deployment unless:
 
-* the function limit is at least 120 s and the models and ONNX runtime are packaged;
+* the function limit is at least 120 s for bounded hosted-provider requests; no model weights or local inference runtime are packaged;
 * the strict CSP is configured and the SPA rewrite does not capture `/api/ai`;
 * the production bundle contains no preview sign-in personas (they exist only in development and in the documentation capture build, `npm run build:capture` → `dist-capture`);
-* in the built serverless handler: health returns 200 with embeddings **loaded** from the packaged files, a chat request runs the agent pipeline (the Ranker step is present) and its quoted excerpts verify, sandboxed extraction returns 200, and a guest cannot save a workspace (403).
+* in the built serverless handler: health returns 200 with PostgreSQL keyword search available, a chat request runs hosted generation or a verified excerpt fallback, sandboxed text extraction returns 200, and a guest cannot save a workspace (403).
 
 ## Production status
 
@@ -160,7 +158,7 @@ Automatic record/workspace refresh uses bounded browser-side scheduling with exi
 
 ## Cache headers and loading, 8 November 2026
 
-`vercel.json` adds two header rules beside the security headers. `/assets/*` is immutable for a year because the build fingerprints every file name; `/ocr/*` (the on-device text recognition files) is cached for 30 days and revalidated in the background for one more day. No rule caches HTML, `/api/*` or any account data. The production build splits React, GSAP and Supabase into long-lived vendor chunks, loads each app page on demand and publishes a source map only for the 3D library; the page's first paint is an inline EduPulse splash on the page's own colours, and the web fonts arrive after it. `public/robots.txt` allows the public pages and disallows `/api/`. The release record lists the Lighthouse results for the hosted site: [Lighthouse](../versions/2026-11-08-interactive-rooms-and-performance/README.md#lighthouse).
+`vercel.json` caches `/assets/*` as immutable for a year because the build fingerprints every file name. No OCR asset route exists. No rule caches HTML, `/api/*` or any account data. The production build splits React, GSAP and Supabase into long-lived vendor chunks, loads each app page on demand and publishes a source map only for the 3D library; the page's first paint is an inline EduPulse splash on the page's own colours, and the web fonts arrive after it. `public/robots.txt` allows the public pages and disallows `/api/`. The release record lists the Lighthouse results for the hosted site: [Lighthouse](../versions/2026-11-08-interactive-rooms-and-performance/README.md#lighthouse).
 
 ## Syllabus source reader, 9 November 2026
 

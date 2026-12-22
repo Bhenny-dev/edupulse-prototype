@@ -1,6 +1,6 @@
 # 12 · Navigation, dialogs and loading feedback
 
-These captures show the current interface. Academic loading/records scenes use synthetic UI transport; they do not establish hosted authentication, database permissions or persistence. The file-scan scene uses an actual synthetic scanned PDF and on-device OCR.
+These captures show the current interface. Academic loading and records scenes use synthetic data. The file scene uses a synthetic searchable PDF and shows the extraction status before review.
 
 | State | Capture | What to expect |
 | --- | --- | --- |
@@ -9,7 +9,8 @@ These captures show the current interface. Academic loading/records scenes use s
 | Pulse launcher | ![Avatar-only Pulse](02-avatar-launcher.png) | The character is the entire launcher. Its accessible name remains **Open Pulse assistant**, and it supports keyboard focus and dragging. |
 | Dialog with Pulse | ![Dialog beside Pulse](03-dialog-and-pulse.png) | The syllabus dialog and assistant have distinct desktop columns. Both scroll independently and their controls stay inside their own surface. **Download PDF** exports the displayed syllabus; **Close** and the PDF action remain outside the scrolling document. **Escape** dismisses the top dialog while Pulse stays open. |
 | Loading records | ![Academic record skeleton](04-records-loading.png) | The account dashboard shows its title and welcome line at once; skeleton cards and rows reserve the expected layout while the record request is pending. Automatic record reads show **Updating records…** with a spinner; **Export** waits for the records. Duplicate refresh requests share one in-flight read. No record counts are guessed. |
-| Reading a file | ![Syllabus scan progress](05-file-scan-progress.png) | A spinner and indeterminate progress bar accompany the current parsing/OCR message. There is no invented completion percentage. A model download uses its actual download progress instead. |
+| Reading a file | ![Searchable syllabus upload ready for review](05-searchable-syllabus-review.png) | The file card shows the PDF name, its size and **Extraction ready for review**. Image-only or textless PDFs need a searchable copy. |
+| Extracted text review | ![Extracted syllabus text](05-file-scan-progress.png) | The current capture shows extracted searchable text ready for instructor review. The image uses the earlier capture filename; no scan progress or OCR is shown. |
 | Mobile tabs | ![Mobile page tabs](06-mobile-page-tabs.png) | Page tabs remain reachable without another navigation strip above them. |
 | Mobile dialog and Pulse | ![Stacked dialog and Pulse](07-mobile-dialog-and-pulse.png) | The dialog scrolls above the assistant. The document and message controls occupy separate vertical areas. |
 | Mobile record loading | ![Mobile loading skeleton](08-mobile-records-loading.png) | The header buttons stack full width; skeleton cards use two columns and rows remain inside the viewport. |
@@ -28,7 +29,7 @@ Loading/error feedback remains shared while role-specific account sections now i
 
 ## Expanded loading audit, 7 November 2026
 
-[Manual 19](../19-loading-and-saved-connections/README.md) extends these captures to provider restore/testing, Pulse dots, notification popovers, student-directory results, approved-file modals and System Admin counts. It records the reviewed surfaces and preserves existing OCR/model/generation progress rather than inventing percentages.
+[Manual 19](../19-loading-and-saved-connections/README.md) extends these captures to provider restore/testing, Pulse dots, notification popovers, student-directory results, approved-file modals and System Admin counts. It records the reviewed surfaces and describes actual loading status without inventing percentages.
 
 The current mobile Monitor navigation has one **Syllabus & Delivery** destination instead of two duplicate top-level tabs. Its sample status and delivery sections remain available together. [Manual 29](../29-combined-oversight/README.md) distinguishes preview examples from signed-in oversight.
 

@@ -28,7 +28,7 @@ To import an existing draft, click the upload area or drop a **.docx** or **.pdf
 
 ![Unsupported file error and Try Again](13-import-error.png)
 
-PDF text is read into the same seven-section preview. Scanned pages are read with OCR on your device (up to 60 pages); check the results against the original, especially numbers and weekly table rows. Unrecognized layouts and week ranges need manual editing.
+Selectable PDF text is read into the same seven-section preview. Image-only or scanned pages need a searchable copy before upload; EduPulse does not run OCR. Check extracted numbers and weekly table rows against the original. Unrecognized layouts and week ranges need manual editing.
 
 PDF is the primary institutional intake format; Word `.docx` is also supported. The builder introduction and accepted-format hint list PDF first. Activation and retained-attachment validation accept both formats. Download for Approval exports PDF for the offline approval route.
 
@@ -91,7 +91,7 @@ The Pulse attachment reader also recognizes PDF and Word syllabi. Ask for the in
 
 ## Check wrapped PDF tables and download the draft
 
-The text-layer PDF reader uses ruled table cells to retain wrapped outcomes, topics and rows continued onto later pages. Explicit ranges share the source content across the listed weeks; duplicate entries for one week are combined. The expanded preview shows the extracted fields, including the complete mapped outline. Unmapped or OCR text needs comparison with the original; importing does not certify its accuracy.
+The text-layer PDF reader uses ruled table cells to retain wrapped outcomes, topics and rows continued onto later pages. Explicit ranges share the source content across the listed weeks; duplicate entries for one week are combined. The expanded preview shows the extracted fields, including the complete mapped outline. Unmapped text needs comparison with the original; importing does not certify its accuracy.
 
 ![Synthetic two-page PDF with wrapped cells and a continued outline row](15-wrapped-pdf-preview.png)
 

@@ -25,9 +25,9 @@ export function rankPublicInfo(message) {
   return all.map(p=>{
     let weight=0,total=0,hits=0,titleHits=0;const corrections=[]
     for(const term of query) {
-      const choices=[...p.titleTerms,...p.bodyTerms].map(word=>({word,similarity:wordMatch(term,word),title:p.titleTerms.includes(word)})).sort((a,b)=>b.similarity-a.similarity||Number(b.title)-Number(a.title))
+      const choices=[...p.titleTerms,...p.bodyTerms].map(word=>({word,matchScore:wordMatch(term,word),title:p.titleTerms.includes(word)})).sort((a,b)=>b.matchScore-a.matchScore||Number(b.title)-Number(a.title))
       const best=choices[0],w=idf(term);total+=w
-      if(best?.similarity>=.75){hits++;if(best.title)titleHits++;weight+=w*best.similarity*(best.title?1:.65);if(best.similarity<1)corrections.push({from:term,to:best.word})}
+      if(best?.matchScore>=.75){hits++;if(best.title)titleHits++;weight+=w*best.matchScore*(best.title?1:.65);if(best.matchScore<1)corrections.push({from:term,to:best.word})}
     }
     return {...p,score:total?weight/total:0,coverage:hits/query.length,titleHits,specificity:query.reduce((n,q)=>n+Math.max(0,...p.headTerms.map(t=>wordMatch(q,t))),0)/Math.max(1,p.headTerms.length),corrections}
   }).filter(p=>p.coverage>=.6&&p.score>=.55&&p.titleHits>0).sort((a,b)=>{

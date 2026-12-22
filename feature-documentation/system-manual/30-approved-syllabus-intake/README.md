@@ -1,85 +1,39 @@
-# 30 · Add a course from an approved syllabus
+# 30: Add an approved syllabus to a loaded course
 
-## Current assigned-course intake
+## Current assigned-course workflow
 
-Open **Course**, select a course assigned by the Dean, then use **Upload syllabi** in **Weeks and topics** while no active unsuspended syllabus is selected. Drop/browse an approved PDF or DOCX, compare the extraction with the original, acknowledge approval and choose **Use syllabus for course**. The course code must match that selected load. A separate assigned course can appear before any syllabus exists; uploading a different subject does not add it to the Dean's teaching load.
+An instructor adds an approved syllabus from the class assigned by the Dean or Program Coordinator. A syllabus draft in the personal repository does not replace that course's teaching outline.
 
-**Choose a shared syllabus from the system** offers received copies for that course. **Use approved shared syllabus** requires acknowledgment and server verification of the retained approved copy. The ready topic view replaces the initial upload area; the **Syllabus** tab inside that course retains optional draft, sharing and offline-approval work. Initial source reading/retention and readable-text indexing follow the explicit intake, with inaccessible entries disclosed.
+1. Open the assigned class from **Home**. In **Stream**, choose **Upload approved syllabus** when the class has no approved, unsuspended retained copy.
+2. Drop or choose one approved PDF or DOCX, up to 750 KB. PDFs must contain selectable text. Image-only pages require a searchable copy; EduPulse does not run OCR.
+3. Compare the extracted course identity and weekly outline with the original. Unreadable pages and uncertain or unnumbered weeks are shown for review. EduPulse does not infer missing week numbers or verify signatures. The course code and printed academic term must match the loaded class.
+4. Confirm the approved-copy acknowledgment and choose **Use syllabus for course**. Wait for the revision-checked save to finish.
+5. After saving, the upload area closes and the class header shows **Syllabus**. That view opens the retained original and extracted outline. Courseware generation, checking and delivery remain separate instructor actions.
 
-[Manual 44](../44-instructor-course-workspace/README.md#add-the-approved-syllabus-for-a-loaded-course) is the current signed-in route. The 750 KB approved-file limit, extraction review, signature acknowledgment and revision-checked save below still apply.
+If an approved shared copy is available, choose it from the class and acknowledge it. The server verifies the retained approved copy before use. A repository draft remains separate from the class's approved teaching outline.
 
-## Earlier intake layout and parser examples
+## Extraction and review limits
 
-The captures below retain the earlier preview/unscoped upload layout and genuine generated-file parser exercises. Their former global Course upload entry and an outside-catalog course becoming visible are not the current assigned-only Instructor navigation. Use the selected loaded course for current intake; the parser compatibility and review limits remain relevant.
+The PDF parser reads selectable text, page markers and table geometry. It preserves source pages, wrapped cells and printed week ranges where the text layer provides them. Unreadable pages, missing labels and ambiguous layouts require comparison with the original and instructor review. Provide a searchable copy when a PDF has no selectable text.
 
-**Who:** instructors · **Where:** Course > assigned course > Weeks and topics > Upload syllabi.
+The 750 KB approved-file limit is separate from the 4 MB teaching-file limit. Initial reference reading and indexing are explicit operations; a catalog record or unread link does not provide readable source content.
 
-An approved copy can supply the syllabus directly for a Dean-loaded course. You do not need to create a syllabus draft first. The original PDF or DOCX is retained alongside its extracted outline. This selects the syllabus for generation; it does not generate, check or release learning materials automatically.
+## Current captures
 
-## Upload and review
+![Assigned course before an approved syllabus is selected](01-empty-course.png)
+![Upload approved syllabus form inside the assigned course](02-my-syllabus-upload.png)
+![Extracted approved outline awaiting instructor review](03-review-extracted-syllabus.png)
+![Read-only syllabus details and extracted outline](04-view-syllabus.png)
+![Saved outline ready for courseware work](05-course-added.png)
+![Scaled PDF table with wrapped cells and a printed week range](06-scaled-layout-and-size.png)
+![Unnumbered outline content shown as a review warning](07-missing-week-review.png)
+![Imported syllabus identity in the separate Syllabus Builder](08-imported-builder-identity.png)
 
-When Course is empty, choose **Upload syllabi**.
-
-![Empty Course with Upload syllabi](01-empty-course.png)
-
-The link opens **My Syllabus** and focuses the upload area. Drop one approved PDF or DOCX onto it, or click/press Enter to browse. The file must be non-empty and no larger than **750 KB**. Scanned PDFs use the existing on-device OCR reader. Wait for scanning to finish. The total saved workspace still has its existing 3 MB limit.
-
-![My Syllabus approved-file upload area without the lifecycle strip](02-my-syllabus-upload.png)
-
-Review the extracted course code, title, week numbers, learning outcomes, contents, activities/materials and assessments. **View syllabus** opens the seven-section view; **Original file** downloads the uploaded copy for comparison. Missing or unmapped text needs checking against that original. Missing institutional text is not filled with institutional defaults in this intake.
-
-![Extracted approved syllabus before selection](03-review-extracted-syllabus.png)
-
-![Read-only syllabus details and outline](04-view-syllabus.png)
-
-Confirm that this is the approved copy and that you checked the extraction. EduPulse does not verify signatures. Choose **Use syllabus for course**. EduPulse waits for the revision-checked save, then opens the course's weekly workspace. Each upload creates a separate syllabus; existing materials and rosters remain available. Course identity is read from the document, then checked against the selected load. A source code outside the built-in catalog does not bypass the current teaching-load requirement.
-
-## Add another course or return to one
-
-**Back to courses** shows the saved course. The earlier captures keep a global upload entry. The current assigned course shows the intake only until an active syllabus is available; other syllabus work is inside its **Syllabus** tab. **Open course** in an active syllabus row opens that exact syllabus's course.
-
-![Saved course with Upload syllabi available](05-course-added.png)
-
-Choose **Generate** to prepare materials from the selected outline, then review them before release. Enrollment, publication, release dates and student activity retain their existing rules. See [Manual 26](../26-outline-driven-courseware/README.md).
-
-## Retry and smaller screens
-
-Unsupported, oversized, damaged or unreadable files display an error. Files without a readable course identity or usable weekly outcomes/contents cannot be selected. Choose a corrected file in the same upload area. Upload one syllabus at a time; review it before adding another.
-
-If saving fails, the extraction remains on screen with the error. Retry **Use syllabus for course** after resolving the connection. No course-open success is shown before the save completes. A preview-persona session saves only its sample workspace; it does not create a hosted course.
-
-![Mobile empty Course](mobile-01-empty-course.png)
-
+![Mobile assigned course before its approved syllabus is selected](mobile-01-empty-course.png)
 ![Mobile approved-syllabus review](mobile-03-review-extracted-syllabus.png)
-
 ![Dark mobile approved-syllabus review](mobile-dark-03-review-extracted-syllabus.png)
-
-The outline scrolls horizontally within its own region on a narrow screen. The upload button, file chooser, preview and confirmation support keyboard use. Students do not get upload or activation controls.
-
-The five-station indicator has been removed from **My Syllabus**. Optional draft preparation, sharing, saved suspension before deletion and offline approval remain for instructors who prepare a new syllabus in [Syllabus Builder](../02-syllabus-lifecycle/README.md).
-
-## Scaled tables, larger files and unmapped rows
-
-![Scaled two-page PDF retained as a preview](06-scaled-layout-and-size.png)
-
-This sample is a valid 650 KB PDF with scaled, separately drawn cell borders. The actual reader preserves wrapped text, a row continued onto the next page, and the printed **Week 3 to Week 4** range. Its four extracted weeks remain a preview until you confirm and choose **Use syllabus for course**. Course code, full title and offered academic year follow the readable source fields; a catalog match does not replace explicit source identity.
-
-![Missing week remains a review warning](07-missing-week-review.png)
-
-The second sample removes a printed week label. EduPulse shows the unnumbered content and its source pages as a warning. It does not create a guessed Week 2 or append that material to the previous week. **Original file** remains available for comparison. Resolve uncertain mapping against the approved document before generating affected content. Approval of the document does not establish that its extraction is complete.
-
 ![Mobile scaled-file review](mobile-06-scaled-layout-and-size.png)
+![Mobile unnumbered-outline warning](mobile-07-missing-week-review.png)
+![Mobile imported syllabus identity in the builder](mobile-08-imported-builder-identity.png)
 
-![Mobile unmapped-row warning](mobile-07-missing-week-review.png)
-
-The same preview and warning remain visible on a phone; the outline scrolls within its own region. Optional draft preparation and attaching an approved copy keep their existing controls.
-
-## Keep source identity in an optional draft
-
-![Imported course information in the builder](08-imported-builder-identity.png)
-
-![Mobile imported course information](mobile-08-imported-builder-identity.png)
-
-When you import through **Syllabus Builder** and choose **Use This Syllabus**, the **Course** selector retains a source code outside the built-in catalog. Its selected title and the read-only course fields retain the extracted wording and academic year. The form fields stay within their column on a narrow screen. Selecting another curriculum course explicitly replaces those fields with that course's defaults. Importing into the builder does not activate or publish the draft.
-
-These screenshots use controlled account/workspace transport with synthetic course text and genuine generated PDF bytes read by the production parser. They demonstrate the interaction and layout, not a hosted sign-in, verified signatures, generated learning content or student completion. The owner's 14 original PDFs were also scanned and validated locally; [the compatibility validation](../../versions/2026-11-09-syllabus-file-compatibility/validation/results.md) records the source gaps without publishing private originals.
+The complete instructor workflow, including weekly materials, assessments, progress and delivery, is in [Manual 44: Instructor course workspace](../44-instructor-course-workspace/README.md#add-the-approved-syllabus-for-a-loaded-course). Current class-management screens are also shown in [Manual 54: Management loaded classes](../54-management-loaded-classes/README.md#upload-the-approved-syllabus-inside-the-class). Personal syllabus drafts and sharing remain in [Manual 45: Syllabus repository](../45-syllabus-repository/README.md).

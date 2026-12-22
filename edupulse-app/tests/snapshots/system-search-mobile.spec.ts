@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures'
 import {systemSearchUI} from '../system-search-fixture'
+import {originalCitedPdfScene} from './system-search-scenes'
 test.use({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true})
 
 test('verified account self recognition on a phone',async({page})=>{
@@ -38,4 +39,8 @@ test('trusted public research citations fit the phone chat panel',async({page})=
   await expect(panel).toContainText('These are Internet suggestions');await expect(panel.getByRole('img')).toHaveCount(0)
   await expect(panel.locator('a[href*="wikipedia.org"],a[href*="wikimedia.org"]')).toHaveCount(0)
   await panel.screenshot({path:'../feature-documentation/system-manual/24-system-first-search/05-mobile-trusted-public-research.png',animations:'disabled'})
+})
+
+test('retained PDF citations open full-screen at the matched passage on a phone',async({page})=>{
+ await originalCitedPdfScene(page,true)
 })

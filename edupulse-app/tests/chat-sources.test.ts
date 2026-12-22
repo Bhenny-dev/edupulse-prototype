@@ -40,5 +40,5 @@ test('a planner edit accepts the same four sources and still refuses a fifth', (
 
 test('four full sources with a full history fit the chat request body limit', () => {
   const body = JSON.stringify({ message: 'm'.repeat(4000), context: 'c'.repeat(6000), history: Array.from({ length: 12 }, () => ({ role: 'user', content: 'h\n'.repeat(2500) })), attachments: [1, 2, 3, 4].map(source) })
-  for (const action of ['chat', 'system-chat', 'chat-context']) assert.ok(Buffer.byteLength(body) < bodyLimit(action), `${action} limit ${bodyLimit(action)} < ${Buffer.byteLength(body)}`)
+  for (const action of ['chat', 'system-chat']) assert.ok(Buffer.byteLength(body) < bodyLimit(action), `${action} limit ${bodyLimit(action)} < ${Buffer.byteLength(body)}`)
 })

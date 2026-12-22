@@ -14,10 +14,23 @@ export function unifiedWorkspace() {
   } }
 }
 
-export async function unifiedCoursewareUI(page: Page) {
-  const fixture = await baselineUI(page)
-  fixture.setWorkspace(unifiedWorkspace())
+export async function unifiedCoursewareUI(page: Page, demo = false) {
+  const fixture = await baselineUI(page, 'instructor', demo)
+  const workspace = unifiedWorkspace()
+  // These builder tests exercise prepared syllabus work. Active assigned
+  // syllabi use the shared Home → Drafting class workspace instead.
+  workspace.syllabi[0].status = 'drafted'
+  fixture.setWorkspace(workspace)
+  fixture.records.courses[0].syllabus_id = 'baseline-syllabus'
   return fixture
+}
+
+export async function enableSyntheticHostedProvider(page: Page) {
+  await page.route('**/api/ai?action=health', route => route.fulfill({ json: {
+    version: 'synthetic-ui', ready: true, provider: 'openai', model: 'synthetic-hosted-model',
+    connection: { provider: 'openai', model: 'synthetic-hosted-model', source: 'personal', expiresAt: null },
+    database: { ready: true, kind: 'synthetic' }, identity: { mode: 'account', role: 'instructor' },
+  } }))
 }
 
 export function generatedWeek(week: number) {

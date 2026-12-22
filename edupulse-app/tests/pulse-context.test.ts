@@ -28,7 +28,7 @@ test('intent separates casual chat, public facts, private records, selected docu
 
 test('public factual chat actually calls web research while mixed-language conversation skips retrieval', async () => {
   let searched=0,web=0,written=''
-  const source: Evidence = {id:'public-source',documentId:null,title:'Photosynthesis',text:'Photosynthesis converts light energy into chemical energy in plants.',url:'https://openalex.org/W123',page:null,section:null,flagged:false,origin:'web',method:'web-search',similarity:null,relevance:1,rrf:1,query:'photosynthesis'}
+  const source: Evidence = {id:'public-source',documentId:null,title:'Photosynthesis',text:'Photosynthesis converts light energy into chemical energy in plants.',url:'https://openalex.org/W123',page:null,section:null,flagged:false,origin:'web',method:'web-search',relevance:1,rrf:1,query:'photosynthesis'}
   const deps: AgentDeps={provider:'synthetic-model',search:async()=>{searched++;return {evidence:[]}},webSearch:async()=>{web++;return {evidence:[source]}},generate:async(system,prompt)=>{written=system+' '+prompt;return 'Photosynthesis converts light energy into chemical energy in plants. [1]'}}
   const answer=await runChat(chatInput.parse({message:'What is photosynthesis?'}),guest,AbortSignal.timeout(5000),deps)
   assert.equal(web,1);assert.equal(searched,1);assert.equal(answer.sources[0]?.url,source.url)
@@ -69,25 +69,4 @@ test('a registered-name question reads authorized profiles before public researc
     provider:'synthetic-model',search:async()=>({evidence:[]}),webSearch:async()=>{web++;return {evidence:[]}},generate:async(_system,input)=>{prompt=input;return 'Alex Sample is a registered student in BSIT. [1]'},
   })
   assert.equal(lookedUp,1);assert.equal(web,0);assert.equal(answer.sources[0]?.origin,'account');assert.match(prompt,/SYN-001/);assert.match(prompt,/year 1/)
-})
-
-test('on-device context bridge returns verified role and account evidence without credentials; shared dependencies keep it out of public search', async t => {
-  const oldFetch=globalThis.fetch, names=['SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY','AI_LOCAL_MODE','AI_VECTOR_STORE'] as const
-  const old=Object.fromEntries(names.map(name=>[name,process.env[name]]))
-  process.env.SUPABASE_URL='https://synthetic.invalid';process.env.SUPABASE_PUBLISHABLE_KEY='sb_publishable_synthetic';process.env.AI_VECTOR_STORE='supabase';delete process.env.AI_LOCAL_MODE
-  t.after(()=>{globalThis.fetch=oldFetch;for(const name of names){if(old[name]===undefined)delete process.env[name];else process.env[name]=old[name]}})
-  globalThis.fetch=async url=>{
-    const path=new URL(String(url)).pathname
-    if(path==='/auth/v1/user')return Response.json({id:'11111111-1111-4111-8111-111111111111',email:'synthetic@example.invalid',app_metadata:{role:'instructor',provider:'email'},user_metadata:{full_name:'Synthetic instructor'}})
-    assert.match(path,/^\/rest\/v1\/edupulse_/)
-    return Response.json(path.endsWith('courses')?[{id:'course',course_code:'SYN 101',course_title:'Synthetic course',instructor_name:'Synthetic instructor',active:true}]:[])
-  }
-  const response=await handleRequest(new Request('http://localhost/api/ai?action=chat-context',{method:'POST',headers:{authorization:'Bearer synthetic-only','Content-Type':'application/json'},body:JSON.stringify({message:'Which courses are in my account?',viewRole:'instructor'})}))
-  assert.equal(response.status,200)
-  const prepared=await response.json();assert.equal(prepared.identity.role,'instructor');assert.equal(prepared.evidence[0].origin,'account');assert.equal(prepared.evidence[0].relevance,null);assert.match(prepared.evidence[0].text,/SYN 101/);assert.equal('token' in prepared.identity,false)
-  let web=0
-  const deps=contextualDeps(prepared,{provider:'synthetic-device',search:async()=>({evidence:[]}),webSearch:async()=>{web++;return {evidence:[]}}})
-  const found=await deps.search('my account',{focus:'my account'},AbortSignal.timeout(5000));assert.equal(found.evidence[0].origin,'account')
-  await deps.webSearch!('my account',AbortSignal.timeout(5000));assert.equal(web,0)
-  const rejected=await handleRequest(new Request('http://localhost/api/ai?action=chat-memory',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}));assert.equal(rejected.status,401)
 })

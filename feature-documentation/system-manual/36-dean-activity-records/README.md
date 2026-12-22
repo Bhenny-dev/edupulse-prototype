@@ -22,10 +22,14 @@ From **Role coverage**, find **Dean** or **Program Coordinator**, choose **Open 
 | --- | --- | --- |
 | Dean Dashboard | ![Dean instructor course loads](01-dashboard.png) | ![Dean instructor course loads on a phone](mobile-01-dashboard.png) |
 | Program Coordinator Dashboard | ![Program Coordinator instructor course loads](coordinator-dashboard.png) | ![Program Coordinator instructor course loads on a phone](mobile-coordinator-dashboard.png) |
+| Program Coordinator instructor course loads | ![Program Coordinator course-load workspace](coordinator-course-delivery.png) | ![Program Coordinator course-load workspace on a phone](mobile-coordinator-course-delivery.png) |
+| Program Coordinator Records shortcuts | ![Program Coordinator Records links to file import and the student directory](coordinator-records-tools.png) | ![Program Coordinator Records shortcuts on a phone](mobile-coordinator-records-tools.png) |
 | Assign a course to the selected instructor | ![Course assignment](assign-course.png) | ![Course assignment on a phone](mobile-assign-course.png) |
 | Review syllabus and block delivery | ![Course delivery detail](course-delivery.png) | ![Course delivery detail on a phone](mobile-course-delivery.png) |
 
 **Syllabus & Delivery** and **Alerts** show term-wide oversight and recent activity. A released item can open on different dates for different blocks. Block delivery uses the saved class windows and the first scheduled class meeting when the term calendar supplies the dates. Assessment scores are available to the Dean within authorized Performance views.
+
+For a Program Coordinator, **Course loading** opens the shared **Records** workspace. Its header links to **File Import** and **Student directory**. This keeps both supported screens reachable without adding a standalone **Students** item to main navigation.
 
 The instructor list is alphabetical. In **View course**, the syllabus summary and **View uploaded file** sit above **Delivery by block** and the class rosters. Scroll the delivery table horizontally on a phone to see later columns. The delivery table also appears for recorded blocks when the syllabus is missing.
 

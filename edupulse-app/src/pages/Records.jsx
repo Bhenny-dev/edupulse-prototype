@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams, Navigate } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import AcademicPortal from '../components/academic/AcademicPortal'
 import { useToast } from '../context/ToastContext'
@@ -471,7 +471,11 @@ export default function Records() {
   const isAdmin = ['dean', 'associate_dean'].includes(user?.role)
 
   if (!isAdmin) return null
-  if(isAdmin)return tab==='sections'?<Navigate to="/students" replace/>:<AcademicPortal view="records"/>
+  // The Dean's Course page remains the live catalog view. Program Coordinators
+  // retain the confirmed CSV intake, templates, import history, and block
+  // correction workflow documented in the account guide.
+  if (user?.role === 'associate_dean') return <AcademicPortal view="academic-records" />
+  if (user?.role === 'dean') return <AcademicPortal view="records" />
   if (user?.authenticated) return <AcademicPortal view="records" />
 
   return (

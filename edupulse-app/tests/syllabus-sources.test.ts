@@ -79,14 +79,14 @@ test('real PDF snapshots persist privately, reuse cached text, preserve refreshe
   const assembled=assembleCourseware(multi,[...groups].reverse());assert.match(assembled.content.material!.sections[2]!.body,new RegExp('\\['+(result.sources.length+1)+'\\]'));assert.equal(assembled.sources[result.sources.length]!.citation,result.sources.length+1)
   await executeSources(identity,{operation:'attach',reference:book,name:'licensed-book.pdf',base64:bytes.toString('base64')},signal)
   assert.equal((await sourceManifest(identity,[book]))[0]!.status,'retained')
-  process.env.AI_LOCAL_MODE='true'
+  process.env.LOCAL_WORKSPACE_MODE='true'
   const command=(body:unknown)=>new Request('http://localhost/api/ai?action=syllabus-sources',{method:'POST',body:JSON.stringify(body)})
   const attached=await handleRequest(command({operation:'attach',reference:book,name:'book.pdf',base64:bytes.toString('base64')}));assert.equal(attached.status,200)
   const id=(await attached.json()).sources[0].snapshot.id
   const reviewed=await handleRequest(command({operation:'review',id}));assert.equal(reviewed.status,200);assert.equal('base64' in await reviewed.json(),false)
   const opened=await handleRequest(command({operation:'open',id}));assert.equal(opened.status,200);assert.equal((await opened.json()).base64,bytes.toString('base64'))
-  delete process.env.AI_LOCAL_MODE;assert.equal((await handleRequest(command({operation:'list',references:[reference]}))).status,403)
- }finally{delete process.env.AI_LOCAL_MODE;await closeLocalDb();if(hosted!==undefined)process.env.VERCEL=hosted}
+  delete process.env.LOCAL_WORKSPACE_MODE;assert.equal((await handleRequest(command({operation:'list',references:[reference]}))).status,403)
+ }finally{delete process.env.LOCAL_WORKSPACE_MODE;await closeLocalDb();if(hosted!==undefined)process.env.VERCEL=hosted}
 })
 
 test('hosted source archives enforce staff ownership, immutable versions and student/anonymous denial with RLS',async()=>{

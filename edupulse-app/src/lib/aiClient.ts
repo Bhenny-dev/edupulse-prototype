@@ -1,8 +1,6 @@
-import type { ChatInput, CourseInput, Identity } from '../../server/contracts'
-import type { AgentDeps, Evidence, Reference } from './rag/types'
+import type { ChatInput, CourseInput } from '../../server/contracts'
 import type { AgentAnswer } from './rag/agents'
-import { aiPreference, browserAIState, invokeBrowserModel } from './browserAI'
-import { contentGenerationRequest, explicitWebRequest, needsSystemAnswer } from './systemChatPolicy'
+import { needsSystemAnswer, explicitWebRequest } from './systemChatPolicy'
 
 let accessToken: string | undefined
 let sessionVersion = 0
@@ -40,12 +38,11 @@ export async function aiRequest<T>(action: string, method = 'GET', body?: unknow
   return data as T
 }
 
-export type ModelState = { model: string; state: string; ready: boolean }
 export type AiHealth = {
-  version: string; provider: string; model: string | null; ready: boolean; embeddings: boolean; message: string
+  version: string; provider: string; model: string | null; ready: boolean; message: string
   database: { ready: boolean; kind: string; message: string }; identity: { mode: string; role: string }; checkedAt: string
   connection?: { provider: string; model: string; source: string; expiresAt: string | null; testedAt?: string; workspaceId?: string } | null
-  pipeline?: { embeddings: ModelState; reranker: ModelState; vectorStore: string; retrieval: string; extraction: { formats: string[]; maxBytes: number; sandbox: string }; agents: string[] }
+  pipeline?: { retrieval: string; extraction: { formats: string[]; maxBytes: number; sandbox: string }; agents: string[] }
 }
 export type AiAnswer = AgentAnswer
 export const getAiHealth = (signal?: AbortSignal) => aiRequest<AiHealth>('health', 'GET', undefined, signal)
@@ -57,10 +54,9 @@ export type ExtractionReport = {
   stages: { name: string; ms: number; detail: string }[]
 }
 export const UPLOAD_ACCEPT = '.pdf,.docx,.pptx,.xlsx,.html,.htm,.txt,.md,.markdown,.csv'
-/** The chat also takes pictures: their text is read by OCR on this device (see imageReference.ts). */
-export const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp'
-/** The chat also takes the registrar's class list (.xls), read on this device. */
-export const CHAT_UPLOAD_ACCEPT = `${UPLOAD_ACCEPT},.xls,${IMAGE_ACCEPT}`
+/** Source uploads must contain searchable text; image files cannot use local OCR. */
+/** The chat also takes the registrar's class list (.xls), read with a deterministic workbook parser. */
+export const CHAT_UPLOAD_ACCEPT = `${UPLOAD_ACCEPT},.xls`
 export const isImageFile = (file: Pick<File, 'name' | 'type'>) => /^image\/(?:png|jpe?g|webp|gif|bmp)$/i.test(file.type) || /\.(?:png|jpe?g|webp|gif|bmp)$/i.test(file.name)
 /** Uploads raw bytes for sandboxed extraction. Nothing is stored until the text is indexed. */
 export async function extractDocument(file: File, signal?: AbortSignal) {
@@ -71,26 +67,26 @@ export async function extractDocument(file: File, signal?: AbortSignal) {
 
 /** Knowledge-library source type for an extraction (a workbook is indexed as its comma-separated rows). */
 export const sourceTypeFor = (kind: string) => kind === 'xlsx' ? 'csv' : ['pdf', 'docx', 'pptx', 'html', 'markdown', 'csv'].includes(kind) ? kind : 'text'
-export type ReferenceFile = { classList?: import('../utils/classListReport').ClassListReport; title: string; text: string; fileName: string; kind: string; sourceType: string; raw?: string; syllabus?: ReturnType<typeof import('../utils/syllabusParser.js').parseSyllabusText>; scannedPages?: number; ocr?: { confidence: number; low: boolean }; teachingLoad?: import('../utils/teachingLoad').TeachingLoadDocument }
+export type ReferenceFile = { classList?: import('../utils/classListReport').ClassListReport; title: string; text: string; fileName: string; kind: string; sourceType: string; raw?: string; syllabus?: ReturnType<typeof import('../utils/syllabusParser.js').parseSyllabusText>; unreadablePages?: number[]; teachingLoad?: import('../utils/teachingLoad').TeachingLoadDocument }
 /** Chat attachments use the same sandboxed extraction as the knowledge library. */
 export async function readReferenceFile(file: File, onProgress: (message: string) => void = () => {}, signal?: AbortSignal): Promise<ReferenceFile> {
-  // A picture has no document structure to extract: its text is read by OCR on this device and the picture is not uploaded.
-  if (isImageFile(file)) return (await import('./imageReference')).readImageReference(file, onProgress)
+  if (isImageFile(file)) throw new Error('Image files are not supported. Use a searchable PDF, DOCX, or text file instead.')
   if (/\.xls$/i.test(file.name)) return (await import('./classListReference')).readClassListReference(file, onProgress)
   const report = await extractDocument(file, signal).catch(error => {
-    // An image-only PDF has no server-extractable text. Continue into the bounded
-    // local PDF/OCR reader; auth, rate, network and format errors still stop here.
-    if (error instanceof ApiRequestError && error.status === 422 && error.code === 'NO_READABLE_TEXT' && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name))) return { kind: 'pdf', text: '' }
+    if (error instanceof ApiRequestError && error.code === 'NO_READABLE_TEXT' && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name))) {
+      throw new Error('This PDF has no searchable text. Use a searchable PDF, DOCX, or text file instead.')
+    }
     throw error
   })
-  let text = report.text.trim(), scannedPages = 0
+  let text = report.text.trim(), unreadablePages: number[] = []
   let pdfLayout: Awaited<ReturnType<typeof import('../utils/pdfSyllabus.js').readPdfSyllabus>> | undefined
   let outline: import('../utils/syllabusParser.js').OutlineRow[] = []
   if (report.kind === 'pdf') {
     const { readPdfSyllabus } = await import('../utils/pdfSyllabus.js')
     const layout = await readPdfSyllabus(file, onProgress)
     pdfLayout = layout
-    text = layout.text; scannedPages = layout.scannedPages; outline = layout.outline
+    text = layout.text; unreadablePages = layout.unreadablePages ?? []; outline = layout.outline
+    if (unreadablePages.length) throw new Error(`This PDF has no selectable text on page${unreadablePages.length === 1 ? '' : 's'} ${unreadablePages.join(', ')}. Use a searchable copy or text file instead.`)
   }
   const { parseSyllabusText } = await import('../utils/syllabusParser.js')
   const looksLikeSyllabus = /\b(?:course\s+(?:code|outline|information)|program outcomes)\b/i.test(text) && (/syllab/i.test(file.name) || /course\s+outline|intended\s+learning\s+outcomes/i.test(text))
@@ -116,75 +112,12 @@ export async function readReferenceFile(file: File, onProgress: (message: string
     workbookLoad = await readWorkbookFile(file).then(sheets => readLoadWorkbook(sheets, file.name, CURRENT_TERM)).catch(() => undefined)
   }
   const teachingLoad = pdfLayout?.teachingLoad ?? workbookLoad
-  return { title: file.name.slice(0, 160), text: text.slice(0, pdfLayout?.teachingLoad ? 400000 : 150000), fileName: file.name.slice(-255), kind: report.kind, sourceType: sourceTypeFor(report.kind), raw, syllabus, scannedPages,teachingLoad }
-}
-
-/** Collects Researcher queries issued in parallel into one context request. */
-function batchedSearch(signal: AbortSignal, session: Identity) {
-  let pending: { query: string; focus: string; documentIds?: string[]; resolve: (value: { evidence: Evidence[]; warning?: string }) => void; reject: (error: unknown) => void }[] = []
-  const search: AgentDeps['search'] = (query, options) => new Promise((resolve, reject) => {
-    pending.push({ query, focus: options.focus, documentIds: options.documentIds, resolve, reject })
-    if (pending.length > 1) return
-    setTimeout(async () => {
-      const batch = pending; pending = []
-      try {
-        const result = await aiRequest<{ results: { evidence: Evidence[]; warning?: string }[]; identity: Identity }>('context', 'POST', { queries: batch.map(b => b.query.slice(0, 1000)).slice(0, 4), focus: batch[0]!.focus.slice(0, 4000), documentIds: batch[0]!.documentIds || [] }, signal)
-        Object.assign(session, result.identity)
-        batch.forEach((b, i) => b.resolve(result.results[i] || { evidence: [] }))
-      } catch (error) {
-        if (error instanceof ApiRequestError && error.status === 401) { batch.forEach(b => b.reject(error)); return }
-        batch.forEach(b => b.resolve({ evidence: [], warning: 'The online knowledge library is unavailable. This answer uses only supplied context and the local model.' }))
-      }
-    }, 25)
-  })
-  return search
-}
-
-/** Agent dependencies for on-device inference; the session identity is filled in by the server's first reply. */
-function browserDeps(signal: AbortSignal, session: Identity, generate = invokeBrowserModel) {
-  const deps: AgentDeps = {
-    search: batchedSearch(signal, session),
-    similarity: async (left, right, abort) => (await aiRequest<{ matrix: number[][] }>('similarity', 'POST', { left: left.slice(0, 24).map(s => s.slice(0, 800)), right: right.slice(0, 12).map(s => s.slice(0, 2000)) }, abort)).matrix,
-    references: (topic, abort) => aiRequest<{ references: Reference[]; warning?: string }>('references', 'POST', { topic: topic.slice(0, 200) }, abort),
-    webSearch: (topic, abort) => aiRequest('web-search', 'POST', { topic: topic.slice(0, 200) }, abort),
-    generate, provider: 'browser', model: browserAIState().model,
-  }
-  return deps
+  return { title: file.name.slice(0, 160), text: text.slice(0, pdfLayout?.teachingLoad ? 400000 : 150000), fileName: file.name.slice(-255), kind: report.kind, sourceType: sourceTypeFor(report.kind), raw, syllabus, unreadablePages,teachingLoad }
 }
 
 export async function askPulse(input: Partial<ChatInput> & { message: string }, signal?: AbortSignal): Promise<AiAnswer> {
-  // A workspace-buddy conversation is explicitly a general (persona) exchange, so it
-  // must reach the model even when it opens with "how" or "what". Record questions
-  // still take the System Search path.
   if (needsSystemAnswer(input.message, input.task)) return aiRequest<AiAnswer>('system-chat', 'POST', { ...input, allowWeb: explicitWebRequest(input.message) }, signal)
-  if (aiPreference() !== 'browser') return aiRequest<AiAnswer>('chat', 'POST', input, signal)
-  const abort = AbortSignal.any([AbortSignal.timeout(240000), ...(signal ? [signal] : [])])
-  const [{ runAgents }, { chatInput }, { contextualDeps }] = await Promise.all([import('./rag/agents'), import('../../server/contracts'), import('./rag/context')])
-  const session: Identity = { id: 'device-session', role: input.viewRole || 'guest', local: false }
-  let prepared: import('./rag/context').PreparedChatContext = { input: chatInput.parse(input), evidence: [], warnings: [], privateContext: true }
-  let onlineContext = false
-  let fallbackAnswer:AiAnswer|undefined
-  try {
-    const response = await aiRequest<import('./rag/context').PreparedChatContext & { identity: Identity; answer?: AiAnswer; fallbackAnswer?:AiAnswer }>('chat-context', 'POST', prepared.input, abort)
-    if (response.answer) return response.answer
-    fallbackAnswer=response.fallbackAnswer
-    Object.assign(session, response.identity); prepared = response; onlineContext = true
-  } catch (error) {
-    if (abort.aborted || error instanceof ApiRequestError && [401,403].includes(error.status)) throw error
-    prepared.warnings.push('Online account context and memory are unavailable. This reply uses only supplied context and the on-device model.')
-    prepared.input.context = `Live account records and memory are unavailable; do not invent records or claim recall.\n${prepared.input.context}`.slice(0, 6000)
-  }
-  if (browserAIState().status !== 'ready') {
-    if(fallbackAnswer)return fallbackAnswer
-    throw new Error('Your on-device model is not ready. Open AI settings to load it or choose a provider.')
-  }
-  const result = await runAgents(prepared.input, session, abort, contextualDeps(prepared, browserDeps(abort, session)))
-  if (onlineContext && prepared.input.conversationId && session.role !== 'guest' && result.mode !== 'declined') {
-    try { await aiRequest('chat-memory', 'POST', { conversationId: prepared.input.conversationId, result: { task: result.task, mode: result.mode, answer: result.answer.slice(0,1200), sources: result.sources.slice(0,12).map(source => ({ id: source.id.slice(0,200), title: source.title.slice(0,160), ...(source.url ? { url: source.url } : {}) })), trace: result.trace.slice(0,16).map(stage => ({ agent: stage.agent, node: stage.node, status: stage.status })) } }, abort) }
-    catch { prepared.warnings.push('The on-device agent handoff was not saved. The response remains available in this conversation.') }
-  }
-  return { ...result, warning: [...new Set([result.warning, ...prepared.warnings].filter(Boolean))].join(' ') || null }
-
+  return aiRequest<AiAnswer>('chat', 'POST', input, signal)
 }
 
 export type CourseDraft = Awaited<ReturnType<typeof import('./rag/courseware').draftCoursewareAgents>>
@@ -193,7 +126,7 @@ export async function syllabusSources<T={sources:import('../../server/sources/co
 }
 export type ImportedReference={reference:import('../../server/sources/contracts').SourceReference;snapshot:import('../../server/sources/contracts').SourceSummary|null;missing:string[];message?:string;titleOrigin?:string;reused?:boolean}
 export const importSyllabusReference=(operation:Record<string,unknown>,signal?:AbortSignal)=>syllabusSources<ImportedReference>(operation,signal)
-export const indexSyllabusReference=(id:string,course?:string,signal?:AbortSignal)=>syllabusSources<{indexed:true;documentId:string;duplicate:boolean;chunks:number;embeddingModel:string}>({operation:'index',id,...(course?{course}:{})},signal)
+export const indexSyllabusReference=(id:string,course?:string,signal?:AbortSignal)=>syllabusSources<{indexed:true;documentId:string;duplicate:boolean;chunks:number;searchMode:'keyword'}>({operation:'index',id,...(course?{course}:{})},signal)
 export async function prepareSyllabusSources(references:import('./rag/syllabusReferences').SyllabusReference[],signal?:AbortSignal,refresh=false,readLinks=true) {
   if(!references.length)return []
   let sources=(await syllabusSources({operation:'list',references},signal)).sources
@@ -230,12 +163,7 @@ export async function generateCoursewareParts(input:CourseInput,signal?:AbortSig
     const generatedTeaching=[input.generatedTeaching||'',...results.filter(result=>!part.sectionId||result.step.sectionId===part.sectionId).flatMap(result=>[...result.content.material?.sections||[],...result.content.activity?.sections||[]].map(section=>section.heading+'\n'+section.body))].join('\n\n').slice(0,18000)
     const scoped={...input,requireSourcePassages:true as const,...(part.type==='assessment'?{generatedTeaching}:{}),planVersion:COURSEWARE_PLAN_VERSION,stepKey:part.key}
     try {
-      if(aiPreference()!=='browser')results.push({...await aiRequest<Awaited<ReturnType<typeof draftCoursewareStep>>>('courseware','POST',scoped,signal),step:part})
-      else {
-        const abort=AbortSignal.any([AbortSignal.timeout(180000),...(signal?[signal]:[])])
-        const deps=browserDeps(abort,{id:'device-session',role:'guest',local:false})
-        results.push(await draftCoursewareStep(scoped,abort,{...deps,generate:invokeBrowserModel,sourceEvidence:(references,focus,signal)=>aiRequest('syllabus-sources','POST',{operation:'evidence',references,focus},signal)}))
-      }
+      results.push({...await aiRequest<Awaited<ReturnType<typeof draftCoursewareStep>>>('courseware','POST',scoped,signal),step:part})
     } catch(error) {
       signal?.throwIfAborted()
       // Only model-content failures can move on to another independently planned part.

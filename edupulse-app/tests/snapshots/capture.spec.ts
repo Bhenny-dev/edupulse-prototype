@@ -3,10 +3,11 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { chatInput } from '../../server/contracts'
 import { findReferences } from '../../server/external/references'
 import { runAgents } from '../../src/lib/rag/agents'
+import type { Evidence } from '../../src/lib/rag/types'
 
 // Captures the System Manual screenshots for feature-documentation/system-manual.
-// Captures use the production build. Source-answer scenes retain real extraction,
-// embeddings/reranking and local-model or explicitly labelled excerpt responses.
+// Captures use the production build. Source-answer scenes retain real text extraction and
+// agent verification with explicitly labelled synthetic search/writer transports.
 const ROOT = '../feature-documentation/system-manual'
 test.describe.configure({ mode: 'serial' })
 
@@ -39,37 +40,64 @@ test('AI pipeline status and free providers', async ({ page }) => {
   await signIn(page)
   await page.goto('/#/settings?tab=ai-provider')
   await expect(page.getByText('Last checked:')).toBeVisible({ timeout: 60_000 })
-  await expect(page.getByText('Loaded in memory').or(page.getByText('Bundled with the app')).first()).toBeVisible()
+  await expect(page.getByText('PostgreSQL full-text search', { exact: true })).toBeVisible()
+  await expect(page.getByText(/no on-device models/i).first()).toBeVisible()
+  await expect(page.getByText('Hosted generation', { exact: true })).toBeVisible()
   await shot(page.locator('[data-pulse-target="AI pipeline status"]'), '08-ai-connections', '01-pipeline-status')
   await page.getByLabel('AI provider', { exact: true }).selectOption('openrouter')
   await shot(page.locator('[data-pulse-target="AI connection"]'), '08-ai-connections', '02-free-provider-options')
-  await page.getByLabel('AI provider', { exact: true }).selectOption('browser')
-  await shot(page.locator('[data-pulse-target="AI connection"]'), '08-ai-connections', '03-on-device-model')
+  await page.getByLabel('AI provider', { exact: true }).selectOption('gemini')
+  await shot(page.locator('[data-pulse-target="AI connection"]'), '08-ai-connections', '03-hosted-provider')
 })
 
 test('agentic answer with verification, citations and agent timeline', async ({ page, request }) => {
-  await page.addInitScript(() => localStorage.setItem('edupulse-inference', 'server'))
   await signIn(page)
   // The removed settings upload scene no longer seeds this source. Keep the
   // retained answer scene independently usable in a fresh local capture workspace.
   const health = await (await request.get('/api/ai?action=health')).json()
   expect(health.identity.mode).toBe('local-workspace')
   const { documents } = await (await request.get('/api/ai?action=documents')).json()
+  const extracted = await request.post('/api/ai?action=extract', { data: await readFile('.data/eval-corpus/Blooms_taxonomy.pdf'), headers: { 'Content-Type': 'application/pdf', 'X-File-Name': 'Blooms_taxonomy.pdf' } })
+  expect(extracted.status()).toBe(200)
+  const report = await extracted.json()
+  const sourceText = String(report.text).replace(/\[\[Page \d+\]\]\s*/g, ' ').replace(/\s+/g, ' ').trim()
+  const chairSentence = sourceText.match(/[^.!?]*[.!?]/g)?.find((sentence: string) => /\bBenjamin(?:\s+S\.)?\s+Bloom\b/i.test(sentence) && /\bchair\w*\b/i.test(sentence))
+  const committeeClause = chairSentence?.match(/committee of educators chaired by [^.!?]+/i)?.[0]
+  const levelStart = sourceText.search(/\bRemember\b/i)
+  const levelEnd = levelStart < 0 ? -1 : sourceText.slice(levelStart).search(/\bCreate\b/i)
+  expect(chairSentence, 'the real extracted PDF text contains the committee chair').toBeTruthy()
+  expect(committeeClause, 'the real extracted PDF text contains the chair in the committee context').toBeTruthy()
+  expect(levelEnd, 'the real extracted PDF text contains the revised cognitive-domain levels').toBeGreaterThan(0)
+  const levelText = sourceText.slice(levelStart, levelStart + levelEnd + 'Create'.length)
+  const levels = ['Remember', 'Understand', 'Apply', 'Analyze', 'Evaluate', 'Create']
+  let levelOffset = 0
+  for (const level of levels) {
+    const found = levelText.slice(levelOffset).search(new RegExp(`\\b${level}\\b`, 'i'))
+    expect(found, `the extracted sequence contains ${level}`).toBeGreaterThanOrEqual(0)
+    levelOffset += found + level.length
+  }
   if (!documents.some((document: { file_name: string }) => document.file_name === 'Blooms_taxonomy.pdf')) {
-    const extracted = await request.post('/api/ai?action=extract', { data: await readFile('.data/eval-corpus/Blooms_taxonomy.pdf'), headers: { 'Content-Type': 'application/pdf', 'X-File-Name': 'Blooms_taxonomy.pdf' } })
-    expect(extracted.status()).toBe(200)
-    const report = await extracted.json()
     const indexed = await request.post('/api/ai?action=documents', { data: { title: "Bloom's taxonomy", text: report.text, sourceType: 'pdf', fileName: 'Blooms_taxonomy.pdf' } })
     expect(indexed.status()).toBe(201)
   }
   const retained = await (await request.get('/api/ai?action=documents')).json()
   const source = retained.documents.find((document: { file_name: string }) => document.file_name === 'Blooms_taxonomy.pdf')
   expect(source?.id).toBeTruthy()
-  // Supply the same explicit source scope used by Pulse's retained-file actions.
-  // The removed library picker cannot provide that scope to this capture anymore.
-  await page.route('**/api/ai?action=chat', route => route.continue({ postData: JSON.stringify({ ...route.request().postDataJSON(), documentIds: [source.id], task: 'summarize', grounding: 'sources' }) }))
+  const evidence: Evidence = { id: source.id, documentId: source.id, title: source.title || source.file_name, text: sourceText, page: null, section: null, flagged: false, origin: 'private', method: 'keyword', rrf: 1, relevance: 1, query: 'Bloom taxonomy committee revised cognitive domain' }
+  const answerText = `Bloom's taxonomy was developed by a ${committeeClause}. [1]\nThe revised cognitive-domain levels are Remember, Understand, Apply, Analyze, Evaluate, and Create. [1]`
+  // Keep the real extracted source, citation and Guardian/Planner/Ranker/Verifier
+  // flow while using a labelled deterministic writer transport for the capture.
+  await page.route('**/api/ai?action=chat**', async route => {
+    const input = chatInput.parse({ ...route.request().postDataJSON(), documentIds: [source.id], task: 'answer', grounding: 'sources' })
+    const answer = await runAgents(input, { id: 'capture', role: 'instructor', local: true }, AbortSignal.timeout(10_000), {
+      provider: 'Synthetic source-backed capture',
+      search: async (_query, options) => ({ evidence: options.documentIds?.includes(source.id) ? [evidence] : [] }),
+      generate: async () => answerText,
+    })
+    await route.fulfill({ json: answer })
+  })
   await page.goto('/#/settings?tab=ai-provider')
-  const answer = await ask(page, "Using the Bloom's taxonomy document in my knowledge library, who chaired its committee and what are the levels of the revised cognitive domain? Cite that document.")
+  const answer = await ask(page, "Draft a short educational summary from my Bloom's taxonomy document in the knowledge library, naming its committee chair and listing the revised cognitive-domain levels. Cite that source.")
   await expect(answer.locator('.aa-source').first()).toBeAttached({ timeout: 30_000 })
   await answer.getByText('Verification details', { exact: true }).click()
   await expect(answer.locator('.aa-badges')).toBeVisible()
@@ -95,13 +123,16 @@ test('agentic answer with verification, citations and agent timeline', async ({ 
 })
 
 test('Pulse model proposal: revision controls with labelled synthetic transport', async ({ page }) => {
+  test.setTimeout(60_000)
   await signIn(page)
   await page.goto('/#/settings?tab=ai-provider')
-  await page.route('**/api/ai?action=chat', async route => {
-    const revised = route.request().postDataJSON().message.startsWith('Revise your previous answer:')
+  await page.route('**/api/ai?*', async route => {
+    if (new URL(route.request().url()).searchParams.get('action') !== 'chat') return route.fallback()
+    const message = String(route.request().postDataJSON()?.message || '')
+    const revised = message.startsWith('Revise your previous answer:')
     await route.fulfill({ json: { requestId: crypto.randomUUID(), mode: 'generated', task: 'general', answer: revised ? 'Revised synthetic preview: a variable names a stored value. This response demonstrates the revision controls only.' : 'Synthetic preview for interface validation: a variable names a stored value. This response demonstrates the revision controls only.', sources: [], agents: ['Writer'], trace: [{ agent: 'Writer', action: 'Synthetic UI validation', detail: 'Labelled fixture; no live inference or factual verification is claimed.', status: 'done', ms: 0 }] } })
   })
-  const answer = await ask(page, 'Explain a variable briefly')
+  const answer = await ask(page, 'Draft a brief educational explanation of what a variable is.')
   await answer.getByText('Response actions', { exact: true }).click()
   await answer.getByRole('button', { name: 'Request a revision', exact: true }).click()
   await page.getByRole('textbox', { name: 'Revision request', exact: true }).fill('Keep this explanation to two sentences.')
@@ -120,7 +151,7 @@ test('find real references in open catalogs', async ({ page }) => {
       ? Response.json({ docs: [{ key: '/works/OL45804W', title: 'Introduction to Algorithms', author_name: ['Thomas H. Cormen', 'Charles E. Leiserson', 'Ronald L. Rivest'], first_publish_year: 1990, publisher: ['MIT Press'] }] })
       : Response.json({ results: [] })
     const answer = await runAgents(input, { id: 'capture', role: 'instructor', local: true }, AbortSignal.timeout(5000), {
-      provider: 'system-search', search: async () => ({ evidence: [] }), references: (topic, signal) => findReferences(topic, signal, undefined, transport),
+      provider: 'system-search', search: async () => ({ evidence: [] }), references: (topic, signal) => findReferences(topic, signal, transport),
     })
     await route.fulfill({ json: answer })
   })

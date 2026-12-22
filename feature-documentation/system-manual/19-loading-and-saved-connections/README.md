@@ -28,15 +28,15 @@ The academic page and **Notifications** popover reserve their content with skele
 
 ![Academic page and notification popover waiting on records](04-notification-loading.png)
 
-The **Official student directory** shows a table skeleton while results load. Selection and registration wait for the appropriate request; registration displays a spinner until its save callback finishes.
+In **Student Monitoring**, open a handled course block, choose **Add students to this block**, then **Choose students**. The **Official student directory** shows a table skeleton while its first results load. Selection and registration wait for the appropriate request; registration displays a spinner until its save callback finishes.
 
 ![Directory loading its first page](05-directory-loading.png)
 
 Pulse shows three animated dots and **Thinking…** while waiting for an answer, then **Still working…** for a longer request. **Stop response** remains available. The indicator disappears on completion, cancellation or failure, with the existing prompt/error recovery. No completion percentage is invented.
 
-![Pulse waiting for a response](06-pulse-thinking.png)
+![Pulse preparing educational content while the provider responds](06-pulse-thinking.png)
 
-![Pulse waiting on a phone](mobile-06-pulse-thinking.png)
+![Pulse preparing educational content on a phone](mobile-06-pulse-thinking.png)
 
 ![Pulse loading on solid dark surfaces](07-pulse-thinking-dark.png)
 
@@ -58,7 +58,6 @@ The System Admin overview uses skeleton cards and rows until account counts and 
 | System Admin checks, accounts and audit | Initial skeletons; refresh and account action spinners; existing error/retry state. |
 | Provider restore, model discovery/selection, connection checks, Claude workspace lookup and disconnect | Initial skeleton, operation-specific status and pending action spinner. Successful save follows the server response. |
 | OpenRouter authorization | Status during initiation; callback retains its existing authenticated code-exchange and failure recovery. Consent belongs to the external provider. |
-| On-device model | Real model-download progress and cancel control retained. |
 | Private source intake | Use Pulse attachments or syllabus reference intake; the settings library panel has been removed. |
 | Pulse messages and conversations | Dots while generating; skeleton while reading history; spinner while updating a conversation or memory. **Close history** remains available. |
 | Notification popover and page | Skeleton for the first record request, then data, error or empty state. |

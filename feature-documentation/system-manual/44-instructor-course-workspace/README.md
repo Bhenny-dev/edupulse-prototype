@@ -4,7 +4,7 @@
 
 ## Class codes and announcements in an Admin support view
 
-Open a loaded class from the cards on **Home**. Home has no floating **To review** or **Upcoming** shortcuts. **Stream** shows **Class Code** and **Upcoming** beside the delivered work and announcements on desktop. On a phone, the sidebar follows the feed. The class also has **Scores**, **Teaching Material Access**, **Class List** and **Performance**. The class header has **Block section** and shows **Syllabus** after an approved file is saved.
+Open a loaded class from the cards on **Home**. Home has no floating **To review** or **Upcoming** shortcuts. **Stream** shows **Class Code** and **Upcoming** beside the delivered work and announcements on desktop. On a phone, the sidebar follows the feed. The class tabs include **Drafting**, **Scores**, **Teaching Material Access**, **Class List** and **Performance**. The class header has **Block section** and shows **Syllabus** after an approved file is saved.
 
 A System Admin viewing a selected instructor sees the same active class codes as that instructor. The **Class Code** card shows only the code and an enlarge icon. Select it to open the code, QR and **Invitation link**, with **Copy code**, **Copy link** and the existing code-management menu inside the popover. Codes are generated when management loads the class; this card does not ask the instructor to create a block or a code. [Manual 55](../55-class-code-invitations/README.md) shows the current popover in both themes and on a phone.
 
@@ -22,7 +22,7 @@ The signed-in Instructor navigation is **Home**, **Schedule**, **Syllabus** and 
 
 **Stream** starts with the latest week that has opened for the selected block. Each card shows the topic title above its week number. Topics in the same week share a card. Each topic shows the block's teaching material opens and assessment submissions, including uploaded work and responses awaiting marking. Select **Open** beside the topic to open its page modal.
 
-Use **Teaching materials** or **Assessments** inside the topic. The item menu beside **Open** contains the available editing, removal and delivery actions. Delivered work can be withdrawn or revised while preserving student history. **Manage teaching plan** opens the course outline and syllabus sources. If the latest delivery could not be verified, select **Retry**.
+Use **Teaching materials** or **Assessments** inside the topic. The item menu beside **Open** contains the available editing, removal and delivery actions. Delivered work can be withdrawn or revised while preserving student history. **Manage teaching plan** opens the shared course outline and syllabus sources. If the latest delivery could not be verified, select **Retry**.
 
 ![Instructor Stream showing topic titles and participation by week](16-stream.png)
 
@@ -48,7 +48,17 @@ The dashboard uses the same summary-card component as the other academic roles. 
 
 ![Assigned-course dashboard with the shared summary-card design](01-dashboard.png)
 
-**My courses and block sections** names the course and its loaded blocks. Select a course card or **Open courses**. The **Course** list includes only courses assigned to this instructor by the Dean, including assignments that do not yet have a syllabus. **Search loaded courses** filters by course or block. An old or unassigned course link shows the current assigned list with an explanation instead of displaying a different instructor's content.
+**My courses and block sections** names the course and its loaded blocks. Select a course card or **Open courses**. The **Course** list includes only courses assigned to this instructor by the Dean, including assignments that do not yet have a syllabus. **Search loaded courses** filters by course or block. An old or unassigned course link is checked against the current instructor load. If it is not assigned, Home opens a **Class unavailable** page modal with an explanation and **Back to Home**; the link never displays another instructor's content. Reload restores that explanation and the URL. A temporary verification failure leaves the original link in place and offers **Retry course access**.
+
+![An unassigned course link explains that the class is not in the instructor's current teaching load](47-class-unavailable.png)
+
+![The unassigned course explanation and Back to Home control on a phone](mobile-47-class-unavailable.png)
+
+Each **Open course** block card retains its exact assigned-class reference through tab changes and reloads, including when the load contains both a course-level assignment and a block row. A legacy course link still resolves through its authorized course alias. The instructor's ordinary view and a verified Admin instructor support view are checked for the selected block and reload without replaying an academic write.
+
+When an older **Courseware** link names an active syllabus for one of your currently assigned courses, EduPulse verifies the current load and opens that class's **Drafting** tab at the requested week. A link that explicitly requests a supported class tab, such as **Stream**, keeps that tab and a valid selected block. A cited `item` or `publication` reference continues through that redirect and opens its authorized read-only reader. If verification is still loading or fails, the link stays in place and offers retry. Unassigned or pre-approval syllabi remain available in the Courseware library for review.
+
+Older **Review**, **Review drafts** and **Block section** Courseware links for an assigned class now all open **Block section** after the current load is verified. This resolves the former `view=review`, `view=drafts` and `view=blocks` routes; the removed review workspace is not restored. A valid block selection survives the redirect.
 
 ![Only the instructor's loaded courses, including one awaiting a syllabus](02-courses.png)
 
@@ -59,7 +69,7 @@ A same-class instructor switch can provide a continued teaching copy, labelled *
 ## Add the approved syllabus for a loaded course
 
 1. Open an assigned course. When no approved, unsuspended retained syllabus is available, choose **Upload approved syllabus** in **Stream** to open **Upload syllabi**. A repository draft is not the course's teaching outline. Drop an approved PDF or DOCX, or activate the browse area. The retained approved-file limit is 750 KB; this is separate from the teaching-file limit below.
-2. Review the extracted course identity, weekly contents and warnings. **View syllabus** and the retained original allow comparison. The uploaded course code must match the selected loaded course. Reading and OCR do not verify signatures or invent missing weekly mappings.
+2. Review the extracted course identity, weekly contents and warnings. **View syllabus** and the retained original allow comparison. The uploaded course code must match the selected loaded course. Text extraction does not verify signatures or invent missing weekly mappings; image-only pages need a searchable copy.
 3. Confirm the approved-copy acknowledgment and choose **Use syllabus for course**. Wait for the revision-checked save. The retained original and extracted outline are saved; use the source panel for explicit reference reading/indexing. An unread or inaccessible source remains disclosed.
 4. The upload area disappears after save. The header's **Syllabus** button appears only when the class has its approved uploaded file, and opens that original and its extracted outline. Personal drafts and shared copies remain on the separate **Syllabus** page.
 
@@ -73,9 +83,17 @@ The weekly controls retain **Expand all**, **Collapse all**, **Show**, move acti
 
 ## Work through weeks and topics
 
-Open a topic to add or edit its teaching material in a dialog. **Generate teaching material with AI** opens the generation form for that topic. Use **Edit draft** or **Remove draft** on saved drafts and checked items. To remove delivered work from student view, select **Hide**. To edit it, select **Prepare draft revision**.
+The **Drafting** tab shows the approved outline and its saved teaching plan for the selected class. It uses the same weeks, topics and order as **Manage teaching plan** on Stream. Stream contains the confirmed delivered subset; Drafting contains the private and checked work instructors prepare. The selected tab and authorized class restore after reload.
 
-**Manage teaching plan** starts from the approved outline and lists the current teaching plan chronologically. Open a topic to see its **Contents**, **Learning outcomes**, **Teaching-learning activities**, teaching materials and assessments. A topic corresponds to the outline's saved section. A week may have several sections, and a section can cover multiple weeks.
+Open a topic in **Drafting** to add or edit its teaching material. **Generate teaching material with AI** opens the generation form for that topic. Use **Edit draft** or **Remove draft** on saved drafts and checked items. To remove delivered work from student view, select **Hide**. To edit it, select **Prepare draft revision**.
+
+**Drafting** starts from the approved outline and lists the current teaching plan chronologically. Open a topic to see its **Contents**, **Learning outcomes**, **Teaching-learning activities**, teaching materials and assessments. A topic corresponds to the outline's saved section. A week may have several sections, and a section can cover multiple weeks. **Manage teaching plan** from Stream opens the same plan as a focused view. When the plan modal opens, Pulse moves to the reserved edge area so the close control remains clear on desktop and phone, including landscape.
+
+![Manage teaching plan with its close control clear of the Pulse launcher on desktop](53-desktop-plan-close-control.png)
+
+![Manage teaching plan with its close control clear of the Pulse launcher in phone portrait](50-mobile-plan-close-control.png)
+
+![Manage teaching plan with its close control clear of the Pulse launcher in phone landscape](51-landscape-plan-close-control.png)
 
 ![A weekly topic with teaching materials, assessment coverage and progress pills](03-weeks-topics.png)
 
@@ -106,13 +124,29 @@ The form heading names the week and topic. **Generate draft** checks AI availabi
 
 ![Original HTML teaching file open as source](36-original-teaching-file.png)
 
+If a saved original cannot be opened, the reader reports the preview failure and keeps the extracted teaching text available. The original file's download action stays visible for another attempt.
+
+![A phone reader keeps extracted teaching text available after the original file preview fails](52-original-file-fallback-phone.png)
+
 ![Delivered teaching material opened from the teaching tab](11-page-reader.png)
 
 ![Delivered material reader on a phone](12-mobile-page-reader.png)
 
+In **Stream**, open a topic and choose **Open** beside a delivered teaching material. Choose **Document** for the complete reading or **Presentation** for its slide view. These published versions stay read-only. The current reader, selected view and slide position are restored after reload only after the account and block access are verified. A reload does not record learner activity, save edits or publish anything.
+
+![Delivered teaching material in the instructor Stream reader](43-stream-reader-document.png)
+![The same delivered material in Presentation view](44-stream-reader-presentation.png)
+![Presentation view on a phone](45-stream-presentation-phone.png)
+
+The planning reader also offers both views for authored materials. Save or cancel a draft edit before changing views. Its selected view and slide position restore after reload only after authorization checks; reload never saves unsaved changes. Admin support views remain protected.
+
 For an owned draft or checked material/assessment, **Attach file** opens the file chooser. Any file type up to 4 MB is supported. Choosing a file stages it locally; **Save attachment** uploads and saves it explicitly. A new attachment returns checked content to Draft for review while keeping its questions, teaching text, topic association and existing files. An instructor may also prepare private file-backed content before syllabus activation; approval and delivery remain separate required steps.
 
-Pending local edits do not disable the file chooser. If a current save or a workspace conflict prevents persistence, the selected file remains visible with an explanation. Resolve the existing save recovery in Settings before retrying. A failed download restores its own button; it does not lock other attachments. Published/hidden content remains protected: **Prepare draft revision** is available from its normal reader, then attachment/editing happens in that draft. Read-only citation previews do not offer that authoring action.
+Pending local edits do not disable the file chooser. If a current save or a workspace conflict prevents persistence, the selected file remains visible with an explanation. Resolve the existing save recovery in Settings before retrying. Downloads run independently: while one original file is preparing, the other attachment buttons remain available; a failed request restores only its own button. Published/hidden content remains protected: **Prepare draft revision** is available from its normal reader, then attachment/editing happens in that draft. Read-only citation previews do not offer that authoring action.
+
+![One original-file download is preparing while its sibling remains available](46-independent-file-downloads.png)
+
+![Independent original-file download progress on a phone](mobile-46-independent-file-downloads.png)
 
 The same reader layout is used for student course materials/assessments and practice sets, Admin-selected academic views, approved-syllabus previews and Dean/Program Coordinator course scans. Students and management can download files permitted by their current course access; their reader does not gain instructor upload/edit controls. Existing block opening/closing times, private file policies, score history and no-write reload remain in force. A reload restores an authorized reader, never a selected unsaved file, upload, download or assessment submission.
 
@@ -225,7 +259,7 @@ Use **Search and read sources** to read and index actual accessible reference co
 
 ## Use Pulse as system chat
 
-Ordinary greetings, application questions, record searches and navigation use system rules and currently authorized EduPulse content. Keyword and bounded spelling matching do not rewrite IDs or authorize a record change. A miss offers clearer keywords or a target; it does not silently invoke a connected text model or search the Internet. A suggested navigation correction offers a button for confirmation. Explicit educational drafting or revision can use the connected provider or on-device model; web research requires an explicit request outside those authoring workflows.
+Ordinary greetings, application questions, record searches and navigation use system rules and currently authorized EduPulse content. Keyword and bounded spelling matching do not rewrite IDs or authorize a record change. A miss offers clearer keywords or a target; it does not silently invoke a connected text model or search the Internet. A suggested navigation correction offers a button for confirmation. Explicit educational drafting or revision uses the connected hosted provider; web research requires an explicit request outside those authoring workflows.
 
 Click a system-answer citation to open **Source reference**. Indexed citations check the saved passage against current access and open the retained original when available. Other record citations recheck the saved question and show an authorized page link. A built-in **EduPulse product guide** citation identifies general help. For generated items, **Source passage** shows words matched to a syllabus reference or preceding teaching file. Teaching-material links open a read-only reader. Citation navigation makes no learner or assessment record changes.
 
@@ -236,6 +270,8 @@ Source navigation stores bounded IDs and, for indexed citations, quotation offse
 ## Phone and reload behavior
 
 The same cards, topic controls and dialogs fit a phone. A keyboard alternative accompanies dragging. The selected course/tab, block schedule dialog, expanded topics, current reader, source dialog and unfinished action location restore only after fresh account and record checks. Unsaved form text and assessment answers are not navigation hints. Focus, timers and reconnects do not involuntarily reload a loaded workspace.
+
+When a generated topic draft cannot be saved, leave its form open and use **Retry save**. It submits the draft already prepared for the selected topic. See the [failed save example](../03-courseware-generation-and-review/README.md#validate-and-recover-topic-generation).
 
 ![Assigned course and topic controls on a phone](07-mobile-course.png)
 
@@ -273,6 +309,6 @@ Open a saved draft assessment in **Manage teaching plan** to ask Pulse to elabor
 
 ![Assessment source on a phone](phone-assessment-source-passage.png)
 
-![An assessment citation highlights the supporting words in the original teaching PDF](assessment-original-source.png)
+![An assessment citation opens a full-page original teaching PDF and highlights the supporting words](assessment-original-source.png)
 
 ![The same original assessment source is readable on a phone](phone-assessment-original-source.png)

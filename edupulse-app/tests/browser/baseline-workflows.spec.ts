@@ -1,5 +1,6 @@
 import { test,expect } from '@playwright/test'
 import { baselineUI,baselineWorkspace } from '../baseline-fixture'
+import { instructorCourseUI } from '../instructor-course-fixture'
 
 test('syllabus-topic mastery uses mapped marks and restores radar, heatmap and status',async({page})=>{
  await baselineUI(page);await page.goto('/#/student-monitoring?course='+ 'a'.repeat(32)+'&block=BSIT-1A&tab=assessments');await page.getByText('Topic mastery and follow-up',{exact:true}).click()
@@ -27,14 +28,13 @@ test('student starts a timed written-response assessment, submits, and appeals t
  page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Confirm and submit responses',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Written responses await instructor marking.'})).toBeVisible();await expect(dialog.getByText('Pending Review',{exact:true})).toBeVisible();expect(fixture.records.attempts[0].score).toBe(2)
  await page.getByLabel('Appeal to instructor',{exact:true}).fill('Please check my function explanation.');await page.getByRole('button',{name:'Submit appeal',exact:true}).click();await expect(page.getByText('Appeal saved for your instructor.',{exact:true})).toBeVisible()
 })
-test('confirmed loading suggestions and block corrections update shared records',async({page})=>{
- const fixture=await baselineUI(page,'associate_dean');await page.goto('/#/course-loading?tab=instructors')
- await page.getByLabel('Released course',{exact:true}).selectOption('IT 102');await page.getByLabel('Block',{exact:true}).fill('BSIT-1B');await page.getByRole('button',{name:'Suggest highest-priority instructor',exact:true}).click()
- await expect(page.getByRole('combobox',{name:'Proposed instructor for IT 102'})).toHaveValue('11111111-1111-4111-8111-111111111111')
- await page.getByRole('button',{name:'Confirm 1 proposed load(s)',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Confirmed 1 new'})).toBeVisible()
- expect(fixture.records.institutional!.filter(r=>r.kind==='loads')).toHaveLength(2)
- await page.goto('/#/records?tab=sections');await page.getByLabel('Imported student',{exact:true}).selectOption('SYN-001');await page.getByLabel('Confirmed block',{exact:true}).fill('BSIT-1B');await page.getByRole('button',{name:'Confirm block correction',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Block correction saved'})).toBeVisible()
- expect(fixture.records.institutional!.find(r=>r.kind==='rosters')!.data.Block).toBe('BSIT-1B')
+test('legacy Coordinator links resolve to current instructor and student workspaces',async({page})=>{
+ await baselineUI(page,'associate_dean');await page.goto('/#/course-loading?tab=instructors')
+ await expect(page).toHaveURL(/#\/instructors$/)
+ await expect(page.getByRole('heading',{name:'Instructors',exact:true})).toBeVisible()
+ await page.goto('/#/records?tab=sections')
+ await expect(page).toHaveURL(/#\/records\?tab=sections$/)
+ await expect(page.getByRole('heading',{name:'Blocks \/ Sections',exact:true})).toBeVisible()
 })
 test('removed Dean review link returns to oversight without correction controls',async({page})=>{
  await baselineUI(page,'dean');await page.goto('/#/monitor?tab=review');await expect(page).toHaveURL(/#\/syllabi-delivery/);await expect(page.getByRole('heading',{name:'Course delivery progress'})).toBeVisible();await expect(page.getByRole('button',{name:'Review Inbox',exact:true})).toHaveCount(0);await expect(page.getByLabel('Correction request',{exact:true})).toHaveCount(0)
@@ -46,14 +46,47 @@ test('removed syllabus history actions leave saved versions untouched',async({pa
 })
 
 test('assessment topic mappings and delivery policy save through the instructor workspace',async({page})=>{
- const fixture=await baselineUI(page);fixture.setWorkspace(structuredClone(baselineWorkspace));await page.goto('/#/courseware?tab=builder&course=baseline-syllabus&week=1')
- await page.locator('[data-content-id="baseline-quiz"]').getByRole('button',{name:'View',exact:true}).click();await page.getByRole('combobox',{name:'Question 1 syllabus topic'}).selectOption('Functions');await page.getByRole('combobox',{name:'Question 2 response type'}).selectOption('true_false');await page.locator('.assessment-question-input').nth(1).fill('Functions group reusable instructions.');await page.getByText('True',{exact:true}).click();await page.getByRole('button',{name:'Save Assessment',exact:true}).click()
- await page.locator('[data-content-id="baseline-quiz"]').getByRole('button',{name:/^Actions for/}).click();await page.getByRole('menuitem',{name:'Delivery settings',exact:true}).click();await page.getByLabel('Release at',{exact:true}).fill('2026-12-01T08:00');await page.getByLabel('Due at',{exact:true}).fill('2026-12-08T08:00');await page.getByLabel('Time limit (minutes, 0 = none)',{exact:true}).fill('20');await page.getByRole('combobox',{name:'Allowed attempts'}).selectOption('2');await page.getByRole('button',{name:'Save delivery settings',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Delivery settings saved'})).toBeVisible()
- const saved=fixture.getWorkspace() as typeof baselineWorkspace;expect(saved.content['baseline-quiz'].content.questions[0].topic).toBe('Functions');expect((saved.content['baseline-quiz'].content.questions[1] as {type?:string}).type).toBe('true_false');expect(saved.content['baseline-quiz'].content.questions[1].options).toEqual(['True','False']);expect((saved.content['baseline-quiz'].content as unknown as {assessmentPolicy:{maxAttempts:number}}).assessmentPolicy.maxAttempts).toBe(2)
+ const fixture=await instructorCourseUI(page)
+ const workspace=fixture.getWorkspace() as {content:Record<string,{content:{questions:Array<{topic?:string;type?:string;text:string}>;coverage:{materialIds:string[]};assessmentPolicy?:{durationSeconds:number;maxAttempts:number}}}>}
+ const savedWorkspace=()=>fixture.getWorkspace() as typeof workspace
+ workspace.content.quiz.content.questions[0].topic=''
+ fixture.setWorkspace(workspace)
+ await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=stream`)
+ await page.getByRole('button',{name:'Manage teaching plan',exact:true}).click()
+ const planTopic=page.locator('[data-topic="variables"]')
+ await planTopic.locator('summary').click()
+ const draft=planTopic.locator('.instructor-sequence-item').filter({hasText:'Variable check'})
+ await draft.getByRole('button',{name:'Edit draft',exact:true}).click()
+ await page.getByRole('combobox',{name:'Question 1 syllabus topic',exact:true}).selectOption({label:'Variables and named values'})
+ await page.getByRole('combobox',{name:'Question 2 response type',exact:true}).selectOption('multiple_choice')
+ await page.getByLabel('Question 2 text',{exact:true}).fill('Which statement describes a named value?')
+ await page.getByRole('button',{name:'Save Assessment',exact:true}).click()
+ await expect.poll(()=>savedWorkspace().content.quiz.content.questions[0].topic).toBe('Variables and named values')
+ await expect.poll(()=>savedWorkspace().content.quiz.content.questions[1].type).toBe('multiple_choice')
+ await page.getByRole('button',{name:'Back',exact:true}).click()
+ await page.getByRole('button',{name:'Close teaching plan',exact:true}).click()
+ await page.getByRole('button',{name:'Open topic Variables and named values, Week 1',exact:true}).click()
+ const topic=page.getByRole('dialog').filter({has:page.getByRole('navigation',{name:'Topic sections'})})
+ await topic.getByRole('button',{name:'Assessments',exact:true}).click()
+ const assessment=topic.locator('.class-stream-item').filter({hasText:'Variable check'})
+ await assessment.getByRole('button',{name:'Actions for Variable check',exact:true}).click()
+ await page.getByRole('menuitem',{name:'Delivery settings',exact:true}).click()
+ await page.getByLabel('Release at',{exact:true}).fill('2026-12-01T08:00')
+ await page.getByLabel('Due at',{exact:true}).fill('2026-12-08T08:00')
+ await page.getByLabel('Time limit (minutes, 0 = none)',{exact:true}).fill('20')
+ await page.getByRole('combobox',{name:/^Allowed attempts/}).selectOption('2')
+ await page.getByRole('button',{name:'Save delivery settings',exact:true}).click()
+ await expect(page.getByRole('status').filter({hasText:'Delivery settings saved'})).toBeVisible()
+ const saved=savedWorkspace().content.quiz
+ expect(saved.content.questions[0].topic).toBe('Variables and named values')
+ expect(saved.content.questions[1].type).toBe('multiple_choice')
+ expect(saved.content.questions[1].text).toBe('Which statement describes a named value?')
+ expect(saved.content.coverage.materialIds).toEqual(['lesson'])
+ expect(saved.content.assessmentPolicy).toEqual({durationSeconds:1200,maxAttempts:2})
 })
 
 test('authenticated Pulse guidance describes shared records and keeps Dean marks read-only',async({page})=>{
- await baselineUI(page,'associate_dean');await page.goto('/#/records');await page.getByRole('button',{name:'Open Pulse assistant',exact:true}).click();const pulse=page.getByRole('dialog',{name:'Pulse',exact:true});await pulse.getByRole('button', { name: 'Pulse options', exact: true }).click(); await pulse.getByRole('button',{name:'Guide this page',exact:true}).click();await expect(pulse.locator('.pulse-focus-heading strong')).toHaveText('Academic Records');await expect(pulse.locator('.connected-pulse-warning').filter({hasText:'This workflow currently contains sample data.'})).toHaveCount(0);await pulse.getByRole('button',{name:'Import files from EduSuite',exact:true}).click();await pulse.getByRole('button',{name:'Next step',exact:true}).click();await pulse.getByRole('button',{name:'Next step',exact:true}).click();await expect(pulse).toContainText('Confirm Import saves shared records and matching enrollments');
+ await baselineUI(page,'associate_dean');await page.goto('/#/records');await page.getByRole('button',{name:'Open Pulse assistant',exact:true}).click();const pulse=page.getByRole('dialog',{name:'Pulse',exact:true});await pulse.getByRole('button', { name: 'Pulse options', exact: true }).click(); await pulse.getByRole('button',{name:'Guide this page',exact:true}).click();await expect(pulse.locator('.pulse-focus-heading strong')).toHaveText('Records');await expect(pulse.locator('.connected-pulse-warning').filter({hasText:'This workflow currently contains sample data.'})).toHaveCount(0);await pulse.getByRole('button',{name:'Upload an EduSuite file',exact:true}).click();await expect(pulse).toContainText('Upload course load (Excel)');await pulse.getByRole('button',{name:'Next step',exact:true}).click();await pulse.getByRole('button',{name:'Next step',exact:true}).click();await expect(pulse).toContainText('Confirm the reviewed rows to save the course loads or class lists in EduPulse');
 })
 
 test('Dean Performance guidance retains read-only marks',async({page})=>{

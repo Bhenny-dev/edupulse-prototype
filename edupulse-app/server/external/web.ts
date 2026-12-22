@@ -28,7 +28,7 @@ export function publicSourceUrl(value: string) {
   } catch { return null }
 }
 function passage(query: string, title: string, url: string, text: string, section: string): Evidence {
-  return { id: `web:${url}`, documentId: url, title: clean(title).slice(0, 240), url, text: clean(text).slice(0, 1800), page: null, section, flagged: false, origin: 'web', method: 'web-search', similarity: null, rrf: 1, relevance: null, query }
+  return { id: `web:${url}`, documentId: url, title: clean(title).slice(0, 240), url, text: clean(text).slice(0, 1800), page: null, section, flagged: false, origin: 'web', method: 'web-search', rrf: 1, relevance: null, query }
 }
 async function requestJson(url: string | URL, init: RequestInit, transport: typeof fetch): Promise<unknown> {
   const response = await transport(url, { ...init, redirect: 'error' })
@@ -121,7 +121,7 @@ export async function searchWeb(query: string, signal: AbortSignal, connection?:
 
 /** Draft references need catalog metadata as well as topical research. */
 export async function researchCourse(query: string, signal: AbortSignal, connection?: Connection, transport: typeof fetch = fetch): Promise<WebResearch> {
-  const [web, catalogs] = await Promise.all([searchWeb(query, signal, connection, transport), findReferences(query, signal, undefined, transport)])
+  const [web, catalogs] = await Promise.all([searchWeb(query, signal, connection, transport), findReferences(query, signal, transport)])
   const references = catalogs.references.slice(0, 3).map(reference => passage(query, reference.title, reference.url, `Title: ${reference.title}\nAuthors: ${reference.authors.join(', ')}\nYear: ${reference.year || 'not supplied'}\n${reference.source === 'Open Library' ? 'Publisher' : 'Venue'}: ${reference.venue || 'not supplied'}\nIdentifier: ${reference.identifier}\nKind: ${reference.source === 'Open Library' ? 'book catalog entry' : 'scholarly work; not verified as a textbook'}`, `Catalog metadata only (${reference.source}); not book contents`))
   return { evidence: [...web.evidence.slice(0, 3), ...references], warning: [web.warning, catalogs.warning].filter(Boolean).join(' ') || undefined }
 }

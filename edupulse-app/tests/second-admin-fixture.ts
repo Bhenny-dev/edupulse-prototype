@@ -1,13 +1,21 @@
 import type {Page} from '@playwright/test'
 import {academicUI} from './academic-ui-fixture'
+import {roleRecords} from './role-restoration-fixture'
 export const SECOND_ADMIN_EMAIL='2024-1-0262.botay@kcp.edu.ph'
 export const SECOND_ADMIN_ID='a667b9d2-719b-4b10-91cd-76031ab115fe'
 export const SECOND_ADMIN_SUBJECT={id:'b667b9d2-719b-4b10-91cd-76031ab115fe',role:'instructor',name:'Synthetic Instructor',email:'instructor@example.invalid',department:'Sample college'}
 /** Synthetic UI transport. No hosted registration, Google session, or credential is represented. */
 export async function secondAdminUI(page:Page){
  const calls:{action:string;method:string;operation?:string}[]=[]
- const empty={mode:'cloud',courses:[],enrollments:[],publications:[],attempts:[],accesses:[],notices:[],events:[],faculty:[],institutional:[]}
- await academicUI(page,async()=>({json:empty}),'admin',{}, {id:SECOND_ADMIN_ID,email:SECOND_ADMIN_EMAIL})
+ const subjectRecords=structuredClone(roleRecords)
+ subjectRecords.courses.forEach(course=>{course.instructor_id=SECOND_ADMIN_SUBJECT.id;course.instructor_name=SECOND_ADMIN_SUBJECT.name})
+ subjectRecords.institutional=[
+  {kind:'courses',record_key:'IT 102',data:{CourseCode:'IT 102',CourseTitle:'Computer Programming 1',Units:'3',Semester:'1st Semester',AcademicYear:'2026-2027'}},
+  {kind:'loads',record_key:'IT 102|1st Semester|2026-2027',data:{LoadType:'course',InstructorID:SECOND_ADMIN_SUBJECT.id,InstructorName:SECOND_ADMIN_SUBJECT.name,Email:SECOND_ADMIN_SUBJECT.email,CourseCode:'IT 102',CourseTitle:'Computer Programming 1',Semester:'1st Semester',AcademicYear:'2026-2027'}},
+  {kind:'loads',record_key:'IT 102|BSIT-1A|1st Semester|2026-2027',data:{LoadType:'class',ParentLoadKey:'IT 102|1st Semester|2026-2027',InstructorID:SECOND_ADMIN_SUBJECT.id,CourseCode:'IT 102',Block:'BSIT-1A',Semester:'1st Semester',AcademicYear:'2026-2027'}},
+ ]
+ subjectRecords.faculty=[{id:SECOND_ADMIN_SUBJECT.id,name:SECOND_ADMIN_SUBJECT.name,email:SECOND_ADMIN_SUBJECT.email}]
+ await academicUI(page,async()=>({json:subjectRecords}),'admin',{}, {id:SECOND_ADMIN_ID,email:SECOND_ADMIN_EMAIL})
  await page.route('https://*.supabase.co/auth/v1/settings',r=>r.fulfill({json:{external:{google:true}}}))
  await page.route('https://*.supabase.co/rest/v1/rpc/edupulse_admin_overview',r=>r.fulfill({json:{accounts:[
   {id:SECOND_ADMIN_ID,name:'System Admin',email:null,role:'admin',confirmed:true},

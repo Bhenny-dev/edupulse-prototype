@@ -1,8 +1,12 @@
 ﻿import {test,expect} from '@playwright/test'
-import {studentLearningScene,studentLearningUI,courseContentDialogScene,adminAssessmentDemoScene,practiceSessionScene,seededPracticeScene} from '../student-learning-ui'
+import {studentLearningScene,studentLearningUI,courseContentDialogScene,adminAssessmentDemoScene,practiceSessionScene,practiceTopicScopeScene,seededPracticeScene} from '../student-learning-ui'
 test('seeded practice restores sample charts and citations without counting toward personal progress',async({page})=>seededPracticeScene(page))
 test('student enrolled course cards, reading, generated practice and repeat progress',async({page})=>{test.setTimeout(60000);await studentLearningScene(page)})
 test('practice-only page generates, grades and regenerates a saved session',async({page})=>{test.setTimeout(150000);await practiceSessionScene(page)})
+test('student practice filters a week by topic and sends only the selected material versions', async ({ page }) => {
+ test.setTimeout(90_000)
+ await practiceTopicScopeScene(page)
+})
 test('Admin student actions keep attribution without the removed header controls and reload never replays writes',async({page})=>{
  test.setTimeout(60000);await studentLearningUI(page,true);const commands:any[]=[]
  await page.route('**/api/ai?action=academic',async r=>{if(r.request().method()==='GET')return r.fallback();const c=r.request().postDataJSON();commands.push(c);return r.fulfill({json:c.operation==='start'?{id:'77777777-1111-4111-8111-111111111111',attempt_no:1,started_at:new Date().toISOString(),is_test:true}:{opened:true}})})

@@ -20,12 +20,12 @@ import { useContentEditorTool } from '../../agents/useContentEditorTool'
  * Used for viewing materials and activities.
  */
 
-export default function DocumentViewer({ content, onBack, isStudent = false, readOnly = false, onSave, trackReading = false, embedded = false, onAttachFile, onAttachLink, attachBlocked }) {
+export default function DocumentViewer({ content, onBack, isStudent = false, readOnly = false, onSave, onEditingChange, trackReading = false, embedded = false, onAttachFile, onAttachLink, attachBlocked }) {
   const { addToast } = useToast()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(null)
   const [saving, setSaving] = useState(false), [exporting, setExporting] = useState(false)
-  useContentEditorTool(content, { ...content, sections: editing ? draft : content?.sections }, next => { setDraft(next.sections); setEditing(true) }, isStudent || readOnly, onBack)
+  useContentEditorTool(content, { ...content, sections: editing ? draft : content?.sections }, next => { setDraft(next.sections); setEditing(true); onEditingChange?.(true) }, isStudent || readOnly, onBack)
 
   if (!content) return null
 
@@ -34,11 +34,13 @@ export default function DocumentViewer({ content, onBack, isStudent = false, rea
   const startEditing = () => {
     setDraft(JSON.parse(JSON.stringify(content.sections?.length ? content.sections : [{ heading: 'Instructions', body: '' }])))
     setEditing(true)
+    onEditingChange?.(true)
   }
 
   const cancelEditing = () => {
     setDraft(null)
     setEditing(false)
+    onEditingChange?.(false)
   }
 
   const updateSectionHeading = (idx, value) => {
@@ -71,7 +73,7 @@ export default function DocumentViewer({ content, onBack, isStudent = false, rea
     setSaving(true)
     try {
       if (onSave) { await onSave(draft); addToast('Changes saved', 'success') }
-      setDraft(null); setEditing(false)
+      setDraft(null); setEditing(false); onEditingChange?.(false)
     } catch (error) { addToast(error.message, 'error') }
     finally { setSaving(false) }
   }

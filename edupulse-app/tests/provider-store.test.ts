@@ -10,11 +10,11 @@ import { loadProviders, resolveProvider, saveProvider } from '../server/provider
 import { connectionCookie } from '../server/connections.js'
 
 test('connections and selected models survive sign-out, reopening and provider changes without exposing keys', async t => {
-  const names = ['VERCEL', 'AI_LOCAL_MODE', 'AI_VECTOR_STORE', 'AI_DATA_DIR', 'AI_CONNECTION_SECRET', 'AI_PROVIDER'] as const
+  const names = ['VERCEL', 'LOCAL_WORKSPACE_MODE', 'AI_VECTOR_STORE', 'AI_DATA_DIR', 'AI_CONNECTION_SECRET', 'AI_PROVIDER'] as const
   const old = Object.fromEntries(names.map(name => [name, process.env[name]])), originalFetch = globalThis.fetch
   delete process.env.VERCEL
   process.env.AI_PROVIDER = 'openai'
-  process.env.AI_LOCAL_MODE = 'true'; process.env.AI_VECTOR_STORE = 'local'; process.env.AI_CONNECTION_SECRET = '45'.repeat(32)
+  process.env.LOCAL_WORKSPACE_MODE = 'true'; process.env.AI_VECTOR_STORE = 'local'; process.env.AI_CONNECTION_SECRET = '45'.repeat(32)
   const path = join(await mkdtemp(join(tmpdir(), 'edupulse-provider-store-')), 'db')
   process.env.AI_DATA_DIR = path
   t.after(async () => { globalThis.fetch = originalFetch; await closeLocalDb(); for (const name of names) { if (old[name] === undefined) delete process.env[name]; else process.env[name] = old[name] } })

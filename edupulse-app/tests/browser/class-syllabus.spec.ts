@@ -101,7 +101,7 @@ test('the class opens the exact local original, retries and reloads through the 
   const fixture = await localSyllabusUI(page)
   fixture.setFail(true)
   await page.goto('/#/dashboard')
-  await page.locator('.instructor-course-card').filter({ hasText: 'IT 102' }).click()
+  await page.getByRole('button', { name: 'Open course IT 102 - BSIT-1A', exact: true }).click()
   await page.getByRole('button', { name: 'Syllabus', exact: true }).click()
   const course = page.getByRole('region', { name: 'Uploaded syllabus', exact: true })
   await expect(course).toContainText('Source AY 2025-2026')

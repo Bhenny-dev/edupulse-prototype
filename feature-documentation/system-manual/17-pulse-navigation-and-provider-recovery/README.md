@@ -4,15 +4,19 @@ These examples use synthetic accounts, records and provider responses. They veri
 
 ## Open the requested dashboard
 
-The owner System Admin can ask Pulse **open me the instructors dashboard**. Pulse first opens the account picker. Choose a named instructor account. It confirms **Instructor Dashboard** only after selection succeeds. The account and provider connection stay the same. Ordinary accounts cannot open a different role's dashboard by asking Pulse.
+The owner System Admin can ask Pulse **open me the instructors dashboard**. Pulse first opens the account picker. Choose a named instructor account. The selected instructor's **Home** opens only after selection succeeds. The account and provider connection stay the same. Ordinary accounts cannot open a different role's dashboard by asking Pulse.
 
 ![Instructor view opened by name](01-instructor-view.png)
 
+![Instructor view opened by name on a phone](mobile-01-instructor-view.png)
+
 ## Correct a destination in conversation
 
-Ask **open the dean's dashboard**, then choose a named Dean account. Pulse opens **Dean Dashboard** after selection. Switching to another person resets the private conversation; open Pulse again for the next request. These navigation requests require no model call. The instructor capture uses a controlled workspace transport and shows an unconfirmed synchronization warning; it is not evidence of a successful hosted workspace load.
+Ask **open the dean's dashboard**, then choose a named Dean account. If the role picker opened for the wrong role, correct it in the same conversation—for example, **no, not mine, the dean's**—then choose a named Dean account. The verified Admin-owned Pulse conversation stays open across the selected-account view switch. New academic reads still use the selected account's current authorization, and a proposal prepared in an earlier view cannot be confirmed in the new view. These navigation requests require no model call. The instructor capture uses a controlled workspace transport and shows an unconfirmed synchronization warning; it is not evidence of a successful hosted workspace load.
 
 ![Named Dean account opens its dashboard](02-role-correction.png)
+
+![Named Dean account opens its dashboard on a phone](mobile-02-role-correction.png)
 
 ## Understand a Claude connection failure
 

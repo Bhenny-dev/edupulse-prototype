@@ -26,8 +26,8 @@ const social = /\b(?:facebook|fb)\b/i
 const newTopic = /^(?:new topic|different topic|change (?:the )?(?:topic|subject)|unrelated|instead|ibang usapan|iba naman)\b/i
 const clarificationQuestion = /\b(?:who|what|which)\s+(?:do|did)\s+you\s+mean\b|\bplease\s+(?:give|provide|name)\s+(?:me\s+)?(?:the\s+)?(?:full\s+)?(?:name|topic|subject)\b/i
 const clarificationReply = /^(?:no|actually|wait|correction)[,;:]?\s+\S.{1,180}$/i
-export const conversationalFollowUp = (text: string) => !newTopic.test(text.trim()) && (personPronoun.test(text) || /\b(?:it|its|this|that|those|these|ito|iyan|iyon|yan)\b/i.test(text) || /^(?:and |also |what about |how about |paano naman |at |sa |on )/i.test(text.trim()))
-const followUpRequest = /^(?:(?:can|could|would) you\s+)?(?:(?:cite|list|give|name|explain|describe|provide)\s+(?:me\s+)?(?:\d+\s+)?(?:more|another|additional)\b|(?:explain|describe|elaborate|clarify)\b[^?]{0,90}\b(?:more|further|in\s+(?:a\s+little\s+)?detail)\b|tell me more|say more|expand on that|elaborate|continue|how so|what else)|^(?:more|why)[.!?]*$/i
+export const conversationalFollowUp = (text: string) => !newTopic.test(text.trim()) && (personPronoun.test(text) || /\b(?:it|its|this|that|those|these|ito|iyan|iyon|yan)\b/i.test(text) || /^(?:and |also |what about |how about |paano naman |at |sa |on )/i.test(text.trim()) || clarificationReply.test(text.trim()))
+const followUpRequest = /^(?:(?:can|could|would) you\s+)?(?:(?:cite|list|give|name|explain|describe|provide)\s+(?:me\s+)?(?:\d+\s+)?(?:more|another|additional)\b|(?:explain|describe|expand on|elaborate|clarify)\b[^?]{0,90}\b(?:more|further|in\s+(?:a\s+little\s+)?detail)\b|tell me more|say more|expand on that|elaborate|continue|how so|what else)|^(?:more|why)[.!?]*$/i
 export const contextualFollowUp = (text: string) => !newTopic.test(text.trim()) && (conversationalFollowUp(text) || followUpRequest.test(text.trim()) || /^(?:yes|yeah|yep|no|nope|okay|ok|sure|correct|exactly)[.!?]*$/i.test(text.trim()))
 
 /** A brief correction answers the assistant's clarification instead of starting a new topic. */

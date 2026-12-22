@@ -11,8 +11,11 @@ export async function readOnlyDashboard(page:Page,support=false){
   writes.push(route.request().postDataJSON().operation)
   return route.fulfill({status:503,json:{error:{code:'SUPPORT_UNAVAILABLE',message:'Synthetic legacy synchronization failure'}}})
  })
- await page.goto('/#/dashboard')
- if(support)await expect(page.locator('.support-view-banner')).toContainText('Rowan Instructor Demo')
+ await page.goto('/#/dashboard', { waitUntil: 'domcontentloaded' })
+ if(support){
+  await expect(page.getByRole('button',{name:'Account menu',exact:true})).toHaveAttribute('title','Rowan Instructor Demo')
+  await expect(page.locator('.support-view-banner')).toHaveCount(0)
+ }
  const ready=()=>expect(page.locator('.academic-sync-status')).toHaveAttribute('data-records-state','ready')
  await ready();await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible()
  await page.waitForLoadState('networkidle',{timeout:10000})

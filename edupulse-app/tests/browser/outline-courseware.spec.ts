@@ -29,7 +29,7 @@ test('a failed part persists a private unfinished preview and resumes after relo
   await checkpoint.getByRole('button',{name:'View',exact:true}).click()
   await expect(page.getByText('State, conditions and loop counters',{exact:true}).first()).toBeVisible()
   await expect(page.getByRole('button',{name:'Edit',exact:true})).toHaveCount(0)
-  await page.getByRole('button',{name:'Back',exact:true}).click()
+  await page.getByRole('button',{name:'Close material',exact:true}).click()
   expect(fixture.requests.map(row=>row.key)).toEqual(['lesson-1','lesson-2','lesson-3','lesson-4','lesson-5','activity'])
   expect((fixture.getWorkspace().content as any)['generation-outline-plan-syllabus-w5'].generationCheckpoint.results).toHaveLength(5)
   await page.reload()

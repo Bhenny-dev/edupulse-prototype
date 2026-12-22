@@ -4,7 +4,7 @@
 
 **Provenance of the 7-section structure.** No enumerated "7-section KCP template" exists anywhere in Chapter 1-2 — Appendix D1 cites an external file ("Official KCP Syllabus Sample/Template," Google Drive) this document has no access to. The 7 sections below are derived transparently from the field schema supplied directly by the user in this conversation, grouped into sections by field cohesion. If the actual KCP template document becomes available, section 2 of this spec should be diffed against it and corrected — treat the section names here as a working structure, not verified ground truth.
 
-**Current scope (24 October 2026).** The System Admin is a separate operations role; it does not replace the academic Dean. Syllabus intake and extraction acceptance belong to the instructor. Owner view switching preserves the owner's identity. Earlier four-role/no-admin language is superseded by FR-ADMIN-01 through FR-ADMIN-04. OCR has since been adopted as a browser enhancement: printed English PDF pages use PDF.js and Tesseract, up to 60 pages; low-confidence or incomplete extraction requires review and correction. The earlier deferred-OCR statements below describe the original guarantee, not today's feature availability or measured accuracy.
+**Current scope (December 12, 2026).** The System Admin is a separate operations role; it does not replace the academic Dean. Syllabus intake and extraction acceptance belong to the instructor. Owner view switching preserves the owner's identity. Earlier four-role/no-admin language is superseded by FR-ADMIN-01 through FR-ADMIN-04. Owner direction removes all on-device AI model use, including OCR, embeddings and reranking. The deterministic PDF parser accepts selectable text; image-only pages require a searchable copy. The earlier OCR paragraphs below describe a retired implementation and are not current behavior.
 
 ---
 
@@ -237,9 +237,9 @@ Legend: **Sec** = which of the 7 sections it belongs to (0 = upload/extraction m
 4. **List parsing** — numbered (`1.`, `1)`, `a.`) or bulleted (`•`, `-`, `*`) runs become array entries; a run must have ≥2 consecutive items to count as a list (avoids misreading a single dash as a list).
 5. **Inline metadata** — regex-driven, field-specific (see mapping table above); each pattern runs independently, first match wins per field.
 6. **Bibliography parsing** — APA-pattern heuristic first; if no match, fall back to "one non-empty line per reference" and mark low confidence.
-7. **Confidence scoring** — per field: `40% pattern-match strength + 30% proximity to the correct section anchor + 20% source file type reliability (DOCX > PDF-text > PDF-scanned/OCR > TXT) + 10% consistency with existing curriculum reference data (e.g., does the extracted course_code exist in `CURRICULUM_SUBJECTS`)`.
+7. **Confidence scoring** ? per field: `40% pattern-match strength + 30% proximity to the correct section anchor + 20% source file type reliability (DOCX > selectable-text PDF > TXT) + 10% consistency with existing curriculum reference data (e.g., does the extracted course_code exist in `CURRICULUM_SUBJECTS)`). Image-only PDFs are refused and are not assigned extraction confidence.
 8. **Threshold fallback** — any field below 60% confidence is pre-filled with the best guess but visually flagged and excluded from the "ready to submit" count; the instructor must explicitly accept or overwrite it (see FORM-UI's Accept/Reject control).
-9. **Scanned/image-only PDFs** — attempt the adopted browser OCR enhancement, then require instructor review. Failed or uncertain extraction must offer retry/manual correction with a plain-language explanation. OCR does not establish official approval, infer signatures or guarantee correct tables.
+9. **Image-only PDFs** — do not run OCR. Reject the file with a plain-language searchable-copy explanation and do not populate or save syllabus fields from unreadable pages.
 10. **Link ingestion** — heuristics 1-8 apply identically once the linked resource is fetched and reduced to the same text/table representation as an uploaded file; no separate extraction path.
 
 ---
@@ -359,13 +359,13 @@ Numbered, grouped by category. ID scheme `FORM-<CAT>-##`. Priority: `M` Must / `
 | FORM-BE-16 | Partial extraction results shall always be returned rather than an all-or-nothing failure. | M |
 | FORM-BE-17 | Re-extraction on re-upload shall replace, not merge with, the prior draft's extracted (but not yet accepted) values. | M |
 | FORM-BE-18 | Link fetching shall enforce a redirect limit (≤5) and a content-type allowlist (HTML or the same document types as file upload). | M |
-| FORM-BE-19 | Browser OCR is an adopted enhancement for printed English documents, with a 60-page limit and manual review. Its original Could-priority status does not promise general recognition accuracy. | C |
+| FORM-BE-19 | Browser and server OCR are not permitted. Reject image-only PDFs with a searchable-copy explanation and do not index or populate fields from unreadable pages. | S |
 | FORM-BE-20 | Extraction shall be idempotent — re-submitting the identical file shall not create duplicate draft records. | S |
 | FORM-BE-21 | Extraction results may be cached keyed by file content hash to avoid re-parsing an identical upload. | C |
 | FORM-BE-22 | Every extraction attempt shall be logged (success/fail, duration, field count) for audit and pipeline-improvement purposes — internal logs only, not a new UI dashboard (ties NFR-SEC-08). | M |
 | FORM-BE-23 | If the extraction pipeline is unavailable, the form shall degrade gracefully to Manual Entry rather than blocking the instructor entirely. | M |
 | FORM-BE-24 | Extraction shall run asynchronously with a plain-language progress indicator (via Pulse's "thinking" state, FR-GUIDE-07) rather than a blocking synchronous wait with no feedback. | M |
-| FORM-BE-25 | The extraction pipeline shall be implementable as pure pattern/heuristic matching — it does not require a paid AI service (ties NFR-AI-02) and may optionally be enhanced by the same locally-hosted-or-free-API model used elsewhere in EduPulse. | M |
+| FORM-BE-25 | Syllabus extraction shall use deterministic parsing and pattern/heuristic matching; it shall not invoke an on-device or hosted model. | M |
 | FORM-BE-26 | Pasting a copied table (from Word/Excel/Sheets) directly into the Course Outline shall parse it into rows using the same table-mapping heuristic as file extraction (§4), not require a full file upload for a quick paste. | S |
 | FORM-BE-27 | Re-uploading the identical file (by content hash) shall surface a duplicate warning rather than silently reprocessing it. | S |
 

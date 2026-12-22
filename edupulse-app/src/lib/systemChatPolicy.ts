@@ -4,7 +4,7 @@ import { wordMatch, words } from './rag/lookup.js'
 export function contentGenerationRequest(message: string, task = 'auto', hasEditor = false) {
   const text = message.trim()
   if (/^(?:please\s+)?(?:how|where|when|what is|what are|paano|saan)\b/i.test(text)) return false
-  if (task === 'draft') return true
+  if (task === 'draft' || /^revise your previous answer:/i.test(text)) return true
   const action = /\b(?:generat(?:e|ing)|draft|creat(?:e|ing)|write|compose|make|edit|update|change|replace|revise|rewrite|improve|complete|fill|gumawa|isulat|bumuo|baguhin)\b/i.test(text)
   const content = /\b(?:courseware|syllab(?:us|i)|outline|lesson|teaching|learning material|assessment|quiz|questions?|activity|activities|presentation|slides?|educational|document|summary)\b/i.test(text)
   return action && (content || hasEditor)

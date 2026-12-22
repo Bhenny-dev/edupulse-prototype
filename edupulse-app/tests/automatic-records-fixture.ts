@@ -56,7 +56,7 @@ export async function automaticRecordsUI(page: Page, role = 'instructor') {
       }
       return route.fulfill({ json: workspace })
     }
-    if (action === 'health') return route.fulfill({ json: { version: 'synthetic-ui', provider: 'retrieval', ready: false, embeddings: false, message: 'Synthetic UI transport', database: { ready: true, kind: 'synthetic' }, identity: { mode: 'account', role } } })
+    if (action === 'health') return route.fulfill({ json: { version: 'synthetic-ui', provider: 'retrieval', ready: false, message: 'Synthetic UI transport', database: { ready: true, kind: 'synthetic' }, identity: { mode: 'account', role } } })
     if (action === 'providers') return route.fulfill({ json: { connection: null, connections: [], models: [] } })
     if (action === 'conversations') return route.fulfill({ json: { threads: [], memories: [], automaticMemory: true } })
     if (['chat', 'courseware', 'operator'].includes(action || '')) { business++; return route.fulfill({ status: 503, json: { error: { code: 'UNEXPECTED_MODEL_CALL', message: 'This fixture must not invoke AI.' } } }) }

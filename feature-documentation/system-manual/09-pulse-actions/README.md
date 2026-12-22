@@ -4,7 +4,7 @@
 
 Pulse can act on what you ask, not only answer it. It reads your message and up to four files you attach in one message, then shows an **action card** that says exactly what it will do. Generated edits to an open Syllabus Builder are validated and placed directly in draft fields. Saving, checking and approval remain separate. File imports, class-list changes and courseware writes keep their confirmation cards; **Cancel** leaves those records unchanged. Searches and page changes only read or navigate, so they happen at once.
 
-Pulse first matches familiar requests with fixed rules. Other requests can use a model to propose one typed tool; its output must pass the same field, role and target checks. A model without a JSON mode may wrap its proposal in a sentence or a code block; Pulse reads the complete proposal inside the reply, repairs nothing, and checks it the same way. Conversational text cannot execute code or change a record. Generated syllabus placement updates only the open draft form; other mutation cards require confirmation. Saved-result receipts wait for the database response. A preview-device receipt explicitly says no cloud save was made.
+Pulse first matches familiar requests with fixed rules. Other requests can use the connected hosted provider to propose one typed tool; its output must pass the same field, role and target checks. A provider without a JSON mode may wrap its proposal in a sentence or a code block; Pulse reads the complete proposal inside the reply and checks it the same way. Conversational text cannot execute code or change a record. Generated syllabus placement updates only the open draft form; other mutation cards require confirmation. Saved-result receipts wait for the database response. A preview-device receipt explicitly says no cloud save was made.
 
 `PULSE-ACT-001` links this task to `tests/operator.test.ts` and `tests/browser/pulse-actions.spec.ts`. Role-scoped navigation is also exercised by `AUTH-001` in `tests/browser/access.spec.ts`: **Performance** remains available to Dean/student views; instructor performance requests open **Student Monitoring → Assessment Scores**, and Pulse declines it for Program Coordinator and the admin console view. Server courseware generation rechecks the verified role (`AUTH-002`); a role named in a message or request body grants no permission. **Undo** preserves a class list changed after confirmation and displays a notice instead of overwriting newer work. Command-completion guidance follows real saved results, not a model's claim of success.
 
@@ -55,7 +55,7 @@ Open the assessment editor and ask Pulse to elaborate the explanation of a speci
 
 ## File a material under a course (students and instructors)
 
-5. Attach a handout, notes or slides and ask *Which course is this for?* (or *save this to IT 209*). The card ranks the courses it matches. The best match is selected. Each suggestion says why: the words from your file and where they appear in the course (its title, description, program outcomes or a syllabus outline week, for example *“flexbox” (Week 3 topics)*), and how strong the match is (**Named in the file**, **Strong match** or **Possible match**; here three courses are offered as possible matches). Your own courses are marked **Your course**. Pulse ranks first by keywords, then re-ranks the shortlist by meaning with the embedding model; the line under the list says which method was used. Pick another course from **Another course** if needed and check the **Title**.
+5. Attach a handout, notes or slides and ask *Which course is this for?* (or *save this to IT 209*). Pulse ranks courses by deterministic keyword matches between the file and course titles, descriptions, program outcomes and syllabus topics. The card says which words matched, where they appear (for example, *“flexbox” (Week 3 topics)*) and how strong the match is (**Named in the file**, **Strong match** or **Possible match**; here three courses are offered as possible matches). Your own courses are marked **Your course**. Pick another course from **Another course** if needed and check the **Title**.
 
    ![Course suggestion with reasons](05-material-course-suggestion.png)
 
@@ -63,7 +63,7 @@ Open the assessment editor and ask Pulse to elaborate the explanation of a speci
 
    ![Material added](06-material-added.png)
 
-   This local sample confirms the indexed document record. Its **Chat not saved** notice and **Retry history save** action describe a separate conversation-history failure; the screenshot does not establish saved chat history.
+   This synthetic workspace sample confirms the indexed document record. Searchable text is indexed for deterministic PostgreSQL full-text and keyword retrieval. Its **Chat not saved** notice and **Retry history save** action describe a separate conversation-history failure; the screenshot does not establish saved chat history.
 
    If you attach a material without a message, Pulse offers the same card plus **Summarize it**, **Make a study guide** and **Make practice questions**, all quoting and citing the file. If you ask a question about the file instead, Pulse answers first and offers to file it underneath the answer.
 
@@ -71,13 +71,15 @@ Open the assessment editor and ask Pulse to elaborate the explanation of a speci
 
 Courseware now has one course list and weekly workspace. Pulse's page guidance opens that list; existing course/week links also remain valid. After a saved generation, use **View** to inspect the item, then its three-dot menu for review, publication or delivery settings. The [combined workspace guide](../03-courseware-generation-and-review/README.md) shows these controls and distinguishes its synthetic UI captures from earlier real model evidence.
 
-7. Ask, for example, *Generate week 1 materials for IT 102 with a worked JavaScript example, without web research*. The card shows the course's active syllabus and its **Course Outline** week, including **Topics**, **Learning outcomes**, and any planned activities and assessments. This capture uses a synthetic active outline with no previous week drafts. The original prompt and its research restriction reach the generation API. The **Week** list marks existing drafts when present; checked or published items are always kept. **Generate Week *n* drafts** writes a learning material, an activity and a short assessment as drafts for your review, then opens **Course** with the week expanded. **Draft in chat instead** writes a draft in the conversation without saving it. A course without an active syllabus cannot be generated; the card says why and opens **My Syllabus**. [Manual 15](../15-backend-content-delivery/README.md) follows this request through the real local model and a saved reload.
+7. Ask, for example, *Generate week 1 materials for IT 102 with a worked JavaScript example, without web research*. The card shows the course's active syllabus and its **Course Outline** week, including **Topics**, **Learning outcomes**, and any planned activities and assessments. This capture uses a synthetic active outline with no previous week drafts. The original prompt and its research restriction reach the generation API. The **Week** list marks existing drafts when present; checked or published items are always kept. **Generate Week *n* drafts** writes a learning material, an activity and a short assessment as drafts for your review, then opens **Course** with the week expanded. **Draft in chat instead** writes a draft in the conversation without saving it. A course without an active syllabus cannot be generated; the card says why and opens **My Syllabus**. Explicit generation uses the connected hosted provider; [Manual 15](../15-backend-content-delivery/README.md) follows the request through persistence and reload.
+
+When the request names courseware, materials, a lesson, activity or assessment, Pulse keeps it in this courseware flow even if it also says “week.” Requests to draft syllabus fields continue through the editable-syllabus workflow.
 
    ![Generate a week from the outline](07-generate-week-source.png)
 
 ## Use the class-list uploader directly
 
-In **Student Monitoring → Students**, expand **Import an EduSuite class list**. The uploader reads CSV, Excel `.xls` and `.xlsx`, PDF, Word `.docx` and text class lists. Review the students, course and block before **Register Course**. If a replacement file is refused, click **Try Again** and select the corrected file. The same filename can be selected again.
+In **Student Monitoring**, open the relevant course block, expand **Add students to this block**, then expand **Import an EduSuite class list**. The uploader reads CSV, Excel `.xls` and `.xlsx`, PDF, Word `.docx` and text class lists. Review the students, course and block before **Register Course**. If a replacement file is refused, click **Try Again** and select the corrected file. The same filename can be selected again.
 
 ![Unsupported class-list replacement with Try Again](08-class-list-upload-error.png)
 
@@ -95,7 +97,7 @@ When your message names a course that has a syllabus in your workspace (for exam
 
 ## Import selected syllabus sections from a PDF or Word file
 
-Attach a PDF or `.docx` and ask *Import the course outline from this syllabus*. Pulse recognizes syllabus structure and offers **Import syllabus sections**. Open the intended **Syllabus Builder**, then choose **Prepare edit preview**. Only sections actually extracted from the source are offered; unreadable or absent content is not invented. Scanned PDF pages use the device OCR worker and still require review.
+Attach a searchable PDF or `.docx` and ask *Import the course outline from this syllabus*. Pulse recognizes syllabus structure and offers **Import syllabus sections**. Open the intended **Syllabus Builder**, then choose **Prepare edit preview**. Only sections actually extracted from the source are offered; unreadable or absent content is not invented. Image-only or textless PDFs need a searchable copy before upload.
 
 Choose **Course for this syllabus**, select the fields, and compare **Before** with **Proposed**. **How to integrate sections** offers replacement or addition. Replacement replaces the selected list; addition preserves existing items and combines matching outline weeks. Course identity and description remain fixed curriculum data; approval, signatures, checked status and publication are never imported as permissions.
 
@@ -121,11 +123,15 @@ For a class list, ask *Remove student B102 from the IT 102 class list* or attach
 
 Open **Pulse options → Conversations and memory**. Chats are stored under the signed-in account; local development uses its local database. **New conversation** keeps saved chats available in history. Select a title to reopen its most recent 100 messages; older stored text remains searchable through explicit recall. **Archive**, **Restore**, and **Delete** control history. Deleting a source conversation also removes memories derived from it. Restored action cards are plain transcripts and cannot execute again.
 
+If a conversation cannot be saved, Pulse keeps the exchange visible and shows **Chat not saved** with **Retry history save**. A full history at 100 conversations needs an older conversation removed before saving can succeed. Use the retry after clearing space, then confirm the saved status before assuming the exchange is in account history.
+
 Under **Saved preferences**, automatic saving recognizes non-sensitive response preferences stated by you, such as concise bullet points or a preferred language. Review individual entries with their source label, use **Forget**, disable automatic saving, or enter **Remember a preference** and choose **Save memory**. Files and model answers are not promoted into reusable memory. Credentials and sensitive student records are rejected as memories; obvious pasted credentials are redacted before archival. At 100 preferences, remove an old entry before saving another. A full 500-message thread continues in a new stored thread; older history stays available. Account history holds up to 100 threads.
 
 ![Saved preference and automatic-memory controls](12-private-memory.png)
 
-Ask *Recall our previous discussion about programming* to retrieve attributed excerpts from your own saved conversations. These excerpts describe prior statements, not the current state of a record. Missing matches are reported explicitly. Recent conversation context uses at most 12 turns within a 30,000-character prompt budget; larger target edits require a smaller section. On-device model planning uses a smaller input budget for its 4,096-token model window.
+![Pulse keeps the conversation visible and offers Retry history save after a history-capacity failure](21-private-history-save-retry.png)
+
+Ask *Recall our previous discussion about programming* to retrieve attributed excerpts from your own saved conversations. These excerpts describe prior statements, not the current state of a record. Missing matches are reported explicitly. Recent conversation context uses at most 12 turns within a 30,000-character prompt budget; larger target edits require a smaller section. Hosted generation applies the server-side prompt and output budgets; no browser model window is configured.
 
 **Installed Pulse skills & tools** lists the Navigator, Guide, Syllabus, Registrar, Writer and Memory capabilities. They use a fixed application registry, validated patches and existing database authorization. Public research uses bounded search APIs; arbitrary shell, script and arbitrary-URL fetch tools are not exposed.
 

@@ -12,22 +12,24 @@ import { buildCourseInput } from '../src/utils/courseInput.js'
 import { coursewarePlan } from '../src/lib/rag/coursewarePlan.js'
 import { assembleCourseware } from '../src/lib/rag/courseware.js'
 import { checkpointItem,checkpointResults,coursewareFingerprint,checkpointId } from '../src/utils/coursewareCheckpoint.js'
-import { loopLesson,loopDiscussion,outlineCoursewareSyllabus } from './outline-courseware-data.js'
+import { loopMaterialFor,loopDiscussion,outlineCoursewareSyllabus } from './outline-courseware-data.js'
 
 test('provider response crosses the real API, editor adapter and revision save, then survives reload', async t => {
   const originalFetch = globalThis.fetch
-  const names = ['AI_LOCAL_MODE', 'AI_PROVIDER', 'AI_DATA_DIR', 'AI_VECTOR_STORE', 'VERCEL'] as const
+  const names = ['LOCAL_WORKSPACE_MODE', 'AI_PROVIDER', 'AI_DATA_DIR', 'AI_VECTOR_STORE', 'OPENAI_API_KEY', 'OPENAI_MODEL', 'VERCEL'] as const
   const old = Object.fromEntries(names.map(name => [name, process.env[name]]))
   delete process.env.VERCEL
-  process.env.AI_LOCAL_MODE = 'true'; process.env.AI_PROVIDER = 'ollama'; process.env.AI_VECTOR_STORE = 'local'
+  process.env.LOCAL_WORKSPACE_MODE = 'true'; process.env.AI_PROVIDER = 'openai'; process.env.AI_VECTOR_STORE = 'local'; process.env.OPENAI_API_KEY = 'synthetic-provider-key'; process.env.OPENAI_MODEL = 'gpt-4o-mini'
   process.env.AI_DATA_DIR = join(await mkdtemp(join(tmpdir(), 'edupulse-harness-')), 'db')
   t.after(async () => { globalThis.fetch = originalFetch; await closeLocalDb(); for (const name of names) { if (old[name] === undefined) delete process.env[name]; else process.env[name] = old[name] } })
   let calls = 0
-  globalThis.fetch = async (_url, init) => {
+  globalThis.fetch = async (url, init) => {
     calls++
     const request = JSON.parse(String(init?.body))
-    assert.equal(request.stream, true)
-    return Response.json({ done: true, done_reason: 'stop', message: { content: JSON.stringify({ operation: 'replace', path: '/programOutcomes', value: ['Evaluate competing research designs using explicit criteria.'] }) } })
+    assert.equal(String(url), 'https://api.openai.com/v1/chat/completions')
+    assert.equal(request.model, 'gpt-4o-mini')
+    assert.ok(request.max_tokens > 0)
+    return Response.json({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ operation: 'replace', path: '/programOutcomes', value: ['Evaluate competing research designs using explicit criteria.'] }) } }] })
   }
   const api = async (action: string, method = 'GET', body?: unknown) => {
     const response = await handleRequest(new Request(`http://localhost/api/ai?action=${action}`, { method, ...(body ? { body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } } : {}) }))
@@ -65,15 +67,15 @@ test('direct courseware service retains the same authoring roles as the HTTP end
 
 test('outline steps persist acknowledged private parts through the actual API and recover the complete variable bundle',async t=>{
   const directory=await mkdtemp(join(tmpdir(),'edupulse-outline-delivery-')),fetchBefore=globalThis.fetch
-  const names=['AI_LOCAL_MODE','AI_PROVIDER','AI_DATA_DIR','AI_VECTOR_STORE','VERCEL'] as const,old=Object.fromEntries(names.map(name=>[name,process.env[name]]))
-  delete process.env.VERCEL;process.env.AI_LOCAL_MODE='true';process.env.AI_PROVIDER='ollama';process.env.AI_VECTOR_STORE='local';process.env.AI_DATA_DIR=join(directory,'db')
+  const names=['LOCAL_WORKSPACE_MODE','AI_PROVIDER','AI_DATA_DIR','AI_VECTOR_STORE','OPENAI_API_KEY','OPENAI_MODEL','VERCEL'] as const,old=Object.fromEntries(names.map(name=>[name,process.env[name]]))
+  delete process.env.VERCEL;process.env.LOCAL_WORKSPACE_MODE='true';process.env.AI_PROVIDER='openai';process.env.AI_VECTOR_STORE='local';process.env.OPENAI_API_KEY='synthetic-provider-key';process.env.OPENAI_MODEL='gpt-4o-mini';process.env.AI_DATA_DIR=join(directory,'db')
   t.after(async()=>{globalThis.fetch=fetchBefore;await closeLocalDb();for(const name of names){if(old[name]===undefined)delete process.env[name];else process.env[name]=old[name]}assert.equal(dirname(resolve(directory)),resolve(tmpdir()));assert.ok(basename(directory).startsWith('edupulse-outline-delivery-'));await rm(directory,{recursive:true,force:true})})
   let failActivity=true;const requested:string[]=[]
   globalThis.fetch=async(url,init)=>{
-    assert.match(String(url),/\/api\/chat$/)
+    assert.equal(String(url),'https://api.openai.com/v1/chat/completions')
     const body=JSON.parse(String(init?.body)),prompt=JSON.parse(body.messages.at(-1).content)
-    assert.equal(body.options.num_predict,2400);requested.push(prompt.generationStep)
-    return Response.json({done:true,done_reason:'stop',message:{content:prompt.generationStep==='activity'&&failActivity?'invalid JSON':JSON.stringify(prompt.generationStep==='activity'?{activity:loopDiscussion}:{material:loopLesson})}})
+    assert.equal(body.model,'gpt-4o-mini');assert.ok(body.max_tokens>0);requested.push(prompt.generationStep)
+    return Response.json({choices:[{finish_reason:'stop',message:{content:prompt.generationStep==='activity'&&failActivity?'invalid JSON':JSON.stringify(prompt.generationStep==='activity'?{activity:loopDiscussion}:{material:loopMaterialFor(prompt.topics)})}}]})
   }
   const api=async(action:string,body?:unknown)=>{const response=await handleRequest(new Request(`http://localhost/api/ai?action=${action}`,body?{method:action==='workspace'?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined));return {response,result:await response.json()}}
   const input=buildCourseInput(outlineCoursewareSyllabus,5,'Only from the syllabus.'),before=(await api('workspace')).result,parts=[]

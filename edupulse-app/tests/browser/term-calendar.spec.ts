@@ -27,7 +27,7 @@ test('an instructor block without saved dates follows its class schedule from th
   const existing = fixture.records.institutional!.find(row => row.kind === 'loads' && row.data.CourseCode === 'IT 102')!
   fixture.records.institutional!.push({ kind: 'loads', record_key: 'IT 102|BSIT-1B|1', data: { ...existing.data, Block: 'BSIT-1B', ScheduleDays: 'MT', ScheduleTime: '7:30 - 10:00', Room: 'A322' } },
     { kind: 'term_calendar', record_key: '1st Semester|2026-2027', data: { Semester: '1st Semester', AcademicYear: '2026-2027', ClassesStart: '2026-08-10', Weeks: '18' } })
-  await page.goto('/#/courseware')
+  await page.goto('/#/dashboard')
   // A course loaded with two blocks is two classes on Home, one card each; the class opens with only its own block.
   const cards = page.locator('.instructor-course-card').filter({ hasText: 'IT 102' })
   await expect(cards).toHaveCount(2)

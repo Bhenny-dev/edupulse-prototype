@@ -2,6 +2,11 @@
 
 **Who:** instructors · **Where:** Dashboard and Syllabus.
 
+Before a Dean or Program Coordinator assigns a course and block, **Home** shows **No classes yet** for the selected term. The assigned classes appear here after the load is confirmed.
+
+![Instructor Home before a course and block are assigned](dashboard.png)
+![Instructor Home empty state on a phone](mobile-dashboard.png)
+
 ## Course-labelled block sections and recorded scores
 
 ![Course and block labels](dashboard-blocks.png)
@@ -21,6 +26,8 @@ Each **My Block Sections** card identifies a course and a block, with its enroll
 ![Phone syllabus list](mobile-my-syllabus.png)
 
 My Syllabus keeps Course, Instructor, Status and Next Step. **View Syllabus**, **Edit in Builder**, **Share syllabus** and **Suspend syllabus** are the row actions. Version History and Copy for next term are removed. Existing saved history is preserved internally; no history dialog or restore action remains. The syllabus reader retains **Download PDF** and **Download retained approved file** for an owned approved copy.
+
+If a screen resize, scroll or loaded page content places Pulse over an actionable control, the dock moves to the nearest clear area. Tapping the avatar always opens Pulse. The suspend and delete regression scenes verify that the row actions remain reachable on desktop and phone, then continue through their existing confirmation, save and reload checks.
 
 ## Suspend before deletion
 

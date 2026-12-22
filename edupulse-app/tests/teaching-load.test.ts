@@ -1,11 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readTeachingLoadLayouts,scheduleDays,scheduleHours,ocrLoadLayout} from '../src/utils/teachingLoad'
-import {scannedTableGrid} from '../src/lib/ocrText'
+import {readTeachingLoadLayouts,scheduleDays,scheduleHours} from '../src/utils/teachingLoad'
 import {CURRENT_LOAD_TERM,recordsForLoadTerm,loadTerm} from '../src/utils/loadTerms'
 import {deanCommand} from '../server/domains/academic'
 import type {AcademicData} from '../src/components/academic/academicData'
-import {pdfLines} from '../src/utils/pdfTableLayout'
 
 const item=(str:string,x:number,y:number)=>({str,width:str.length*4,transform:[1,0,0,1,x,y]})
 function layout(page=1){
@@ -41,19 +39,6 @@ test('schedule computation distinguishes Thursday, split meetings, noon crossing
  assert.equal(scheduleHours('7:30-10:00 / 1:00-2:00','MWF'),null)
  assert.equal(scheduleHours('TBA','M'),null);assert.equal(scheduleHours('7:30-10:00','X'),null)
 })
-test('scanned grids preserve actual ruled columns; OCR without readable grid refuses invented rows',()=>{
- const width=300,height=180,data=new Uint8ClampedArray(width*height*4).fill(255)
- const black=(x:number,y:number)=>{const i=(y*width+x)*4;data[i]=data[i+1]=data[i+2]=0}
- for(const y of [30,60,90,120])for(let x=10;x<=290;x++)black(x,y)
- for(const x of [10,30,100,180,230,290])for(let y=30;y<=120;y++)black(x,y)
- const grid=scannedTableGrid(data,width,height)
- assert.deepEqual(grid.horizontal,[30,60,90,120]);assert.deepEqual(grid.vertical,[10,30,100,180,230,290])
- const words=[{text:'SUBJECT',x0:35,x1:90,y0:35,y1:45}]
- assert.equal(ocrLoadLayout(words,1,grid).edges.length,6)
- assert.equal(ocrLoadLayout(words,1).edges.length,0)
- const ordered=ocrLoadLayout([{text:'Programming',x0:20,x1:90,y0:25,y1:47,baseline:43},{text:'foundations',x0:100,x1:170,y0:25,y1:40,baseline:43}],1)
- assert.equal(pdfLines(ordered.items)[0].text,'Programming foundations','descenders cannot reorder words in an OCR cell')
-})
 test('current, next and past loads filter independently, preserving the directory and catalog',()=>{
  const data={institutional:[{kind:'courses',record_key:'IT 102',data:{CourseCode:'IT 102'}},...['2026-2027|1st Semester','2026-2027|2nd Semester','2025-2026|2nd Semester'].map((term,i)=>{const [AcademicYear,Semester]=term.split('|');return {kind:'loads',record_key:String(i),data:{AcademicYear,Semester}}})],courses:[],publications:[],enrollments:[],attempts:[],accesses:[]} as AcademicData
  assert.equal(recordsForLoadTerm(data,CURRENT_LOAD_TERM).institutional!.length,2)
@@ -64,7 +49,7 @@ test('current, next and past loads filter independently, preserving the director
  assert.equal(deanCommand.safeParse({action:'load.import_document',filename:'approved.pdf',reviewed:false,entries:[]}).success,false)
 })
 
-test('missing time heading recovers only the unique ruled column; spaced OCR clock tokens compute without guessing missing cells',()=>{
+test('missing time heading recovers only the unique ruled column; spaced clock tokens compute without guessing missing cells',()=>{
  const source=layout();source.items=source.items.filter(i=>i.str!=='TIME')
  const entry=readTeachingLoadLayouts([source])!.entries[0]
  assert.equal(entry.time,'7:30 - 10:00');assert.equal(entry.computedHours,5)

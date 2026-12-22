@@ -17,7 +17,8 @@ export async function openMeetingEdit(page: Page, role = 'dean') {
     { kind:'loads',record_key:key,updated_at:version,data:{CourseCode:'IT 202',InstructorID:'teacher-b',InstructorName:'Morgan Sample Instructor',LoadType:'class',Block:'A',ParentLoadKey:parent,AcademicYear:'2026-2027',Semester:'1st Semester',ScheduleDays:'T',ScheduleTime:'10:00 - 11:30',Room:'Lab 1'} },
   )
   await page.goto('/#/dashboard')
-  await page.getByRole('button', { name: 'View IT 202 syllabus and delivery' }).click()
+  await page.getByRole('button', { name: /^Course actions for IT 202 Morgan Sample Instructor$/ }).click()
+  await page.getByRole('menuitem', { name: 'View syllabus and contents', exact: true }).click()
   const scan = page.getByRole('dialog', { name: 'Syllabus and teaching contents' })
   await scan.getByRole('button', { name: 'Edit class meeting for IT 202 A' }).click()
   const dialog = page.getByRole('dialog', { name: 'Edit class meeting for IT 202 A' })
@@ -64,7 +65,7 @@ export async function deanManagementUI(page: Page, role = 'dean') {
     if (command.action === 'load.inspect') {
       scans.push(command)
       const current = records.institutional!.find(row => row.kind === 'loads' && row.record_key === command.key && row.data.InstructorID === command.expected_instructor)
-      return current ? route.fulfill({ json: inspection }) : route.fulfill({ status: 400, json: { error: { message: 'This course load is no longer available.' } } })
+      return current ? route.fulfill({ json: current.data.CourseCode === 'IT 102' ? inspection : { syllabus: null, items: [] } }) : route.fulfill({ status: 400, json: { error: { message: 'This course load is no longer available.' } } })
     }
     if(command.action==='course-load.continuations')return route.fulfill({json:{continuations:[]}})
     commands.push(command)

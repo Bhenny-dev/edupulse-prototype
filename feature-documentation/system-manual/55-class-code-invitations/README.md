@@ -16,7 +16,7 @@ Select the enlarge icon to open the class-code popover. It identifies the course
 
 The three-dot menu inside the popover retains **Replace code** and **Turn off code**, with confirmation. Code management and direct student additions also remain in **Class List**. An intentionally disabled code stays off when loading details change; the compact card does not silently create a replacement. Retired codes cannot enroll students. Completed semesters remain view-only; a future code does not bypass semester enrollment restrictions.
 
-Reload restores the popover only after the current account, support subject, course and active code are verified again. It reads the current code and does not issue a creation, replacement or enrollment command. **Escape** and the close button return focus to the enlarge control. A changed or revoked code does not remain visible from cached navigation hints.
+Reload restores the popover only after the current account, support subject, course and active code are verified again. It reads the current code and does not issue a creation, replacement or enrollment command. **Escape** and the close button return focus to the enlarge control in the current class, including after reload in an Admin instructor view. A changed or revoked code does not remain visible from cached navigation hints.
 
 ![Dark popover retains a readable black-and-white QR code](dark-popover.png)
 

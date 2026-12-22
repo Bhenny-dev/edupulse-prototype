@@ -1,33 +1,33 @@
-import type { Claim, Comparison, Evidence, Similarity, Verification } from './types.js'
+import type { Claim, Comparison, Evidence, Verification } from './types.js'
 import { consistencyCap, lexicalSupport, sentences, terms } from './text.js'
 
 // Calibrated on the labeled claims in the v0.4.0 evaluation set.
-export const SUPPORT = { supported: 0.55, partial: 0.35, corroborate: 0.5, semanticLow: 0.25, semanticHigh: 0.75 }
-const semanticScale = (cos: number) => Math.max(0, Math.min(1, (cos - SUPPORT.semanticLow) / (SUPPORT.semanticHigh - SUPPORT.semanticLow)))
+export const SUPPORT = { supported: 0.7, partial: 0.35, corroborate: 0.5 }
 const words = (text: string) => ` ${text.toLowerCase().replace(/\[\d{1,2}\]/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
-/** A complete source sentence quoted word for word is supported even if the sentence-to-passage embedding is weak. */
+/** A complete source sentence quoted word for word is supported even when the passage contains extra text. */
 const quotedIn = (claim: string, passage: string) => {
   const quote = words(claim).trim()
   return quote.split(' ').length >= 4 && sentences(passage).some(sentence => words(sentence).trim() === quote)
 }
+/** An explicitly labelled false claim must not pass on the exact words alone. */
+const explicitlyRefuted = (claim: string, passage: string) => {
+  const phrase = words(claim).trim().split(/\s+/).map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
+  return Boolean(phrase && new RegExp(`\\b${phrase}\\s+(?:is|are|was|were)\\s+(?:false|incorrect|wrong)\\b`).test(words(passage)))
+}
 
 /**
- * Blended support matrix: semantic similarity (when available) and lexical
- * term recall. Symmetric mode averages recall in both directions for alignment.
+ * Deterministic text-overlap support matrix. No model inference is used.
  */
-export async function supportMatrix(claims: string[], passages: string[], signal: AbortSignal, similarity?: Similarity, symmetric = false) {
-  let semantic: number[][] | null = null
-  if (similarity && claims.length && passages.length) {
-    try { semantic = await similarity(claims, passages, signal) } catch { signal.throwIfAborted(); semantic = null }
-  }
+export async function supportMatrix(claims: string[], passages: string[], signal: AbortSignal, symmetric = false) {
+  signal.throwIfAborted()
   const matrix = claims.map((claim, i) => passages.map((passage, j) => {
+    if (explicitlyRefuted(claim, passage)) return 0.05
     if (!symmetric && quotedIn(claim, passage)) return 1
     const lexical = symmetric ? (lexicalSupport(claim, passage) + lexicalSupport(passage, claim)) / 2 : lexicalSupport(claim, passage)
-    const blended = semantic ? 0.55 * semanticScale(semantic[i]![j]!) + 0.45 * lexical : lexical
     // Claims (not symmetric alignment) must also agree on numbers, names and absolutes.
-    return symmetric ? blended : Math.min(blended, consistencyCap(claim, passage))
+    return symmetric ? lexical : Math.min(lexical, consistencyCap(claim, passage))
   }))
-  return { matrix, method: semantic ? 'semantic+lexical' as const : 'lexical' as const }
+  return { matrix, method: 'lexical' as const }
 }
 
 export const citationsIn = (text: string) => [...text.matchAll(/\[(\d{1,2})\]/g)].map(m => Number(m[1]))
@@ -46,13 +46,13 @@ export function extractClaims(answer: string) {
  * Verifier agent: checks each claim against its cited passages and all other
  * evidence. A claim is corroborated when distinct documents support it.
  */
-export async function verifyAnswer(answer: string, evidence: Evidence[], signal: AbortSignal, similarity?: Similarity): Promise<Verification> {
+export async function verifyAnswer(answer: string, evidence: Evidence[], signal: AbortSignal): Promise<Verification> {
   const claimTexts = extractClaims(answer)
   const invalidCitations = [...new Set(citationsIn(answer).filter(n => n < 1 || n > evidence.length))]
   if (!evidence.length) {
     return { claims: claimTexts.map(text => ({ text, citations: citationsIn(text), status: 'general', support: 0, bestSource: null, corroboratedBy: 0 })), method: 'lexical', groundedness: null, citationAccuracy: null, supported: 0, unsupported: 0, corroborated: 0, invalidCitations }
   }
-  const { matrix, method } = await supportMatrix(claimTexts.map(c => c.replace(/\[\d+\]/g, '')), evidence.map(e => e.text), signal, similarity)
+  const { matrix, method } = await supportMatrix(claimTexts.map(c => c.replace(/\[\d+\]/g, '')), evidence.map(e => e.text), signal)
   const claims: Claim[] = claimTexts.map((text, i) => {
     const row = matrix[i]!, citations = citationsIn(text).filter(n => n >= 1 && n <= evidence.length)
     const best = row.reduce((b, score, j) => score > row[b]! ? j : b, 0)
@@ -97,8 +97,8 @@ export function correctCitations(answer: string, verification: Verification, sou
  * outline and a generated draft). Coverage and alignment only; this is not
  * authorship or plagiarism detection (FR-CW-18, NFR-AI-08).
  */
-export async function alignStatements(left: string[], right: string[], signal: AbortSignal, similarity?: Similarity, titles = { left: 'First source', right: 'Second source' }): Promise<Comparison> {
-  const { matrix, method } = await supportMatrix(left, right, signal, similarity, true)
+export async function alignStatements(left: string[], right: string[], signal: AbortSignal, titles = { left: 'First source', right: 'Second source' }): Promise<Comparison> {
+  const { matrix, method } = await supportMatrix(left, right, signal, true)
   const pairs = matrix.flatMap((row, i) => row.map((score, j) => ({ i, j, score }))).sort((a, b) => b.score - a.score)
   const usedLeft = new Set<number>(), usedRight = new Set<number>()
   const shared: Comparison['shared'] = [], related: Comparison['related'] = []

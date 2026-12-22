@@ -27,6 +27,17 @@ export async function joinLoading(page:Page,capture:Capture=none){
 
 export async function deanSaveLoading(page:Page,role='dean',capture:Capture=none){
  await deanManagementUI(page,role);const held=gate();let calls=0
+ if(role==='associate_dean'){
+  await page.route('**/api/ai?action=academic',async route=>{if(route.request().method()!=='POST'||route.request().postDataJSON().operation!=='import')return route.fallback();calls++;await held.pending;return route.fulfill(failure)})
+  await page.goto('/#/records?tab=import')
+  const csv='CourseCode,CourseTitle,Units,Classification,Hours,Prerequisites,YearLevel,Semester\nIT 205,Information Management,3,Core,54,,2,1st Semester\n'
+  await page.getByLabel('Choose CSV for preview').setInputFiles({name:'courses.csv',mimeType:'text/csv',buffer:Buffer.from(csv)})
+  const confirm=page.getByRole('button',{name:'Confirm Import (1 records)'})
+  await expect(confirm).toBeVisible()
+  try{await confirm.click();const button=page.getByRole('button',{name:/^Saving/});await expect(button).toBeDisabled();await expect(button.locator('.loading-spinner')).toBeVisible();await button.scrollIntoViewIfNeeded();await page.emulateMedia({reducedMotion:'reduce'});expect(await button.locator('.loading-spinner').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');await capture(role+'-save')}finally{held.release()}
+  await expect(page.getByRole('alert')).toContainText('unavailable');await expect(confirm).toBeEnabled();await expect(page.getByText('Information Management')).toBeVisible();expect(calls).toBe(1)
+  return
+ }
  await page.route('**/api/ai?action=academic',async route=>{if(route.request().method()!=='POST'||route.request().postDataJSON().operation!=='dean')return route.fallback();calls++;await held.pending;return route.fulfill(failure)})
  await page.goto('/#/records');await page.getByRole('button',{name:'Add Course',exact:true}).click()
  const dialog=page.getByRole('dialog',{name:'Add Course',exact:true});await dialog.getByLabel('Course code',{exact:true}).fill('IT 205');await dialog.getByLabel('Course title',{exact:true}).fill('Information Management');await dialog.getByLabel('Units',{exact:true}).fill('3')
@@ -37,7 +48,7 @@ export async function deanSaveLoading(page:Page,role='dean',capture:Capture=none
 export async function announcementLoading(page:Page,capture:Capture=none){
  const fixture=await instructorCourseUI(page),held=gate();let calls=0
  await page.route('**/api/ai?action=academic',async route=>{if(route.request().method()!=='POST'||route.request().postDataJSON().operation!=='announcement')return route.fallback();calls++;await held.pending;return route.fulfill(failure)})
- await page.goto('/#/courseware?course='+fixture.syllabus.id);await page.getByRole('button',{name:'Announce something to your class',exact:true}).click()
+ await page.goto('/#/courseware?course='+fixture.syllabus.id+'&tab=stream');await page.getByRole('button',{name:'Announce something to your class',exact:true}).click()
  const form=page.getByRole('form',{name:'New announcement'});await form.getByLabel('Title',{exact:true}).fill('Weekly learning plan');await form.getByLabel('Announcement',{exact:true}).fill('Read the worked examples before our next meeting.')
  try{await form.getByRole('button',{name:'Post',exact:true}).click();const button=form.getByRole('button',{name:'Saving...'});await expect(button).toBeDisabled();await expect(button.locator('.loading-spinner')).toBeVisible();await capture('instructor-post')}finally{held.release()}
  await expect(form.getByRole('alert')).toContainText('unavailable');await expect(form.getByRole('button',{name:'Post',exact:true})).toBeEnabled();await expect(form.getByLabel('Title',{exact:true})).toHaveValue('Weekly learning plan');expect(calls).toBe(1)

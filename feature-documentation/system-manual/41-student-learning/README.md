@@ -26,7 +26,11 @@ Select **Open** beside a topic to see its **Teaching materials** and **Assessmen
 
 ![The material reader and automatic reading progress](03-material-reader.png)
 
-Materials become readable in the separate dialog immediately while the explicit first-open record saves. Close using **Close material**, **Back**, or Escape to return to the same topic and tab. Browser Back from the material reader returns focus to its Open material button. A recording failure is shown without replacing the readable document with a pending screen. **Document** and **Presentation** remain available. Scroll through **Document** to update the reading bar. Close halfway to keep the percentage reached or close after reaching the end to mark the material **Done**. The course list shows the saved progress, which is also available when the reader reopens or reloads. A short document visible in full counts as done when closed.
+Materials become readable in the separate dialog immediately while the explicit first-open record saves. Close using **Close material**, **Back**, or Escape to return to the same topic and tab. Browser Back from the material reader returns keyboard focus to its **Open material** button on desktop and phone. The focus restore checks the next animation frames because mobile browser history can clear focus just after the first return. A recording failure is shown without replacing the readable document with a pending screen. **Document** and **Presentation** remain available. Scroll through **Document** to update the reading bar. Close halfway to keep the percentage reached or close after reaching the end to mark the material **Done**. The course list shows the saved progress, which is also available when the reader reopens or reloads. A short document visible in full counts as done when closed.
+
+![Student topic after Browser Back, with keyboard focus returned to Open material](03-material-reader-focus-return.png)
+
+![Phone topic after Browser Back, with keyboard focus returned to Open material](03-material-reader-focus-return-phone.png)
 
 The **Assessment** tab displays the questions in one scrollable page. Answer every question and select **Confirm and submit responses** to see **Scores**. **Scores** displays your saved raw score or **Score pending review**, your submitted answers, and any answer feedback for the published version. From the class **Scores** table, select a marked or pending assessment to open its saved attempt. **Close assessment** or Escape returns to the view that opened it. Reload restores the authorized topic and its selected tab, including an open reader. The server resumes an already started session, and unsaved responses are cleared.
 
@@ -41,10 +45,12 @@ Open **Schedule** to see each enrolled block's meeting days, times and room from
 
 ## Practice Assessments
 
-Open a course card on **Practice Assessments**. Choose **Generate your first practice assessment** to begin, or choose **New practice session** if the course has saved sessions. Choose a **Week**, up to six delivered **Teaching materials**, an **Assessment format**, and the **Number of questions** (3–10). Select **Generate practice**. The connected AI provider uses the selected teaching to generate multiple-choice, true-or-false, or identification questions.
+Open a course card on **Practice Assessments**. Choose **Generate your first practice assessment** to begin, or choose **New practice session** if the course has saved sessions. Choose a **Week**, then choose a **Topic** when topics with available materials are listed. Keep **All topics in this week** for the whole week. Select up to six **Teaching materials** individually, or choose **Select all listed materials** when the list has six or fewer. A change of week or topic clears the earlier selection. Choose the **Assessment format** and **Number of questions** (3–10), then select **Generate practice**. The connected AI provider uses the selected teaching for multiple-choice, true-or-false or identification questions.
 
 ![Practice course cards](25-practice-course-cards.png)
-![Week, format, item count and material selection inside a course](22-practice-builder.png)
+![Week, topic, format, item count and material selection inside a course](22-practice-builder.png)
+![A selected topic narrows the available teaching materials in the desktop practice builder](34-practice-topic-scope.png)
+![Week, topic, format and teaching materials in the phone practice builder](35-practice-topic-scope-phone.png)
 
 Answer all questions and select **Save practice attempt**. The system grades against the AI-generated key, including accepted terms for identification. The result shows the score, your answer, the expected answer, and an explanation. Select **View source for question** to open a popover that highlights the verified passage and names its section or file location.
 

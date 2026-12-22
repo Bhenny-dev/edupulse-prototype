@@ -8,7 +8,7 @@ for(const role of ['dean','associate_dean'])test(`${role} reviews the Excel sche
  test.setTimeout(120000)
  await page.emulateMedia({reducedMotion:'reduce'})
  const fixture=await teachingLoadUI(page,role)
- await page.goto('/#/records')
+ await page.goto(role==='associate_dean'?'/#/dashboard':'/#/records')
  await expect(courseLoadInput(page)).toHaveAttribute('accept','.xlsx,.xls,.csv,.tsv,.txt',{timeout:15000})
  await courseLoadInput(page).setInputFiles({name:'CIT-SCHEDULE-First-Semester-S.Y-2026-2027.xlsx',mimeType:xlsxMime,buffer:await teachingLoadXlsx()})
  const modal=page.getByRole('dialog',{name:'Review teaching loads',exact:true})
@@ -35,40 +35,6 @@ for(const role of ['dean','associate_dean'])test(`${role} reviews the Excel sche
  await expect(page.getByRole('button',{name:'Add Course',exact:true})).toHaveCount(0)
  await page.reload();await expect(page.getByLabel('Academic term',{exact:true})).toHaveValue('2025-2026|2nd Semester')
  expect(fixture.commands).toHaveLength(1);expect(fixture.inference).toEqual([])
-})
-
-test('Pulse reads an image-only teaching-load table with OCR and offers a complete review without an AI request',async({page},info)=>{
- test.setTimeout(180000)
- await page.emulateMedia({reducedMotion:'reduce'})
- const fixture=await teachingLoadUI(page)
- await page.goto('/#/records')
- await page.getByRole('button',{name:'Open Pulse assistant'}).click()
- const pulse=page.getByRole('dialog',{name:'Pulse',exact:true})
- await pulse.locator('input[type=file]').setInputFiles({name:'scanned-load.pdf',mimeType:'application/pdf',buffer:Buffer.from(await teachingLoadPdf(true,page))})
- await expect(pulse.getByRole('button',{name:'Remove scanned-load.pdf',exact:true}).or(pulse.getByRole('alert')).first()).toBeVisible({timeout:120000})
- await expect(pulse.getByRole('alert')).toHaveCount(0)
- await expect(pulse.getByRole('button',{name:'Remove scanned-load.pdf',exact:true})).toBeVisible({timeout:120000})
- await expect(pulse).toContainText('teaching load, 1 class')
- await pulse.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill('Extract the teaching loads')
- await pulse.getByRole('button',{name:'Send',exact:true}).click()
- await pulse.getByRole('button',{name:'Review extracted course loads'}).click()
- const modal=page.getByRole('dialog',{name:'Review teaching loads',exact:true})
- await expect(modal).toContainText('OCR was used')
- await expect(modal).toContainText(/IT\s*102\s*A/)
- await expect(modal.locator('.load-import-facts>div').filter({has:page.getByText('Computed hours / week',{exact:true})})).toContainText('5')
- await expect(modal.getByLabel('Block section',{exact:true})).toHaveCount(0)
- await expect(modal.getByRole('combobox',{name:'Course',exact:true})).toBeVisible()
- if(info.project.name==='mobile'){
-  const dialogBox=await modal.boundingBox()
-  expect(dialogBox!.height).toBeGreaterThanOrEqual(page.viewportSize()!.height-2)
- }
- await modal.getByRole('combobox',{name:'Course',exact:true}).scrollIntoViewIfNeeded()
- const box=await modal.getByRole('combobox',{name:'Course',exact:true}).boundingBox()
- expect(box!.y).toBeGreaterThanOrEqual(0);expect(box!.y+box!.height).toBeLessThanOrEqual(page.viewportSize()!.height)
- await page.screenshot({path:`.data/course-load-intake/ocr-${info.project.name}.png`,fullPage:false})
- expect(fixture.commands).toHaveLength(0);expect(fixture.inference).toEqual([])
- await modal.getByRole('button',{name:'Close',exact:true}).click()
- await expect(pulse).toBeVisible()
 })
 
 test('a PDF course load is refused in favour of the Excel schedule, and nothing is read or saved',async({page})=>{
@@ -101,7 +67,7 @@ test('a subject missing from the recorded courses is added as a new course when 
 
 test('a lost confirmation stays visible and retry retrieves the same batch receipt',async({page})=>{
  const fixture=await teachingLoadUI(page,'associate_dean',true)
- await page.goto('/#/records')
+ await page.goto('/#/dashboard')
  await courseLoadInput(page).setInputFiles({name:'schedule-First-Semester-2026-2027.xlsx',mimeType:xlsxMime,buffer:await teachingLoadXlsx()})
  const review=page.getByRole('dialog',{name:'Review teaching loads',exact:true})
  const confirm=review.getByRole('button',{name:'Confirm selected loads'})

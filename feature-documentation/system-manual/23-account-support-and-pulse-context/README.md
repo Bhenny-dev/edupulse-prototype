@@ -12,7 +12,7 @@ Sign in as the verified System Admin. Open **Switch View** in the top bar, or **
 
 ![Year and student-number filters narrow the sample results](02-filtered-account.png)
 
-Choose a person's row to open their academic view. The top-bar account menu identifies the selected person and role. There is no bottom support indicator or return shortcut. To change views or return to the console, open **Account menu > Switch view** and select **System Admin** or another role. The admin's Google sign-in, AI provider connection, private conversations and knowledge library remain with the admin. Academic reads and permitted saves use the selected account's access rules and changes are attributed to the admin. Switching views discards responses belonging to the previous view and uses a separate pending-workspace cache.
+Choose a person's row to open their academic view. The top-bar account menu identifies the selected person and role. There is no bottom support indicator or return shortcut. To change views or return to the console, open **Account menu > Switch view** and select **System Admin** or another role. The admin's Google sign-in, AI provider connection, private conversations and knowledge library remain with the admin. An open Admin-owned Pulse thread can continue in the same tab across a selected-account view switch; its transcript remains private to the Admin. Each new academic read or permitted save still uses the selected account's current access rules and changes are attributed to the admin. A support switch discards pending academic responses for the prior view, refreshes through a separate pending-workspace cache, and turns any action card prepared in the prior view into a non-actionable note. The account-scope regression releases an old instructor read after a second instructor's records appear and verifies the first course stays hidden.
 
 ![Sample Admin · Student Home with Join Class](03-selected-student-view.png)
 
@@ -62,7 +62,7 @@ At the 8 November hosted audit there were 288 enrollments, 96 draft items, six c
 
 Named-person questions first check registered profiles under existing directory permissions. Replies include only accessible name, student number, year, department and program, with bounded matching lists; they do not publish account credentials or search the Internet using retrieved private record content. Course-context replies include the recorded instructor name. A public-person question with no authorized directory match can continue to public research without claiming an EduPulse account exists.
 
-Connected-provider and on-device inference use the same authorized context and research boundaries. On-device handoffs are labelled as client-reported prior outcomes; they are not verified business actions. If the online context service is unavailable, local conversation can continue with a clear limitation and without inventing account records. Source details label record evidence as **Authorized account records**, separately from **Your library** and **Public web research**. Losing the admin session or role closes account selection and clears the selected subject.
+Connected-provider generation uses the same authorized context and research boundaries as system chat. Conversation handoffs are saved and read on the server under owner/thread/subject scope; they are not verified business actions. If context retrieval is unavailable, the answer reports the limitation rather than inventing account records. Source details label record evidence as **Authorized account records**, separately from **Your library** and **Public web research**. Losing the admin session or role closes account selection and clears the selected subject.
 
 ## Keep keyboard control after a buddy handoff
 
@@ -77,6 +77,8 @@ Named staff test accounts and their corrected role assignments are documented in
 ## Reload the selected account without returning to Dashboard
 
 A browser refresh keeps the current URL, including its page and tab query, and restores the selected person after fresh authorization. The role and person's identifier are tab-local hints; the application verifies the admin session and resolves the selected account again before opening its records. The account menu still identifies that person; reloading does not add a bottom indicator. Reload does not choose another account, enter a support session again, generate content, publish, or record student work.
+
+An academic snapshot can be reused for up to five minutes only when its authenticated actor, verified person, selected role and projection scope match. Earlier snapshots that did not identify the selected person are discarded. A cached snapshot speeds display only; every new read and permitted save still uses the current server authorization. Academic records stay hidden while the admin session or selected person is being verified.
 
 ![Selected student remains on Assessments after reload](10-reload-student.png)
 

@@ -5,7 +5,7 @@ import { courseInput,courseOutput } from '../server/contracts.js'
 import { buildCourseInput } from '../src/utils/courseInput.js'
 import { draftCoursewareAgents,draftCoursewareStep,assembleCourseware } from '../src/lib/rag/courseware.js'
 import { mergeGeneratedWeek } from '../src/utils/contentUpdates.js'
-import { loopLesson,loopDiscussion,outlineCoursewareSyllabus } from './outline-courseware-data.js'
+import { loopLesson,loopMaterialFor,loopDiscussion,outlineCoursewareSyllabus } from './outline-courseware-data.js'
 const input=buildCourseInput(outlineCoursewareSyllabus,5,'Only from the syllabus. Preserve the planned discussion.')
 const abort=()=>AbortSignal.timeout(10000)
 
@@ -44,9 +44,10 @@ test('complete topic groups are assembled into one substantive lesson and discus
   const requested:any[]=[]
   const result=await draftCoursewareAgents(input,abort(),{provider:'controlled fixture',search:async()=>({evidence:[]}),generate:async(_system,prompt)=>{
     const part=JSON.parse(prompt);requested.push(part)
-    return JSON.stringify(part.generationStep==='activity'?{activity:loopDiscussion}:{material:loopLesson})
+    return JSON.stringify(part.generationStep==='activity'?{activity:loopDiscussion}:{material:loopMaterialFor(part.topics)})
   }})
   assert.equal(requested.length,6);assert.equal(result.content.assessment,undefined)
+  assert.deepEqual(requested.filter(part=>part.generationStep!=='activity').map(part=>part.topics),input.topics.map(topic=>[topic]))
   assert.ok(result.content.material.sections.map(section=>section.body).join(' ').split(/\s+/).length>600)
   assert.ok(result.content.activity);assert.equal(result.content.material.sections.filter(section=>section.heading==='References').length,1)
   assert.equal(result.reviews.material!.coverage.items.filter(item=>item.kind==='topic').length,5)

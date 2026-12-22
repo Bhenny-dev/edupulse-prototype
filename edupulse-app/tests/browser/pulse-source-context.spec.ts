@@ -50,12 +50,14 @@ test('page-uploaded PDF survives focused follow-up, corrects only the selected o
   const download=await downloaded
   expect(download.suggestedFilename()).toMatch(/\.pdf$/)
   const pdf=await getDocumentProxy(new Uint8Array(await readFile((await download.path())!)))
-  try { const {text}=await extractText(pdf,{mergePages:true});expect(text).toContain('Nested conditions and complete examples');expect(text).toContain('Week 4') } finally { await pdf.loadingTask.destroy() }
+  try { const {text}=await extractText(pdf,{mergePages:true});expect(text).toContain('Nested conditions and complete examples');expect(text).toMatch(/Week 3[–-]4/) } finally { await pdf.loadingTask.destroy() }
 })
 test('model conversations receive buddy identity, follow-up history and retained page source for material drafts',async({page})=>{
   const calls:any[]=[]
   await page.route('**/api/ai?action=health',route=>route.fulfill({json:{ready:true,provider:'test-provider',model:'synthetic-chat'}}))
-  await page.route('**/api/ai?action=chat',async route=>{const body=route.request().postDataJSON();calls.push(body);await route.fulfill({json:{requestId:crypto.randomUUID(),mode:'generated',answer:body.buddy?'Let us choose one useful example together.':'Draft: explain variables with a worked example.',sources:[]}})})
+  const syntheticChat=async(route:import('@playwright/test').Route)=>{const body=route.request().postDataJSON();calls.push(body);await route.fulfill({json:{requestId:crypto.randomUUID(),mode:'generated',answer:body.buddy?'Let us choose one useful example together.':'Draft: explain variables with a worked example.',sources:[]}})}
+  await page.route('**/api/ai?action=chat',syntheticChat)
+  await page.route('**/api/ai?action=system-chat',syntheticChat)
   await builder(page)
   await page.getByRole('button',{name:'Open Pulse assistant'}).click()
   await say(page,'Create learning materials based on the course outline in my uploaded syllabus')

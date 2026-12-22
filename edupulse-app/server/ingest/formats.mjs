@@ -326,7 +326,7 @@ export async function extractDocument(bytes, fileName) {
   }
   if (text.length > LIMITS.characters) throw new ExtractionError('TEXT_LIMIT', 'The extracted text exceeds 400,000 characters. Split the document into smaller files.')
   const zip = 'zip' in type && type.zip ? { entries: type.zip.entries, uncompressed: type.zip.uncompressed } : null
-  // Plain text that keeps [[Page n]] markers (OCR output or a reviewed extraction) still reports its pages.
+  // Plain text that keeps [[Page n]] markers still reports its pages.
   const marked = !pages && (type.kind === 'text' || type.kind === 'markdown') && /^\[\[Page \d{1,4}\]\][ \t]*\r?$/m.test(text) ? text.split(/^\[\[Page \d{1,4}\]\][ \t]*\r?$/m).slice(1) : null
   return { kind: type.kind, mime: type.mime, text, pageTexts: (pages?.map(p => p.text) || marked || []).map(page => page.trim().length), meta, zip }
 }

@@ -11,7 +11,7 @@ test('Excel review uses the printed course code and lets staff keep ready rows',
   ['IT 102','Programming foundations','7:30 - 10:00','TTH','A310','BLOCK A-1',3,5],
   ['INSTRUCTOR 1'],['IT 102','Programming foundations','7:30 - 10:00','MW','A310','BLOCK B-1',3,5],
  ]}]))
- await page.goto('/#/records')
+ await page.goto('/#/dashboard')
  await page.locator('label.dean-upload',{hasText:'Upload course load'}).locator('input[type=file]').setInputFiles({name:'CIT-SCHEDULE-First-Semester-S.Y-2026-2027.xlsx',mimeType:xlsxMime,buffer})
  const review=page.getByRole('dialog',{name:'Review teaching loads',exact:true})
  await expect(review.getByRole('combobox',{name:'Course',exact:true}).first()).toHaveValue('IT 102')
@@ -31,7 +31,7 @@ test('Excel review uses the printed course code and lets staff keep ready rows',
 })
 test('Excel review keeps source columns, explicit mapping and term filters',async({page})=>{
  const fixture=await teachingLoadUI(page)
- await page.goto('/#/records');await expect(page.locator('footer')).toHaveCount(0);await expect(page.locator('.page-header').getByLabel('Academic term',{exact:true})).toBeVisible()
+ await page.goto('/#/dashboard');await expect(page.locator('footer')).toHaveCount(0);await expect(page.locator('.page-header').getByLabel('Academic term',{exact:true})).toBeVisible()
  await page.locator('label.dean-upload',{hasText:'Upload course load'}).locator('input[type=file]').setInputFiles({name:'CIT-SCHEDULE-First-Semester-S.Y-2026-2027.xlsx',mimeType:xlsxMime,buffer:await teachingLoadXlsx()})
  const review=page.getByRole('dialog',{name:'Review teaching loads',exact:true})
  await expect(review).toBeVisible();await review.getByText('TTh',{exact:true}).first().click();await expect(review.getByRole('checkbox',{name:'Tuesday T',exact:true})).toBeChecked();await expect(review.getByRole('checkbox',{name:'Thursday Th',exact:true})).toBeChecked();await expect(review.getByRole('checkbox',{name:/Sunday/})).toHaveCount(0)

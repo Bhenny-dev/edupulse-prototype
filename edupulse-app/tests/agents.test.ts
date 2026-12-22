@@ -13,7 +13,7 @@ import type { AgentDeps, Evidence } from '../src/lib/rag/types.js'
 const student: Identity = { id: '33333333-3333-4333-8333-333333333333', role: 'student', token: 'test-token', local: false }
 const instructor: Identity = { id: 'test-instructor', role: 'instructor', local: true }
 const signal = () => AbortSignal.timeout(10000)
-const guide: Evidence = { id: 'g1', documentId: 'g1', title: 'Courseware policy', text: 'Courseware must be checked by the instructor before publishing.', page: null, section: null, flagged: false, origin: 'private', method: 'hybrid', similarity: 0.6, rrf: 0.03, relevance: null, query: '' }
+const guide: Evidence = { id: 'g1', documentId: 'g1', title: 'Courseware policy', text: 'Courseware must be checked by the instructor before publishing.', page: null, section: null, flagged: false, origin: 'private', method: 'keyword', rrf: 0.03, relevance: null, query: '' }
 
 test('model permission failures remain actionable even when the library supplies relevant evidence', async () => {
   for (const code of ['MODEL_NOT_AVAILABLE', 'PROVIDER_WORKSPACE_REQUIRED', 'PROVIDER_CREDITS', 'PROMPT_TOO_LONG', 'MODEL_TOKEN_LIMIT']) {

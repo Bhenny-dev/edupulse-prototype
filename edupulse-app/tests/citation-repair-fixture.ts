@@ -1,11 +1,13 @@
 ﻿import {expect,type Page} from '@playwright/test'
 import {createHash} from 'node:crypto'
-import {retainedSourcesUI} from './retained-sources-fixture'
+import {openRetainedSources,retainedSourcesUI} from './retained-sources-fixture'
 import {referenceSnapshotToken} from '../src/lib/rag/syllabusReferences'
 export async function citationRepairUI(page:Page){
  const fixture=await retainedSourcesUI(page,false)
  const reference={kind:'book',title:'Anderson, David R., et. al. (1019). An introduction to management science: Quantitative approaches to decision making',url:'',authors:'',year:'',publisher:''}
- fixture.setWorkspace({syllabi:[{...fixture.syllabus,books:[{...reference,title:reference.title.replace(/ making$/,'')},{title:'making'}],onlineReferences:[]}],content:{},registrations:[]})
+ const workspace=fixture.getWorkspace() as any
+ const syllabus={...fixture.syllabus,books:[{...reference,title:reference.title.replace(/ making$/,'')},{title:'making'}],onlineReferences:[]}
+ fixture.setWorkspace({...workspace,syllabi:workspace.syllabi.map((item:any)=>item.id===syllabus.id?syllabus:item)})
  await page.route('**/api/ai?action=syllabus-sources',async route=>{
   const body=route.request().postDataJSON()
   if(body.operation!=='read')return route.fallback()
@@ -14,8 +16,7 @@ export async function citationRepairUI(page:Page){
   // The list route reads the same fixture snapshots; immutable-byte behavior is covered natively.
   return route.fulfill({json:{sources:[{reference:ref,key:fixture.snapshots.at(-1).reference_key,status:'retained',metadataOnly:true,snapshot:{...fixture.snapshots.at(-1),versions:1},message:'The original year 1019 differs from the catalog year 2019. Verify the edition.'}]}})
  })
- await page.goto('/#/courseware?course=retained-course')
- const panel=page.locator('.syllabus-sources');await panel.locator('summary').first().click()
+ const {panel}=await openRetainedSources(page,fixture.syllabus.id)
  await expect(panel.getByText('Syllabus sources (1)',{exact:true})).toBeVisible()
  await expect(panel.getByText('making',{exact:true})).toHaveCount(0)
  await panel.getByRole('button',{name:'Search and read sources',exact:true}).click()

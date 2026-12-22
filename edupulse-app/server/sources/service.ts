@@ -28,7 +28,7 @@ async function retain(identity:Identity,reference:SourceReference,bytes:Uint8Arr
  const extracted=parsed||(await sandboxedExtract(bytes,name,signal)).extracted
  signal.throwIfAborted()
  const clean=cleanText(extracted.text).text,quality=evaluateQuality(clean)
- if(clean.length<80||quality.grade==='unusable')throw new ApiError(422,'SOURCE_UNREADABLE','No usable source text was found. A scanned or protected book needs a readable text-layer copy or OCR before it can support citations.')
+ if(clean.length<80||quality.grade==='unusable')throw new ApiError(422,'SOURCE_UNREADABLE','No usable source text was found. A scanned or protected book needs a searchable text-layer copy or manually supplied text before it can support citations.')
  const truncated=clean.length>SOURCE_TEXT,text=clean.slice(0,SOURCE_TEXT)
  const parsedCitation=parseCitation(reference.title),detected=extractedReference(extracted,name,url)
  const citation:SourceReference={...reference,title:parsedCitation.title===reference.url?detected.title:parsedCitation.title||reference.title,authors:reference.authors||parsedCitation.authors||detected.authors,year:reference.year||parsedCitation.year||detected.year,publisher:reference.publisher||parsedCitation.publisher||detected.publisher}
@@ -39,7 +39,7 @@ async function retain(identity:Identity,reference:SourceReference,bytes:Uint8Arr
 const fileExtension=(mime:string)=>mime==='application/pdf'?'pdf':mime.includes('wordprocessingml')?'docx':mime.includes('html')?'html':'txt'
 function decodeUpload(base64:string){const bytes=Buffer.from(base64,'base64');if(bytes.toString('base64')!==base64)throw new ApiError(400,'SOURCE_FORMAT','The uploaded file encoding is invalid.');return bytes}
 
-/** Keep the bytes that produced a reviewed library extract, including client-reviewed OCR. */
+/** Keep the bytes that produced a reviewed, searchable library extract. */
 export async function retainLibraryOriginal(identity:Identity,input:{title:string;fileName?:string;text:string;original:string},signal:AbortSignal){
  if(!['admin','instructor'].includes(identity.role))throw new ApiError(403,'FORBIDDEN','This account cannot archive original library files.')
  if(!input.fileName)throw new ApiError(400,'SOURCE_FORMAT','An original file name is required.')
@@ -84,7 +84,7 @@ export async function executeSources(identity:Identity,body:unknown,signal:Abort
   const snapshot=await readSnapshot(identity,command.id)
   if(catalogSnapshot(snapshot))throw new ApiError(422,'SOURCE_METADATA_ONLY','Catalog and search listings cannot be indexed as teaching content. Attach a readable source instead.')
   const report=await ingest(identity,{title:snapshot.reference.title.slice(0,160),text:snapshot.text,sourceType:snapshot.mime==='application/pdf'?'pdf':snapshot.mime.includes('wordprocessingml')?'docx':snapshot.mime.includes('html')?'html':'text',fileName:snapshot.name,course:command.course,source:{id:snapshot.id,sha256:snapshot.sha256,readAt:snapshot.created_at,reference:snapshot.reference,truncated:snapshot.truncated,url:snapshot.url}},signal)
-  return {indexed:true,documentId:report.id,duplicate:report.duplicate,chunks:report.chunks,embeddingModel:report.embeddingModel}
+  return {indexed:true,documentId:report.id,duplicate:report.duplicate,chunks:report.chunks,searchMode:report.searchMode}
  }
  if(command.operation==='import-file'||command.operation==='import-link'){
   const url=command.operation==='import-link'?sourceUrl(command.url).href:''
@@ -103,7 +103,7 @@ export async function executeSources(identity:Identity,body:unknown,signal:Abort
   for(const id of [...new Set(command.ids)]){
    const snapshot=await readSnapshot(identity,id)
    if(catalogSnapshot(snapshot))continue
-   for(const chunk of await chunkDocument(snapshot.reference.title,snapshot.text)){
+   for(const chunk of await chunkDocument(snapshot.text)){
     const exactIndex=chunk.text.toLowerCase().indexOf(command.text.toLowerCase()),exact=exactIndex>=0
     const score=exact?1:lexicalRelevance(command.text,chunk.text)
     const sentences=[...chunk.text.matchAll(/[^.!?\n]+(?:[.!?]+|$)/g)].map(match=>({start:match.index,end:match.index!+match[0].length,score:lexicalRelevance(command.text,match[0])})).sort((a,b)=>b.score-a.score)
@@ -111,7 +111,7 @@ export async function executeSources(identity:Identity,body:unknown,signal:Abort
     if(score>=0.12)matches.push({id:snapshot.id,title:snapshot.reference.title,text:chunk.text,page:chunk.page,section:chunk.section,score,exact,highlight,sha256:snapshot.sha256,readAt:snapshot.created_at,truncated:snapshot.truncated})
    }
   }
-  return {matches:matches.sort((a,b)=>b.score-a.score).slice(0,3),message:'Passages are retrieved from your retained copies. Similarity indicates a possible basis, not proof that every generated claim is supported.'}
+  return {matches:matches.sort((a,b)=>b.score-a.score).slice(0,3),message:'Passages are selected from your retained copies by text overlap. A match is possible source context, not proof that every generated claim is supported.'}
  }
  if(command.operation==='review'){const {base64:_base64,...snapshot}=await readSnapshot(identity,command.id);return snapshot}
  if(command.operation==='remove'){
@@ -162,8 +162,8 @@ export async function retainedSourceEvidence(identity:Identity,refs:SourceRefere
  for(const source of manifest){
   if(!source.snapshot||source.metadataOnly)continue
   const snapshot=await readSnapshot(identity,source.snapshot.id)
-  const chunks=(await chunkDocument(snapshot.reference.title,snapshot.text)).map(chunk=>({chunk,score:lexicalRelevance(focus,chunk.text)})).filter(row=>row.score>=0.12).sort((a,b)=>b.score-a.score).slice(0,3)
-  for(const {chunk,score} of chunks)evidence.push({id:`retained:${snapshot.id}:${chunk.index}`,documentId:snapshot.id,title:snapshot.reference.title,text:chunk.text,page:chunk.page,section:chunk.section,flagged:chunk.flagged,origin:'private',method:'provided',url:snapshot.url||undefined,similarity:null,rrf:score,relevance:null,query:focus,retained:{id:snapshot.id,sha256:snapshot.sha256,readAt:snapshot.created_at,reference:snapshot.reference,truncated:snapshot.truncated}})
+  const chunks=(await chunkDocument(snapshot.text)).map(chunk=>({chunk,score:lexicalRelevance(focus,chunk.text)})).filter(row=>row.score>=0.12).sort((a,b)=>b.score-a.score).slice(0,3)
+  for(const {chunk,score} of chunks)evidence.push({id:`retained:${snapshot.id}:${chunk.index}`,documentId:snapshot.id,title:snapshot.reference.title,text:chunk.text,page:chunk.page,section:chunk.section,flagged:chunk.flagged,origin:'private',method:'provided',url:snapshot.url||undefined,rrf:score,relevance:null,query:focus,retained:{id:snapshot.id,sha256:snapshot.sha256,readAt:snapshot.created_at,reference:snapshot.reference,truncated:snapshot.truncated}})
  }
  return {evidence:evidence.sort((a,b)=>b.rrf-a.rrf).slice(0,12),warning:manifest.some(source=>!source.snapshot||source.metadataOnly)?'Some syllabus references have no retained teaching text or are catalog/search listings. Those entries are listed separately and were not used as evidence.':undefined}
 }

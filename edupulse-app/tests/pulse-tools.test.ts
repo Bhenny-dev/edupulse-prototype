@@ -51,6 +51,15 @@ test('conversational redirects route to the builder and typed plans reject arbit
     'Can you cite 10 of his most valuable contributions?',
     'Who do you mean? Please give a name so I can check the accessible EduPulse records first.',
   ])
+  const roleCorrection=conversationWindow([
+    {role:'user',content:'open me the instructors dashboard'},
+    {role:'assistant',content:'Choose instructor account.'},
+  ],14000,"no, not mine, the dean's")
+  assert.deepEqual(roleCorrection.history.map(turn=>turn.content),[
+    'open me the instructors dashboard',
+    'Choose instructor account.',
+  ])
+  assert.equal(pageFor("no, not mine, the dean's",'admin',{canSwitchRoles:true,history:roleCorrection.history})?.viewRole,'dean')
   // A short "this" instruction continues the previous turn instead of becoming a
   // context-free request once the relevance window is applied.
   const continued=conversationWindow([
@@ -60,7 +69,7 @@ test('conversational redirects route to the builder and typed plans reject arbit
   assert.deepEqual(continued.history.map(turn=>turn.content),[
     'Create learning materials based on the course outline in my uploaded syllabus',
     'Draft: explain variables with a worked example.',
-  ])
+  ],'a deictic material-generation follow-up keeps its source request in bounded history')
   // A longer follow-up ("explain ... a little more") also keeps the prior exchange.
   const elaborated=conversationWindow([
     {role:'user',content:'How do you decide which example helps me?'},
@@ -69,7 +78,7 @@ test('conversational redirects route to the builder and typed plans reject arbit
   assert.deepEqual(elaborated.history.map(turn=>turn.content),[
     'How do you decide which example helps me?',
     'Let us choose one useful example together.',
-  ])
+  ],'an elaboration request keeps the assistant response it refers to')
 })
 test('a week of courseware is a courseware card, not a syllabus field draft',()=>{
   const catalog=[{code:'IT 102',title:'Computer Programming 1',description:'',outcomes:[],yearLevel:1,syllabus:null,yours:true}]

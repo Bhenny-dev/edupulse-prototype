@@ -36,7 +36,7 @@ const DEAN_HEADERS = {
 }
 import './academic.css'
 
-const TITLES = { instructors:'Instructors', students:'Students', performance: 'Performance', monitoring: 'Student Monitoring', monitor: 'Syllabi & Delivery', courses: 'Course Loading', records: 'Academic Records', courseware: 'Published Courseware', assessment: 'Assessments' }
+const TITLES = { instructors:'Instructors', students:'Students', performance: 'Performance', monitoring: 'Student Monitoring', monitor: 'Syllabi & Delivery', courses: 'Course Loading', records: 'Academic Records', 'academic-records': 'Records', courseware: 'Published Courseware', assessment: 'Assessments' }
 
 // Live sections share the account-scoped RLS projection. Missing live records
 // never fall back to the separate preview persona's sample scores. The account
@@ -76,18 +76,25 @@ export default function AcademicPortal({ view, classModal = false, onCloseClass 
     setPageParams(next,{replace:true,state})
   }
   useEffect(()=>{
-    if(!classModal||selected||busy||!readerOpener.current)return
+    if(!classModal||selected?.id||busy||!readerOpener.current)return
     const {element,id}=readerOpener.current
     const selector = `[data-student-open="${CSS.escape(id)}"]`
     const deadline = performance.now() + 1000
+    let attempts = 0
     let frame
     const restore = () => {
       // The class and topic can both contain a shortcut to the same item.
       // Restore focus in the current layer after the reader has left the stack.
       const layer = [...document.querySelectorAll('.overlay-backdrop')].at(-1)
       const opener = layer?.contains(element) ? element : layer?.querySelector(selector)
-      opener?.focus({ preventScroll: true })
-      if (document.activeElement !== opener && performance.now() < deadline) frame = requestAnimationFrame(restore)
+      if (!opener) return
+      const active = document.activeElement
+      // Mobile browser history can clear focus just after the first animation
+      // frame, after React has already restored the opener. Check two more
+      // frames and reclaim focus only if the browser left it on the document.
+      if (attempts === 0 || active === document.body) opener.focus({ preventScroll: true })
+      attempts += 1
+      if (attempts < 3 || document.activeElement === document.body && performance.now() < deadline) frame = requestAnimationFrame(restore)
     }
     frame=requestAnimationFrame(restore)
     return ()=>cancelAnimationFrame(frame)
@@ -179,7 +186,9 @@ export default function AcademicPortal({ view, classModal = false, onCloseClass 
     title={assessment&&!selected.content?.fileAssessment?assessmentTitle(selected.content?.questions):selected.title}
     label={assessment?selected.title:undefined}
     subtitle={`${data.courses.find(course=>course.id===selected.course_id)?.course_code||'Course'} / Week ${selected.week} · ${assessment?selected.title:selected.content?.submissionOnly?'Submission bin':'Teaching material'}`}
-    closeLabel={assessment?'Close assessment':'Close material'} onClose={closeReader} bodyClassName="reader-page-body"
+    closeLabel={assessment?'Close assessment':'Close material'} onClose={closeReader}
+    returnFocusKey={classModal && selected ? `student-item-${selected.id}` : undefined}
+    bodyClassName="reader-page-body"
     className={assessment?'student-assessment-reader':'material-scroll-reader'}>
     <div id="opened-publication">
       {error&&<p role="alert" className="connected-pulse-warning">{error}</p>}
@@ -211,16 +220,17 @@ export default function AcademicPortal({ view, classModal = false, onCloseClass 
     </PageModal>
   }
   if(oldAssessment)return <Navigate replace to={studentClassPath(oldAssessment.course_id,{item:oldAssessment.id,studentTab:'stream'})}/>
-  return <div className={`container academic-portal${isStudent?' student-learning':''}${staff&&view==='records'?' dean-course-home':''}`} aria-busy={loading || busy} data-pulse-target={title} data-pulse-zone={staff&&view==='monitor'?'monitor':deanPage?'records':view === 'performance' ? 'performance' : view === 'courseware' ? 'courseware' : view === 'monitor' ? 'monitor' : view === 'records' ? 'records' : view === 'courses' ? 'course-loading' : view === 'monitoring' ? 'performance' : undefined}>
-    <div className="page-header"><div className={deanPage?'dean-page-title':undefined}>{deanPage&&<GlassIcon icon={DEAN_HEADERS[view][0]} color={DEAN_HEADERS[view][1]} size="lg"/>}<div><h1>{title}</h1><p className="text-sm text-muted">{preview?'Preview sample records':deanPage?DEAN_HEADERS[view][2]:practicePage?'Choose a course to practise and track your progress':isStudent?'Your courses, learning activities and personal results':'Account records · Instructor-confirmed EduSuite exports · No institutional grade computations'}</p></div></div><div className="academic-actions academic-header-actions">{(deanPage||isStudent)&&<LoadTermFilter data={allData}/>}{!preview&&<AcademicSyncStatus/>}{deanPage&&view==='students'&&<Link className="btn btn-secondary btn-sm" to={`/records?${new URLSearchParams({ term })}`}>Course class lists</Link>}{user?.role==='dean'&&view==='students'&&<Link className="btn btn-secondary btn-sm" to={`/performance?${new URLSearchParams({ term })}`}>View student performance</Link>}</div></div>
+  return <div className={`container academic-portal${isStudent?' student-learning':''}${staff&&view==='records'?' dean-course-home':''}`} aria-busy={loading || busy} data-pulse-target={title} data-pulse-zone={staff&&view==='monitor'?'monitor':deanPage?'records':view === 'performance' ? 'performance' : view === 'courseware' ? 'courseware' : view === 'monitor' ? 'monitor' : view === 'records' || view === 'academic-records' ? 'records' : view === 'courses' ? 'course-loading' : view === 'monitoring' ? 'performance' : undefined}>
+    <div className="page-header"><div className={deanPage?'dean-page-title':undefined}>{deanPage&&<GlassIcon icon={DEAN_HEADERS[view][0]} color={DEAN_HEADERS[view][1]} size="lg"/>}<div><h1>{title}</h1><p className="text-sm text-muted">{preview?'Preview sample records':deanPage?DEAN_HEADERS[view][2]:view==='academic-records'?'Manage confirmed course records, imports, templates, history and block corrections.':practicePage?'Choose a course to practise and track your progress':isStudent?'Your courses, learning activities and personal results':'Account records · Instructor-confirmed EduSuite exports · No institutional grade computations'}</p></div></div><div className="academic-actions academic-header-actions">{(deanPage||isStudent)&&<LoadTermFilter data={allData}/>}{!preview&&<AcademicSyncStatus/>}{user?.role==='associate_dean'&&['courses','academic-records'].includes(view)&&<><Link className="btn btn-secondary btn-sm" to="/records?tab=import">File Import</Link><Link className="btn btn-secondary btn-sm" to={`/students?${new URLSearchParams({ term })}`}>Student directory</Link></>}{deanPage&&view==='students'&&<Link className="btn btn-secondary btn-sm" to={`/records?${new URLSearchParams({ term })}`}>Course class lists</Link>}{user?.role==='dean'&&view==='students'&&<Link className="btn btn-secondary btn-sm" to={`/performance?${new URLSearchParams({ term })}`}>View student performance</Link>}</div></div>
     {!deanPage&&!isStudent&&<LoadTermFilter data={allData}/>}
     {((error && !selected) || loadError) && <div role="alert" className="connected-pulse-warning">{error || loadError}</div>}
     {loading && !loaded && <section className="academic-loading" aria-label="Loading academic records"><p role="status" className="text-sm text-muted mb-16">Loading authorized academic records…</p><div aria-hidden="true"><div className="kpi-grid mb-24">{Array.from({ length: user?.role === 'associate_dean' ? 3 : 4 }, (_, index) => <SkeletonKPI key={index} />)}</div><SkeletonTable rows={4} cols={4} /></div></section>}
     {busy && <p role="status" className="text-sm text-muted mb-16"><Spinner /> Saving your request…</p>}
     {(loaded || (!loading && !loadError)) && <>
-      {!deanPage && !loadError && !data.courses.length && !data.assignedCourses?.length && <div className="empty-state" role="status"><h2>No authorized academic records yet</h2><p>Instructors register confirmed class lists, activate an approved syllabus, review courseware and publish it. Students need a matching account email in the registered class list. Saved workspaces synchronize automatically.</p></div>}
+      {!deanPage && view!=='academic-records' && !loadError && !data.courses.length && !data.assignedCourses?.length && <div className="empty-state" role="status"><h2>No authorized academic records yet</h2><p>Instructors register confirmed class lists, activate an approved syllabus, review courseware and publish it. Students need a matching account email in the registered class list. Saved workspaces synchronize automatically.</p></div>}
       {view==='monitoring'&&user?.role==='instructor'?<InstructorMonitoring data={data} readOnly={!writable}/>:['performance', 'monitoring'].includes(view) && user?.role !== 'associate_dean' && <AcademicPerformance data={data} role={user?.role} monitoring={view === 'monitoring'} />}
       {view==='monitor'?<MonitorOverview data={data} term={term}/>:deanPage?<DeanRecords data={allData} view={view}/>:['records', 'courses'].includes(view) && <AcademicManagement data={data} role={user?.role} view={view} />}
+      {view==='academic-records'&&<AcademicManagement data={data} role={user?.role} view="records"/>}
       {practicePage?<StudentPractice key={user.id} data={data} adminTest={adminTest}/>:['courseware', 'assessment'].includes(view) && <AcademicLibrary data={data} assessments={view === 'assessment'} onOpen={open} busy={busy} />}
       {isStudent&&!practicePage&&loaded&&itemId&&!selected&&!linkedAnnouncement&&<p role="alert">This item is unavailable in your class.</p>}
       {reader}

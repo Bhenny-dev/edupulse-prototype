@@ -8,8 +8,8 @@ import type { AgentName, AgentStep, Verification } from './types.js'
 export const AGENTS: Record<AgentName, { title: string; task: string; goal: string; color: string }> = {
   Guardian: { title: 'Appropriate-use officer', task: 'Checks every request against EduPulse use rules before any other agent works', goal: 'No request that breaks a use rule reaches the other agents', color: '#475569' },
   Planner: { title: 'Task router', task: 'Classifies the request and plans the searches', goal: 'Every permitted request gets a task and a search plan', color: '#4f46e5' },
-  Researcher: { title: 'Evidence finder', task: 'Runs hybrid vector and keyword search for each planned query', goal: 'Candidate passages found for the request', color: '#0369a1' },
-  Ranker: { title: 'Evidence judge', task: 'Reranks candidates with a cross-encoder and keeps relevant, diverse passages', goal: 'Relevant evidence selected; otherwise stop without guessing', color: '#0f766e' },
+  Researcher: { title: 'Evidence finder', task: 'Runs account-scoped keyword search for each planned query', goal: 'Candidate passages found for the request', color: '#0369a1' },
+  Ranker: { title: 'Evidence judge', task: 'Ranks keyword matches and keeps relevant, diverse passages', goal: 'Relevant evidence selected; otherwise stop without guessing', color: '#0f766e' },
   Comparator: { title: 'Alignment analyst', task: 'Aligns the statements of two selected documents', goal: 'Both documents aligned with a coverage measure', color: '#7e22ce' },
   Writer: { title: 'Drafter', task: 'Writes the answer or draft from the evidence with citations', goal: 'A model-written answer or draft is produced', color: '#1d4ed8' },
   Verifier: { title: 'Fact checker', task: 'Checks every claim against its cited sources and counts corroboration', goal: 'Every claim shown to the user is supported', color: '#15803d' },

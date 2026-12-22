@@ -45,7 +45,7 @@ export default function UploadExistingSyllabus({ onExtract, onCancel, compact, f
       const result = await parseSyllabusFile(f, setProgress)
       setParsed(result)
     } catch (err) {
-      setError('Failed to read the syllabus. Choose a valid DOCX or PDF with readable text, or a clear scan of up to 60 pages.')
+      setError('Failed to read the syllabus. Choose a valid DOCX or a searchable PDF with selectable text.')
       setParsed(null)
     } finally {
       parsingRef.current = false
@@ -123,14 +123,14 @@ export default function UploadExistingSyllabus({ onExtract, onCancel, compact, f
             </div>
             {!compact && <p style={{ fontWeight: 700, marginBottom: '4px' }}>Drop your syllabus .docx or .pdf here or click to browse</p>}
             <p className="text-sm text-muted">The system will extract content and auto-fill the 7-section syllabus form.</p>
-            <p style={{ fontSize: '0.6875rem', color: 'var(--gray-400)', marginTop: '4px' }}>Accepted: .pdf, .docx · Max 2MB · Scanned PDFs use OCR</p>
+            <p style={{ fontSize: '0.6875rem', color: 'var(--gray-400)', marginTop: '4px' }}>Accepted: .pdf, .docx · Max 2MB · PDFs need selectable text</p>
           </div>
         ) : error ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
             <div className="upload-zone-icon" style={{ background: 'var(--red-100)' }}>
               <AlertCircle size={24} style={{ color: 'var(--red-500)' }} />
             </div>
-            <div style={{ fontSize: '0.875rem', color: 'var(--red-600)' }}>{error}</div>
+            <div role="alert" style={{ fontSize: '0.875rem', color: 'var(--red-600)' }}>{error}</div>
             <button className="btn btn-secondary btn-sm" onClick={e => { e.stopPropagation(); setFile(null); setParsed(null); setError(null) }}>
               Try Again
             </button>
@@ -154,7 +154,7 @@ export default function UploadExistingSyllabus({ onExtract, onCancel, compact, f
         <div style={{ marginTop: '16px' }}>
           {parsed.warnings?.map((warning, index) => <p key={index} role="status" className="text-sm text-muted">{warning}</p>)}
           {parsed.provenance?.some(row => row.weeks.length > 1) && <p className="text-sm text-muted">Explicit week ranges share the source row across their listed weeks. Review the pacing before using it.</p>}
-          {parsed.metadata?.scannedPages > 0 && <p role="status" className="text-sm text-muted">OCR read {parsed.metadata.scannedPages} scanned page(s). Check the extracted text against the original before using it.</p>}
+          {parsed.metadata?.unreadablePages?.length > 0 && <p role="status" className="text-sm text-muted">Pages {parsed.metadata.unreadablePages.join(', ')} have no selectable text and were not read. Check the original and add the missing wording before saving.</p>}
           {parsed.courseMatch && (
             <div style={{
               display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px',

@@ -5,12 +5,13 @@ import { courseInput } from '../server/contracts'
 import { draftCoursewareStep } from '../src/lib/rag/courseware'
 
 export async function outlineCoursewareUI(page:Page) {
-  const fixture=await baselineUI(page),syllabus=structuredClone(outlineCoursewareSyllabus)
+  const fixture=await baselineUI(page,'instructor',true),syllabus=structuredClone(outlineCoursewareSyllabus)
   const id=`gen-mat-${syllabus.id}-w5`,quizId=`gen-assess-${syllabus.id}-w5`
   fixture.setWorkspace({...structuredClone(baselineWorkspace),syllabi:[syllabus],content:{
     [id]:{syllabusId:syllabus.id,week:5,type:'material',status:'draft',content:{title:'Previous short overview',sections:[{heading:'Overview',body:'An older short summary for regeneration.'}],ai:{requestId:'old-fixture'}}},
     [quizId]:{syllabusId:syllabus.id,week:5,type:'assessment',status:'draft',content:{title:'Previous automatic readiness quiz',questions:[],ai:{requestId:'old-fixture'}}},
   }})
+  fixture.records.courses[0].syllabus_id = syllabus.id
   const requests:{key:string;topics:string[]}[]=[],prompts:{topics:string[];generationStep:string}[]=[]
   let failure='',held='',release=()=>{}
   let gate=Promise.resolve()

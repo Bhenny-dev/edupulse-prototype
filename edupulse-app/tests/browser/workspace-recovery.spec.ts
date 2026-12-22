@@ -42,5 +42,5 @@ test('Settings requires a backup before resolving a workspace conflict', async (
   await expect(page.getByRole('region', { name: 'Workspace save recovery', exact: true })).toHaveCount(0)
   await page.goto('/#/courseware?course=baseline-syllabus&week=1')
   await page.locator('[data-content-id="baseline-quiz"]').getByRole('button', { name: 'View', exact: true }).click()
-  await expect(page.getByLabel('Question 1 explanation', { exact: true })).toHaveValue('Reviewed course reference.')
+  await expect(page.getByLabel('Question 1 explanation', { exact: true })).toHaveValue('A newer saved explanation from another instructor session.')
 })

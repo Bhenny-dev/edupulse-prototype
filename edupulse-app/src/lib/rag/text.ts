@@ -66,7 +66,7 @@ export function lexicalSupport(claim: string, passage: string) {
 
 const ABSOLUTES = /\b(only|never|always|none|cannot|can't|not|every|solely|exclusively|impossible)\b/gi
 /**
- * Consistency gate used before any support is granted. Topic similarity cannot
+ * Consistency gate used before any support is granted. Lexical overlap cannot
  * see a changed fact, so a claim is capped below "supported" when it states a
  * number, a proper noun, or an absolute quantifier/negation that the passage
  * does not contain (the checks fact-checkers apply first). Returns the cap.

@@ -24,7 +24,7 @@ const questionItem = z.object({
 const sectionItem = z.object({ heading: z.string().trim().min(1).max(160), body: z.string().max(10000) }).strict()
 const textItem = z.string().trim().min(1).max(4000)
 const itemSchema = (field: ItemField) => field.key === 'questions' ? questionItem : field.key === 'sections' ? sectionItem : textItem
-/** A rewrite may name only the fields it changes. Small local models otherwise drop fields such as
+/** A rewrite may name only the fields it changes. Generative models can otherwise drop fields such as
  *  choices while echoing a whole question, so omitted fields are carried from the item being edited. */
 const changed = (value: object) => Object.keys(value).length > 0
 const questionEdit = questionItem.partial().refine(changed, 'return at least one changed field')

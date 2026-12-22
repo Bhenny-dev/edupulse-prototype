@@ -9,7 +9,7 @@ export const test = base.extend({
       if (route.request().method() !== 'GET') return route.fallback()
       const action = new URL(route.request().url()).searchParams.get('action')
       // Lowest-priority read-only defaults. A suite's explicit transport always overrides these.
-      if (action === 'health') return route.fulfill({ json: { version: 'synthetic-ui', provider: 'retrieval', ready: false, embeddings: false, message: 'UI capture transport', database: { ready: false, kind: 'synthetic' }, identity: { mode: 'synthetic', role: 'guest' } } })
+      if (action === 'health') return route.fulfill({ json: { version: 'synthetic-ui', provider: 'retrieval', ready: false, message: 'UI capture transport', database: { ready: false, kind: 'synthetic' }, identity: { mode: 'synthetic', role: 'guest' } } })
       if (action === 'providers') return route.fulfill({ json: { connection: null, connections: [], models: [] } })
       if (action === 'conversations') return route.fulfill({ json: { threads: [], messages: [], memories: [], automaticMemory: true, mode: 'session' } })
       return route.fallback()

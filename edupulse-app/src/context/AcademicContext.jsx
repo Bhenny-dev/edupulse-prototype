@@ -2,51 +2,19 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useAuth } from './AuthContext'
 import { useWorkspace } from './WorkspaceContext'
 import { aiRequest } from '../lib/aiClient'
+import { academicCacheKey, clearAcademicCache, clearAllAcademicCaches, clearLegacyAcademicCaches, readAcademicCache, writeAcademicCache } from '../lib/academicSnapshotCache'
 
 const EMPTY_ACADEMIC = { classSchedule: [], announcements: [], classCodes: [], classJoins: [], courses: [],assignedCourses:[], publications: [], deliverySchedules: [], enrollments: [], attempts: [], accesses: [],reading:[],sessions:[], institutional: [], faculty: [], events: [], notices: [] }
 const AcademicContext = createContext(null)
-
-const ACADEMIC_CACHE_MAX_AGE = 5 * 60 * 1000
-
-function academicCacheKey(user, role) {
-  return `edupulse-academic-snapshot:v1:${user?.accountId || user?.id || 'anonymous'}:${role || 'unknown'}`
-}
-
-function readAcademicCache(user, role) {
-  try {
-    const raw = sessionStorage.getItem(academicCacheKey(user, role))
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    if (!parsed?.savedAt || !parsed?.data || Date.now() - parsed.savedAt > ACADEMIC_CACHE_MAX_AGE) return null
-    return parsed.data
-  } catch {
-    return null
-  }
-}
-
-function writeAcademicCache(user, role, data) {
-  try {
-    sessionStorage.setItem(academicCacheKey(user, role), JSON.stringify({ savedAt: Date.now(), data }))
-  } catch {
-    // Storage can be unavailable or full; the live request remains authoritative.
-  }
-}
-
-function clearAcademicCache(user, role) {
-  try {
-    sessionStorage.removeItem(academicCacheKey(user, role))
-  } catch {
-    // Ignore storage failures.
-  }
-}
 
 // Load on identity entry and after this tab's confirmed mutations. Focus, timers and
 // reconnects preserve the loaded snapshot; other tabs announce updates for manual refresh.
 
 export function AcademicProvider({ children }) {
   const { user,authLoading } = useAuth()
+  useEffect(() => { clearLegacyAcademicCaches() }, [])
   // A view switch preserves the surrounding chat, but never reuses another view's records.
-  return <AcademicSession key={`${user?.accountId || user?.id}:${user?.id}:${user?.role}:${!!user?.authenticated}`} user={user} authLoading={authLoading}>{children}</AcademicSession>
+  return <AcademicSession key={`${user?.supportActor || user?.accountId || user?.id}:${user?.supportSubject || user?.id}:${user?.role}:${!!user?.authenticated}`} user={user} authLoading={authLoading}>{children}</AcademicSession>
 }
 
 function AcademicSession({ children, user,authLoading }) {
@@ -54,27 +22,30 @@ function AcademicSession({ children, user,authLoading }) {
   const workspaceVersion = `${workspace.mode}:${workspace.revision}`
   const currentWorkspaceVersion = useRef(workspaceVersion)
   currentWorkspaceVersion.current = workspaceVersion
-  const role = user?.role, enabled = Boolean(!authLoading && user?.authenticated && role !== 'admin')
+  const role = user?.role, cacheKey = academicCacheKey(user, role)
+  const enabled = Boolean(!authLoading && user?.authenticated && role !== 'admin' && cacheKey)
   const currentRole = useRef(role), alive = useRef(true), request = useRef(null), channel = useRef(null)
   currentRole.current = role
+  const currentCacheKey = useRef(cacheKey), currentEnabled = useRef(enabled)
+  currentCacheKey.current = cacheKey; currentEnabled.current = enabled
   const timing = useRef({ invalidation: 0 })
   const [refreshAvailable,setRefreshAvailable]=useState(false)
   const seenRevision = useRef(null)
-  const cachedData = readAcademicCache(user, role)
-  const [snapshot, setSnapshot] = useState({ role, data: cachedData || EMPTY_ACADEMIC, loaded: Boolean(cachedData) })
+  const cachedData = enabled ? readAcademicCache(cacheKey) : null
+  const [snapshot, setSnapshot] = useState({ cacheKey, role, data: cachedData || EMPTY_ACADEMIC, loaded: Boolean(cachedData) })
   const [loading, setLoading] = useState(enabled && !cachedData), [error, setError] = useState('')
   const [online, setOnline] = useState(navigator.onLine !== false)
   useEffect(() => { alive.current = true; return () => { alive.current = false; request.current?.controller.abort() } }, [])
 
   const load = useCallback((invalidate = false) => {
-    if (!enabled || !alive.current || currentRole.current !== role || navigator.onLine === false) return Promise.resolve()
+    if (!enabled || !cacheKey || !alive.current || currentRole.current !== role || currentCacheKey.current !== cacheKey || navigator.onLine === false) return Promise.resolve()
     if (invalidate === true) timing.current.invalidation++
-    if (request.current?.role === role) return request.current.promise
+    if (request.current?.cacheKey === cacheKey) return request.current.promise
     request.current?.controller.abort()
-    const controller = new AbortController(), entry = { role, controller, promise: null }
+    const controller = new AbortController(), entry = { role, cacheKey, controller, promise: null }
     request.current = entry
     setLoading(true); setError('')
-    const valid = () => alive.current && currentRole.current === role && !controller.signal.aborted
+    const valid = () => alive.current && currentEnabled.current && currentRole.current === role && currentCacheKey.current === cacheKey && !controller.signal.aborted
     entry.promise = (async () => {
       try {
         let version
@@ -96,15 +67,15 @@ function AcademicSession({ children, user,authLoading }) {
               ...(typeof records.classroomError==='string'?{classroomError:records.classroomError}:{}),
               ...(typeof records.scheduleError==='string'?{scheduleError:records.scheduleError}:{}),
               ...(typeof records.directoryError === 'string' ? { directoryError: records.directoryError } : {}) }
-            setSnapshot({ role, projectionVersion, data: nextData, loaded: true });setRefreshAvailable(false)
-            writeAcademicCache(user, role, nextData)
+            setSnapshot({ cacheKey, role, projectionVersion, data: nextData, loaded: true });setRefreshAvailable(false)
+            writeAcademicCache(cacheKey, nextData)
           }
         } while (valid() && version !== timing.current.invalidation)
       } catch (failure) {
         if (valid()) {
           if ([401, 403].includes(failure.status)) {
-            setSnapshot({ role, data: EMPTY_ACADEMIC, loaded: false })
-            clearAcademicCache(user, role)
+            setSnapshot({ cacheKey, role, data: EMPTY_ACADEMIC, loaded: false })
+            clearAcademicCache(cacheKey)
           }
           setError(failure.message)
         }
@@ -113,7 +84,7 @@ function AcademicSession({ children, user,authLoading }) {
       }
     })()
     return entry.promise
-  }, [enabled, role, user])
+  }, [enabled, cacheKey, role, user])
 
   useEffect(() => {
     if (enabled) void load(true)
@@ -126,7 +97,7 @@ function AcademicSession({ children, user,authLoading }) {
 
   useEffect(() => {
     if (!enabled) {
-      clearAcademicCache(user, role)
+      if (!authLoading && !user?.authenticated) clearAllAcademicCaches()
       return
     }
     const wake = () => {
@@ -150,18 +121,19 @@ function AcademicSession({ children, user,authLoading }) {
       window.removeEventListener('online', wake); window.removeEventListener('offline', offline)
       window.removeEventListener('edupulse-records-change', changed)
     }
-  }, [enabled, load, user?.id])
+  }, [authLoading, enabled, load, user?.authenticated, user?.id])
   const command = useCallback(async (input, options) => {
     // Business commands are sent once. Only their authorized readback is automatic.
     const result = await aiRequest('academic', 'POST', input, undefined, options)
-    if (alive.current && currentRole.current === role) {
-      if(input.operation==='read-publication')setSnapshot(previous=>({...previous,data:{...previous.data,publications:previous.data.publications.map(item=>item.id===result.id&&item.source_version===result.source_version?result:item)}}))
+    if (alive.current && currentRole.current === role && currentCacheKey.current === cacheKey) {
+      if(input.operation==='read-publication')setSnapshot(previous=>previous.cacheKey===cacheKey?({...previous,data:{...previous.data,publications:previous.data.publications.map(item=>item.id===result.id&&item.source_version===result.source_version?result:item)}}):previous)
       else if(input.operation!=='class-join'||input.action!=='lookup')void load(input.operation==='class-join')
     }
     return result
-  }, [load, role])
-  const sameView = snapshot.role === role
-  return <AcademicContext.Provider value={{ data: sameView ? snapshot.data : EMPTY_ACADEMIC, loading: sameView ? loading : enabled, loaded: sameView && snapshot.loaded, projectionCurrent: sameView && snapshot.projectionVersion === workspaceVersion, error: sameView ? error : '', online, refreshAvailable, load, command }}>{children}</AcademicContext.Provider>
+  }, [cacheKey, load, role])
+  const sameView = enabled && snapshot.cacheKey === cacheKey && snapshot.role === role
+  const verifying = authLoading && Boolean(user?.authenticated && role !== 'admin')
+  return <AcademicContext.Provider value={{ data: sameView ? snapshot.data : EMPTY_ACADEMIC, loading: sameView ? loading : enabled || verifying, loaded: sameView && snapshot.loaded, projectionCurrent: sameView && snapshot.projectionVersion === workspaceVersion, error: sameView ? error : '', online, refreshAvailable, load, command }}>{children}</AcademicContext.Provider>
 }
 
 export function useAcademicRecords() {

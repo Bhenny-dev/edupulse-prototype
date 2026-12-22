@@ -9,7 +9,7 @@ My Syllabus lists every saved owned syllabus; a previous seeded teaching-set lim
 ## Import a draft PDF or DOCX
 
 1. Choose Upload draft PDF or DOCX in My Syllabus. Syllabus Builder opens with the draft file chooser focused.
-2. Choose a file or drop it in the upload area. The current limit is 2 MB; readable PDFs/DOCX files and supported scanned PDFs use the existing extraction/OCR path.
+2. Choose a file or drop it in the upload area. The current limit is 2 MB; PDFs must contain selectable text. Image-only scanned PDFs need a searchable copy before upload.
 3. Review Extracted Sections Preview and choose Use This Syllabus. Check the seven editable sections against the source. Upload/extraction alone does not save, approve or activate the syllabus.
 4. Choose Save as Drafted. The same saved ID remains in the builder URL and reopens on deliberate reload. Unsaved form content is not restored as a navigation hint.
 5. Choose Download PDF draft to rebuild a PDF from the form. This is the reviewed structured draft, not a claim that the source PDF layout or signatures were reproduced. My Syllabus opens the saved record and Edit in Builder resumes it.

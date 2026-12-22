@@ -10,6 +10,15 @@ const REFERENCE_REQUEST = /\b(find|suggest|recommend|look\s+for|search\s+for|giv
 const OWN_DOCUMENTS = /\b(my|our|these|this|the|attached|uploaded)\s+(?:\w+\s+)?(documents?|files?|pdfs?|uploads?|library|attachments?)\b/i
 const SUMMARIZE =/\b(summari[sz]e|summary|overview|key points|main points|tl;?dr)\b/i
 const DRAFT = /\b(draft|write|create|generate|compose|rephrase|rewrite|phrase|design|prepare|propose|formulate|make|fill|populate|complete)\b/i
+const isDraftInfoQuestion = (message: string) => {
+  if (!DRAFT.test(message)) return false
+  const infoCue = /\b(?:status|workflow|meaning|means|mean|define|definition|defined|difference|publish|published|publishing|review|reviewed|approved|approval|become|visible to students)\b/i.test(message)
+  const questionAboutDraft = /\b(?:what|when|where|why|how)\b/i.test(message) && /\b(?:draft|drafts|publishing|publish|review|approval)\b/i.test(message)
+  const contentTarget = /\b(?:lesson|quiz|assessment|syllabus|outline|courseware|material|activity|assignment|questions?|objectives?|outcomes?|rubric|plan|module|sections?|topics?|instructions?|prompt|items?|reading|readings)\b/i.test(message)
+  const creationVerb = /\b(?:write|create|generate|compose|rephrase|rewrite|design|prepare|propose|formulate|fill|populate|complete|make)\b/i.test(message) || (/^draft\b/i.test(message) && contentTarget)
+  if (creationVerb && contentTarget) return false
+  return infoCue || (questionAboutDraft && !creationVerb)
+}
 const WEB = /\b(web|internet|online|search|look\s*up|research|latest|current|recent|up.to.date|today)\b/i
 const NO_WEB = /\b(?:do not|don't|dont|never)\s+(?:search|browse|use|consult|access)\b.{0,35}\b(?:web|internet|online|external)|\b(?:without|no)\s+(?:web|internet|online|external)\s*(?:search|research|sources?|access|browsing)?\b/i
 export const allowsPublicResearch = (message: string) => !NO_WEB.test(message)
@@ -36,11 +45,11 @@ export function planRequest(input: PlanInput): Plan {
   if (input.task && input.task !== 'auto') { task = input.task; rationale = `Task selected by the user interface: ${task}.` }
   // "Find readings for my course" is an external search; "summarize my uploaded documents" is not.
   else if (conversational && !scoped && (!SOURCE_REQUEST.test(message) || (PERSONAL_SITUATION.test(message) && !OWN_DOCUMENTS.test(message) && !/\b(according to|based on)\b/i.test(message)))) { task = 'general'; rationale = 'Conversation or situational advice; use the exchange, without requiring uploaded sources.' }
-  else if (DRAFT.test(message) && !/\b(?:list|suggest|recommend)\b/i.test(message)) { task = 'draft'; rationale = 'Create the requested educational content; sources inform the draft but an empty library does not block it.' }
+  else if (DRAFT.test(message) && !/\b(?:list|suggest|recommend)\b/i.test(message) && !isDraftInfoQuestion(message)) { task = 'draft'; rationale = 'Create the requested educational content; sources inform the draft but an empty library does not block it.' }
   else if (REFERENCES.test(message) && REFERENCE_REQUEST.test(message) && !sourceOnly) { task = 'references'; rationale = 'Request for external reading material; consult open bibliographic APIs.' }
   else if (COMPARE.test(message)) { task = 'compare'; rationale = 'Comparison or alignment request; retrieve each side and align their statements.' }
   else if (SUMMARIZE.test(message)) { task = 'summarize'; rationale = 'Summary request; retrieve the most relevant passages and condense them.' }
-  else if (DRAFT.test(message)) { task = 'draft'; rationale = 'Drafting request; use retrieved evidence as optional grounding and label assumptions.' }
+  else if (DRAFT.test(message) && !isDraftInfoQuestion(message)) { task = 'draft'; rationale = 'Drafting request; use retrieved evidence as optional grounding and label assumptions.' }
   else if (!sourceOnly && !SOURCE_REQUEST.test(message) && !input.attachments?.length) { task = 'general'; rationale = 'General assistance; answer the request without requiring library documents.' }
   if (task === 'references' && sourceOnly) { task = 'answer'; rationale = 'Source-only reference request; list references from the selected documents without querying external catalogs.' }
 

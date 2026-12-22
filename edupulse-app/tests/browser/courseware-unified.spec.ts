@@ -1,14 +1,14 @@
 import { test, expect } from '../snapshots/fixtures'
-import { unifiedCoursewareUI, unifiedWorkspace, generatedWeek } from '../courseware-unified-fixture'
+import { enableSyntheticHostedProvider, unifiedCoursewareUI, unifiedWorkspace, generatedWeek } from '../courseware-unified-fixture'
 
 test('one course list combines progress with View or Generate and preserves old links', async ({ page }) => {
-  await unifiedCoursewareUI(page)
+  await unifiedCoursewareUI(page, true)
   await page.goto('/#/courseware?tab=mine')
   await expect(page.getByRole('button', { name: 'My Courseware', exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Courseware Builder', exact: true })).toHaveCount(0)
   const started = page.locator('[data-course="baseline-syllabus"]'), empty = page.locator('[data-course="empty-course"]')
   await expect(started).toContainText('3 of 9 generated')
-  await expect(started).toContainText('In Progress')
+  await expect(started).toContainText('Awaiting syllabus approval')
   await expect(started.getByRole('button', { name: 'View', exact: true })).toBeVisible()
   await expect(empty.getByRole('button', { name: 'Generate', exact: true })).toBeVisible()
   await empty.getByRole('button', { name: 'Generate', exact: true }).click()
@@ -26,8 +26,8 @@ test('one course list combines progress with View or Generate and preserves old 
   await expect(page.getByRole('table', { name: 'Courseware courses' })).toBeVisible()
 })
 
-test('item menus retain editing, slides, review, publish and delivery settings', async ({ page }) => {
-  const fixture = await unifiedCoursewareUI(page)
+test('item menus retain editing, slides, review, approval-gated publishing and delivery settings', async ({ page }) => {
+  const fixture = await unifiedCoursewareUI(page, true)
   await page.goto('/#/courseware?course=baseline-syllabus&week=1')
   const material = page.locator('[data-content-id="unified-material"]')
   await material.getByRole('button', { name: 'View', exact: true }).click()
@@ -43,11 +43,8 @@ test('item menus retain editing, slides, review, publish and delivery settings',
   await page.getByRole('menuitem', { name: 'Check', exact: true }).click()
   await expect(material.locator('.badge')).toHaveText('Checked')
   await material.getByRole('button', { name: 'Actions for Variables lesson' }).click()
-  await expect(page.getByRole('menuitem', { name: 'Publish', exact: true })).toBeEnabled()
-  await page.getByRole('menuitem', { name: 'Publish', exact: true }).click()
-  await expect(material.locator('.badge')).toHaveText('Published')
-  await material.getByRole('button', { name: 'Actions for Variables lesson' }).click()
-  await page.getByRole('menuitem', { name: 'Unpublish', exact: true }).click()
+  await expect(page.getByRole('menuitem', { name: 'Publish', exact: true })).toBeDisabled()
+  await page.keyboard.press('Escape')
   await material.getByRole('button', { name: 'Actions for Variables lesson' }).click()
   await page.getByRole('menuitem', { name: 'Delivery settings', exact: true }).click()
   await material.getByLabel('Release at', { exact: true }).fill('2026-12-01T08:00')
@@ -64,7 +61,8 @@ test('item menus retain editing, slides, review, publish and delivery settings',
 })
 
 test('missing-content generation preserves existing work and changes Generate into View', async ({ page }) => {
-  const fixture = await unifiedCoursewareUI(page)
+  const fixture = await unifiedCoursewareUI(page, true)
+  await enableSyntheticHostedProvider(page)
   const existing = JSON.stringify((fixture.getWorkspace() as { content: unknown }).content)
   const requested: {week:number;stepKey:string}[] = []
   await page.route('**/api/ai?action=courseware', async route => { const { week,stepKey } = route.request().postDataJSON(); requested.push({week,stepKey}); await route.fulfill({ json: generatedWeek(week) }) })
@@ -81,11 +79,11 @@ test('missing-content generation preserves existing work and changes Generate in
   await expect(page.locator('[data-week="2"] > .cw-week-heading').getByRole('button', { name: 'Hide', exact: true })).toHaveAttribute('aria-expanded', 'true')
   await page.getByRole('button', { name: 'Back to courses', exact: true }).click()
   await expect(page.locator('[data-course="baseline-syllabus"]')).toContainText('9 of 9 generated')
-  await expect(page.locator('[data-course="baseline-syllabus"]')).toContainText('In Progress')
+  await expect(page.locator('[data-course="baseline-syllabus"]')).toContainText('Awaiting syllabus approval')
 })
 
 test('week and course menus keep bulk review available', async ({ page }) => {
-  const fixture = await unifiedCoursewareUI(page)
+  const fixture = await unifiedCoursewareUI(page, true)
   await page.goto('/#/courseware?course=baseline-syllabus&week=1')
   await page.getByRole('button', { name: 'Week 1 actions', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Check All Drafts', exact: true }).click()
@@ -105,7 +103,7 @@ test('week and course menus keep bulk review available', async ({ page }) => {
 
 test('three-dot menus support keyboard, dismissal and a bounded viewport in dark mode', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('edupulse-dark-mode', 'true'))
-  await unifiedCoursewareUI(page)
+  await unifiedCoursewareUI(page, true)
   await page.goto('/#/courseware')
   const trigger = page.getByRole('button', { name: 'More actions for IT 102', exact: true })
   await trigger.focus(); await page.keyboard.press('Enter')
@@ -124,7 +122,8 @@ test('three-dot menus support keyboard, dismissal and a bounded viewport in dark
 })
 
 test('regenerating drafts preserves delivery dates, assessment rules and checked work', async ({ page }) => {
-  const fixture = await unifiedCoursewareUI(page), workspace = unifiedWorkspace()
+  const fixture = await unifiedCoursewareUI(page, true), workspace = unifiedWorkspace()
+  await enableSyntheticHostedProvider(page)
   const policy = { durationSeconds: 1200, maxAttempts: 2 }
   const checked = structuredClone(workspace.content['unified-activity'])
   fixture.setWorkspace({ ...workspace, content: { ...workspace.content,

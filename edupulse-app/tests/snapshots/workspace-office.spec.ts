@@ -2,8 +2,8 @@ import { test, expect } from './fixtures.js'
 
 test('Workspace buddies: real office, domain conversations and model proposal states', async ({ page }) => {
   const dir = '../feature-documentation/system-manual/11-workspace-buddies'
-  await page.route('**/api/ai?action=chat', route => route.fulfill({ json: { requestId: crypto.randomUUID(), mode: 'generated', answer: 'I can help you compare the selected section with your PDF, keeping the wrapped text together. Which week would you like us to check first?', sources: [] } }))
-  // The reply below is synthetic, so the model is reported ready whether or not a local model runs.
+  await page.route('**/api/ai?action=system-chat', route => route.fulfill({ json: { requestId: crypto.randomUUID(), mode: 'generated', answer: 'I can help you compare the selected section with your PDF, keeping the wrapped text together. Which week would you like us to check first?', sources: [] } }))
+  // The reply below is synthetic, so the provider is reported ready without a live request.
   await page.route('**/api/ai?action=health', async route => { const response = await route.fetch(); await route.fulfill({ json: { ...await response.json(), ready: true } }) })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
@@ -38,5 +38,9 @@ test('Workspace buddies: real office, domain conversations and model proposal st
   release()
   await expect(office).toContainText('1 request awaiting your review')
   await office.getByRole('button', { name: 'Close workspace' }).click()
-  await expect(page.getByRole('region', { name: 'Review content edit' })).toBeVisible()
+  const proposal = page.getByRole('region', { name: 'Syllabus next actions', exact: true }).last()
+  await proposal.getByRole('button', { name: 'Review changes', exact: true }).click()
+  await expect(proposal.getByRole('heading', { name: 'Program outcomes', exact: true })).toBeVisible()
+  await expect(proposal).toContainText('Before')
+  await expect(proposal).toContainText('Now')
 })

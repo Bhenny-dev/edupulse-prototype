@@ -1,5 +1,6 @@
 import {test,expect,type Locator,type Page} from '../snapshots/fixtures'
 import {instructorCourseUI} from '../instructor-course-fixture'
+import {retainedSourcesUI} from '../retained-sources-fixture'
 import {studentLearningUI} from '../student-learning-ui'
 import {deanManagementUI} from '../dean-management-fixture'
 
@@ -24,9 +25,12 @@ async function fits(page:Page,dialog:Locator){
  expect(box.height).toBeGreaterThan(viewport.height*.85)
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
 }
-async function openLesson(page:Page,id:string){
- await page.goto(`/#/courseware?course=${id}`)
- await page.getByRole('button',{name:'Manage teaching plan',exact:true}).click()
+async function openLesson(page:Page){
+ await page.goto('/#/dashboard')
+ await page.getByRole('region',{name:'Your classes',exact:true}).getByRole('button',{name:'Open course IT 102 - BSIT-1A',exact:true}).click()
+ const classroom=page.getByRole('dialog',{name:'Class IT 102 block BSIT-1A',exact:true})
+ await expect(classroom).toBeVisible()
+ await classroom.getByRole('button',{name:'Drafting',exact:true}).click()
  const topic=page.locator('[data-topic="variables"]')
  await topic.locator('summary').click()
  await topic.locator('.instructor-sequence-item').filter({has:page.getByText('Variables lesson',{exact:true})}).getByRole('button',{name:'Open',exact:true}).click()
@@ -38,7 +42,7 @@ test('Instructor page reader keeps its header visible and explicitly attaches an
  workspace.content.lesson.status='checked'
  workspace.content.lesson.content.sections=Array.from({length:12},(_,i)=>({heading:`Section ${i+1}`,body:'Use a meaningful variable name. '.repeat(35)}))
  fixture.setWorkspace(workspace)
- const dialog=await openLesson(page,fixture.syllabus.id)
+ const dialog=await openLesson(page)
  await fits(page,dialog)
  const top=(await dialog.locator('.page-modal-header').boundingBox())!.y
  await dialog.locator('.page-modal-body').evaluate(element=>{element.scrollTop=element.scrollHeight})
@@ -47,7 +51,7 @@ test('Instructor page reader keeps its header visible and explicitly attaches an
  await dialog.getByLabel('Choose teaching attachment').setInputFiles({name:'guide.zip',mimeType:'application/zip',buffer:Buffer.from('Attachment bytes')})
  expect(uploads()).toBe(0)
  await dialog.getByRole('button',{name:'Save attachment',exact:true}).click()
- await expect(dialog.getByRole('button',{name:'guide.zip',exact:true})).toBeVisible()
+ await expect(dialog.getByRole('region',{name:'Original file guide.zip',exact:true})).toBeVisible()
  expect(uploads()).toBe(1)
  const saved=(fixture.getWorkspace() as any).content.lesson
  expect(saved.status).toBe('draft');expect(saved.content.attachments).toEqual([attachment])
@@ -55,7 +59,7 @@ test('Instructor page reader keeps its header visible and explicitly attaches an
  await page.reload();await expect(dialog).toBeVisible();expect(uploads()).toBe(1)
  expect(fixture.commands.filter(c=>c.action==='workspace')).toHaveLength(writes)
  const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'Download original',exact:true}).click();expect((await download).suggestedFilename()).toBe('guide.zip')
- await dialog.screenshot({path:`.data/page-reader-${info.project.name}-final.png`})
+ await dialog.screenshot({path:info.outputPath('page-reader-final.png')})
  await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0)
 })
 
@@ -64,7 +68,7 @@ test('attachment picker remains usable with a pending failed journal; only persi
  workspace.content.lesson.status='draft';fixture.setWorkspace(workspace)
  await page.addInitScript(data=>sessionStorage.setItem('edupulse-workspace-v2-fe67b9d2-719b-4b10-91cd-76031ab115fe',JSON.stringify({data,revision:0,dirty:true})),workspace)
  await page.route('**/api/ai?action=workspace',route=>route.request().method()==='PUT'?route.fulfill({status:503,json:{error:{message:'Cloud save unavailable. Pending changes are retained.'}}}):route.fallback())
- const dialog=await openLesson(page,fixture.syllabus.id)
+ const dialog=await openLesson(page)
  await expect(page.getByTestId('workspace-save-state')).toContainText('Cloud save unavailable')
  await expect(dialog.getByRole('button',{name:'Attach file',exact:true})).toBeEnabled()
  await dialog.getByLabel('Choose teaching attachment').setInputFiles({name:'guide.zip',mimeType:'application/zip',buffer:Buffer.from('Attachment bytes')})
@@ -74,31 +78,31 @@ test('attachment picker remains usable with a pending failed journal; only persi
 })
 
 test('prepared syllabus can receive a private file draft before approval without activation or delivery',async({page})=>{
- const fixture=await instructorCourseUI(page),workspace=fixture.getWorkspace() as any
- workspace.syllabi[0].status='drafted';fixture.setWorkspace(workspace);await files(page)
- await page.goto(`/#/courseware?course=${fixture.syllabus.id}&tab=materials`)
- const topic=page.locator('[data-topic="variables"]');await topic.locator('summary').click()
- await topic.getByRole('button',{name:'Add teaching material',exact:true}).click()
- const form=page.getByRole('form',{name:'Add teaching material',exact:true})
- await form.getByLabel('Title',{exact:true}).fill('Attached preparation')
- await form.getByLabel('Add as',{exact:true}).selectOption('file')
- await form.getByLabel('Teaching file',{exact:false}).setInputFiles({name:'guide.zip',mimeType:'application/zip',buffer:Buffer.from('Attachment bytes')})
- await form.getByRole('button',{name:'Save material draft',exact:true}).click()
- const reader=page.getByRole('dialog',{name:'Attached preparation',exact:true});await expect(reader).toBeVisible();await fits(page,reader)
+ const fixture=await retainedSourcesUI(page),workspace=fixture.getWorkspace() as any
+ workspace.syllabi[0].status='drafted';fixture.setWorkspace(workspace)
+ await page.goto(`/#/courseware?course=${fixture.syllabus.id}`)
+ const week=page.locator('[data-week="1"]')
+ await expect(week).toBeVisible()
+ await week.getByLabel('Teaching file for week 1').setInputFiles({name:'guide.md',mimeType:'text/markdown',buffer:Buffer.from('# Variables and named values\n\nA variable stores a value. Use clear names and trace each assignment.')})
+ await expect(week).toContainText('guide.md')
  expect((fixture.getWorkspace() as any).syllabi[0].status).toBe('drafted')
- const created=Object.values((fixture.getWorkspace() as any).content).find((item:any)=>item.content.title==='Attached preparation') as any
- expect(created.status).toBe('draft');expect(created.content.attachments).toEqual([attachment])
+ const created=Object.values((fixture.getWorkspace() as any).content).find((item:any)=>item.content.title==='guide.md') as any
+ expect(created).toMatchObject({type:'material',status:'draft',content:{title:'guide.md',viewMode:'document',ai:{manualAttachment:true}}})
+ expect(created.content.ai.sources[0].retained.id).toBeTruthy()
+ expect(fixture.snapshots.some((snapshot:any)=>snapshot.id===created.content.ai.sources[0].retained.id)).toBe(true)
+ expect(fixture.generation).toHaveLength(0)
+ expect(fixture.records.publications.some((item:any)=>item.title==='guide.md')).toBe(false)
 })
 
 test('assessment draft attachments preserve questions and published materials have an explicit revision path',async({page})=>{
  const fixture=await instructorCourseUI(page),questions=structuredClone((fixture.getWorkspace() as any).content.quiz.content.questions);await files(page)
- await page.goto(`/#/courseware?course=${fixture.syllabus.id}&tab=materials`)
+ await page.goto(`/#/courseware?course=${fixture.syllabus.id}&block=BSIT-1A&tab=drafting`)
  const topic=page.locator('[data-topic="variables"]');await topic.locator('summary').click()
  await topic.locator('.instructor-sequence-item').filter({has:page.getByText('Variable check',{exact:true})}).getByRole('button',{name:'Open',exact:true}).click()
  let dialog=page.getByRole('dialog',{name:'Variable check',exact:true});await fits(page,dialog)
  await dialog.getByLabel('Choose teaching attachment').setInputFiles({name:'guide.zip',mimeType:'application/zip',buffer:Buffer.from('Attachment bytes')})
  await dialog.getByRole('button',{name:'Save attachment',exact:true}).click()
- await expect(dialog.getByRole('button',{name:'guide.zip',exact:true})).toBeVisible()
+ await expect(dialog.getByRole('region',{name:'Attached teaching files',exact:true}).getByRole('button',{name:'guide.zip',exact:true})).toBeVisible()
  expect((fixture.getWorkspace() as any).content.quiz.content.questions).toEqual(questions)
  await page.keyboard.press('Escape')
  await topic.locator('.instructor-sequence-item').filter({has:page.getByText('Variables lesson',{exact:true})}).getByRole('button',{name:'Open',exact:true}).click()
@@ -140,9 +144,15 @@ for(const support of [false,true])test(`${support?'Admin support':'Student'} rea
 
 for(const role of ['dean','associate_dean'])test(`${role} course inspection uses a page modal and available readonly attachments`,async({page})=>{
  const fixture=await deanManagementUI(page,role);(fixture.inspection.items[0]!.content as any).attachments=[attachment];await files(page)
- await page.goto('/#/records')
- await page.getByRole('button',{name:'Course actions for IT 102 Alex Sample Instructor',exact:true}).click()
- await page.getByRole('menuitem',{name:'View syllabus and contents',exact:true}).click()
+ if(role==='dean'){
+  await page.goto('/#/records')
+  await page.getByRole('button',{name:'Course actions for IT 102 Alex Sample Instructor',exact:true}).click()
+  await page.getByRole('menuitem',{name:'View syllabus and contents',exact:true}).click()
+ }else{
+  await page.goto('/#/instructors')
+  await page.getByRole('button',{name:'Instructor actions for Alex Sample Instructor',exact:true}).click()
+  await page.getByRole('menuitem',{name:'View IT 102 syllabus and contents',exact:true}).click()
+ }
  const dialog=page.getByRole('dialog',{name:'Syllabus and teaching contents',exact:true});await fits(page,dialog)
  await dialog.getByRole('button',{name:'View Function calls',exact:true}).click()
  await expect(dialog.getByRole('button',{name:'Attach file',exact:true})).toHaveCount(0)

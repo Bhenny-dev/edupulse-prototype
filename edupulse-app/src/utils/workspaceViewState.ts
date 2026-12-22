@@ -1,5 +1,5 @@
 type SourceSelection={section:number;start:number;end:number;signature:string}
-type ChatSourceView={threadId:string|null;messageId:string;sourceId:string;indexed?:true;start?:number;end?:number}
+type ChatSourceView={threadId:string|null;messageId:string;sourceId:string;indexed?:true;start?:number;end?:number;returnFocusKey?:string}
 type StaffLoadView={kind:'assign';instructor:string;course?:string}|{kind:'edit'|'inspect';instructor:string;load:string}
 type LoadInspection={key:string;instructor:string}
 type ViewValue=ChatSourceView|SourceSelection|StaffLoadView|LoadInspection|string|number|boolean|null|Set<string|number>
@@ -18,10 +18,12 @@ function valid(key:unknown,value:unknown):value is ViewValue {
     if(!value||typeof value!=='object'||Array.isArray(value))return false
     const hint=value as Record<string,unknown>
     const keys=Object.keys(hint).sort().join(',')
+    const returnFocusKey=hint.returnFocusKey===undefined||typeof hint.returnFocusKey==='string'&&/^pulse-citation:[^:]{1,100}:\d{1,2}$/.test(hint.returnFocusKey)
     const base=(hint.threadId===null||id(hint.threadId))&&id(hint.messageId)&&id(hint.sourceId)
     if(keys==='messageId,sourceId,threadId')return base
-    if(!base||hint.indexed!==true||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(String(hint.sourceId)))return false
-    return keys==='indexed,messageId,sourceId,threadId'||keys==='end,indexed,messageId,sourceId,start,threadId'&&Number.isInteger(hint.start)&&Number.isInteger(hint.end)&&Number(hint.start)>=0&&Number(hint.end)<=150000&&Number(hint.end)>Number(hint.start)&&Number(hint.end)-Number(hint.start)<=400
+    if(keys==='messageId,returnFocusKey,sourceId,threadId')return base&&returnFocusKey
+    if(!returnFocusKey||!base||hint.indexed!==true||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(String(hint.sourceId)))return false
+    return ['indexed,messageId,sourceId,threadId','indexed,messageId,returnFocusKey,sourceId,threadId','end,indexed,messageId,sourceId,start,threadId','end,indexed,messageId,returnFocusKey,sourceId,start,threadId'].includes(keys)&&(!('start'in hint)||Number.isInteger(hint.start)&&Number.isInteger(hint.end)&&Number(hint.start)>=0&&Number(hint.end)<=150000&&Number(hint.end)>Number(hint.start)&&Number(hint.end)-Number(hint.start)<=400)
   }
   if(/^source-inspector:.+:(?:retained|original)$/.test(key))return value===null||id(value)
   if(/^source-inspector:.+/.test(key)){
@@ -62,7 +64,6 @@ function valid(key:unknown,value:unknown):value is ViewValue {
   }
   if(/^dean-(?:assign-course|scan-block|scan-meeting):/.test(key))return value===null||id(value)
   if(/^dean-(?:catalog-(?:action|menu)|instructor-(?:action|menu)|detail:records):20\d{2}-20\d{2}\|(1st Semester|2nd Semester|Summer)$/.test(key))return value===null||typeof value==='string'&&id(value)
-  if(key==='ai-local-model')return id(value)
   if(/^dean-detail:(?:records|instructors|students)$/.test(key))return value===null||(typeof value==='string'&&id(value)&&(/^(?:block|course|instructor|student):.+$/.test(value)||['students','blocks','years','faculty'].includes(value)))
   if(/^dean-course-(?:inspect|reader):.+$/.test(key))return value===null||id(value)
   if(key==='dean-catalog-action')return value===null||value==='add'||typeof value==='string'&&id(value)&&/^(?:edit|suspend|reactivate|remove):.+$/.test(value)

@@ -19,6 +19,8 @@ The preview Performance captures display **Sample performance data · Preview on
 
 Choose **Join Class** next to **Academic term** to enter the seven-character code from your instructor, including when Home has no classes. In **Admin · Student**, the same button allows a verified Admin to look up a code and confirm enrollment for the named student. [Join with a class code](../../system-manual/54-management-loaded-classes/README.md#join-with-an-instructors-class-code).
 
+When a student uses browser **Back** from the material reader, the topic returns with keyboard focus on the same **Open material** control. The return is covered on desktop and phone in [Manual 41](../../system-manual/41-student-learning/README.md#open-an-enrolled-course).
+
 ## 2. My Courses
 
 ![Authenticated course cards and instructor labels](../../system-manual/41-student-learning/01-course-cards.png)
@@ -31,7 +33,7 @@ In the enrolled class, **Stream** shows **Upcoming** beside the announcements an
 
 ![Saved practice session and scores for two attempts](../../system-manual/41-student-learning/05-practice-improvement.png)
 
-**Practice Assessments** starts with course cards. Open a course and choose the week, materials, format, and question count. Course and session views show score charts and topic progress from completed practice. The answer review opens the exact teaching passage, and the course compares practice with Stream assessments that cover the same material. [Manual 41](../../system-manual/41-student-learning/README.md#practice-assessments) shows generation, references and progress.
+**Practice Assessments** starts with course cards. Open a course and choose a week. Filter to one topic or keep all topics for that week, then choose the materials, format and question count. Course and session views show score charts and topic progress from completed practice. The answer review opens the exact teaching passage, and the course compares practice with Stream assessments that cover the same material. [Manual 41](../../system-manual/41-student-learning/README.md#practice-assessments) shows generation, references and progress.
 
 Where available, a **Seeded sample** demonstrates the saved session, score trend and citation review. The course labels example progress separately from personal results.
 

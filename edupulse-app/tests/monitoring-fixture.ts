@@ -63,7 +63,7 @@ export async function monitoringUI(page:Page,role='instructor',store=monitoringS
    return route.fulfill({json:{mode:'cloud',revision:store.revision,data:store.workspace}})
   }
   if(action==='students')return route.fulfill({json:{students:[{student_number:'SYN-NEW',full_name:'New enrolled learner',email:'new@example.invalid',year_level:1,department:'College of Information Technology',program:'BSIT'}],total:1,offset:0,pageSize:50}})
-  if(action==='health')return route.fulfill({json:{version:'synthetic-ui',provider:'retrieval',ready:false,embeddings:false,message:'Monitoring UI fixture',database:{ready:true,kind:'synthetic'},identity:{mode:'synthetic',role}}})
+  if(action==='health')return route.fulfill({json:{version:'synthetic-ui',provider:'retrieval',ready:false,message:'Monitoring UI fixture',database:{ready:true,kind:'synthetic'},identity:{mode:'synthetic',role}}})
   if(action==='providers')return route.fulfill({json:{connection:null,connections:[],models:[]}})
   if(action==='conversations')return route.fulfill({json:{threads:[],messages:[],memories:[],automaticMemory:true,mode:'session'}})
   if(action==='syllabi')return route.fulfill({json:{shares:[]}})

@@ -1,21 +1,31 @@
 import { test, expect } from './fixtures.js'
 
-test('Pulse responds to a greeting and continues a situational exchange without documents', async ({ page }) => {
+test('Pulse greets and reports unavailable system context without a connected model', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Instructor', exact: true }).click()
   await page.getByRole('button', { name: 'Open Pulse assistant' }).click()
   const dialog = page.getByRole('dialog', { name: 'Pulse', exact: true })
   for (const [question, name] of [['Hello', '06-general-conversation'], ['What if I feel nervous while presenting to my class?', '07-situational-exchange']]) {
     await page.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill(question)
-    const response = question === 'Hello' ? null : page.waitForResponse(r => r.url().includes('action=chat') && r.request().method() === 'POST')
     await page.getByRole('button', { name: 'Send', exact: true }).click()
-    if (response) {
-      const result = await (await response).json()
-      expect(result.mode).toBe('generated')
-      expect(result.grounding).toBe('general')
-      expect(result.sources).toEqual([])
-      await expect(dialog.locator('.aa-text').last()).not.toBeEmpty()
-    } else await expect(dialog).toContainText('Hi! What would you like')
+    if (question === 'Hello') await expect(dialog).toContainText('Hi! What would you like')
+    else await expect(dialog).toContainText('No matching accessible system content was found')
     await dialog.screenshot({ path: `../feature-documentation/system-manual/07-pulse-guidance/${name}.png`, animations: 'disabled' })
   }
+})
+
+test('Pulse shows a retry when private conversation history cannot be saved', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Instructor', exact: true }).click()
+  await page.getByRole('button', { name: 'Open Pulse assistant' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Pulse', exact: true })
+  await page.route('**/api/ai?action=conversations', async route => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    await route.fulfill({ status: 409, json: { error: { code: 'CONVERSATION_CAPACITY', message: 'Private history capacity reached. Delete an old conversation or preference, then retry.' } } })
+  })
+  await page.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill('Remember that I prefer concise bullet points for testing.')
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
+  await expect(dialog.getByRole('button', { name: 'Retry history save', exact: true })).toBeVisible({ timeout: 15000 })
+  await expect(dialog.locator('.connected-pulse-warning')).toContainText('Chat not saved')
+  await dialog.screenshot({ path: '../feature-documentation/system-manual/09-pulse-actions/21-private-history-save-retry.png', animations: 'disabled' })
 })

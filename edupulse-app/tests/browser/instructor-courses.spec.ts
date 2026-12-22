@@ -1,7 +1,56 @@
 import { test, expect } from '../snapshots/fixtures'
 import { holdTopicRequest, instructorCourseUI, openTopicAssessmentGeneration, routeTopicAssessmentBatches } from '../instructor-course-fixture'
+import { teachingSetsUI } from '../teaching-sets-fixture'
 
 test.setTimeout(60_000)
+
+test('exact assigned class selection wins when its course and block load rows coexist, including reload', async ({ page }) => {
+  const fixture = await teachingSetsUI(page)
+  const writes: string[] = []
+  page.on('request', request => {
+    if (request.method() !== 'POST') return
+    const action = new URL(request.url()).searchParams.get('action')
+    if (['academic', 'courseware', 'operator'].includes(action || '')) writes.push(action!)
+  })
+  await page.goto('/#/dashboard')
+  await page.getByRole('button', { name: 'Open course WMAD303 - BSIT-1A', exact: true }).click()
+  const classroom = page.getByRole('dialog', { name: 'Class WMAD303 block BSIT-1A', exact: true })
+  await expect(classroom).toBeVisible()
+  const sections = classroom.getByRole('navigation', { name: 'Class sections' })
+  await sections.getByRole('button', { name: 'Drafting', exact: true }).click()
+  await expect(sections.getByRole('button', { name: 'Drafting', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(classroom.locator('[data-week="1"]')).toBeVisible()
+  const route = new URL(page.url()).hash
+  expect(new URLSearchParams(route.slice(route.indexOf('?') + 1)).get('block')).toBe('BSIT-1A')
+  await page.reload()
+  const restored = page.getByRole('dialog', { name: 'Class WMAD303 block BSIT-1A', exact: true })
+  await expect(restored).toBeVisible()
+  await expect(restored.getByRole('navigation', { name: 'Class sections' }).getByRole('button', { name: 'Drafting', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  expect(writes).toEqual([])
+  expect(fixture.records.courses.some(row => row.course_code === 'WMAD303')).toBe(true)
+})
+
+test('an unassigned Courseware link keeps its URL during a failed teaching-load check and retries safely', async ({ page }) => {
+  await instructorCourseUI(page)
+  let failedReads = 0, allowReads = false
+  await page.route(/\/api\/ai\?.*/, async route => {
+    const requestUrl = new URL(route.request().url())
+    if (requestUrl.searchParams.get('action') === 'academic' && route.request().method() === 'GET' && !allowReads) {
+      failedReads++
+      return route.fulfill({ status: 503, json: { error: { code: 'TEMPORARY_UNAVAILABLE', message: 'Teaching-load verification is temporarily unavailable.' } } })
+    }
+    return route.fallback()
+  })
+
+  await page.goto('/#/courseware?course=UNKNOWN-COURSE')
+  await expect.poll(() => failedReads).toBeGreaterThan(0)
+  await expect(page.getByRole('heading', { name: 'Could not verify your current teaching load', exact: true })).toBeVisible()
+  await expect(page).toHaveURL(/#\/courseware\?course=UNKNOWN-COURSE/)
+  allowReads = true
+  await page.getByRole('button', { name: 'Retry course access', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Class unavailable' })).toContainText('This course is not in your current teaching load.')
+  await expect(page).toHaveURL(/#\/dashboard\?course=UNKNOWN-COURSE/)
+})
 
 test('assigned-only course cards, separate syllabus and an empty assigned course intake work on reload', async ({ page, isMobile }) => {
   const fixture = await instructorCourseUI(page)
@@ -10,11 +59,13 @@ test('assigned-only course cards, separate syllabus and an empty assigned course
   if (isMobile) await page.getByRole('button', { name: 'Open menu', exact: true }).click()
   await expect(page.getByRole('navigation', { name: isMobile ? 'Mobile navigation' : 'Main navigation' }).getByRole('link', { name: 'Syllabus', exact: true })).toBeVisible()
   if (isMobile) await page.getByRole('button', { name: 'Close menu', exact: true }).click()
-  // Home lists one card per assigned course; the Course station without a class returns to Home.
-  await expect(page.locator('.instructor-course-card')).toHaveCount(2)
+  // Home lists each assigned block: IT 102 has two sections and IT 201 has one.
+  await expect(page.locator('.instructor-course-card')).toHaveCount(3)
   await page.goto('/#/courseware')
-  await expect(page).toHaveURL(/#\/dashboard/)
-  await expect(page.locator('.instructor-course-card')).toHaveCount(2)
+  await expect(page.getByRole('heading', { name: 'Course', exact: true })).toBeVisible()
+  await expect(page.getByRole('table', { name: 'Courseware courses', exact: true })).toContainText('IT 102')
+  await page.goto('/#/dashboard')
+  await expect(page.locator('.instructor-course-card')).toHaveCount(3)
   await page.locator('.instructor-course-card').filter({ hasText: 'IT 201' }).click()
   await expect(page.getByRole('heading', { name: 'Add the approved syllabus', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Upload approved syllabus', exact: true }).click()
@@ -30,11 +81,87 @@ test('assigned-only course cards, separate syllabus and an empty assigned course
   expect(fixture.forbidden).toEqual([])
 })
 
+test('Drafting uses the assigned class plan and restores the selected topic after reload', async ({ page }) => {
+  const fixture = await instructorCourseUI(page)
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  const sections = page.getByRole('navigation', { name: 'Class sections' })
+  await expect(sections.getByRole('button', { name: 'Drafting', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('heading', { name: 'Drafting', exact: true })).toBeVisible()
+  const topic = page.locator('[data-topic="variables"]')
+  await expect(topic).toBeVisible()
+  await expect(topic).toContainText('Variables and named values')
+  await topic.locator('summary').click()
+  await expect(topic.getByRole('button', { name: 'Generate teaching material with AI', exact: true })).toBeVisible()
+  await expect(topic.getByRole('button', { name: 'Add overall assessment', exact: true })).toBeVisible()
+  expect(new URL(page.url()).hash).toContain(`course=${fixture.syllabus.id}`)
+  expect(new URL(page.url()).hash).toContain('tab=drafting')
+  await page.reload()
+  await expect(sections.getByRole('button', { name: 'Drafting', exact: true })).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 })
+  await expect(topic).toHaveAttribute('open', '', { timeout: 20_000 })
+  await expect(topic.getByRole('button', { name: 'Generate teaching material with AI', exact: true })).toBeVisible()
+  expect(fixture.forbidden).toEqual([])
+})
+
+test('legacy Courseware materials links open the assigned Drafting class and keep the selected week', async ({ page }) => {
+  const fixture = await instructorCourseUI(page)
+  await page.goto(`/#/courseware?course=${fixture.syllabus.id}&tab=materials&week=1`)
+  await expect(page.getByRole('navigation', { name: 'Class sections' }).getByRole('button', { name: 'Drafting', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  const route = new URL(page.url()).hash
+  expect(route.startsWith('#/dashboard?')).toBe(true)
+  const query = new URLSearchParams(route.slice(route.indexOf('?') + 1))
+  expect(query.get('block')).toBe('BSIT-1A')
+  expect(query.get('tab')).toBe('drafting')
+  expect(query.get('week')).toBe('1')
+  await expect(page.getByRole('heading', { name: 'IT 102 Computer Programming 1', exact: true })).toBeVisible()
+  await expect(page.locator('[data-week="1"]')).toBeInViewport()
+  expect(fixture.forbidden).toEqual([])
+})
+
+test('an assigned Courseware Stream link retains its tab and selected block through reload', async ({ page }) => {
+  const fixture = await instructorCourseUI(page)
+  await page.goto(`/#/courseware?course=${fixture.syllabus.id}&block=BSIT-1B&tab=stream&week=1`)
+  const tabs = page.getByRole('navigation', { name: 'Class sections' })
+  await expect(tabs.getByRole('button', { name: 'Stream', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  const readRoute = () => new URLSearchParams(new URL(page.url()).hash.split('?')[1] || '')
+  await expect.poll(() => readRoute().get('block')).toBe('BSIT-1B')
+  expect(readRoute().get('tab')).toBe('stream')
+  expect(readRoute().get('week')).toBe('1')
+  await page.reload()
+  await expect(tabs.getByRole('button', { name: 'Stream', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  expect(readRoute().get('block')).toBe('BSIT-1B')
+  expect(fixture.forbidden).toEqual([])
+})
+
+test('legacy announcements tabs resolve to Stream from Courseware and class routes', async ({ page }) => {
+  const fixture = await instructorCourseUI(page)
+  for (const path of [
+    `/#/courseware?course=${fixture.syllabus.id}&block=BSIT-1B&tab=announcements&week=1`,
+    `/#/dashboard?course=${fixture.syllabus.id}&block=BSIT-1B&tab=announcements&week=1`,
+  ]) {
+    await page.goto(path)
+    const tabs = page.getByRole('navigation', { name: 'Class sections' })
+    await expect(tabs.getByRole('button', { name: 'Stream', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page).toHaveURL(/tab=stream/)
+    await expect(page).toHaveURL(/block=BSIT-1B/)
+    await page.reload()
+    await expect(tabs.getByRole('button', { name: 'Stream', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page).toHaveURL(/tab=stream/)
+  }
+  expect(fixture.forbidden).toEqual([])
+})
+
 test('topic form saves actual material, preserves content metadata when editing and rejects an incomplete assessment', async ({ page }) => {
   const fixture = await instructorCourseUI(page)
   await page.goto(`/#/courseware?course=${fixture.syllabus.id}&tab=materials`)
   const topic = page.locator('[data-topic="variables"]')
-  await topic.locator('summary').click(); await page.reload(); await expect(topic).toHaveAttribute('open', '', { timeout: 20000 })
+  await topic.locator('summary').click()
+  await expect(topic).toHaveAttribute('open', '')
+  await expect.poll(() => page.evaluate(() => {
+    const key = Array.from({ length: sessionStorage.length }, (_, index) => sessionStorage.key(index)).find(item => item?.startsWith('edupulse-view-v1:'))
+    return key ? sessionStorage.getItem(key) : null
+  })).toContain('1:variables')
+  await page.reload()
+  await expect(topic).toHaveAttribute('open', '', { timeout: 20000 })
   await topic.getByRole('button', { name: 'Add teaching material', exact: true }).click()
   const form = page.getByRole('form', { name: 'Add teaching material' })
   await form.getByLabel('Title', { exact: true }).fill('Worked assignment example')
@@ -142,7 +269,9 @@ test('system citations restore after reload and open readonly material without a
   await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Open source 1', exact: true }).first()).toBeVisible()
   await page.getByRole('button', { name: 'Open source 1', exact: true }).first().click()
-  await expect(page.getByRole('dialog', { name: 'System source reference' })).toContainText('A variable stores a value')
+  const sourceReference=page.getByRole('dialog', { name: 'System source reference' })
+  await expect(sourceReference).toContainText('A variable stores a value')
+  await expect(sourceReference).not.toHaveClass(/page-modal-fullscreen/)
   await expect(page.getByRole('dialog', { name: 'System source reference' })).toContainText('Authorized EduPulse record · Section: Named values')
   await expect(page.locator('.pulse-context-status')).toHaveText('Conversation saved')
   const sourceHint = await page.evaluate(() => Object.values(sessionStorage).flatMap(value => { try { return JSON.parse(value).entries || [] } catch { return [] } }).find(entry => entry[0] === 'pulse-source')?.[1])
@@ -343,6 +472,40 @@ test('a generated assessment reaches the requested size in checked batches of up
   expect(new Set(draft.content.questions.map((q: any) => q.id)).size).toBe(12)
   expect(draft.content.ai.warning || '').not.toContain('Generated')
   expect(fixture.forbidden).toEqual([])
+})
+
+test('retrying a generated assessment save reuses the validated questions without inference', async ({ page }) => {
+  test.setTimeout(60_000)
+  const fixture = await instructorCourseUI(page)
+  const counts = await routeTopicAssessmentBatches(page)
+  const writes: unknown[] = []
+  await page.route('**/api/ai?action=workspace', async route => {
+    if (route.request().method() !== 'PUT') return route.fallback()
+    writes.push(route.request().postDataJSON())
+    if (writes.length === 1) return route.fulfill({
+      status: 503,
+      json: { error: { code: 'WORKSPACE_UNAVAILABLE', message: 'The workspace save was not confirmed.' } },
+    })
+    return route.fallback()
+  })
+  const form = await openTopicAssessmentGeneration(page, fixture.syllabus.id, '12')
+  await form.getByRole('button', { name: 'Generate draft', exact: true }).click()
+  await expect(form.getByRole('alert')).toContainText('The workspace save was not confirmed.', { timeout: 30_000 })
+  await expect(form.getByRole('status')).toContainText('The generated draft is still in this form.')
+  await expect(form.getByLabel('Number of questions')).toBeDisabled()
+  expect(counts).toEqual([10, 3])
+  expect(writes).toHaveLength(1)
+
+  await form.getByRole('button', { name: 'Retry save', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: /overall assessment/i })).toContainText('Questions: 12')
+  expect(counts).toEqual([10, 3])
+  expect(writes).toHaveLength(2)
+  expect(writes[1]).toEqual(writes[0])
+
+  await page.reload()
+  await expect(page.getByRole('dialog', { name: /overall assessment/i })).toContainText('Questions: 12')
+  expect(counts).toEqual([10, 3])
+  expect(writes).toHaveLength(2)
 })
 
 test('a 50-question assessment counts each completed batch before saving', async ({ page }) => {

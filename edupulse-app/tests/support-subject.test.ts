@@ -10,10 +10,10 @@ const subject={id:subjectId,role:'student',name:'Synthetic Student',email:'stude
 
 /** Synthetic transport only. The SQL assertions in support-delivery exercise the real authorization and no-write contract. */
 function transport(t:TestContext) {
-  const names=['SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY','AI_LOCAL_MODE','VERCEL'] as const
+  const names=['SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY','LOCAL_WORKSPACE_MODE','VERCEL'] as const
   const previous=Object.fromEntries(names.map(name=>[name,process.env[name]]))
   t.after(()=>{for(const name of names){if(previous[name]===undefined)delete process.env[name];else process.env[name]=previous[name]}})
-  Object.assign(process.env,{SUPABASE_URL:'https://support-subject.example.invalid',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic_only',AI_LOCAL_MODE:'false'})
+  Object.assign(process.env,{SUPABASE_URL:'https://support-subject.example.invalid',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic_only',LOCAL_WORKSPACE_MODE:'false'})
   delete process.env.VERCEL
   const state={role:'admin',email:'riverabenlor461@gmail.com',providers:['google'],rpcCode:'',authDenied:false,targetRole:'student',middlePageFailure:false}
   const calls:{path:string;body?:unknown}[]=[]
@@ -82,7 +82,7 @@ test('GET support subject rejects malformed IDs and unverified or non-admin acto
   assert(calls.every(call=>call.path==='/auth/v1/user'),'denials never invoke a support RPC')
   const beforeAnonymous=calls.length
   assert.equal((await handleRequest(new Request(`http://localhost/api/ai?action=support&subject=${subjectId}&role=admin`,{headers:{'X-EduPulse-Subject':subjectId}}))).status,403)
-  process.env.AI_LOCAL_MODE='true'
+  process.env.LOCAL_WORKSPACE_MODE='true'
   assert.equal((await handleRequest(new Request(`http://localhost/api/ai?action=support&subject=${subjectId}`))).status,403)
   await assert.rejects(resolveSupportSubject({id:actorId,role:'admin',local:true},subjectId),{status:403,code:'SUPPORT_FORBIDDEN'})
   assert.equal(calls.length,beforeAnonymous,'guest and local identities cannot reach the hosted directory')

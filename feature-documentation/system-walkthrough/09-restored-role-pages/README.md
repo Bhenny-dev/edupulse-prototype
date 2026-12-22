@@ -82,16 +82,16 @@ The following scenes use the additional synthetic baseline fixture. SQL integrat
 | --- | --- | --- |
 | Topic mastery | ![Topic radar and heatmap](36-topic-mastery-heatmap.png) | The selected course/block heatmap shows mapped topic results. The other graphs and mastery counts remain in Topic mastery and follow-up; an unassessed result is never invented. |
 | Instructor marking | ![Review responses](37-instructor-response-marking.png) | Select a saved attempt, review each response and 0/1 mark, enter a reason and confirm. |
-| In-app reminder | ![Saved reminder](38-confirmed-in-app-reminder.png) | Reviewed marks receipt and one saved reminder receipt; duplicate/day and completed-work exclusions are stated. |
-| Program Coordinator loading proposals | ![Loading and qualifications](39-loading-proposals.png) | Imported course, block/semester, provisioned instructor list, degree/specialization records, preview/auto proposals and confirmation. |
-| Program Coordinator block correction | ![Block correction](40-block-correction.png) | Select imported student and confirmed block, then confirm the shared correction. |
+| In-app reminder | ![Saved reminder](38-confirmed-in-app-reminder.png) | One saved reminder receipt is visible; duplicate/day and completed-work exclusions are stated. |
+| Program Coordinator Home and course loading | ![Course loading](39-loading-proposals.png) | The current Home workspace shows three courses awaiting assignment and the course-load upload action. |
+| Program Coordinator course records | ![Course records](40-course-records.png) | **Records → Courses** lists the current authorized course records; the header keeps **File Import** and **Student directory** available. |
 | Timed written assessment | ![Timed response](42-timed-written-assessment.png) | Server-started session, remaining time, topic names, all questions together in a separate scrollable dialog, without Previous/Next question controls. |
-| Saved result and appeal | ![Pending marking and appeal](43-assessment-pending-review-and-appeal.png) | Pending written-response marking and the appeal form. |
+| Saved result and appeal | ![Submitted answers and appeal form](43-assessment-pending-review-and-appeal.png) | The submitted answers and appeal form are visible beneath the saved result. |
 | Persisted notices | ![Academic notices](44-persisted-academic-notices.png) | Persisted publication notice plus derived current-work reminders; account and device receipt behavior is disclosed. |
 | Question topic mapping | ![Assessment mapping](46-assessment-topic-mapping.png) | Each question maps to an approved outline topic and selects multiple choice, True/False or instructor-marked response type. |
-| Delivery settings | ![Delivery settings](47-publication-delivery-settings.png) | Opened from an item's three-dot menu in the combined Courseware workspace. Release/deadline, duration and allowed attempts are saved before review/publication; **Close delivery settings** closes the panel. This fixture has no AI connection, so the course also says **Pulse AI is not set up yet** with **Set up Pulse AI**; saved drafts stay as they are. |
+| Delivery settings | ![Delivery settings](47-publication-delivery-settings.png) | Opened from the teaching-plan item menu. The panel shows release/deadline, duration, allowed attempts, **Save delivery settings** and **Close delivery settings**. |
 | Mobile topics | ![Mobile topic mastery](48-mobile-topic-mastery.png) | Stacked topic charts/status and scrollable matrices. |
-| Program Coordinator mobile loading | ![Mobile loading](49-mobile-loading-proposal.png) | Responsive proposal controls and qualification/load tables. |
+| Program Coordinator mobile course loading | ![Mobile course loading](49-mobile-loading-proposal.png) | The responsive Home workspace keeps course records and course-load upload available. |
 
 See [Manual 13](../../system-manual/13-restored-account-sections/README.md), [ADR-002](../../backend-system/decisions/002-feature-preservation-baseline.md) and the [baseline release record](../../versions/2026-10-28-baseline-workflows/README.md). The four new migrations were applied to EduPulse System on 28 October 2026; other installations must apply them before serving this version.
 
@@ -99,9 +99,9 @@ See [Manual 13](../../system-manual/13-restored-account-sections/README.md), [AD
 
 ![Pulse confirms shared-record scope](50-account-pulse-guidance.png)
 
-Authenticated Records and Course Loading again expose their page guidance targets. Pulse distinguishes saved account records from preview samples, describes confirmed shared imports and enrolled publication, and keeps the Dean guidance read-only. The displayed Program Coordinator import instruction explains the saved receipt; it does not claim that an import occurred. Preview personas keep their sample-data disclosure.
+The Program Coordinator's **Records → File Import** workspace shows the course-record upload field. Pulse's final **Confirm the upload** step says to confirm reviewed rows before saving them; this capture does not show an import being submitted. The synthetic session-verification warning is visible below the guide.
 
-The Pulse capture uses a synthetic account transport, so the separate conversation service shows a session-verification warning. Authored page guidance remains available; this image does not establish a successful hosted session or saved conversation. Authored page guidance remains available; this image is not a successful hosted session or a saved conversation. The page target is named Academic Records rather than concatenating dropdown options into its heading.
+This synthetic account capture shows a session-verification warning from the separate conversation service while page guidance remains available. It does not establish a successful hosted session or a saved conversation.
 
 
 Shared navigation now places **Help & Support** and **Keyboard Shortcuts** in Settings. Pulse guidance is under **Pulse options**. [Manual 14](../../system-manual/14-pulse-and-outline-workspace/README.md) shows the current controls; the academic pages and role boundaries above are preserved.

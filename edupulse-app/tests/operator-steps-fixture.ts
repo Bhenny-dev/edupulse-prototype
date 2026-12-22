@@ -1,5 +1,5 @@
 // Synthetic model/research output for the reported course; never a generation fallback.
-export const popularCulturePrompt = 'can you complete the sections based on the course that ived selected in course information. search the internet for your reference to complete'
+export const popularCulturePrompt = 'Complete the syllabus sections for the course I selected in Course Information. Search the web for references to support the draft.'
 const topics = ['Popular culture and critical reading', 'Colonial histories and cultural exchange', 'Print, comics and everyday narratives', 'Radio, television and mass audiences', 'Philippine cinema and representation', 'Popular music and identity', 'Language, humor and public discourse', 'Food, consumption and social difference', 'Sport and collective identity', 'Religion and popular practice', 'Fashion, advertising and consumer culture', 'Social media and platform culture', 'Fandom and participatory communities', 'Festivals, tourism and cultural ownership', 'Community media case study', 'Critical cultural analysis portfolio']
 export const popularCultureDraft = {
   programOutcomes: ['Analyze representations in Philippine popular media using contextual evidence.'],

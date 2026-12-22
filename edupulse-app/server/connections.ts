@@ -9,7 +9,7 @@ import { anthropicRequestError } from './anthropic.js'
 import { openaiRequestError } from './openaiErrors.js'
 import { currentModels, preferredModel } from './modelLifecycle.js'
 
-export const providerNames = ['ollama', 'gemini', 'openai', 'groq', 'anthropic', 'openrouter', 'huggingface', 'deepseek', 'hermes'] as const
+export const providerNames = ['gemini', 'openai', 'groq', 'anthropic', 'openrouter', 'huggingface', 'deepseek', 'hermes'] as const
 export type ProviderName = typeof providerNames[number]
 /** Hermes connects through the Nous Portal API, an OpenAI-compatible endpoint that takes a Portal API key. */
 export const NOUS_API = 'https://inference-api.nousresearch.com/v1'
@@ -63,9 +63,9 @@ export function readConnection(request: Request, identity: Identity): Connection
 export function serverConnection(): Connection | undefined {
   const c = config(), provider = c.provider as ProviderName
   if (!providerNames.includes(provider)) return undefined
-  const keys: Partial<Record<ProviderName, string | undefined>> = { gemini: process.env.GEMINI_API_KEY, openai: process.env.OPENAI_API_KEY, groq: process.env.GROQ_API_KEY, anthropic: process.env.ANTHROPIC_API_KEY, ollama: process.env.OLLAMA_API_KEY, openrouter: process.env.OPENROUTER_API_KEY, huggingface: process.env.HF_TOKEN, deepseek: process.env.DEEPSEEK_API_KEY, hermes: process.env.NOUS_API_KEY }
-  const models: Record<ProviderName, string> = { ollama: c.model, gemini: c.geminiModel, openai: process.env.OPENAI_MODEL || '', groq: process.env.GROQ_MODEL || '', anthropic: process.env.ANTHROPIC_MODEL || '', openrouter: process.env.OPENROUTER_MODEL || '', huggingface: process.env.HF_MODEL || '', deepseek: process.env.DEEPSEEK_MODEL || '', hermes: process.env.NOUS_MODEL || '' }
-  if (provider !== 'ollama' && !keys[provider]) return undefined
+  const keys: Partial<Record<ProviderName, string | undefined>> = { gemini: process.env.GEMINI_API_KEY, openai: process.env.OPENAI_API_KEY, groq: process.env.GROQ_API_KEY, anthropic: process.env.ANTHROPIC_API_KEY, openrouter: process.env.OPENROUTER_API_KEY, huggingface: process.env.HF_TOKEN, deepseek: process.env.DEEPSEEK_API_KEY, hermes: process.env.NOUS_API_KEY }
+  const models: Record<ProviderName, string> = { gemini: c.geminiModel, openai: process.env.OPENAI_MODEL || '', groq: process.env.GROQ_MODEL || '', anthropic: process.env.ANTHROPIC_MODEL || '', openrouter: process.env.OPENROUTER_MODEL || '', huggingface: process.env.HF_MODEL || '', deepseek: process.env.DEEPSEEK_MODEL || '', hermes: process.env.NOUS_MODEL || '' }
+  if (!keys[provider]) return undefined
   return { provider, model: models[provider], apiKey: keys[provider], owner: 'server', expires: Number.MAX_SAFE_INTEGER, id: 'server' }
 }
 
@@ -80,9 +80,8 @@ export function providerError(status: number): ApiError {
 }
 
 export async function discoverModels(provider: ProviderName, apiKey?: string, signal = AbortSignal.timeout(12000), transport: typeof fetch = fetch, workspaceId?: string): Promise<ModelPreset[]> {
-  if (provider !== 'ollama' && !apiKey) throw new ApiError(400, 'KEY_REQUIRED', 'Enter an API key to load this provider’s models.')
-  if (provider === 'ollama' && config().hosted && !process.env.OLLAMA_BASE_URL) throw new ApiError(400, 'LOCAL_SERVER_REQUIRED', 'Ollama runs with the downloaded local app. Use the built-in browser model on this hosted site, or connect a hosted provider.')
-  const urls: Record<ProviderName, string> = { ollama: `${config().ollamaUrl}/api/tags`, gemini: 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', openai: 'https://api.openai.com/v1/models', groq: 'https://api.groq.com/openai/v1/models', anthropic: 'https://api.anthropic.com/v1/models?limit=1000', openrouter: 'https://openrouter.ai/api/v1/models', huggingface: 'https://router.huggingface.co/v1/models', deepseek: 'https://api.deepseek.com/models', hermes: `${NOUS_API}/models` }
+  if (!apiKey) throw new ApiError(400, 'KEY_REQUIRED', 'Enter an API key to load this provider’s models.')
+  const urls: Record<ProviderName, string> = { gemini: 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', openai: 'https://api.openai.com/v1/models', groq: 'https://api.groq.com/openai/v1/models', anthropic: 'https://api.anthropic.com/v1/models?limit=1000', openrouter: 'https://openrouter.ai/api/v1/models', huggingface: 'https://router.huggingface.co/v1/models', deepseek: 'https://api.deepseek.com/models', hermes: `${NOUS_API}/models` }
   const headers: Record<string, string> = provider === 'gemini' ? { 'x-goog-api-key': apiKey! } : provider === 'anthropic' ? { 'x-api-key': apiKey!, 'anthropic-version': '2023-06-01' } : apiKey ? { Authorization: `Bearer ${apiKey}` } : {}
   if (provider === 'anthropic' && workspaceId) headers['anthropic-workspace-id'] = workspaceId
   let response: Response
@@ -107,8 +106,7 @@ export async function discoverModels(provider: ProviderName, apiKey?: string, si
   }
   const data = await response.json()
   let models: ModelPreset[] = []
-  if (provider === 'ollama') models = (data.models || []).filter((m: { name: string; remote_host?: string }) => !m.remote_host && !/embed|minilm|nomic|bge/i.test(m.name)).map((m: { name: string }) => ({ id: m.name, name: m.name }))
-  else if (provider === 'gemini') models = (data.models || []).filter((m: { name: string; supportedGenerationMethods?: string[] }) => m.supportedGenerationMethods?.includes('generateContent') && !/image|tts|robotics/i.test(m.name)).map((m: { name: string; displayName?: string }) => ({ id: m.name.replace(/^models\//, ''), name: m.displayName || m.name }))
+  if (provider === 'gemini') models = (data.models || []).filter((m: { name: string; supportedGenerationMethods?: string[] }) => m.supportedGenerationMethods?.includes('generateContent') && !/image|tts|robotics/i.test(m.name)).map((m: { name: string; displayName?: string }) => ({ id: m.name.replace(/^models\//, ''), name: m.displayName || m.name }))
   else if (provider === 'openrouter' || provider === 'huggingface' || provider === 'hermes') {
     if (provider === 'openrouter') rememberReasoning(data.data)
     type Listed = { id: string; name?: string; expiration_date?: string | null; architecture?: { output_modalities?: string[] }; pricing?: { prompt?: string; completion?: string }; providers?: { is_free?: boolean; status?: string }[] }
@@ -141,13 +139,13 @@ export async function verifyPortalKey(apiKey: string, model: string, signal = Ab
 
 export async function createConnection(input: z.infer<typeof connectionInput>, identity: Identity, previous?: Connection) {
   // A browser can supply its own key, never extract or borrow the server's hosted key.
-  const apiKey = input.apiKey || (previous?.provider === input.provider ? previous.apiKey : undefined) || (input.provider === 'ollama' ? process.env.OLLAMA_API_KEY : undefined)
+  const apiKey = input.apiKey || (previous?.provider === input.provider ? previous.apiKey : undefined)
   if (input.provider !== 'anthropic' && input.workspaceId) throw new ApiError(400, 'INVALID_WORKSPACE', 'Workspace selection is available only for Claude connections.')
   // Never carry a previous key's workspace into a replacement credential.
   const workspaceId = input.provider === 'anthropic' ? (input.workspaceId === undefined && !input.apiKey && previous?.provider === input.provider ? previous.workspaceId : input.workspaceId || undefined) : undefined
   const models = await discoverModels(input.provider, apiKey, undefined, undefined, workspaceId)
   const preferred = preferredModel(input.provider, models)
-  const model = input.model || (previous?.provider === input.provider && models.some(m => m.id === previous.model) ? previous.model : preferred) || (input.provider === 'ollama' && models.some(m => m.id === config().model || m.id === `${config().model}:latest`) ? models.find(m => m.id === config().model || m.id === `${config().model}:latest`)!.id : models[0]!.id)
+  const model = input.model || (previous?.provider === input.provider && models.some(m => m.id === previous.model) ? previous.model : preferred) || models[0]!.id
   if (!models.some(m => m.id === model)) throw new ApiError(400, 'MODEL_NOT_AVAILABLE', 'Choose a model returned by the connected provider.')
   if (input.provider === 'hermes' && input.apiKey) await verifyPortalKey(input.apiKey, model)
   const connection: Connection = { provider: input.provider, model, apiKey, ...(workspaceId ? { workspaceId } : {}), owner: identity.id, id: randomBytes(12).toString('hex'), expires: Date.now() + TTL * 1000, ...(!input.apiKey && previous?.provider === input.provider && previous.model === model && previous.workspaceId === workspaceId && previous.testedAt ? { testedAt: previous.testedAt } : {}) }

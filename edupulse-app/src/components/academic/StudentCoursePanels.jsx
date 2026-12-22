@@ -1,7 +1,7 @@
 import {Fragment,useEffect,useState} from 'react'
 import {useWorkspaceViewState} from '../../context/WorkspaceContext'
 import {isOutlineExam} from '../../utils/outlineSections'
-import {coversMaterial,isTeachingMaterial,teachingSequence,weekTopics} from '../../utils/instructorCourses'
+import {coversMaterial,isTeachingMaterial,publishedTopic,teachingSequence,weekTopics} from '../../utils/instructorCourses'
 import ResourceLinks from './StudentResourceLinks'
 import {useLocation,useSearchParams} from 'react-router-dom'
 import {currentAttempts} from './academicData'
@@ -54,7 +54,7 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
   const progress=kindOf(item)==='material'?itemProgress(data,item):null
   return <article key={item.id} className="student-resource" data-kind={kindOf(item)}>
    {item.type==='assessment'?<><h3>{item.content?.fileAssessment ? 'Uploaded assessment' : assessmentTitle(item.content?.questions)}</h3><p className="student-resource-subtitle">{item.title}</p></>:<><p className="student-resource-kind">{item.content?.submissionOnly?'Submission bin':'Teaching material'}</p><h3>{item.title}</h3></>}
-   {item.type==='assessment'&&item.content?.fileAssessment ? <p className="text-sm text-muted">{state(item)} ? Submit a file or link using the submission bin.</p> : item.type==='assessment'?<p className="text-sm text-muted">{state(item)} · {item.content?.questions?.length??'Unspecified'} questions · {item.content?.totalPoints??item.content?.questions?.length??'Unspecified'} points · {time(item.due_at)}{item.due_at?' (Philippine time)':''}</p>:<p>{item.content?.description}</p>}{progress?.total>0&&<StudentProgressBar value={progress.percent} total={100} label={item.title+' reading progress'} text={progress.done?'Done':`${progress.percent}% read`}/>}<ResourceLinks links={[...(item.content?.links||[]),...(item.content?.attachments||[]).filter(f=>f.url)]}/><TeachingAttachments attachments={(item.content?.attachments||[]).filter(f=>f.path)}/><button className="btn btn-secondary" disabled={busy} data-student-open={item.id} onClick={event=>onOpen(item,event.currentTarget)}>{item.type==='assessment'?(state(item)==='In progress'?'Resume assessment':attemptFor(item)?'Review assessment':'Open assessment'):item.content?.submissionOnly?'Open submission bin':'Open material'}</button>{!['legacy','open'].includes(deliveryState(item,now))&&<p className="text-sm text-muted">{deliveryState(item,now)==='scheduled'?'Scheduled for a later class':deliveryState(item,now)==='closed'?'Class delivery window closed':'Delivery schedule not yet available'}</p>}</article>
+   {item.type==='assessment'&&item.content?.fileAssessment ? <p className="text-sm text-muted">{state(item)} ? Submit a file or link using the submission bin.</p> : item.type==='assessment'?<p className="text-sm text-muted">{state(item)} · {item.content?.questions?.length??'Unspecified'} questions · {item.content?.totalPoints??item.content?.questions?.length??'Unspecified'} points · {time(item.due_at)}{item.due_at?' (Philippine time)':''}</p>:<p>{item.content?.description}</p>}{progress?.total>0&&<StudentProgressBar value={progress.percent} total={100} label={item.title+' reading progress'} text={progress.done?'Done':`${progress.percent}% read`}/>}<ResourceLinks links={[...(item.content?.links||[]),...(item.content?.attachments||[]).filter(f=>f.url)]}/><TeachingAttachments attachments={(item.content?.attachments||[]).filter(f=>f.path)}/><button className="btn btn-secondary" disabled={busy} data-student-open={item.id} data-focus-return={`student-item-${item.id}`} onClick={event=>onOpen(item,event.currentTarget)}>{item.type==='assessment'?(state(item)==='In progress'?'Resume assessment':attemptFor(item)?'Review assessment':'Open assessment'):item.content?.submissionOnly?'Open submission bin':'Open material'}</button>{!['legacy','open'].includes(deliveryState(item,now))&&<p className="text-sm text-muted">{deliveryState(item,now)==='scheduled'?'Scheduled for a later class':deliveryState(item,now)==='closed'?'Class delivery window closed':'Delivery schedule not yet available'}</p>}</article>
  }
  const delivered = course.suspended ? [] : items.filter(item => isDelivered(item, now))
  const teaching = delivered.filter(isTeachingMaterial)
@@ -66,8 +66,8 @@ export default function StudentCoursePanels({course,data,onOpen,busy}){
   const groups = topics.map(topic => ({ week, topic, entries: [], posts: posts.filter(post => post.week === week && post.topic_id === topic.id) }))
   const other = { week, topic: { id: 'published', title: row && isOutlineExam(row) ? 'Examination' : 'Published content' }, entries: [], posts: [] }
   for (const item of weekly) {
-   const topicId = item.content?.courseTopicId || item.content?.outlineSectionId
-   const group = groups.find(group => group.topic.id === topicId) || (groups.length === 1 ? groups[0] : other)
+   const topic = publishedTopic(topics, item.content)
+   const group = groups.find(group => group.topic === topic) || other
    group.entries.push(item)
   }
   for (const group of [...groups, other]) {

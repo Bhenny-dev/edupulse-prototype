@@ -8,7 +8,7 @@
 //   Google     https://ai.google.dev/gemini-api/docs/deprecations
 //   DeepSeek   https://api-docs.deepseek.com/quick_start/pricing
 //   Nous       https://inference-api.nousresearch.com/v1/models (the Portal answers 404 "retired" for Hermes 3 and 4)
-// Other providers (Groq, OpenRouter, Hugging Face, a local Ollama) list only what they serve.
+// Other hosted providers (Groq, OpenRouter, Hugging Face and Nous) list only what they serve.
 
 type Listed = { id: string }
 

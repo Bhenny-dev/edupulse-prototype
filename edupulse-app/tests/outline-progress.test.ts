@@ -59,12 +59,12 @@ test('same-course syllabus examples precede web lookup, while an explicit Intern
  }
 })
 
-test('on-device output-limit errors repair one week instead of restarting the whole outline',async()=>{
+test('provider output-limit errors repair one week instead of restarting the whole outline',async()=>{
  const snapshot=editor();snapshot.data.courseOutline=[blank(1)]
  const input=operatorInput.parse({operation:'revise',viewRole:'instructor',section:'courseOutline',message:'Complete the course outline without web research',editor:snapshot})
  const initial=await planValidatedTool(input,{id:'browser',role:'instructor',local:true},AbortSignal.timeout(1000),async()=>{throw Error('Model should not run during initialization')},6000,undefined,{initialize:true})
  assert('pending' in initial&&initial.pending)
- const pending=await planValidatedTool(input,{id:'browser',role:'instructor',local:true},AbortSignal.timeout(1000),async()=>{throw Error('The on-device model reached its output limit. Nothing was applied.')},6000,undefined,{initialize:false,...initial.pending})
+ const pending=await planValidatedTool(input,{id:'provider-test',role:'instructor',local:false},AbortSignal.timeout(1000),async()=>{throw Error('The selected provider reached its output limit. Nothing was applied.')},6000,undefined,{initialize:false,...initial.pending})
  assert('pending' in pending&&pending.pending);assert.equal(pending.pending.draft.repair?.code,'INCOMPLETE_RESPONSE');assert.equal(pending.pending.draft.next,0)
  const result=await planValidatedTool(input,{id:'browser',role:'instructor',local:true},AbortSignal.timeout(1000),async(_s,p)=>{assert.equal(JSON.parse(p).editor.data.courseOutline.length,1);return JSON.stringify({courseOutline:[filled(1)]})},6000,undefined,{initialize:false,...pending.pending})
  assert('patch' in result&&result.patch&&'courseOutline' in result.patch);assert.equal(result.patch.courseOutline?.length,1)

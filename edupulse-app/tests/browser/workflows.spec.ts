@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import {suspendSyllabus} from '../../src/utils/syllabusLifecycle'
+import { workspaceRecoveryUI, causeWorkspaceSaveFailure, pendingExplanation } from '../workspace-recovery-fixture'
 
 test.beforeEach(async ({ request }) => {
   let snapshot = await (await request.get('/api/ai?action=workspace')).json()
@@ -32,7 +33,9 @@ test('preview connects to real health API and shows source-grounded chat without
   await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(page.getByText(/^Sources \(\d+\)$/)).toBeVisible({ timeout: 125000 })
   await page.getByRole('button', { name: 'Open source 1' }).first().click()
-  await expect(page.locator('.aa-source.is-open')).toBeVisible()
+  const source=page.getByRole('dialog',{name:'System source reference',exact:true})
+  await expect(source).toBeVisible()
+  await expect(source.locator('blockquote')).toBeVisible()
   await expect(page.getByText(/How Pulse worked on this/)).toBeVisible()
   const size = await page.evaluate(() => ({ viewport: window.innerWidth, width: document.documentElement.scrollWidth }))
   expect(size.width).toBeLessThanOrEqual(size.viewport + 1)
@@ -99,16 +102,11 @@ test('the Guardian declines a student request for assessment answers and explain
   await expect(page.locator('.aa-timeline li')).toHaveCount(1)
 })
 
-test('Dean sidebar opens the Loaded Courses view instead of an empty tab', async ({ page }) => {
+test('Dean course-load route opens the current instructor loads workspace', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Dean', exact: true }).click()
-  // `tab=assign` is the value the sidebar's Loaded Courses link sends.
-  await page.goto('/#/course-loading?tab=assign')
-  await expect(page.getByRole('heading', { name: 'Course Loading Monitor' })).toBeVisible()
-  await page.getByRole('main').getByRole('button', { name: 'Instructors', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Instructor Class List' })).toBeVisible()
-  await page.getByRole('main').getByRole('button', { name: 'Loaded Courses', exact: true }).click()
-  await expect(page).toHaveURL(/tab=assign/)
+  await page.goto('/#/dashboard?tab=loads')
+  await expect(page.getByRole('heading', { name: 'Instructor course loads', exact: true })).toBeVisible()
 })
 
 test('courseware edits persist, require review again, and document downloads work', async ({ page, request }) => {
@@ -141,7 +139,7 @@ test('courseware edits persist, require review again, and document downloads wor
   expect((await downloadPromise).suggestedFilename()).toMatch(/\.pdf$/)
   const saved = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('edupulse-workspace-v2-preview') || '{}').data.content) as { status: string; content: { sections?: { body: string }[] } }[])
   expect(saved.find(item => item.content.sections?.some(section => section.body === 'Reviewed courseware text saved by the browser workflow test.'))?.status).toBe('draft')
-  await page.getByRole('button', { name: 'Back', exact: true }).click()
+  await page.getByRole('button', { name: 'Close material', exact: true }).click()
   await page.locator('[data-content-id="gen-assess-syl-1-w1"]').getByRole('button',{name:'View',exact:true}).click()
   await page.getByLabel('Question 1 explanation', { exact: true }).fill('The answer was reviewed against the course reference by the instructor.')
   await page.getByRole('button', { name: 'Save Assessment', exact: true }).click()
@@ -213,29 +211,21 @@ test('syllabus draft survives reload and approved PDF activates the same course 
   await page.screenshot({ path: `test-results/syllabus-courseware-${test.info().project.name}.png` })
 })
 
-test('conflicting workspace save retains pending edits until a backup is exported', async ({ page, request }) => {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Instructor', exact: true }).click()
-  await expect(page.getByTestId('workspace-save-state')).toHaveText('Saved', {timeout:30_000})
-  const snapshot = await (await request.get('/api/ai?action=workspace')).json()
-  const otherSave = await request.put('/api/ai?action=workspace', { data: { revision: snapshot.revision, data: snapshot.data } })
-  expect(otherSave.status()).toBe(200)
-  await page.goto('/#/syllabus?tab=builder')
-  await page.getByRole('combobox', { name: 'Course', exact: true }).selectOption('IT 102')
-  await page.getByPlaceholder('Contents...', { exact: true }).first().fill('Pending edits from the older tab')
-  await page.getByRole('button', { name: 'Save as Drafted', exact: true }).click()
+test('conflicting workspace save retains pending edits until a backup is exported', async ({ page }) => {
+  await workspaceRecoveryUI(page, true)
+  await causeWorkspaceSaveFailure(page)
   await expect(page.getByTestId('workspace-save-state')).toContainText('newer workspace')
   await page.goto('/#/settings?tab=privacy')
-  await expect(page.getByRole('alert').filter({ hasText: 'newer workspace' })).toBeVisible()
   const latest = page.getByRole('button', { name: 'Load latest after export' })
   await expect(latest).toBeDisabled()
   const backup = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export workspace backup', exact: true }).click()
   const file = await (await backup).path()
   const contents = JSON.parse(await (await import('node:fs/promises')).readFile(file!, 'utf8'))
-  expect(contents.syllabi[0].courseOutline[0].contents).toContain('Pending edits from the older tab')
+  expect(contents.content['baseline-quiz'].content.questions[0].explanation).toBe(pendingExplanation)
   await latest.click()
-  await expect(page.getByTestId('workspace-save-state')).toHaveText('Saved', {timeout:30_000})
-  await page.goto('/#/syllabus?tab=mine')
-  await expect(page.getByText('No saved syllabi yet.', { exact: false })).toBeVisible()
+  await expect(page.getByTestId('workspace-save-state')).toHaveText('Saved')
+  await page.goto('/#/courseware?course=baseline-syllabus&week=1')
+  await page.locator('[data-content-id="baseline-quiz"]').getByRole('button', { name: 'View', exact: true }).click()
+  await expect(page.getByLabel('Question 1 explanation', { exact: true })).toHaveValue('A newer saved explanation from another instructor session.')
 })

@@ -1,15 +1,13 @@
 import {test,expect} from './fixtures'
 import {teachingSetsUI} from '../teaching-sets-fixture'
 const folder='../feature-documentation/system-manual/40-teaching-sets'
-test('four own syllabi, two complete drafts and two received sources stay distinct after reload',async({page})=>{
+test('owned and received syllabi stay distinct after reload',async({page})=>{
  const f=await teachingSetsUI(page);await page.goto('/#/syllabus?tab=mine')
- await expect(page.getByText('4 own syllabi',{exact:true})).toBeVisible();await expect(page.getByText('2 shared with me',{exact:true})).toBeVisible();await expect(page.getByText('2 complete drafts',{exact:true})).toBeVisible()
- await expect(page.locator('.syllabus-list tbody tr')).toHaveCount(6)
+ await expect(page.getByRole('heading',{name:'Your syllabus repository',exact:true})).toBeVisible()
+ await expect(page.locator('.syllabus-list tbody tr')).toHaveCount(8)
  await expect(page.locator('[data-shared-id]')).toHaveCount(2)
  await page.screenshot({path:`${folder}/01-primary-eight.png`,fullPage:true,animations:'disabled'})
- await page.getByRole('button',{name:'Show all syllabi',exact:true}).click();await expect(page.locator('.syllabus-list tbody tr')).toHaveCount(8)
  await page.reload();await expect(page.locator('.syllabus-list tbody tr')).toHaveCount(8)
- await page.getByRole('button',{name:'Show teaching set',exact:true}).click()
  const row=page.locator('.syllabus-list tbody tr').filter({hasText:f.draft.courseCode});await row.getByTitle('View Syllabus',{exact:true}).click()
  const modal=page.locator('.syllabus-view-modal');await expect(modal).toContainText('Final Examination');await expect(modal).toContainText('Proposed draft assessment plan')
  await modal.getByText('Proposed draft assessment plan',{exact:false}).scrollIntoViewIfNeeded()
@@ -28,12 +26,25 @@ test('prepared unapproved courses can be reviewed while Publish remains disabled
  await page.screenshot({path:`${folder}/05-approval-boundary.png`,animations:'disabled'})
 })
 test('the released practice assessment preserves fixed True and False choices',async({page})=>{
- const f=await teachingSetsUI(page),course=f.owner.workspace.data.syllabi.find(s=>s.courseCode==='WMAD303')!
- await page.goto(`/#/courseware?course=${course.id}&week=1`)
- await page.locator(`[data-content-id="gen-assess-${course.id}-w1"]`).getByRole('button',{name:'View',exact:true}).click()
- await expect(page.getByRole('combobox',{name:'Question 1 response type',exact:true})).toHaveValue('true_false')
- await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:`${folder}/06-true-false.png`,animations:'disabled'})
- await page.setViewportSize({width:390,height:844});await page.goto('/#/syllabus?tab=mine');await expect(page.getByText('2 complete drafts',{exact:true})).toBeVisible()
+ const f=await teachingSetsUI(page),course=f.owner.workspace.data.syllabi.find(s=>s.courseCode==='WMAD303')! as typeof f.draft
+ const assessment=f.owner.workspace.data.content[`gen-assess-${course.id}-w1`]
+ await page.goto('/#/dashboard')
+ await page.getByRole('button',{name:/^Open course WMAD303 - /}).click()
+ await page.getByRole('navigation',{name:'Class sections'}).getByRole('button',{name:'Drafting',exact:true}).click()
+ await expect(page.locator('.class-modal')).toBeVisible()
+ const week=page.locator('[data-week="1"]'),topic=week.locator('details.instructor-topic').first();await topic.locator('summary').click()
+ await topic.locator('.instructor-sequence-item').filter({hasText:assessment.content.title}).getByRole('button',{name:'Open',exact:true}).click()
+ const reader=page.getByRole('dialog',{name:/Week 1 applied assessment/})
+ await expect(reader).toContainText('True or false');await expect(reader).toContainText('True');await expect(reader).toContainText('False')
+ await reader.getByRole('button',{name:'Test attempt',exact:true}).click()
+ const trial=reader.getByRole('region',{name:'Test attempt',exact:true})
+ await expect(trial.getByRole('radio',{name:'Question 1: True',exact:true})).toBeVisible()
+ await expect(trial.getByRole('radio',{name:'Question 1: False',exact:true})).toBeVisible()
+ for(const choice of await trial.getByRole('radio',{name:/Question \d+: True/}).all())await choice.check()
+ await trial.getByRole('button',{name:'Check my answers',exact:true}).click()
+ await expect(trial).toContainText('Nothing was saved')
+ await page.setViewportSize({width:1280,height:1500});await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:`${folder}/06-true-false.png`,animations:'disabled'})
+ await page.setViewportSize({width:390,height:844});await page.goto('/#/syllabus?tab=mine');await expect(page.getByRole('heading',{name:'Your syllabus repository',exact:true})).toBeVisible();await expect(page.locator('.syllabus-list tbody tr')).toHaveCount(8)
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
  await page.screenshot({path:`${folder}/07-phone-teaching-set.png`,animations:'disabled'})
 })

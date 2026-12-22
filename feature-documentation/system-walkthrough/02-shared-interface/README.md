@@ -97,10 +97,10 @@ A Settings address with an unknown or unavailable tab, such as an old bookmark, 
 
 **AI & Knowledge** has two main cards:
 
-The connection card shows provider logos, names and **Connect** buttons, including **Gemini**. **Connection details** expands the subscription and sign-in explanation. A saved connection shows a masked **Saved provider credential**. The pipeline distinguishes **Model listed · not tested** from **Generation verified** after a successful **Test selected model** request. Connection status and the selected local model are shown separately from bundled embeddings and reranking. [Manual 8](../../system-manual/08-ai-connections/README.md) documents authorization, model tests, credential replacement and the hosted ChatGPT approval requirement.
+The connection card shows provider logos, names and **Connect** buttons, including **Gemini**. **Connection details** expands the subscription and sign-in explanation. A saved connection shows a masked **Saved provider credential**. The pipeline distinguishes **Model listed · not tested** from **Generation verified** after a successful **Test selected model** request. Hosted connection status is shown separately from the source-retrieval pipeline. [Manual 8](../../system-manual/08-ai-connections/README.md) documents authorization, model tests, credential replacement and the hosted ChatGPT approval requirement.
 
-1. **Pulse AI connection:** choose the provider — Ollama in the local app, a model running in this browser (WebGPU, no key), free tiers (Gemini, Groq, OpenRouter free models, Hugging Face) or OpenAI/Anthropic with your own key. Then use **Connect and load models**, pick an **Available model** and **Check active connection**. Each account connects its own key, and the hosted site has no shared key. Pulse can report whether a named connection is saved, active and generation-tested; an untested model needs **Test selected model**, which sends one short request using provider quota. Details: [System Manual 8](../../system-manual/08-ai-connections/README.md).
-2. **Agentic RAG pipeline:** live status of the five parts Pulse depends on — *Generation* (connected model), *Embeddings* (all-MiniLM-L6-v2, 384-d, free, in-process), *Reranker* (ms-marco-MiniLM-L-6-v2 cross-encoder), *Vector database* (PGlite + pgvector locally, Supabase pgvector when hosted; hybrid vector + keyword search with reciprocal rank fusion) and *Document sandbox* (worker thread, 256 MB heap, 30 s, empty environment). The coloured chips name the nine agents: Guardian, Planner, Researcher, Ranker, Comparator, Writer, Verifier, Corrector, Librarian. Hover over a chip to see the task that agent works on.
+1. **Pulse AI connection:** choose a hosted provider — free tiers (Gemini, Groq, OpenRouter free models, Hugging Face) or OpenAI/Anthropic with your own key. Then use **Connect and load models**, pick an **Available model** and **Check active connection**. Each account connects its own key, and the hosted site has no shared key. Pulse can report whether a named connection is saved, active and generation-tested; an untested model needs **Test selected model**, which sends one short request using provider quota. Local generative models were retired on 12 December 2026. Details: [System Manual 8](../../system-manual/08-ai-connections/README.md).
+2. **Agentic RAG pipeline:** status for hosted generation, PostgreSQL full-text/keyword retrieval and sandboxed text extraction. On-device generation, OCR, embedding and semantic-reranking models have been retired. Existing vector data is retained for compatibility but is not queried or regenerated. The coloured chips name the nine agents: Guardian, Planner, Researcher, Ranker, Comparator, Writer, Verifier, Corrector, Librarian. Hover over a chip to see the task that agent works on.
 
 The former **Knowledge library** upload and indexed-document panel is removed from settings. Existing private sources remain available through Pulse attachments and syllabus reference intake; see [System Manual 4](../../system-manual/04-knowledge-library/README.md).
 
@@ -146,6 +146,8 @@ Open **Pulse options → Workspace buddies**. The optional 3D office is the same
 
 At wide desktop widths, opening Pulse reserves a separate column beside the workspace; the mascot returns when it closes. Focused help highlights the selected section without dimming the editor. The selected-component chip names the target without technical descriptions. Saving failures remain visible when a conversation has unsaved messages. Attachments remain usable for follow-up questions and can be removed. Generated replies offer **Response actions → Download response as PDF**. Verification indicators are under **Verification details**. Connected buddy conversations use the selected persona and recent exchange; an unavailable model is labelled as an offline role guide.
 
+When private conversation history cannot save, Pulse keeps the exchange on screen and shows **Chat not saved** with **Retry history save**. [Manual 9](../../system-manual/09-pulse-actions/README.md#private-conversations-and-reusable-preferences) shows the capacity recovery state.
+
 ## Dialog spacing, page tabs and loading feedback
 
 Page-specific views use the tabs inside the page, with no duplicate left sidebar. Pulse opens from its avatar without a name pill. Dialogs share screen space with Pulse on desktop and stack above it on narrow displays; nested dialogs show one active surface at a time. Pending academic records display skeleton cards and table rows; short requests use spinners and file scanning uses an indeterminate bar. Reduced-motion preferences stop these animations. See [the illustrated interface guide](../../system-manual/12-interface-and-loading/README.md).
@@ -164,9 +166,9 @@ The [current account screenshots](../09-restored-role-pages/README.md) supplemen
 
 Signed-in charts, dialogs and page surfaces use the existing solid dark palette. Page tabs and desktop/mobile route access remain without duplicate left navigation.
 
-[Generate content and verify its save](../../system-manual/15-backend-content-delivery/README.md) documents the real local model, existing Pulse confirmation card, persisted receipt and reloaded syllabus. The backend harness changes do not change the restored header, settings, charts or layout.
+[Generate content and verify its save](../../system-manual/15-backend-content-delivery/README.md) documents the generation workflow, existing Pulse confirmation card, persisted receipt and reloaded syllabus. The backend harness changes do not change the restored header, settings, charts or layout.
 
-Provisioned students also see read-only **Student number**, **Year level** and **Program** under Settings Account. The [student profile capture](../../system-manual/16-student-directory/04-student-profile.png) uses a synthetic account; official directory records are maintained through administrative provisioning.
+Provisioned students also see read-only **Student number**, **Year level** and **Program** under Settings Account. The [student account capture](../../system-manual/16-student-directory/04-student-account-fields.png) uses a synthetic account; official directory records are maintained through administrative provisioning.
 
 ## Loading and provider retention, 7 November 2026
 
@@ -176,6 +178,8 @@ Saved provider keys and selected models now survive sign-out under the same acco
 
 The existing role chooser now leads to a searchable account dialog. A selected account is identified through its existing account menu; use **Switch view > System Admin** to exit, with no bottom indicator or return shortcut; the admin keeps their own AI connection. Pulse source details distinguish authorized account records from public references and remembered outcomes. [Manual 23](../../system-manual/23-account-support-and-pulse-context/README.md) shows the picker in light, dark and mobile layouts and the three conversation types.
 
+During support restoration, academic records remain hidden until the admin session and selected person are verified. A reusable academic snapshot is scoped to that actor, person, role and projection; an older unscoped snapshot is discarded. The server continues to authorize each read and permitted save. See [Manual 23](../../system-manual/23-account-support-and-pulse-context/README.md#reload-the-selected-account-without-returning-to-dashboard).
+
 ## System Search and public images
 
 Pulse now shows **System search · No AI credits used** for simple quoted local answers. Approximate name or keyword matches can begin **Did you mean**. Public fallback is labelled **Internet suggestions**, with source-linked thumbnails and **Image credits** when the API provides images. The existing theme, compact verification controls and role boundaries remain. See [Manual 24 and its desktop/mobile captures](../../system-manual/24-system-first-search/README.md).
@@ -184,7 +188,7 @@ The existing account picker now includes registered named staff. [Manual 25](../
 
 ## Planned courseware save receipts
 
-Pulse and the Course workspace use the same bounded week-generation plan and revision-checked save. A failed part reports failure without replacing the saved week. The completion receipt waits for actual persistence; checked/published types are skipped before inference. See [Manual 26](../../system-manual/26-outline-driven-courseware/README.md). No shared navigation or restored dashboard controls are removed.
+Pulse's explicit whole-week courseware action uses the approved outline and saves the generated sequence into the shared course workspace. For signed-in instructors, the receipt opens the selected class and week in **Drafting** for review. The public role preview keeps a separate sample Course workspace with its own week menus. The authenticated topic workflow and its source requirements are documented in [Manual 44](../../system-manual/44-instructor-course-workspace/README.md) and [Manual 26](../../system-manual/26-outline-driven-courseware/README.md).
 
 ## Cached account views
 
@@ -202,13 +206,10 @@ Pulse recognizes direct questions such as **Is there a user named Bhenny?** and 
 
 ## Acknowledged generation progress
 
-Course generation uses the existing owner-scoped workspace journal and revision checks for each validated part. Its pending row, **Stop generation**, unfinished reader and explicit **Resume** survive acknowledged saves; reloading never starts AI work. A shared confirmed-commit reference advances immediately so sequential saves do not reuse an older revision. [Course examples](../../system-manual/26-outline-driven-courseware/README.md#save-parts-and-resume) show the settled light, dark and narrow layouts.
+In the signed-in class workflow, assessment generation reports validated question batches. **Stop generation** keeps form entries and does not save an unfinished request; after a later batch fails, a valid partial set can save as a draft for review. The public Course preview separately demonstrates per-part week checkpoints and **Resume**. Reload never starts AI work in either path. [Topic-form progress](../../system-manual/44-instructor-course-workspace/README.md#add-an-assessment-after-the-relevant-materials) and [preview recovery](../../system-manual/26-outline-driven-courseware/README.md#synthetic-instructor-preview) show the distinct layouts.
 
 The topic authoring dialog asks before discarding an active generation or unsaved form entries. The close control is disabled while a draft save awaits its result. The [instructor workflow](../../system-manual/44-instructor-course-workspace/README.md#add-an-assessment-after-the-relevant-materials) shows the confirmation and progress on desktop and phone.
 
-## Downloadable local model choices
-
-Settings → **AI & Knowledge** offers twelve browser model choices with download sizes, GPU-memory estimates, source/license links and checked cache status. **Load downloaded model** reuses cached weights; **Remove downloaded model** targets the selected model. The scoped selection survives reload without generation. [Manual 8](../../system-manual/08-ai-connections/README.md#run-a-model-on-this-device-no-key) shows the controls and verification limits.
 
 ## Dean activity navigation
 

@@ -11,11 +11,11 @@ import { providerStatusAnswer, providerStatusQuestion } from '../server/systemLo
 import { chatInput } from '../server/contracts.js'
 
 test('Pulse reports saved provider status without calling the provider or exposing its key', async t => {
-  const env = ['VERCEL','AI_LOCAL_MODE','AI_VECTOR_STORE','AI_DATA_DIR','AI_CONNECTION_SECRET'] as const
+  const env = ['VERCEL','LOCAL_WORKSPACE_MODE','AI_VECTOR_STORE','AI_DATA_DIR','AI_CONNECTION_SECRET'] as const
   const previous = Object.fromEntries(env.map(name=>[name,process.env[name]])), oldFetch=globalThis.fetch
   const directory=await mkdtemp(join(tmpdir(),'edupulse-provider-status-'))
   delete process.env.VERCEL
-  process.env.AI_LOCAL_MODE='true';process.env.AI_VECTOR_STORE='local';process.env.AI_DATA_DIR=join(directory,'db');process.env.AI_CONNECTION_SECRET='71'.repeat(32)
+  process.env.LOCAL_WORKSPACE_MODE='true';process.env.AI_VECTOR_STORE='local';process.env.AI_DATA_DIR=join(directory,'db');process.env.AI_CONNECTION_SECRET='71'.repeat(32)
   const destinations:string[]=[]
   globalThis.fetch=async input=>{destinations.push(String(input));throw new Error('Provider status must not call an external service')}
   const owner={id:'local-workspace',role:'instructor' as const,local:true}
@@ -56,11 +56,11 @@ test('Pulse reports saved provider status without calling the provider or exposi
 })
 
 test('verified Admin status checks keep the provider lookup scoped to the signed-in Admin',async t=>{
-  const env=['VERCEL','AI_LOCAL_MODE','AI_VECTOR_STORE','SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY','AI_CONNECTION_SECRET'] as const
+  const env=['VERCEL','LOCAL_WORKSPACE_MODE','AI_VECTOR_STORE','SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY','AI_CONNECTION_SECRET'] as const
   const previous=Object.fromEntries(env.map(name=>[name,process.env[name]])),oldFetch=globalThis.fetch
   const adminId='11111111-1111-4111-8111-111111111111',subjectId='22222222-2222-4111-8111-111111111111',secret='synthetic-private-gemini-key'
   delete process.env.VERCEL
-  Object.assign(process.env,{AI_LOCAL_MODE:'false',AI_VECTOR_STORE:'supabase',SUPABASE_URL:'https://provider-status.example.invalid',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic_only',AI_CONNECTION_SECRET:'83'.repeat(32)})
+  Object.assign(process.env,{LOCAL_WORKSPACE_MODE:'false',AI_VECTOR_STORE:'supabase',SUPABASE_URL:'https://provider-status.example.invalid',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic_only',AI_CONNECTION_SECRET:'83'.repeat(32)})
   const accountConnection:Connection={provider:'gemini',model:'gemini-flash-latest',apiKey:secret,owner:adminId,expires:Number.MAX_SAFE_INTEGER,id:'synthetic-admin-gemini'}
   const protectedRow={provider:'gemini',ciphertext:sealProviderState({purpose:'account-provider-v1',connection:accountConnection}),active:true}
   const lookups:string[]=[],external:string[]=[]

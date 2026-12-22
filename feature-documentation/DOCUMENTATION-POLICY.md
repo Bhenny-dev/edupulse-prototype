@@ -34,6 +34,8 @@ This rule was set by the project owner on 2026-10-04 and applies to every contri
 3. Edit the guides. Describe only what is visible. Write button, tab and field names in **bold**, exactly as on screen. Label sample data as sample data. Screenshots and text must never contain secrets, personal email addresses or real student records.
 4. Run `npm run docs:check`, then commit the code, screenshots and guides together.
 
+Dean records, Instructor Student Monitoring and signed-in Student Home have dedicated task captures that also write walkthrough images. Run `dean-records.spec.ts`, `monitoring.spec.ts` or `role-restoration.spec.ts` when those views change. Each writes the route it captured into the walkthrough manifest. A full walkthrough run retains those task entries while their images exist.
+
 Some screens cannot be captured automatically:
 * the owner admin's view switching, which needs the owner's Google session;
 * the Supabase and Vercel dashboards.
@@ -88,7 +90,7 @@ System Search suites share `tests/system-search-fixture.ts`, included in the cap
 
 Staff-registration capture suites use the staff manifest and `tests/staff-registration-fixture.ts`, both included in source provenance. App-only test addresses are distinct from personal or verified institutional mailboxes. The controlled picker images never contain temporary passwords or real student records.
 
-The outline-courseware suites include `tests/outline-courseware-fixture.ts` and original `tests/outline-courseware-data.ts` in the capture digest. They run the real bounded generation graph with controlled provider/account/workspace transports and a simulated ready badge. They demonstrate sample rendering, acknowledged unfinished checkpoints, explicit resume and complete replacement, not hosted authentication, paid inference or student completion. Native API/database persistence and the installed local-model smoke are reported separately.
+The outline-courseware suites include `tests/outline-courseware-fixture.ts` and original `tests/outline-courseware-data.ts` in the capture digest. They run the real bounded generation graph with controlled provider/account/workspace transports and a simulated ready badge. They demonstrate sample rendering, acknowledged unfinished checkpoints, explicit resume and complete replacement, not hosted authentication, paid inference or student completion. The native API persistence test uses a controlled provider response; live hosted inference is not part of the screenshot pipeline and requires an explicitly configured account provider.
 
 Oversight captures include `tests/oversight-fixture.ts` in the source digest and use controlled account records plus explicit preview samples. Targeted scenes refresh the affected role images and remove obsolete duplicate-tab screenshots; unrelated walkthrough scenes retain their earlier evidence. No screenshot proves a new hosted sign-in, publication, student completion or paid inference.
 
@@ -108,7 +110,7 @@ Authored-weeks captures use the original course catalogue and assembly code with
 
 Teaching-set captures include `tests/teaching-sets-fixture.ts`, `tests/delivery-fixture-data.ts`, and the original completion/delivery/assessment catalogue code in the digest. Fictional workspaces and shared-copy transports demonstrate the primary set, complete drafts, read-only received copies, all-list restoration and disabled publication before approval. Labelled hosted learner RPCs and production reads are validated separately; these images do not assert human approval or independent achievement.
 
-Reference-intake captures include `tests/reference-intake-fixture.ts` in the source digest. The fixture uses original sample text and real metadata conversion with controlled archive/index/workspace replies. Actual isolated extraction, immutable-byte storage, local pgvector/keyword retrieval, private provenance and role denial are native checks. The browser independently generates and reads a real PDF. These captures do not prove hosted bibliographic coverage, paid inference quality or real student achievement.
+Reference-intake captures include `tests/reference-intake-fixture.ts` in the source digest. The fixture uses original sample text and real metadata conversion with controlled archive/index/workspace replies. Actual isolated extraction, immutable-byte storage, PostgreSQL full-text/keyword retrieval, private provenance and role denial are native checks. The browser independently generates and reads a real PDF. These captures do not prove hosted bibliographic coverage, paid inference quality or real student achievement.
 
 Dean activity capture suites include `tests/dean-records-fixture.ts` and `tests/dean-records-data.ts` in the capture source digest. They use original synthetic courses, memberships and labelled test activity with controlled account/API transport. Desktop/phone captures exercise the real view model, dialogs, export and scoped restoration; unexpected writes/inference fail the fixture. Associate Dean import/proposal scenes retain their separate fixtures and explicit role. Preview walkthrough images remain labelled samples. These images do not establish hosted sign-in or real student achievement.
 

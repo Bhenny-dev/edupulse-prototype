@@ -1,90 +1,75 @@
-# 3 · Generate and review courseware
+﻿# 3 · Generate and review courseware
 
-## Current assigned course and topic workflow
+## Current assigned class and teaching-plan workflow
 
-The signed-in **Course** page lists only Dean-loaded courses. Select a course to open **Weeks and topics** and **Block sections**. The first shows the extracted outline sections and their teaching-material/assessment sequence, plus review, checking, protected revisions and explicit delivery. The second saves actual dates, required opening times and optional closing times per assigned block/week in Philippine time. **Syllabus** remains a separate repository in the main navigation. The old Review and deliver / Review drafts course workspace is removed; former review URLs redirect to Block sections.
+Instructors start on **Home**, which lists the courses and block sections assigned by the Dean or Program Coordinator. Open a class to review its **Stream**, progress, scores and class records. **Drafting** and **Manage teaching plan** use the same approved syllabus weeks, topics and sequence. Expand a topic to review the teaching-material and assessment order; assessments follow the materials they cover. Use **Open topic** in Stream to read the confirmed delivered subset in separate **Teaching materials** and **Assessments** tabs. [Manual 44](../44-instructor-course-workspace/README.md) documents syllabus intake, authoring, review, delivery, schedules and class progress.
 
-[Manual 44](../44-instructor-course-workspace/README.md) describes current authoring, review and block delivery controls. File, link and direct-text authoring do not require AI. Explicit generation creates a draft, never approval or publication. Prepared drafts are reviewable in their extracted topic before activation, while delivery stays blocked until the approved syllabus is active. Source references remain last. Old seeds were discarded at the owner's request; the dated seed guides below do not describe current hosted courseware or authorize repopulation.
+Text, file and link authoring work without AI. Explicit generation uses the configured hosted provider and creates a draft for instructor review; it does not approve, check or deliver content. Generation and assessment drafting use readable source text from the selected topic's teaching materials. If an attached file or syllabus source has no readable text, the system requests a searchable copy instead of treating the image as evidence. The app does not download or run AI models on the device. Source links and passages remain inspectable from the saved material or assessment review.
 
-## Retained preview/editor examples
+Pulse also offers an explicit **Generate Week** action for a selected course and outline week. It prepares the planned teaching sequence, uses the generated teaching text for the assessment, saves private drafts and opens that class week in **Drafting** for review. See the [Pulse week proposal](../09-pulse-actions/README.md#prepare-a-week-of-courseware-instructors) and [Manual 26](../26-outline-driven-courseware/README.md#generate-a-whole-planned-week-with-pulse).
 
-The following screenshots and bulk-review steps document the earlier preview/editor workflow. They are not a second signed-in course tab or a current delivery path. New signed-in delivery follows Manual 44 above; existing private editor, scoring, alignment and generation safeguards remain where applicable. Image recapture is paused by the owner.
+The following screenshots use a synthetic account and controlled provider/database fixtures. They document the current route and visible controls; synthetic draft checks are fixture values, not measured model accuracy.
 
-On-device structured generation now sends a serialized object schema to the installed WebLLM grammar compiler. Worker failures keep their original message as an Error instead of producing the unrelated `pregelTaskId` failure. Existing topic, completeness and answer checks still govern validated parts; complete replacement remains atomic. Private unfinished checkpoints now preserve validated parts for explicit resume. This correction does not establish that every small on-device model can complete every teaching request.
+1. On **Home**, open a Dean-assigned course and block. The assigned class opens as a labelled class page.
 
-1. In **Course**, select a Dean-loaded course. If it has no active syllabus, drop/browse an approved PDF/DOCX in its **Weeks and topics** intake, review and choose **Use syllabus for course**, or explicitly adopt a received approved copy ([Manual 44](../44-instructor-course-workspace/README.md#add-the-approved-syllabus-for-a-loaded-course)). The ready course opens its topics. Select **Review and deliver** for the following review tools. The earlier list capture below demonstrates synthetic course/item state, not the current assigned-only list.
+   ![Instructor Home with an assigned class](01-assigned-class-home.png)
 
-   ![Combined synthetic course list with View and Generate](01-courseware-with-active-syllabus.png)
+2. Choose **Drafting** on the class, then expand a week and topic. The ordered list shows the material, activity and assessment rows with their saved review states. Select **Generate teaching material with AI** to prepare a draft; the form shows its week/topic, title, instructions and **Advanced reading** option before **Generate draft**. Generation uses readable source text from the active syllabus and the selected topic's materials, including attached files. Review the generated draft's source details before checking or delivery. **Manage teaching plan** on Stream opens the same sequence in a focused view.
 
-2. In the weekly workspace, an existing week shows **View** to expand its items; an empty teaching week shows **Generate**. This example generates week 2, **Functions**. Examination weeks have no generation action. **Back to courses** returns to the same list. Older course/week links from dashboards and Pulse remain supported.
+   ![Expanded teaching-plan topic and ordered items](02-weekly-outline-ready-to-generate.png)
 
-   ![Week 1 outline and Generate button](02-weekly-outline-ready-to-generate.png)
+   ![Hosted generation form with topic scope ready for review](03-generation-scope-review.png)
 
-3. Wait while the selected provider or on-device model drafts the planned parts of the week. **Stop generation** cancels this request. If generation cannot run, the course stays open with **Generation did not finish** and the reason; when the cause is the AI connection it also offers **Set up Pulse AI**, which opens **Settings → AI & Knowledge**. **Dismiss** closes the message. The app keeps any existing courseware. A course opened while no provider or on-device model is connected says **Pulse AI is not set up yet** before you generate ([capture](../../system-walkthrough/09-restored-role-pages/47-publication-delivery-settings.png)).
+3. Close the plan and open the topic from Stream. The reader separates teaching materials from assessments and labels each item with its saved state. Item actions expose status-appropriate editing, checking, delivery and delivery-settings controls.
 
-   ![Week 1 generating state](03-generating-with-pulse-thinking.png)
+   ![Topic reader showing the teaching-material list](04-topic-reader-teaching-materials.png)
 
-4. On generation success, the week expands to its planned **Draft** items. This synthetic quiz-week example contains a learning material, an activity and an assessment. Other weeks can contain a lesson alone or a lesson and a discussion/laboratory guide; see [Manual 26](../26-outline-driven-courseware/README.md). Use **View** to inspect an item at any review status. Its three-dot menu offers document/presentation views where applicable, **Check**, **Publish** or **Unpublish**, and **Delivery settings**. **Check All Drafts** is in the course and week menus; selected draft checkboxes also expose **Check Selected**. Generation does not check or publish items.
+   ![AI draft lesson in its document reader](05-draft-document-view.png)
 
-   ![Three generated draft items](04-generated-drafts-for-review.png)
+   After a deliberate reload, reopen the saved lesson from its assigned class to confirm it remains available. This synthetic screenshot shows the lesson reader after reload; it does not represent a live provider call.
 
-5. In the material view, read the formatted draft first. Enclosed `**words**` display in **bold**; italic text, headings, lists, tables and code also display with their formatting. Code examples retain their literal symbols. Scroll past all sections, including **References**, to the **AI draft review** at the end. Activities and assessments also place this evaluation after their content, before the page footer. The material panel checks full outline-topic and outcome coverage. Activity and assessment panels check their own outcomes and planned format. Answer-key checks appear only when objective questions were checked; instructor-marked written responses are not automatically graded. New results show which statements are supported by read reference passages and leave other statements for instructor verification; outline coverage is measured separately. Older saved reviews can still include outline-based checks. Open **Generation details and references** to inspect the source trace. **References** lists the syllabus resources and retrieved passages used. When the library has no supporting material, public research can supply passages, labelled separately from library sources. Research limitations stay in the review details; model-authored reference lists are removed.
+   ![Saved lesson reopened after reload](05-reloaded-generated-lesson.png)
 
-   ![Synthetic formatted material with the review after References](05-draft-document-view.png)
+   ![Outline alignment and statement review](06-outline-alignment-check.png)
 
-   ![Synthetic outline alignment and statement check at the end](06-outline-alignment-check.png)
+4. Review generated text, citations and answer keys before checking or delivery. Objective answer keys are checked against their explanations. Written responses remain instructor-marked. Students see delivered content only and do not receive instructor-only review traces or answer keys. See [Manual 44](../44-instructor-course-workspace/README.md), [Manual 26](../26-outline-driven-courseware/README.md) and [Manual 31](../31-retained-syllabus-sources/README.md) for authoring, source-grounded assessment and reference review.
 
-6. Edit any inaccurate explanation or answer key, then use **Check** only after reviewing the material, activity, and assessment. Section text and answer explanations in the editors grow to show their whole entry instead of scrolling inside a small box. Drafts are not published or graded automatically.
+Screenshots 12–16 show current class and item menus on desktop and mobile. They use fixture data and do not claim that a synthetic draft was saved to production.
 
-Images 1–4 and 12–16 use synthetic account, provider and workspace responses to exercise the combined interface. Images 5–6 and 10–11 use synthetic saved content and evaluation metadata. Their displayed coverage and answer checks are fixture values, not measured model accuracy. The earlier real `qwen2.5:3b` generation capture is retained in the [historical evidence](../../versions/2026-11-06-unified-courseware/validation/results.md); no live model run was repeated for this interface update. These captures do not establish authenticated hosted behavior or general model accuracy. The review panel may flag unsupported statements or incorrect answer explanations; instructors must resolve them before checking or publishing.
+![Assigned-class actions menu](12-course-actions-menu.png)
 
-The assessment editor keeps its question, topic, answer and explanation controls above **AI draft review**. The checks remain available after the final question and **Add Question**.
+![Teaching-material actions menu](13-teaching-material-actions-menu.png)
 
-![Synthetic assessment with review after the questions](10-assessment-review-at-end.png)
+![Item actions menu](14-item-actions-menu.png)
 
-The same document formatting uses the current solid dark surfaces and text colors. Raw formatting remains available through **Edit**; **Save** preserves the source text so reopening the item displays it formatted again. Student document and presentation views format emphasis without showing instructor-only draft evaluation.
+When the hosted provider is not connected, the generation form shows how to recover while keeping the assigned class open.
 
-![Synthetic formatted document in dark mode](11-formatted-document-dark.png)
+![Hosted-provider setup message in the generation form](09-generation-recovery.png)
 
-## Course, week and item actions
-
-The course row's three-dot menu opens the weekly outline or focuses the first draft for review. Within an opened course, the header menu offers **Generate missing content**, **Regenerate All** for drafts, **Check All Drafts**, and expand/collapse controls. **Generate All Content** remains directly visible on an empty course. Missing-content generation keeps existing items; regeneration preserves checked/published work, delivery dates and saved assessment rules. A partially published course stays **In Progress** until every teaching week has its planned item types published and no saved items remain unpublished. Expected counts use the actual plan rather than three items per week. Regeneration skips checked/published types before inference and removes an obsolete unreviewed AI draft only after the entire replacement succeeds; manual work remains protected.
-
-![Course row actions in the combined list](12-course-actions-menu.png)
-
-The week menu contains missing-content generation, **Regenerate week** and **Check All Drafts**, with unavailable actions disabled. **View** expands saved items and changes to **Hide** while expanded.
-
-![Week actions beside its generated content](13-week-actions-menu.png)
-
-Each saved item keeps a visible **View** button, type and saved generation date where available. Its three-dot menu contains the actions appropriate to its type and status. **Delivery settings** opens below that item; **Close delivery settings** closes the panel. Scheduling and attempt-rule changes still use the saved workspace workflow and require review where indicated.
-
-![Draft item actions including document, presentation, Check and delivery settings](14-item-actions-menu.png)
-
-On a phone, course rows stack with their labels and the same primary actions. Menus fit the viewport, support keyboard navigation and dismiss with Escape or an outside click. Solid dark surfaces use the existing theme.
-
-![Combined course list on a phone](15-mobile-course-list.png)
-
-![Item menu on a phone](16-mobile-item-actions.png)
-
-This synthetic provider-failure example shows **Generation did not finish**, the Claude workspace recovery message, **Set up Pulse AI** and **Dismiss** while keeping the opened course available. It does not represent a completed generation request.
-
-![Synthetic generation failure and recovery controls](09-generation-recovery.png)
-
-The following editor examples use synthetic saved content, independently of the real model-generation captures above. **Edit** opens the material sections; **Save** keeps the edits and **Cancel** discards the unsaved edit. The section field grows to show all eight example lines.
+The item editor keeps its complete section text visible while reviewing. The assessment editor keeps topic, response type, options and explanations available above its draft checks; written responses are not automatically graded.
 
 ![Synthetic material section growing with its text](07-edit-material-growing-field.png)
 
-In the assessment editor, **Answer explanation** also grows with its text. The existing topic and response-type controls remain alongside it; changes require **Save Assessment**.
-
 ![Synthetic assessment explanation displayed in full](08-edit-assessment-growing-explanation.png)
 
+The assessment editor keeps question, topic, answer and explanation controls above **AI draft review**. The checks remain available after the final question and **Add Question**.
+
+![Synthetic assessment with review after the questions](10-assessment-review-at-end.png)
+
+Student document and presentation views format emphasis without showing instructor-only draft evaluation. The same document formatting uses the current solid dark surfaces and text colors.
+
+![Synthetic formatted document in dark mode](11-formatted-document-dark.png)
+
+![Assigned class list on a phone](15-mobile-assigned-class-home.png)
+
+![Teaching item actions on a phone](16-mobile-item-actions.png)
 ## Revise through Pulse
 
-**Guide this page → Help me get through my review queue** describes the combined workspace and its three-dot review actions.
+**Guide this page** detects the foreground class dialog even when Home remains mounted underneath. Choose **Generate courseware from my outline** for a class-specific guide through the teaching plan, readable source context, instructor review and delivery.
 
-![Pulse guidance for the combined Courseware controls](17-pulse-courseware-guidance.png)
+![Pulse guidance focused on the assigned class and its teaching plan](17-pulse-courseware-guidance.png)
 
-Pulse week generation carries the original request through to the writer, including language and example preferences. “Without web research” disables public searches; “only from the syllabus” also skips private-library retrieval. A file-only week request must first import its source into the syllabus because the week endpoint does not receive chat attachments. The existing **Draft in chat instead** action remains available. [Manual 15](../15-backend-content-delivery/README.md) records the newer prompt-to-save browser capture and its local-model limits.
+Pulse can help draft content from a selected topic and preserve source restrictions from the instructor. A saved draft still requires instructor review, checking and explicit delivery. [Manual 15](../15-backend-content-delivery/README.md) documents the prompt-to-save flow.
 
 When an instructor opens a saved draft in a document, presentation or assessment editor, Pulse can propose a typed revision to its content. Compare the selected fields before **Confirm and save draft**. The saved receipt waits for the revision-checked database response. Published items and stale targets are protected. See [Manual 9](../09-pulse-actions/README.md#revise-content-or-class-list-records).
 
@@ -114,13 +99,15 @@ Course generation also excludes catalog/search HTML that an earlier version had 
 
 Teacher AI review data stays in the authoring workspace. Learner-facing publications omit private review traces, raw retrieval excerpts and answer-key review metadata; published instructional sections and bibliographic references remain. Question keys still live in private scoring storage.
 
-## Automatic correction and complete drafts
+## Validate and recover topic generation
 
-Each teaching topic is planned as its own lesson step, followed by the planned activity and assessment steps. A part is accepted only when it matches its planned format, keeps the exact outline topic labels, answers every planned activity and assessment prompt, covers its topics and outcomes, and has an answer key that agrees with each explanation. When the model returns an incomplete or contradictory draft, Pulse sends the specific problems back for correction and tries again, up to four attempts for that part. When multiple-choice options are repeated, the correction names the colliding positions so the next draft can replace them with different choices. If the provider stops mid-answer or returns nothing, Pulse treats that as a transport failure rather than a content failure and asks once more for a shorter, compact answer before recording the part as failed. If the part still fails, generation stops with the reason, keeps existing courseware, and leaves the earlier validated parts available to resume. The model's own claims of success are not accepted as a pass.
+The instructor selects one topic and material or assessment action in **Drafting**. The server validates the requested response and its topic/source scope; bounded repair can ask the hosted provider to correct an incomplete response. A passing check does not establish factual or teaching quality, so the instructor reviews the saved draft and its source passages before checking or delivery.
 
-## Interrupted generation
+Long assessments arrive in validated question batches. The form reports the accepted count and skips duplicates. A later batch failure may save a **Partial assessment draft** when enough valid questions were already accepted. Review it and add or revise questions before checking and delivery. Explicitly stopping generation cancels that attempt; a deliberate reload restores the authorized view without starting inference or saving again. [Manual 44](../44-instructor-course-workspace/README.md#verify-the-sources-of-a-generated-draft) shows the current progress and partial-draft screens.
 
-Validated parts now appear as an **Unfinished** preview while the next part is generated. **Stop generation**, later content failures and deliberate reload retain acknowledged progress. **Resume** completes missing compatible parts without regenerating successful ones. The unfinished reader allows viewing/printing/PDF but no editing, checking or release. Complete saved materials stay intact until the replacement finishes. [Manual 26](../26-outline-driven-courseware/README.md#save-parts-and-resume) shows the current progress and recovery screens.
+If generation finishes and saving fails, leave the topic form open and choose **Retry save**. The form keeps the generated draft and its original coverage. Retry saves those questions or teaching content without calling the model again. Closing the form after confirming discard, or reloading, clears the unsaved draft held by the form.
+
+![Synthetic assessment form with the failed save message and Retry save](16-retry-generated-draft-save.png)
 
 
 ### Reference discovery before generation

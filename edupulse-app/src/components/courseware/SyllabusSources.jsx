@@ -22,6 +22,16 @@ export default function SyllabusSources({syllabus,defaultOpen=false,readOnly=fal
  const [linkTarget,setLinkTarget]=useWorkspaceViewState(`syllabus-source-link:${syllabus.id}`,null)
  const [link,setLink]=useState('')
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[removing,setRemoving]=useState(null)
+ const closeReader=()=>{
+  const returnKey=`retained-source:${viewing}`
+  setViewing(null)
+  // Let the reader unmount and its modal layer restore focus first, then make
+  // the originating View control the final keyboard target on narrow screens too.
+  window.setTimeout(()=>requestAnimationFrame(()=>{
+   const target=[...document.querySelectorAll('[data-focus-return]')].find(element=>element.getAttribute('data-focus-return')===returnKey)
+   target?.focus({preventScroll:true})
+  }),0)
+ }
  // T9.4: other public pages for a reference whose cited link or catalog record gave no readable text.
  const [candidates,setCandidates]=useState({})
  const fileInput=useRef(null),attachTarget=useRef(null),mounted=useRef(true),lock=useRef(false)
@@ -69,7 +79,7 @@ export default function SyllabusSources({syllabus,defaultOpen=false,readOnly=fal
      {!readOnly&&candidates[row.key]&&<div className="syllabus-source-candidates" role="region" aria-label={`Other pages for ${title}`}>
       {candidates[row.key].candidates?.length?<><p className="text-sm text-muted">Open a page to check it. Using a page saves its text under this citation for your review; the syllabus citation stays as written.</p><ul>{candidates[row.key].candidates.map(page=><li key={page.url}><strong>{page.title}</strong>{page.snippet&&<span className="text-sm text-muted">{page.snippet}</span>}<span className="syllabus-source-candidate-actions"><a className="btn btn-ghost btn-sm" href={page.url} target="_blank" rel="noreferrer noopener">Open</a><button className="btn btn-secondary btn-sm" disabled={busy} onClick={()=>void perform(async()=>{await syllabusSources({operation:'attach-link',reference:row.reference,url:page.url});setCandidates(previous=>{const next={...previous};delete next[row.key];return next})})}>Use this page</button></span></li>)}</ul></>:<p className="text-sm text-muted">{candidates[row.key].message||'No other public page was found for this reference. Attach a readable copy instead.'}</p>}
      </div>}
-    </div><div className="syllabus-source-actions">{row.snapshot&&<button className="btn btn-secondary btn-sm" disabled={busy} onClick={()=>setViewing(row.snapshot.id)}>View</button>}<CoursewareActions disabled={busy||!row.key} open={!!row.key&&menu===row.key} onOpenChange={next=>setMenu(current=>(typeof next==='function'?next(current===row.key):next)?row.key:null)} label={`Source actions for ${row.reference.title}`} actions={[
+    </div><div className="syllabus-source-actions">{row.snapshot&&<button className="btn btn-secondary btn-sm" data-focus-return={`retained-source:${row.snapshot.id}`} disabled={busy} onClick={event=>{event.currentTarget.focus({preventScroll:true});setViewing(row.snapshot.id)}}>View</button>}<CoursewareActions disabled={busy||!row.key} open={!!row.key&&menu===row.key} onOpenChange={next=>setMenu(current=>(typeof next==='function'?next(current===row.key):next)?row.key:null)} label={`Source actions for ${row.reference.title}`} actions={[
      ...(row.snapshot?[{label:'Download retained copy',icon:Download,onSelect:()=>void perform(()=>downloadRetainedSource(row.snapshot.id))}]:[]),
      ...(readOnly?[]:[{label:row.snapshot?'Search or read again':'Search or read source',icon:RefreshCw,onSelect:()=>void perform(()=>read(row.reference,true))}]),
      ...(!readOnly&&(!row.snapshot||row.metadataOnly)?[{label:'Find other pages',icon:Search,onSelect:()=>void perform(async()=>{const result=await syllabusSources({operation:'candidates',reference:row.reference});setCandidates(previous=>({...previous,[row.key]:result}))})}]:[]),
@@ -78,7 +88,7 @@ export default function SyllabusSources({syllabus,defaultOpen=false,readOnly=fal
     ]} /></div>
    </li>})}</ul>
   </div>
-  {viewing&&rows.some(row=>row.snapshot?.id===viewing)&&<RetainedSourceReview id={viewing} onClose={()=>setViewing(null)} />}
+  {viewing&&rows.some(row=>row.snapshot?.id===viewing)&&<RetainedSourceReview id={viewing} onClose={closeReader} />}
   {removing&&<ModalLayer onDismiss={()=>setRemoving(null)}><section className="modal-content" role="dialog" aria-label="Remove retained source version"><h2>Remove this retained version?</h2><p>The saved copy of {removing.reference.title} and its indexed search passages will be removed. Existing courseware keeps its citation text and checksum.</p><div className="modal-actions"><button className="btn btn-ghost" disabled={busy} onClick={()=>setRemoving(null)}>Cancel</button><button className="btn btn-secondary" disabled={busy} onClick={()=>void perform(async()=>{await syllabusSources({operation:'remove',id:removing.id});setRemoving(null)})}>Remove retained version</button></div></section></ModalLayer>}
  </details>
 }

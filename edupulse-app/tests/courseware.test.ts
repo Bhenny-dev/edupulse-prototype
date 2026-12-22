@@ -48,7 +48,7 @@ test('the answer-key check flags a key that its own explanation contradicts', as
 })
 
 test('references come only from the syllabus and the library; invented links are removed', () => {
-  const library: Evidence = { id: 'e1', documentId: 'd1', title: 'Control flow - Wikipedia', text: 'Loops repeat.', page: 4, section: 'Loops', flagged: false, origin: 'private', method: 'hybrid', similarity: 0.5, rrf: 0.03, relevance: 2, query: '' }
+  const library: Evidence = { id: 'e1', documentId: 'd1', title: 'Control flow - Wikipedia', text: 'Loops repeat.', page: 4, section: 'Loops', flagged: false, origin: 'private', method: 'keyword', rrf: 0.03, relevance: 2, query: '' }
   const withPlan = { ...plan, teachingMaterials: ['Week 3 slides'], resources: [{ name: 'CS50 notes', url: 'https://cs50.harvard.edu/x/' }] }
   const invented = draft({ material: 'See https://example.com/loops and https://cs50.harvard.edu/x/notes/1 for nested loops and tracing tables in practice.' })
   assert.deepEqual(inventedLinks(invented, withPlan), ['https://example.com/loops'])
@@ -93,12 +93,7 @@ test('activity generation receives the complete syllabus plan and is told to car
   assert.equal(activityRequest?.plannedActivity, activityPlan.trim())
 })
 
-test('assessment plan coverage aggregates question evidence and excludes its generic format label', async () => {
-  const compared: string[][] = []
-  const similarity: NonNullable<AgentDeps['similarity']> = async (_left, right) => {
-    compared.push(right)
-    return [[0.4]]
-  }
+test('assessment plan coverage uses visible keyword evidence and excludes its generic format label', async () => {
   const coverage = await outlineCoverage({
     topics: [], outcomes: '',
     plan: { ...plan, assessments: 'A quiz about variable reassignment and const bindings.' },
@@ -110,12 +105,9 @@ test('assessment plan coverage aggregates question evidence and excludes its gen
         { text: 'What is a const binding?', type: 'multiple_choice', topic: 'Constants', options: ['const', 'let', 'var', 'function'], correctIndex: 0, explanation: 'A const binding cannot be reassigned.' },
       ],
     },
-  }, signal(), similarity)
+  }, signal())
   assert.deepEqual(coverage.items.map(({ text, status }) => [text, status]), [['variable reassignment and const bindings.', 'covered']])
-  assert.equal(coverage.method, 'semantic+lexical')
-  assert.equal(compared.length, 1)
-  assert.match(compared[0]![0]!, /Reassigning a variable/)
-  assert.match(compared[0]![0]!, /A const binding cannot be reassigned/)
+  assert.equal(coverage.method, 'lexical')
 })
 
 test('the courseware graph searches every topic, revises a wrong answer key and adds syllabus references', async () => {
@@ -222,7 +214,7 @@ test('assessment retries explain format and exact-topic corrections', async () =
 })
 
 test('empty-library courseware researches the teaching topic, keeps provenance and honors source-only mode', async () => {
-  const source: Evidence = { id: 'public-loops', documentId: 'public-loops', title: 'Loop reference', text: 'A for loop repeats statements while a counter stays within a limit.', url: 'https://example.edu/loops', page: null, section: 'Search excerpt', flagged: false, origin: 'web', method: 'web-search', similarity: null, rrf: 1, relevance: 3, query: 'loops' }
+  const source: Evidence = { id: 'public-loops', documentId: 'public-loops', title: 'Loop reference', text: 'A for loop repeats statements while a counter stays within a limit.', url: 'https://example.edu/loops', page: null, section: 'Search excerpt', flagged: false, origin: 'web', method: 'web-search', rrf: 1, relevance: 3, query: 'loops' }
   let calls = 0
   const input = { courseCode: 'TEST', courseTitle: 'Programming', week: 1, topics: ['for loops'], outcomes: 'Explain for loops.', referenceText: 'PRIVATE CONTEXT DO NOT SEND TO SEARCH', plan }
   const deps = { provider: 'test', search: async () => ({ evidence: [] }), webSearch: async (query: string) => { calls++; assert.match(query, /Programming.*for loops/); assert.doesNotMatch(query, /PRIVATE/); return { evidence: [source] } }, generate: async () => JSON.stringify(draft()) }
@@ -292,9 +284,9 @@ test('syllabus source links do not authorize lookalike hosts or adjacent paths',
 })
 
 test('an irrelevant library candidate does not suppress public topic research', async () => {
-  const unrelated: Evidence = { id: 'unrelated', documentId: 'unrelated', title: 'Unrelated record', text: 'A calendar lists dates and holidays.', origin: 'private', method: 'hybrid', page: null, section: null, flagged: false, similarity: 0.1, rrf: 0.03, relevance: null, query: '' }
+  const unrelated: Evidence = { id: 'unrelated', documentId: 'unrelated', title: 'Unrelated record', text: 'A calendar lists dates and holidays.', origin: 'private', method: 'keyword', page: null, section: null, flagged: false, rrf: 0.03, relevance: null, query: '' }
   let searches = 0
-  const result = await draftCoursewareAgents({ courseCode: 'TEST', courseTitle: 'Programming', week: 1, topics: ['for loops'], outcomes: 'Trace for loops.', referenceText: '', plan }, signal(), { provider: 'test', search: async () => ({ evidence: [unrelated] }), rerank: async (_query, passages) => passages.map(() => -20), webSearch: async () => { searches++; return { evidence: [] } }, generate: async () => JSON.stringify(draft()) })
+  const result = await draftCoursewareAgents({ courseCode: 'TEST', courseTitle: 'Programming', week: 1, topics: ['for loops'], outcomes: 'Trace for loops.', referenceText: '', plan }, signal(), { provider: 'test', search: async () => ({ evidence: [unrelated] }), webSearch: async () => { searches++; return { evidence: [] } }, generate: async () => JSON.stringify(draft()) })
   assert.equal(searches, 1)
   assert.equal(result.sources.length, 0)
 })
@@ -357,7 +349,7 @@ test('section assessments use their teaching output, retain separate formats and
  const sections=[{id:'one',ilos:'Explain for loops.',contents:['for loops'],activities:'',assessments:'Quiz',assessmentTypes:['Multiple choice']},{id:'two',ilos:'Explain while loops.',contents:['while loops'],activities:'',assessments:'Explain the trace.',assessmentTypes:['Essay']}]
  const input={courseCode:'TEST',courseTitle:'Programming',week:1,topics:['for loops','while loops'],outcomes:'Explain loops.',referenceText:'',plan,sections,syllabusReferences:[{kind:'link' as const,title:'Loop notes',url:'https://teaching.example.org/loops',authors:'',year:'',publisher:''}],research:'sources' as const}
  const prompts:{generationStep:string;generatedTeaching?:string;topics:string[]}[]=[]
- const evidence:Evidence={id:'retained-loop',documentId:'retained-loop',title:'Loop notes',text:'A for loop repeats statements while a counter stays within a limit. A while loop checks its condition before each pass.',origin:'private',method:'hybrid',page:1,section:'Loops',flagged:false,similarity:1,rrf:1,relevance:5,query:'loops'}
+ const evidence:Evidence={id:'retained-loop',documentId:'retained-loop',title:'Loop notes',text:'A for loop repeats statements while a counter stays within a limit. A while loop checks its condition before each pass.',origin:'private',method:'keyword',page:1,section:'Loops',flagged:false,rrf:1,relevance:5,query:'loops'}
  const deps={provider:'test',search:async()=>({evidence:[]}),sourceEvidence:async()=>({evidence:[evidence]}),generate:async(_system:string,prompt:string)=>{
   const part=JSON.parse(prompt);prompts.push(part);const value=draft()
   if(part.generationStep==='assessment-2')return JSON.stringify({assessment:{title:'Written trace',questions:value.assessment.questions.map(question=>({...question,type:'short_answer',options:[],correctIndex:0,topic:part.topics[0]}))}})

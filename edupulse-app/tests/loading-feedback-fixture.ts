@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { providerFixture } from './browser/provider-fixture'
 import { academicUI } from './academic-ui-fixture'
-import { directoryFixture } from './student-directory-fixture'
+import { automaticRecordsUI } from './automatic-records-fixture'
 import { restorationUI } from './role-restoration-fixture'
 import { makePdf } from './fixtures'
 
@@ -69,11 +69,13 @@ export async function recordLoading(page: Page, capture = noCapture) {
   await expect(page.getByRole('region', { name: 'Loading notifications…' })).toHaveCount(0)
 }
 export async function directoryLoading(page: Page, capture = noCapture) {
-  await directoryFixture(page)
+  await automaticRecordsUI(page)
   const held = gate(), requested = gate()
   await page.route(url => url.pathname === '/api/ai' && url.searchParams.get('action') === 'students', async route => { requested.release(); await held.pending; return route.fallback() })
   try {
-    await page.goto('/#/syllabus?tab=register')
+    await page.goto('/#/student-monitoring')
+    await page.getByRole('button', { name: 'Open IT 102 · BSIT-1A', exact: true }).click()
+    await page.getByText('Add students to this block', { exact: true }).click()
     await page.getByRole('button', { name: 'Choose students', exact: true }).click()
     await requested.pending
     await expect(page.getByRole('region', { name: 'Official student directory' }).getByRole('region', { name: 'Loading students…' })).toBeVisible()
@@ -88,6 +90,8 @@ export async function pulseLoading(page: Page, capture = noCapture) {
   await page.getByLabel('Provider API key', { exact: true }).fill('synthetic-provider-key-for-ui')
   await page.getByRole('button', { name: 'Connect and load models', exact: true }).click()
   await expect(page.getByLabel('Saved provider credential')).toBeVisible()
+  await page.getByRole('button', { name: 'Test selected model', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Generation verified' })).toBeVisible()
   await page.goto('/#/dashboard')
   const held = gate()
   await page.route('**/api/ai?action=chat', async route => {
@@ -97,10 +101,10 @@ export async function pulseLoading(page: Page, capture = noCapture) {
   await page.getByRole('button', { name: 'Open Pulse assistant', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Pulse', exact: true })
   try {
-    await page.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill('Explain how a variable stores a value.')
+    await page.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill('Draft a short teaching explanation for how a variable stores a value.')
     await page.getByRole('button', { name: 'Send', exact: true }).click()
     await expect(dialog.locator('.loading-dots')).toBeVisible()
-    await expect(dialog.getByRole('status').filter({ hasText: 'Thinking' })).toBeVisible()
+    await expect(dialog.getByRole('status').filter({ hasText: 'Preparing educational content' })).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'Stop response', exact: true })).toBeEnabled()
     await page.emulateMedia({ reducedMotion: 'reduce' })
     expect(await dialog.locator('.loading-dots i').first().evaluate(el => getComputedStyle(el).animationName)).toBe('none')
@@ -151,5 +155,7 @@ export async function systemLoading(page: Page, capture = noCapture) {
     await expect(page.getByRole('region', { name: 'Loading role coverage' })).toBeVisible()
     await capture('09-system-loading')
   } finally { held.release() }
-  await expect(page.getByRole('button', { name: 'Refresh', exact: true })).toBeEnabled()
+  await expect(page.getByRole('region', { name: 'Loading system overview' })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Loading role coverage' })).toHaveCount(0)
+  await expect(page.getByText('Health checks passing', { exact: true })).toBeVisible()
 }

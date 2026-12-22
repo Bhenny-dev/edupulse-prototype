@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { semesterDatabase } from './semester-fixture'
+import { weeklyDeliveryDates } from '../src/utils/blockDelivery'
 
 const term = { academic_year: '2026-2027', semester: '1st Semester' }
 const key = (code: string, block: string) => `${code}|${block}|1st Semester|2026-2027`
@@ -81,6 +82,105 @@ test('the Dean adds a block section with home-block and irregular students as th
     assert.deepEqual(await command({ action: 'block.add', assignment: mine.record_key, expected_instructor: ids[0], block: 'D' }), { key: key('IT 101', 'D'), block: 'D', students: 0 })
     await assert.rejects(command({ action: 'block.add', assignment: theirs.record_key, expected_instructor: ids[1], block: 'C' }), { code: '40001' })
     await assert.rejects(command({ action: 'block.add', assignment: mine.record_key, expected_instructor: ids[1], block: 'E' }), { code: '40001' })
+  } finally { await db.close() }
+})
+
+test('a course load, syllabus, released teaching and scored student work reach instructor and Dean monitoring', async () => {
+  const { db, ids, email, as, command, records, maintenance } = await blockDatabase()
+  try {
+    for (const name of ['20261127090000_practice_from_finished_quiz', '20261127090001_delivered_assessment_instructor_key', '20261127100000_advanced_reading_mock_quiz', '20261128000000_automatic_material_reading_progress']) {
+      await maintenance()
+      await db.exec(await readFile(`supabase/migrations/${name}.sql`, 'utf8'))
+    }
+
+    await as(2)
+    await command({ action: 'course-load.assign', ...term, course_code: 'IT 101', instructor_id: ids[0] })
+    const [assignment] = await records(`data->>'LoadType'='course' AND data->>'CourseCode'='IT 101'`)
+    assert.ok(assignment, 'the Dean assigns the course to its instructor')
+
+    await maintenance()
+    await db.query("INSERT INTO public.edupulse_students(student_number,user_id,email,surname,first_name,full_name,year_level,department,program) VALUES($1,$2,$3,'Learner','Sample','Sample Learner',1,'CIT','BSIT')", ['2026-0003', ids[3], email(3)])
+    await as(2)
+    const roster = await command({ action: 'block.add', assignment: assignment.record_key, expected_instructor: ids[0], block: 'A', days: 'TTH', time: '7:30 - 10:00', room: 'A310', students: [{ StudentID: '2026-0003' }] })
+    assert.equal(roster.students, 1, 'the Dean confirms the class-list student on the assigned block')
+
+    await as(0)
+    const saved = (await db.query<{ revision: string; data: Record<string, any> }>('SELECT revision,data FROM public.edupulse_workspaces WHERE owner_id=$1', [ids[0]])).rows[0]
+    assert.ok(saved, 'the instructor has a workspace from the confirmed class list')
+    const original = Buffer.from('%PDF-1.4\nApproved IT 101 syllabus\n%%EOF')
+    const syllabus = {
+      id: 'flow-syllabus', courseCode: 'IT 101', courseTitle: 'Programming', status: 'active',
+      courseInfo: { academicYear: '2026-2027', periodOffered: '1' },
+      approvedFile: { approvalAttested: true, name: 'approved.pdf', size: original.length, sha256: createHash('sha256').update(original).digest('hex'), base64: original.toString('base64') },
+      courseOutline: [{ week: 1, contents: ['Variables'], ilos: 'Explain how a named value is stored.', activities: 'Trace a value through a short program.', assessments: 'Variables check' }],
+      references: [{ title: 'Instructor approved programming reference', url: 'https://example.invalid/programming' }],
+    }
+    const workspace: Record<string, any> = { ...saved.data, syllabi: [syllabus], content: {} }
+    await db.query('SELECT public.edupulse_save_workspace($1,$2)', [Number(saved.revision), JSON.stringify(workspace)])
+    assert.equal((await db.query<{ n: number }>('SELECT count(*)::int AS n FROM public.edupulse_enrollments WHERE student_email=$1 AND block_section=$2', [email(3), 'A'])).rows[0].n, 1, 'saving the shared syllabus makes the listed learner eligible for the course')
+
+    const current = (await db.query<{ revision: string; data: Record<string, any> }>('SELECT revision,data FROM public.edupulse_workspaces WHERE owner_id=$1', [ids[0]])).rows[0]
+    const generated = {
+      'a-material': { syllabusId: syllabus.id, week: 1, type: 'material', status: 'draft', content: {
+        title: 'Variables: named values', sections: [{ heading: 'A named value', body: 'A variable gives a name to a stored value. Trace the name and its current value as each assignment runs.' }, { heading: 'Check the trace', body: 'Change the assigned value, then explain how the output changes.' }],
+      } },
+      'z-assessment': { syllabusId: syllabus.id, week: 1, type: 'assessment', status: 'draft', content: {
+        title: 'Variables check', coverage: { materialIds: ['a-material'] }, assessmentPolicy: { maxAttempts: 2, durationSeconds: 0 }, questions: [
+          { text: 'What does a variable give to a stored value?', options: ['A name', 'A loop', 'A file', 'A room'], correctIndex: 0, topic: 'Variables', explanation: 'The teaching material describes a variable as a name for a stored value.' },
+          { text: 'Changing an assignment can change the value associated with a variable.', type: 'true_false', options: ['True', 'False'], correctIndex: 0, topic: 'Variables' },
+          { text: 'A variable trace follows a name and its current value.', type: 'true_false', options: ['True', 'False'], correctIndex: 0, topic: 'Variables' },
+        ],
+      } },
+    }
+    Object.assign(workspace, { ...current.data, content: generated })
+    await db.query('SELECT public.edupulse_save_workspace($1,$2)', [Number(current.revision), JSON.stringify(workspace)])
+
+    const today = (await db.query<{ date: string }>("SELECT to_char(now() AT TIME ZONE 'Asia/Manila','YYYY-MM-DD') AS date")).rows[0].date
+    const schedule = { operation: 'delivery-schedule', syllabus: syllabus.id, block: 'A', revision: 0, windows: weeklyDeliveryDates([1], today, '00:00') }
+    await db.query('SELECT public.edupulse_delivery_schedule($1)', [JSON.stringify(schedule)])
+
+    const reviewed = (await db.query<{ revision: string; data: Record<string, any> }>('SELECT revision,data FROM public.edupulse_workspaces WHERE owner_id=$1', [ids[0]])).rows[0]
+    workspace.content['a-material'].status = 'checked'
+    workspace.content['z-assessment'].status = 'checked'
+    await db.query('SELECT public.edupulse_save_workspace($1,$2)', [Number(reviewed.revision), JSON.stringify(workspace)])
+    const ready = (await db.query<{ revision: string }>('SELECT revision FROM public.edupulse_workspaces WHERE owner_id=$1', [ids[0]])).rows[0]
+    workspace.content['a-material'].status = 'published'
+    workspace.content['z-assessment'].status = 'published'
+    Object.assign(workspace.content['a-material'], { deliveryMode: 'block_schedule' })
+    Object.assign(workspace.content['z-assessment'], { deliveryMode: 'block_schedule' })
+    await db.query('SELECT public.edupulse_save_workspace($1,$2)', [Number(ready.revision), JSON.stringify(workspace)])
+
+    const publications = (await db.query<{ id: string; type: string; source_version: string; title: string }>('SELECT id,type,source_version,title FROM public.edupulse_publications ORDER BY CASE type WHEN \'material\' THEN 1 ELSE 2 END')).rows
+    const lesson = publications.find(row => row.type === 'material')!
+    const check = publications.find(row => row.type === 'assessment')!
+    assert.ok(lesson && check, 'the reviewed weekly teaching and its assessment are both published')
+    await as(3)
+    const studentPublications = (await db.query<{ value: Record<string, any>[] }>('SELECT public.edupulse_student_publications() AS value')).rows[0].value
+    assert.equal(studentPublications.find(row => row.id === lesson.id)?.delivery_state, 'open')
+    assert.equal(studentPublications.find(row => row.id === lesson.id)?.content.sections[0].body, generated['a-material'].content.sections[0].body)
+    assert.equal(studentPublications.find(row => row.id === check.id)?.content.questions[0].correctIndex, undefined, 'the learner receives the material-based assessment without its answer key')
+
+    await db.query("SELECT public.edupulse_academic_action($1,$2,'[]'::jsonb,'open')", [lesson.id, lesson.source_version])
+    const progress = (await db.query<{ value: { scroll_percent: number; completed_at: string | null } }>('SELECT public.edupulse_save_material_scroll($1,$2,100) AS value', [lesson.id, lesson.source_version])).rows[0].value
+    assert.equal(progress.scroll_percent, 100)
+    assert.ok(progress.completed_at, 'completed reading is recorded against the released material')
+    const session = (await db.query<{ value: { id: string } }>('SELECT public.edupulse_assessment_command($1) AS value', [JSON.stringify({ operation: 'start', publication: check.id, version: check.source_version })])).rows[0].value
+    const score = (await db.query<{ value: { score: number; max_score: number } }>('SELECT public.edupulse_assessment_command($1) AS value', [JSON.stringify({ operation: 'submit', publication: check.id, version: check.source_version, session: session.id, responses: [0, 0, 0] })])).rows[0].value
+    assert.equal(score.score, 3)
+
+    for (const [label, roleIndex] of [['instructor', 0], ['Dean', 2]] as const) {
+      await as(roleIndex)
+      const marks = (await db.query<{ score: number; max_score: number }>('SELECT score,max_score FROM public.edupulse_attempts WHERE publication_id=$1 AND student_id=$2', [check.id, ids[3]])).rows
+      const reads = (await db.query<{ scroll_percent: number; completed_at: string | null }>('SELECT scroll_percent,completed_at FROM public.edupulse_material_progress WHERE publication_id=$1 AND student_id=$2', [lesson.id, ids[3]])).rows
+      assert.deepEqual(marks, [{ score: 3, max_score: 3 }], `${label} monitoring reads the student's official score`)
+      assert.equal(reads[0]?.scroll_percent, 100, `${label} monitoring reads the student's completed material progress`)
+    }
+
+    await as(2)
+    const inspection = await command({ action: 'load.inspect', key: assignment.record_key, expected_instructor: ids[0] })
+    assert.equal(inspection.syllabus.courseOutline[0].contents[0], 'Variables', 'Dean inspection resolves the instructor syllabus for its assigned load')
+    assert.deepEqual(inspection.items.map((item: { type: string }) => item.type), ['material', 'assessment'])
+    assert.equal(inspection.items.find((item: { type: string }) => item.type === 'assessment').content.questions[0].correctIndex, undefined, 'management inspection never receives the assessment key')
   } finally { await db.close() }
 })
 

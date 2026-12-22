@@ -1,6 +1,6 @@
-import type {Page} from '@playwright/test'
+import {expect,type Page} from '@playwright/test'
 import {createHash,randomUUID} from 'node:crypto'
-import {restorationUI} from './role-restoration-fixture'
+import {instructorCourseUI} from './instructor-course-fixture'
 import {referenceSnapshotToken} from '../src/lib/rag/syllabusReferences'
 import {draftCoursewareStep} from '../src/lib/rag/courseware'
 import {extractDocument} from '../server/ingest/formats.mjs'
@@ -21,12 +21,25 @@ export async function attachFormattedSource(page:Page){
  return panel.locator('li').filter({has:page.getByText(sourceRefs[1]!.title,{exact:true})})
 }
 const key=(ref:any)=>createHash('sha256').update(referenceSnapshotToken(ref)).digest('hex')
-export async function retainedSourcesUI(page:Page,ready=true){
- const fixture=await restorationUI(page,'instructor')
- const syllabus={id:'retained-course',courseCode:'IT 202',courseTitle:'Fundamentals of Networking',status:'active',instructorId:'fe67b9d2-719b-4b10-91cd-76031ab115fe',version:1,sample:false,approvedFile:{name:'synthetic-approved.pdf',approvalAttested:true},books:[sourceRefs[1]],onlineReferences:[sourceRefs[0],sourceRefs[2]],courseOutline:[{week:1,ilos:'Identify network components and explain their roles.',contents:['Network components'],activities:'Guided discussion',assessments:'Learning',teachingMaterials:['Reading guide'],resources:[]}]}
- fixture.setWorkspace({syllabi:[syllabus],content:{},registrations:[]})
- await page.route('**/api/ai?action=health',route=>route.fulfill({json:{ready,provider:'Controlled source fixture',model:'UI test model',embeddings:false,identity:{mode:'synthetic',role:'instructor'},database:{ready:true,kind:'synthetic'},models:[]}}))
+export async function retainedSourcesUI(page:Page,ready=true,options:{demo?:boolean}={}){
+ const fixture=await instructorCourseUI(page,options)
+ const syllabus={...fixture.syllabus,books:[sourceRefs[1]],onlineReferences:[sourceRefs[0],sourceRefs[2]]}
+ const workspace=fixture.getWorkspace() as any
+ fixture.setWorkspace({...workspace,syllabi:[syllabus]})
+ await page.route('**/api/ai?action=health',route=>route.fulfill({json:{ready,provider:'Controlled source fixture',model:'UI test model',identity:{mode:'synthetic',role:'instructor'},database:{ready:true,kind:'synthetic'},models:[]}}))
  const snapshots:any[]=[],reads:string[]=[],generation:any[]=[]
+ const teachingUploads:any[]=[]
+ await page.route('**/api/ai?action=teaching-files',async route=>{
+  const command=route.request().postDataJSON()
+  if(command.operation==='upload'){
+   teachingUploads.push(command)
+   return route.fulfill({json:{bucket:'edupulse-teaching-files',path:`teacher/${randomUUID()}/${command.name}`,token:'synthetic-upload'}})
+  }
+  if(command.operation==='download')return route.fulfill({json:{url:'https://files.example.invalid/retained-teaching-file.txt'}})
+  return route.fallback()
+ })
+ await page.route('**/storage/v1/object/upload/sign/**',route=>route.fulfill({json:{Key:'synthetic-upload'}}))
+ await page.route('https://files.example.invalid/retained-teaching-file.txt',route=>route.fulfill({body:sourceLesson,contentType:'text/plain',headers:{'access-control-allow-origin':'*'}}))
  let edition=1,hold:Promise<void>|null=null,release:()=>void=()=>{}
  const manifest=(references:any[])=>references.map(reference=>{const versions=snapshots.filter(row=>row.reference_key===key(reference)),snapshot=versions.at(-1);if(snapshot){const {base64:_base64,text:_text,...summary}=snapshot;const metadataOnly=snapshot.name==='catalog-metadata.txt'||snapshot.mime.includes('html')&&catalogSourceUrl(snapshot.url);return {reference,key:key(reference),status:'retained',snapshot:{...summary,versions:versions.length},...(metadataOnly?{metadataOnly:true,message:'This saved catalog or search listing is metadata only. Its text is excluded from teaching evidence.'}:{})}}return {reference,key:key(reference),snapshot:undefined,status:reference.url?'unread':'attachment-needed',message:reference.url?'This link has not been read.':'Citation metadata only. Attach a readable copy to use this book as evidence.'}})
  const retain=(reference:any,bytes:Buffer,text:string,name:string,mime:string,pages:number,url:string)=>{const sha256=createHash('sha256').update(bytes).digest('hex');if(!snapshots.some(row=>row.reference_key===key(reference)&&row.sha256===sha256))snapshots.push({id:randomUUID(),reference_key:key(reference),reference,url,sha256,name,mime,size:bytes.length,text,base64:bytes.toString('base64'),pages,truncated:false,warnings:[],created_at:`2026-11-09T0${edition}:00:00.000Z`})}
@@ -38,7 +51,7 @@ export async function retainedSourcesUI(page:Page,ready=true){
    retain(reference,bytes,extracted.text,command.name,extracted.mime,extracted.pageTexts.length,'')
    return route.fulfill({json:{reference,snapshot:manifest([reference])[0].snapshot,missing:['authors','year','publisher']}})
   }
-  if(command.operation==='index')return route.fulfill({json:{indexed:true,documentId:command.id,duplicate:false,chunks:1,embeddingModel:'synthetic UI index'}})
+  if(command.operation==='index')return route.fulfill({json:{indexed:true,documentId:command.id,duplicate:false,chunks:1,searchMode:'keyword'}})
   if(command.operation==='list')return route.fulfill({json:{sources:manifest(command.references)}})
   if(command.operation==='read'){
    if(hold)await hold
@@ -46,7 +59,7 @@ export async function retainedSourcesUI(page:Page,ready=true){
    const result=manifest(command.references);for(const source of result)if(source.reference.url===sourceRefs[2]!.url)Object.assign(source,{status:'unavailable',message:'This source requires access. Attach a readable copy instead.'});return route.fulfill({json:{sources:result}})
   }
   if(command.operation==='attach'){const bytes=Buffer.from(command.base64,'base64'),extracted=await extractDocument(new Uint8Array(bytes),command.name);retain(command.reference,bytes,extracted.text,command.name,extracted.mime,extracted.pageTexts.length,'');return route.fulfill({json:{sources:manifest([command.reference])}})}
-  if(command.operation==='index')return route.fulfill({json:{indexed:true,documentId:command.id,duplicate:false,chunks:1,embeddingModel:'synthetic-UI-transport'}})
+  if(command.operation==='index')return route.fulfill({json:{indexed:true,documentId:command.id,duplicate:false,chunks:1,searchMode:'keyword'}})
   const source=snapshots.find(row=>row.id===command.id)
   if(!source)return route.fulfill({status:404,json:{error:{code:'SOURCE_NOT_FOUND',message:'Retained source not found.'}}})
   if(command.operation==='review'){const {base64:_base64,...review}=source;return route.fulfill({json:review})}
@@ -57,9 +70,21 @@ export async function retainedSourcesUI(page:Page,ready=true){
  await page.route('**/api/ai?action=courseware',async route=>{
   const input=route.request().postDataJSON();generation.push(input)
   const snapshot=snapshots.find(row=>row.reference.url===sourceRefs[0]!.url)
-  const evidence:Evidence[]=snapshot?[{id:`retained:${snapshot.id}:0`,documentId:snapshot.id,title:snapshot.reference.title,text:snapshot.text,page:null,section:'Network components',flagged:false,origin:'private',method:'provided',url:snapshot.url,similarity:null,rrf:1,relevance:null,query:input.topics.join(' '),retained:{id:snapshot.id,sha256:snapshot.sha256,readAt:snapshot.created_at,reference:snapshot.reference,truncated:false}}]:[]
-  const result=await draftCoursewareStep(input,new AbortController().signal,{provider:'Controlled source fixture',model:'UI test model',search:async()=>({evidence:[]}),sourceEvidence:async()=>({evidence,warning:'One listed reading was inaccessible and the book text was not attached before generation.'}),generate:async(_system,prompt)=>{const settings=JSON.parse(prompt),part=settings.generationStep,type=part.startsWith('activity')?'activity':'material';if(part.startsWith('assessment')){const written=!['multiple_choice','true_false'].includes(settings.plannedFormat);return JSON.stringify({assessment:{title:'Network component roles assessment',questions:[1,2,3].map(number=>({text:`Explain the role of network components in classroom example ${number}.`,topic:settings.topics[0],type:written?'short_answer':settings.plannedFormat,...(written?{responseFormat:settings.plannedFormat}:{}),options:written?[]:settings.plannedFormat==='true_false'?['True','False']:['Host','Switch','Router','Cable'],correctIndex:0,explanation:'A host sends and receives application data within the classroom network.'}))}})}return JSON.stringify({[type]:{title:type==='activity'?'Network components discussion':'Network components and classroom connections',sections:[{heading:'Network component roles',body:sourceLesson},{heading:'Worked classroom diagram and discussion',body:sourceLesson}]}})}})
+  const evidence:Evidence[]=snapshot?[{id:`retained:${snapshot.id}:0`,documentId:snapshot.id,title:snapshot.reference.title,text:snapshot.text,page:null,section:'Network components',flagged:false,origin:'private',method:'provided',url:snapshot.url,rrf:1,relevance:null,query:input.topics.join(' '),retained:{id:snapshot.id,sha256:snapshot.sha256,readAt:snapshot.created_at,reference:snapshot.reference,truncated:false}}]:[]
+  const result=await draftCoursewareStep(input,new AbortController().signal,{provider:'Controlled source fixture',model:'UI test model',search:async()=>({evidence:[]}),sourceEvidence:async()=>({evidence,warning:'One listed reading was inaccessible and the book text was not attached before generation.'}),generate:async(_system,prompt)=>{const settings=JSON.parse(prompt),part=settings.generationStep,type=part.startsWith('activity')?'activity':'material';if(part.startsWith('assessment')){const written=!['multiple_choice','true_false'].includes(settings.plannedFormat),quote=(input.generatedTeaching||'').slice(0,160);return JSON.stringify({assessment:{title:'Network component roles assessment',questions:[1,2,3].map(number=>({text:`Explain the role of network components in classroom example ${number}.`,topic:settings.topics[0],type:written?'short_answer':settings.plannedFormat,...(written?{responseFormat:settings.plannedFormat}:{}),options:written?[]:settings.plannedFormat==='true_false'?['True','False']:['Host','Switch','Router','Cable'],correctIndex:0,explanation:'A host sends and receives application data within the classroom network.',sourceQuote:quote}))}})}const quote=sourceLesson.slice(0,160);return JSON.stringify({[type]:{title:type==='activity'?'Network components discussion':'Network components and classroom connections',sections:[{heading:'Network component roles',body:sourceLesson,sourceQuote:quote},{heading:'Worked classroom diagram and discussion',body:sourceLesson,sourceQuote:quote}]}})}})
   return route.fulfill({json:result})
  })
- return {...fixture,syllabus,reads,generation,snapshots,advanceEdition:()=>{edition=2},holdRead:()=>{hold=new Promise<void>(resolve=>{release=resolve});return()=>{hold=null;release()}}}
+ return {...fixture,syllabus,reads,generation,snapshots,teachingUploads,advanceEdition:()=>{edition=2},holdRead:()=>{hold=new Promise<void>(resolve=>{release=resolve});return()=>{hold=null;release()}}}
+}
+
+export async function openRetainedSources(page:Page,syllabusId:string){
+ await page.goto(`/#/dashboard?${new URLSearchParams({course:syllabusId,block:'BSIT-1A',tab:'stream'})}`)
+ const classroom=page.getByRole('dialog',{name:'Class IT 102 block BSIT-1A',exact:true})
+ await expect(classroom).toBeVisible({timeout:20000})
+ await classroom.getByRole('button',{name:'Manage teaching plan',exact:true}).click()
+ const plan=page.getByRole('dialog',{name:'Manage teaching plan',exact:true})
+ const panel=plan.locator('.syllabus-sources')
+ await expect(panel).toBeVisible({timeout:20000})
+ if(!await panel.evaluate(element=>(element as HTMLDetailsElement).open))await panel.locator('summary').click()
+ return {classroom,plan,panel}
 }

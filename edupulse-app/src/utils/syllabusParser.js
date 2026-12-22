@@ -119,14 +119,14 @@ export async function parseSyllabusFile(file, onProgress = () => {}) {
   if (!/\.(docx|pdf)$/i.test(file.name) || file.size > 2_000_000 || !file.size) throw new Error('Choose a DOCX or PDF file up to 2 MB.')
   if (/\.pdf$/i.test(file.name)) {
     const { readPdfSyllabus } = await import('./pdfSyllabus')
-    const { text, scannedPages, outline, warnings, provenance, courseInformation, courseDetails, policies, institutionalContext } = await readPdfSyllabus(file, onProgress)
+    const { text, unreadablePages, outline, warnings, provenance, courseInformation, courseDetails, policies, institutionalContext } = await readPdfSyllabus(file, onProgress)
     const parsed = parseSyllabusText(text, outline)
     Object.assign(parsed.sections[0].parsed,courseInformation)
     parsed.courseMatch=matchCourse(parsed.sections[0].parsed)
     Object.assign(parsed.sections[1].parsed,courseDetails)
     if (policies) parsed.sections[5].parsed = policies
     if (institutionalContext) parsed.sections[2].parsed.institutionalContext = institutionalContext
-    return { ...parsed, sourceText: text, warnings, provenance, metadata: { title: file.name.replace(/\.pdf$/i, ''), size: file.size, lastModified: new Date(file.lastModified || Date.now()).toISOString(), scannedPages } }
+    return { ...parsed, sourceText: text, warnings, provenance, metadata: { title: file.name.replace(/\.pdf$/i, ''), size: file.size, lastModified: new Date(file.lastModified || Date.now()).toISOString(), unreadablePages } }
   }
   const mammoth = await import('mammoth')
   const result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() }, { convertImage: mammoth.images.imgElement(() => Promise.resolve({ src: '' })) })

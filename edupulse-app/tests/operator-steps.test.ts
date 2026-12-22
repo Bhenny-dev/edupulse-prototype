@@ -51,10 +51,10 @@ test('reported prompt completes all weeks across bounded steps, shares research 
 })
 
 test('encrypted steps cross client, real API, model adapter and final validation despite an interrupted response', async t => {
-  const oldFetch = globalThis.fetch, names = ['VERCEL', 'AI_LOCAL_MODE', 'AI_VECTOR_STORE', 'AI_DATA_DIR', 'AI_CONNECTION_SECRET'] as const
+  const oldFetch = globalThis.fetch, names = ['VERCEL', 'LOCAL_WORKSPACE_MODE', 'AI_VECTOR_STORE', 'AI_DATA_DIR', 'AI_CONNECTION_SECRET'] as const
   const old = Object.fromEntries(names.map(name => [name, process.env[name]]))
   delete process.env.VERCEL
-  process.env.AI_LOCAL_MODE = 'true'; process.env.AI_VECTOR_STORE = 'local'; process.env.AI_CONNECTION_SECRET = '1'.repeat(64)
+  process.env.LOCAL_WORKSPACE_MODE = 'true'; process.env.AI_VECTOR_STORE = 'local'; process.env.AI_CONNECTION_SECRET = '1'.repeat(64)
   process.env.AI_DATA_DIR = join(await mkdtemp(join(tmpdir(), 'edupulse-steps-')), 'db')
   t.after(async () => { globalThis.fetch = oldFetch; setAiAccessToken(); await closeLocalDb(); for (const name of names) { if (old[name] === undefined) delete process.env[name]; else process.env[name] = old[name] } })
   const connection: Connection = { provider: 'openrouter', model: 'synthetic-research-model', apiKey: 'synthetic-key-only', owner: identity.id, id: 'test-connection', expires: Date.now() + 60000 }

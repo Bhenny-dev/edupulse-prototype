@@ -1,6 +1,6 @@
 # 24 - System-first search and trusted public research
 
-Pulse searches accessible EduPulse records and content by default. Internet suggestions require an explicit web/online search request. The System Search agent uses keyword matching, spelling tolerance and quoted evidence. It does not call a generation or embedding model for ordinary lookups, even when an AI provider is connected. Only explicit educational drafting/revision uses a generation model. Detailed application explanations remain on the system-search path; a miss does not invoke a model.
+Pulse searches accessible EduPulse records and content by default. Internet suggestions require an explicit web/online search request. The System Search agent uses keyword matching, spelling tolerance and quoted evidence. It does not call an AI model for ordinary lookups, even when a provider is connected. Only explicit educational drafting/revision uses the connected hosted generation model. Detailed application explanations remain on the system-search path; a miss does not invoke a model.
 
 ## Find a registered person
 
@@ -38,10 +38,11 @@ Ask a workflow or content question. Product guidance, saved syllabi and material
 
 ![Spelling-tolerant publishing help without a connected provider](02-keyless-help.png)
 
-System citation numbers open **Source reference**. An indexed citation checks the saved passage and original-file access directly. For a retained PDF, the reader opens the uploaded document and scrolls to the matching words. A scanned page with no matching text layer opens at its recorded page when available. An index entry with no retained original shows a short excerpt and the file's availability. Authorized EduPulse records offer their own page link. Explicit selected-file and document-only questions stay scoped to their sources. [Instructor source verification](../44-instructor-course-workspace/README.md#verify-the-sources-of-a-generated-draft).
+System citation numbers open **Source reference**. An indexed citation checks the saved passage and original-file access directly. A retained original opens in a full-page reader at the matching words; a scanned page with no matching text layer opens at its recorded page when available. An index entry with no retained original shows a short excerpt and the file's availability. Authorized EduPulse records offer their own page link. Explicit selected-file and document-only questions stay scoped to their sources. [Instructor source verification](../44-instructor-course-workspace/README.md#verify-the-sources-of-a-generated-draft).
 
 ![Course-loading guidance and the Open Course button in Pulse](14-course-loading-guidance.png)
 ![Retained sample PDF with a cited passage highlighted on page 3](15-original-cited-pdf.png)
+![Retained sample PDF and fixed download control on a phone](16-mobile-original-cited-pdf.png)
 
 ## Read public research citations
 

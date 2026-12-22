@@ -36,7 +36,7 @@ time and updates the task rows and the log **in the same commit** as the work.
 
 ### Release gate (run from `edupulse-app`)
 
-1. `npm run verify` (docs check, lint, typecheck, model fetch, unit and integration tests, build,
+1. `npm run verify` (docs check, lint, typecheck, unit and integration tests, build,
    deployment check).
 2. `VERCEL=1 npm test` (hosted mode turns every request into a guest).
 3. The browser specs of the touched screens with one worker
@@ -95,8 +95,9 @@ Instructor
 - **R-I4** Create or attach any file as teaching material or assessment.
 - **R-I5** Answer their own assessments.
 - **R-I6** Generation is optional. Teaching materials are generated from the references section
-  (crawled, extracted, stored and vector indexed) and from attached files (extracted on the backend,
-  original kept as the true copy). Asked where content came from, the chat opens the extracted file at
+  (retrieved by PostgreSQL full-text and deterministic keyword matching) and from attached files
+  (text extracted without on-device models, original kept as the true copy). Image-only or textless
+  PDFs require a searchable copy. Asked where content came from, the chat opens the extracted file at
   the exact section, highlighted, with the original attached. It warns about insufficient context but
   never fails indefinitely: when the instructor confirms, it generates from the context available, and
   for cited sources it cannot reach it suggests links to open, or extracts them (noise removed) into
@@ -128,7 +129,8 @@ Chat (Pulse)
 - **R-C3** Official teaching materials and assessments use the references section, never Wikipedia or
   other unreliable sources.
 - **R-C4** Recognizes the official Class List, Course Load and Syllabus formats on upload and starts the
-  matching import.
+  matching import. Class lists and course loads use supported spreadsheets; syllabus and reference
+  PDFs must contain selectable/searchable text. Image-only files are refused with a clear correction.
 
 ## Audit (18 November 2026, commit `d94a52e0`)
 
@@ -147,7 +149,7 @@ in the code.
 | R-I3 | Partial | Delivery window editor preset from load days and time (`blockDelivery.ts`); saved only by hand; no weekly contact hours from actual meetings, no check against the outline's hours | G2 |
 | R-I4 | Functional, verify | `TopicContentForm.jsx`, `TeachingAttachments.jsx`, `AssessmentEditor.jsx`, original file viewer | G3 |
 | R-I5 | Missing | No instructor test attempt | G4 |
-| R-I6 | Partial | Agentic RAG with pgvector, extraction, `SourcePassageInspector.jsx`, reference intake; coverage warning with "generate anyway", highlighted citation in the original and link suggestions unverified | G9 |
+| R-I6 | Partial | Hosted generation, text extraction without on-device models, PostgreSQL full-text/keyword retrieval, `SourcePassageInspector.jsx`, reference intake; coverage warning with "generate anyway", highlighted citation in the original and link suggestions unverified | G9 |
 | R-I7 | Missing | Generated assessments allow 3 to 5 questions (`server/contracts.ts`, `courseContentGenerator.js`) | G10 |
 | R-I8 | Partial | Publications carry delivery windows (`deliveryState`); automatic placement and isolated edits unverified | G3 |
 | R-I9 | Partial | `AcademicPerformance.jsx`, `AttemptReview.jsx`, `ScoringSheet.jsx`, `TopicMastery.jsx`; item analysis and course drill-down unverified | G7 |
@@ -159,7 +161,7 @@ in the code.
 | R-S6 | Partial | Dashboard "Pulse Reminders" lists unopened materials and unanswered assessments without due-date colours | G5 |
 | R-C1, R-C2 | Partial | Goal routing (`agents/requestGoal.ts`), list edits (`requestFrame.ts`, `itemEdits.ts`) | G11 |
 | R-C3 | Partial, verify | RAG over the library and references; web only on explicit research requests (`systemChatPolicy.ts`) | G9 |
-| R-C4 | Partial | Teaching-load PDF and picture recognized (`teachingLoad.ts`, `imageReference.ts`); class list and syllabus files not routed from the chat | G1, G11 |
+| R-C4 | Partial | Excel course-load and class-list imports are implemented; searchable-text syllabus/reference intake is retained. Image-only and textless files are refused; no on-device OCR. Review the active formats against the Dean and Instructor routes | G1, G11, G9 |
 
 ## Goals and tasks
 
@@ -267,6 +269,7 @@ typing dates; an instructor can still save other dates for a block.
 | T9.5 | Accept instructor-supplied source URLs, clean HTML publication text and show the verified reference quotation on each generated section. | `courseware.test.ts`, `draft-source-passages.test.ts`, desktop and phone source-passage captures | Complete |
 | T9.6 | Source dialogs identify the actual source type and recorded page/section. Built-in EduPulse product guidance is labelled general help and cannot be mistaken for an attached course reference. Generated section/item **Source passage** notes remain exact excerpts matched to the supplied reference or covered teaching file; no generic description stands in for a quotation | `instructor-courses.spec.ts` (account origin and section label; exact source passages); `system-search.spec.ts` (product guide is not course evidence); `draft-passages-scenes.ts` desktop/phone | Ready (`9812c89e`; deployment `dpl_FvVikaX79xkqcYwbbVYXtn5BYkmU` READY; canonical alias HTTP 200) |
 | T9.7 | If a provider stream is empty or truncated, retry that generation part once with a compact instruction before treating it as failed. Keep contract repair bounded to its existing four attempts and do not retry unrelated provider errors. | `tests/ai.test.ts` (one compact retry, followed by the next part); stored-syllabus evaluation `2026-12-03-compactretry.json` (3/6 completed; retry rescued a dense truncated week; remaining quality limits recorded) | Complete |
+| T9.8 | Retire all on-device model inference: Ollama, browser generation, OCR, embeddings and semantic reranking. Keep account-connected hosted generation, deterministic text extraction, PostgreSQL full-text/keyword retrieval, exact source citations and the legacy-data boundary. Refuse image-only/textless files clearly; clear the former browser model cache. | `npm run verify` passed with the provider-retirement migration, cache cleanup, reference intake, keyword retrieval, image/PDF rejection and deploy-asset checks; the 22 December full browser gate passed 962 cases with 14 skips. Host-level Ollama and ignored model files remain because automatic review rejected their removal; no alternate deletion path was used. Migration apply is part of the release step. | Tested |
 
 ### G10. Assessment generation from preceding materials (R-I7)
 
@@ -292,7 +295,7 @@ typing dates; an instructor can still save other dates for a block.
 
 | Task | Work | Acceptance | Stage |
 |---|---|---|---|
-| T12.1 | Load, class list, syllabus, delivery, student opens a material and takes an assessment, instructor and Dean monitoring show it | One scenario test | Draft |
+| T12.1 | Load, class list, syllabus, delivery, student opens a material and takes an assessment, instructor and Dean monitoring show it | `tests/load-block-sections.test.ts` joins the saved Dean course load and confirmed class-list membership to the instructor's approved syllabus, checked weekly material/assessment, scheduled publication, student reading/score, and instructor/Dean readback. `tests/harness-delivery.test.ts` and `tests/courseware-plan.test.ts` separately verify provider-backed generation persistence and material-source context. Focused integrated scenario passes; full release gates still pending. | Complete |
 | T12.2 | A student cannot read another student's scores; a former instructor cannot read the block; answer keys stay hidden before release. `assessment-answer-review.test.ts` now enrolls a classmate in the same block: the learner reads their own attempt, the classmate reads none of it and cannot open its review, published copies carry no keys, and an assessment scheduled for later is neither readable nor startable until the same start succeeds once it is released. The former instructor case is `load-handover.test.ts` (G8: after the handover the block roster and the transferred scores are not readable, the syllabus is kept) | `assessment-answer-review.test.ts`, `load-handover.test.ts` | Ready (`606da020`) |
 
 ## Backlog
@@ -306,6 +309,9 @@ typing dates; an instructor can still save other dates for a block.
 
 ## Log
 
+- 2026-12-22: T9.8, T27.3 and T27.6 reached **Tested** after `npm run verify`, the complete 976-case browser gate (962 passed, 14 skipped) and six current retained-source snapshots passed. The 11 changed images were opened and their hashes recorded. Migration and production release steps remain pending.
+- 2026-12-16: T27.9 is verified on desktop and phone. The source-basis popover now offers **Update source basis** when a new passage is selected, while keeping the previous quote/result bound until the user updates it. The four focused browser specs passed 17/17 in each viewport; the targeted snapshot run passed 8/8 and its 16 changed screenshots were opened and hash-recorded. `npm run docs:check` passed. The separate full browser gate remains red.
+- 2026-12-13: Added the G12.1 cross-flow persistence regression. It verifies the assigned course and confirmed roster become an instructor course after syllabus save, then follows checked teaching and assessment through scheduled delivery, student reading/score, and instructor/Dean readback. Synthetic content is used in this database scenario; provider and source-grounding behavior is covered separately. The focused integration test passed.
 - 2026-12-03: Student and instructor Stream announcements now use one shared card renderer. The card retains author/date, placement, body and links, while instructor post actions remain instructor-only. Both role captures are refreshed; no data or authorization behavior changed.
 - 2026-11-18: workspace created from the owner's request and the audit above. Production migrations up
   to `20261118090000` are applied (`npx supabase migration list --linked`).
@@ -449,7 +455,7 @@ Sources: Classroom Help "Get started with Classroom for teachers", "Invite stude
 | T14.3 | Class card More menu on Home: Copy class code, Open Class List, Open Scores, Open Block sections; the card shows blocks, students and syllabus | Class card More: Copy invite link, Open gradebook | Complete |
 | T14.4 | Home has no floating "To review" or "Upcoming" shortcuts. Class Scores and Stream provide the respective review and date views; an already-restored panel URL remains reloadable | `instructor-classroom.spec.ts`; Home capture | Complete |
 | T14.5 | Announcements: class code card with Copy and Display (large code for a projector); Upcoming lists the next items with View all | Stream: class code with Full screen display | Complete |
-| T14.6 | Teaching Materials & Assessments: week filter (All weeks or one week), Expand all / Collapse all; add actions stay inside their topic | Classwork: Create menu, topic filter, collapse all | Complete |
+| T14.6 | Add a Drafting tab beside Stream. Both views use the same approved-syllabus weeks, topics and sequence; Drafting holds private/checked work and Stream shows the confirmed delivered subset. Topic authoring and the selected class/tab restore after reload. Legacy Courseware materials links and signed-in Pulse review actions resolve into Drafting. | Instructor class: Drafting plan and Stream share one saved plan; direct tab/topic reload and legacy selected-week route regression on desktop and phone. | Complete |
 | T14.7 | Class List: the instructor then each block with its student count, search and Invite students (makes and copies the class code) | People: Teachers, Students, Invite students | Complete |
 | T14.8 | Scores: the block's scores with a banner for written responses waiting for marking and a jump to the review list | Grades: gradebook grid, colour-coded status | Complete |
 | T14.9 | States and access: loading, empty and error states inside the modal; focus returns to the card; full-screen modal on phones; Pulse and notifications open the class modal | UI principles | Complete |
@@ -771,3 +777,23 @@ Student Home shows class search, course cards, course progress, Join Class and c
 4 December 2026. Student course completion now appears in the Performance tab as the first section, with a visible percentage and delivered-item count. Material access and marked average score follow. Desktop and phone classroom captures and browser checks verify the order; progress remains scoped to the selected course and delivered items. `npm run verify` passed with 626 native tests and the production build; the focused student classroom browser suite passed all 28 desktop/phone cases. The 974-case serial browser run was stopped at 75 cases due its duration, so it is not claimed as passed. [Manual 41](system-manual/41-student-learning/README.md#content-filters-and-complete-assessment-view).
 
 7 December 2026. T24.4 adds provider preflight, validated question counts, close confirmation and a saved partial assessment notice to the instructor topic workflow. The 50-question browser case verifies each of the five batches and a single confirmed draft write on desktop and phone. [Frontend audit and validation](versions/2026-12-07-frontend-audit/README.md)
+
+## 8 December 2026 — Second-pass core-flow integration (G27)
+
+The five-iteration, six-phase audit plan and SYS evidence are tracked in [the second-pass audit](versions/2026-12-08-second-pass-audit/README.md). Work stays on the Dean/Program Coordinator → Instructor → Student handoff and preserves the existing course-load, syllabus, materials-first assessment, delivery, scoring and practice contracts. Use synthetic fixtures for browser work; do not import or rewrite official institutional records during verification.
+
+| Task | Work | Acceptance and evidence | Stage |
+| --- | --- | --- | --- |
+| T27.1 | Reconstruct the documented core flow and preserve existing supported behavior. | Workflow register, Manuals 31/36/41/44/46/47 and G1-G10/G24-G27 mapped into SYS-001..040; prior BE-AI/FE-UI texts are recorded as unavailable. | Complete |
+| T27.2 | Prevent Admin academic cache reuse across selected subjects. | Cache v2 scopes actor, subject, role and authorized projection; v1 is discarded. Admin reload browser regression passed desktop and phone; `admin-reload.spec.ts` passed 32 cases in this pass. | Complete |
+| T27.3 | Open retained and cited originals in a viewport-sized reader with citation, download, focus and source-recovery behavior intact. | Desktop/phone source-reader and citation checks cover exact original PDF highlight, download, focus return, 200/503/404 recovery and reload. Independent teaching-file download failure releases only its own control and leaves sibling downloads enabled (2/2 desktop/phone). The retained-source close/focus fix and Pulse-perch reset passed focused desktop/phone coverage. Snapshot run `2026-12-22T06-55-23-551Z-700dc27d` passed all six retained-source desktop/phone scenes; all 11 changed source screenshots were opened, visually reviewed and hash-recorded. The full browser gate passed 962 cases with 14 expected skips. See [validation results](versions/2026-12-08-second-pass-audit/validation/results.md). | Tested |
+| T27.4 | Verify syllabus-source and uploaded-file lineage into teaching material and covered assessments. | Current `npm run verify` passed 603 native tests, including readable-source selection, uploaded-material extraction, materials-first assessment lineage and legacy ordering. `outline-sources.spec.ts` passed 10/10 desktop/phone cases, including source explanation context, attachment reload, seven response formats and separate section assessment preservation. Hosted inference was unavailable; model quality is not certified. | Verified locally |
+| T27.5 | Verify publication to student learning, scored attempts, progress, staff monitoring and selected-context practice. | Current native verification passed all 603 tests; focused 32-case desktop/phone browser coverage passed delivery, student attempts, practice scope/source, official-grade separation and monitoring paths. See validation results. | Verified locally |
+| T27.6 | Complete integrated role/viewport regression, documentation captures and release gates. | Focused routing passed 13 cases with one expected skip. The 22 December `npm run verify` passed documentation, lint, both type-check projects, all 128 native test files, production build and deployment checks. Full `npm run test:browser` passed 962 of 976 cases with 14 expected skips. Targeted snapshots passed 6/6 and all 11 changed source images were opened, visually reviewed and hash-recorded. Commit, push, migration application and deployment verification remain release steps. Earlier browser failure totals and recovery history are in [validation results](versions/2026-12-08-second-pass-audit/validation/results.md). | Tested |
+| T27.7 | Retry an instructor's generated draft save without regenerating. | Desktop and phone checks confirm that the retry sends the same generated assessment and that reload replays neither generation nor saves. The focused desktop capture shows the failed save and **Retry save**. Saving compatible intermediate topic batches across reload is separate work. | Tested |
+| T27.8 | Let students choose a week, one topic within it, or specific materials for practice. | `student-learning.spec.ts` passed desktop and phone: topic changes clear material choices, hidden or future content stays absent, the generation command contains only the selected publication version, and reload reopens the saved session without another generation. Desktop and phone practice-builder captures passed and were visually reviewed. The fixture uses controlled academic and provider transport; it does not prove live inference. | Tested |
+| T27.9 | Keep selected source quotes and lookup results bound while enabling a second source-basis lookup from the open phone popover. | The updated action is available inside the popover. The selected passage changes only after confirmation; the prior quote/result remains visible until then. Four focused browser specs passed 17/17 on desktop and 17/17 on phone. The targeted snapshot run passed 8/8, all 16 changed images were reviewed and hash-recorded, and `npm run docs:check` passed. | Tested |
+| T27.10 | Recover stale instructor course links after verifying the current teaching load. | Desktop and phone coverage checks the unavailable explanation, authorized Admin support, retry after a temporary failure, restoration without a write and unobstructed dialog text. Manual 44 records both viewports. | Tested |
+| T27.11 | Return focus from a restored Class Code popover to the current enlarge control. | Focus waits for the class modal to become visible again after Escape or close. Eight browser cases passed across ordinary Instructor and verified Admin, both themes and both viewports. The capture suite also checks focus after reload and decodes the QR directly from each saved popover screenshot. | Tested |
+
+21 December 2026. Verification passed all 128 native files after each file was given a fresh Node process. The subsequent browser run was interrupted at desktop case 453 of 974. Follow-up work recovered the class code focus behavior and verified the Dean and Coordinator delivery views and delivered assessments on desktop and phone. The working candidate includes the five newer commits from remote `main` that affect Pulse. The [validation record](versions/2026-12-08-second-pass-audit/validation/results.md) records the evidence for the final integration and release.

@@ -1,17 +1,16 @@
 import { test, expect } from '@playwright/test'
+import { baselineUI, baselineWorkspace } from '../baseline-fixture'
 
-for (const restriction of ['without web research', 'only from the syllabus']) test(`Pulse week generation sends ${restriction} through the confirmation card to the API`, async ({ page, request }) => {
-  const before = await (await request.get('/api/ai?action=workspace')).json()
-  const syllabus = { id: 'research-preference-test', courseCode: 'IT 102', courseTitle: 'Computer Programming 1', status: 'active', sample: true, courseOutline: [{ week: 1, ilos: 'Explain variables.', contents: ['Variables'] }] }
-  expect((await request.put('/api/ai?action=workspace', { data: { revision: before.revision, data: { syllabi: [syllabus], content: {}, registrations: [] } } })).ok()).toBeTruthy()
+for (const restriction of ['without web research', 'only from the syllabus']) test(`Pulse week generation sends ${restriction} through the confirmation card to the API`, async ({ page }) => {
+  const fixture = await baselineUI(page)
+  fixture.setWorkspace(structuredClone(baselineWorkspace))
   let received: { research?: string; request?: string } | undefined
   await page.route('**/api/ai?action=courseware', async route => {
     received = route.request().postDataJSON()
     // The transport assertion needs no generated fixture or saved courseware.
     await route.fulfill({ status: 503, json: { error: { code: 'TEST_COMPLETE', message: 'Synthetic transport assertion complete.' } } })
   })
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Instructor', exact: true }).click()
+  await page.goto('/#/dashboard')
   await page.getByRole('button', { name: 'Open Pulse assistant' }).click()
   const pulse = page.getByRole('dialog', { name: 'Pulse', exact: true })
   const instruction = `Generate week 1 materials for IT 102 in Filipino with two worked examples, ${restriction}`

@@ -1,11 +1,10 @@
-import { readFile, readdir, stat, mkdir, mkdtemp, writeFile, rm } from 'node:fs/promises'
+import { readFile, readdir, mkdir, mkdtemp, writeFile, rm } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { tmpdir } from 'node:os'
 import { join, dirname, resolve, basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { stripTypeScriptTypes } from 'node:module'
-import { embedTexts } from '../server/ml/onnx.js'
 import { handleRequest } from '../server/http.js'
 
 // Vite/tsx accept extensionless imports that fail in the native serverless ESM runtime.
@@ -32,10 +31,11 @@ try {
 
 const config = JSON.parse(await readFile('vercel.json', 'utf8'))
 assert(config.functions['api/ai.ts'].maxDuration >= 120)
-const included = config.functions['api/ai.ts'].includeFiles as string
-assert(included.includes('models/**'), 'Pinned ONNX models must be packaged with the API function')
-assert(included.includes('ort-wasm-simd-threaded.wasm') && included.includes('ort-wasm-simd-threaded.mjs'), 'The ONNX WebAssembly runtime is loaded by a computed path and must be packaged explicitly')
-for (const file of ['models/all-MiniLM-L6-v2/onnx/model_quantized.onnx', 'models/ms-marco-MiniLM-L-6-v2/onnx/model_quantized.onnx', 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm']) await readFile(file).then(() => undefined)
+assert(!JSON.stringify(config).includes('onnxruntime') && !JSON.stringify(config).includes('models/**'), 'Production must not package local inference models')
+const pkg = JSON.parse(await readFile('package.json', 'utf8'))
+const dependencyNames = [...Object.keys(pkg.dependencies || {}), ...Object.keys(pkg.devDependencies || {})]
+assert(!dependencyNames.some(name => /onnxruntime|tesseract|huggingface\/tokenizers|@mlc-ai\/web-llm|(?:@huggingface|@xenova)\/transformers/i.test(name)), 'On-device model runtimes must not be installed')
+assert(!Object.hasOwn(pkg.scripts, 'models:fetch'), 'Release verification must not download local models')
 const csp = (config.headers?.[0]?.headers as { key: string; value: string }[] | undefined)?.find(h => h.key === 'Content-Security-Policy')?.value || ''
 assert(/script-src 'self' 'wasm-unsafe-eval';/.test(csp) && /frame-ancestors 'none'/.test(csp) && !csp.replace("'wasm-unsafe-eval'", '').includes("'unsafe-eval'"), 'A strict Content-Security-Policy must be served')
 const rewrite = new RegExp(`^${config.rewrites[0].source}$`)
@@ -44,8 +44,9 @@ assert(rewrite.test('/settings'), 'SPA fallback must handle frontend routes')
 assert((await readFile('dist/index.html', 'utf8')).includes('/assets/'))
 // Preview personas belong to development and the documentation capture build (dist-capture), never to production.
 for (const file of (await readdir('dist/assets')).filter(name => name.endsWith('.js'))) assert(!(await readFile(`dist/assets/${file}`, 'utf8')).includes('login-quick-access'), 'The production build must not contain preview sign-in personas')
-// On-device OCR loads its worker, engines, English model and PDF decoders from this origin (the CSP blocks CDNs).
-for (const file of ['worker.min.js', 'tesseract-core-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js', 'tesseract-core-relaxedsimd-lstm.wasm.js', 'eng.traineddata.gz', 'pdf/jbig2.wasm', 'pdf/openjpeg.wasm', 'pdf/qcms_bg.wasm']) assert((await stat(`dist/ocr/${file}`)).size > 50_000, `dist/ocr/${file} must be built for on-device OCR`)
+// PDF.js decoders are for rendering previews only. No local OCR or inference bundles ship.
+for (const file of ['pdf/jbig2.wasm', 'pdf/openjpeg.wasm', 'pdf/qcms_bg.wasm']) assert((await readFile(`dist/pdf-assets/${file}`)).byteLength > 50_000, `dist/pdf-assets/${file} must be built for PDF previews`)
+assert(!((await readdir('dist')).includes('ocr') || (await readdir('dist')).includes('models')), 'No local OCR or model directories may ship')
 process.env.VERCEL = '1'
 process.env.AI_PROVIDER = 'retrieval'
 const health = await handleRequest(new Request('https://edupulse.test/api/ai?action=health'))
@@ -56,18 +57,18 @@ assert.equal(response.status, 200)
 assert.equal(result.mode, 'retrieval')
 assert(result.sources.length > 0)
 assert.equal(result.verification.unsupported, 0, 'Quoted excerpts must verify against their sources')
-assert.equal(result.provider, 'system-search', 'Simple system help must not consume a model or embedding call')
+assert.equal(result.provider, 'system-search', 'Simple system help must not consume hosted generation')
 assert.equal(result.lookup.scope, 'system')
 const research = await handleRequest(new Request('https://edupulse.test/api/ai?action=chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Explain in detail how to publish courseware using EduPulse. Use system sources only.' }) }))
 assert.equal(research.status, 200)
 const researchBody = await research.json()
 assert(researchBody.sources.length > 0)
-assert.equal(researchBody.provider, 'system-search', 'Detailed application questions must use system retrieval without a model')
+assert.equal(researchBody.provider, 'system-search', 'Detailed application questions must use system retrieval without hosted generation')
 assert.equal(researchBody.lookup.scope, 'system')
-assert(!researchBody.trace.some((s: { agent: string }) => s.agent === 'Writer' || s.agent === 'Ranker'), 'System help must not use generative or model-reranking fallback')
-assert.equal((await embedTexts(['Packaged model deployment check'], AbortSignal.timeout(30000)))[0]?.length,384,'Packaged embedding files remain available for explicit content workflows')
+assert(!researchBody.trace.some((s: { agent: string }) => s.agent === 'Writer' || s.agent === 'Ranker'), 'System help must not use a hosted writer or source ranker')
 const healthBody = await (await handleRequest(new Request('https://edupulse.test/api/ai?action=health'))).json()
-assert.equal(healthBody.pipeline.embeddings.state, 'loaded', 'In-process embeddings must load from the packaged model files')
+assert.match(healthBody.pipeline.retrieval, /keyword/i, 'Source retrieval must use the model-free keyword path')
+assert(!('embeddings' in healthBody.pipeline), 'Health must not advertise an on-device embedding model')
 const extract = await handleRequest(new Request('https://edupulse.test/api/ai?action=extract', { method: 'POST', headers: { 'X-File-Name': 'check.md' }, body: '# Deployment check\n\nThe sandbox extracts this Markdown document and reports its quality before indexing.' }))
 assert.equal(extract.status, 200, 'Sandboxed extraction must run in the serverless runtime')
 const workspace = await handleRequest(new Request('https://edupulse.test/api/ai?action=workspace'))
@@ -77,13 +78,22 @@ const deniedSave = await handleRequest(new Request('https://edupulse.test/api/ai
 assert.equal(deniedSave.status, 403)
 if (process.env.DEPLOYMENT_URL) {
   const url = process.env.DEPLOYMENT_URL
-  for (const path of ['/', '/api/ai?action=health', '/api/ai?action=workspace']) {
+  const home = await fetch(`${url}/`, { signal: AbortSignal.timeout(15000) })
+  assert.equal(home.status, 200, 'Home page status')
+  const appShell = await home.text()
+  for (const path of ['/api/ai?action=health', '/api/ai?action=workspace']) {
     const res = await fetch(`${url}${path}`, { signal: AbortSignal.timeout(15000) })
     assert.equal(res.status, 200, `${path} status`)
-    if (path.includes('api')) assert((res.headers.get('content-type') || '').includes('application/json'))
+    assert(res.headers.get('content-type')?.includes('application/json'))
   }
-  const worker = await fetch(`${url}/ocr/worker.min.js`, { signal: AbortSignal.timeout(15000) })
-  assert(worker.ok && (worker.headers.get('content-type') || '').includes('javascript'), 'The OCR worker must be served as JavaScript, not the SPA fallback')
+  const decoder = await fetch(`${url}/pdf-assets/pdf/jbig2.wasm`, { signal: AbortSignal.timeout(15000) })
+  assert(decoder.ok && (decoder.headers.get('content-type') || '').includes('application/wasm'), 'The PDF preview decoder must be served as WebAssembly, not the SPA fallback')
+  // Rewritten missing paths can return the app shell with status 200.
+  const retiredOcr = await fetch(`${url}/ocr/worker.min.js`, { signal: AbortSignal.timeout(15000) })
+  if (retiredOcr.status !== 404) {
+    assert(retiredOcr.ok && retiredOcr.headers.get('content-type')?.includes('text/html'), 'The retired OCR worker must not be served')
+    assert.equal(await retiredOcr.text(), appShell, 'A rewritten OCR path must serve the same app shell as the home page')
+  }
   console.log(`Live deployment checked: ${url}`)
 }
 console.log('Deployment checks passed: built assets, API routing, serverless health and public retrieval.')

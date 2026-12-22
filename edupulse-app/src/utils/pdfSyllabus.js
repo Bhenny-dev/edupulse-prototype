@@ -1,5 +1,5 @@
 import { pdfLines, pdfPathBoxes, readCourseInformation, readCourseDetails, readRuledOutline, readRuledPolicies, readInstitutionalContext } from './pdfTableLayout'
-import { readTeachingLoadLayouts, ocrLoadLayout } from './teachingLoad'
+import { readTeachingLoadLayouts } from './teachingLoad'
 /** Keep PDF lines and table columns instead of joining the whole page into one paragraph.
  * @param {File} file @param {(message: string) => void} [onProgress]
  */
@@ -22,25 +22,13 @@ export async function readPdfSyllabus(file, onProgress = () => {}) {
       pages.push(pdfLines(items).filter(line => !/COURSE SYLLABUS.*\bPAGE\s*\d|CIT.*College of Information Technology/i.test(line.text)).map(line=>line.text).join('\n'))
     }
   } finally { await pdf.loadingTask.destroy() }
-  let scannedPages = 0
-  if (pages.some(text => text.trim().length < 20)) {
-    const { ocrScannedPages } = await import('../lib/ocr')
-    const result = await ocrScannedPages(file, {
-      signal: AbortSignal.timeout(300000),
-      onProgress: progress => onProgress(progress.page ? `Reading scanned PDF page ${progress.page} with OCR…` : progress.status),
-    })
-    for (const page of result.pages) {
-      pages[page.page - 1] = page.text
-      layouts[page.page-1] = ocrLoadLayout(page.words||[],page.page,page.grid,page.text)
-    }
-    scannedPages = result.pages.length
-  }
+  const unreadablePages = pages.flatMap((text, index) => text.trim().length < 20 ? [index + 1] : [])
   const text = pages.join('\n')
-  if (text.trim().length < 20) throw new Error('No readable syllabus text was found. Use a clearer PDF scan or a DOCX file.')
+  if (text.trim().length < 20) throw new Error('This PDF has no selectable text. Use a searchable PDF, DOCX, or text file instead.')
   if (text.length > 2_000_000) throw new Error('The extracted document is too large.')
   const table = readRuledOutline(layouts)
-  if (scannedPages) table.warnings.push('OCR text needs comparison with the original scan, especially tables and mathematical notation.')
+  if (unreadablePages.length) table.warnings.push(`Pages ${unreadablePages.join(', ')} have no selectable text and were not read. Check the original before using this outline; a searchable copy is recommended.`)
   const teachingLoad = readTeachingLoadLayouts(layouts)
-  if (teachingLoad && scannedPages) teachingLoad.warnings.push('OCR was used. Compare every extracted row and column with the original before confirming the import.')
-  return { text, scannedPages, teachingLoad, ...table, courseInformation:readCourseInformation(layouts), courseDetails:readCourseDetails(layouts), policies: readRuledPolicies(layouts), institutionalContext: readInstitutionalContext(layouts) }
+  if (teachingLoad && unreadablePages.length) teachingLoad.warnings.push(`Pages ${unreadablePages.join(', ')} have no selectable text. Compare the extracted rows with the original before confirming the import.`)
+  return { text, unreadablePages, teachingLoad, ...table, courseInformation:readCourseInformation(layouts), courseDetails:readCourseDetails(layouts), policies: readRuledPolicies(layouts), institutionalContext: readInstitutionalContext(layouts) }
 }

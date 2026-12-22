@@ -1,6 +1,6 @@
 # 03 - Dean and Program Coordinator
 
-Both roles open **Dashboard** to assign courses and monitor instructors in the selected academic term. **Course** manages the catalog, schedules and class lists. **Instructors** manages accounts and qualifications. The Dean reaches **Students** from **Course → Student directory**. The Program Coordinator can also open **Students** from the main navigation. Screenshots use synthetic account records or bundled preview samples. [Step-by-step guide](../../system-manual/36-dean-activity-records/README.md)
+Both roles open **Dashboard** to assign courses and monitor instructors in the selected academic term. **Course** manages the catalog, schedules and class lists. **Instructors** manages accounts and qualifications. A Program Coordinator's **Course loading** route opens the shared **Records** workspace, whose header links to **File Import** and **Student directory**. The Dean opens the directory from **Course**. Screenshots use synthetic account records or bundled preview samples. [Step-by-step guide](../../system-manual/36-dean-activity-records/README.md)
 
 ## 1. Dean dashboard
 
@@ -12,7 +12,7 @@ Both roles open **Dashboard** to assign courses and monitor instructors in the s
 
 ![Course catalog and instructor loads](02-course-loading-loaded-courses.png)
 
-On **Home**, **Course loading** has one header action: **Upload course load (Excel)**. The table still has its row Actions. Open **Course** for catalog controls and **Upload class lists**. Meeting times are on **Schedule**. Excel review uses the printed course code and separate block. Course-load review, manual loads and new blocks accept up to three meeting days. If a row needs a mapping, choose an active instructor or recorded course in the review, or use **Keep only ready rows** in the footer. See the [Excel review guide](../../system-manual/47-teaching-load-documents/README.md#review-an-official-excel-schedule).
+The course catalog capture shows **Set classes start**, **Add Course**, **Upload course load (Excel)**, **Upload class lists**, **Download CSV** and **Student directory**. Each course has an Actions menu. Meeting times are on **Schedule**. Excel review uses the printed course code and separate block. Course-load review, manual loads and new blocks accept up to three meeting days. If a row needs a mapping, choose an active instructor or recorded course in the review, or use **Keep only ready rows** in the footer. See the [Excel review guide](../../system-manual/47-teaching-load-documents/README.md#review-an-official-excel-schedule).
 
 Ask Pulse for help loading courses to get the current workflow and an **Open Course** button. It follows the selected Dean or Program Coordinator view, including a verified Admin support view. [Course-loading help in Pulse](../../system-manual/24-system-first-search/README.md#course-loading-help).
 
@@ -26,7 +26,7 @@ Ask Pulse for help loading courses to get the current workflow and an **Open Cou
 
 ![Course delivery progress](04-monitor-syllabus-status.png)
 
-**Syllabi & Delivery** shows one row per course and term, with assessments taken, materials accessed and overall course progress. Select a term, search the table or download the displayed counts. Open **Instructors** to review a particular instructor's load list and class details. [Course delivery guide](../../system-manual/29-combined-oversight/README.md)
+**Syllabi & Delivery** shows one row per course and term, with assessments taken, materials accessed and overall course progress. This preview has no participation totals, so those columns show dashes. Select a term, search the table or download the displayed records with **Download CSV**. Open **Instructors** to review a particular instructor's load list and class details. [Course delivery guide](../../system-manual/29-combined-oversight/README.md)
 
 ## 8. Course records
 
@@ -44,9 +44,9 @@ The page header offers **Course class lists** and, for the Dean, **View student 
 
 ## 11. Pulse guidance
 
-![Pulse on Course](11-pulse-on-course-loading.png)
+![Pulse guides the Dean's preview Home and course table](11-pulse-on-course-loading.png)
 
-Selecting **Guide this page** in the Pulse options opens the current Course page as guidance context.
+Selecting **Guide this page** in the Pulse options uses the open **Home** page as context. This preview shows course-loading and oversight actions and labels the records as samples.
 
 When you attach a registrar `.xls`, Pulse offers **Review block matches** for the selected term. Confirm the list in **Class lists** after checking the assigned block. [Pulse official uploads](../../system-manual/09-pulse-actions/README.md#review-an-official-upload)
 
@@ -56,11 +56,19 @@ When you attach a registrar `.xls`, Pulse offers **Review block matches** for th
 
 The Program Coordinator follows the same assignment and course delivery workflow within their authorized records.
 
+The sample load card shows one active syllabus, three released items, and the selected block's opened and scheduled weeks.
+
+![Program Coordinator course load with syllabus and delivery counts](13-associate-dean-course-delivery.png)
+
+From **Course loading**, the Program Coordinator opens **Records**. Its header provides **File Import** and **Student directory** links.
+
+![Program Coordinator Records with File Import and Student directory shortcuts](14-associate-dean-records-tools.png)
+
 ## 13. Performance access boundary
 
 ![Program Coordinator denied Performance](13-performance-access-denied.png)
 
-Direct Performance navigation returns the Program Coordinator to **Dashboard**. The Dean can use **Students → View student performance** for authorized read-only learner results. [Role and approval boundaries](../../backend-system/decisions/001-role-and-approval-boundaries.md)
+Direct Performance navigation returns the Program Coordinator to **Dashboard**. From **Course → Student directory**, the Dean can use **View student performance** for authorized read-only learner results. [Role and approval boundaries](../../backend-system/decisions/001-role-and-approval-boundaries.md)
 
 ### Teaching-load PDF review and term records - 17 November 2026
 
@@ -116,4 +124,4 @@ In the course scan, each saved block in an editable term offers **Edit meeting**
 
 ### Confirm an Excel course load
 
-On **Course**, open **Upload course load (Excel)**. The full-page review displays faculty-load rows, workbook origins, and blank fields where the workbook omits values. The timetable reference list stays outside the selected rows. Confirm the reviewed selections and check the saved count or the error beside the confirmation controls. [Excel review and receipt](../../system-manual/47-teaching-load-documents/README.md#review-an-official-excel-schedule).
+On **Home**, open **Upload course load (Excel)** in **Course loading**. The full-page review displays faculty-load rows, workbook origins, and blank fields where the workbook omits values. The timetable reference list stays outside the selected rows. Confirm the reviewed selections and check the saved count or the error beside the confirmation controls. [Excel review and receipt](../../system-manual/47-teaching-load-documents/README.md#review-an-official-excel-schedule).

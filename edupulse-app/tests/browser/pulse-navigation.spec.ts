@@ -6,8 +6,7 @@ test('owner requests preserve the dashboard role, including a conversational cor
  await page.goto('/#/dashboard')
  await page.getByRole('button',{name:'Open Pulse assistant',exact:true}).click()
  const pulse=page.getByRole('dialog',{name:'Pulse',exact:true})
- // Correct the target while still in the same account conversation. A completed
- // account switch intentionally discards that conversation's private context.
+ // Correct the target while still in the same Admin-owned conversation.
  await pulse.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill('open me the instructors dashboard')
  await pulse.getByRole('button',{name:'Send',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Choose instructor account',exact:true})).toBeVisible()
@@ -16,10 +15,10 @@ test('owner requests preserve the dashboard role, including a conversational cor
   await pulse.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill(request)
   await pulse.getByRole('button',{name:'Send',exact:true}).click()
   await page.getByRole('button',{name:`View ${title==='Instructor'?'Rowan Instructor Demo':title==='Dean'?'Dana Dean Demo':'Alex Sample'}`,exact:true}).click()
-  await expect(page.getByRole('heading',{name:title==='Dean'?'Dean Dashboard':'Home',exact:true})).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible()
   await expect(page.getByRole('banner').getByText(`Admin · ${title}`,{exact:true})).toHaveCount(1)
-  // Switching the viewed role resets Pulse's private context and closes its panel.
-  await page.getByRole('button',{name:'Open Pulse assistant',exact:true}).click()
+  // The verified Admin keeps the same private thread open across support views.
+  await expect(pulse).toBeVisible()
   await expect(pulse.getByRole('textbox',{name:'Ask Pulse',exact:true})).toBeVisible()
  }
  expect(fixture.modelCalls()).toBe(0)

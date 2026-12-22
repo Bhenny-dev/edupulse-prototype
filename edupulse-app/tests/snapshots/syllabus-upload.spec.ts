@@ -21,7 +21,7 @@ test('syllabus DOCX import previews, accepts, and retries the same file', async 
   await page.locator('.upload-zone').screenshot({ path: '../feature-documentation/system-manual/02-syllabus-lifecycle/13-import-error.png', animations: 'disabled' })
   await page.getByRole('button', { name: 'Try Again' }).click()
   await input.setInputFiles({ ...upload, buffer: Buffer.from('not a DOCX') })
-  await expect(page.getByText('Failed to read the syllabus. Choose a valid DOCX or PDF with readable text, or a clear scan of up to 60 pages.')).toBeVisible()
+  await expect(page.getByText('Failed to read the syllabus. Choose a valid DOCX or a searchable PDF with selectable text.')).toBeVisible()
   await page.getByRole('button', { name: 'Try Again' }).click()
   await input.setInputFiles(upload)
   await expect(page.getByText('Extracted Sections Preview', { exact: true })).toBeVisible()

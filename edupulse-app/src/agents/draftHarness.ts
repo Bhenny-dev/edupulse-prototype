@@ -71,7 +71,7 @@ export async function draftHarness(input: Input, payload: Record<string, unknown
       let response = ''
       try { response = await generate(system + scope + repair+(stagedScope?'\nUse this targeted contract instead of the replacement examples: '+OUTLINE_EDIT_INSTRUCTIONS:''), prompt, signal, true) }
       catch (error) {
-        const incomplete=error instanceof ApiError&&error.code==='INCOMPLETE_RESPONSE'||error instanceof Error&&/on-device model reached its output limit/i.test(error.message)
+        const incomplete=error instanceof ApiError&&error.code==='INCOMPLETE_RESPONSE'||error instanceof Error&&/selected provider reached its output limit/i.test(error.message)
         if (!(execution && !attempt && incomplete)) throw error
         pause(index, { code: 'INCOMPLETE_RESPONSE', details: ['The prior answer was truncated. Be concise and complete only the requested fields and weeks.'] })
       }

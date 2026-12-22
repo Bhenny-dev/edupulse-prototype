@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Locator } from './fixtures.js'
 import { mkdir, readFile } from 'node:fs/promises'
+import { automaticRecordsUI } from '../automatic-records-fixture'
 
 // System manual: step-by-step task screenshots from the production build.
 const ROOT = '../feature-documentation/system-manual'
@@ -74,34 +75,6 @@ test('syllabus lifecycle: build, check, download, approve, extract, activate', a
 
 })
 
-test('courseware: generate a week, review alignment, check', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Instructor', exact: true }).click()
-  await page.goto('/#/courseware')
-  await expect(page.getByText('Computer Programming 1', { exact: true }).first()).toBeVisible({ timeout: 30_000 })
-  // Current courseware screenshots are owned by the unified synthetic UI suite.
-  // The instructor's own IT 102 (not the read-only sample) carries the outline written in the lifecycle test.
-  await page.getByRole('row').filter({ hasText: 'IT 102' }).filter({ hasNotText: 'Sample' }).getByRole('button', { name: 'Generate', exact: true }).first().click()
-  await expect(page.getByText('Variables and assignment', { exact: true }).first()).toBeVisible()
-  // Current courseware screenshots are owned by the unified synthetic UI suite.
-  await page.getByRole('button', { name: 'Generate', exact: true }).first().click()
-  await page.mouse.move(2, 400)
-  await page.waitForTimeout(1500)
-  // Current courseware screenshots are owned by the unified synthetic UI suite.
-  // A local CPU model can take several minutes; a failure is reported as an error toast.
-  const open = page.getByRole('button', { name: 'View', exact: true }).first(), failure = page.locator('.toast-error').first()
-  await expect(open.or(failure)).toBeVisible({ timeout: 540_000 })
-  if (await failure.isVisible()) throw new Error(`Generation failed: ${await failure.textContent()}`)
-  // Current courseware screenshots are owned by the unified synthetic UI suite.
-  await open.click()
-  const evidence = page.locator('.ai-draft-evidence').first()
-  await expect(evidence).toBeVisible({ timeout: 60_000 })
-  // The saved-content formatting suite owns images 05/06, so this real-model
-  // request cannot silently replace their explicitly synthetic provenance.
-  await evidence.scrollIntoViewIfNeeded()
-  expect(await evidence.evaluate(el => el.getBoundingClientRect().top >= document.querySelector('.doc-viewer-body')!.getBoundingClientRect().bottom)).toBe(true)
-})
-
 // Pulse actions (System Manual 9): proposals that run only after Confirm. The class list is
 // sample data with invented names and reserved example.edu addresses, never real student records.
 const sampleClassList = `StudentID,Name,Email,YearLevel,Block
@@ -142,8 +115,6 @@ test('Pulse actions: register an attached class list, then search it', async ({ 
   const f = '09-pulse-actions'
   await page.goto('/')
   await page.getByRole('button', { name: 'Instructor', exact: true }).click()
-  await page.goto('/#/student-monitoring?tab=students')
-  await page.getByText('Import an EduSuite class list', { exact: true }).click()
   await page.getByRole('button', { name: 'Open Pulse assistant' }).click()
   const dialog = pulseDialog(page)
   await dialog.locator('input[type="file"]').setInputFiles({ name: 'sample IT 102 BSIT-1B class list.csv', mimeType: 'text/csv', buffer: Buffer.from(sampleClassList) })
@@ -177,7 +148,7 @@ test('Pulse actions: a student files a material under a course', async ({ page, 
   await expect(dialog.locator('.connected-pulse-attachments')).toContainText('css-layout-notes.txt')
   await askPulse(page, 'Which course is this for? Please save it there.')
   const card = dialog.getByRole('region', { name: 'Add css-layout-notes.txt to a course' })
-  await expect(card).toContainText('Ranked by meaning (embeddings) and keyword match', { timeout: 60_000 })
+  await expect(card).toContainText('Ranked by keyword matches from the file against course titles, outcomes and syllabus topics.')
   await shot(card, f, '05-material-course-suggestion', WHOLE_CARD)
   await card.getByRole('button', { name: /^Add to library under/ }).click()
   await expect(dialog.getByText(/Added to your knowledge library/)).toBeVisible({ timeout: 120_000 })
@@ -196,6 +167,7 @@ test('Pulse actions: prepare a week of courseware from the syllabus outline', as
   const dialog = pulseDialog(page)
   await askPulse(page, 'Generate week 1 materials for IT 102')
   const card = dialog.getByRole('region', { name: 'Generate courseware' })
+  await expect(dialog.getByRole('button', { name: /Open editable syllabus/ })).toHaveCount(0)
   await expect(card.getByLabel('Week to generate')).toHaveValue('1')
   await card.scrollIntoViewIfNeeded()
   await shot(dialog, f, '07-generate-week-source')
@@ -205,7 +177,10 @@ test('Pulse actions: prepare a week of courseware from the syllabus outline', as
 test('class-list uploader clears a refused replacement and lets the same filename be retried', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Instructor', exact: true }).click()
-  await page.goto('/#/student-monitoring?tab=students')
+  await automaticRecordsUI(page)
+  await page.goto('/#/student-monitoring')
+  await page.getByRole('button', { name: 'Open IT 102 · BSIT-1A', exact: true }).click()
+  await page.getByText('Add students to this block', { exact: true }).click()
   await page.getByText('Import an EduSuite class list', { exact: true }).click()
   const input = page.locator('.upload-zone input[type="file"]')
   const file = { name: 'IT102-BSIT1B.csv', mimeType: 'text/csv', buffer: Buffer.from(sampleClassList) }

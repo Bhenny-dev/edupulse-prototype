@@ -10,7 +10,7 @@ export type ParsedSyllabus = {
   ];
   courseMatch: { code: string; title: string; units: number; classification?: string } | null;
   sourceText?: string; warnings?: string[]; provenance?: { weeks: number[]; pages: number[] }[];
-  metadata?: { title: string; size: number; lastModified: string; scannedPages?: number };
+  metadata?: { title: string; size: number; lastModified: string; unreadablePages?: number[] };
 }
 export function parseCourseOutline(text: string): OutlineRow[]
 /** Outline rows from the first Word table with Week and Topics columns (any object exposing querySelectorAll, such as a parsed HTML document). */

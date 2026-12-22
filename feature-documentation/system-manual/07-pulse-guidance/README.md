@@ -6,11 +6,11 @@ Pulse explains the exact component you point it at — a field, card, table or p
 
 ## Conversation and situational help
 
-With a connected model, type a greeting or a situational question in **Ask Pulse**. Pulse uses the conversation rather than requiring a knowledge-library document. Follow-up questions retain the recent exchange. Document summaries, comparisons and institutional questions use source evidence; general replies are not verified institutional policy. Provider failures show a connection error instead of asking for an unrelated document.
+With a connected hosted model, type a greeting or a situational question in **Ask Pulse**. Follow-up questions retain the recent exchange. Document summaries, comparisons and institutional questions use source evidence; general replies are not verified institutional policy. Without a connected model, a greeting still receives the built-in welcome. A situational question with no accessible system match reports that no matching content was found; it does not claim to have generated advice.
 
 ![Pulse answering a greeting without documents](06-general-conversation.png)
 
-![Pulse discussing a hypothetical presentation situation](07-situational-exchange.png)
+![Pulse reporting no matching system content for a presentation question without a connected model](07-situational-exchange.png)
 
 Your provider connection belongs to your signed-in account. The system admin can reuse it while switching role views; another signed-in user or a guest cannot inherit it.
 
@@ -48,6 +48,8 @@ You can also say *Guide me through this page* or *Can you redirect me to where I
 * Rest the pointer on a form control and click **Ask Pulse about this**.
 * With the keyboard, focus any control and press **Alt+P**.
 * On a touch screen, press and drag Pulse with your finger; it behaves the same way.
+
+When page content loads or the viewport changes, the dock checks visible controls and moves to the nearest clear area if one would otherwise sit underneath Pulse. Opening a fullscreen courseware reader clears a page-relative perch before the dock checks the reader's controls. Tapping the avatar always opens the assistant. The [instructor syllabus guide](../36-instructor-syllabi/README.md#my-syllabus-actions) covers the suspend and delete actions on desktop and phone.
 
 To have Pulse **do** something for you (register a class list, file a material under a course, search records, generate a week of courseware or open a page), see [System Manual 9](../09-pulse-actions/README.md).
 

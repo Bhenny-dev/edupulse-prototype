@@ -15,7 +15,7 @@ test('Stream shows block participation and manages courseware through its item m
   await page.goto('/#/dashboard?course=IT%20102&tab=stream')
   const tabs = page.getByRole('navigation', { name: 'Class sections' })
   await expect(tabs).toBeVisible({ timeout: 20_000 })
-  await expect(tabs.getByRole('button')).toHaveText(['Stream', 'Scores', 'Teaching Material Access', 'Class List', 'Performance'])
+  await expect(tabs.getByRole('button')).toHaveText(['Stream', 'Drafting', 'Scores', 'Teaching Material Access', 'Class List', 'Performance'])
   const week = page.getByRole('region', { name: 'Week 1', exact: true })
   const summary = week.getByRole('region', { name: 'Variables and named values' })
   await expect(summary.getByRole('progressbar', { name: 'Teaching materials opened' })).toHaveAttribute('value', '1')

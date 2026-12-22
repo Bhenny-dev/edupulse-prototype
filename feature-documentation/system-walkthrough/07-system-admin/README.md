@@ -102,7 +102,7 @@ Search by name, student number or email. Student filters include **Year level**,
 
 ![Two protected admin accounts counted in Role coverage](06-two-admins.png)
 
-![The second admin retains the selected instructor and Performance tab after reload](07-second-admin-reloaded-view.png)
+![Instructor Home retains the selected instructor and Performance tab after reload](07-second-admin-reloaded-view.png)
 
 On a phone the same [role coverage](mobile-06-two-admins.png) and [restored support view](mobile-07-second-admin-reloaded-view.png) remain available. These captures use synthetic admin identities and an invented instructor. They verify rendering and reload behavior, not live Google consent or access to a real person's records. A newly registered Google-only account is counted before its first sign-in; registration is not evidence of a completed Google session.
 

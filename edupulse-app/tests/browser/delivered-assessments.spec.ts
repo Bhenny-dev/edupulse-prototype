@@ -1,19 +1,28 @@
 import { expect, test } from '@playwright/test'
 import { deliveredAssessmentUI } from '../delivered-assessment-fixture'
 
+// These journeys include multiple page loads and explicit writes.
+test.setTimeout(60_000)
+
 test('a delivered assessment shows its form, verified key and the selected block scores in both instructor tabs', async ({ page }) => {
   const fixture = await deliveredAssessmentUI(page, 'instructor')
   fixture.failKey(true)
-  await page.goto('/#/courseware?course=baseline-syllabus&tab=stream')
-  await page.getByRole('button', { name: /Open topic Variables and named values/ }).click()
+  await page.goto(`/#/dashboard?course=${fixture.course.id}&tab=stream`)
+  const week = page.getByRole('region', { name: 'Week 1', exact: true })
+  const topicCard = week.getByRole('region', { name: 'Variables and named values', exact: true })
+  await topicCard.getByRole('button', { name: /^Open topic Variables and named values/ }).click()
   await page.getByRole('dialog', { name: 'Variables and named values', exact: true }).getByRole('button', { name: 'Assessments', exact: true }).click()
   await page.getByRole('button', { name: 'Open ' + fixture.check.title, exact: true }).click()
   const dialog = page.getByRole('dialog', { name: fixture.check.title, exact: true })
   await expect(dialog.getByRole('button', { name: 'Retry answer key' })).toBeVisible()
   fixture.failKey(false)
   await dialog.getByRole('button', { name: 'Retry answer key' }).click()
-  await dialog.getByLabel('Question 1: total', { exact: true }).check()
+  await expect(dialog.getByText('Loading the published answer key...', { exact: true })).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: 'Retry answer key' })).toHaveCount(0)
+  const firstChoice = dialog.getByLabel('Question 1: total', { exact: true })
+  await firstChoice.check()
   await dialog.getByLabel('Question 2: True', { exact: true }).check()
+  await expect(firstChoice).toBeChecked()
   await dialog.getByRole('textbox', { name: 'Written response for question 3' }).fill('Parameter')
   await dialog.getByRole('button', { name: 'Check my answers' }).click()
   await expect(dialog.getByRole('status')).toContainText('Test score: 1/2.')
@@ -59,8 +68,10 @@ test('a delivered assessment shows its form, verified key and the selected block
 
 test('instructor matching links are local to the test attempt and clear on reload', async ({ page }) => {
   const fixture = await deliveredAssessmentUI(page, 'instructor')
-  await page.goto('/#/courseware?course=baseline-syllabus&tab=stream')
-  await page.getByRole('button', { name: /Open topic Variables and named values/ }).click()
+  await page.goto(`/#/dashboard?course=${fixture.course.id}&tab=stream`)
+  const week = page.getByRole('region', { name: 'Week 1', exact: true })
+  const topicCard = week.getByRole('region', { name: 'Variables and named values', exact: true })
+  await topicCard.getByRole('button', { name: /^Open topic Variables and named values/ }).click()
   await page.getByRole('dialog', { name: 'Variables and named values', exact: true }).getByRole('button', { name: 'Assessments', exact: true }).click()
   await page.getByRole('button', { name: 'Open ' + fixture.application.title, exact: true }).click()
   const dialog = page.getByRole('dialog', { name: fixture.application.title, exact: true })

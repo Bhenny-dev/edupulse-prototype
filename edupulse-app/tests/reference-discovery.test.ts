@@ -49,7 +49,7 @@ test('an unreadable cited link offers other pages and retains a chosen page unde
  const actor:Identity={id:'candidate-owner',local:true,role:'instructor'},signal=new AbortController().signal
  const reference={kind:'link' as const,title:'Switching and routing basics',url:'https://gone.example.org/switching',authors:'R. Example',year:'',publisher:''}
  const page='Switching and routing basics. A switch forwards frames between devices on one local network using MAC addresses. A router forwards packets between networks using IP addresses and a routing table. '.repeat(4)
- const evidence=(url:string,title:string)=>({id:url,documentId:null,title,text:'Switching and routing basics overview for networking courses.',url,page:null,section:null,flagged:false,origin:'web' as const,method:'web-search' as const,similarity:null,rrf:0,relevance:null,query:''})
+ const evidence=(url:string,title:string)=>({id:url,documentId:null,title,text:'Switching and routing basics overview for networking courses.',url,page:null,section:null,flagged:false,origin:'web' as const,method:'web-search' as const,rrf:0,relevance:null,query:''})
  const queries:string[]=[]
  const search=async(query:string)=>{queries.push(query);return {evidence:[evidence(reference.url,'Original'),evidence('https://en.wikipedia.org/wiki/Network_switch','Network switch - Wikipedia'),evidence('https://notes.example.edu/switching','Switching notes'),evidence('https://notes.example.edu/switching','Switching notes (again)'),evidence('https://course.example.net/routing','Routing basics')]}}
  const downloads:string[]=[]

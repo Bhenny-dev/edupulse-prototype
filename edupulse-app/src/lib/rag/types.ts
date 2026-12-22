@@ -5,13 +5,13 @@ export type Evidence = {
   id: string; documentId: string | null; title: string; text: string
   page: number | null; section: string | null; flagged: boolean
   origin: 'private' | 'account' | 'public-guide' | 'attachment' | 'web'
-  method: 'hybrid' | 'vector' | 'keyword' | 'provided' | 'web-search'
+  method: 'keyword' | 'provided' | 'web-search'
   destination?: { path: string; label: string }
   url?: string
   citation?: number
   retained?: { id:string; sha256:string; readAt:string; reference:import('./syllabusReferences').SyllabusReference; truncated:boolean }
   image?: { url: string; creditsUrl: string }
-  similarity: number | null; rrf: number; relevance: number | null; query: string
+  rrf: number; relevance: number | null; query: string
 }
 export type CitedEvidence = Evidence & { citation: number }
 
@@ -22,13 +22,13 @@ export type WebSearch = (query: string, signal: AbortSignal) => Promise<WebResea
 export type ClaimStatus = 'supported' | 'partial' | 'unsupported' | 'miscited' | 'uncited' | 'general'
 export type Claim = { text: string; citations: number[]; status: ClaimStatus; support: number; bestSource: number | null; corroboratedBy: number }
 export type Verification = {
-  claims: Claim[]; method: 'semantic+lexical' | 'lexical'
+  claims: Claim[]; method: 'lexical'
   groundedness: number | null; citationAccuracy: number | null
   supported: number; unsupported: number; corroborated: number; invalidCitations: number[]
 }
 
 export type AlignmentPair = { left: string; right: string; score: number }
-export type Comparison = { leftTitle: string; rightTitle: string; shared: AlignmentPair[]; related: AlignmentPair[]; onlyLeft: string[]; onlyRight: string[]; coverage: number; method: 'semantic+lexical' | 'lexical' }
+export type Comparison = { leftTitle: string; rightTitle: string; shared: AlignmentPair[]; related: AlignmentPair[]; onlyLeft: string[]; onlyRight: string[]; coverage: number; method: 'lexical' }
 
 export type Reference = { title: string; authors: string[]; year: number | null; venue: string; url: string; source: 'Open Library' | 'OpenAlex'; identifier: string; relevance: number | null; summary: string }
 
@@ -36,11 +36,8 @@ export type Reference = { title: string; authors: string[]; year: number | null;
 export type AgentStep = { agent: AgentName; node: string; action: string; detail: string; ms: number; status: 'done' | 'skipped' | 'fallback' | 'revised' | 'declined'; metrics?: Record<string, number> }
 
 export type Generate = (system: string, prompt: string, signal: AbortSignal, json?: boolean) => Promise<string>
-export type Similarity = (left: string[], right: string[], signal: AbortSignal) => Promise<number[][]>
 export type AgentDeps = {
   search: (query: string, options: { focus: string; documentIds?: string[] }, signal: AbortSignal) => Promise<{ evidence: Evidence[]; warning?: string }>
-  rerank?: (query: string, passages: string[], signal: AbortSignal) => Promise<number[]>
-  similarity?: Similarity
   references?: (topic: string, signal: AbortSignal) => Promise<{ references: Reference[]; warning?: string }>
   webSearch?: WebSearch
   sourceEvidence?: (references:import('./syllabusReferences').SyllabusReference[],focus:string,signal:AbortSignal)=>Promise<{evidence:Evidence[];warning?:string}>

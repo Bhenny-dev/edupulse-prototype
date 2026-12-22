@@ -71,8 +71,8 @@ export function PdfPages({ bytes, onFail, citation }) {
     let cancelled = false, loaded
     ;(async () => {
       const { getDocumentProxy } = await import('unpdf')
-      // Same eval-free build and options as OCR: glyphs are drawn without FontFace, and the image decoders (scans) come from this origin, as the CSP requires.
-      loaded = await getDocumentProxy(bytes.slice(), { disableFontFace: true, verbosity: 0, wasmUrl: new URL('/ocr/pdf/', window.location.origin).href })
+      // PDF.js decodes page images for preview only; it does not run text recognition.
+      loaded = await getDocumentProxy(bytes.slice(), { disableFontFace: true, verbosity: 0, wasmUrl: new URL('/pdf-assets/pdf/', window.location.origin).href })
       const first = await loaded.getPage(1), view = first.getViewport({ scale: 1 })
       if (cancelled) { await loaded.loadingTask.destroy(); return }
       setDoc({ pdf: loaded, total: loaded.numPages, ratio: `${view.width} / ${view.height}` })

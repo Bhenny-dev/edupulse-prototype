@@ -7,7 +7,7 @@ import type { Evidence } from '../src/lib/rag/types.js'
  *  where the page can open there, a link to that place. Text is only what the record holds. */
 type Destination = Evidence['destination']
 
-export const evidence = (id: string, title: string, text: string, origin: Evidence['origin'] = 'account', destination?: Destination): Evidence => ({ ...(destination ? { destination } : {}), id, documentId: null, title, text, page: null, section: null, flagged: false, origin, method: origin === 'public-guide' ? 'keyword' : 'provided', similarity: null, relevance: null, rrf: 1, query: '' })
+export const evidence = (id: string, title: string, text: string, origin: Evidence['origin'] = 'account', destination?: Destination): Evidence => ({ ...(destination ? { destination } : {}), id, documentId: null, title, text, page: null, section: null, flagged: false, origin, method: origin === 'public-guide' ? 'keyword' : 'provided', relevance: null, rrf: 1, query: '' })
 export const label = (key: string) => key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ')
 const HIDDEN = /^(?:id|.*Id|approvedFile|history|provenance|correctIndex|answerKey|password|token|apiKey|base64|data|courseOutline)$/i
 

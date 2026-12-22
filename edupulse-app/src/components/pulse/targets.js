@@ -13,6 +13,11 @@ export function isSensitive(element) {
 }
 const visible = element => { const r = element.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(element).visibility !== 'hidden' }
 
+/** The last visible zone is the active foreground route when a page modal sits over Home. */
+export function activePulseZoneElement() {
+  return [...document.querySelectorAll('[data-pulse-zone]')].filter(visible).at(-1) || document.querySelector('#main-content')
+}
+
 function labelOf(element) {
   if (!element) return ''
   const by = element.getAttribute('aria-labelledby')?.split(/\s+/).map(id => document.getElementById(id)?.textContent).join(' ')

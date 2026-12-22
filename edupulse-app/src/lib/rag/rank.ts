@@ -1,8 +1,7 @@
 import type { Evidence } from './types.js'
 import { jaccard, terms } from './text.js'
 
-// Calibrated on the v0.4.0 evaluation set (see feature-documentation/versions/v0.4.0/validation).
-export const RANKING = { rrfK: 60, keep: 6, perDocument: 3, duplicate: 0.6, relevanceFloor: -9.5, relevanceWindow: 7 }
+export const RANKING = { rrfK: 60, keep: 6, perDocument: 3, duplicate: 0.6 }
 
 /** Reciprocal rank fusion over any number of ranked lists of evidence ids. */
 export function reciprocalRankFusion(lists: string[][], k = RANKING.rrfK) {
@@ -22,7 +21,7 @@ export function mergeCandidates(groups: Evidence[][]): Evidence[] {
   return [...byId.values()].map(e => ({ ...e, rrf: fused.get(e.id) || e.rrf })).sort((a, b) => b.rrf - a.rrf)
 }
 
-/** Lexical fallback relevance when no cross-encoder is available. */
+/** Deterministic lexical relevance over distinct terms. */
 export function lexicalRelevance(query: string, text: string) {
   const q = new Set(terms(query)), t = new Set(terms(text))
   if (!q.size) return 0
@@ -32,14 +31,12 @@ export function lexicalRelevance(query: string, text: string) {
 }
 
 /**
- * Ranker agent policy: order by cross-encoder relevance (or fused rank),
- * drop passages far below the best match, remove near-duplicates and cap
+ * Ranker agent policy: order by lexical relevance (or fused rank),
+ * remove near-duplicates and cap
  * passages per document so corroboration can draw on several sources.
  */
 export function selectEvidence(candidates: Evidence[], keep = RANKING.keep, requiredDocumentIds: string[] = []) {
-  const scored = candidates.filter(c => c.origin === 'attachment' || c.relevance === null || c.relevance >= RANKING.relevanceFloor)
-  const top = Math.max(...scored.filter(c => c.relevance !== null).map(c => c.relevance!), -Infinity)
-  const eligible = scored.filter(c => c.relevance === null || c.relevance >= top - RANKING.relevanceWindow)
+  const eligible = [...candidates]
     .sort((a, b) => (['attachment','account'].includes(a.origin) ? -1 : 0) - (['attachment','account'].includes(b.origin) ? -1 : 0) || (b.relevance ?? -99) - (a.relevance ?? -99) || b.rrf - a.rrf)
   // An explicit two-document comparison needs evidence from both selected
   // documents even when a broad comparison question scores one side poorly.
@@ -50,7 +47,7 @@ export function selectEvidence(candidates: Evidence[], keep = RANKING.keep, requ
   const ordered = [...required, ...eligible.filter(c => !required.some(r => r.id === c.id))]
   const selected: Evidence[] = [], perDocument = new Map<string, number>()
   let duplicates = 0
-  const belowFloor = Math.max(0, candidates.length - eligible.length - required.filter(c => !eligible.includes(c)).length)
+  const belowFloor = 0
   for (const candidate of ordered) {
     const key = candidate.documentId || candidate.title
     if ((perDocument.get(key) || 0) >= RANKING.perDocument) continue
@@ -60,5 +57,6 @@ export function selectEvidence(candidates: Evidence[], keep = RANKING.keep, requ
     selected.push(candidate); perDocument.set(key, (perDocument.get(key) || 0) + 1)
     if (selected.length >= keep) break
   }
+  const top = Math.max(...eligible.filter(c => c.relevance !== null).map(c => c.relevance!), -Infinity)
   return { selected, duplicates, belowFloor, documents: perDocument.size, topRelevance: Number.isFinite(top) ? top : null }
 }

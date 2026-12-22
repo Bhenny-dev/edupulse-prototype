@@ -6,7 +6,7 @@ import { searchTerms } from '../../src/lib/rag/text.js'
 import {indexedSourceMetadata} from '../sources/contracts.js'
 
 function indexedPassage(row: any, question: string): Evidence {
-  return {id:row.id,documentId:row.document_id,title:row.title||row.document?.title||'Saved document',text:row.text,page:row.page,section:row.section,flagged:row.flagged,origin:'private',method:'keyword',similarity:null,relevance:null,rrf:1,query:question,...indexedSourceMetadata(row.quality||row.document?.quality)}
+  return {id:row.id,documentId:row.document_id,title:row.title||row.document?.title||'Saved document',text:row.text,page:row.page,section:row.section,flagged:row.flagged,origin:'private',method:'keyword',relevance:null,rrf:1,query:question,...indexedSourceMetadata(row.quality||row.document?.quality)}
 }
 
 const chunkColumns = 'id,document_id,text,page,section,flagged,document:edupulse_ai_documents!inner(title,quality,owner_id)'

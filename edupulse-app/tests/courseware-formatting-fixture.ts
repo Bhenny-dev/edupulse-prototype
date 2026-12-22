@@ -23,7 +23,7 @@ export const formattedBody = `**Network foundations** connect devices so they ca
 
 export const formattingMetadata = {
   provider: 'Synthetic fixture', model: 'Saved content example', requestId: 'synthetic-formatting-example',
-  coverage: { coverage: .96, method: 'semantic+lexical', items: [
+  coverage: { coverage: .96, method: 'lexical', items: [
     { kind: 'topic', text: 'Network foundations', status: 'covered', matchedIn: 'material' },
     { kind: 'outcome', text: 'Explain network device roles', status: 'partial', matchedIn: 'material' },
   ] },
@@ -45,7 +45,7 @@ export async function coursewareFormattingUI(page: Page) {
     ...workspace.content,
     'baseline-quiz': { ...quiz, content: { ...quiz.content, ai: {
       ...formattingMetadata,
-      coverage: { coverage: .96, method: 'semantic+lexical', items: [
+      coverage: { coverage: .96, method: 'lexical', items: [
         { kind: 'topic', text: 'Variables', status: 'covered', matchedIn: 'assessment' },
         { kind: 'outcome', text: 'Explain and apply programming concepts', status: 'partial', matchedIn: 'assessment' },
       ] },
@@ -54,10 +54,16 @@ export async function coursewareFormattingUI(page: Page) {
     'formatted-material': { syllabusId: 'baseline-syllabus', week: 2, type: 'material', status: 'draft', title: formattedMaterial.title, content: structuredClone(formattedMaterial) },
     'formatted-activity': { syllabusId: 'baseline-syllabus', week: 3, type: 'activity', status: 'draft', title: 'Network practice', content: { ...structuredClone(formattedMaterial), title: 'Network practice' } },
   } })
+  fixture.records.courses[0].syllabus_id = 'baseline-syllabus'
   return fixture
 }
 
-export async function openFormattingWeek(page: Page, week = 2) {
-  await page.goto(`/#/courseware?tab=builder&course=baseline-syllabus&week=${week}`)
-  await page.locator(`[data-week="${week}"] [data-content-id]`).getByRole('button', { name: 'View', exact: true }).click()
+export async function openFormattingWeek(page: Page, week = 2, itemTitle?: string) {
+  await page.goto(`/#/dashboard?course=IT%20102&block=BSIT-1A&week=${week}`)
+  await page.getByRole('button', { name: 'Manage teaching plan', exact: true }).click()
+  const section = page.getByRole('dialog', { name: 'Manage teaching plan', exact: true }).locator(`[data-week="${week}"]`)
+  const topic = section.locator('details.instructor-topic').first()
+  if (!(await topic.getAttribute('open'))) await topic.locator('summary').click()
+  const item = itemTitle ? section.locator('.instructor-sequence-item').filter({ hasText: itemTitle }).first() : section.locator('.instructor-sequence-item').first()
+  await item.getByRole('button', { name: 'Open', exact: true }).click()
 }

@@ -10,7 +10,7 @@ export type Quality = {
   metrics: { characters: number; words: number; uniqueWordRatio: number; alphabeticRatio: number; averageWordLength: number; unreadableRatio: number; pages: number; emptyPages: number; headings: number; duplicateLineRatio: number }
   injection: { flagged: boolean; samples: string[] }
 }
-export type Chunk = { index: number; text: string; embedText: string; page: number | null; section: string | null; flagged: boolean }
+export type Chunk = { index: number; text: string; page: number | null; section: string | null; flagged: boolean }
 export const MAX_CHUNKS = 250
 const MARKER = /^\[\[(Page|Slide) (\d{1,4})\]\]$/
 const HEADING = /^#{1,6}\s+(.{1,200})$/
@@ -78,7 +78,7 @@ export function evaluateQuality(text: string, pageLengths: number[] = []): Quali
   let score = 100
   const penalize = (points: number, warning: string) => { score -= points; warnings.push(warning) }
   if (metrics.words < 30) penalize(40, 'Very little readable text was found.')
-  if (pages && emptyPages / pages > 0.5) penalize(40, `${emptyPages} of ${pages} pages have no text layer; they may be scanned images that need OCR.`)
+  if (pages && emptyPages / pages > 0.5) penalize(40, `${emptyPages} of ${pages} pages have no extractable text; check the source and use a searchable copy if needed.`)
   else if (pages && emptyPages / pages > 0.2) penalize(15, `${emptyPages} of ${pages} pages contain no extractable text.`)
   if (metrics.alphabeticRatio < 0.5) penalize(25, 'The text is mostly symbols or numbers, which suggests extraction noise.')
   else if (metrics.alphabeticRatio < 0.65) penalize(10, 'The text contains an unusually high share of symbols or numbers.')
@@ -94,10 +94,10 @@ export function evaluateQuality(text: string, pageLengths: number[] = []): Quali
 /**
  * Structure-aware chunking: segments follow headings and page/slide markers,
  * then LangChain's recursive splitter bounds each chunk. Every chunk keeps its
- * page and section for citations, and its embedding text carries a contextual
+ * page and section for citations, and each chunk carries a contextual
  * "title › section" header.
  */
-export async function chunkDocument(title: string, text: string, chunkSize = 900, chunkOverlap = 120): Promise<Chunk[]> {
+export async function chunkDocument(text: string, chunkSize = 900, chunkOverlap = 120): Promise<Chunk[]> {
   type Segment = { page: number | null; section: string | null; lines: string[] }
   const segments: Segment[] = []
   let page: number | null = null, section: string | null = null
@@ -118,8 +118,7 @@ export async function chunkDocument(title: string, text: string, chunkSize = 900
     if (body.length < 80 && segments[i + 1]?.page === segment.page) { carry = body ? `${body}\n` : ''; continue }
     carry = ''
     for (const piece of await splitter.splitText(body)) {
-      const header = [title, segment.section].filter(Boolean).join(' › ')
-      chunks.push({ index: chunks.length, text: piece, embedText: `${header}${segment.page ? ` (p. ${segment.page})` : ''}\n${piece}`, page: segment.page, section: segment.section, flagged: injectionMatches(piece, 1).length > 0 })
+      chunks.push({ index: chunks.length, text: piece, page: segment.page, section: segment.section, flagged: injectionMatches(piece, 1).length > 0 })
     }
   }
   if (chunks.length > MAX_CHUNKS) throw new ApiError(413, 'DOCUMENT_TOO_LONG', `This document produces ${chunks.length} passages; the limit is ${MAX_CHUNKS}. Split it into smaller documents.`)

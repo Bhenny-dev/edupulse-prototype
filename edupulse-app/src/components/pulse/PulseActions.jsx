@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Users, FolderPlus, Sparkles, Search, Info, Check, Undo2, Loader2, Paperclip, ExternalLink, MessageSquare, BookOpenCheck } from 'lucide-react'
 import { mergeStudents } from '../../utils/rosterParser'
-import { rankCourses, refineCourses } from '../../agents/operator'
+import { rankCourses } from '../../agents/operator'
 import PulseToolAction from './PulseToolActions'
 import SyllabusFollowups from './SyllabusFollowups'
 import { ROLE_TITLES } from '../../lib/authRoles'
@@ -84,27 +84,13 @@ function RegisterCard({ proposal, ctx }) {
 function FileCard({ proposal, ctx }) {
   const { attachment } = proposal
   const lexical = useMemo(() => rankCourses(attachment.text, ctx.catalog, { fileName: attachment.fileName }), [attachment, ctx.catalog])
-  const [ranking, setRanking] = useState({ ranked: lexical, method: 'keyword match', refining: Boolean(ctx.similarity) })
   const [open, setOpen] = useState(!proposal.compact)
   const [courseCode, setCourseCode] = useState(proposal.courseCode || lexical[0]?.code || '')
   // Once the user picks a course, a later ranking never changes it.
-  const touched = useRef(Boolean(proposal.courseCode))
-  const choose = code => { touched.current = true; setCourseCode(code) }
+  const choose = code => setCourseCode(code)
   const [title, setTitle] = useState(attachment.fileName.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 120))
   const [state, setState] = useState({ status: 'pending' })
-  useEffect(() => {
-    if (!ctx.similarity) return
-    const controller = new AbortController()
-    // The embedding model re-ranks a wider keyword shortlist, so a course the keywords placed fourth can still win.
-    const shortlist = rankCourses(attachment.text, ctx.catalog, { fileName: attachment.fileName, limit: 10, floor: 0.15 })
-    void refineCourses(attachment.text, shortlist, ctx.catalog, ctx.similarity, controller.signal).then(result => {
-      if (controller.signal.aborted) return
-      setRanking({ ...result, refining: false })
-      if (!touched.current) setCourseCode(result.ranked[0]?.code || '')
-    }, () => { if (!controller.signal.aborted) setRanking(r => ({ ...r, refining: false })) })
-    return () => controller.abort()
-  }, [attachment, lexical, ctx.catalog, ctx.similarity])
-  const top = ranking.ranked[0]
+  const top = lexical[0]
   async function confirm() {
     setState({ status: 'running' }); ctx.finishTicket?.(proposal.ticketId, 'working')
     try { setState({ status: 'done', result: await ctx.runFile({ attachment, courseCode, title: title.trim() }) }); ctx.finishTicket?.(proposal.ticketId) }
@@ -126,18 +112,17 @@ function FileCard({ proposal, ctx }) {
   return <section className="pulse-action" aria-label={`Add ${attachment.fileName} to a course`}>
     <header><FolderPlus size={15} aria-hidden="true" /><strong>Add {attachment.fileName} to your knowledge library</strong></header>
     <fieldset className="pulse-action-courses"><legend>Which course is it for?</legend>
-      {ranking.ranked.length === 0 && <p className="pulse-action-note">No course matched the file’s words. Choose one below, or add it without a course.</p>}
-      {ranking.ranked.map(entry => <label key={entry.code} className={courseCode === entry.code ? 'is-selected' : ''}>
+      {lexical.length === 0 && <p className="pulse-action-note">No course matched the file’s words. Choose one below, or add it without a course.</p>}
+      {lexical.map(entry => <label key={entry.code} className={courseCode === entry.code ? 'is-selected' : ''}>
         <input type="radio" name={`course-${attachment.fileName}`} checked={courseCode === entry.code} onChange={() => choose(entry.code)} />
         <span><strong>{entry.code} — {entry.title}</strong> <em className={`pulse-match is-${entry.strength}`}>{STRENGTH[entry.strength]}</em>{entry.yours && <em className="pulse-match">Your course</em>}
           {entry.matched.length > 0 && <small>Matches {entry.matched.slice(0, 4).map(m => `“${m.word}” (${m.where})`).join(', ')}</small>}</span>
       </label>)}
-      <label className="form-label">Another course<select className="form-input" aria-label="Another course" value={ranking.ranked.some(e => e.code === courseCode) ? '' : courseCode} onChange={e => choose(e.target.value)}><CourseOptions catalog={ctx.catalog} /></select></label>
-      <small>{ranking.refining ? 'Checking meaning with the embedding model…' : `Ranked by ${ranking.method}. The quoted words come from the file; the places in brackets are where they appear in the course.`}</small>
+      <label className="form-label">Another course<select className="form-input" aria-label="Another course" value={lexical.some(e => e.code === courseCode) ? '' : courseCode} onChange={e => choose(e.target.value)}><CourseOptions catalog={ctx.catalog} /></select></label>
+      <small>Ranked by keyword matches from the file against course titles, outcomes and syllabus topics. Matched words show where they appear.</small>
     </fieldset>
     <label className="form-label">Title<input className="form-input" aria-label="Document title" value={title} maxLength={140} onChange={e => setTitle(e.target.value)} /></label>
     <p className="pulse-action-note">{courseCode ? `Saved as “${courseCode} · ${title.trim() || 'Untitled'}” so answers about ${courseCode} can cite it.` : `Saved as “${title.trim() || 'Untitled'}” with no course.`}</p>
-    {attachment.ocr && <p className="pulse-action-note">The text was read from the picture by OCR ({attachment.ocr.confidence}% confidence) and may contain mistakes. Check it before relying on its citations.</p>}
     {state.status === 'error' && <p role="alert" className="connected-pulse-warning">{state.message}</p>}
     <div className="ai-actions">
       <button type="button" className="btn btn-primary btn-sm" disabled={!title.trim() || state.status === 'running'} onClick={confirm}>{state.status === 'running' ? <Loader2 size={13} className="spin" /> : <Check size={13} />} {courseCode ? `Add to library under ${courseCode}` : 'Add to library'}</button>
@@ -190,7 +175,7 @@ function GenerateCard({ proposal, ctx }) {
     {state.status === 'error' && <p role="alert" className="connected-pulse-warning">{state.message}</p>}
     <div className="ai-actions">
       {state.status === 'running'
-        ? <><span role="status"><Loader2 size={13} className="spin" /> Generating Week {week}… a local model can take a few minutes.</span><button type="button" className="btn btn-secondary btn-sm" onClick={() => controller.current?.abort()}>Stop</button></>
+        ? <><span role="status"><Loader2 size={13} className="spin" /> Generating Week {week} with the connected provider…</span><button type="button" className="btn btn-secondary btn-sm" onClick={() => controller.current?.abort()}>Stop</button></>
         : <><button type="button" className="btn btn-primary btn-sm" disabled={!week} onClick={confirm}><Check size={13} /> Generate Week {week} drafts</button>
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => ctx.chat(proposal.request)}>Draft in chat instead</button>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setState({ status: 'cancelled' }); ctx.finishTicket?.(proposal.ticketId, 'stopped') }}>Cancel</button></>}

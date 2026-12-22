@@ -42,11 +42,11 @@ export type ProviderStatusSnapshot = { records:ProviderStatusRecord[]; selected?
 const providerStatusAliases: [ProviderName,RegExp][] = [
   ['gemini',/\b(?:google\s+)?gemini\b/i],['openai',/\bopenai\b/i],['anthropic',/\b(?:anthropic|claude)\b/i],
   ['openrouter',/\bopen\s*router\b/i],['huggingface',/\b(?:hugging\s*face|hf\s+inference)\b/i],['deepseek',/\bdeep\s*seek\b/i],
-  ['hermes',/\bhermes\b/i],['groq',/\bgroq\b/i],['ollama',/\bollama\b/i],
+  ['hermes',/\bhermes\b/i],['groq',/\bgroq\b/i],
 ]
 const providerStatusVerb=/\b(?:connect(?:ed|ion)?|active|work(?:ing|s)?|test(?:ed|ing)?|verif(?:ied|ication)|ready|available|selected|using)\b/i
 const providerStatusQuestionShape=/(?:\?\s*$|^(?:are|is|am|do|does|did|has|have|can|could|would|which|what)\b)/i
-const providerLabels:Record<ProviderName,string>={ollama:'Ollama',gemini:'Google Gemini',openai:'OpenAI',groq:'Groq',anthropic:'Anthropic',openrouter:'OpenRouter',huggingface:'Hugging Face Inference',deepseek:'DeepSeek',hermes:'Hermes'}
+const providerLabels:Record<ProviderName,string>={gemini:'Google Gemini',openai:'OpenAI',groq:'Groq',anthropic:'Anthropic',openrouter:'OpenRouter',huggingface:'Hugging Face Inference',deepseek:'DeepSeek',hermes:'Hermes'}
 export function providerStatusQuestion(message:string):ProviderName|null {
   const text=message.trim()
   if(!text||/^(?:how|where|why)\b/i.test(text)||!providerStatusVerb.test(text)||!providerStatusQuestionShape.test(text))return null
@@ -88,7 +88,7 @@ export async function selfAccountAnswer(input:ChatInput,owner:Identity,subject:I
   result.answer=text;result.verification=null;result.agentReport=agentReport(result.trace,{mode:result.mode,verification:null,sources:result.sources.length});return result
 }
 /**
- * Deterministic quoted answers, with real provenance and no generation/reranking model.
+ * Deterministic quoted answers, with real provenance and no generative model.
  * `requested` marks an Internet search the person asked for: the answer is the findings
  * themselves, without a "not found in the system" preamble for a search that never ran.
  */
@@ -100,7 +100,7 @@ export async function lookupAnswer(input: ChatInput, sources: Evidence[], signal
   const empty=warning||(scope==='web'?'The Internet search returned no results.':'No matching accessible system content was found. Try a course code, student number, a shorter name or a different keyword.')
   const answer=prefix+label+(sources.length?core:empty)
   const action=requested?'search the public web':scope==='system'?'search authorized system content':'system search, then public suggestions'
-  const detail=scope==='web'?'Keyless public search; only the search topic was sent, never records, files or account details.':'Keyword and typo matching; no generation model or embedding model invoked.'
+  const detail=scope==='web'?'Keyless public search; only the search topic was sent, never records, files or account details.':'Keyword and typo matching; no AI model is invoked.'
   const trace:AgentStep[]=[{agent:'Guardian',node:'guardian',action:'check appropriate use',detail:'Applied the current role restrictions before retrieval.',ms:0,status:'done'},{agent:'Researcher',node:scope==='web'&&requested?'web-search':'system-search',action,detail,ms:0,status:sources.length?'done':'fallback',metrics:{passages:sources.length}}]
   return {requestId:randomUUID(),answer,mode:sources.length?'retrieval':'insufficient-evidence',task:'answer',plan:planRequest(input),sources:sources.map((e,i)=>({...e,citation:i+1,score:e.rrf})),verification,comparison:null,references:[],trace,agents:['Guardian','Researcher'],warning:sources.length?warning||null:null,provider:'system-search',model:null,grounding:sources.length?'references':'general',policy:{allowed:true,rule:null,note:'Role restrictions were checked before System Search.'},agentReport:agentReport(trace,{mode:sources.length?'retrieval':'insufficient-evidence',verification,sources:sources.length}),lookup:{scope,...(requested?{requested:true}:{}),...(correction?{correction}:{})}}
 }

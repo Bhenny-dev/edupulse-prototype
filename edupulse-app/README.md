@@ -1,12 +1,9 @@
 # EduPulse 0.4.0
 
-React/Vite academic workflow prototype with an agentic RAG assistant (Pulse): LangChain/LangGraph named agents, free in-process embeddings and reranking, a Postgres vector database with hybrid search, sandboxed extraction of real documents, and accurate drag-and-drop guidance.
+React/Vite academic workflow prototype with an agentic RAG assistant (Pulse): LangChain/LangGraph named agents, hosted AI generation, PostgreSQL full-text retrieval and deterministic lexical ranking, sandboxed extraction of searchable documents, and accurate drag-and-drop guidance. No AI model runs on the device.
 
 ```powershell
 npm ci
-npm run models:fetch   # pinned, checksum-verified open models (~48 MB, no API key)
-# Optional free local generation: start Ollama, then
-npm run ai:setup
 npm run dev
 ```
 
@@ -20,13 +17,12 @@ In Settings → AI & Knowledge, drop real PDF, DOCX, PPTX, HTML, TXT, Markdown o
 
 | Command | Purpose |
 | --- | --- |
-| `npm run verify` | Lint, typechecks, model fetch, 50+ tests (real models, real SQL), build, deployment checks |
-| `npm run test:browser` | Desktop and mobile browser workflows (`npx playwright install chromium` once) |
-| `npm run eval:rag` | Retrieval, abstention, verifier and agent evaluation on real documents (`EVAL_MODEL=qwen2.5:1.5b` adds generation) |
+| `npm run verify` | Documentation, lint, typechecks, tests, build and deployment checks |
+| `npm run test:browser` | Desktop and mobile browser workflows (`npx playwright install chromium` once). Each run uses a temporary synthetic app store unless `PW_DATA_DIR` is explicitly set. |
+| `npm run eval:rag` | Retrieval, abstention, verifier and agent evaluation on a synthetic academic workflow corpus; no AI model inference |
 | `npm run build && npm run snapshots` | Regenerates the documentation snapshots from the production build |
-| `node --import tsx scripts/render-figures.ts` | Renders evaluation charts and architecture figures |
 
-Generation options: free on-device WebLLM, free local Ollama, or your own key for Gemini, Groq, OpenRouter (free models), Hugging Face, OpenAI or Anthropic. Retrieval, embeddings and reranking never need a key. Hosted Vercel deployments cannot reach this computer's Ollama.
+Educational generation uses a connected hosted provider: Gemini, Groq, OpenRouter, Hugging Face, OpenAI, Anthropic, DeepSeek or Hermes. No Ollama runtime, browser model, local OCR, local embedding model or local reranker is used. Searchable documents are extracted by deterministic parsers; image attachments and PDFs without selectable text need a searchable copy. Without a connected provider, system search and keyword retrieval replies remain available.
 
 Apply every migration in `supabase/migrations` (v0.4.0 adds `20261001090000_agentic_rag.sql`) before using the hosted private library.
 

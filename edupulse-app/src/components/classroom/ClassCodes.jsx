@@ -1,5 +1,5 @@
 import { Spinner } from '../ui/LoadingFeedback'
-import { lazy, Suspense, useId, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { Copy, KeyRound, Maximize2, Power, RefreshCw, UserPlus, X } from 'lucide-react'
 import ModalLayer from '../ui/ModalLayer'
 import CoursewareActions from '../courseware/CoursewareActions'
@@ -18,12 +18,34 @@ const spelled = code => code.split('').join(' ')
 export function BlockCode({ course, block, codes, readOnly = false, highlight = false, compact = false }) {
   const records = useAcademicRecords(), { addToast } = useToast(), heading = useId()
   const code = codeFor(codes, course, block)
-  const displayTrigger = useRef(null)
+  const displayTrigger = useRef(null), restoreDisplayFocus = useRef(false)
+  const displayFocusKey = `class-code:${course.id}:${block}:${compact ? 'stream' : 'list'}`
   const [showing, setShowing] = useWorkspaceViewState(`class:${course.id}:${block}:code-display`, false)
   const [menu, setMenu] = useWorkspaceViewState(`class:${course.id}:${block}:code-menu`, false)
   const [confirm, setConfirm] = useWorkspaceViewState(`class:${course.id}:${block}:code-confirm`, null)
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
-  const closeDisplay = () => { setShowing(false); requestAnimationFrame(() => requestAnimationFrame(() => displayTrigger.current?.focus({ preventScroll: true }))) }
+  useEffect(() => {
+    if (showing || !restoreDisplayFocus.current) return
+    // The stacked overlay rule can keep the class hidden for a paint after removal.
+    const deadline = performance.now() + 400
+    let frame
+    const restore = () => {
+      const target = displayTrigger.current
+      if (target && getComputedStyle(target).visibility === 'visible') {
+        target.focus({ preventScroll: true })
+      } else if (target && performance.now() < deadline) {
+        frame = requestAnimationFrame(restore)
+        return
+      }
+      restoreDisplayFocus.current = false
+    }
+    frame = requestAnimationFrame(restore)
+    return () => cancelAnimationFrame(frame)
+  }, [showing])
+  const closeDisplay = () => {
+    restoreDisplayFocus.current = true
+    setShowing(false)
+  }
   const run = async action => {
     setBusy(true); setError('')
     try {
@@ -48,13 +70,13 @@ export function BlockCode({ course, block, codes, readOnly = false, highlight = 
     {code ? <><code className="class-code" aria-label={`Class code of block ${block}: ${spelled(code.code)}`} data-highlight={highlight || undefined}>{code.code}</code>
       <span className="class-code-actions">
         {!compact && <button type="button" className="btn btn-ghost btn-sm" aria-label={`Copy the class code of block ${block}`} title="Copy class code" onClick={() => void copy()}><Copy size={14} aria-hidden="true" /></button>}
-        <button type="button" className="btn btn-ghost btn-sm" aria-label={`Display the class code of block ${block}`} title="Display class code" ref={displayTrigger} onClick={() => setShowing(true)}><Maximize2 size={14} aria-hidden="true" /></button>
+        <button type="button" className="btn btn-ghost btn-sm" aria-label={`Display the class code of block ${block}`} title="Display class code" ref={displayTrigger} data-focus-return={displayFocusKey} onClick={() => setShowing(true)}><Maximize2 size={14} aria-hidden="true" /></button>
         {!compact && codeMenu}
       </span></>
       : compact ? <code className="class-code" aria-label="Class code unavailable">—</code> : readOnly ? <span className="text-sm text-muted">No class code</span>
         : <button aria-busy={Boolean(busy)} type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => void run('create')}><KeyRound size={14} aria-hidden="true" />{Boolean(busy) && <Spinner />}{busy ? 'Creating code...' : 'Create code'}</button>}
     {error && !confirm && <span role="alert" className="text-sm">{error}</span>}
-    {showing && code && <ModalLayer onDismiss={closeDisplay}>
+    {showing && code && <ModalLayer onDismiss={closeDisplay} returnFocusKey={displayFocusKey}>
       <section className="modal-content class-dialog class-display" role="dialog" aria-modal="true" aria-label={`Class code display, ${course.code} block ${block}`}>
         <div className="modal-header"><h2>{course.code} · Block {block}</h2><button type="button" className="modal-close" aria-label="Close class code display" onClick={closeDisplay}><X size={20} aria-hidden="true" /></button></div>
         <p className="class-display-code" aria-label={spelled(code.code)}>{code.code}</p>

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { describeDrop, describeTarget, REASONS } from './targets'
+import { activePulseZoneElement, describeDrop, describeTarget, REASONS } from './targets'
 
 export default function usePulseInteraction({ dockRef, role, onTarget, onToggle }) {
   const [dragging, setDragging] = useState(false), [hovered, setHovered] = useState(null), [notice, setNotice] = useState(''), [rejection, setRejection] = useState('')
-  const pointer = useRef(null), suppressClick = useRef(0), frame = useRef(0), targetRef = useRef(null), perched = useRef(null), rejectTimer = useRef(0)
+  const pointer = useRef(null), suppressClick = useRef(0), frame = useRef(0), targetRef = useRef(null), perched = useRef(null), rejectTimer = useRef(0), activeOverlay = useRef(null)
   const callbacks = useRef({ onTarget, onToggle, role }); callbacks.current = { onTarget, onToggle, role }
   const reset = useCallback(() => {
     perched.current = null
@@ -25,16 +25,62 @@ export default function usePulseInteraction({ dockRef, role, onTarget, onToggle 
     dock.style.top = `${Math.round(Math.max(8, Math.min(innerHeight - h - 8, r.top - 6)))}px`
     dock.style.right = 'auto'; dock.style.bottom = 'auto'
   }, [dockRef])
+  /** Moves the launcher out of the way when responsive or async content puts a control beneath it. */
+  const avoidControls = useCallback(() => {
+    const dock = dockRef.current
+    if (!dock || pointer.current || (matchMedia('(hover: hover)').matches && dock.matches(':hover')) || !dock.offsetWidth || !dock.offsetHeight) return
+    const current = dock.getBoundingClientRect(), width = current.width, height = current.height
+    // Controls behind the top modal cannot be reached. Avoiding them can move
+    // Pulse over the dialog's own text, so measure only the active surface.
+    const overlay = [...document.querySelectorAll('.overlay-backdrop')].at(-1)
+    const controls = Array.from(document.querySelectorAll('button:not(:disabled):not([aria-disabled="true"]),a[href],[role="button"]:not([aria-disabled="true"]),input:not([type="hidden"]):not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex]:not([tabindex="-1"])'))
+      .filter(element => !dock.contains(element) && !element.closest('[aria-hidden="true"]'))
+      .filter(element => !overlay || element.closest('.overlay-backdrop') === overlay)
+      .map(element => ({ element, rect: element.getBoundingClientRect(), style: getComputedStyle(element) }))
+      .filter(({ rect, style }) => rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth && style.display !== 'none' && style.visibility !== 'hidden' && style.pointerEvents !== 'none')
+    const overlaps = (x, y) => controls.some(({ rect }) => rect.right > x && rect.left < x + width && rect.bottom > y && rect.top < y + height)
+    if (!overlaps(current.left, current.top)) return
+    const maxX = Math.max(8, innerWidth - width - 8), maxY = Math.max(8, innerHeight - height - 8)
+    const clamp = (value, max) => Math.max(8, Math.min(max, value))
+    const xs = [...new Set([clamp(current.left, maxX), 8, maxX, Math.round((8 + maxX) / 2)])]
+    const ys = [...new Set([clamp(current.top, maxY), maxY, 8, ...Array.from({ length: Math.ceil(maxY / (height + 12)) }, (_, index) => Math.max(8, Math.round(maxY - (index + 1) * (height + 12))) )])]
+    const candidates = xs.flatMap(x => ys.map(y => ({ x, y, distance: Math.hypot(x - current.left, y - current.top) }))).sort((a, b) => a.distance - b.distance)
+    const clear = candidates.find(({ x, y }) => !overlaps(x, y))
+    if (!clear) return
+    dock.style.left = `${clear.x}px`; dock.style.top = `${clear.y}px`; dock.style.right = 'auto'; dock.style.bottom = 'auto'
+  }, [dockRef])
   useEffect(() => {
     const follow = () => { if (!perched.current || pointer.current) return; cancelAnimationFrame(frame.current); frame.current = requestAnimationFrame(() => perched.current?.isConnected ? perch(perched.current) : reset()) }
     window.addEventListener('resize', follow); window.addEventListener('scroll', follow, true)
     return () => { window.removeEventListener('resize', follow); window.removeEventListener('scroll', follow, true); cancelAnimationFrame(frame.current); clearTimeout(rejectTimer.current) }
   }, [perch, reset])
   useEffect(() => {
+    let scheduled = 0
+    const check = () => {
+      const overlay = [...document.querySelectorAll('.overlay-backdrop')].at(-1) || null
+      // A launcher position chosen for the page can land over a modal's close
+      // button. New modal layers reserve a safe dock area at the viewport edge.
+      if (overlay !== activeOverlay.current) {
+        activeOverlay.current = overlay
+        if (overlay && !pointer.current) reset()
+      }
+      // A fullscreen reader or class panel can cover the old help target. Drop
+      // that page-relative perch before measuring the dock against the modal.
+      if (document.querySelector('.page-modal-overlay-fullscreen') && perched.current) reset()
+      cancelAnimationFrame(scheduled); scheduled = requestAnimationFrame(avoidControls)
+    }
+    const observer = new MutationObserver(check)
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'class', 'style'] })
+    window.addEventListener('resize', check)
+    window.addEventListener('scroll', check, true)
+    check()
+    return () => { observer.disconnect(); window.removeEventListener('resize', check); window.removeEventListener('scroll', check, true); cancelAnimationFrame(scheduled) }
+  }, [avoidControls, reset])
+  useEffect(() => {
     const keyboard = event => {
       if (event.altKey && event.key.toLowerCase() === 'p') {
         event.preventDefault()
-        const target = describeTarget(document.activeElement, callbacks.current.role) || describeTarget(document.querySelector('[data-pulse-zone]') || document.querySelector('#main-content'), callbacks.current.role)
+        const target = describeTarget(document.activeElement, callbacks.current.role) || describeTarget(activePulseZoneElement(), callbacks.current.role)
         if (target) callbacks.current.onTarget(target)
         else callbacks.current.onToggle()
       }
@@ -103,7 +149,11 @@ export default function usePulseInteraction({ dockRef, role, onTarget, onToggle 
         }
       },
       onPointerCancel() { pointer.current = null; cancelAnimationFrame(frame.current); setDragging(false); setHovered(null); reset(); suppressClick.current = Date.now() + 600 },
-      onClick() { if (Date.now() > suppressClick.current) callbacks.current.onToggle() },
+      onPointerLeave() { if (matchMedia('(hover: hover)').matches) requestAnimationFrame(avoidControls) },
+      onClick() {
+        if (Date.now() <= suppressClick.current) return
+        callbacks.current.onToggle()
+      },
     },
   }
 }

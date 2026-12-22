@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import JSZip from 'jszip'
 import { mergeStudents, parseRoster, studentKey } from '../src/utils/rosterParser.js'
-import { courseCatalog, findCourseMentions, pageFor, planOperator, rankCourses, refineCourses, searchQuery, searchRecords, syllabusReference } from '../src/agents/operator.js'
+import { courseCatalog, findCourseMentions, pageFor, planOperator, rankCourses, searchQuery, searchRecords, syllabusReference } from '../src/agents/operator.js'
 // The real BSIT curriculum; mockData.js is plain data and is not type-checked.
 const { CURRICULUM_COURSES } = await import(String('../src/data/mockData.js')) as { CURRICULUM_COURSES: { code: string; title: string; description: string; programOutcomes: string[] }[] }
 import { extractUpload } from '../server/ingest/prepare.js'
@@ -95,22 +95,14 @@ test('courses are recognised by code in any spacing or by title', () => {
   assert.equal(findCourseMentions('item 1022 is unrelated', catalog).length, 0)
 })
 
-test('a material is matched to its course with the words and syllabus weeks that support the match', async () => {
+test('a material is matched to its course with keyword evidence from syllabus weeks', () => {
   const notes = 'Lecture notes. A loop repeats statements. The for loop and the while loop are repetition statements. Conditional statements choose a path. Variables store values of a data type.'
   const ranked = rankCourses(notes, catalog)
   assert.equal(ranked[0]?.code, 'IT 102')
   assert.ok(ranked[0]!.matched.some(m => /^Week \d topics$/.test(m.where)), JSON.stringify(ranked[0]!.matched))
   // A course named in the file name wins over word overlap.
   assert.equal(rankCourses('Balance sheets and journal entries.', catalog, { fileName: 'IT 102 handout.pdf' })[0]?.strength, 'named')
-  // The embedding model reorders the shortlist when it is available, and is skipped when it fails.
-  const refined = await refineCourses(notes, ranked, catalog, async (_left: string[], right: string[]) => [right.map((_, i) => i === right.length - 1 ? 0.9 : 0.1)], signal())
-  assert.equal(refined.method, 'meaning (embeddings) and keyword match')
-  assert.equal((await refineCourses(notes, ranked, catalog, async () => { throw new Error('offline') }, signal())).method, 'keyword match')
-  // Requests stay within the similarity action's limits: one excerpt of 800 characters, profiles of 2,000.
-  await refineCourses(notes.repeat(40), rankCourses(notes, catalog, { limit: 10, floor: 0 }), catalog, async (left: string[], right: string[]) => {
-    assert.ok(left.length === 1 && left[0]!.length <= 800 && right.length <= 12 && right.every(r => r.length <= 2000))
-    return [right.map(() => 0.2)]
-  }, signal())
+  assert.equal(rankCourses(notes, catalog)[0]?.code, ranked[0]?.code, 'ranking remains deterministic and uses the same visible keyword evidence')
 })
 
 test('a course syllabus becomes a cited reference with its outline', () => {

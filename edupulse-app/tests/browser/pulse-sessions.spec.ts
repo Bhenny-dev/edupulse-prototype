@@ -36,7 +36,7 @@ async function sessionUI(page: Page) {
       const body = route.request().postDataJSON(); chats.push({ action, ...body })
       if (holdChat) await new Promise<void>(resolve => { releaseChat = resolve })
       const input = chatInput.parse(body)
-      const web = { id: 'web:https://openalex.org/W123', documentId: 'https://openalex.org/W123', title: 'Donald Trump', url: 'https://openalex.org/W123', text: 'Donald John Trump is an American politician and businessman.', page: null, section: 'OpenAlex indexed abstract', flagged: false, origin: 'web', method: 'web-search', similarity: null, rrf: 1, relevance: null, query: 'donald trump' }
+      const web = { id: 'web:https://openalex.org/W123', documentId: 'https://openalex.org/W123', title: 'Donald Trump', url: 'https://openalex.org/W123', text: 'Donald John Trump is an American politician and businessman.', page: null, section: 'OpenAlex indexed abstract', flagged: false, origin: 'web', method: 'web-search', rrf: 1, relevance: null, query: 'donald trump' }
       const answer = /internet/i.test(input.message) ? await lookupAnswer({ ...input, message: 'donald trump' }, [web as never], AbortSignal.timeout(5000), 'web', undefined, undefined, true) : await lookupAnswer(input, [], AbortSignal.timeout(5000), 'system')
       return route.fulfill({ json: answer }).catch(() => {})
     }
@@ -140,14 +140,16 @@ test('a record search with no match ends at the pages this role can open instead
   await expect(page).toHaveURL(/student-monitoring\?tab=students/)
 })
 
-test('the attach menu uploads files or a picture read on this device', async ({ page }) => {
+test('the attach menu offers supported files and no on-device picture reader', async ({ page }) => {
   const { dialog } = await sessionUI(page)
   await dialog.getByRole('button', { name: 'Attach reference', exact: true }).click()
   await expect(dialog.getByRole('menuitem', { name: /Upload files/ })).toBeVisible()
+  await expect(dialog.getByRole('menuitem', { name: /Upload a picture/ })).toHaveCount(0)
   const chooser = page.waitForEvent('filechooser')
-  await dialog.getByRole('menuitem', { name: /Upload a picture/ }).click()
+  await dialog.getByRole('menuitem', { name: /Upload files/ }).click()
   const picker = await chooser
-  expect(await picker.element().getAttribute('accept')).toBe('image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp')
+  expect(await picker.element().getAttribute('accept')).not.toContain('image/png')
+  expect(await picker.element().getAttribute('accept')).not.toContain('.png')
   expect(picker.isMultiple()).toBe(true)
   await expect(dialog.getByRole('menu', { name: 'Attach', exact: true })).toHaveCount(0)
 })

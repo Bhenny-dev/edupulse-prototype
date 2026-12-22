@@ -4,7 +4,7 @@ import { closeLocalDb } from '../server/database.js'
 import { buildCourseInput } from '../src/utils/courseInput.js'
 import { coursewarePlan } from '../src/lib/rag/coursewarePlan.js'
 import { assembleCourseware } from '../src/lib/rag/courseware.js'
-process.env.AI_LOCAL_MODE = 'true'
+process.env.LOCAL_WORKSPACE_MODE = 'true'
 const invoke = async (action: string, body?: unknown, method = body ? 'POST' : 'GET') => {
   const request = new Request(`${process.env.AI_API_URL || 'http://localhost/api/ai'}?action=${action}`, { method, ...(body ? { body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } } : {}) })
   const response = process.env.AI_API_URL ? await fetch(request) : await handleRequest(request)
@@ -14,8 +14,8 @@ const invoke = async (action: string, body?: unknown, method = body ? 'POST' : '
 }
 try {
 const health = await invoke('health')
-assert(health.ready && health.embeddings && health.database.ready, JSON.stringify(health))
-console.log(`Provider connected: ${health.provider}/${health.model}; vector database ready.`)
+assert(health.ready && health.database.ready && /keyword/i.test(health.pipeline.retrieval), JSON.stringify(health))
+console.log(`Provider connected: ${health.provider}/${health.model}; PostgreSQL keyword search ready.`)
 const marker = crypto.randomUUID()
 const document = await invoke('documents', { title: `Smoke test ${marker}`, text: `The fictional test course ORBIT-${marker} uses a violet workbook. Learners must review the violet workbook before the weekly lab. This is a synthetic validation fixture, not an institutional policy.` })
 try {
@@ -23,9 +23,9 @@ try {
   // for educational content explicitly and then still cite the private fixture it was given.
   const result = await invoke('chat', { message: `Write a short teaching summary explaining which workbook the fictional test course ORBIT-${marker} uses and why learners must review it.` })
   assert.equal(result.mode, 'generated', 'Real provider must generate the response in this test')
-  assert(result.sources.some((s: { method: string; title: string }) => ['vector', 'hybrid'].includes(s.method) && s.title.includes(marker)), 'Private fixture must be retrieved semantically')
+  assert(result.sources.some((s: { method: string; title: string }) => s.method === 'keyword' && s.title.includes(marker)), 'Private fixture must be retrieved by keyword evidence')
   assert(/violet/i.test(result.answer), 'Response must use the fixture fact')
-  console.log(`Live RAG passed: ${result.mode}, ${result.sources.length} cited passages, ${result.trace.length} graph steps.`)
+  console.log(`Live keyword-grounded answer passed: ${result.mode}, ${result.sources.length} cited passages, ${result.trace.length} graph steps.`)
 } finally { await invoke('documents', { id: document.id }, 'DELETE') }
 if (process.env.AI_SMOKE_COURSEWARE === 'true') {
   // Courseware now runs one resumable outline step at a time, so the smoke test follows the

@@ -16,7 +16,7 @@ Select a course/block to open its full-page class dialog. The three tabs are **S
 
 ![Students in one course block](02-class-students.png)
 
-The table contains only students registered in the selected course block. Search by name, email or student number. **Membership status** filters active and suspended students. Open the three-dot **Actions for [student]** menu for **Edit**, **Suspend** or **Resume**, and **Remove**. Names stay in the student column, not repeated in long action buttons. Menus support arrow keys and Escape; closing one returns focus to its trigger. **Edit** changes this roster's name, student number, recorded year or block assignment; official directory profiles are unchanged. Moving a learner opens their new block through the handled-class cards. A block supports at most 35 students.
+The table contains only students registered in the selected course block. Search by name, email or student number. **Membership status** filters active and suspended students. Open the three-dot **Actions for [student]** menu for **Edit**, **Suspend** or **Resume**, and **Remove**. Names stay in the student column, not repeated in long action buttons. Menus support arrow keys, Escape and Tab; closing one returns focus to its trigger. An open menu restored with the class after reload focuses its first enabled item. **Edit** changes this roster's name, student number, recorded year or block assignment; official directory profiles are unchanged. Moving a learner opens their new block through the handled-class cards. A block supports at most 35 students.
 
 ![Compact student action menu](14-roster-actions.png)
 ![Phone action menu](mobile-14-roster-actions.png)
@@ -62,7 +62,7 @@ Select a student to see their opened materials, reading percentages and complete
 
 ![The student reader showing 50 percent read](12-student-reading.png)
 
-Open a material and scroll through **Document**. The bar shows the furthest point you reached and keeps that percentage when you scroll back. Closing halfway saves partial progress. Reaching the end and closing marks the material **Done**. For a short document visible in full, closing records **Done**. The example shows **50% read** after scrolling halfway.
+In the student's **Stream**, open a topic and select **Open material**. Scroll through **Document**. The bar shows the furthest point you reached and keeps that percentage when you scroll back. Closing halfway saves partial progress. Reaching the end and closing marks the material **Done**. For a short document visible in full, closing records **Done**. The example shows **50% read** after scrolling halfway.
 
 Reopen or reload to see the saved percentage. A revised publication starts its own reading record. **Presentation** remains available and displays the progress saved through **Document**.
 

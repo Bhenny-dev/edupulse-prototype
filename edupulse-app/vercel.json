@@ -1,10 +1,9 @@
 {
-  "buildCommand": "npm run models:fetch && npm run build && npm run deployment:check",
+  "buildCommand": "npm run build && npm run deployment:check",
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/ai.ts": {
-      "maxDuration": 120,
-      "includeFiles": "{models/**,node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs,node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm}"
+      "maxDuration": 120
     }
   },
   "headers": [
@@ -47,7 +46,7 @@
       ]
     },
     {
-      "source": "/ocr/(.*)",
+      "source": "/pdf-assets/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

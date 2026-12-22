@@ -21,7 +21,7 @@ export async function referenceIntakeUI(page:Page,failIndex=false){
    copies.set(snapshot.id,{...snapshot,text:htmlToStructuredText(input),base64:bytes.toString('base64')})
    return route.fulfill({json:{reference,snapshot,missing:['authors','year','publisher'].filter(field=>!reference[field as keyof typeof reference]),titleOrigin:metadata.titleOrigin}})
   }
-  if(command.operation==='index'){indexCalls++;if(failIndex&&indexCalls===1)return route.fulfill({status:503,json:{error:{code:'DATABASE_UNAVAILABLE',message:'Synthetic index interruption.'}}});return route.fulfill({json:{indexed:true,documentId:'33333333-3333-4333-8333-333333333333',duplicate:indexCalls>1,chunks:1,embeddingModel:'controlled-ui-transport'}})}
+  if(command.operation==='index'){indexCalls++;if(failIndex&&indexCalls===1)return route.fulfill({status:503,json:{error:{code:'DATABASE_UNAVAILABLE',message:'Synthetic index interruption.'}}});return route.fulfill({json:{indexed:true,documentId:'33333333-3333-4333-8333-333333333333',duplicate:indexCalls>1,chunks:1,searchMode:'keyword'}})}
   if(command.operation==='review')return route.fulfill({json:copies.get(command.id)})
   if(command.operation==='open'){const copy=copies.get(command.id);return route.fulfill({json:{name:copy.name,mime:copy.mime,base64:copy.base64,sha256:copy.sha256}})}
   throw new Error('Unexpected source command '+command.operation)

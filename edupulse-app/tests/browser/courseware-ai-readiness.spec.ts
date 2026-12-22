@@ -43,7 +43,7 @@ test('the courseware builder says when Pulse AI is not set up and keeps a failed
   // An unavailable provider is reported before remote source reads or generation start.
   await page.getByRole('button', { name: 'Generate', exact: true }).first().click()
   const alert = page.getByRole('alert').filter({ hasText: 'Generation did not finish' })
-  await expect(alert).toContainText('Connect your own provider key')
+  await expect(alert).toContainText('Connect a hosted provider in AI & Knowledge to generate content.')
   expect(generationRequests).toBe(0)
   expect(sourceReadRequests).toBe(0)
   await page.waitForTimeout(6000) // longer than a toast stays

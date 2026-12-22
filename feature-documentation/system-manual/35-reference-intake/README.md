@@ -34,11 +34,11 @@ The same controls stack on a phone and retain the existing dark surfaces.
 
 ![Dark reference controls](dark-04-extracted-citation.png)
 
-Readable copies supply course generation through exact citation associations. Indexed passages can also answer authorized private-library questions, with page/section locations and retained-source provenance. Keyword search does not require a connected generation provider; semantic retrieval uses the existing local embedding model. This does not make private files visible to students, another account or the public landing page.
+Readable copies supply course generation through exact citation associations. Indexed passages can also answer authorized private-library questions, with page/section locations and retained-source provenance. PostgreSQL full-text and deterministic keyword search do not require a connected generation provider. No local embedding or reranking model runs. This does not make private files visible to students, another account or the public landing page.
 
 Catalog/search listings may supply citation metadata but are not retained or indexed as teaching content. Sign-in pages, unsupported files, unreadable scans, unavailable links and resource limits remain explicit failures. Prefer an accessible chapter or readable copy. At most 80 references are collected for a syllabus, 200 source versions are retained per account and the existing 50-document library limit still applies. Only the first 150,000 extracted characters per source are searchable; truncation is disclosed.
 
-**Evidence boundary:** these captures use original sample text and controlled source/persistence/index responses. Native tests separately exercise actual isolated extraction, immutable bytes, local pgvector/keyword indexing, citation provenance and cross-account denial. Browser tests verify delayed persistence and a real generated PDF. They do not establish hosted metadata coverage, perfect bibliographic parsing, factual correctness of every source or genuine student completion.
+**Evidence boundary:** these captures use original sample text and controlled source/persistence/index responses. Native tests separately exercise actual isolated extraction, immutable bytes, PostgreSQL keyword indexing, citation provenance and cross-account denial. Browser tests verify delayed persistence and a real generated PDF. They do not establish hosted metadata coverage, perfect bibliographic parsing, factual correctness of every source or genuine student completion.
 
 ## Older retained listings
 

@@ -1,8 +1,8 @@
 # 27 - Keep loaded work and refresh when ready
 
-**Who:** signed-in academic roles. **Where:** **Course**, published material readers and **Settings → Data & Privacy**.
+**Who:** signed-in academic roles. **Where:** Instructor **Home**, assigned class readers and **Settings → Data & Privacy**.
 
-1. Opening an account or a different support subject loads its authorized records. Returning to the browser tab preserves the current workspace; focus, visibility, reconnect and timers do not reload it. In **Course**, navigate away and return through the main navigation: the selected course, expanded weeks, item selection, reader mode and presentation position remain in memory. **Back to courses** and browser Back still honor their explicit destinations. The presentation's **Edit** action uses the same readable header styling as **Back**. This sample returns to slide **2 / 2** of **Variables lesson**.
+1. Opening an account or a different support subject loads its authorized records. Returning to the browser tab preserves the current workspace; focus, visibility, reconnect and timers do not reload it. From Instructor **Home**, open an assigned class, a topic and a material. Browser Back returns to Home; reopening the same class restores its selected reader and presentation position. Explicit **Close class and return to Home** and browser Back still honor their destinations. The presentation's **Edit** action uses the same readable header styling as **Back**. This sample returns to slide **2 / 2** of **Variables lesson**.
 
    ![Retained course presentation after leaving and returning](01-retained-reader.png)
 

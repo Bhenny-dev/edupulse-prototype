@@ -2,8 +2,7 @@ import { retainedSourceEvidence } from './sources/service.js'
 import { ApiError, type ChatInput, type CourseInput, type Identity } from './contracts.js'
 import { invokeModel } from './providers.js'
 import type { Connection } from './connections.js'
-import { embedTexts } from './ml/onnx.js'
-import { hybridSearch, rerank, similarityMatrix } from './rag/search.js'
+import { searchSources } from './rag/search.js'
 import { findReferences } from './external/references.js'
 import { searchWeb } from './external/web.js'
 import { runAgents } from '../src/lib/rag/agents.js'
@@ -18,12 +17,11 @@ import { checkAppropriateUse } from '../src/lib/rag/policy.js'
 import { accountQuestion, authorizedAccountContext } from './domains/accountContext.js'
 export { validateCitations } from '../src/lib/rag/verify.js'
 
-/** Real server dependencies for the agents: hybrid search, cross-encoder, embeddings and open catalogs. */
+/** Real server dependencies: account-scoped keyword search, hosted generation and open catalogs. */
 export function serverDeps(identity: Identity, connection: Connection | undefined, generate?: Generate): AgentDeps {
   return {
-    search: (query, options, signal) => hybridSearch(identity, query, { documentIds: options.documentIds }, signal),
-    rerank, similarity: similarityMatrix,
-    references: (topic, signal) => findReferences(topic, signal, embedTexts),
+    search: (query, options, signal) => searchSources(identity, query, { documentIds: options.documentIds }, signal),
+    references: (topic, signal) => findReferences(topic, signal),
     webSearch: (query, signal) => searchWeb(query, signal, connection),
     generate: generate || (connection ? (system, prompt, signal, json) => invokeModel(system, prompt, signal, json, connection) : undefined),
     provider: connection?.provider || (generate ? 'model' : 'retrieval'), model: connection?.model || null,
@@ -68,13 +66,13 @@ export async function runChat(input: ChatInput, identity: Identity, signal: Abor
 export async function runCourseware(input: CourseInput, identity: Identity, signal: AbortSignal, generate?: Generate, connection?: Connection, personal = false, deps?: Partial<AgentDeps>) {
   if (!canGenerateCourseware(identity.role) && !(identity.role === 'guest' && personal)) throw new ApiError(403, 'FORBIDDEN', 'Courseware generation requires an instructor account or your own preview connection.')
   const base = { ...serverDeps(identity, connection, generate || (connection ? (system, prompt, abort, json) => invokeModel(system, prompt, abort, json, connection, 2400) : undefined)), ...deps }
-  if (!base.generate) throw new ApiError(503, 'MODEL_UNAVAILABLE', 'Connect a provider or enable the free on-device model in AI settings.')
+  if (!base.generate) throw new ApiError(503, 'MODEL_UNAVAILABLE', 'Connect a hosted provider in AI settings before generating content.')
   return draftCoursewareAgents(input, signal, { ...base, generate: base.generate, sourceEvidence:base.sourceEvidence||((refs,focus)=>retainedSourceEvidence(identity,refs,focus)) })
 }
 
 export async function runCoursewareStep(input:CourseInput,identity:Identity,signal:AbortSignal,connection?:Connection,personal=false,owner=identity) {
   if(!canGenerateCourseware(identity.role)&&!(identity.role==='guest'&&personal))throw new ApiError(403,'FORBIDDEN','Courseware generation requires an instructor account or your own preview connection.')
   const base=serverDeps(owner,connection,connection?(system,prompt,abort,json)=>invokeModel(system,prompt,abort,json,connection,2400):undefined)
-  if(!base.generate)throw new ApiError(503,'MODEL_UNAVAILABLE','Connect a provider or enable the free on-device model in AI settings.')
+  if(!base.generate)throw new ApiError(503,'MODEL_UNAVAILABLE','Connect a hosted provider in AI settings before generating content.')
   return draftCoursewareStep(input,signal,{...base,generate:base.generate,sourceEvidence:(refs,focus)=>retainedSourceEvidence(owner,refs,focus)})
 }

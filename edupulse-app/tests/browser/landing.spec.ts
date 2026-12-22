@@ -216,7 +216,7 @@ test('the four feature steps stay in step forwards, backwards and under rapid sc
   const section = page.locator('#features')
   await expect(section).toHaveClass(/is-live/)
   const titles = await section.locator('.fs-chapter h3').allTextContents()
-  const screens = ['Records page', 'Syllabus Builder', 'My Courseware list', 'My Performance page']
+  const screens = ['Records page', 'Syllabus Builder', 'Class Drafting tab', 'My Performance page']
   expect(titles).toHaveLength(4)
   const range = await section.evaluate(element => {
     const hold = Number((element as HTMLElement).dataset.holdPx)

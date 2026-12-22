@@ -5,7 +5,7 @@ import { CHAPTERS, PRINCIPLES } from '../../components/landing/content'
 const ITEMS = [
   { key: 'records', short: 'Records', icon: FolderOpen, tint: '#f59e0b', words: ['EduSuite exports', 'Course loading', 'Confirm first'] },
   { key: 'syllabus', short: 'Syllabus', icon: BookOpen, tint: '#2563eb', words: ['7-section KCP format', 'Co-write with Pulse', 'You check'] },
-  { key: 'courseware', short: 'Courseware', icon: FlaskConical, tint: '#06b6d4', words: ['Week by week', 'From your sources', 'Publish when ready'] },
+  { key: 'courseware', short: 'Courseware', icon: FlaskConical, tint: '#06b6d4', words: ['By syllabus topic', 'From teaching materials', 'Review before delivery'] },
   { key: 'performance', short: 'Scores', icon: BarChart3, tint: '#10b981', words: ['Mastery by topic', 'Missed work', 'Scores, not grades'] },
   { key: 'pulse', short: 'Pulse', icon: Bot, tint: '#3b82f6', words: ['Grounded', 'Cites sources', 'Drafts only'] },
   { key: 'formula', short: 'The formula', icon: Sigma, tint: '#2563eb' },

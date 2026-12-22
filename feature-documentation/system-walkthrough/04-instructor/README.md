@@ -12,10 +12,10 @@ Main navigation is **Home**, **Schedule**, **Syllabus** and **Student Monitoring
 
 - **Dashboard** summarizes only Dean-loaded courses and their currently enrolled learners. Its shared cards are **Courses loaded**, **Students handled**, **Teaching materials delivered** and **Assessment average**. Course/block cards give context for each assignment. Missing marks stay missing; independent current-version work supplies scores and material-open progress.
 - **Home** lists the instructor's current Dean assignments, including those awaiting a syllabus. Choose **Upload approved syllabus** from **Stream** to attach the approved file.
-- **Manage teaching plan** presents the weekly teaching plan and its material and assessment sequence. Instructors can add and edit weeks, remove empty teaching weeks, rearrange weeks and work inside each topic. Add text, a private file or a link, or choose AI generation explicitly. Regular assessments cover materials since the previous assessment. **Overall assessment** covers the whole topic. Progress pills show **Materials accessed** and **Assessment average**. **Syllabus sources** follows the weeks.
+- **Manage teaching plan** presents the weekly teaching plan and its material and assessment sequence. Instructors can add and edit weeks, remove empty teaching weeks, rearrange weeks and work inside each topic. Add text, a private file or a link, or choose AI generation explicitly. Regular assessments cover materials since the previous assessment. **Overall assessment** covers the whole topic. Progress pills show **Materials accessed** and **Assessment average**. **Syllabus sources** follows the weeks. When a modal opens, Pulse moves to the reserved edge area so modal close controls remain clear on phones in portrait and landscape; [current captures](../../system-manual/44-instructor-course-workspace/README.md#work-through-weeks-and-topics) show the teaching-plan dialog.
 - Save teaching materials before drafting an assessment. In **Stream** those materials appear before their published checks and reflections. **Generate draft** in an assessment form reads the covered teaching text and readable uploads, then saves the proposed questions for instructor review. [Assessment drafting steps](../../system-manual/44-instructor-course-workspace/README.md#add-an-assessment-after-the-relevant-materials).
 - Drag the week handle or use the Move up/down buttons. Week numbers stay in calendar order, examination weeks keep their slots and moving delivered work returns it to Draft after confirmation. Recorded scores stay available. The class header's **Block section** opens the calendar with class date, start and optional same-day close in Philippine time. Delivery uses those saved windows.
-- **Pulse** handles ordinary conversation, record lookup and navigation through system rules and authorized local content. AI is reserved for explicit educational authoring. A system citation opens a fresh-authorized **Source reference** dialog and offers confirmed navigation; it does not record a student open or run inference on reload.
+- **Pulse** handles ordinary conversation, record lookup and navigation through system rules and authorized local content. AI is reserved for explicit educational authoring. A system citation opens a fresh-authorized **Source reference**; retained original files use the full-page reader, while brief excerpts stay compact. It offers confirmed navigation and does not record a student open or run inference on reload.
 
 The [phone example](../../system-manual/44-instructor-course-workspace/07-mobile-course.png) uses the same controls and shared summary-card design. Source copies remain private and unread bytes/catalog metadata cannot substantiate generated content. New authoring, delivery, source and week-move state retains the current account/role authorization and no-write reload contract.
 
@@ -34,13 +34,11 @@ The earlier preview captures show **Dashboard**, **Syllabus**, **Course**, **Stu
 
 ## 1. Instructor dashboard
 
-![Instructor dashboard](01-dashboard.png)
+![Instructor preview Home with onboarding and sample activity](01-dashboard.png)
 
-- **Getting Started with EduPulse:** four onboarding steps with progress; each opens the right page.
-- **Summary cards:** **My Courses** opens **Course**; **Active Syllabi** opens the active-only **My Syllabus** list; **Drafts to Review** and **Published Items** open course lists filtered to courses containing that content. These are keyboard-accessible links, including when a count is zero. [Manual 22](../../system-manual/22-dashboard-summary-navigation/README.md) shows the destinations and **Show all** controls.
-- **Quick actions:** **Syllabus Builder**, **Generate Courseware**, **Student Monitoring**.
-- **My Block Sections:** each card names its course and block, with a link to that course/block in monitoring.
-- **Score Snapshot**, **Recent Activity**, **My Courses — Syllabus Stations** and the **Courseware Review Queue**.
+This preview shows four onboarding steps under **Getting Started with EduPulse**, the **Export** control and a sample **Recent Activity** list. The signed-in view opens assigned classes from [Instructor Home](../../system-manual/44-instructor-course-workspace/README.md).
+
+In a signed-in class, the topic form offers **Retry save** when generated teaching content or an assessment fails to save. The form keeps that draft for retry. [Draft recovery example](../../system-manual/03-courseware-generation-and-review/README.md#validate-and-recover-topic-generation).
 
 Before the current assigned-course summary redesign, signed-in instructor captures used this dashboard with their own data: the summary cards, syllabus stations and review queue come from their workspace; block sections, the Score Snapshot and Recent Activity come from their authorized records. An account without marked scores shows a clear missing-results state; counts and recorded results come from its own records, never these sample values ([account capture](../09-restored-role-pages/README.md#role-dashboards)).
 
@@ -57,7 +55,7 @@ The earlier **My Syllabus** layout starts with **Upload syllabi** for approved P
 
 ## 5–6. Syllabus Builder
 
-The DOCX/PDF upload area accepts files up to 2 MB. Scanned PDFs use OCR on the device. Review **Extracted Sections Preview** before selecting **Use This Syllabus**. Invalid files show an error with **Try Again**; **Choose Different File** clears the preview. See the [import preview and retry steps](../../system-manual/02-syllabus-lifecycle/README.md#build-the-draft) for captured examples.
+The DOCX/PDF upload area accepts files up to 2 MB. PDFs need selectable text; image-only scans require a searchable copy. Review **Extracted Sections Preview** before selecting **Use This Syllabus**. Invalid files show an error with **Try Again**; **Choose Different File** clears the preview. See the [import preview and retry steps](../../system-manual/02-syllabus-lifecycle/README.md#build-the-draft) for captured examples.
 
 ![Syllabus Builder](05-syllabus-builder.png)
 
@@ -69,15 +67,17 @@ Section 5, **Course Outline**, is the part that later drives courseware: one tab
 
 Pulse can prepare a new syllabus draft for the course selected in Section 1. Dropping Pulse on an editable field or section scopes generation to that selection; an all-fields request fills that section and keeps unrelated sections unchanged. Name the whole syllabus to broaden the request. The [review card and research-source screenshot](../../system-manual/09-pulse-actions/README.md#generate-a-syllabus-from-the-selected-course) show the editable fields, pending institutional rules and separate apply/save controls. Empty fields do not require an existing syllabus in the library; the instructor reviews all new teaching content.
 
-## 7–8. Courseware
+## 7–8. Courseware preview
+
+The following two screenshots show the public synthetic Instructor preview. Signed-in instructors open an assigned class from **Home** and use its **Drafting** and **Stream** tabs, described in [Manual 44](../../system-manual/44-instructor-course-workspace/README.md) and [Manual 26](../../system-manual/26-outline-driven-courseware/README.md). The preview uses sample courses and does not establish account authorization or production persistence.
 
 ![Combined Courseware list](07-courseware-my-courseware.png)
 
-**Course** keeps **Upload syllabi** available above the populated list, and as the action in an empty course list. It opens the approved-file upload area in **My Syllabus**. The single list for active syllabi with status (*Not Started*, *In Progress*, *Complete*), generated/expected item counts, progress and teaching weeks. **Generate** opens an empty course's weekly workspace; **View** opens a course with saved items. The three-dot menu offers the outline and draft-review shortcuts. These preview rows remain sample data.
+The preview **Course** page keeps **Upload syllabi** available above the populated list, and as the action in an empty course list. It opens the approved-file upload area in **My Syllabus**. The list shows sample active syllabi with status (*Not Started*, *In Progress*, *Complete*), generated/expected item counts, progress and teaching weeks. **Generate** opens a sample weekly workspace; **View** opens a course with saved sample items. The three-dot menu offers the outline and draft-review shortcuts.
 
 ![Courseware weekly workspace](08-courseware-builder.png)
 
-The weekly workspace combines the former viewing and builder actions. Existing weeks and items show **View**; empty teaching weeks show **Generate**. Three-dot menus contain generation, checking, publication, document/presentation and delivery actions at the relevant course, week or item. **Generate All Content** stays visible on an empty course. When no provider or on-device model is connected, the opened course says **Pulse AI is not set up yet** with **Set up Pulse AI** ([capture](../09-restored-role-pages/47-publication-delivery-settings.png)); a generation that cannot run stays on screen as **Generation did not finish** with its reason and **Dismiss**. The [current task captures](../../system-manual/03-courseware-generation-and-review/README.md) show the populated workspace and menus.
+The preview weekly workspace combines its sample viewing and builder actions. Existing weeks and items show **View**; empty teaching weeks show **Generate**. **Generate All Content** stays visible on an empty preview course. A missing provider leaves the action unavailable with setup guidance. Signed-in whole-week generation is available through an explicit Pulse action and opens the saved drafts in the selected class's **Drafting** tab; regular topic authoring starts in that tab. The [current task captures](../../system-manual/03-courseware-generation-and-review/README.md) show the authenticated workspace and menus.
 
 Opened materials and activities display Markdown emphasis as bold or italic text, with formatted lists, tables and code. **AI draft review** follows the final section and references; the assessment editor places it below the questions. The [document and assessment examples](../../system-manual/03-courseware-generation-and-review/README.md) show this order with synthetic saved content. **Edit** retains the original formatting text, and **Save** keeps it for later display.
 
@@ -122,7 +122,7 @@ Course rosters now live inside a handled course/block's **Students** tab. **Remo
 
 ## Outline-driven weekly content
 
-The existing Course workspace now derives its expected items from the actual week plan. Full lesson parts assemble into one document; discussion/lab/written guides and interactive assessments are included only when planned. Reviewed and manually authored work remain protected. The [current illustrated task](../../system-manual/26-outline-driven-courseware/README.md) shows a five-topic lesson plus discussion, with evaluation last and no unrequested quiz.
+The preview Course workspace derives its expected items from its sample week plan. Full lesson parts assemble into one document; discussion/lab/written guides and interactive assessments are included only when planned. For signed-in classes, use **Drafting** to prepare one topic at a time; approved syllabus order, covered teaching sources and delivered versions remain shared with **Stream**. The [current illustrated task](../../system-manual/26-outline-driven-courseware/README.md) documents both the signed-in path and the labelled preview examples.
 
 ## Returning to an open Course
 
@@ -134,7 +134,7 @@ Each section offers seven assessment types through one selector, with a system-s
 
 ## Retained syllabus references
 
-The retained review workspace shows a collapsible **Syllabus sources** panel when references are listed. In **Weeks and topics**, the panel follows the final week and starts expanded. Open it to read links, attach readable book copies, inspect retained text and manage versions. The source dialog formats extracted headings, emphasis, lists and tables; **Source details** exposes the original bibliography and checksum. **Download PDF** creates a formatted reading copy, while **Download retained copy** preserves the original. Private saved copies are reused by generation, while unread references remain explicitly separate from passage evidence. The refreshed weekly screenshot above shows this additional panel; [Manual 31](../../system-manual/31-retained-syllabus-sources/README.md) shows every source state and action.
+The retained review workspace shows a collapsible **Syllabus sources** panel when references are listed. In **Weeks and topics**, the panel follows the final week and starts expanded. Open it to read links, attach readable book copies, inspect retained text and manage versions. **Review retained source** opens a full-page reader that formats extracted headings, emphasis, lists and tables; **Source details** exposes the original bibliography and checksum. **Download PDF** creates a formatted reading copy, while **Download retained copy** preserves the original. Private saved copies are reused by generation, while unread references remain explicitly separate from passage evidence. The refreshed weekly screenshot above shows this additional panel; [Manual 31](../../system-manual/31-retained-syllabus-sources/README.md) shows every source state and action.
 
 ## Progressive outline preparation
 
@@ -148,7 +148,7 @@ Older saved source listings now show a metadata-only exclusion in **Course ? Syl
 
 ## Saved courseware parts
 
-**Course** shows validated parts in an unfinished read-only preview while generation continues. **Stop generation**, failed content checks and deliberate reload preserve acknowledged parts. **Resume** requests only missing compatible parts. Unfinished drafts cannot be checked or published; older saved work remains intact until complete replacement. [Manual 26](../../system-manual/26-outline-driven-courseware/README.md#save-parts-and-resume) shows the progress, reload, reader, phone and dark states.
+The sample Course workspace shows validated parts in an unfinished read-only preview while whole-week generation continues. **Stop generation**, failed content checks and deliberate reload preserve acknowledged parts. **Resume** requests only missing compatible parts. This sample checkpoint UI is distinct from the signed-in topic form, where assessment questions are checked in batches and a valid partial set can be saved for review. [Manual 26](../../system-manual/26-outline-driven-courseware/README.md#synthetic-instructor-preview) and [Manual 44](../../system-manual/44-instructor-course-workspace/README.md#add-an-assessment-after-the-relevant-materials) show those separate states.
 
 ## Scoped outline and source-based courseware update
 
@@ -246,4 +246,4 @@ Pulse offers an **Assigned block** selector for registrar `.xls` lists and **Rev
 
 The weekly timetable places back-to-back classes at their recorded start and end times. **Agenda** lists their blocks and time ranges on the phone. [See the sample Monday timetable](../../system-manual/44-instructor-course-workspace/README.md#back-to-back-classes).
 
-Open **Syllabus sources** in **Manage teaching plan** to attach a local file, supply a source URL or review a search result. **Source passage** identifies the quotation and its page, section or filename when recorded. **Open original at passage** checks access and, for a readable PDF, highlights the matching words on the original page. The instructor can return to that reader after reload. [Verify the sources of a generated draft](../../system-manual/44-instructor-course-workspace/README.md#verify-the-sources-of-a-generated-draft).
+Open **Syllabus sources** in **Manage teaching plan** to attach a local file, supply a source URL or review a search result. **Source passage** keeps the selected quotation and its page, section or filename in a compact inspector. **Open original at passage** checks access and opens the substantial original in a full-page reader; for a readable PDF, it highlights the matching words on the original page. The instructor can return to that reader after reload. [Verify the sources of a generated draft](../../system-manual/44-instructor-course-workspace/README.md#verify-the-sources-of-a-generated-draft).

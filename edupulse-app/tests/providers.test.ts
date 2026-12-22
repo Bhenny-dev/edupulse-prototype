@@ -1,7 +1,5 @@
 import test, { type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
-import { once } from 'node:events'
 import { invokeModel } from '../server/providers.js'
 
 test('Anthropic uses its native Messages format for both conversation and structured planning',async t=>{
@@ -49,77 +47,6 @@ test('model access, compatibility and API credit errors are actionable without e
     globalThis.fetch = async () => Response.json({ error: { code: providerCode, message: 'PRIVATE KEY AND ACCOUNT DETAILS' } }, { status })
     await assert.rejects(invokeModel('Test', 'OK', AbortSignal.timeout(1000), false, { provider: 'openai', model: 'gpt-test', apiKey: 'synthetic-only', owner: 'test', id: 'test', expires: Date.now() + 1000 }), (error: { code?: string; message?: string }) => error.code === expected && !error.message?.includes('PRIVATE'))
   }
-})
-
-test('Ollama draft transport assembles streamed JSON and propagates errors', async () => {
-  const bodies: Record<string, unknown>[] = []
-  let fail = false
-  const server = createServer(async (request, response) => {
-    let raw = ''
-    for await (const chunk of request) raw += chunk
-    bodies.push(JSON.parse(raw))
-    if (fail) { response.writeHead(503, { 'Content-Type': 'application/json' }); response.end(JSON.stringify({ error: 'Test model is unavailable' })); return }
-    response.writeHead(200, { 'Content-Type': 'application/x-ndjson' })
-    response.end(JSON.stringify({ model: 'test-model', created_at: new Date().toISOString(), message: { role: 'assistant', content: '{"test":true}' }, done: true, done_reason: 'stop' }) + '\n')
-  })
-  server.listen(0, '127.0.0.1'); await once(server, 'listening')
-  const address = server.address()
-  assert(address && typeof address !== 'string')
-  process.env.AI_PROVIDER = 'ollama'; process.env.OLLAMA_BASE_URL = `http://127.0.0.1:${address.port}`
-  try {
-    assert.deepEqual(JSON.parse(await invokeModel('Return JSON.', 'Synthetic transport fixture.', AbortSignal.timeout(5000), true)), { test: true })
-    assert.equal(bodies[0].format, 'json', 'Avoid the runner crash caused by native schema sampling')
-    assert.equal(bodies[0].stream, true, 'Read tokens while long local drafts are generating')
-    fail = true
-    await assert.rejects(invokeModel('Return JSON.', 'Synthetic transport fixture.', AbortSignal.timeout(5000), true))
-    assert.equal(bodies.length, 2, 'The transport must not add hidden retries')
-  } finally { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())) }
-})
-
-test('Ollama length stop is rejected even if the runner reports done', async t => {
-  const original = globalThis.fetch
-  t.after(() => { globalThis.fetch = original })
-  globalThis.fetch = async () => Response.json({ done: true, done_reason: 'length', message: { content: '{"programOutcomes":[]}' } })
-  await assert.rejects(invokeModel('Return JSON.', 'Draft outcomes.', AbortSignal.timeout(1000), true, { provider: 'ollama', model: 'test', id: 'test', owner: 'test', expires: Date.now() + 1000 }), { code: 'INCOMPLETE_RESPONSE' })
-})
-
-test('Ollama frames tolerate split UTF-8 and lines but reject missing, malformed or oversized completions', async t => {
-  const original = globalThis.fetch
-  t.after(() => { globalThis.fetch = original })
-  const connection = { provider: 'ollama' as const, model: 'test', id: 'test', owner: 'test', expires: Date.now() + 1000 }
-  const streamed = (raw: string, bytewise = false) => {
-    const bytes = new TextEncoder().encode(raw)
-    return new Response(new ReadableStream({ start(controller) {
-      if (bytewise) for (const byte of bytes) controller.enqueue(Uint8Array.of(byte))
-      else controller.enqueue(bytes)
-      controller.close()
-    } }), { headers: { 'Content-Type': 'application/x-ndjson' } })
-  }
-  globalThis.fetch = async () => streamed(JSON.stringify({ message: { content: '{"title":"Café' }, done: false }) + '\n' + JSON.stringify({ message: { content: '"}' }, done: true, done_reason: 'stop' }), true)
-  assert.deepEqual(JSON.parse(await invokeModel('JSON', 'Draft', AbortSignal.timeout(1000), true, connection)), { title: 'Café' })
-  globalThis.fetch = async () => streamed(JSON.stringify({ message: { content: '{"complete":true}' }, done: false }) + '\n' + JSON.stringify({ error: 'prediction aborted, token repeat limit reached' }))
-  assert.deepEqual(JSON.parse(await invokeModel('JSON', 'Draft', AbortSignal.timeout(1000), true, connection)), { complete: true })
-  for (const raw of [
-    JSON.stringify({ message: { content: '{}' }, done: false }) + '\n',
-    '{broken\n',
-    JSON.stringify({ error: 'private runner details' }) + '\n',
-    JSON.stringify({ message: { content: '{}' }, done: true, done_reason: 'length' }) + '\n',
-    JSON.stringify({ message: { content: 'a'.repeat(512_001) }, done: true }) + '\n',
-  ]) {
-    globalThis.fetch = async () => streamed(raw)
-    await assert.rejects(invokeModel('JSON', 'Draft', AbortSignal.timeout(1000), true, connection), { code: 'INCOMPLETE_RESPONSE' })
-  }
-})
-
-test('cancelling a local draft interrupts a pending stream and releases it', async t => {
-  const original = globalThis.fetch, abort = new AbortController()
-  let cancelled = false
-  t.after(() => { globalThis.fetch = original })
-  globalThis.fetch = async () => new Response(new ReadableStream({ cancel() { cancelled = true } }), { headers: { 'Content-Type': 'application/x-ndjson' } })
-  const promise = invokeModel('JSON', 'Draft', abort.signal, true, { provider: 'ollama', model: 'test', id: 'test', owner: 'test', expires: Date.now() + 1000 })
-  setTimeout(() => abort.abort(), 10)
-  await assert.rejects(promise, { name: 'AbortError' })
-  assert.equal(cancelled, true)
 })
 
 const openrouter = (model: string) => ({ provider: 'openrouter' as const, model, apiKey: 'synthetic-only', owner: 'test', id: 'test', expires: Date.now() + 1000 })
@@ -203,16 +130,4 @@ test('Gemini thinking gets room on top of the answer budget', async t => {
   assert.equal(await invokeModel('Be brief.', 'Hi', AbortSignal.timeout(1000), false, connection, 800), 'Hello.')
   assert.equal(await invokeModel('Be brief.', 'Hi', AbortSignal.timeout(1000), false, connection), 'Hello.')
   assert.deepEqual(configs.map(config => config.maxOutputTokens), [1824, 3024])
-})
-
-test('Ollama context windows hold the whole prompt, so the instructions at its start are never cut', async t => {
-  const original = globalThis.fetch, options: { num_ctx?: number }[] = []
-  globalThis.fetch = async (_url, init) => {
-    options.push(JSON.parse(String(init?.body)).options)
-    return new Response(JSON.stringify({ model: 'test', message: { role: 'assistant', content: '{"ok":true}' }, done: true, done_reason: 'stop' }) + '\n', { headers: { 'Content-Type': 'application/x-ndjson' } })
-  }
-  t.after(() => { globalThis.fetch = original })
-  const connection = { provider: 'ollama' as const, model: 'test', owner: 'test', id: 'test', expires: Date.now() + 1000 }
-  for (const [prompt, json, budget] of [['Short.', true, undefined], ['x'.repeat(15000), true, undefined], ['x'.repeat(30000), true, 1800], ['x'.repeat(60000), true, 5000], ['Short.', false, 800], ['x'.repeat(20000), false, 800]] as const) await invokeModel('Return JSON.', prompt, AbortSignal.timeout(1000), json, connection, budget)
-  assert.deepEqual(options.map(option => option.num_ctx), [4096, 8192, 16384, 32768, 4096, 8192])
 })

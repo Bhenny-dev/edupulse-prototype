@@ -17,7 +17,6 @@ const STUDY = /\b(reviewers?|study\s+guides?|flash\s?cards?|practice\s+(?:questi
 const SUMMARY = /\b(summar(?:y|i[sz]e)|key\s+points|main\s+points|overview|tl;?dr)\b/i
 const GENERATE = /\b(generate|create|draft|make|prepare|build|produce)\b/i
 const WEEK = /\b(?:week|wk)\.?\s*(\d{1,2})\b/i
-const COURSEWARE = /\b(courseware|materials?|lessons?|lecture\s+notes|activit(?:y|ies)|assessments?|quiz(?:zes)?|content)\b/i
 const NAVIGATE = /\b(?:buksan|ipakita|pumunta\s+sa|dalhin\s+(?:mo\s+)?ako\s+sa|redirect\s+(?:me|us)(?:\s+to)?|go\s+to|open|take\s+me\s+to|bring\s+me\s+to|navigate\s+to|show\s+me|switch\s+to|where\s+(?:is|are|can\s+i\s+(?:find|start|build))|i\s+want\s+to\s+see)\b/i
 const GUIDE = /\b(?:guide\s+me|walk\s+me\s+through|walkthrough|step[-\s]by[-\s]step|help\s+me\s+(?:start|build|create|fill))\b/i
 const SEARCH = /^(?:please\s+|can\s+you\s+|could\s+you\s+|help\s+me\s+)?(?:find|search(?:\s+for)?|look\s*up|look\s+for|locate|who\s+is|is\s+there|do\s+i\s+have|check\s+if)\b|\bis\s+.{2,60}?\s+(?:registered|enrolled|listed|in\s+(?:my|the|this)\s+(?:class|course|list|roster|block|section|file))\b/i
@@ -100,7 +99,6 @@ function courseProfile(course) {
   }
   return parts
 }
-export const profileText = course => courseProfile(course).map(p => p.text).join('. ').slice(0, 2000)
 
 /**
  * Ranks courses for a material by weighted term overlap (TF-IDF over the course
@@ -151,30 +149,6 @@ export function rankCourses(text, catalog, { fileName = '', limit = 3, floor = 0
 
 function labelMatches(ranked) {
   return ranked.map((entry, i) => ({ ...entry, strength: entry.named ? 'named' : i === 0 && (!ranked[1] || entry.score >= 1.5 * ranked[1].score) && entry.matched.length >= 2 ? 'strong' : 'possible' }))
-}
-
-/**
- * Re-ranks the lexical shortlist with the embedding model (the server's similarity
- * action). Falls back to the lexical order when the model is unavailable.
- */
-export async function refineCourses(text, ranked, catalog, similarity, signal) {
-  // Without the model, the keyword ranking stands, with its usual cut-off for weak matches.
-  const keywordOnly = () => ({ ranked: labelMatches(ranked.filter(s => s.score >= 0.35 * ranked[0].score)).slice(0, 3), method: 'keyword match' })
-  if (!ranked.length || !similarity) return keywordOnly()
-  try {
-    const shortlist = ranked.slice(0, 12)
-    const excerpt = text.replace(/\[\[(?:Page|Slide) \d+\]\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 800)
-    // The similarity action accepts course profiles of up to 2,000 characters.
-    const matrix = await similarity([excerpt], shortlist.map(entry => `${entry.code} ${profileText(catalog.find(c => c.code === entry.code))}`.slice(0, 2000)), signal)
-    const semantic = matrix[0] || []
-    const top = Math.max(...shortlist.map(s => s.lexical), 1e-9)
-    const combined = shortlist.map((entry, i) => ({ ...entry, semantic: semantic[i] ?? 0, score: (entry.named ? 100 : 0) + 0.6 * (semantic[i] ?? 0) + 0.4 * (entry.lexical / top) + (entry.yours ? 0.05 : 0) }))
-    combined.sort((a, b) => b.score - a.score)
-    return { ranked: labelMatches(combined.filter(s => s.score >= 0.5 * combined[0].score)).slice(0, 3), method: 'meaning (embeddings) and keyword match' }
-  } catch (error) {
-    if (signal?.aborted) throw error
-    return keywordOnly()
-  }
 }
 
 /** A course's syllabus as a cited reference for Pulse answers (RAG over the user's own records). */

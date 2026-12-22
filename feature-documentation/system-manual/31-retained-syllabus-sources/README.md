@@ -2,9 +2,9 @@
 
 ## Current course location and initial preparation
 
-In a selected assigned course, **Syllabus sources** is the last section after **Weeks and topics** and initially opens there. Adding or explicitly adopting the approved syllabus checks/retains its cited sources and indexes readable non-catalog copies; merely reopening or reloading a course does not repeat that external reading. **Search and read sources** remains the explicit retry for reading and indexing available retained text. A matching **Attach readable copy** supplies the same citation's primary readable context when a book/link cannot be fetched; it is not a different fallback source.
+In a selected assigned course, open **Manage teaching plan** and choose **Syllabus sources**, the last section after **Weeks and topics**. Adding or explicitly adopting the approved syllabus checks/retains its cited sources and indexes readable non-catalog copies; merely reopening or reloading a course does not repeat that external reading. **Search and read sources** remains the explicit retry for reading and indexing available retained text. A matching **Attach readable copy** supplies the same citation's primary readable context when a book/link cannot be fetched; it is not a different fallback source.
 
-[Manual 44](../44-instructor-course-workspace/README.md#read-the-syllabus-sources-at-the-end) shows the current location. The source/version/citation controls below remain. Ordinary Pulse record questions use system lookup without generation; explicit educational generation can use retained source evidence. The earlier source-panel captures may show the retained review-workspace layout.
+[Manual 44](../44-instructor-course-workspace/README.md#read-the-syllabus-sources-at-the-end) shows the current location. The source/version/citation controls below remain. Ordinary Pulse record questions use system lookup without generation; explicit educational generation can use retained source evidence. Source-list and retained-source captures use the current assigned-course route.
 
 ## References from every outline section
 
@@ -17,7 +17,7 @@ In a selected assigned course, **Syllabus sources** is the last section after **
 
 These captures use fictional course/source transports and a real courseware-generation adapter with controlled model output. They show one overall book entry, a readable section guide and an unavailable second section reading. The obsolete week-level resource projection is excluded. Reading and generation do not restore a link removed from the current sections, alter saved syllabus data or invent contents for the unread source. The existing 80-distinct-reference limit still applies across the complete collected list.
 
-**Who:** instructor or System Admin. **Where:** open a course, then **Syllabus sources**. This panel appears when Section 7 or weekly resources contain references. Books and links are presented together, including older nested syllabus records.
+**Who:** instructor or System Admin. **Where:** open an assigned course, choose **Manage teaching plan**, then **Syllabus sources**. This panel appears when Section 7 or weekly resources contain references. Books and links are presented together, including older nested syllabus records. The screenshots below use the current assigned-course route.
 
 1. Open **Syllabus sources** at the end of the weekly sequence; it starts expanded in the current topic view. A link starts as **Link listed · Not read yet**; a book without readable text starts as **Book metadata only**. These entries are planning references, not factual evidence.
 
@@ -39,15 +39,15 @@ These captures use fictional course/source transports and a real courseware-gene
 
    ![Source provenance after the draft](05-reference-provenance.png)
 
-   ![Actual sample guide extraction with checksum and download](06-retained-source-review.png)
+   ![Actual sample guide extraction in a full-page reader with checksum and download actions](06-retained-source-review.png)
 
-6. For a book, open its three-dot menu and choose **Attach readable copy**. Supply a readable PDF, DOCX, HTML, TXT or Markdown file up to 2 MB. Check that the supplied book/chapter and edition match the reference. Scanned PDFs without usable text need OCR first. The system does not bypass restricted access or obtain a full book from a catalog entry.
+6. For a book, open its three-dot menu and choose **Attach readable copy**. Supply a readable PDF, DOCX, HTML, TXT or Markdown file up to 2 MB. Check that the supplied book/chapter and edition match the reference. A PDF must contain selectable text; image-only scans need a searchable copy before upload. The system does not bypass restricted access or obtain a full book from a catalog entry.
 
    ![Book actions including readable attachment](07-book-source-actions.png)
 
    ![Retained two-page sample book extraction](08-retained-book-copy.png)
 
-7. **Download PDF** exports a formatted reading copy of the retained searchable text, including source details. It is labelled as a reading copy and may be partial when the searchable extract was truncated. **Download retained copy** still returns the unchanged original bytes and verifies SHA-256 in the browser. The dialog keeps its close and download actions visible while its content scrolls. **Search or read again** checks the link again; changed bytes create a new immutable snapshot. The latest copy supplies later generation. Changing bibliographic metadata creates a separate citation association. **Remove retained version** requires confirmation; existing drafts keep their citation text and checksum, but a deleted copy cannot be reviewed later.
+7. **Download PDF** exports a formatted reading copy of the retained searchable text, including source details. It is labelled as a reading copy and may be partial when the searchable extract was truncated. **Download retained copy** still returns the unchanged original bytes and verifies SHA-256 in the browser. **Review retained source** opens a full-page reader with a fixed title/close bar, a scrolling reading area and fixed download actions. **Search or read again** checks the link again; changed bytes create a new immutable snapshot. The latest copy supplies later generation. Changing bibliographic metadata creates a separate citation association. **Remove retained version** requires confirmation; existing drafts keep their citation text and checksum, but a deleted copy cannot be reviewed later.
 
    ![Guide with two saved versions](09-source-versions.png)
 
@@ -69,7 +69,7 @@ The same controls stack on phones and use the existing dark surfaces.
 
 The attached sample Markdown renders its headings, bold text, list and table in the reader. The PDF action exports that formatting; the original Markdown remains separately downloadable.
 
-![Formatted sample reading and PDF action](12-formatted-source-review.png)
+![Formatted sample reading in a full-page reader with persistent actions](12-formatted-source-review.png)
 
 Scroll within the reading area to continue through the table and list. The title and download actions remain available.
 
@@ -96,14 +96,21 @@ Select text in the generated document or an instructor assessment question and c
 ![Actual sample source excerpt highlighted in the popover](source-popover.png)
 ![Phone source inspection](mobile-source-popover.png)
 
-**Explain in Pulse** sends the generated selection and actual source excerpt to the chat panel and asks it to distinguish supported ideas, original examples and unsupported claims. This is an explicit AI request; provider access and quota still apply. A deliberate reload restores the source view after authorization and rechecks the content signature and retained-source access; it never sends another explanation or runs generation.
+If you select a different passage while the popover is open, the displayed quote and result stay on the previous passage until you choose **Update source basis** inside the popover. This control remains available on a phone, where the popover can cover the reader's original selection button.
+
+![The previous quote remains visible with the in-panel update action](source-popover-update-action.png)
+![Phone source-basis panel with its in-panel update action](mobile-source-popover-update-action.png)
+![Updated source basis for a newly selected passage](source-popover-updated.png)
+![Phone updated source basis for a newly selected passage](mobile-source-popover-updated.png)
+
+**Explain in Pulse** sends the generated selection and matched source excerpt to the chat panel as an explicit educational draft request. Its prompt asks the model to distinguish ideas directly supported by the source, original examples and unsupported claims. This uses AI provider access and quota; if the provider is unavailable, Pulse reports that failure and does not alter the teaching item. A deliberate reload restores the source view after authorization and rechecks the content signature and retained-source access; it never sends another explanation or runs generation.
 
 ![Selected text and retained basis passed into Pulse](source-in-pulse.png)
 ![Phone source explanation](mobile-source-in-pulse.png)
 
-These four captures use controlled account/source transports and a labelled synthetic explanation. The source-selection interface and reload controls are real; native checks separately verify actual chunk lookup/highlight offsets, source ownership and denied cross-account access. They do not establish live model quality or permission to download restricted books. Existing size, extraction and partial-search limits remain visible.
+These eight captures use controlled account/source transports and a labelled synthetic explanation. The desktop/phone regression keeps the first quote bound to its completed lookup, then uses the in-popover update action to inspect a second selection. It also verifies that Explain in Pulse routes an explicit draft request with both the selected passage and matched retained excerpt. The source-selection interface and reload controls are real; native checks separately verify actual chunk lookup/highlight offsets, source ownership and denied cross-account access. They do not establish live model quality or permission to download restricted books. Existing size, extraction and partial-search limits remain visible.
 
-The displayed quote and **Explain in Pulse** remain bound to the passage whose lookup completed. Selecting different text prepares another lookup; it cannot relabel earlier source results as evidence for the new selection.
+The displayed quote and **Explain in Pulse** remain bound to the passage whose lookup completed. Selecting different text leaves the existing result unchanged until **Update source basis** starts another lookup; earlier source results are never relabelled as evidence for the new selection.
 
 ## Repaired citations and online lookup
 
@@ -120,4 +127,4 @@ Syllabus import joins physical title and publisher continuation lines, repairs w
 Readable public linked files and uploaded copies are indexed for private knowledge search, associated with the course when available. Failed indexing is reported separately from a successful retention. Search/catalog/login pages cannot become teaching contents. Downloads still enforce public-network checks, no credentials, a 2 MB byte cap and explicit 150,000-character truncation. No full-text access, complete book, or edition is claimed when only catalog metadata or a partial web page is available. Use **Attach readable copy** for protected, scanned or unavailable contents.
 
 
-The source reader and source action menu restore after deliberate reload using scoped navigation IDs only. The source list is read again before either opens; retained content, account data and commands are not stored as navigation hints. Restoration never replays source discovery, indexing, attachment or removal.
+The source reader and source action menu restore after deliberate reload using scoped navigation IDs only. The source list is read again before either opens; retained content, account data and commands are not stored as navigation hints. Restoration never replays source discovery, indexing, attachment or removal. Closing the reader with its close control or Escape returns keyboard focus to the originating **View** button.

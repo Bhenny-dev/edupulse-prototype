@@ -65,6 +65,12 @@ export function weekTopics(row: OutlineWeek) {
   return weekSections(row).map((section, index) => ({ ...section, title: section.contents.find(text => text.trim())?.split('\n')[0] || `Topic ${index + 1}` }))
 }
 
+/** Older publications without a saved topic belong to the only topic in a single-topic week. */
+export function publishedTopic<T extends { id: string }>(topics: T[], content?: { courseTopicId?: string; outlineSectionId?: string } | null) {
+  const topicId = content?.courseTopicId || content?.outlineSectionId
+  return topics.find(topic => topic.id === topicId) ?? (topics.length === 1 ? topics[0] : undefined)
+}
+
 /** Teaching uses an approved retained copy; repository drafts remain on Syllabus. */
 export function approvedSyllabusForCourse<T extends { id: string; courseCode: string; status: string; approvedFile?: { approvalAttested?: boolean }; suspended?: boolean; handedOverFrom?: unknown; courseInfo?: { academicYear?: string; periodOffered?: string }; lastUpdated?: string }>(syllabi: T[], course: InstructorCourse): T | undefined {
   return syllabusForCourse(syllabi.filter(item => ['active', 'approved_uploaded'].includes(item.status) && item.approvedFile?.approvalAttested === true), course)

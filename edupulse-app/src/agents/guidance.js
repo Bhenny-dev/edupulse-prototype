@@ -1,4 +1,4 @@
-// Authored workflow controls, kept outside the mascot. Only allowlisted UI
+﻿// Authored workflow controls, kept outside the mascot. Only allowlisted UI
 // targets/actions are used; model output is never executed as a selector/tool.
 export function prepareIntent(agent, intent, user = null) {
   const steps = intent.steps.map(step => ({ ...step }))
@@ -14,13 +14,6 @@ export function prepareIntent(agent, intent, user = null) {
     else steps.push(save)
   }
   if (agent.id === 'syllabus' && intent.key === 'upload') steps[0].path = '/syllabus?tab=builder'
-  if (agent.id === 'courseware' && intent.key === 'generate') {
-    steps[0].path = '/courseware'
-    steps[1].event = 'courseware-generated'; steps[1].hint = 'Generate a week using the page controls. I will continue when a valid draft has been saved.'
-    steps[2].event = 'courseware-checked'; steps[2].hint = 'Read and check a draft in Courseware before continuing.'
-    steps[3].body = user?.authenticated ? 'Set delivery dates and assessment rules, save, review and check the draft, then explicitly publish. Enrolled students can open it after release; a future release remains hidden.' : 'Review and check the draft before publication. Preview changes stay on this device; they do not deliver material to real students.'
-  }
-  if (agent.id === 'performance' && intent.key === 'review') steps[steps.length - 1].path = '/courseware'
   const account = (user?.authenticated||['dean','associate_dean'].includes(user?.role)) && accountSteps(agent.id, intent.key, user.role)
   return { ...intent, agentId: agent.id, steps: account || steps }
 }
@@ -72,7 +65,7 @@ function accountSteps(agent, intent, role) {
   if(['dean','associate_dean'].includes(role)&&['records','course-loading'].includes(agent)){
     if(intent==='import')return [step('Choose what to upload','On Course, choose Upload course load (Excel) for a schedule workbook or Upload class lists for student rosters.','/records'),step('Review the plan','Check the matched instructors, courses, blocks and schedules. Review the reason beside any row that could not be placed.'),step('Confirm the upload','Confirm the reviewed rows to save the course loads or class lists in EduPulse.')]
     if(intent==='sections')return [step('Open Students','Read the summary cards and the recorded year-level groups. Unknown year levels are listed separately.','/students'),step('Open a block','Choose a block card to see its registered students. A student enrolled in several courses appears once in that block.'),step('Download the class list','Download CSV saves the full block list. Recorded submissions and material opens are separate from enrollment; record details retain their audit metadata.')]
-    if(intent==='instructors'||agent==='course-loading')return [step('Open Instructor course loads','Search for an instructor or course on Dashboard. In the current or next term, choose Assign course beside an active instructor.','/dashboard?tab=loads'),step('Review syllabus and class delivery','Choose View course to open the selected instructor’s syllabus, block delivery, roster and teaching contents.')]
+    if(intent==='instructors'||agent==='course-loading')return [step('Open Instructor course loads','Search for an instructor or course on Dashboard. In the current or next term, choose Assign course beside an active instructor.','/dashboard?tab=loads'),step('Review syllabus and class delivery','Choose View course to open the selected instructorâ€™s syllabus, block delivery, roster and teaching contents.')]
     return [step('Open Course','Course records, Course loads, Student class lists and Syllabi show saved read-only records and activity.','/records'),step('Choose a summary card','Each card opens its corresponding record view or dialog. Use Syllabi & Delivery to see course participation and material access.')]
   }
   if (agent === 'records' && intent === 'import') return [step('Choose what to upload', 'On Course, open Course loads and choose Upload course load. On Students, choose Upload student list. Both read the EduSuite download (CSV or Excel).', '/records?tab=loads'), step('Review the plan', 'Instructors are matched by email, employee ID, name or a unique surname. Students are placed in blocks, and irregular students are separated and enrolled in the classes they attend. Rows that cannot be placed are listed with the reason.'), step('Confirm the upload', 'Confirming saves shared records and the matching class lists. Nothing is saved before that. EduPulse does not write back to EduSuite.')]

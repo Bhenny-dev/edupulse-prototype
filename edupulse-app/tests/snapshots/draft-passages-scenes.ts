@@ -32,6 +32,7 @@ export async function draftPassagesScene(page:Page,phone=false){
   for(const [key,file] of [['lesson','teaching-source-passage'],['quiz','assessment-source-passage']]){
     if(key==='lesson')await page.goto(path+'&item=lesson')
     else {
+      await page.goto(path)
       const topic=page.locator('[data-topic="variables"]')
       if(await topic.getAttribute('open')===null)await topic.locator('summary').click()
       await topic.locator('.instructor-sequence-item').filter({has:page.getByText('Variable check',{exact:true})}).getByRole('button',{name:'Open',exact:true}).click()
@@ -46,6 +47,8 @@ export async function draftPassagesScene(page:Page,phone=false){
     await page.screenshot({path:folder+prefix+file+'.png',animations:'disabled'})
     await note.getByRole('button',{name:'Open original at passage'}).click()
     const reader=page.getByRole('dialog',{name:'Original source reference'})
+    await expect(reader).toHaveClass(/page-modal-fullscreen/)
+    await expect(reader.getByRole('button',{name:'Download original',exact:true})).toBeVisible()
     const originalMark=reader.locator('[data-page="2"] .cited-pdf-mark').first()
     await expect(originalMark).toBeInViewport()
     await page.reload()

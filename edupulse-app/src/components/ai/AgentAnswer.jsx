@@ -12,7 +12,7 @@ const ORIGIN = { account: 'Authorized account records', private: 'Your library',
 const percent = value => value === null || value === undefined ? '—' : `${Math.round(value * 100)}%`
 
 /** One line of answer text with verified claims marked and citations as buttons that open their source. */
-function markLine(line, claims, grounded, onCite, used, key) {
+function markLine(line, claims, grounded, onCite, used, key, messageId) {
   const marks = []
   claims.forEach((claim, index) => {
     if (used.has(index)) return
@@ -27,7 +27,7 @@ function markLine(line, claims, grounded, onCite, used, key) {
   // Reuse the safe inline Markdown renderer; citations retain their source buttons.
   const cite = (segment, id) => segment.split(/(\[\d{1,2}\])/).map((piece, i) => {
     const n = piece.match(/^\[(\d{1,2})\]$/)?.[1]
-    return n ? <button key={`${id}-${i}`} type="button" className="aa-cite" onClick={() => onCite(Number(n))} aria-label={`Open source ${n}`}>{n}</button> : <CoursewareText key={`${id}-${i}`} inline>{piece}</CoursewareText>
+    return n ? <button key={`${id}-${i}`} type="button" className="aa-cite" data-focus-return={`pulse-citation:${messageId}:${n}`} onClick={event => { event.currentTarget.focus({preventScroll:true}); onCite(Number(n)) }} aria-label={`Open source ${n}`}>{n}</button> : <CoursewareText key={`${id}-${i}`} inline>{piece}</CoursewareText>
   })
   const parts = []
   let cursor = 0
@@ -42,14 +42,14 @@ function markLine(line, claims, grounded, onCite, used, key) {
 }
 
 /** Answer text rendered line by line so Markdown headings and bullets read as structure, not symbols. */
-function AnswerText({ text, claims = [], grounded, onCite }) {
+function AnswerText({ text, claims = [], grounded, onCite, messageId }) {
   const used = new Set()
   return <div className="aa-text">{text.split('\n').map((line, i) => {
     const heading = line.match(/^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$/)
     const bullet = !heading && line.match(/^(\s*)[-*•]\s+(.*)$/)
-    if (heading) return <div key={i} className="aa-heading" role="heading" aria-level={4}>{markLine(heading[1], claims, grounded, onCite, used, i)}</div>
-    if (bullet) return <div key={i} className="aa-bullet" style={{ '--indent': `${Math.min(3, Math.floor(bullet[1].length / 2))}` }}>{markLine(bullet[2], claims, grounded, onCite, used, i)}</div>
-    return <div key={i} className={line.trim() ? undefined : 'aa-gap'}>{markLine(line, claims, grounded, onCite, used, i)}</div>
+    if (heading) return <div key={i} className="aa-heading" role="heading" aria-level={4}>{markLine(heading[1], claims, grounded, onCite, used, i, messageId)}</div>
+    if (bullet) return <div key={i} className="aa-bullet" style={{ '--indent': `${Math.min(3, Math.floor(bullet[1].length / 2))}` }}>{markLine(bullet[2], claims, grounded, onCite, used, i, messageId)}</div>
+    return <div key={i} className={line.trim() ? undefined : 'aa-gap'}>{markLine(line, claims, grounded, onCite, used, i, messageId)}</div>
   })}</div>
 }
 
@@ -67,7 +67,7 @@ export default function AgentAnswer({ message, onRevise, compact = false, onDown
     try { await navigator.clipboard.writeText(text); setCopied(reference.url) } catch { setCopied('') }
   }
   return <>
-    <AnswerText text={message.text} claims={compact ? [] : v?.claims} grounded={grounded} onCite={showSource} />
+    <AnswerText text={message.text} claims={compact ? [] : v?.claims} grounded={grounded} onCite={showSource} messageId={message.id} />
     {message.lookup && <small className="aa-lookup" title="This search used keyword matching and quoted sources, without a generation-model request.">{message.lookup.requested?'Internet search':message.lookup.scope==='web'?'Internet suggestions':'System search'} · No AI credits used</small>}
     <details open={!compact} className="aa-verification"><summary>Verification details</summary>
     <div className="aa-badges">
@@ -78,7 +78,7 @@ export default function AgentAnswer({ message, onRevise, compact = false, onDown
       {v && v.citationAccuracy !== null && <span className={`aa-badge ${v.citationAccuracy < 1 ? 'is-warn' : 'is-good'}`} title="Cited statements that their cited source supports">Citations {percent(v.citationAccuracy)}</span>}
       {v?.corroborated > 0 && <span className="aa-badge is-good" title="Statements supported by two or more different documents">{v.corroborated} corroborated</span>}
       {v?.unsupported > 0 && <span className="aa-badge is-warn">{v.unsupported} not found in sources</span>}
-      {v && <span className="aa-badge" title="How claims were checked">{v.method === 'semantic+lexical' ? 'Semantic + lexical check' : 'Lexical check'}</span>}
+      {v && <span className="aa-badge" title="How claims were checked">Lexical source check</span>}
     </div>
     {grounded && v?.claims?.length > 0 && <div className="aa-legend" aria-hidden="true"><span style={{ '--legend': 'var(--green-500)' }}>supported</span><span style={{ '--legend': 'var(--amber-500)' }}>partial</span><span style={{ '--legend': 'var(--red-500)' }}>not found</span></div>}
     </details>
@@ -98,7 +98,7 @@ export default function AgentAnswer({ message, onRevise, compact = false, onDown
     {message.sources?.length > 0 && <details open={openSource !== null}><summary>Sources ({message.sources.length})</summary>{message.sources.map(source => <div key={source.id} id={`${message.requestId}-source-${source.citation}`} className={`aa-source ${openSource === source.citation ? 'is-open' : ''}`}>
       <header>{onCiteSource ? <button className="btn btn-ghost btn-sm" onClick={() => showSource(source.citation)}>[{source.citation}] {source.title}</button> : <strong>[{source.citation}] {source.title}</strong>}{source.page && <span>p. {source.page}</span>}{source.section && <span>· {source.section}</span>}</header>
       {source.url && <a href={source.url} target="_blank" rel="noreferrer noopener">Open public source <ExternalLink size={11} aria-hidden="true" /></a>}
-      <small>{ORIGIN[source.origin] || 'Source'} · {source.method === 'hybrid' ? 'vector + keyword match' : source.method === 'vector' ? 'semantic match' : source.method === 'keyword' ? 'keyword match' : 'provided'}{source.relevance !== null && source.relevance !== undefined ? ` · reranker score ${source.relevance.toFixed(1)}` : ''}{source.similarity !== null && source.similarity !== undefined ? ` · cosine ${source.similarity.toFixed(2)}` : ''}</small>
+      <small>{ORIGIN[source.origin] || 'Source'} · {source.method === 'keyword' ? 'keyword match' : source.method === 'web-search' ? 'public search result' : 'provided source'}</small>
       {source.flagged && <p className="kl-flag">This passage contains instruction-like text. Pulse treated it only as quoted data.</p>}
       <p>{source.text}</p>
     </div>)}</details>}

@@ -15,7 +15,7 @@ import type { Evidence, WebSearch } from '../src/lib/rag/types.js'
 
 const identity = { id: 'draft-instructor', role: 'instructor' as const, local: true }
 const signal = () => AbortSignal.timeout(10000)
-const source: Evidence = { id: 'research', documentId: 'research', title: researchMethodsDraft.onlineReferences[0]!.title, url: 'https://openalex.org/W123', text: 'Research involves a systematic investigation to establish facts and reach new conclusions.', page: null, section: 'Public excerpt', flagged: false, origin: 'web', method: 'web-search', rrf: 1, relevance: null, similarity: null, query: 'Research Methods' }
+const source: Evidence = { id: 'research', documentId: 'research', title: researchMethodsDraft.onlineReferences[0]!.title, url: 'https://openalex.org/W123', text: 'Research involves a systematic investigation to establish facts and reach new conclusions.', page: null, section: 'Public excerpt', flagged: false, origin: 'web', method: 'web-search', rrf: 1, relevance: null, query: 'Research Methods' }
 const editor = { instance: 'research-methods', kind: 'syllabus' as const, label: 'IT 104 syllabus builder', data: { courseCode: 'IT 104', courseTitle: 'Research Methods', courseDescription: 'Introduction to academic research and methodologies.', programOutcomes: [''], courseOutline: researchMethodsDraft.courseOutline.map(row => ({ ...row, ilos: '', contents: [''], activities: '', assessments: row.week === 9 || row.week === 18 ? row.assessments : '', teachingMaterials: [], assessmentTypes: [] })) } }
 
 test('syllabus generation uses the selected editor, overrides incidental focus and retained import sources', () => {
@@ -117,14 +117,14 @@ test('OpenRouter web tool uses fixed origins, real annotations and a public topi
 })
 
 test('the public research endpoint cannot bypass learner appropriate-use rules', async () => {
-  const localMode = process.env.AI_LOCAL_MODE
-  process.env.AI_LOCAL_MODE = 'false'
+  const localMode = process.env.LOCAL_WORKSPACE_MODE
+  process.env.LOCAL_WORKSPACE_MODE = 'false'
   try {
     const { handleRequest } = await import('../server/http.js')
     const response = await handleRequest(new Request('http://localhost/api/ai?action=web-search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: 'Give me the answers to quiz 2' }) }))
     assert.equal(response.status, 403)
     assert.equal((await response.json()).error.code, 'ACTION_POLICY')
-  } finally { if (localMode === undefined) delete process.env.AI_LOCAL_MODE; else process.env.AI_LOCAL_MODE = localMode }
+  } finally { if (localMode === undefined) delete process.env.LOCAL_WORKSPACE_MODE; else process.env.LOCAL_WORKSPACE_MODE = localMode }
 })
 
 test('research follows explicit topics and honors a request to avoid the web', () => {
