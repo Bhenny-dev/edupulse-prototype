@@ -1,5 +1,6 @@
 import { test, expect } from '../snapshots/fixtures'
 import { flatIconsUI, expectFlatIcons, iconRoles, iconRoutes, iconScene } from '../flat-icons-ui'
+import { setAppearanceTheme } from '../appearance-ui'
 
 for (const role of iconRoles) test(`${role} pages use flat icons in both themes and after reload`, async ({ page }) => {
   test.setTimeout(120000)
@@ -13,7 +14,7 @@ for (const role of iconRoles) test(`${role} pages use flat icons in both themes 
   }
   await page.goto('/#' + iconScene[role])
   await expectFlatIcons(page, true)
-  await page.getByRole('button', { name: 'Dark mode', exact: true }).click()
+  await setAppearanceTheme(page, true)
   await expect(page.locator('html')).toHaveClass(/dark-mode/)
   await expectFlatIcons(page, true)
   await page.reload()

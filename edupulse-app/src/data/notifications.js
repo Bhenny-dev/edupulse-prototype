@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore, useState } from 'react'
+import { useCallback, useEffect, useSyncExternalStore, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useAcademicRecords } from '../context/AcademicContext'
 import { useWorkspace } from '../context/WorkspaceContext'
@@ -40,10 +40,20 @@ export const ROLE_NOTIFICATIONS = {
   ],
 }
 
-// Read state is kept per role on this device and shared between the bell and the page.
+// Read state is kept per account and role on this device and shared between the bell and the page.
 const KEY = 'edupulse-notifications-read-v1'
+const PREFERENCES_KEY = 'edupulse-notification-preferences-v2'
+const LEGACY_PREFERENCES_KEY = 'edupulse-notification-preferences'
+export const DEFAULT_NOTIFICATION_PREFERENCES = {
+  emailNotif: false,
+  weeklyDigest: false,
+  syllabusAlerts: true,
+  coursewareAlerts: true,
+  performanceAlerts: true,
+}
 const listeners = new Set()
 let cache = null
+let preferencesCache = null
 function readStore() {
   if (cache) return cache
   try { cache = JSON.parse(localStorage.getItem(KEY) || '{}') } catch { cache = {} }
@@ -57,8 +67,66 @@ function writeStore(next) {
 }
 const subscribe = listener => { listeners.add(listener); return () => listeners.delete(listener) }
 
+function readPreferenceStore() {
+  if (preferencesCache) return preferencesCache
+  try { preferencesCache = JSON.parse(localStorage.getItem(PREFERENCES_KEY) || '{}') } catch { preferencesCache = {} }
+  if (!preferencesCache || typeof preferencesCache !== 'object') preferencesCache = {}
+  return preferencesCache
+}
+
+function readLegacyPreferences() {
+  try {
+    const legacy = JSON.parse(localStorage.getItem(LEGACY_PREFERENCES_KEY) || '{}')
+    return legacy && typeof legacy === 'object' ? legacy : {}
+  } catch { return {} }
+}
+
+function preferenceAccount(user) {
+  return user?.authenticated && user.id ? `${user.id}:${user.role || 'unknown'}` : `preview:${user?.role || 'unknown'}`
+}
+
+export function useNotificationPreferences(user) {
+  const store = useSyncExternalStore(subscribe, readPreferenceStore, readPreferenceStore)
+  const account = preferenceAccount(user)
+  const legacyPending = !store.__legacyMigrated && !store[account]
+  const preferences = { ...DEFAULT_NOTIFICATION_PREFERENCES, ...(legacyPending ? readLegacyPreferences() : {}), ...(store[account] || {}) }
+  useEffect(() => {
+    if (store.__legacyMigrated) return
+    const legacy = readLegacyPreferences()
+    const next = { ...readPreferenceStore(), __legacyMigrated: true }
+    if (Object.keys(legacy).length && !next[account]) next[account] = { ...DEFAULT_NOTIFICATION_PREFERENCES, ...legacy }
+    preferencesCache = next
+    try { localStorage.setItem(PREFERENCES_KEY, JSON.stringify(next)) } catch { preferencesCache = null; return }
+    listeners.forEach(listener => listener())
+  }, [account, store])
+  const setPreference = useCallback((key, value) => {
+    if (!Object.prototype.hasOwnProperty.call(DEFAULT_NOTIFICATION_PREFERENCES, key)) return false
+    const current = readPreferenceStore()
+    const next = { ...current, [account]: { ...preferencesFor(account, current), [key]: Boolean(value) } }
+    preferencesCache = next
+    try { localStorage.setItem(PREFERENCES_KEY, JSON.stringify(next)) } catch { preferencesCache = null; return false }
+    listeners.forEach(listener => listener())
+    return true
+  }, [account])
+  return { preferences, setPreference }
+}
+
+function preferencesFor(account, store = readPreferenceStore()) {
+  return { ...DEFAULT_NOTIFICATION_PREFERENCES, ...(store[account] || {}) }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', event => {
+    if (event.key !== KEY && event.key !== PREFERENCES_KEY && event.key !== LEGACY_PREFERENCES_KEY) return
+    cache = null
+    preferencesCache = null
+    listeners.forEach(listener => listener())
+  })
+}
+
 export function useNotifications(role) {
   const { user } = useAuth()
+  const { preferences } = useNotificationPreferences(user)
   const { data, loading, error, command } = useAcademicRecords()
   const [noticeError,setNoticeError]=useState('')
   const workspace = useWorkspace()
@@ -86,7 +154,14 @@ export function useNotifications(role) {
     if (role === 'instructor') Object.entries(workspace.content).filter(([, item]) => item.status === 'draft').forEach(([id, item]) => add(`draft:${id}`, `Courseware draft awaiting review: ${item.content.title}`, 'courseware'))
   }
   const persisted=(data.notices || []).map(item=>({id:item.id,message:`${item.title}${item.detail?` — ${item.detail}`:''}`,category:'academic',type:'info',time:new Date(item.created_at).toLocaleString(),read:Boolean(item.read_at),path:courseItemPath(item.publication_id,item.path==='/performance'?'scores':'materials')}))
-  const notifications = (user?.authenticated ? (error ? [] : [...persisted,...current]) : ROLE_NOTIFICATIONS[role] || []).map(n => ({ ...n, read: n.read || seen.has(n.id) }))
+  const notifications = (user?.authenticated ? (error ? [] : [...persisted,...current]) : ROLE_NOTIFICATIONS[role] || [])
+    .map(n => ({ ...n, read: n.read || seen.has(n.id) }))
+    .filter(n => {
+      const preferenceKey = n.category === 'syllabus_status' || n.category === 'delivery_gap' ? 'syllabusAlerts'
+        : n.category === 'courseware' ? 'coursewareAlerts'
+          : ['unopened_material', 'missing_assessment', 'assessment'].includes(n.category) ? 'performanceAlerts' : null
+      return !preferenceKey || preferences[preferenceKey] !== false
+    })
   const markRead = useCallback(async ids => {
     try {
       setNoticeError('')

@@ -2,6 +2,7 @@ import { test, expect } from './fixtures'
 import { mkdir } from 'node:fs/promises'
 import { componentBuilder, exampleFieldModel, fileTransfer, focusComponent } from '../pulse-component-fixture'
 import { researchMethodsDraft } from '../syllabus-draft-fixture'
+import { setAppearanceTheme } from '../appearance-ui'
 
 const root = '../feature-documentation/system-manual/14-pulse-and-outline-workspace'
 test.beforeEach(async () => { await mkdir(root, { recursive: true }) })
@@ -77,7 +78,7 @@ test('wide outline: full workspace, a selected week and solid dark surfaces', as
   await outline.screenshot({ path: `${root}/06-wide-outline.png`, animations: 'disabled' })
   await outline.getByRole('combobox', { name: 'Outline week', exact: true }).selectOption('2')
   await outline.screenshot({ path: `${root}/07-filtered-outline-week.png`, animations: 'disabled' })
-  await page.getByTitle('Dark mode', { exact: true }).click()
+  await setAppearanceTheme(page, true)
   await outline.screenshot({ path: `${root}/11-dark-outline.png`, animations: 'disabled' })
 })
 
@@ -92,7 +93,7 @@ test('Settings: help, keyboard shortcuts and workspace backup', async ({ page })
 
 test('dark Pulse keeps a refused file attachment readable', async ({ page }) => {
   await componentBuilder(page)
-  await page.getByTitle('Dark mode', { exact: true }).click()
+  await setAppearanceTheme(page, true)
   await page.getByRole('button', { name: 'Open Pulse assistant', exact: true }).click()
   const pulse = page.getByRole('dialog', { name: 'Pulse', exact: true })
   const transfer = await fileTransfer(page, [{ name: 'unsupported.exe', text: 'Synthetic invalid file for attachment validation.' }])

@@ -1,12 +1,13 @@
 import { test, expect } from './fixtures'
 import { flatIconsUI, expectFlatIcons, iconRoles, iconScene } from '../flat-icons-ui'
+import { setAppearanceTheme } from '../appearance-ui'
 const folder = '../feature-documentation/system-manual/53-flat-interface-icons'
 for (const role of iconRoles) test(`flat icons for ${role}`, async ({ page }) => {
   await flatIconsUI(page, role)
   await page.goto('/#' + iconScene[role]); await expectFlatIcons(page, true)
   await page.screenshot({ path: `${folder}/${role}.png`, animations: 'disabled' })
   if (role === 'admin' || role === 'student') {
-    await page.getByRole('button', { name: 'Dark mode', exact: true }).click(); await expect(page.locator('html')).toHaveClass(/dark-mode/); await expectFlatIcons(page, true)
+    await setAppearanceTheme(page, true); await expect(page.locator('html')).toHaveClass(/dark-mode/); await expectFlatIcons(page, true)
     await page.screenshot({ path: `${folder}/${role}-dark.png`, animations: 'disabled' })
   }
 })

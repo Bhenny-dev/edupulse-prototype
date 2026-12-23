@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-15T12:57:53.003Z",
+  "capturedAt": "2026-12-23T05:29:44.715Z",
   "problems": [],
   "scenes": [
     {
@@ -584,7 +584,7 @@
       "role": "all roles",
       "folder": "02-shared-interface",
       "file": "01-top-bar.png",
-      "title": "Top bar: navigation, tools, notifications, role and account",
+      "title": "Top bar: navigation, search bar, notifications, role and account",
       "route": "/dashboard",
       "ok": true
     },
@@ -592,7 +592,7 @@
       "role": "all roles",
       "folder": "02-shared-interface",
       "file": "02-search-overlay.png",
-      "title": "Search overlay (Ctrl+K)",
+      "title": "Search bar results (Ctrl+K)",
       "route": "/dashboard",
       "ok": true
     },
@@ -608,8 +608,8 @@
       "role": "all roles",
       "folder": "02-shared-interface",
       "file": "04-language-menu.png",
-      "title": "Language menu (English / Filipino)",
-      "route": "/dashboard",
+      "title": "Settings - Appearance language control",
+      "route": "/settings",
       "ok": true
     },
     {

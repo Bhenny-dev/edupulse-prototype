@@ -168,7 +168,11 @@ body:has(.overlay-backdrop):not(.pulse-panel-open) .connected-pulse-dock > svg {
 /* The editor and assistant have separate usable space on desktop. */
 @media (min-width: 1200px) {
   body.pulse-panel-open .app-workspace { padding-right: 456px; }
-  body.pulse-panel-open .connected-pulse { left: auto; right: 12px; top: 84px; bottom: 12px; height: auto; width: 432px; }
+  body.pulse-panel-open .app-topbar { box-sizing: border-box; width: calc(100% - 456px); max-width: calc(100% - 456px); }
+  body.pulse-panel-open .app-topbar .app-brand { gap: 12px !important; }
+  body.pulse-panel-open .app-topbar .app-primary-nav { gap: 0 !important; }
+  body.pulse-panel-open .app-topbar .app-primary-nav > a { padding: 8px 9px !important; }
+  body.pulse-panel-open .connected-pulse { box-sizing: border-box; left: auto; right: 0; top: 0; bottom: 0; height: 100dvh; width: 456px; border-radius: 0; border-top: 0; border-right: 0; border-bottom: 0; }
   body.pulse-panel-open .connected-pulse-dock { display: none; }
   body.pulse-panel-open .pulse-spotlight { box-shadow: none; }
   body.pulse-panel-open #main-content .form-row { grid-template-columns: minmax(0, 1fr); }
@@ -176,6 +180,15 @@ body:has(.overlay-backdrop):not(.pulse-panel-open) .connected-pulse-dock > svg {
   body.pulse-panel-open #main-content .form-group { min-width: 0; }
   body.pulse-panel-open #main-content .form-input { min-width: 0; max-width: 100%; }
   body.pulse-panel-open .overlay-backdrop { padding: 20px 476px 20px 20px !important; }
+}
+@media (min-width: 1200px) and (max-width: 1700px) {
+  body.pulse-panel-open .app-primary-nav .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  body.pulse-panel-open .topbar-search { flex-basis: clamp(130px, 16vw, 240px) !important; }
+}
+@media (min-width: 1200px) and (max-width: 1400px) {
+  body.pulse-panel-open .app-topbar .desktop-tool.badge-published,
+  body.pulse-panel-open .app-topbar [aria-label="Switch admin view"] { display: none !important; }
+  body.pulse-panel-open .topbar-search { flex-basis: 140px !important; }
 }
 .connected-pulse-header, .connected-pulse-form, .pulse-office-entry { flex-shrink: 0; }
 .connected-pulse-feed { overflow-x: hidden; }

@@ -253,18 +253,18 @@ test('shared interface (shown as instructor)', async ({ page }) => {
   await signIn(page, 'Instructor')
   const f = '02-shared-interface'
   await run(page, 'all roles', [
-    { folder: f, name: '01-top-bar', title: 'Top bar: navigation, tools, notifications, role and account', path: '/dashboard', element: p => p.locator('header.app-topbar') },
-    { folder: f, name: '02-search-overlay', title: 'Search overlay (Ctrl+K)', path: '/dashboard', act: p => p.keyboard.press('Control+k') },
+    { folder: f, name: '01-top-bar', title: 'Top bar: navigation, search bar, notifications, role and account', path: '/dashboard', element: p => p.locator('header.app-topbar') },
+    { folder: f, name: '02-search-overlay', title: 'Search bar results (Ctrl+K)', path: '/dashboard', act: async p => { await p.keyboard.press('Control+k'); await p.getByLabel('Search pages and settings').fill('notification') } },
     { folder: f, name: '03-settings-keyboard-shortcuts', title: 'Settings - Keyboard Shortcuts', path: '/settings?tab=keyboard-shortcuts' },
-    { folder: f, name: '04-language-menu', title: 'Language menu (English / Filipino)', path: '/dashboard', act: p => p.getByTitle('Language').click() },
+    { folder: f, name: '04-language-menu', title: 'Settings - Appearance language control', path: '/settings?tab=appearance', element: p => p.getByRole('combobox', { name: 'Language' }).locator('xpath=..') },
     { folder: f, name: '05-notifications-dropdown', title: 'Notifications dropdown', path: '/dashboard', act: p => p.getByRole('button', { name: /^Notifications/ }).click() },
     { folder: f, name: '06-account-menu', title: 'Account menu', path: '/dashboard', act: p => p.getByRole('button', { name: 'Account menu' }).click() },
     // 07 (role switcher) was removed: only the owner admin account can switch views, and that needs its Google session.
     { folder: f, name: '08-notifications-page', title: 'Notifications page', path: '/notifications' },
     { folder: f, name: '09-help-and-support', title: 'Settings - Help and Support', path: '/settings?tab=help' },
     { folder: f, name: '10-settings-account', title: 'Settings · Account', path: '/settings?tab=account' },
-    { folder: f, name: '11-settings-appearance', title: 'Settings · Appearance', path: '/settings?tab=appearance' },
-    { folder: f, name: '12-settings-notifications', title: 'Settings · Notifications', path: '/settings?tab=notifications' },
+    { folder: f, name: '11-settings-appearance', title: 'Settings · Appearance', path: '/settings?tab=appearance', fullPage: true },
+    { folder: f, name: '12-settings-notifications', title: 'Settings · Notifications', path: '/settings?tab=notifications', fullPage: true },
     { folder: f, name: '13-settings-ai-and-knowledge', title: 'Settings · AI & Knowledge', path: '/settings?tab=ai-provider', act: p => expect(p.getByText('Last checked:')).toBeVisible({ timeout: 60_000 }), fullPage: true },
     { folder: f, name: '14-settings-data-and-privacy', title: 'Settings · Data & Privacy', path: '/settings?tab=privacy' },
     { folder: f, name: '15-dark-mode', title: 'Dark mode (Appearance)', path: '/settings?tab=appearance', act: async p => { await p.getByRole('switch', { name: 'Dark mode' }).click(); await p.goto('/#/dashboard'); await settle(p) } },

@@ -13,37 +13,53 @@ async function savedOverlay(page:Page,key:string){
  return page.evaluate(key=>new Map<string,unknown>(JSON.parse(sessionStorage.getItem(key)||'{"entries":[]}').entries).get('layout-overlay'),key)
 }
 
-test('search surface survives reload while its query stays transient and Escape remains closed',async({page})=>{
+test('search field stays visible across reload while its query stays transient and Escape clears results',async({page})=>{
  const {fixture,key}=await setup(page)
  await page.keyboard.press('Control+k')
- const input=page.getByPlaceholder('Search syllabi, courseware, students...', {exact:true})
+ const input=page.getByRole('textbox',{name:'Search pages and settings',exact:true})
+ await expect(input).toBeFocused()
  await input.fill('private search text')
- await expect.poll(()=>savedOverlay(page,key)).toBe('search')
+ await expect(page.getByRole('listbox',{name:'Search results',exact:true})).toBeVisible()
+ await expect.poll(()=>savedOverlay(page,key)).toBeNull()
  expect(await page.evaluate(key=>sessionStorage.getItem(key),key)).not.toContain('private search text')
  fixture.calls.length=0
  await page.reload()
- await expect(input).toBeVisible();await expect(input).toHaveValue('')
+ await expect(input).toBeVisible();await expect(input).toHaveValue('');await expect(page.getByRole('listbox',{name:'Search results',exact:true})).toHaveCount(0)
  expect(new URL(page.url()).hash).toBe('#/syllabus?tab=mine')
  await expect(page.getByRole('button',{name:'Account menu',exact:true})).toHaveAttribute('title',fixture.account.name)
  expect(fixture.calls.filter(call=>['chat','operator','courseware'].includes(call.action))).toEqual([])
+ await input.fill('settings')
+ await expect(page.getByRole('listbox',{name:'Search results',exact:true})).toBeVisible()
  await page.keyboard.press('Escape')
- await expect(input).toHaveCount(0)
+ await expect(input).toBeVisible();await expect(input).toHaveValue('');await expect(input).not.toBeFocused()
+ await expect(page.getByRole('listbox',{name:'Search results',exact:true})).toHaveCount(0)
  await expect.poll(()=>savedOverlay(page,key)).toBeNull()
  await page.reload();await expect(page.getByRole('button',{name:'Account menu',exact:true})).toHaveAttribute('title',fixture.account.name)
- await expect(input).toHaveCount(0)
+ await expect(input).toBeVisible();await expect(input).toHaveValue('')
 })
 
-for(const overlay of ['account','notifications','language','roles'] as const)test(`header ${overlay} surface restores after verified account reload`,async({page},info)=>{
- test.skip(info.project.name==='mobile'&&overlay==='language','Language shortcut is intentionally hidden on phones.')
+test('language preference stays in Settings rather than the top bar',async({page})=>{
+ const {key}=await setup(page)
+ await page.goto('/#/settings?tab=appearance')
+ const language=page.getByRole('combobox',{name:'Language',exact:true})
+ await expect(language).toBeVisible()
+ await language.selectOption('fil')
+ await expect(language).toHaveValue('fil')
+ await page.reload()
+ await expect(language).toHaveValue('fil')
+ await expect(page.locator('header.app-topbar button[title="Language"]')).toHaveCount(0)
+ await expect.poll(()=>savedOverlay(page,key)).toBeNull()
+})
+
+for(const overlay of ['account','notifications','roles'] as const)test(`header ${overlay} surface restores after verified account reload`,async({page})=>{
  const {key}=await setup(page)
  if(overlay==='account')await page.getByRole('button',{name:'Account menu',exact:true}).click()
  if(overlay==='notifications')await page.getByRole('button',{name:/^Notifications(?:,|$)/}).click()
- if(overlay==='language')await page.getByTitle('Language',{exact:true}).click()
  if(overlay==='roles'){
   await page.getByRole('button',{name:'Account menu',exact:true}).click()
   await page.getByRole('button',{name:'Switch view',exact:true}).click()
  }
- const surface=overlay==='account'?page.getByRole('link',{name:'Settings',exact:true}):overlay==='notifications'?page.getByRole('heading',{name:'Notifications',exact:true}):overlay==='language'?page.getByRole('button',{name:'English',exact:true}):page.getByRole('heading',{name:'Switch View',exact:true})
+ const surface=overlay==='account'?page.getByRole('link',{name:'Settings',exact:true}):overlay==='notifications'?page.getByRole('heading',{name:'Notifications',exact:true}):page.getByRole('heading',{name:'Switch View',exact:true})
  await expect(surface).toBeVisible();await expect.poll(()=>savedOverlay(page,key)).toBe(overlay)
  await page.reload();await expect(surface).toBeVisible()
  expect(new URL(page.url()).hash).toBe('#/syllabus?tab=mine')

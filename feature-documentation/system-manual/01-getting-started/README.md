@@ -51,9 +51,9 @@ Before signing in, the top bar lists **Home** and eight pages: **Features**, **H
 | --- | --- | --- |
 | Go to a main area | Click a tab in the top bar; on a phone, open the ☰ menu | [Top bar](../../system-walkthrough/02-shared-interface/01-top-bar.png), [mobile menu](../../system-walkthrough/06-mobile/03-navigation-menu.png) |
 | Switch between a page's views | Use the tabs at the top of the page; the address keeps the view (`?tab=…`), so it can be bookmarked | [Syllabus tabs](../../system-walkthrough/04-instructor/03-syllabus-my-syllabus.png) |
-| Search everything | Press **Ctrl+K** or click the magnifier | [Search](../../system-walkthrough/02-shared-interface/02-search-overlay.png) |
+| Search pages and settings | Type in the top-bar search field, or press **Ctrl+K** to focus it; choose a result to open that page. **Escape** clears the transient query and keeps the field available | [Search](../../system-walkthrough/02-shared-interface/02-search-overlay.png) |
 | See keyboard shortcuts | Open **Settings → Keyboard Shortcuts**, or press **?** outside a form control | [Shortcuts](../../system-walkthrough/02-shared-interface/03-settings-keyboard-shortcuts.png) |
-| Read notifications | Click the bell; **View All** opens the full list, where clicking a notice marks it read | [Dropdown](../../system-walkthrough/02-shared-interface/05-notifications-dropdown.png), [page](../../system-walkthrough/02-shared-interface/08-notifications-page.png) |
+| Read notifications | The bell and **View All** share the Notifications feed. Open a notice to mark it read; **Mark All Read** clears all visible unread notices. Notice links open the authorized course item | [Dropdown](../../system-walkthrough/02-shared-interface/05-notifications-dropdown.png), [page](../../system-walkthrough/02-shared-interface/08-notifications-page.png) |
 | Get help | Open **Settings → Help & Support** or ask Pulse | [Help](../../system-walkthrough/02-shared-interface/09-help-and-support.png) |
 | Keep a copy of your work | **Settings → Data & Privacy → Export workspace backup** downloads your workspace as JSON | [Backup settings](../14-pulse-and-outline-workspace/10-backup-settings.png) |
 
@@ -62,8 +62,8 @@ Before signing in, the top bar lists **Home** and eight pages: **Features**, **H
 Open the account menu → **Settings**:
 
 * **Account:** your name and department (**Save Changes**).
-* **Appearance:** **Dark Mode** and **Font Size**.
-* **Notifications:** which alerts you want (stored on this device).
+* **Appearance:** **Dark Mode**, **Font Size** and **Language** (English or Filipino).
+* **Notifications:** category switches filter both the bell and the Notifications page. Email and weekly digest delivery are not connected. Saved notices use account read receipts; current-record reminders keep read state on this device.
 * **AI & Knowledge:** where Pulse runs and the pipeline status — see [manual 8](../08-ai-connections/README.md) and [manual 4](../04-knowledge-library/README.md).
 * **Data & Privacy:** **Export My Data**, **Export workspace backup** and the deletion policy. If a workspace save fails, this tab shows **Retry save** or backup-gated conflict recovery. See [save recovery](../14-pulse-and-outline-workspace/README.md#save-recovery-without-a-page-wide-banner). The page-wide save banner is removed.
 * **Help & Support:** getting started, support contacts and frequently asked questions.

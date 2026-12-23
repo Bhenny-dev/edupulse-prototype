@@ -5,8 +5,10 @@ import { useToast } from '../context/ToastContext'
 import { useAcademicRecords } from '../context/AcademicContext'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { useTheme } from '../context/ThemeContext'
+import { useLanguage } from '../context/LanguageContext'
+import { useNotificationPreferences } from '../data/notifications'
 import { exportCSV, timestampedFilename } from '../utils/exportUtils'
-import { Shield, Palette, Bell, Check, Cpu, Download, ShieldCheck, HelpCircle, Keyboard } from 'lucide-react'
+import { Shield, Palette, Bell, Check, Cpu, Download, ShieldCheck, HelpCircle, Keyboard, Languages } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import AISettings from '../components/ai/AISettings'
 import HelpSupport from './HelpSupport'
@@ -56,6 +58,7 @@ function AccountSettings() {
 
 function AppearanceSettings() {
   const { dark: darkMode, toggleDark, fontScale, setFontScale } = useTheme()
+  const { language, switchLanguage } = useLanguage()
   const { addToast } = useToast()
 
   return (
@@ -66,9 +69,19 @@ function AppearanceSettings() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--sky-100)' }}>
             <div>
               <div style={{ fontWeight: 600 }}>Dark Mode</div>
-              <div className="text-sm text-muted">Switch to dark theme (also available in the top bar)</div>
+              <div className="text-sm text-muted">Use a dark theme across EduPulse.</div>
             </div>
             <button role="switch" aria-checked={darkMode} aria-label="Dark mode" className={`toggle ${darkMode ? 'active' : ''}`} onClick={() => { toggleDark(); addToast('Theme updated', 'success') }}><span className="toggle-knob" /></button>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '14px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--sky-100)' }}>
+            <div>
+              <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}><Languages size={16} /> Language</div>
+              <div className="text-sm text-muted">Choose the language used by translated interface labels.</div>
+            </div>
+            <select aria-label="Language" className="form-input" value={language} onChange={event => { switchLanguage(event.target.value); addToast('Language updated', 'success') }} style={{ width: '160px', maxWidth: '45%' }}>
+              <option value="en">English</option>
+              <option value="fil">Filipino</option>
+            </select>
           </div>
           <div style={{ padding: '14px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--sky-100)' }}>
             <div style={{ fontWeight: 600, marginBottom: '4px' }}>Font Size</div>
@@ -91,28 +104,30 @@ function AppearanceSettings() {
 
 function NotificationSettings() {
   const { addToast } = useToast()
-  const [prefs, setPrefs] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('edupulse-notification-preferences') || '{}') } catch { return {} }
-  })
-  const toggle = (key) => { const next = { ...prefs, [key]: !prefs[key] }; setPrefs(next); try { localStorage.setItem('edupulse-notification-preferences', JSON.stringify(next)); addToast('Preference saved on this device.', 'success') } catch { addToast('Preference could not be saved on this device.', 'error') } }
+  const { user } = useAuth()
+  const { preferences: prefs, setPreference } = useNotificationPreferences(user)
+  const toggle = key => {
+    if (setPreference(key, !prefs[key])) addToast('Preference saved for this account on this device.', 'success')
+    else addToast('Preference could not be saved on this device.', 'error')
+  }
 
   return (
     <div className="card">
-      <div className="card-header"><h3><Bell size={18} /> Notifications</h3></div><p className="ai-notice">These preferences are saved on this device. Email delivery and scheduled digests are not connected.</p>
+      <div className="card-header"><h3><Bell size={18} /> Notifications</h3></div><p className="ai-notice">In-app notices are active. Category switches update both the top-bar feed and Notifications page. Email delivery and scheduled digests are not connected.</p>
       <div className="card-body">
         {[
-          { key: 'emailNotif', label: 'Email Notifications', desc: 'Receive email alerts for important events' },
-          { key: 'weeklyDigest', label: 'Weekly Digest', desc: 'Summary of activity sent every Monday' },
-          { key: 'syllabusAlerts', label: 'Syllabus Alerts', desc: 'Approval and revision-request updates' },
-          { key: 'coursewareAlerts', label: 'Courseware Alerts', desc: 'Generation-complete and publishing notifications' },
-          { key: 'performanceAlerts', label: 'Performance Alerts', desc: 'Score-threshold and mastery updates' },
+          { key: 'emailNotif', label: 'Email Notifications', desc: 'Unavailable until email delivery is connected', unavailable: true },
+          { key: 'weeklyDigest', label: 'Weekly Digest', desc: 'Unavailable until scheduled digests are connected', unavailable: true },
+          { key: 'syllabusAlerts', label: 'Syllabus Alerts', desc: 'Syllabus status and courseware delivery gaps' },
+          { key: 'coursewareAlerts', label: 'Courseware Alerts', desc: 'Courseware drafts and delivery notices' },
+          { key: 'performanceAlerts', label: 'Performance Alerts', desc: 'Unopened materials and assessment reminders' },
         ].map(item => (
           <div key={item.key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--sky-100)', marginBottom: '8px' }}>
             <div>
               <div style={{ fontWeight: 600 }}>{item.label}</div>
               <div className="text-sm text-muted">{item.desc}</div>
             </div>
-            <button role="switch" aria-label={item.label} aria-checked={Boolean(prefs[item.key])} className={`toggle ${prefs[item.key] ? 'active' : ''}`} onClick={() => toggle(item.key)}><span className="toggle-knob" /></button>
+            <button role="switch" aria-label={item.label} aria-checked={!item.unavailable && Boolean(prefs[item.key])} aria-disabled={item.unavailable || undefined} title={item.unavailable ? item.desc : undefined} disabled={item.unavailable} className={`toggle ${!item.unavailable && prefs[item.key] ? 'active' : ''}`} onClick={() => toggle(item.key)}><span className="toggle-knob" /></button>
           </div>
         ))}
       </div>

@@ -14760,6 +14760,70 @@
                               "reviewedAt": "2026-12-22T06:59:42+00:00",
                               "captureRun": "2026-12-22T06-55-23-551Z-700dc27d",
                               "method": "Opened with view_image and checked visible labels, retained/unread states, source actions, phone layout and synthetic sample content."
+                    },
+                    {
+                      "path": "feature-documentation/system-walkthrough/02-shared-interface/01-top-bar.png",
+                      "sha256": "fa8f5f796b03bf46e6129ee24629c21deaa351f2e1732045152dab7b6ca1ec39",
+                      "reviewer": "Codex agent",
+                      "reviewedAt": "2026-12-23T04:05:04+00:00",
+                      "captureRun": "2026-12-23T04-03-47-829Z-5c41230a",
+                      "method": "Opened with view_image and checked visible labels, role boundaries, notification state, viewport layout and synthetic sample content."
+                    },
+                    {
+                      "path": "feature-documentation/system-walkthrough/02-shared-interface/02-search-overlay.png",
+                      "sha256": "bea339f53f5f29400013324f80c718531077053156e36bae50fec5255423f0ff",
+                      "reviewer": "Codex agent",
+                      "reviewedAt": "2026-12-23T04:05:04+00:00",
+                      "captureRun": "2026-12-23T04-03-47-829Z-5c41230a",
+                      "method": "Opened with view_image and checked visible labels, role boundaries, notification state, viewport layout and synthetic sample content."
+                    },
+                    {
+                      "path": "feature-documentation/system-walkthrough/02-shared-interface/04-language-menu.png",
+                      "sha256": "1e804bd90b4bf1cb9812df3188ce4f91343b51b5cda28dd7dc986f2e688d2bc0",
+                      "reviewer": "Codex agent",
+                      "reviewedAt": "2026-12-23T04:05:04+00:00",
+                      "captureRun": "2026-12-23T04-03-47-829Z-5c41230a",
+                      "method": "Opened with view_image and checked visible labels, role boundaries, notification state, viewport layout and synthetic sample content."
+                    },
+                    {
+                      "path": "feature-documentation/system-walkthrough/02-shared-interface/05-notifications-dropdown.png",
+                      "sha256": "1a32a91a62c2040d66fa3f5c32e8de1b6aa324074c9a9dbdec41187db0a7cb89",
+                      "reviewer": "Codex agent",
+                      "reviewedAt": "2026-12-23T04:05:04+00:00",
+                      "captureRun": "2026-12-23T04-03-47-829Z-5c41230a",
+                      "method": "Opened with view_image and checked visible labels, role boundaries, notification state, viewport layout and synthetic sample content."
+                    },
+                    {
+                      "path": "feature-documentation/system-walkthrough/02-shared-interface/08-notifications-page.png",
+                      "sha256": "4ea4efa9e1dfec28af132c62878abdef4c49b8da255039048bfb3a264db4da3d",
+                      "reviewer": "Codex agent",
+                      "reviewedAt": "2026-12-23T04:05:04+00:00",
+                      "captureRun": "2026-12-23T04-03-47-829Z-5c41230a",
+                      "method": "Opened with view_image and checked visible labels, role boundaries, notification state, viewport layout and synthetic sample content."
+                    },
+                    {
+                      "path": "feature-documentation/system-walkthrough/02-shared-interface/11-settings-appearance.png",
+                      "sha256": "2006f3b2e14ae6798ac0688ef4bf0b9fb552d1cb198101828226356a5165e5eb",
+                      "reviewer": "Codex agent",
+                      "reviewedAt": "2026-12-23T04:05:04+00:00",
+                      "captureRun": "2026-12-23T04-03-47-829Z-5c41230a",
+                      "method": "Opened with view_image and checked visible labels, role boundaries, notification state, viewport layout and synthetic sample content."
+                    },
+                    {
+                      "path": "feature-documentation/system-walkthrough/02-shared-interface/12-settings-notifications.png",
+                      "sha256": "e69a8cb3e474450fbe8334d482f8df25c1539e5805c5f5e0a4b079069579d139",
+                      "reviewer": "Codex agent",
+                      "reviewedAt": "2026-12-23T04:05:04+00:00",
+                      "captureRun": "2026-12-23T04-03-47-829Z-5c41230a",
+                      "method": "Opened with view_image and checked visible labels, role boundaries, notification state, viewport layout and synthetic sample content."
+                    },
+                    {
+                      "path": "feature-documentation/system-walkthrough/02-shared-interface/17-pulse-panel.png",
+                      "sha256": "748136948ab17d4f0ad097448e39a323817ccce73b03a6fcbe44c5d77bcfa7d0",
+                      "reviewer": "Codex agent",
+                      "reviewedAt": "2026-12-23T04:05:04+00:00",
+                      "captureRun": "2026-12-23T04-03-47-829Z-5c41230a",
+                      "method": "Opened with view_image and checked visible labels, role boundaries, notification state, viewport layout and synthetic sample content."
                     }
           ]
 }

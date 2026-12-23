@@ -4,13 +4,12 @@ import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { WorkspaceStatus, useWorkspace, useWorkspaceViewState } from '../../context/WorkspaceContext'
 import { SkeletonContent } from '../ui/LoadingFeedback'
-import { useLanguage } from '../../context/LanguageContext'
 import { useTheme } from '../../context/ThemeContext'
 import { useNotifications } from '../../data/notifications'
 import {
   LayoutDashboard, BookOpen, BarChart3, CalendarDays, LogOut,
-  ChevronDown, Bell, Search, Menu, X, Moon, Sun,
-  ChevronRight, Globe, ClipboardCheck, Users, GraduationCap,
+  ChevronDown, Bell, Search, Menu, X,
+  ChevronRight, ClipboardCheck, Users, GraduationCap,
 } from 'lucide-react'
 import { Suspense, useState, useEffect, useRef } from 'react'
 import Pulse from '../pulse/Pulse'
@@ -86,57 +85,6 @@ function Breadcrumbs() {
   )
 }
 
-function SearchOverlay({ onClose }) {
-  const [query, setQuery] = useState('')
-  const suggestions = [
-    'IT 102 Syllabus', 'Computer Programming 1', 'WMAD 303-1 Advanced Web Systems Technologies',
-    'Week 4 — Conditional Statements: Seatwork & Quiz', 'Student Monitoring — IT 102', 'BSIT-3A Block Class List',
-  ]
-  const filtered = suggestions.filter(s => s.toLowerCase().includes(query.toLowerCase()))
-
-  return (
-    <ModalLayer className="overlay-backdrop" onClick={onClose} style={{ alignItems: 'flex-start', paddingTop: '80px' }}>
-      <div style={{
-        width: '560px', maxWidth: '95%', background: 'var(--white)',
-        borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-3d-hover)',
-        border: '1px solid var(--sky-100)', overflow: 'hidden',
-        animation: 'bounceIn 250ms cubic-bezier(0.34, 1.56, 0.64, 1)', transformOrigin: 'top center',
-      }} onClick={e => e.stopPropagation()}>
-        <div style={{ display: 'flex', alignItems: 'center', padding: '14px 18px', gap: '10px', borderBottom: '1px solid var(--gray-100)' }}>
-          <Search size={18} style={{ color: 'var(--sky-500)' }} />
-          <input
-            autoFocus
-            style={{ flex: 1, border: 'none', outline: 'none', fontSize: '0.9375rem', fontFamily: 'var(--font-body)', background: 'transparent' }}
-            placeholder="Search syllabi, courseware, students..."
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-          />
-          <button className="btn btn-ghost btn-sm" onClick={onClose} style={{ padding: '4px 8px' }}>
-            <X size={14} />
-          </button>
-        </div>
-        {filtered.length > 0 && (
-          <div style={{ padding: '8px', maxHeight: '300px', overflow: 'auto' }}>
-            {filtered.map((item, i) => (
-              <div key={i} style={{
-                padding: '10px 12px', borderRadius: 'var(--radius-md)',
-                display: 'flex', alignItems: 'center', gap: '10px',
-                cursor: 'pointer', transition: 'background 150ms',
-              }}
-              onMouseEnter={e => e.currentTarget.style.background = 'var(--sky-50)'}
-              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-              >
-                <Search size={14} style={{ color: 'var(--gray-400)' }} />
-                <span style={{ fontSize: '0.875rem' }}>{item}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </ModalLayer>
-  )
-}
-
 function RoleSwitchPopover({ onClose }) {
   const { switchRole, user } = useAuth()
   const navigate = useNavigate()
@@ -181,17 +129,23 @@ export default function Layout() {
   const workspace = useWorkspace()
 
   const { user, logout, authLoading } = useAuth()
-  const { language, switchLanguage } = useLanguage()
   const navigate = useNavigate()
   const location = useLocation()
   // Only the open surface is retained; search text and account/notification data stay transient.
   const [overlay, setOverlay] = useWorkspaceViewState('layout-overlay', null)
   const activeOverlay = authLoading ? null : overlay
   const showUserMenu = activeOverlay === 'account', showNotifications = activeOverlay === 'notifications'
-  const showSearch = activeOverlay === 'search', showRoleSwitch = activeOverlay === 'roles'
-  const showMobileMenu = activeOverlay === 'mobile', showLangMenu = activeOverlay === 'language'
+  const showRoleSwitch = activeOverlay === 'roles'
+  const showMobileMenu = activeOverlay === 'mobile'
   const toggleOverlay = name => setOverlay(previous => previous === name ? null : name)
-  const { dark: darkMode, toggleDark, fontScale } = useTheme()
+  const { fontScale } = useTheme()
+  const searchInputRef = useRef(null)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  useEffect(() => {
+    setSearchQuery('')
+    searchInputRef.current?.blur()
+  }, [location.pathname, location.search])
 
   // One audit entry per page visit; the user object is replaced on token refresh and must not log the page again.
   const lastAuditedPage = useRef('')
@@ -204,8 +158,8 @@ export default function Layout() {
 
   useEffect(() => {
     const handleKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); setOverlay('search') }
-      if (e.key === 'Escape') setOverlay(null)
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); searchInputRef.current?.focus() }
+      if (e.key === 'Escape') { setOverlay(null); setSearchQuery(''); searchInputRef.current?.blur() }
       if (e.key === '?' && !e.ctrlKey && !e.metaKey && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'SELECT' && !e.target.closest?.('[role="dialog"], [contenteditable="true"]')) {
         e.preventDefault(); navigate('/settings?tab=keyboard-shortcuts')
       }
@@ -219,8 +173,23 @@ export default function Layout() {
   }, [authLoading, overlay, user?.canSwitchRoles, setOverlay])
 
   const handleLogout = () => { setOverlay(null); logout(); navigate('/') }
-  const { notifications: notifs, unreadCount, loading: noticesLoading, error: noticesError, markRead } = useNotifications(user?.role)
+  const { notifications: notifs, unreadCount, loading: noticesLoading, error: noticesError, markRead, markAllRead } = useNotifications(user?.role)
   const sections = SECTIONS.filter(s => canSee(s, user?.role)).sort((a,b) => a.key === 'dashboard' ? -1 : b.key === 'dashboard' ? 1 : 0)
+  const searchItems = [
+    ...sections.map(item => ({ label: item.key === 'dashboard' && ['student','instructor','dean','associate_dean'].includes(user?.role) ? 'Home' : item.label, path: item.path })),
+    { label: 'Notifications', path: '/notifications' },
+    { label: 'Settings', path: '/settings' },
+    { label: 'Account settings', path: '/settings?tab=account' },
+    { label: 'Appearance settings', path: '/settings?tab=appearance' },
+    { label: 'Notification settings', path: '/settings?tab=notifications' },
+    { label: 'AI and Knowledge settings', path: '/settings?tab=ai-provider' },
+    { label: 'Data and Privacy settings', path: '/settings?tab=privacy' },
+    { label: 'Help and Support', path: '/settings?tab=help' },
+    { label: 'Keyboard Shortcuts', path: '/settings?tab=keyboard-shortcuts' },
+  ]
+  const searchMatches = searchQuery.trim()
+    ? searchItems.filter(item => item.label.toLowerCase().includes(searchQuery.trim().toLowerCase())).slice(0, 6)
+    : []
   const monitorRole = user?.role === 'admin' ? new URLSearchParams(location.search).get('role') : null
   const current = sections.find(item => item.monitorRole ? item.monitorRole === monitorRole : item.path === location.pathname && !monitorRole || item.relatedPaths?.some(path => location.pathname.startsWith(path)))
 
@@ -300,56 +269,31 @@ export default function Layout() {
         </div>
 
         <div className="app-tools" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <button className="desktop-tool" onClick={() => setOverlay('search')} title="Search (Ctrl+K)" style={{
-            width: 36, height: 36, borderRadius: 'var(--radius-full)',
-            background: 'var(--gray-100)', border: 'none',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: 'var(--gray-500)', cursor: 'pointer', transition: 'all 200ms',
-          }}>
-            <Search size={16} />
-          </button>
-
-          <button onClick={toggleDark} title={darkMode ? 'Light mode' : 'Dark mode'} style={{
-            width: 36, height: 36, borderRadius: 'var(--radius-full)',
-            background: darkMode ? 'var(--sky-100)' : 'var(--gray-100)', border: 'none',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: darkMode ? 'var(--sky-500)' : 'var(--gray-500)', cursor: 'pointer', transition: 'all 200ms',
-          }}>
-            {darkMode ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-
-          <div style={{ position: 'relative' }}>
-            <button className="desktop-tool" onClick={() => toggleOverlay('language')}
-              title="Language" style={{
-              width: 36, height: 36, borderRadius: 'var(--radius-full)',
-              background: 'var(--gray-100)', border: 'none',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: 'var(--gray-500)', cursor: 'pointer', transition: 'all 200ms', fontSize: '0.75rem', fontWeight: 700,
-            }}>
-              <Globe size={18} />
-            </button>
-            {showLangMenu && (
-              <div style={{
-                position: 'absolute', top: '48px', right: 0, width: '160px',
-                background: 'var(--white)', borderRadius: 'var(--radius-xl)',
-                boxShadow: 'var(--shadow-3d-hover)', border: '1px solid var(--sky-100)', padding: '8px',
-                animation: 'bounceIn 250ms cubic-bezier(0.34, 1.56, 0.64, 1)', transformOrigin: 'top right',
-              }}>
-                <div style={{ padding: '6px 10px', fontSize: '0.75rem', fontWeight: 700, color: 'var(--gray-400)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Language</div>
-                {[{ code: 'en', label: 'English' }, { code: 'fil', label: 'Filipino' }].map(lang => (
-                  <button key={lang.code} onClick={() => { switchLanguage(lang.code); setOverlay(null) }}
-                    style={{
-                      display: 'block', width: '100%', textAlign: 'left', padding: '8px 10px', border: 'none',
-                      borderRadius: 'var(--radius-md)', cursor: 'pointer', fontSize: '0.8125rem', fontWeight: language === lang.code ? 700 : 500,
-                      background: language === lang.code ? 'var(--sky-50)' : 'transparent',
-                      color: language === lang.code ? 'var(--sky-600)' : 'var(--gray-600)',
-                      transition: 'all 0.15s',
-                    }}>
-                    {lang.label}
-                  </button>
-                ))}
-              </div>
-            )}
+          <div className="topbar-search" style={{ position: 'relative', flex: '0 1 280px', minWidth: '120px' }}>
+            <div style={{ height: 38, display: 'flex', alignItems: 'center', gap: 8, padding: '0 11px', border: '1px solid var(--gray-200)', borderRadius: 'var(--radius-full)', background: 'var(--white)', color: 'var(--gray-500)' }}>
+              <Search size={16} aria-hidden="true" />
+              <input
+                ref={searchInputRef}
+                aria-label="Search pages and settings"
+                placeholder="Search…"
+                value={searchQuery}
+                onFocus={() => setOverlay(null)}
+                onChange={event => setSearchQuery(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' && searchMatches[0]) {
+                    navigate(searchMatches[0].path)
+                    setSearchQuery('')
+                    event.currentTarget.blur()
+                  }
+                }}
+                style={{ width: '100%', minWidth: 0, border: 0, outline: 0, background: 'transparent', color: 'var(--gray-800)', font: 'inherit', fontSize: '0.8125rem' }}
+              />
+              <kbd style={{ flexShrink: 0, color: 'var(--gray-400)', fontSize: '0.65rem' }}>Ctrl K</kbd>
+            </div>
+            {searchQuery.trim() && <div role="listbox" aria-label="Search results" style={{ position: 'absolute', zIndex: 120, top: '44px', left: 0, right: 0, padding: 6, maxHeight: 320, overflow: 'auto', background: 'var(--white)', border: '1px solid var(--sky-100)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-3d-hover)' }}>
+              {searchMatches.length ? searchMatches.map(item => <NavLink key={`${item.path}:${item.label}`} role="option" aria-selected="false" to={item.path} onClick={() => setSearchQuery('')} style={{ display: 'block', padding: '9px 10px', borderRadius: 'var(--radius-md)', color: 'var(--gray-700)', fontSize: '0.8125rem', textDecoration: 'none' }} onMouseEnter={event => { event.currentTarget.style.background = 'var(--sky-50)' }} onMouseLeave={event => { event.currentTarget.style.background = 'transparent' }}>{item.label}</NavLink>)
+                : <div className="text-sm text-muted" style={{ padding: '10px' }}>No matching pages or settings.</div>}
+            </div>}
           </div>
 
           <div style={{ position: 'relative' }}>
@@ -378,7 +322,10 @@ export default function Layout() {
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                   <h4 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '0.9375rem' }}>Notifications</h4>
-                  <NavLink to="/notifications" onClick={() => setOverlay(null)} style={{ fontSize: '0.75rem', color: 'var(--sky-500)', fontWeight: 600 }}>View All</NavLink>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <button type="button" onClick={() => void markAllRead()} disabled={!unreadCount} style={{ border: 0, padding: 0, background: 'transparent', color: unreadCount ? 'var(--sky-600)' : 'var(--gray-400)', font: 'inherit', fontSize: '0.7rem', fontWeight: 600, cursor: unreadCount ? 'pointer' : 'default' }}>Mark all read</button>
+                    <NavLink to="/notifications" onClick={() => setOverlay(null)} style={{ fontSize: '0.75rem', color: 'var(--sky-500)', fontWeight: 600 }}>View All</NavLink>
+                  </div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {noticesLoading && !notifs.length && <SkeletonContent label="Loading notifications…" rows={3} />}
@@ -391,7 +338,7 @@ export default function Layout() {
                       fontSize: '0.8125rem', fontWeight: 500,
                       color: n.type === 'warning' ? 'var(--amber-700)' : n.type === 'success' ? 'var(--green-700)' : n.type === 'error' ? 'var(--red-700)' : 'var(--sky-700)',
                     }}>
-                      {n.path ? <NavLink to={n.path} onClick={() => { setOverlay(null); if(!n.read)void markRead([n.id]) }}>{n.message}</NavLink> : <div>{n.message}</div>}
+                      {n.path ? <NavLink to={n.path} onClick={() => { setOverlay(null); if(!n.read)void markRead([n.id]) }}>{n.message}</NavLink> : <button type="button" onClick={() => { if(!n.read)void markRead([n.id]) }} style={{ border: 0, padding: 0, background: 'transparent', color: 'inherit', font: 'inherit', textAlign: 'left' }}>{n.message}</button>}
                       <div style={{ fontSize: '0.6875rem', opacity: 0.7, marginTop: '4px' }}>{n.time}</div>
                     </div>
                   ))}
@@ -509,7 +456,6 @@ export default function Layout() {
 
 
 
-      {showSearch && <SearchOverlay onClose={() => setOverlay(null)} />}
       {showRoleSwitch && user?.canSwitchRoles && <RoleSwitchPopover onClose={() => setOverlay(null)} />}
       {!assessmentFocused&&<Pulse />}
 
@@ -517,11 +463,18 @@ export default function Layout() {
         @media (max-width: 980px) {
           .nav-label, .profile-name { display: none !important; }
           .mobile-menu-btn { display: flex !important; }
+          .topbar-search { flex-basis: 190px !important; }
         }
         @media (max-width: 768px) {
           .mobile-menu-btn { display: flex !important; }
           .nav-label { display: none !important; }
           .profile-name { display: none !important; }
+        }
+        @media (max-width: 767px) {
+          .app-tools { flex: 1; min-width: 0; }
+          .topbar-search { flex: 1 1 90px !important; min-width: 72px !important; }
+          .topbar-search kbd { display: none; }
+          .topbar-search input::placeholder { color: var(--gray-500); }
         }
       `}</style>
     </div>

@@ -1,6 +1,7 @@
 import {test,expect} from './fixtures'
 import {systemSearchUI} from '../system-search-fixture'
 import {originalCitedPdfScene} from './system-search-scenes'
+import {setAppearanceTheme} from '../appearance-ui'
 const folder='../feature-documentation/system-manual/24-system-first-search'
 
 test('verified account self recognition uses username and role',async({page})=>{
@@ -49,7 +50,13 @@ test('keyless system answers, spelling suggestions and trusted public research c
     if(file==='03-trusted-public-research'){await expect(panel.getByRole('img')).toHaveCount(0);await expect(panel.locator('a[href*="wikipedia.org"],a[href*="wikimedia.org"]')).toHaveCount(0)}
     await panel.screenshot({path:`${folder}/${file}.png`,animations:'disabled'})
   }
-  await page.getByTitle('Dark mode',{exact:true}).click();await expect(page.locator('html')).toHaveClass(/dark-mode/);await panel.screenshot({path:`${folder}/04-dark-trusted-public-research.png`,animations:'disabled'})
+  await setAppearanceTheme(page,true);await expect(page.locator('html')).toHaveClass(/dark-mode/)
+  await page.getByRole('button',{name:'Open Pulse assistant'}).click()
+  const darkPanel=page.getByRole('dialog',{name:'Pulse',exact:true})
+  await darkPanel.getByRole('textbox',{name:'Ask Pulse',exact:true}).fill('Search online for photosynthesis.')
+  await darkPanel.getByRole('button',{name:'Send',exact:true}).click()
+  await expect(darkPanel).toContainText('These are Internet suggestions')
+  await darkPanel.screenshot({path:`${folder}/04-dark-trusted-public-research.png`,animations:'disabled'})
 })
 
 test('built-in product guide citation is labelled as general help, not course evidence',async({page})=>{

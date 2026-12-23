@@ -3,6 +3,7 @@ import { test, expect } from './fixtures'
 import { instructorCourseUI } from '../instructor-course-fixture'
 import { topicGenerationScene } from './instructor-course-generation-scenes'
 import { originalPreviewFallbackScene } from './original-preview-fallback-scene'
+import { setAppearanceTheme } from '../appearance-ui'
 test('assigned instructor course topics on a phone', async ({ page }) => {
   const fixture = await instructorCourseUI(page)
   await page.goto('/#/syllabus?tab=mine')
@@ -92,8 +93,8 @@ test('teaching plan close stays clear in portrait and landscape on a phone', asy
   await classPage.getByRole('button', { name: 'Close class and return to Home', exact: true }).click()
   await expect(classPage).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'Dark mode', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Light mode', exact: true })).toBeVisible()
+  await setAppearanceTheme(page, true)
+  await expect(page.locator('html')).toHaveClass(/dark-mode/)
   await page.setViewportSize({ width: 812, height: 375 })
   await page.getByRole('button', { name: 'Open course IT 102 - BSIT-1A', exact: true }).click()
   await expect(classPage).toBeVisible()

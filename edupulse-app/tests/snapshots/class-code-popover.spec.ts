@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures'
 import { captureInvitation, classroomSupportUI, expectInvitationFocusReturn } from '../classroom-support-ui'
+import { setAppearanceTheme } from '../appearance-ui'
 const folder='../feature-documentation/system-manual/55-class-code-invitations'
 for(const support of [false,true])test(`class code QR invitation ${support?'Admin support':'Instructor'}`,async({page})=>{
  await classroomSupportUI(page,support)
@@ -14,7 +15,7 @@ for(const support of [false,true])test(`class code QR invitation ${support?'Admi
 test('dark class code and QR invitation',async({page})=>{
  await classroomSupportUI(page,true)
  await page.goto('/#/dashboard?course=IT%20201&tab=announcements')
- await page.getByRole('button',{name:'Dark mode',exact:true}).click()
+ await setAppearanceTheme(page,true)
  await page.getByRole('region',{name:'Class Code',exact:true}).getByRole('button').click()
  await captureInvitation(page, `${folder}/dark-popover.png`)
  await expectInvitationFocusReturn(page)

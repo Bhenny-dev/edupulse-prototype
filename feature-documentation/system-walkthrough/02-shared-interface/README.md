@@ -4,7 +4,7 @@ Icons across role pages now use flat outline glyphs with softly tinted surfaces.
 
 The shared public sign-in form provides an eye-shaped **Show password / Hide password** control with a visible keyboard focus ring and a 44-pixel touch target. **Sign in with Google** includes its Google mark even when disabled. The [sign-in guide](../../system-manual/01-getting-started/README.md#password-visibility-and-google-icon) documents both icons and the pending state; the authentication flow is unchanged.
 
-Browser refresh keeps the current route/query and restores supported view references after authorization. Header account, notification, language, role, search and mobile-navigation surfaces retain their visibility; close/Escape clears it. Search text and private result payloads are not saved as view hints. Selected course readers retain their slide, while business actions remain explicit. [Manual 23](../../system-manual/23-account-support-and-pulse-context/README.md#reload-the-selected-account-without-returning-to-dashboard) shows restored popovers and recovery; [Manual 27](../../system-manual/27-cached-workspaces/README.md) shows the reloaded presentation.
+Browser refresh keeps the current route/query and restores supported view references after authorization. Header account, notification, role, search and mobile-navigation surfaces retain their visibility; close/Escape clears it. Language and theme choices live in Settings. Search text and private result payloads are not saved as view hints. Selected course readers retain their slide, while business actions remain explicit. [Manual 23](../../system-manual/23-account-support-and-pulse-context/README.md#reload-the-selected-account-without-returning-to-dashboard) shows restored popovers and recovery; [Manual 27](../../system-manual/27-cached-workspaces/README.md) shows the reloaded presentation.
 
 Controls every signed-in role has. Shown here as the Instructor; the Dean and Student see the same tools with their own navigation tabs and notifications.
 
@@ -16,17 +16,17 @@ The owner System Admin can ask Pulse to open a named role dashboard and correct 
 
 ![Top bar](01-top-bar.png)
 
-Left to right: logo (returns to the dashboard), the role's main tabs, **Search**, **Dark mode**, **Language**, **Notifications**, the role badge and the account menu. Either designated Google admin can switch views. The breadcrumb remains below the bar. **Help & Support** and **Keyboard Shortcuts** are Settings tabs. Workspace backup and conditional save recovery are in **Settings → Data & Privacy**. There is no page-wide workspace save banner.
+Left to right: logo (returns to the dashboard), the role's main tabs, the **Search pages and settings** field, **Notifications**, the role badge and the account menu. Either designated Google admin can switch views. The breadcrumb remains below the bar. Theme and language controls are in **Settings → Appearance**. **Help & Support** and **Keyboard Shortcuts** are Settings tabs. Workspace backup and conditional save recovery are in **Settings → Data & Privacy**. With Pulse open on desktop, the full-height assistant occupies the right rail and the top bar narrows with the workspace. There is no page-wide workspace save banner.
 
 *Changed in v0.4.0:* icon-only buttons now have spoken names for screen readers (“Notifications, 2 unread”, “Account menu”, “Open menu / Close menu”), and the breadcrumb is a labelled navigation landmark.
 
 **Skip to main content**, the first Tab stop on every page (it stays hidden until focused), moves focus to the page content. *Changed on 29 October 2026:* it used to open the Not Found page instead, and its white text now sits on a darker blue that reaches the 4.5:1 contrast minimum.
 
-### 2. Search overlay (Ctrl+K)
+### 2. Search field (Ctrl+K)
 
-![Search overlay](02-search-overlay.png)
+![Search field with results](02-search-overlay.png)
 
-Opens over the page with suggestions (syllabi, courses, courseware items, monitoring pages, class lists). Type to filter; **Esc** or **×** closes it.
+The persistent search field finds authorized page and Settings destinations, including syllabi, courses, courseware items, monitoring pages and class lists. Press **Enter** to open the first match; **Ctrl+K** focuses the field. **Escape** clears the transient query while leaving the search field in place. Search text is not stored.
 
 ### 3. Keyboard Shortcuts in Settings (?)
 
@@ -34,17 +34,17 @@ Opens over the page with suggestions (syllabi, courses, courseware items, monito
 
 **Settings → Keyboard Shortcuts** lists search, Pulse focus, opening this tab, Escape and Tab navigation. **Planned shortcuts** separates the unconnected navigation chords and export/save/undo bindings. Press **?** outside a form control to open this tab.
 
-### 4. Language menu
+### 4. Language setting
 
-![Language menu](04-language-menu.png)
+![Language setting](04-language-menu.png)
 
-Switches interface text between **English** and **Filipino**.
+In **Settings → Appearance**, switches interface text between **English** and **Filipino**. The top bar has no duplicate language control.
 
 ### 5. Notifications dropdown
 
 ![Notifications dropdown](05-notifications-dropdown.png)
 
-The three most recent notices for the role (warnings in amber, information in blue; read items are dimmed). **View All** opens the Notifications page.
+The three most recent notices for the role (warnings in amber, information in blue; read items are dimmed). Category switches in Settings filter this list and the Notifications page while preserving read state. Email and weekly digest are unavailable until a delivery service is connected. **View All** opens the Notifications page.
 
 *Changed in v0.4.0:* the dropdown, the badge and the Notifications page read one shared list, so the badge always equals the page's *Unread* count, and **Mark All Read** clears the badge (it previously showed a fixed “3”).
 
@@ -71,7 +71,7 @@ Other roles cannot switch. The [second-admin captures](../07-system-admin/README
 
 ![Notifications page](08-notifications-page.png)
 
-Filter tabs (**All**, **Unread (n)** and one tab per category such as *Courseware*, *Unopened Material*, *Missing Assessment*, *Syllabus Status*). Unread notices have a blue background and dot; click one to mark it read, or use **Mark All Read**.
+Filter tabs (**All**, **Unread (n)** and one tab per category such as *Courseware*, *Unopened Material*, *Missing Assessment*, *Syllabus Status*). Unread notices have a blue background and dot; click one to mark it read, or use **Mark All Read**. Settings category switches apply to both the dropdown and page without clearing read state. Links open the authorized course item. Account notices retain authorized read receipts; current-record reminders use device read state.
 
 ### 9. Help & Support in Settings
 
@@ -84,8 +84,8 @@ Filter tabs (**All**, **Unread (n)** and one tab per category such as *Coursewar
 | Tab | Screenshot | What it holds |
 | --- | --- | --- |
 | Account | ![Settings · Account](10-settings-account.png) | Full name, email (not shown for the admin account), department, role (read-only) and password (disabled in preview mode); **Save Changes** |
-| Appearance | ![Settings · Appearance](11-settings-appearance.png) | **Dark Mode** switch and **Font Size** (Small, Medium, Large) |
-| Notifications | ![Settings · Notifications](12-settings-notifications.png) | Device-only preferences for email, weekly digest and syllabus, courseware and performance alerts (the banner states that email delivery is not connected) |
+| Appearance | ![Settings · Appearance](11-settings-appearance.png) | **Dark Mode**, **Font Size** (Small, Medium, Large) and **Language** |
+| Notifications | ![Settings · Notifications](12-settings-notifications.png) | In-app category switches apply to the notification dropdown and page. Email and weekly digest remain unavailable while delivery is not connected. |
 | AI & Knowledge | ![Settings · AI & Knowledge](13-settings-ai-and-knowledge.png) | **New in v0.4.0** — see below |
 | Data & Privacy | ![Settings · Data & Privacy](14-settings-data-and-privacy.png) | **Export My Data**, **Export workspace backup**, **Refresh workspace and records**, conditional save recovery and the account-deletion policy |
 | Help & Support | Image 9 above | Getting started, contacts and frequently asked questions |
@@ -108,7 +108,7 @@ The former **Knowledge library** upload and indexed-document panel is removed fr
 
 ![Dark mode](15-dark-mode.png)
 
-The whole interface switches to a dark palette (top-bar moon button or Settings → Appearance). A *Theme updated* toast confirms the change.
+The whole interface switches to a dark palette from **Settings → Appearance**. A *Theme updated* toast confirms the change.
 
 *Changed in v0.4.0:* the dashboard's *Getting Started* card now has a dark background in dark mode; before, its heading was white text on a white card.
 
@@ -124,7 +124,7 @@ The mascot sits bottom-right on every page. Its eyes follow the pointer. **Click
 
 ![Pulse panel](17-pulse-panel.png)
 
-The header contains **Pulse**, **Pulse options** and **Close Pulse**. The empty conversation asks **What would you like help with?**. Open **Pulse options** for new conversation, history/memory, page or selected-component guidance, workspace buddies and AI settings. Generated syllabus edits go directly into validated draft fields, with optional Review changes and separate Save as Drafted. File imports, roster and courseware actions retain their review/confirmation controls. Dragging the avatar, the hover help badge and **Alt+P** still select a component.
+The header contains **Pulse**, **Pulse options** and **Close Pulse**. At desktop widths, the expanded panel fills a full-height right rail and the top bar narrows into the remaining workspace. Tablets and phones keep the bottom-panel layout. The empty conversation asks **What would you like help with?**. Open **Pulse options** for new conversation, history/memory, page or selected-component guidance, workspace buddies and AI settings. Generated syllabus edits go directly into validated draft fields, with optional Review changes and separate Save as Drafted. File imports, roster and courseware actions retain their review/confirmation controls. Dragging the avatar, the hover help badge and **Alt+P** still select a component.
 
 
 ### 18. “Ask Pulse about this” hover badge
@@ -154,7 +154,7 @@ Page-specific views use the tabs inside the page, with no duplicate left sidebar
 
 ## Page, view and dialog transitions, 28 October 2026
 
-Moving between top-bar sections fades the new page in as it rises slightly into place. Moving within a section (another page tab or editor item) keeps the page's state. When a page tab swaps its view, the new view fades in the same way. Dialogs rise in while the backdrop fades in its tint and blur; on phones, full-screen dialogs slide up like a sheet. The top-bar dropdowns (**Language**, **Notifications**, account menu) open from their button, and the search overlay opens from the top centre. These are entrance effects only: every screenshot in this walkthrough shows the settled screen, which is unchanged. With *reduce motion* turned on in the operating system they are switched off (NFR-ACC-04).
+Moving between top-bar sections fades the new page in as it rises slightly into place. Moving within a section (another page tab or editor item) keeps the page's state. When a page tab swaps its view, the new view fades in the same way. Dialogs rise in while the backdrop fades in its tint and blur; on phones, full-screen dialogs slide up like a sheet. Notifications and account dropdowns open from their buttons, and search results appear below the persistent search field. These are entrance effects only: every screenshot in this walkthrough shows the settled screen, which is unchanged. With *reduce motion* turned on in the operating system they are switched off (NFR-ACC-04).
 
 ## Account notices and solid dark surfaces, 28 October 2026
 
@@ -162,7 +162,7 @@ Authenticated notifications now derive from authorized records instead of an emp
 
 ## Account notices and current theme
 
-The [current account screenshots](../09-restored-role-pages/README.md) supplement the preview scenes above. Academic publication, marking, appeal, correction and instructor reminder notices and read receipts persist to the recipient account; future releases remain hidden. Current-record reminders additionally keep device read state. In-app delivery is implemented; email/push delivery is not. Mark-read failures remain visible. Feedback uses unique toast IDs, including when multiple saves complete together.
+The [current account screenshots](../09-restored-role-pages/README.md) supplement the preview scenes above. Academic publication, marking, appeal, correction and instructor reminder notices and read receipts persist to the recipient account; future releases remain hidden. Account-scoped category switches apply to both in-app surfaces without clearing read state. Academic notices retain authorized account read receipts; current-record reminders additionally keep device read state. In-app delivery is implemented; email/push delivery is not. Mark-read failures remain visible. Feedback uses unique toast IDs, including when multiple saves complete together.
 
 Signed-in charts, dialogs and page surfaces use the existing solid dark palette. Page tabs and desktop/mobile route access remain without duplicate left navigation.
 

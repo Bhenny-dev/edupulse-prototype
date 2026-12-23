@@ -119,9 +119,8 @@ test('invalid drop returns to the dock and reduced motion disables cursor animat
 })
 
 test('the dock clears controls after layout changes and its launcher still opens Pulse', async ({ page }) => {
-  const control = page.locator('.app-topbar button[title="Dark mode"], .app-topbar button[title="Light mode"]').first()
+  const control = page.getByRole('textbox', { name: 'Search pages and settings', exact: true })
   await expect(control).toBeVisible()
-  const previousTitle = await control.getAttribute('title')
   const box = (await control.boundingBox())!
   const x = box.x + box.width / 2, y = box.y + box.height / 2
   const mascot = page.getByRole('button', { name: 'Open Pulse assistant' })
@@ -137,7 +136,7 @@ test('the dock clears controls after layout changes and its launcher still opens
     return !target || !dock || target.x + target.width <= dock.x || target.x >= dock.x + dock.width || target.y + target.height <= dock.y || target.y >= dock.y + dock.height
   }).toBe(true)
   await control.click()
-  await expect(control).toHaveAttribute('title', previousTitle === 'Dark mode' ? 'Light mode' : 'Dark mode')
+  await expect(control).toBeFocused()
   await mascot.click()
   await expect(page.getByRole('dialog', { name: 'Pulse', exact: true })).toBeVisible()
 })
