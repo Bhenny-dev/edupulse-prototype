@@ -20,7 +20,7 @@ The scan also rechecked [Mistral's API usage rules](https://docs.mistral.ai/admi
 
 ## Deployment
 
-Production migration and deployment remain pending. A later cleanup freed storage, and the completed `npm run verify` passed its docs, lint, typecheck, native tests, production build and deployment checks. The current browser-gate status is recorded below and supersedes the preliminary storage-blocked statements above.
+The production database migrations and code push are complete. The Vercel production deployment and Ready verification remain pending. The completed `npm run verify` passed its docs, lint, typecheck, native tests, production build and deployment checks.
 
 ## Follow-up release-gate validation — 25 December 2026
 
@@ -28,5 +28,12 @@ Production migration and deployment remain pending. A later cleanup freed storag
 - Initial complete `npm run test:browser`: **980 passed, 14 skipped, 4 failed** across 998 cases. The provider/model chip test expected Gemini 3.5 Flash-Lite, while its current synthetic provider catalog and model lifecycle select Gemini 3.8 Flash. The desktop and mobile flat-icon test and the desktop delivered-assessment test hit a temporary Vite dynamic-import/server interruption.
 - Corrected the provider chip regression to assert the current Gemini 3.8 Flash free-tier entry in `tests/browser/pulse-sessions.spec.ts`.
 - Focused follow-up command `npm run test:browser -- --project=desktop --project=mobile --grep "student Stream submits choice|associate_dean pages use flat icons|provider and model chip switches"`: **6 passed**. This reran the assessment, flat-icon and provider chip scenarios on both projects with a fresh temporary data store.
-- Complete `npm run test:browser` rerun after the assertion correction: **984 passed, 14 skipped, 0 failed** across 998 desktop and mobile cases. The 14 cases were skipped by configured project/test markers. Nonfatal GSAP missing-target and THREE extension warnings appeared; one React list-key warning appeared in Pulse. No production migration, push or deployment is claimed by these local checks.
+- Complete `npm run test:browser` rerun after the assertion correction: **984 passed, 14 skipped, 0 failed** across 998 desktop and mobile cases. The 14 cases were skipped by configured project/test markers. Nonfatal GSAP missing-target and THREE extension warnings appeared; one React list-key warning appeared in Pulse. The four production database migrations and code push are recorded below; Vercel deployment and Ready verification remain pending.
 - Provider model catalogs and generation replies in these browser fixtures are synthetic. They do not verify live provider key access, account eligibility, quota, or generated-response quality.
+## Production database migration ? 25 December 2026
+
+- Review checkout: clean detached worktree at pushed `main` commit `961a9f2a`.
+- `supabase db push --linked --dry-run`: reported exactly four pending migrations, matching the four files added by that commit; no unrelated migration was listed.
+- `supabase db push --linked --yes`: applied all four migrations successfully.
+- The reviewed migrations extend the saved-provider constraint. No provider credential or academic record was changed by these migrations.
+- Vercel production deployment and Ready verification remain pending.

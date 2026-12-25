@@ -1,5 +1,16 @@
 # Supabase configuration
 
+## Hosted provider access migrations ? 25 December 2026
+
+The clean review worktree at pushed `main` commit `961a9f2a` (`edupulse-prototype` repository) was used for the linked database review. `supabase db push --linked --dry-run` reported exactly these four migrations, matching the four migration files added by the reviewed commit:
+
+- `20261223090000_sambanova_cloudflare_cohere_providers.sql`
+- `20261224100000_cerebras_provider.sql`
+- `20261224110000_publicai_provider.sql`
+- `20261224120000_nvidia_nim_provider.sql`
+
+After confirming the review worktree was clean and the pending list matched the committed files exactly, `supabase db push --linked --yes` applied all four successfully. These schema-only changes expand the provider constraint; they did not write provider credentials or academic records. Provider account eligibility and live generation remain unverified by synthetic browser fixtures. The matching Vercel production deployment and Ready check are recorded separately in [`vercel.md`](vercel.md).
+
 ## On-device inference retirement — 12 December 2026
 
 EduPulse no longer runs OCR, embedding or semantic-reranking models. Searchable document text is extracted deterministically, and active private-source search uses PostgreSQL full-text/keyword matching. Older migrations, nullable embedding columns, the vector extension and historical rows remain documented for compatibility; this application does not produce, refresh or query those vectors. The forward `20261213065108_retire_ollama_provider.sql` migration retires saved Ollama credentials/provider values and legacy vector-search RPCs, not retained source/vector records. It was applied after the full linked dry-run list matched the single migration in pushed commit `bf5fe664`.
