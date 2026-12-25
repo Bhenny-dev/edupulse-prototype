@@ -46,6 +46,12 @@ When the hosted provider is not connected, the generation form shows how to reco
 
 ![Hosted-provider setup message in the generation form](09-generation-recovery.png)
 
+If a listed model is unavailable to the saved account, courseware keeps the page open and retains any completed drafts. **Set up Pulse AI** returns to AI settings, where you can refresh the model list or use **Test selected model** before retrying generation.
+
+This model-access error is a controlled browser response; it demonstrates recovery and retained state, not a live provider request.
+
+![Model-access failure with a route to AI settings](10-model-access-recovery.png)
+
 The item editor keeps its complete section text visible while reviewing. The assessment editor keeps topic, response type, options and explanations available above its draft checks; written responses are not automatically graded.
 
 ![Synthetic material section growing with its text](07-edit-material-growing-field.png)

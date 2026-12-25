@@ -2,7 +2,7 @@
 
 Enforcement resumed on 3 December 2026. Freshness is measured from the restart date. Existing screenshots and guides remain subject to link, route and image integrity checks.
 
-Before changing a main flow, open the [required workflow register](WORKFLOW-REGISTER.md), read its linked manual and decision record, and check its regression coverage. Every flow change updates the affected register entry and the linked guides in the same commit. The register is the starting point for later changes and incident fixes.
+Before inspecting implementation details or changing a main flow, read the full root [decisions.md](../decisions.md), then open the [required workflow register](WORKFLOW-REGISTER.md), read its linked manual and decision record, and check its regression coverage. Update `decisions.md` after every repository edit in the same change set, including documentation-only and test-only edits. Every flow change also updates the affected register entry and the linked guides in the same commit. The register is the starting point for later changes and incident fixes.
 
 **Every change to a feature updates its screenshots and documentation in the same commit.** That means:
 * **Replace** screenshots that no longer match the screen.
@@ -18,6 +18,7 @@ This rule was set by the project owner on 2026-10-04 and applies to every contri
 
 | Change | Update in the same commit |
 | --- | --- |
+| Any repository edit | Update the root [`decisions.md`](../decisions.md) with the decision, reason, downstream egress, compatibility and verification; if no decision changes, say so and identify the existing contract followed. |
 | A page, tab, modal, popover, component, label, text or style that users see | Recapture the affected scenes. Edit the matching section of `system-walkthrough/<role>/README.md` and every `system-manual/<task>/README.md` step that shows it. |
 | A new page, route, tab or flow | Add capture scenes (`walkthrough.spec.ts` for screens, `manual.spec.ts` or `capture.spec.ts` for task steps) and the guide sections that describe them. Every route must be captured or listed with a reason in [`doc-map.json`](doc-map.json). |
 | A removed screen or control | Remove its scene, its PNG and its guide section; renumber the guide text if needed. |
@@ -46,9 +47,9 @@ Describe them in text, and list any manual screenshots in `backend-system/`.
 
 | Where | What runs | Blocks |
 | --- | --- | --- |
-| Every commit | `.githooks/commit-msg` → `scripts/docs-check.mjs --commit`. Installed by `npm install` (`prepare`) or `npm run hooks:install`. | A commit whose staged code changes have no matching documentation change under [`doc-map.json`](doc-map.json), and any integrity failure |
-| Release gate | `npm run verify` begins with `npm run docs:check`: integrity, route coverage and freshness | A release whose documentation is older than its code |
-| GitHub Actions | `docs-check.mjs --range <before>..<after>` | A push or pull request that changes code without its documentation |
+| Every commit | `.githooks/commit-msg` → `scripts/docs-check.mjs --commit`. Installed by `npm install` (`prepare`) or `npm run hooks:install`. | A staged change without `decisions.md`, a code change without matching documentation under [`doc-map.json`](doc-map.json), and any integrity failure |
+| Release gate | `npm run verify` begins with `npm run docs:check`: decision memory, integrity, route coverage and freshness | A release with no matching decision entry or documentation older than its code |
+| GitHub Actions | `docs-check.mjs --range <before>..<after>` | A push or pull request that changes repository files without its decision memory or changes code without matching documentation |
 | Vercel builds | Skipped. The root `.vercelignore` keeps documentation out of the upload, so the gates above must pass before pushing. | — |
 
 What the check verifies:
@@ -132,6 +133,8 @@ Bounded-load captures include `tests/bounded-loads-ui.ts` in source provenance. 
 Citation-repair captures include `tests/citation-repair-fixture.ts` in the source digest. Controlled archive replies exercise the real legacy-continuation read model, catalog-only display and formatted review. They do not claim a live catalog response or complete-book access. Native persistence tests, the original owner PDF import and a separately recorded live keyless lookup/intake establish those narrower results.
 
 The instructor-update sharing scenes now exercise the registered-account dropdown, separate draft/approved adoption, explicit acknowledgment, and saved suspension before deletion. Recipient selection and acknowledgment are not reload hints. Controlled UI replies demonstrate interaction; native SQL and the rolled-back hosted canary separately validate source checks, atomic adoption, idempotency and deletion constraints.
+
+The account-save layout regression seeds a saved draft because account workspaces correctly reject samples; the sharing regression waits for the opening screen to settle before checking its reload-restored approval dialog. These are test-fixture and timing corrections, with no change to the visible instructor workflow.
 
 Student-learning captures include `tests/student-learning-ui.ts` in the source digest. They use fictional student/support transports and controlled practice generation replies; they exercise the production course cards, readers, practice history and reload flow without claiming paid inference or hosted sign-in. The capture style fixes topbar/support-banner positioning in full-page artifacts. Database/RLS tests and labelled hosted activity evidence are reported separately.
 

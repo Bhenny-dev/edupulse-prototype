@@ -13,18 +13,18 @@ export async function outlineCoursewareUI(page:Page) {
   }})
   fixture.records.courses[0].syllabus_id = syllabus.id
   const requests:{key:string;topics:string[]}[]=[],prompts:{topics:string[];generationStep:string}[]=[]
-  let failure='',held='',release=()=>{}
+  let failure='',failureCode='INVALID_GENERATION',held='',release=()=>{}
   let gate=Promise.resolve()
   await page.route('**/api/ai?action=health',route=>route.fulfill({json:{ready:true,provider:'Controlled instructional fixture',model:'Original sample teaching text',database:{ready:true,kind:'synthetic'},identity:{mode:'account',role:'instructor'}}}))
   await page.route('**/api/ai?action=courseware',async route=>{
     const input=courseInput.parse(route.request().postDataJSON());requests.push({key:input.stepKey||'',topics:input.topics})
     if(input.stepKey===held)await gate
-    if(input.stepKey===failure)return route.fulfill({status:502,json:{error:{code:'INVALID_GENERATION',message:'This part did not pass the draft checks. Saved parts and existing courseware are preserved. Resume to retry this part.'}}})
+    if(input.stepKey===failure)return route.fulfill({status:failureCode==='MODEL_NOT_AVAILABLE'?400:502,json:{error:{code:failureCode,message:failureCode==='MODEL_NOT_AVAILABLE'?'The selected model is unavailable for this account. Refresh models, choose another model and test it.':'This part did not pass the draft checks. Saved parts and existing courseware are preserved. Resume to retry this part.'}}})
     const result=await draftCoursewareStep(input,AbortSignal.timeout(10000),{provider:'Controlled instructional fixture',model:'Original sample teaching text',search:async()=>({evidence:[]}),generate:async(_system,prompt)=>{
       const part=JSON.parse(prompt);prompts.push(part)
       return JSON.stringify(part.generationStep==='activity'?{activity:loopDiscussion}:{material:loopMaterialFor(part.topics)})
     }})
     return route.fulfill({json:result})
   })
-  return {...fixture,requests,prompts,syllabus,id,quizId,failStep:(key:string)=>{failure=key},holdStep:(key:string)=>{held=key;gate=new Promise<void>(resolve=>{release=resolve})},releaseStep:()=>{held='';release()}}
+  return {...fixture,requests,prompts,syllabus,id,quizId,failStep:(key:string,code='INVALID_GENERATION')=>{failure=key;failureCode=code},holdStep:(key:string)=>{held=key;gate=new Promise<void>(resolve=>{release=resolve})},releaseStep:()=>{held='';release()}}
 }

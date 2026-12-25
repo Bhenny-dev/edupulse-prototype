@@ -1,8 +1,12 @@
 # EduPulse: instructions for coding agents
 
+## Required decisions memory
+
+Before inspecting implementation details, planning, editing or releasing, read the full root [decisions.md](decisions.md) and the affected workflow records. Update `decisions.md` in the same change set after every repository edit, including code, schema, configuration, tests, documentation, build and deployment changes. Record downstream effects and verification; when an edit follows an existing decision without changing it, record that explicitly. The decision log does not replace feature manuals, the workflow register, approved ADRs or release evidence. `npm run check:decision-log` and `npm run docs:check` enforce the update rule. Do not bypass either check or the commit hook.
+
 ## Required workflow register
 
-Before planning, coding or releasing a feature, read [feature-documentation/WORKFLOW-REGISTER.md](feature-documentation/WORKFLOW-REGISTER.md). Open the linked manual, decision record and regression scenario for the affected workflow. Update the register in the same commit whenever the flow, ownership, persistence rules or verification changes. Record a recurring failure and its regression coverage in the affected row so future changes can find the fix.
+After reading `decisions.md`, and before planning, coding or releasing a feature, read [feature-documentation/WORKFLOW-REGISTER.md](feature-documentation/WORKFLOW-REGISTER.md). Open the linked manual, decision record and regression scenario for the affected workflow. Update the register in the same commit whenever the flow, ownership, persistence rules or verification changes. Record a recurring failure and its regression coverage in the affected row so future changes can find the fix.
 
 ## Strict requirement: documentation changes with every feature change
 

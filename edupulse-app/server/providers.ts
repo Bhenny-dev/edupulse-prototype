@@ -14,13 +14,17 @@ const OPENAI_COMPATIBLE: Record<string, string> = {
   openrouter: 'https://openrouter.ai/api/v1/chat/completions',
   huggingface: 'https://router.huggingface.co/v1/chat/completions',
   deepseek: 'https://api.deepseek.com/chat/completions',
-  hermes: `${NOUS_API}/chat/completions`,
+  sambanova: 'https://api.sambanova.ai/v1/chat/completions',
+  hermes: NOUS_API + '/chat/completions',
+  cerebras: 'https://api.cerebras.ai/v1/chat/completions',
+  publicai: 'https://api.publicai.co/v1/chat/completions',
+  nvidia: 'https://integrate.api.nvidia.com/v1/chat/completions',
 }
 
 export async function providerHealth(connection?: Connection) {
   if (connection) {
     try {
-      const models = await discoverModels(connection.provider, connection.apiKey, undefined, undefined, connection.workspaceId)
+      const models = await discoverModels(connection.provider, connection.apiKey, undefined, undefined, connection.workspaceId, connection.cloudflareAccountId)
       const ready = models.some(m => m.id === connection.model || m.id === `${connection.model}:latest`)
       return { provider: connection.provider, model: connection.model, ready, message: ready ? connection.testedAt ? 'The selected hosted model answered a generation request. Provider limits can still change; retest if a prompt fails.' : 'Credential saved and model listed. Generation has not been tested. Use Test selected model to check inference access and quota.' : connection.model ? 'The selected model is no longer available. Choose another model in Settings.' : 'Credential saved. Choose a model or use Refresh models to finish setup.' }
     } catch (error) { return { provider: connection.provider, model: connection.model, ready: false, message: error instanceof ApiError ? error.message : 'The provider could not be reached. Check the connection in Settings.' } }
@@ -40,11 +44,14 @@ export async function providerHealth(connection?: Connection) {
 export async function invokeModel(system: string, prompt: string, signal: AbortSignal, json = false, connection = serverConnection(), testBudget?: number): Promise<string> {
   if (!connection) throw new ApiError(503, 'MODEL_UNAVAILABLE', 'Connect a hosted provider in AI settings before generating content.')
   if (!connection.model) throw new ApiError(400, 'MODEL_SELECTION_REQUIRED', 'Your credential is saved. Choose an available model in AI & Knowledge before sending a prompt.')
-  if (OPENAI_COMPATIBLE[connection.provider] || connection.provider === 'anthropic') {
+  if (OPENAI_COMPATIBLE[connection.provider] || connection.provider === 'anthropic' || connection.provider === 'cloudflare' || connection.provider === 'cohere') {
     const anthropic = connection.provider === 'anthropic'
+    const cohere = connection.provider === 'cohere'
+    const publicai = connection.provider === 'publicai'
+    const nvidia = connection.provider === 'nvidia'
     const responses = connection.provider === 'openai' && !/^(?:gpt-(?:3\.5|4(?:\.|o|-|$))|chatgpt-4o)/.test(connection.model)
-    const endpoint = anthropic ? 'https://api.anthropic.com/v1/messages' : responses ? 'https://api.openai.com/v1/responses' : OPENAI_COMPATIBLE[connection.provider]!
-    const headers: Record<string, string> = { 'Content-Type': 'application/json', ...(anthropic ? { 'x-api-key': connection.apiKey!, 'anthropic-version': '2023-06-01' } : { Authorization: `Bearer ${connection.apiKey}` }), ...(connection.provider === 'openrouter' ? { 'X-Title': 'EduPulse' } : {}) }
+    const endpoint = anthropic ? 'https://api.anthropic.com/v1/messages' : cohere ? 'https://api.cohere.com/v2/chat' : connection.provider === 'cloudflare' ? `https://api.cloudflare.com/client/v4/accounts/${connection.cloudflareAccountId}/ai/v1/chat/completions` : responses ? 'https://api.openai.com/v1/responses' : OPENAI_COMPATIBLE[connection.provider]!
+    const headers: Record<string, string> = { 'Content-Type': 'application/json', ...(nvidia ? { Accept: 'application/json' } : {}), ...(anthropic ? { 'x-api-key': connection.apiKey!, 'anthropic-version': '2023-06-01' } : { Authorization: `Bearer ${connection.apiKey}` }), ...(connection.provider === 'openrouter' ? { 'X-Title': 'EduPulse' } : {}), ...(publicai ? { 'User-Agent': 'EduPulse/1.0' } : {}) }
     if (anthropic && connection.workspaceId) headers['anthropic-workspace-id'] = connection.workspaceId
     // Budgets are for the visible answer. A reasoning model's thinking comes out of the same limit, so
     // it gets an allowance on top (server/reasoning.ts). Anthropic and legacy OpenAI chat models only
@@ -55,15 +62,32 @@ export async function invokeModel(system: string, prompt: string, signal: AbortS
     // off and a low temperature. Its JSON mode needs the word "json" in the request. The Portal reasons
     // only for some models and takes no reasoning field here, so those get the allowance as extra headroom.
     const deepseek = connection.provider === 'deepseek'
-    const instructions = deepseek && json && !/json/i.test(`${system}\n${prompt}`) ? `${system}\nAnswer with a single valid JSON object.` : system
+    const instructions = (publicai || nvidia) && json ? `${system}\nReturn one valid JSON object only, with no Markdown fences or surrounding text.` : deepseek && json && !/json/i.test(`${system}\n${prompt}`) ? `${system}\nAnswer with a single valid JSON object.` : system
     const body = anthropic
       ? { model: connection.model, system, messages: [{ role: 'user', content: prompt }], max_tokens: visible }
+      : cohere ? { model: connection.model, messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }], max_tokens: visible + allowance, ...(json && /^command-(?:r(?:-plus)?|a(?:-plus)?)-/i.test(connection.model) ? { response_format: { type: 'json_object' } } : {}) }
       : responses ? { model: connection.model, instructions: system, input: [{ role: 'user', content: [{ type: 'input_text', text: prompt }] }], max_output_tokens: visible + allowance, store: false, ...(json ? { text: { format: { type: 'json_object' } } } : {}) }
-      : { model: connection.model, messages: [{ role: 'system', content: instructions }, { role: 'user', content: prompt }], ...(reasoning ? openRouterOutput(reasoning, visible) : { max_tokens: connection.provider === 'hermes' ? visible + allowance : visible }), ...(json ? { response_format: { type: 'json_object' } } : {}), ...(deepseek ? { thinking: { type: 'disabled' }, ...(json ? { temperature: 0.2 } : {}) } : {}) }
+      : { model: connection.model, messages: [{ role: 'system', content: instructions }, { role: 'user', content: prompt }], ...(reasoning ? openRouterOutput(reasoning, visible) : connection.provider === 'hermes' || publicai || nvidia ? { max_tokens: visible + allowance } : connection.provider === 'cerebras' ? { max_completion_tokens: visible + allowance } : { max_tokens: visible }), ...(json && !publicai && !nvidia ? { response_format: { type: 'json_object' } } : {}), ...(nvidia ? { stream: false } : {}), ...(deepseek ? { thinking: { type: 'disabled' }, ...(json ? { temperature: 0.2 } : {}) } : {}) }
     const send = async (payload: object) => {
       let response: Response
       try { response = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(payload), signal, redirect: 'error' }) }
       catch (error) { throw transportFailure(error, signal, connection.provider) }
+      if (connection.provider === 'nvidia' && response.status === 202) {
+        let accepted: { requestId?: string; request_id?: string }
+        try { accepted = await response.json() as { requestId?: string; request_id?: string } } catch { accepted = {} }
+        const requestId = accepted.requestId || accepted.request_id || response.headers.get('NVCF-REQID') || ''
+        if (!requestId || requestId.length > 36) throw new ApiError(502, 'PROVIDER_UNAVAILABLE', 'NVIDIA accepted this request but did not return a usable status ID. Retry the selected model test or choose another model.')
+        for (let attempt = 0; attempt < 60; attempt++) {
+          await waitForNvidiaPoll(signal)
+          let polled: Response
+          try { polled = await fetch(`https://integrate.api.nvidia.com/v1/status/${encodeURIComponent(requestId)}`, { method: 'GET', headers: { Authorization: `Bearer ${connection.apiKey}`, Accept: 'application/json' }, signal, redirect: 'error' }) }
+          catch (error) { throw transportFailure(error, signal, connection.provider) }
+          if (polled.status === 202) continue
+          if (!polled.ok) throw await modelResponseError(polled, connection.model, connection.provider)
+          return polled.json()
+        }
+        throw new ApiError(504, 'PROVIDER_UNAVAILABLE', 'NVIDIA accepted this request, but the model did not finish within the waiting window. Try again later or select another model.')
+      }
       if (!response.ok) throw await modelResponseError(response, connection.model, connection.provider)
       return response.json()
     }
@@ -77,8 +101,8 @@ export async function invokeModel(system: string, prompt: string, signal: AbortS
       try { result = await send({ ...body, max_tokens: visible, reasoning: { effort: 'none' } }) }
       catch (error) { throw error instanceof ApiError && error.code === 'MODEL_INCOMPATIBLE' ? reasoningLimit() : error }
     }
-    if (result.status === 'incomplete' || result.choices?.[0]?.finish_reason === 'length' || result.stop_reason === 'max_tokens') throw new ApiError(502, 'INCOMPLETE_RESPONSE', 'The model reached its output limit before completing the response. Nothing was applied; request a smaller section or choose another model.')
-    const text = anthropic ? result.content?.filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('\n') : responses ? responsesText(result) : result.choices?.[0]?.message?.content
+    if (result.status === 'incomplete' || result.choices?.[0]?.finish_reason === 'length' || result.stop_reason === 'max_tokens' || (cohere && result.finish_reason === 'MAX_TOKENS')) throw new ApiError(502, 'INCOMPLETE_RESPONSE', 'The model reached its output limit before completing the response. Nothing was applied; request a smaller section or choose another model.')
+    const text = anthropic ? result.content?.filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('\n') : cohere ? result.message?.content?.filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('\n') : responses ? responsesText(result) : result.choices?.[0]?.message?.content
     if (typeof text !== 'string' || !text.trim()) throw new ApiError(502, 'EMPTY_RESPONSE', 'The model returned no text. Choose a text model or try again.')
     return text.trim()
   }
@@ -90,14 +114,29 @@ export async function invokeModel(system: string, prompt: string, signal: AbortS
   if (!model) throw new ApiError(503, 'MODEL_UNAVAILABLE', 'Generation is unavailable. Connect a supported hosted provider in AI settings.')
   let result
   try { result = await model.invoke([new SystemMessage(system), new HumanMessage(prompt)], { signal }) }
-  catch (error) { throw transportFailure(error, signal, connection.provider) }
+  catch (error) {
+    signal.throwIfAborted()
+    const classified = geminiResponseError(error, connection.model)
+    if (classified) throw classified
+    throw transportFailure(error, signal, connection.provider)
+  }
   const text = typeof result.content === 'string' ? result.content : result.content.filter(b => b.type === 'text').map(b => 'text' in b ? b.text : '').join('\n')
   if (!text.trim()) throw new ApiError(502, 'EMPTY_RESPONSE', 'The model returned an empty response. Try again.')
   return text.trim()
 }
 
+function waitForNvidiaPoll(signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    if (signal.aborted) return reject(signal.reason || new DOMException('The request was aborted.', 'AbortError'))
+    const timer = setTimeout(() => { signal.removeEventListener('abort', abort); resolve() }, 1000)
+    const abort = () => { clearTimeout(timer); reject(signal.reason || new DOMException('The request was aborted.', 'AbortError')) }
+    signal.addEventListener('abort', abort, { once: true })
+  })
+}
+
 type Reply = {
-  status?: string; incomplete_details?: { reason?: string }
+  status?: string; finish_reason?: string; incomplete_details?: { reason?: string }
+  message?: { content?: { type: string; text?: string }[] }
   output?: { type: string; content?: { type: string; text?: string }[] }[]
   choices?: { finish_reason?: string; message?: { content?: string | null } }[]
   usage?: { completion_tokens_details?: { reasoning_tokens?: number }; output_tokens_details?: { reasoning_tokens?: number } }
@@ -127,15 +166,19 @@ export function openRouterPaymentError(limitSource: string, model: string): ApiE
 }
 
 export async function modelResponseError(response: Response, model: string, provider: Connection['provider']): Promise<ApiError> {
-  let code = '', message = '', type = '', limitSource = ''
+  let code = '', message = '', type = '', limitSource = '', cloudflareCode = ''
   try {
     const body = JSON.parse((await response.text()).slice(0, 8192))
     if (typeof body.error?.code === 'string') code = body.error.code
     if (typeof body.error?.message === 'string') message = body.error.message
     if (typeof body.error?.type === 'string') type = body.error.type
     if (typeof body.error?.metadata?.limit_source === 'string') limitSource = body.error.metadata.limit_source
+    if (typeof body.errors?.[0]?.code === 'number' || typeof body.errors?.[0]?.code === 'string') cloudflareCode = String(body.errors[0].code)
   } catch { /* Non-JSON provider errors still have an HTTP category. */ }
   if (provider === 'openrouter' && (response.status === 402 || limitSource === 'openrouter_in_flight_budget')) return openRouterPaymentError(limitSource, model)
+  if (provider === 'cloudflare' && cloudflareCode === '5035') return new ApiError(402, 'PROVIDER_PLAN_REQUIRED', 'Cloudflare requires a Workers Paid plan or prepaid AI Gateway credits for this model. Choose a model marked Daily free allocation or check Cloudflare billing.')
+  if (provider === 'cloudflare' && cloudflareCode === '3036') return new ApiError(429, 'PROVIDER_QUOTA', 'Cloudflare’s 10,000-neuron daily allocation has been used. It resets at 00:00 UTC; wait for the reset or check your Workers AI plan.')
+  if (provider === 'cloudflare' && response.status === 403) return new ApiError(400, 'PROVIDER_AUTH', 'Cloudflare rejected this token, account ID or model permission. Check that the token has Workers AI access and the account ID is correct.')
   // Anthropic reports an empty API balance as invalid_request_error (HTTP 400),
   // not as a model-format error. Classify it without returning the private body.
   const anthropicError = provider === 'anthropic' ? anthropicRequestError(response.status, message) : undefined
@@ -155,4 +198,21 @@ export function transportFailure(error: unknown, signal: AbortSignal, _provider:
   signal.throwIfAborted()
   if (error instanceof TypeError && /fetch failed/i.test(error.message)) return new ApiError(502, 'PROVIDER_UNAVAILABLE', 'The model provider could not be reached. Check the connection, then try again.')
   return error
+}
+
+/** Google returns structured HTTP status fields from its SDK. Map them to the same safe recovery codes as other providers. */
+export function geminiResponseError(error: unknown, model: string): ApiError | undefined {
+  if (!error || typeof error !== 'object') return undefined
+  const failure = error as { status?: unknown; statusCode?: unknown; message?: unknown; code?: unknown }
+  const status = typeof failure.status === 'number' ? failure.status : typeof failure.statusCode === 'number' ? failure.statusCode : undefined
+  const detail = `${typeof failure.code === 'string' ? failure.code : ''} ${typeof failure.message === 'string' ? failure.message : ''}`
+  if (/\bAPI_KEY_INVALID\b|api key (?:is )?not valid|invalid api key/i.test(detail)) return new ApiError(400, 'PROVIDER_AUTH', 'Google rejected this API key. Check its Gemini API access in Google AI Studio, then reconnect or choose another provider.')
+  if (status === 401 || status === 403) return new ApiError(400, 'PROVIDER_AUTH', 'Google rejected this key or its permission to use the selected model. Check Google AI Studio access and reconnect if needed.')
+  if (status === 402) return new ApiError(402, 'PROVIDER_CREDITS', 'The Google AI Studio project needs billing or has no available API credits for this request. Check its provider account and model tier.')
+  if (status === 404 || /\b(?:MODEL_NOT_FOUND|NOT_FOUND)\b/i.test(detail)) return new ApiError(400, 'MODEL_NOT_AVAILABLE', `The selected Gemini model (${model}) is unavailable for this project or API route. Refresh models, choose another model and use Test selected model.`)
+  if (status === 429) return new ApiError(429, 'PROVIDER_QUOTA', 'The Gemini project has reached a model quota or rate limit. Check Google AI Studio limits or try again later.')
+  if (status === 413) return new ApiError(413, 'PROMPT_TOO_LONG', 'This request is larger than the selected Gemini model can read. Use fewer attachments or ask for one section at a time.')
+  if (status === 400 || status === 422) return new ApiError(400, 'MODEL_INCOMPATIBLE', 'Google could not accept this request for the selected Gemini model. Refresh models in AI settings and retry, or choose another model.')
+  if (status !== undefined && status >= 500) return new ApiError(502, 'PROVIDER_UNAVAILABLE', 'Google Gemini could not complete this request. Check the connection, then try again.')
+  return undefined
 }

@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { activePulseZoneElement, describeDrop, describeTarget, REASONS } from './targets'
 
+const visibleViewport = () => ({
+  width: document.documentElement.clientWidth || innerWidth,
+  height: document.documentElement.clientHeight || innerHeight,
+})
+
 export default function usePulseInteraction({ dockRef, role, onTarget, onToggle }) {
   const [dragging, setDragging] = useState(false), [hovered, setHovered] = useState(null), [notice, setNotice] = useState(''), [rejection, setRejection] = useState('')
   const pointer = useRef(null), suppressClick = useRef(0), frame = useRef(0), targetRef = useRef(null), perched = useRef(null), rejectTimer = useRef(0), activeOverlay = useRef(null)
@@ -18,11 +23,11 @@ export default function usePulseInteraction({ dockRef, role, onTarget, onToggle 
     perched.current = element
     const dock = dockRef.current
     if (!dock || !element?.isConnected) return
-    const r = element.getBoundingClientRect(), w = dock.offsetWidth, h = dock.offsetHeight
-    const left = r.right + 10 + w < innerWidth ? r.right + 10 : r.left - w - 10 > 0 ? r.left - w - 10 : Math.max(8, r.right - w - 6)
+    const r = element.getBoundingClientRect(), w = dock.offsetWidth, h = dock.offsetHeight, viewport = visibleViewport()
+    const left = r.right + 10 + w < viewport.width ? r.right + 10 : r.left - w - 10 > 0 ? r.left - w - 10 : Math.max(8, r.right - w - 6)
     dock.classList.add('is-perched')
-    dock.style.left = `${Math.round(Math.max(8, Math.min(innerWidth - w - 8, left)))}px`
-    dock.style.top = `${Math.round(Math.max(8, Math.min(innerHeight - h - 8, r.top - 6)))}px`
+    dock.style.left = `${Math.round(Math.max(8, Math.min(viewport.width - w - 8, left)))}px`
+    dock.style.top = `${Math.round(Math.max(8, Math.min(viewport.height - h - 8, r.top - 6)))}px`
     dock.style.right = 'auto'; dock.style.bottom = 'auto'
   }, [dockRef])
   /** Moves the launcher out of the way when responsive or async content puts a control beneath it. */
@@ -30,6 +35,7 @@ export default function usePulseInteraction({ dockRef, role, onTarget, onToggle 
     const dock = dockRef.current
     if (!dock || pointer.current || (matchMedia('(hover: hover)').matches && dock.matches(':hover')) || !dock.offsetWidth || !dock.offsetHeight) return
     const current = dock.getBoundingClientRect(), width = current.width, height = current.height
+    const viewport = visibleViewport()
     // Controls behind the top modal cannot be reached. Avoiding them can move
     // Pulse over the dialog's own text, so measure only the active surface.
     const overlay = [...document.querySelectorAll('.overlay-backdrop')].at(-1)
@@ -37,10 +43,11 @@ export default function usePulseInteraction({ dockRef, role, onTarget, onToggle 
       .filter(element => !dock.contains(element) && !element.closest('[aria-hidden="true"]'))
       .filter(element => !overlay || element.closest('.overlay-backdrop') === overlay)
       .map(element => ({ element, rect: element.getBoundingClientRect(), style: getComputedStyle(element) }))
-      .filter(({ rect, style }) => rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth && style.display !== 'none' && style.visibility !== 'hidden' && style.pointerEvents !== 'none')
+      .filter(({ rect, style }) => rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < viewport.height && rect.left < viewport.width && style.display !== 'none' && style.visibility !== 'hidden' && style.pointerEvents !== 'none')
     const overlaps = (x, y) => controls.some(({ rect }) => rect.right > x && rect.left < x + width && rect.bottom > y && rect.top < y + height)
-    if (!overlaps(current.left, current.top)) return
-    const maxX = Math.max(8, innerWidth - width - 8), maxY = Math.max(8, innerHeight - height - 8)
+    const outOfBounds = current.left < 8 || current.top < 8 || current.right > viewport.width - 8 || current.bottom > viewport.height - 8
+    if (!outOfBounds && !overlaps(current.left, current.top)) return
+    const maxX = Math.max(8, viewport.width - width - 8), maxY = Math.max(8, viewport.height - height - 8)
     const clamp = (value, max) => Math.max(8, Math.min(max, value))
     const xs = [...new Set([clamp(current.left, maxX), 8, maxX, Math.round((8 + maxX) / 2)])]
     const ys = [...new Set([clamp(current.top, maxY), maxY, 8, ...Array.from({ length: Math.ceil(maxY / (height + 12)) }, (_, index) => Math.max(8, Math.round(maxY - (index + 1) * (height + 12))) )])]
@@ -125,8 +132,9 @@ export default function usePulseInteraction({ dockRef, role, onTarget, onToggle 
         frame.current = requestAnimationFrame(() => {
           const dock = dockRef.current
           if (!dock || !pointer.current) return
-          dock.style.left = `${Math.max(8, Math.min(innerWidth - dock.offsetWidth - 8, x - current.offsetX))}px`
-          dock.style.top = `${Math.max(8, Math.min(innerHeight - dock.offsetHeight - 8, y - current.offsetY))}px`
+          const viewport = visibleViewport()
+          dock.style.left = `${Math.max(8, Math.min(viewport.width - dock.offsetWidth - 8, x - current.offsetX))}px`
+          dock.style.top = `${Math.max(8, Math.min(viewport.height - dock.offsetHeight - 8, y - current.offsetY))}px`
           dock.style.right = 'auto'; dock.style.bottom = 'auto'
           dock.style.setProperty('--drag-tilt', `${Math.max(-12, Math.min(12, (x - current.x) / 15))}deg`)
           // Pulse's own elements under the pointer are skipped; the first page component wins.
@@ -163,7 +171,7 @@ export function FocusSpotlight({ target, dragging = false }) {
   useEffect(() => {
     if (!target?.element) { setRect(null); return }
     let frame = 0
-    const update = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { if (!target.element.isConnected) { setRect(null); return }; const r = target.element.getBoundingClientRect(); setRect({ left: Math.max(4, r.left - 5), top: Math.max(4, r.top - 5), width: Math.min(innerWidth - 8, r.width + 10), height: Math.min(innerHeight - 8, r.height + 10) }) }) }
+    const update = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { if (!target.element.isConnected) { setRect(null); return }; const r = target.element.getBoundingClientRect(), viewport = visibleViewport(), left = Math.max(4, Math.min(viewport.width - 4, r.left - 5)), top = Math.max(4, Math.min(viewport.height - 4, r.top - 5)); setRect({ left, top, width: Math.max(0, Math.min(viewport.width - left - 4, r.width + 10)), height: Math.max(0, Math.min(viewport.height - top - 4, r.height + 10)) }) }) }
     const observer = new ResizeObserver(update); observer.observe(target.element)
     update(); window.addEventListener('scroll', update, true); window.addEventListener('resize', update)
     return () => { observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll', update, true); window.removeEventListener('resize', update) }
@@ -188,5 +196,6 @@ export function DwellHelp({ role, disabled, onTarget }) {
   }, [role, disabled])
   if (!target || disabled || !target.element.isConnected) return null
   const rect = target.element.getBoundingClientRect()
-  return <button data-pulse-ui="dwell" className="pulse-dwell-help" style={{ left: Math.max(8, Math.min(innerWidth - 160, rect.right - 135)), top: Math.max(8, rect.top - 30) }} onClick={() => { onTarget(target); setTarget(null) }}>Ask Pulse about this</button>
+  const viewport = visibleViewport()
+  return <button data-pulse-ui="dwell" className="pulse-dwell-help" style={{ left: Math.max(8, Math.min(viewport.width - 160, rect.right - 135)), top: Math.max(8, Math.min(Math.max(8, viewport.height - 48), rect.top - 30)) }} onClick={() => { onTarget(target); setTarget(null) }}>Ask Pulse about this</button>
 }

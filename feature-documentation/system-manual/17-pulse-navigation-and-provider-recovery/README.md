@@ -2,6 +2,16 @@
 
 These examples use synthetic accounts, records and provider responses. They verify the interface and account-view handoff, not real Google sign-in or successful Anthropic generation.
 
+## Read model price and access status in Pulse
+
+Open the provider/model chip below the composer. Saved connections show whether their selected model has passed a generation test. The model list shows the provider's price or plan hint: for example, Gemini **Free tier**, Groq **Free plan limits**, OpenRouter **Free · capped** or **$0 model price**, Cohere **Free trial · evaluation only**, SambaNova **Free preview · 20 requests/day**, NVIDIA NIM **Free preview · developer testing only**, Cloudflare **Daily free allocation** or **Paid plan required**, Hugging Face **Potential $0 route**, Cerebras **One-time $5 trial credits**, Public AI **paid model rates and one-time $2 starter credit**, or paid API pricing. Cohere trial keys are not for live course delivery; SambaNova's and NVIDIA NIM's free previews are not licensed for production use. Google's Free tier may use prompts and responses to improve its products; check school data policy before sending protected course or student information. Cloudflare's daily allocation is shared across the account except for its model-specific paid-only list. Hugging Face Free accounts currently include $0.10 in monthly Inference Providers credits; a listed $0 route may still route to a paid provider. Cerebras's trial credit is one-time and requires a verified payment method. Public AI's $2 starter credit applies to paid model rates and does not renew. Public AI states that it has no data-processing agreements and advises against sending sensitive data. These labels do not verify your account's access, remaining credits or rate limit.
+
+The selected model shows **Not tested** until **Test selected model** succeeds in Settings. The test sends one real generation request and uses provider quota or credits. A successful test only confirms the model answered for that saved connection then; provider permissions, availability and limits can change. Open **Test access or manage providers** to reach the connection settings. If Pulse or courseware reports a provider/model error, its **AI settings · test model** or **Set up Pulse AI** action opens the same recovery page.
+
+This screenshot uses synthetic connection and catalog responses. It demonstrates labels and state only; it does not verify account access, live cost or provider quality.
+
+![Pulse model pricing hints and untested access state](05-provider-model-picker.png)
+
 ## Open the requested dashboard
 
 The owner System Admin can ask Pulse **open me the instructors dashboard**. Pulse first opens the account picker. Choose a named instructor account. The selected instructor's **Home** opens only after selection succeeds. The account and provider connection stay the same. Ordinary accounts cannot open a different role's dashboard by asking Pulse.

@@ -34,6 +34,8 @@ test('mobile walkthrough', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Instructor', exact: true }).click()
   await expect(page).toHaveURL(/dashboard/)
+  await expect(page.getByText(/Opening the page/)).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
   await shot(page, '02-instructor-dashboard')
   await page.getByRole('button', { name: 'Open menu' }).click()
   await shot(page, '03-navigation-menu')

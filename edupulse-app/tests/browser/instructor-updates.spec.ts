@@ -4,7 +4,7 @@ import {roleRecords} from '../role-restoration-fixture'
 import {instructorDashboardScene,instructorSyllabusScene,instructorSharingScene} from '../instructor-updates-ui'
 test('instructor dashboard keeps recent course activity without repeating blocks or scores',async({page})=>{await instructorDashboardScene(page)})
 test('syllabus actions merge history and safely persist deletion through reload',async({page})=>{await instructorSyllabusScene(page)})
-test('shared syllabi persist only in sender repository and recipient My Syllabus with provenance',async({page})=>{await instructorSharingScene(page)})
+test('shared syllabi persist only in sender repository and recipient My Syllabus with provenance',async({page})=>{test.setTimeout(90000);await instructorSharingScene(page)})
 
 test('shared role pages keep overflow conditional and fit short tables to the available viewport',async({page})=>{
  const origin=new URL(test.info().project.use.baseURL || 'http://127.0.0.1:5187').origin

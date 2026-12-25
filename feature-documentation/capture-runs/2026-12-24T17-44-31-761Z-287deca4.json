@@ -1,0 +1,671 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-24T17-44-31-761Z-287deca4",
+  "startedAt": "2026-12-24T17:44:31.761Z",
+  "finishedAt": "2026-12-24T17:45:57.455Z",
+  "commitSha": "f2742edee6339e7bb6a83afc826fdfc5c6b186ce",
+  "sourceDigest": "5b5216849ed7d61f71e778450f6e369623a53510b0f6cd0676db0e2c9bfcd8b6",
+  "sourceDirty": true,
+  "captureBuildMode": "capture",
+  "builtAt": "2026-12-24T17:37:53.857Z",
+  "sourceUnchangedDuringRun": true,
+  "status": "passed",
+  "counts": {
+    "passed": 20,
+    "failed": 0,
+    "timedOut": 0,
+    "skipped": 0,
+    "interrupted": 0
+  },
+  "selection": {
+    "sceneFilter": null
+  },
+  "selectedSuites": [
+    "edupulse-app/tests/snapshots/academic-population.spec.ts",
+    "edupulse-app/tests/snapshots/account-support-reload.spec.ts",
+    "edupulse-app/tests/snapshots/account-support.spec.ts",
+    "edupulse-app/tests/snapshots/approved-course.spec.ts",
+    "edupulse-app/tests/snapshots/approved-syllabus.spec.ts",
+    "edupulse-app/tests/snapshots/authored-weeks.spec.ts"
+  ],
+  "notSelectedSuites": [
+    "edupulse-app/tests/snapshots/academic-population.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/account-support-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/account-support-reload-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/approved-course.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/approved-syllabus-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/authenticated.spec.ts",
+    "edupulse-app/tests/snapshots/automatic-records.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/automatic-records.spec.ts",
+    "edupulse-app/tests/snapshots/baseline-workflows-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/baseline-workflows.spec.ts",
+    "edupulse-app/tests/snapshots/bounded-loads-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/bounded-loads.spec.ts",
+    "edupulse-app/tests/snapshots/capture.spec.ts",
+    "edupulse-app/tests/snapshots/card-actions.spec.ts",
+    "edupulse-app/tests/snapshots/cit-week-demo.spec.ts",
+    "edupulse-app/tests/snapshots/citation-repair.spec.ts",
+    "edupulse-app/tests/snapshots/class-code-popover.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/class-code-popover.spec.ts",
+    "edupulse-app/tests/snapshots/class-stream.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/class-stream.spec.ts",
+    "edupulse-app/tests/snapshots/classroom-support.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/classroom-support.spec.ts",
+    "edupulse-app/tests/snapshots/component-actions.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/component-actions.spec.ts",
+    "edupulse-app/tests/snapshots/course-seed.spec.ts",
+    "edupulse-app/tests/snapshots/courseware-formatting.spec.ts",
+    "edupulse-app/tests/snapshots/courseware-unified.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/courseware-unified.spec.ts",
+    "edupulse-app/tests/snapshots/dashboard-navigation.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/dashboard-navigation.spec.ts",
+    "edupulse-app/tests/snapshots/dashboard-readonly.spec.ts",
+    "edupulse-app/tests/snapshots/dean-records-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/dean-records.spec.ts",
+    "edupulse-app/tests/snapshots/editable-syllabus-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/editable-syllabus.spec.ts",
+    "edupulse-app/tests/snapshots/editor-layout.spec.ts",
+    "edupulse-app/tests/snapshots/flat-icons.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/flat-icons.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-course.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-handover.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-updates-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-updates.spec.ts",
+    "edupulse-app/tests/snapshots/interface-feedback.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/interface-feedback.spec.ts",
+    "edupulse-app/tests/snapshots/load-field-edit-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/load-field-edit.spec.ts",
+    "edupulse-app/tests/snapshots/loading-audit.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/loading-audit.spec.ts",
+    "edupulse-app/tests/snapshots/loading-feedback.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/loading-feedback.spec.ts",
+    "edupulse-app/tests/snapshots/login-icons-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/login-icons.spec.ts",
+    "edupulse-app/tests/snapshots/managed-classes.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/managed-classes.spec.ts",
+    "edupulse-app/tests/snapshots/manual.spec.ts",
+    "edupulse-app/tests/snapshots/monitoring-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/monitoring.spec.ts",
+    "edupulse-app/tests/snapshots/operator-steps.spec.ts",
+    "edupulse-app/tests/snapshots/original-file-downloads.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/original-file-downloads.spec.ts",
+    "edupulse-app/tests/snapshots/outline-courseware.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/outline-courseware.spec.ts",
+    "edupulse-app/tests/snapshots/outline-progress-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/outline-progress.spec.ts",
+    "edupulse-app/tests/snapshots/outline-selector.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/outline-selector.spec.ts",
+    "edupulse-app/tests/snapshots/outline-sources-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/outline-sources.spec.ts",
+    "edupulse-app/tests/snapshots/oversight.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/oversight.spec.ts",
+    "edupulse-app/tests/snapshots/pipeline-progress-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pipeline-progress.spec.ts",
+    "edupulse-app/tests/snapshots/provider-connection.spec.ts",
+    "edupulse-app/tests/snapshots/provider-status.spec.ts",
+    "edupulse-app/tests/snapshots/public-pulse-search-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/public-pulse-search.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-conversation.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-drafting.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-navigation.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-navigation.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-no-audio.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-no-audio.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-official-documents-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-official-documents.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-source-context.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-source-context.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-source.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-tools.spec.ts",
+    "edupulse-app/tests/snapshots/radar-progress-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/radar-progress.spec.ts",
+    "edupulse-app/tests/snapshots/reference-intake-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/reference-intake.spec.ts",
+    "edupulse-app/tests/snapshots/retained-catalog.spec.ts",
+    "edupulse-app/tests/snapshots/retained-sources-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/retained-sources.spec.ts",
+    "edupulse-app/tests/snapshots/role-monitoring.spec.ts",
+    "edupulse-app/tests/snapshots/role-restoration-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/role-restoration.spec.ts",
+    "edupulse-app/tests/snapshots/second-admin-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/second-admin.spec.ts",
+    "edupulse-app/tests/snapshots/staff-registration-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/staff-registration.spec.ts",
+    "edupulse-app/tests/snapshots/student-directory.spec.ts",
+    "edupulse-app/tests/snapshots/student-learning-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/student-learning.spec.ts",
+    "edupulse-app/tests/snapshots/syllabus-no-loads.spec.ts",
+    "edupulse-app/tests/snapshots/syllabus-upload.spec.ts",
+    "edupulse-app/tests/snapshots/system-search-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/system-search.spec.ts",
+    "edupulse-app/tests/snapshots/targeted-outline-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/targeted-outline.spec.ts",
+    "edupulse-app/tests/snapshots/teaching-load.spec.ts",
+    "edupulse-app/tests/snapshots/teaching-sets.spec.ts",
+    "edupulse-app/tests/snapshots/walkthrough.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/walkthrough.spec.ts",
+    "edupulse-app/tests/snapshots/workspace-cache.spec.ts",
+    "edupulse-app/tests/snapshots/workspace-office.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/workspace-office.spec.ts",
+    "edupulse-app/tests/snapshots/workspace-recovery.spec.ts"
+  ],
+  "fixtureCategory": "documentation-preview; task suites may use real local input (see individual guides)",
+  "deploymentOrigin": null,
+  "deploymentSha": null,
+  "productionCheckStatus": "not-run",
+  "tests": [
+    {
+      "suite": "edupulse-app/tests/snapshots/academic-population.spec.ts",
+      "title": "populated instructor workspace",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 9210,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/academic-population.spec.ts",
+      "title": "populated student workspace",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 4749,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/account-support-reload.spec.ts",
+      "title": "account support reload: student remains selected on the protected page",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1869,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/account-support-reload.spec.ts",
+      "title": "account support reload: instructor remains selected on the protected page",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1881,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/account-support-reload.spec.ts",
+      "title": "account support reload: dean remains selected on the protected page",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1943,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/account-support-reload.spec.ts",
+      "title": "account support reload: associate_dean remains selected on the protected page",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1942,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/account-support-reload.spec.ts",
+      "title": "account support reload: pending verification and explicit recovery retain the URL",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1516,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/account-support-reload.spec.ts",
+      "title": "account support reload: account popover and pending person selection reopen",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2870,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/account-support.spec.ts",
+      "title": "synthetic account search, filtered selection, student support view and solid dark modal",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 4943,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/account-support.spec.ts",
+      "title": "Admin student Schedule shows the meeting times recorded on its loaded classes",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 3668,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/account-support.spec.ts",
+      "title": "synthetic Pulse account answer, public reference and mixed-language exchange",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1958,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/account-support.spec.ts",
+      "title": "workspace navigation handoff keeps Tab and Escape within the office",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 7447,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/account-support.spec.ts",
+      "title": "Admin management records load and reload for dean",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 5064,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/account-support.spec.ts",
+      "title": "Admin management records load and reload for associate_dean",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 5240,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/approved-course.spec.ts",
+      "title": "approved course outline without repository draft or repeated intake",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1297,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/approved-syllabus.spec.ts",
+      "title": "approved syllabus: assigned course intake and review",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 3301,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/approved-syllabus.spec.ts",
+      "title": "approved syllabus: scaled files and missing-week review",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2209,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/approved-syllabus.spec.ts",
+      "title": "approved syllabus: imported builder identity",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2064,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/authored-weeks.spec.ts",
+      "title": "authored Java packs remain drafts and disclose direct authoring and instructor marking",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "original-authored-content; synthetic-academic-ui-transport; no-hosted-approval-or-activity",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 4250,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/authored-weeks.spec.ts",
+      "title": "authored material fits a phone and retains its reader after reload",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "original-authored-content; synthetic-academic-ui-transport; no-hosted-approval-or-activity",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2877,
+      "problems": []
+    }
+  ],
+  "images": [
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/01-select-account.png",
+      "sha256": "141981c2afa852121bba876b96f0d0e95fe75912df3f6d213faa5baa7d430629",
+      "bytes": 40820
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/02-filtered-account.png",
+      "sha256": "e0b20024d90004062c3be724af95f83582baa66a429ab31e741cdd74f896989a",
+      "bytes": 34370
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/03-selected-student-view.png",
+      "sha256": "dedd9cdb9f0130bc6b4cf34d9638e41402da64f6dd9f560402593ccf623ba92e",
+      "bytes": 213980
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/04-dark-account-picker.png",
+      "sha256": "8c73f1a5925d3c18d267175adee078a4e06d784fa5e63d781cd05f3f7d72bfb5",
+      "bytes": 42703
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/05-authorized-context.png",
+      "sha256": "892274cee5f80379308981f346e1efafdddf5b99a0ef52dd30b3d3af442b8021",
+      "bytes": 49536
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/06-public-reference.png",
+      "sha256": "89489284fd035472e9af61c30d72aa070b8919f506363b20eedf79cc42550fe4",
+      "bytes": 71083
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/07-mixed-language.png",
+      "sha256": "b070b3cbfd0f09de50e92db9330e105d79f3059469aea666bce01c523bac7aed",
+      "bytes": 61247
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/09-office-keyboard-handoff.png",
+      "sha256": "a0105287cdd1ea3505e5e88decf18d2b622412b053991708d55e6acee9685889",
+      "bytes": 461305
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/10-reload-student.png",
+      "sha256": "f13ec2f9a16abb0215cea77e2530ad3a6567a9f551729cfddd12092611f69b10",
+      "bytes": 266620
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/11-reload-instructor.png",
+      "sha256": "886297c9960784a1806a42e094ebe14896bfa0b3224dc14f58a5309ef7b05fdb",
+      "bytes": 241988
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/12-reload-dean.png",
+      "sha256": "4e8cf17da463d693b3399670857ad24ebd0074ad7b82dd0bd03526bc533fede4",
+      "bytes": 233175
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/13-reload-associate_dean.png",
+      "sha256": "1ce12ba0ae03372693efd1c946afbd5c48ccc1e34159c05b934095e4495ac3c7",
+      "bytes": 283375
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/14-reload-verifying.png",
+      "sha256": "020d4e26ec07c7836182c72afde5445ce12b92eacd4366b8931aaffaf699057d",
+      "bytes": 151496
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/15-reload-recovery.png",
+      "sha256": "cd7c19a30ac137c47f6f97d1f201a7e16126467fd32a513eb53d91f9bbd05617",
+      "bytes": 220228
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/18-reloaded-account-popover.png",
+      "sha256": "51df20ee2865a632bff68c29690536e4c8375353266eea3a8d6f85ee5fc5eb19",
+      "bytes": 256295
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/19-reloaded-account-selection.png",
+      "sha256": "585ce33268dfca10d9472aa85cd13032ac4b4e38e0976763e4d533fddb66000e",
+      "bytes": 41202
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/20-student-join.png",
+      "sha256": "9ec16b713e2ab2cd363977a337d017caa6d69e366c9c3078a4a1a84ab7b088b8",
+      "bytes": 182469
+    },
+    {
+      "path": "feature-documentation/system-manual/30-approved-syllabus-intake/01-empty-course.png",
+      "sha256": "c57af34df35a307fc4868c6587557c37af4add4a6ffe4a7274377f9c9dac67a1",
+      "bytes": 293481
+    },
+    {
+      "path": "feature-documentation/system-manual/30-approved-syllabus-intake/02-my-syllabus-upload.png",
+      "sha256": "5de9545d935dce492eff6a29bd820d72a00f5b355216820b517fa52a88b20a7a",
+      "bytes": 72348
+    },
+    {
+      "path": "feature-documentation/system-manual/30-approved-syllabus-intake/03-review-extracted-syllabus.png",
+      "sha256": "bee3d621c1b14bf2918f497c6ea01e5a48c87c1a8029bb29ccc4d8f48b7a0edb",
+      "bytes": 148190
+    },
+    {
+      "path": "feature-documentation/system-manual/30-approved-syllabus-intake/04-view-syllabus.png",
+      "sha256": "4ee6081db2357247cd409c4a7d33ff98ad0fa6653a200392732d3f9fa8926af8",
+      "bytes": 75028
+    },
+    {
+      "path": "feature-documentation/system-manual/30-approved-syllabus-intake/05-course-added.png",
+      "sha256": "bc0afb9498ddb2b475b06ceca373d9e606e97d29b1b483ba72ca5cc4ab2e1fc6",
+      "bytes": 182295
+    },
+    {
+      "path": "feature-documentation/system-manual/30-approved-syllabus-intake/06-scaled-layout-and-size.png",
+      "sha256": "936c77d3ba07d997dfa9d915c605035ba90748a71a35c113e6f15a9436d8dc48",
+      "bytes": 147083
+    },
+    {
+      "path": "feature-documentation/system-manual/30-approved-syllabus-intake/07-missing-week-review.png",
+      "sha256": "cebd21dfe876814270870b075d1fae00e95968fdcc5fb8411ff223a2bae529bc",
+      "bytes": 154191
+    },
+    {
+      "path": "feature-documentation/system-manual/30-approved-syllabus-intake/08-imported-builder-identity.png",
+      "sha256": "f93a7c5663094df85d1d97bb81784e443770b9ec486db399757f9b1b8d8b6a31",
+      "bytes": 37152
+    },
+    {
+      "path": "feature-documentation/system-manual/36-dean-activity-records/admin-coordinator-dashboard.png",
+      "sha256": "72e604cc3929b2a0c4ff993cfa9ada4ec58f209c63236444dc7d42fcd3e76a15",
+      "bytes": 235918
+    },
+    {
+      "path": "feature-documentation/system-manual/36-dean-activity-records/admin-dean-dashboard.png",
+      "sha256": "a2789e10259c167c6f78748b4647506460d28f8486271740bb95cbd00239c9b7",
+      "bytes": 233953
+    },
+    {
+      "path": "feature-documentation/system-manual/39-authored-weeks/01-weekly-drafts.png",
+      "sha256": "7d426fe5d99928ea3788b7feed876c84b73d726362ebc0d25d14f8caa43d814c",
+      "bytes": 143901
+    },
+    {
+      "path": "feature-documentation/system-manual/39-authored-weeks/02-java-lesson.png",
+      "sha256": "18d10b477d497c3126e118e99d1ad24809d8cc24889f54c759b8239179585ef7",
+      "bytes": 128332
+    },
+    {
+      "path": "feature-documentation/system-manual/39-authored-weeks/03-review-disclosure.png",
+      "sha256": "38c1b95cc6bbaed50380ba7f197f878518ee1b1fd2eced9f98496c843d7e0419",
+      "bytes": 145714
+    },
+    {
+      "path": "feature-documentation/system-manual/39-authored-weeks/04-written-assessment.png",
+      "sha256": "4de461d2e055fbcce49a6cdcc4e9db020775667a38636ab1d469b1b8fa81e21d",
+      "bytes": 134741
+    },
+    {
+      "path": "feature-documentation/system-manual/39-authored-weeks/05-phone-lesson.png",
+      "sha256": "937f5359f59614a65c4d50e19c0fca385a74e8e6258a5511eb91096d640751fb",
+      "bytes": 74813
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/32-admin-student-schedule.png",
+      "sha256": "8d0bf9ff6764754a46a4cb2a4517242c8b601dc3ee405e183d4b8a2cbd8f709b",
+      "bytes": 230192
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/14-approved-course-outline.png",
+      "sha256": "832f6dcffca42368fe9d645938165c7bff4f05ce37b5779cb78e771e0354c463",
+      "bytes": 153504
+    },
+    {
+      "path": "feature-documentation/system-manual/56-academic-population/instructor-home.png",
+      "sha256": "c32471ecf4bc39dc89da5530991cc20f170082e23964c1abb05ab0f280eb4f62",
+      "bytes": 348268
+    },
+    {
+      "path": "feature-documentation/system-manual/56-academic-population/instructor-scores.png",
+      "sha256": "4dd079c028bf90cbfa0b57e9a2419d09e35064804dcaa33cea51dc3541f30852",
+      "bytes": 161362
+    },
+    {
+      "path": "feature-documentation/system-manual/56-academic-population/instructor-stream.png",
+      "sha256": "ce348949e427fa4390bb27335d0b4cf0c564f41e35a2c7313f71162e6e1863d8",
+      "bytes": 185509
+    },
+    {
+      "path": "feature-documentation/system-manual/56-academic-population/student-assessment-scores.png",
+      "sha256": "863d3db087de0e53aefc6637f355b3a0e286cbe9609e33e5db17a84826ef301a",
+      "bytes": 121410
+    },
+    {
+      "path": "feature-documentation/system-manual/56-academic-population/student-home.png",
+      "sha256": "8d54f2b0d9e8f8f242d1a82401c36ff9c240f963582d206d3a92d0050a643479",
+      "bytes": 307878
+    },
+    {
+      "path": "feature-documentation/system-manual/56-academic-population/student-matching.png",
+      "sha256": "571bfe708a053dea32a906b451f911988271cd1d62aafaff5c6d48f531aeadce",
+      "bytes": 131656
+    },
+    {
+      "path": "feature-documentation/system-manual/56-academic-population/student-scores.png",
+      "sha256": "f1b9e22c97122eea8015760dec025c86d008bcd25b987942ce926fe3d3059b48",
+      "bytes": 106365
+    },
+    {
+      "path": "feature-documentation/system-manual/56-academic-population/student-stream.png",
+      "sha256": "ae2ac24516b2dc055d9e6dac28e5f87ed485f707947d61b0d162c6fd2adcd1c8",
+      "bytes": 91279
+    }
+  ]
+}

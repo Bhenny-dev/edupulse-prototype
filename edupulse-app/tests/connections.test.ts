@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { connectionCookie, connectionInput, discoverModels, discoverWorkspaces, readConnection, type Connection } from '../server/connections.js'
+import { connectionCookie, connectionInput, createConnection, discoverModels, discoverWorkspaces, publicConnection, readConnection, type Connection } from '../server/connections.js'
 import { handleRequest } from '../server/http.js'
 import { invokeModel } from '../server/providers.js'
 import type { Identity } from '../server/contracts.js'
@@ -102,25 +102,196 @@ test('model discovery uses fixed provider endpoints and supported generation mod
   const seen: string[] = []
   const transport: typeof fetch = async url => {
     seen.push(String(url))
-    return Response.json({ models: [{ name: 'models/gemini-test', displayName: 'Test generation', supportedGenerationMethods: ['generateContent'] }, { name: 'models/text-embedding', supportedGenerationMethods: ['embedContent'] }, { name: 'models/gemini-tts', supportedGenerationMethods: ['generateContent'] }] })
+    return Response.json({ models: [{ name: 'models/gemini-test', displayName: 'Test generation', supportedGenerationMethods: ['generateContent'] }, { name: 'models/gemini-3.5-flash-lite', displayName: 'Gemini 3.5 Flash-Lite', supportedGenerationMethods: ['generateContent'] }, { name: 'models/gemini-3.8-flash', displayName: 'Gemini 3.8 Flash', supportedGenerationMethods: ['generateContent'] }, { name: 'models/gemini-flash-latest', supportedGenerationMethods: ['generateContent'] }, { name: 'models/text-embedding', supportedGenerationMethods: ['embedContent'] }, { name: 'models/gemini-tts', supportedGenerationMethods: ['generateContent'] }] })
   }
-  assert.deepEqual(await discoverModels('gemini', 'test-key', undefined, transport), [{ id: 'gemini-test', name: 'Test generation' }])
+  const gemini = await discoverModels('gemini', 'test-key', undefined, transport)
+  assert.deepEqual(gemini.map(model => [model.id, model.pricing.kind, model.pricing.label]), [
+    ['gemini-3.5-flash-lite', 'free-tier', 'Free tier*'],
+    ['gemini-3.8-flash', 'free-tier', 'Free tier*'],
+    ['gemini-flash-latest', 'unknown', 'Check pricing'],
+    ['gemini-test', 'unknown', 'Check pricing'],
+  ])
   assert(seen.every(url => url.startsWith('https://generativelanguage.googleapis.com/')))
   await assert.rejects(discoverModels('groq', 'test-key', undefined, async () => new Response('sensitive provider detail', { status: 401 })), error => error instanceof Error && !error.message.includes('sensitive'))
 })
 
-test('OpenRouter and Hugging Face discovery lists free text models first from fixed endpoints', async () => {
+test('provider discovery distinguishes free model pricing, $0 models, plan limits and account credits', async () => {
   const seen: string[] = []
   const openrouter = await discoverModels('openrouter', 'test-key', undefined, async url => { seen.push(String(url)); return Response.json({ data: [
     { id: 'paid/model', name: 'Paid model', architecture: { output_modalities: ['text'] }, pricing: { prompt: '0.000001', completion: '0.000002' } },
     { id: 'open/model:free', name: 'Open model', architecture: { output_modalities: ['text'] }, pricing: { prompt: '0', completion: '0' } },
+    { id: 'zero/model', name: 'Zero model', architecture: { output_modalities: ['text'] }, pricing: { prompt: '0.000000', completion: '0' } },
     { id: 'image/model', name: 'Image model', architecture: { output_modalities: ['image'] } },
   ] }) })
-  assert.deepEqual(openrouter.map(m => [m.id, m.free]), [['open/model:free', true], ['paid/model', false]])
-  assert.match(openrouter[0]!.name, /\(free\)/)
+  assert.deepEqual(openrouter.map(model => [model.id, model.pricing.kind, model.pricing.label]), [
+    ['openrouter/free', 'free', 'Free · capped*'], ['open/model:free', 'free', 'Free · capped*'], ['zero/model', 'zero-price', '$0 model price'], ['paid/model', 'paid', 'Paid API'],
+  ])
+  assert.match(openrouter[0]!.pricing.detail, /20 requests per minute and 50 free-model requests per day/)
+  assert.match(openrouter[0]!.pricing.detail, /1,000 after at least \$10 in credits/)
+  assert.equal(openrouter[1]!.name, 'Open model')
+  const openrouterRouter = await discoverModels('openrouter', 'test-key', undefined, async () => Response.json({ data: [{ id: 'paid/model', name: 'Paid model', architecture: { output_modalities: ['text'] }, pricing: { prompt: '0.000001', completion: '0.000002' } }] }))
+  assert.equal(openrouterRouter[0]!.id, 'openrouter/free')
+  assert.equal(openrouterRouter[0]!.name, 'Free Models Router')
+  assert.equal(openrouterRouter[0]!.pricing.label, 'Free · capped*')
   const huggingface = await discoverModels('huggingface', 'hf_test', undefined, async url => { seen.push(String(url)); return Response.json({ data: [{ id: 'Qwen/Paid', providers: [{ is_free: false, status: 'live' }] }, { id: 'Qwen/Free', providers: [{ is_free: true, status: 'live' }] }] }) })
   assert.equal(huggingface[0]!.id, 'Qwen/Free')
-  assert.deepEqual(seen, ['https://openrouter.ai/api/v1/models', 'https://router.huggingface.co/v1/models'])
+  assert.equal(huggingface[0]!.pricing.kind, 'zero-price')
+  assert.equal(huggingface[0]!.pricing.label, 'Potential $0 route*')
+  assert.match(huggingface[0]!.pricing.detail, /include \$0\.10 in monthly Inference Providers credits/)
+  assert.match(huggingface[0]!.pricing.detail, /Default routing can still choose a paid provider/)
+  assert.equal(huggingface[1]!.pricing.kind, 'paid')
+  assert.equal(huggingface[1]!.pricing.label, 'Paid route · usage billed*')
+  assert.match(huggingface[1]!.pricing.detail, /include \$0\.10 in monthly Inference Providers credits/)
+  const groq = await discoverModels('groq', 'groq_test', undefined, async url => { seen.push(String(url)); return Response.json({ data: [{ id: 'llama-3.3-70b-versatile' }, { id: 'openai/gpt-oss-120b' }, { id: 'openai/gpt-oss-safeguard-20b' }, { id: 'meta-llama/llama-prompt-guard-2-86m' }, { id: 'whisper-large-v3' }, { id: 'canopylabs/orpheus-v1-english' }, { id: 'qwen/qwen3.8-27b' }] }) })
+  assert.deepEqual(groq.map(model => [model.id, model.pricing.kind, model.pricing.label]), [
+    ['openai/gpt-oss-120b', 'plan', 'Free plan limits*'],
+    ['qwen/qwen3.8-27b', 'plan', 'Free plan limits*'],
+    ['llama-3.3-70b-versatile', 'paid', 'Paid API or enterprise access'],
+  ])
+  assert.match(groq[0]!.pricing.detail, /Free plan limits table/)
+  assert.match(groq[2]!.pricing.detail, /does not currently list this model in its Free plan limits table/)
+  assert.deepEqual(groq.map(model => model.id), ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'llama-3.3-70b-versatile'])
+  assert.deepEqual(seen, ['https://openrouter.ai/api/v1/models', 'https://router.huggingface.co/v1/models', 'https://api.groq.com/openai/v1/models'])
+})
+
+test('Cerebras discovery uses its hosted catalogue and labels the one-time trial instead of a free model', async t => {
+  const original = globalThis.fetch, seen: string[] = []
+  t.after(() => { globalThis.fetch = original })
+  globalThis.fetch = async (url, init) => {
+    seen.push(String(url))
+    assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer cerebras-test-key')
+    return Response.json({ data: [{ id: 'inkling-2-small' }, { id: 'gpt-oss-120b' }, { id: 'qwen-3.8-27b' }] })
+  }
+  const models = await discoverModels('cerebras', 'cerebras-test-key')
+  assert.deepEqual(models.map(model => [model.id, model.pricing.kind, model.pricing.label]), [
+    ['gpt-oss-120b', 'credits', 'One-time $5 trial credits*'],
+    ['inkling-2-small', 'credits', 'One-time $5 trial credits*'],
+    ['qwen-3.8-27b', 'credits', 'One-time $5 trial credits*'],
+  ])
+  assert.match(models[0]!.pricing.detail, /expires 30 days after activation/)
+  assert.match(models[0]!.pricing.detail, /not production use/)
+  assert.equal(models.some(model => model.pricing.kind === 'free'), false)
+  const connected = await createConnection({ provider: 'cerebras', apiKey: 'cerebras-test-key' }, identity)
+  assert.equal(connected.connection.model, 'qwen-3.8-27b')
+  assert.deepEqual(seen, ['https://api.cerebras.ai/v1/models', 'https://api.cerebras.ai/v1/models'])
+})
+
+test('Public AI discovery sends its required user agent, shows paid model prices and selects the cheapest starter-credit model', async t => {
+  const original = globalThis.fetch, seen: string[] = []
+  t.after(() => { globalThis.fetch = original })
+  globalThis.fetch = async (url, init) => {
+    seen.push(String(url))
+    assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer publicai-test-key')
+    assert.equal(new Headers(init?.headers).get('user-agent'), 'EduPulse/1.0')
+    return Response.json({ data: [
+      { id: 'swiss-ai/apertus-v1.5-8b', pricing: { input: 0.1, output: 0.2 } },
+      { id: 'aisingapore/sea-lion-v4', pricing: { input: 0.2, output: 0.4 } },
+      { id: 'swiss-ai/apertus-v1.5-70b', pricing: { input: 0.5, output: 0.8 } },
+    ] })
+  }
+  const models = await discoverModels('publicai', 'publicai-test-key')
+  const cheapest = models.find(model => model.id === 'swiss-ai/apertus-v1.5-8b')!
+  assert.equal(cheapest.pricing.label, 'Paid · $0.1/$0.2 per 1M tokens*')
+  assert.match(cheapest.pricing.detail, /one-time \$2 starter balance/)
+  assert.match(cheapest.pricing.detail, /no data-processing agreements/)
+  const connected = await createConnection({ provider: 'publicai', apiKey: 'publicai-test-key' }, identity)
+  assert.equal(connected.connection.model, 'swiss-ai/apertus-v1.5-8b')
+  assert.deepEqual(seen, ['https://api.publicai.co/v1/models', 'https://api.publicai.co/v1/models'])
+})
+
+test('NVIDIA discovery offers text chat models as testing-only previews and chooses a small listed model', async t => {
+  const original = globalThis.fetch, seen: string[] = []
+  t.after(() => { globalThis.fetch = original })
+  globalThis.fetch = async (url, init) => {
+    seen.push(String(url))
+    assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer nvidia-test-key')
+    return Response.json({ data: [
+      { id: 'nvidia/nemotron-3.5-lightning-30b-a3b' },
+      { id: 'nvidia/nemotron-3.5-bolt-e4b' },
+      { id: 'nvidia/embed-qa-4' },
+      { id: 'nvidia/llama-3.1-nemotron-safety-guard-8b-v3' },
+      { id: 'nvidia/nemotron-3.5-super-vl-120b-a12b', model_type: 'vlm' },
+      { id: 'nvidia/nemotron-3.5-decision-8b', supported_endpoints: ['/v1/decisions', '/v1/systemone'] },
+    ] })
+  }
+  const models = await discoverModels('nvidia', 'nvidia-test-key')
+  assert.deepEqual(models.map(model => model.id), ['nvidia/nemotron-3.5-bolt-e4b', 'nvidia/nemotron-3.5-lightning-30b-a3b'])
+  assert.equal(models[0]!.pricing.kind, 'free-tier')
+  assert.equal(models[0]!.pricing.label, 'Free preview · developer testing only*')
+  assert.match(models[0]!.pricing.detail, /not licensed for production use/)
+  assert.match(models[0]!.pricing.detail, /Use synthetic data only/)
+  const connected = await createConnection({ provider: 'nvidia', apiKey: 'nvidia-test-key' }, identity)
+  assert.equal(connected.connection.model, 'nvidia/nemotron-3.5-bolt-e4b')
+  assert.deepEqual(seen, ['https://integrate.api.nvidia.com/v1/models', 'https://integrate.api.nvidia.com/v1/models'])
+})
+
+test('SambaNova and Cloudflare show only evidenced free access as free and keep account identifiers fixed', async () => {
+  const sambanova = await discoverModels('sambanova', 'sambanova-test-key', undefined, async url => {
+    assert.equal(String(url), 'https://api.sambanova.ai/v1/models')
+    return Response.json({ data: [{ id: 'other-model' }, { id: 'gemma-4-31B-it' }, { id: 'gpt-oss-120b' }] })
+  })
+  assert.deepEqual(sambanova.map(model => [model.id, model.pricing.label]), [
+    ['gemma-4-31B-it', 'Free preview · 20 requests/day*'],
+    ['gpt-oss-120b', 'Free preview · 20 requests/day*'],
+    ['other-model', 'Preview · developer tier pricing'],
+  ])
+  assert.match(sambanova[0]!.pricing.detail, /not production use/)
+
+  const accountId = '0123456789abcdef0123456789abcdef'
+  const cloudflare = await discoverModels('cloudflare', 'cloudflare-test-token', undefined, async (url, init) => {
+    const target = new URL(String(url))
+    assert.equal(target.pathname, `/client/v4/accounts/${accountId}/ai/models/search`)
+    assert.equal(target.searchParams.get('task'), 'Text Generation')
+    assert.equal(target.searchParams.get('format'), 'openrouter')
+    assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer cloudflare-test-token')
+    return Response.json({ data: [
+      { id: '@cf/google/gemma-4-26b-a4b-it', name: 'Gemma 4 26B' },
+      { id: '@cf/meta/llama-3.1-8b-instruct', name: 'Llama 3.1 8B' },
+      { id: '@cf/zai-org/glm-5.3', name: 'GLM 5.3' },
+      { id: '@cf/deepseek-ai/deepseek-v4.1-flash-1214', name: 'DeepSeek V4.1 Flash' },
+      { id: '@cf/nvidia/nemotron-3-120b-a12b', name: 'Nemotron 3 120B' },
+      { id: '@cf/baai/bge-large-en-v1.5', name: 'Embedding model', task: 'Text Embeddings' },
+    ] })
+  }, undefined, accountId)
+  assert.deepEqual(cloudflare.map(model => [model.id, model.pricing.label]), [
+    ['@cf/google/gemma-4-26b-a4b-it', 'Daily free allocation*'],
+    ['@cf/meta/llama-3.1-8b-instruct', 'Daily free allocation*'],
+    ['@cf/nvidia/nemotron-3-120b-a12b', 'Daily free allocation*'],
+    ['@cf/deepseek-ai/deepseek-v4.1-flash-1214', 'Paid plan required'],
+    ['@cf/zai-org/glm-5.3', 'Paid plan required'],
+  ])
+  await assert.rejects(discoverModels('cloudflare', 'cloudflare-test-token'), (error: Error & { code?: string }) => error.code === 'CLOUDFLARE_ACCOUNT_REQUIRED')
+  assert.equal(connectionInput.safeParse({ provider: 'cloudflare', apiKey: 'cloudflare-test-token', cloudflareAccountId: 'https://evil.test' }).success, false)
+
+  const original = globalThis.fetch
+  globalThis.fetch = async () => Response.json({ data: [{ id: '@cf/google/gemma-4-26b-a4b-it', name: 'Gemma 4 26B' }] })
+  try {
+    const result = await createConnection({ provider: 'cloudflare', apiKey: 'cloudflare-test-token', cloudflareAccountId: accountId }, identity)
+    const cookie = connectionCookie(result.connection)
+    const restored = readConnection(new Request('https://edupulse.test/api/ai', { headers: { cookie } }), identity)
+    assert.equal(restored?.cloudflareAccountId, accountId)
+    assert.equal(publicConnection(result.connection)?.cloudflareAccountId, accountId)
+    assert(!cookie.includes('cloudflare-test-token'))
+  } finally { globalThis.fetch = original }
+})
+
+test('Cohere lists only active chat models and labels trial access as evaluation-only', async () => {
+  const cohere = await discoverModels('cohere', 'cohere-test-key', undefined, async (url, init) => {
+    assert.equal(String(url), 'https://api.cohere.com/v1/models?endpoint=chat&page_size=1000')
+    assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer cohere-test-key')
+    return Response.json({ models: [
+      { name: 'command-a-plus-05-2026', endpoints: ['chat'], is_deprecated: false },
+      { name: 'command-r-plus-08-2024', endpoints: ['chat'], is_deprecated: false },
+      { name: 'command-r-03-2024', endpoints: ['chat'], is_deprecated: true },
+      { name: 'embed-v4.0', endpoints: ['embed'], is_deprecated: false },
+    ] })
+  })
+  assert.deepEqual(cohere.map(model => [model.id, model.pricing.label]), [
+    ['command-a-plus-05-2026', 'Free trial · evaluation only*'],
+    ['command-r-plus-08-2024', 'Free trial · evaluation only*'],
+  ])
+  assert.match(cohere[0]!.pricing.detail, /20 requests per minute and 1,000 calls per month/)
+  assert.match(cohere[0]!.pricing.detail, /not production delivery/)
 })
 
 test('personal connection discovers and switches models, powers guest drafts, and never borrows server credentials', async t => {

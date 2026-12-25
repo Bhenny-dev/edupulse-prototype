@@ -25,6 +25,7 @@ import { clearParkedConversation, parkConversation, resumeConversation } from '.
 import { loadSummary } from '../../utils/teachingLoad'
 import PulseSessions from './PulseSessions'
 import PulseModelPicker from './PulseModelPicker'
+import { AI_PROVIDER_RECOVERY_ERRORS } from '../../lib/aiProviderRecovery'
 import { findAccounts, findRegisteredStudents } from '../../lib/accountSearch'
 import { ROLE_TITLES } from '../../lib/authRoles'
 import { conversationWindow } from '../../agents/skills'
@@ -720,7 +721,7 @@ export default function Pulse() {
         </article>)}
         {busy && <PulseLoading label={draftProgress} buddy={office.tasks.findLast(task=>task.status==='working')?.buddy || 'quill'} startedAt={office.tasks.findLast(task=>task.status==='working')?.at}/>}
       </div>
-      {error && <div role="alert" className="connected-pulse-error">{error}{['PROVIDER_CREDITS', 'PROVIDER_QUOTA'].includes(errorCode) && <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/settings?tab=ai-provider')}>AI settings</button>}</div>}
+      {error && <div role="alert" className="connected-pulse-error">{error}{AI_PROVIDER_RECOVERY_ERRORS.has(errorCode) && <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/settings?tab=ai-provider')}>AI settings · test model</button>}</div>}
       {info && <div role="status" className="connected-pulse-info">{info}</div>}
       {archive.error && archive.unsaved && messages.length > 0 && !historyOpen && <div role="status" className="connected-pulse-warning">Chat not saved. <button className="btn btn-ghost btn-sm" onClick={archive.retry}>Retry history save</button></div>}
       <span className="sr-only pulse-context-status" role="status">{archive.error && archive.unsaved ? 'Conversation not saved' : archive.saving || archive.unsaved ? 'Saving conversation' : archive.threadId ? 'Conversation saved' : ''}</span>

@@ -16,7 +16,7 @@ Connect a provider, select an **Available model**, and use **Test selected model
 
 ![Pending model test on a phone](mobile-02-provider-test.png)
 
-For an authenticated account, credentials are encrypted in the account database. **Saved provider credential** is a fixed masked indicator; it never contains the key. Each provider keeps its own selected model and optional Claude workspace. **Sign Out** clears the device connection and retains those saved account connections. Reopening the same account restores its active provider. To switch back to another saved provider, select it and choose **Use saved connection**; another key or consent is unnecessary while its credential is valid.
+For an authenticated account, credentials are encrypted in the account database. **Saved provider credential** is a fixed masked indicator; it never contains the key. Each provider keeps its own selected model, Claude workspace when used and Cloudflare account ID when used. **Sign Out** clears the device connection and retains those saved account connections. Reopening the same account restores its active provider and Cloudflare account ID. To switch back to another saved provider, select it and choose **Use saved connection**; another key or consent is unnecessary while its credential is valid.
 
 ![Two saved providers after reloading](03-saved-connections.png)
 

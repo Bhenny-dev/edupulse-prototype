@@ -62,7 +62,7 @@ test('a verified OAuth exchange keeps the protected credential when catalog disc
   assert.match(result.body.warning!, /Refresh models/)
   assert(!JSON.stringify(result.body).includes(saved.apiKey!))
   globalThis.fetch = async () => Response.json({ data: [{ id: 'test/model:free' }] })
-  assert.equal((await createConnection({ provider: 'openrouter' }, actor, saved)).connection.model, 'test/model:free')
+  assert.equal((await createConnection({ provider: 'openrouter' }, actor, saved)).connection.model, 'openrouter/free')
 })
 
 test('provider return detection supports dedicated, legacy and state-marked returns without consuming unrelated sign-in codes', () => {

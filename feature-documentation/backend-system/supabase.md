@@ -176,6 +176,14 @@ Migration `20261107073514_account_provider_connections.sql` adds `edupulse_provi
 
 Follow-up migration `20261107084843_atomic_provider_cookie_import.sql` adds invoker import/disconnect RPCs using the same per-account advisory lock as selection. Import checks for connection history inside the transaction; a request that began before a disconnect cannot overwrite its marker. Local storage uses the equivalent transaction boundary.
 
+## 24 December 2026 Cerebras, Public AI and NVIDIA NIM provider connections
+
+Migrations `20261224100000_cerebras_provider.sql`, `20261224110000_publicai_provider.sql` and `20261224120000_nvidia_nim_provider.sql` extend the existing provider constraint for the three hosted API connections. All preserve existing active and inactive account rows, encryption, RLS and credential columns. Public AI and NVIDIA keys remain in the existing encrypted payload. `tests/provider-migration.test.ts` applies the migrations in order, reapplies the last migration and verifies that the providers save while unknown IDs remain rejected. No academic records or authorization boundaries change.
+
+## 23 December 2026 provider connection models
+
+Migration `20261223090000_sambanova_cloudflare_cohere_providers.sql` expands the provider check to accept SambaNova, Cloudflare and Cohere while preserving existing active and inactive connection rows. No credential columns or RLS rules change. The Cloudflare account ID is validated and stored inside the existing AES-GCM encrypted connection payload; it is not an API token and is never used as a caller-controlled host. `tests/provider-retirement-migration.test.ts` applies the migration after the local-model retirement migration, confirms the new provider IDs are accepted and confirms Ollama remains rejected. No academic tables or records are changed.
+
 ## Instructor membership decisions ? 7 November 2026
 
 The owner-authorized **Student Monitoring → Students** workflow saves additions, block changes and removals through the existing owner workspace revision check. `enrollmentOverrides` records per-course/email removal or block decisions. Migration `20261107131810_instructor_roster_overrides.sql` adds private workspace/enrollment triggers so confirmed removals survive both projection and direct institutional imports. It changes neither official profiles nor retained attempts. The capacity guard serializes with the existing institutional-import lock and enforces 35 members per course block. The follow-up validation migration bounds and validates decisions before any workspace projection, including direct workspace RPC callers. Private trigger functions have fixed empty search paths and no direct authenticated/anonymous execution grants. No raw enrollment-write privilege is introduced.

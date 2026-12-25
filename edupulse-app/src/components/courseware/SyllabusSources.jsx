@@ -27,10 +27,10 @@ export default function SyllabusSources({syllabus,defaultOpen=false,readOnly=fal
   setViewing(null)
   // Let the reader unmount and its modal layer restore focus first, then make
   // the originating View control the final keyboard target on narrow screens too.
-  window.setTimeout(()=>requestAnimationFrame(()=>{
+  window.setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
    const target=[...document.querySelectorAll('[data-focus-return]')].find(element=>element.getAttribute('data-focus-return')===returnKey)
    target?.focus({preventScroll:true})
-  }),0)
+  })),0)
  }
  // T9.4: other public pages for a reference whose cited link or catalog record gave no readable text.
  const [candidates,setCandidates]=useState({})

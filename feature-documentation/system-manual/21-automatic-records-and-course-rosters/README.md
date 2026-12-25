@@ -8,7 +8,7 @@ The examples use synthetic account, directory, workspace and academic transports
 
 ![Three syllabus tabs](06-syllabus-tabs.png)
 
-**Home** lists the instructor's assigned classes. Open a class, then use **Drafting** or **Manage teaching plan** on **Stream** to review the approved outline and its saved teaching materials and assessments. The older `/courseware` library still lists syllabus files; selecting an active syllabus for a currently assigned course opens its authorized class. Student navigation retains **My Courses**. An active approved syllabus is still required for generation and release.
+**Home** lists the instructor's assigned classes. Open a class, then use **Drafting** or **Manage teaching plan** on **Stream** to review the approved outline and its saved teaching materials and assessments. A prepared syllabus awaiting approval opens its **Course** page for draft review and remains unavailable for publication. The older `/courseware` library still lists syllabus files; selecting an active syllabus for a currently assigned course opens its authorized class. Student navigation retains **My Courses**. An active approved syllabus is still required for generation and release.
 
 ![Course page](07-course-page.png)
 

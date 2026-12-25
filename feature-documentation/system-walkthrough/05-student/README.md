@@ -15,7 +15,7 @@ The preview Performance captures display **Sample performance data · Preview on
 
 ![Student Home with Join Class and course cards](01-dashboard.png)
 
-**Home** shows classes for the selected academic term. Search by course, instructor or section, and select a course card to open the class. Open a class?s **Stream** to read announcements and find assessments by week and topic. The **Assessments** alert button on Home opens the list of unanswered work.
+**Home** shows classes for the selected academic term. Search by course, instructor or section, and select a course card to open the class. Open a class?s **Stream** to read announcements and find assessments by week and topic. The **Assessments** alert button on Home opens the list of unanswered work. On phones, the **Assessments** and **Learning materials** shortcuts sit in the page flow below the heading, so they stay tappable without covering search or course cards ([phone capture](../06-mobile/10-student-home-alerts.png)).
 
 Choose **Join Class** next to **Academic term** to enter the seven-character code from your instructor, including when Home has no classes. In **Admin · Student**, the same button allows a verified Admin to look up a code and confirm enrollment for the named student. [Join with a class code](../../system-manual/54-management-loaded-classes/README.md#join-with-an-instructors-class-code).
 
@@ -86,9 +86,9 @@ Authenticated dashboard, Performance and Admin student actions without a separat
 
 ## Local preview course examples
 
-The local preview persona retains its sample material and timed-assessment lists. These images illustrate sample content; authenticated student enrollment cards and independent practice use Manual 41 above.
+The local preview **My Courses** page can show an empty state when no courseware has been delivered to its preview account. The assessment preview below uses its own sample list. Authenticated enrollment and delivered courseware use Manual 41 above.
 
-![Local preview material list with sample courses](02-my-materials.png)
+![Local preview empty state: no courseware has been delivered yet](02-my-materials.png)
 ![Local preview assessment list with sample deadlines](03-my-assessments.png)
 
 The selected course now has **All**, **Teaching Materials** and **Assessments** tabs. Materials and assessments open in separate page-sized dialogs; assessments show every question together without Previous/Next controls. The authorized course, tab and dialog restore on reload without replaying activity. [Current desktop and phone views](../../system-manual/41-student-learning/README.md#content-filters-and-complete-assessment-view).

@@ -1,0 +1,123 @@
+# EduPulse Decisions and Change Egress Log
+
+This file is the required memory for decisions and downstream effects of EduPulse changes. It complements, and does not replace, the workflow register, approved backend decisions, feature manuals, test coverage, or release records.
+
+## Mandatory workflow
+
+Before inspecting implementation details, planning, editing, or releasing EduPulse work, read this entire file and the affected workflow entries and linked records. Keep changes compatible with accepted decisions unless the user explicitly changes the contract. After any repository edit, update this file in the same change set with the decision, affected surfaces, egress, compatibility, and verification. If an edit introduces no new product or architecture decision, record that explicitly and explain which existing decision it follows. Never remove historical entries; mark replaced decisions as superseded and link to the replacement.
+
+Every entry must consider user-visible behavior, accessibility, data and migration effects, authorization and privacy, related routes and responsive views, compatibility, documentation, tests, deployment, and operational follow-up. Do not claim evidence that was not observed.
+
+## Entry format
+
+```text
+### DEC-YYYYMMDD-NNN - Short title
+
+- Date: YYYY-MM-DD
+- Status: Accepted | Superseded by DEC-YYYYMMDD-NNN | Rejected
+- Scope: Affected feature or subsystem
+- Decision: The behavior or implementation contract.
+- Reason: Why this choice was made.
+- Egress: Downstream effects and regression surfaces.
+- Compatibility: Existing behavior and data that remain valid.
+- Verification: Tests or checks that prove the decision.
+- Affected files: Repository-relative paths or linked workflow records.
+```
+
+## Active decisions
+
+### DEC-20261225-001 - Keep a mandatory decision and egress memory
+
+- Date: 2026-12-25
+- Status: Accepted
+- Scope: Every EduPulse code, schema, configuration, test, documentation, build, and deployment change.
+- Decision: Contributors read this file before implementation work and update it in the same change set after edits. A change without a matching entry is incomplete. Existing feature and security contracts remain authoritative in their linked records.
+- Reason: Keep decisions, compatibility constraints, and downstream effects available across work sessions and contributors.
+- Egress: The repository instructions and automated change checks must require this file. Each entry records the workflow, documentation, test, migration, deployment, and operational surfaces considered.
+- Compatibility: This ledger does not replace the workflow register, System Manual, walkthroughs, backend decisions, or per-version validation records.
+- Verification: The decision-memory unit tests pass 5/5. `npm run check:decision-log`, `npm run docs:check`, `npm run lint`, and `npm run typecheck` pass. The complete serial native suite passes all 128 files with zero failures, and `npm run verify` completed the production build and deployment checks. The initial 998-case browser run reported 980 passed, 14 skipped and 4 failed; after correcting the stale Gemini model assertion, the complete post-fix desktop/mobile suite passed 984, skipped 14 configured cases and failed 0. Nonfatal GSAP/THREE rendering warnings and a Pulse React list-key warning appeared in logs; no browser tests failed. The owner confirmed removing the approved generated test-output folders; C: has 3.18 GB free after cleanup.
+- Affected files: `decisions.md`, `AGENTS.md`, `.githooks/commit-msg`, `.github/workflows/deploy.yml`, `feature-documentation/WORKFLOW-REGISTER.md`, `feature-documentation/DOCUMENTATION-POLICY.md`, `feature-documentation/README.md`, `edupulse-app/package.json`, `edupulse-app/scripts/check-decision-log.mjs`, `edupulse-app/scripts/lib/decision-log.mjs`, `edupulse-app/scripts/docs-check.mjs`, and `edupulse-app/tests/decision-log.test.mjs`.
+
+### DEC-20261225-002 - Make provider access and cost status explicit
+
+- Date: 2026-12-25
+- Status: Accepted
+- Scope: Hosted AI provider setup, model selection, and generation.
+- Decision: Explain no-cost, limited trial, preview, and paid access separately. A listed model or a no-cost label does not promise account eligibility or live availability; report connection and generation checks as untested until tested. Keep hosted API providers as the only inference path and never silently fall back to a paid model or local model. See the provider access decision for the provider-specific evidence and limits.
+- Reason: Make access and likely cost understandable and reduce misleading model listings and avoidable generation failures.
+- Egress: Provider cards, model picker, provider status, generated-content flows, provider tests, and provider documentation must agree on access class and failure behavior.
+- Compatibility: Existing provider keys and user-selected models remain account-scoped; existing generation requests retain their selected provider and model.
+- Verification: Provider lifecycle, migration, status and deep-provider tests pass. The initial full browser run used a stale expected Gemini model label; updating it to match the current Gemini 3.8 Flash fixture restored the provider/model chip scenario. The complete post-fix desktop/mobile browser suite passed 984, skipped 14 configured cases and failed 0. Provider account access and response quality are not established by synthetic fixtures.
+- Affected files: `feature-documentation/backend-system/decisions/005-provider-access-pricing-labels.md`, `edupulse-app/server/connections.ts`, `edupulse-app/server/providers.ts`, `edupulse-app/tests/browser/provider-fixture.ts`, `edupulse-app/tests/browser/pulse-sessions.spec.ts`, and provider UI and tests linked by the workflow register.
+
+### DEC-20261225-003 - Preserve authorization-first reload and data boundaries
+
+- Date: 2026-12-25
+- Status: Accepted
+- Scope: Route restoration, selected-account support, authenticated reads, draft persistence, and generated AI work.
+- Decision: A reload may restore only an opt-in navigation reference. Resolve the current session, support subject, role, and permissions before reading protected content. Do not cache credentials, account DTOs, protected records, command payloads, or unsaved form content as navigation hints. Reload must not replay writes, submissions, publication, material opens, or paid inference.
+- Reason: Improve return-to-view speed without weakening authorization or repeating consequential actions.
+- Egress: Route-state, role-scoped query identity, stale-response guards, reader and support-view tests, and recovery UI follow this contract.
+- Compatibility: Existing dirty-draft journal reconciliation and revision/conflict rules remain in force after authorization settles. See `AGENTS.md` and ADR-002 for the detailed approved behavior.
+- Verification: The reload and account-support regressions verify fresh authorization, selected-account restoration, transient retry, changed/revoked permissions, and no replay.
+- Affected files: `AGENTS.md`, `feature-documentation/backend-system/decisions/002-feature-preservation-baseline.md`, and the affected reload/support scenarios.
+
+### DEC-20261225-004 - Apply only compatible low-latency patterns
+
+- Date: 2026-12-25
+- Status: Accepted
+- Scope: Authenticated page loading and large staff views.
+- Decision: Adopt request deduplication for identical in-flight safe reads, cancellation or generation guards for obsolete reads, bounded server-side filtering/projection, progressive loading of independent dashboard sections, and visible existing content during refresh where the current feature contract allows it. Cache identity must include the effective account, role/support subject, and query scope. Do not add a broad offline mutation queue, persist protected page data as reload hints, or apply shared stale-while-revalidate caching to private academic data without a separate authorization, privacy, conflict, and migration review.
+- Reason: The read-only SOAMS scan covered its weak-network reliability guide, Supabase performance standards, performance SLOs and CMS dashboard. The SOAMS/CMS v6 contract adds bounded batches, stable operation IDs, per-feed scope, leases, and explicit retryable/final states. EduPulse's existing reload and data-boundary contract rules out several generic offline/cache patterns.
+- Egress: The audit found EduPulse already scopes its five-minute academic snapshot by actor, subject, role and projection, deduplicates a same-key in-flight read, aborts obsolete reads, and rechecks after authentication. The workspace API's conditional revision read is restricted to an ordinary owner; Admin support takes the audited full-read path. The current workspace UI still uses a full initial read, so there is no claimed reload latency improvement. Preserve these contracts and avoid a duplicate cache layer, public/private shared cache, automatic mutation replay, or retry of paid inference. See [ADR-006](feature-documentation/backend-system/decisions/006-scoped-latency-and-recovery.md).
+- Compatibility: No broad cache, sync journal, service-worker, polling, or automatic write replay is introduced by this decision. Manual refresh remains deliberate and existing data remains subject to current server authorization.
+- Verification: `tests/workspace-conditional.test.ts`, `tests/browser/admin-reload.spec.ts`, and `tests/browser/layout-reload.spec.ts` cover current conditional-read and restored-scope behavior with local/synthetic fixtures. They do not measure production p95 latency. The external SOAMS and CMS project remains read-only.
+- Affected files: `decisions.md`, `feature-documentation/backend-system/decisions/006-scoped-latency-and-recovery.md`, `feature-documentation/backend-system/README.md`, `feature-documentation/WORKFLOW-REGISTER.md`, `edupulse-app/src/context/AcademicContext.jsx`, `edupulse-app/src/context/WorkspaceContext.jsx`, and their listed regression tests.
+
+### DEC-20261225-005 - Record the current second-pass and provider-access change set
+
+- Date: 2026-12-25
+- Status: Accepted
+- Scope: The current EduPulse working set for the second-pass academic workflows, hosted provider access and recovery, responsive navigation, student notices, documentation captures, migrations and governance.
+- Decision: Keep the approved Dean/Program Coordinator -> Instructor -> Student workflow, its source-grounded teaching and assessment sequence, account-scoped restoration, and the existing no-local-inference boundary. Provider catalog labels distinguish eligible free paths, capped plans, temporary credits, evaluation-only previews and paid routes. A model listing is not a live account test; do not silently change providers/models, repeat paid inference, or remove an approved feature because a backend path is incomplete.
+- Reason: Integrate the owner's second-pass audit and help users distinguish model access failures from product or source-grounding failures while preserving established role and data boundaries.
+- Egress: Provider catalog, model picker, settings, model test, Pulse and courseware recovery, provider migrations, notification and responsive states, workflow guides, captures, and release records must describe the same behavior. Apply migrations only after comparing the complete clean-worktree dry-run list to files in the reviewed pushed commit.
+- Compatibility: Keep account-key ownership, permission checks, existing academic records, teaching-first publication order, cited source provenance, reader reload behavior and manual provider choice. No credential, provider balance, real student data or production academic record is changed in this local work.
+- Verification: The focused provider evidence is recorded in [the provider model access validation](feature-documentation/versions/2026-12-22-provider-model-access/validation/results.md) and [the free-access validation](feature-documentation/versions/2026-12-23-provider-free-access/validation/results.md). The current working set passes all 128 native test files, 5/5 decision-memory tests, lint, typecheck, docs:check and `npm run verify`. The first 998-case browser run reported 980 passed, 14 skipped and 4 failures: the provider test expected a stale Gemini label, while the delivered-assessment and flat-icon cases failed during a Vite restart/import interruption. After correcting the stale expectation, the complete desktop/mobile browser suite passed 984, skipped 14 configured cases and failed 0. Clean-worktree migration review, push and production deployment remain pending.
+- Affected files: `edupulse-app/server/connections.ts`, `edupulse-app/server/providers.ts`, `edupulse-app/server/http.ts`, provider UI and tests including `edupulse-app/tests/browser/pulse-sessions.spec.ts`, `edupulse-app/supabase/migrations/20261223090000_sambanova_cloudflare_cohere_providers.sql`, `edupulse-app/supabase/migrations/20261224100000_cerebras_provider.sql`, `edupulse-app/supabase/migrations/20261224110000_publicai_provider.sql`, `edupulse-app/supabase/migrations/20261224120000_nvidia_nim_provider.sql`, `feature-documentation/backend-system/decisions/005-provider-access-pricing-labels.md`, the provider workflow entries and captures, plus the second-pass workflows in the affected manuals and regression scenarios.
+
+### DEC-20261225-006 - Reconcile the saved work with the newer main header contract
+
+- Date: 2026-12-25
+- Status: Accepted
+- Scope: Shared header, mobile layout, search and walkthrough regression coverage.
+- Decision: Resolve the overlap against the fast-forwarded `main` behavior: theme and language stay in Settings, search remains persistent with transient query state, and desktop Pulse keeps its full-height rail. Retain the compatible mobile header bounds and account-menu regression, plus the student alert capture. Do not restore stale top-bar theme or language controls from the pre-fast-forward worktree.
+- Reason: The current `main` commit has newer documented behavior for the same controls. Merging the older layout verbatim would contradict that version and the current Settings screenshots.
+- Egress: Mobile widths, account-menu taps, Pulse dock collision handling, role restoration, the header/manual screenshots, snapshot manifest and image review all need to match the merged behavior. Existing route and account view restoration still waits for fresh authorization.
+- Compatibility: No account, academic, provider or migration contract changes. The account menu remains reload-restorable and usable at 320 px and 390 px.
+- Verification: Conflict resolution is complete. Snapshot recapture and visual review, `docs:check` and `npm run verify` pass. The complete desktop/mobile browser run passed 984, skipped 14 configured cases and failed 0. Clean-worktree migration dry-run, production deployment and Ready status remain pending.
+- Affected files: `edupulse-app/src/components/layout/Layout.jsx`, `edupulse-app/tests/browser/layout-reload.spec.ts`, `edupulse-app/tests/browser/pulse.spec.ts`, `edupulse-app/tests/browser/account-support.spec.ts`, `edupulse-app/tests/snapshots/role-restoration-mobile.spec.ts`, `edupulse-app/tests/snapshots/walkthrough.spec.ts`, `feature-documentation/WORKFLOW-REGISTER.md`, `feature-documentation/backend-system/decisions/002-feature-preservation-baseline.md`, `feature-documentation/system-walkthrough/02-shared-interface/README.md`, and the corresponding capture artifacts.
+
+### DEC-20261225-007 - Match the pre-approval Course capture to its real workflow
+
+- Date: 2026-12-25
+- Status: Accepted
+- Scope: Instructor prepared-syllabus Course page and its snapshot documentation.
+- Decision: A syllabus awaiting approval stays in the Course draft-review workspace. Only an active approved syllabus for an assigned class enters the authorized class workspace. Capture and assert the fixture's prepared state at the Course page; do not navigate it into active class tabs.
+- Reason: The snapshot fixture explicitly sets the syllabus to drafted, while its old assertions expected the active class navigation. This stale test assumption caused the capture suite to wait indefinitely.
+- Egress: Manual 21, its Course page capture, the instructor course workflow register row, and the automatic-records snapshot must use the same state and label.
+- Compatibility: No application behavior, authorization, persistence, or route contract changes. Active-class behavior remains covered by the instructor course scenarios.
+- Verification: The automatic-records snapshot suite passes 3/3. The refreshed Course page image was opened and visually reviewed. `npm run docs:check`, `npm run verify`, and the complete desktop/mobile browser suite passed; the browser suite reported 984 passed, 14 configured skips and 0 failures.
+- Affected files: `edupulse-app/tests/snapshots/automatic-records.spec.ts`, `feature-documentation/system-manual/21-automatic-records-and-course-rosters/README.md`, `feature-documentation/system-manual/21-automatic-records-and-course-rosters/07-course-page.png`, and `feature-documentation/WORKFLOW-REGISTER.md`.
+
+### DEC-20261225-008 - Document routes without route-specific walkthrough scenes
+
+- Date: 2026-12-25
+- Status: Accepted
+- Scope: Documentation route-coverage audit.
+- Decision: List every currently unaudited route in `feature-documentation/doc-map.json` with the guide that covers its visible workflow and why the route does not have a dedicated route-specific walkthrough capture.
+- Reason: The documentation checker correctly found application routes outside its route-scene map. Existing public, student and instructor guides already cover the affected pages; the map now makes those capture limits explicit for future contributors.
+- Egress: Route discovery, walkthrough scene planning and `npm run docs:check` use these explicit exceptions. Add route-specific capture scenes when those pages enter the audited route workflow.
+- Compatibility: Documentation-only; no route, role, data or behavior changes. The SOAMS and CMS repositories remain read-only.
+- Verification: Documentation check passed after adding the exact-hash review for the mobile Student Home alert image.
+- Affected files: `feature-documentation/doc-map.json`, `feature-documentation/capture-runs/image-review.json`, and the existing public, instructor and student guides named in the route entries.

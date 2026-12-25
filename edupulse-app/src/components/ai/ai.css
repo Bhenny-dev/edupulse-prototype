@@ -79,6 +79,7 @@
 .card[data-pulse-target="AI connection"] > .card-header { flex-wrap: wrap; gap: 12px; }
 .card[data-pulse-target="AI connection"] > .card-header .badge { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .ai-connection-options > div { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; padding: 20px 12px 14px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); text-align: center; }
+@media (max-width: 640px) { .card[data-pulse-target="AI connection"] .form-input { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; } }
 .ai-provider-logo { display: block; flex: none; object-fit: contain; }
 .dark-mode .ai-provider-logo-mono { filter: invert(1); }
 .ai-connection-options .btn { min-height: 44px; margin-top: auto; }

@@ -49,7 +49,7 @@ You can also say *Guide me through this page* or *Can you redirect me to where I
 * With the keyboard, focus any control and press **Alt+P**.
 * On a touch screen, press and drag Pulse with your finger; it behaves the same way.
 
-When page content loads or the viewport changes, the dock checks visible controls and moves to the nearest clear area if one would otherwise sit underneath Pulse. Opening a fullscreen courseware reader clears a page-relative perch before the dock checks the reader's controls. Tapping the avatar always opens the assistant. The [instructor syllabus guide](../36-instructor-syllabi/README.md#my-syllabus-actions) covers the suspend and delete actions on desktop and phone.
+When page content loads or the viewport changes, the dock stays inside the visible document viewport and moves to the nearest clear area if it would sit underneath a visible control. It uses the visible content width and height, including on phones where scrollbars make the outer window dimensions larger. Opening a fullscreen courseware reader clears a page-relative perch before the dock checks the reader's controls. Tapping the avatar always opens the assistant. The [instructor syllabus guide](../36-instructor-syllabi/README.md#my-syllabus-actions) covers the suspend and delete actions on desktop and phone.
 
 To have Pulse **do** something for you (register a class list, file a material under a course, search records, generate a week of courseware or open a page), see [System Manual 9](../09-pulse-actions/README.md).
 

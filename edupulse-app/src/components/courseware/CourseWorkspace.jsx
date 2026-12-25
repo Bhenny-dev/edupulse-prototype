@@ -21,9 +21,9 @@ import CoursewareActions from './CoursewareActions'
 import DocumentViewer from './DocumentViewer'
 import PresentationViewer from './PresentationViewer'
 import AssessmentEditor from './AssessmentEditor'
+import { AI_PROVIDER_RECOVERY_ERRORS } from '../../lib/aiProviderRecovery'
 import './courseware.css'
 
-const SETUP_ERRORS = new Set(['MODEL_UNAVAILABLE', 'MODEL_NOT_AVAILABLE', 'MODEL_INCOMPATIBLE', 'PROVIDER_AUTH', 'PROVIDER_CREDITS', 'PROVIDER_QUOTA', 'PROVIDER_WORKSPACE_REQUIRED', 'MODEL_TOKEN_LIMIT'])
 const STATUS_META = { draft: { label: 'Draft', badge: 'badge-draft' }, checked: { label: 'Checked', badge: 'badge-checked' }, published: { label: 'Published', badge: 'badge-published' } }
 const isExamRow = row => !row.ilos && /examination/i.test(row.assessments || '')
 const missingWeekContent=(row,items)=>missingCoursewareCount(row,items.filter(([,item])=>!item.generationCheckpoint).map(([,item])=>item))>0
@@ -39,7 +39,7 @@ export default function CourseWorkspace({ syllabusId, focusWeek, contentStore, o
   useEffect(() => () => generationRef.current?.abort(), [])
   const ai = useAI()
   const navigate = useNavigate()
-  const reportIssue = (err, saved = 0) => setGenerationIssue({ message: err.message, setup: SETUP_ERRORS.has(err.code), saved })
+  const reportIssue = (err, saved = 0) => setGenerationIssue({ message: err.message, setup: AI_PROVIDER_RECOVERY_ERRORS.has(err.code), saved })
   const generationAvailable = async () => {
     if (ai.ready) return true
     if (ai.checking) {

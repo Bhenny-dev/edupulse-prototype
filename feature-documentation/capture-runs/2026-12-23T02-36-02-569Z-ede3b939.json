@@ -1,0 +1,756 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-23T02-36-02-569Z-ede3b939",
+  "startedAt": "2026-12-23T02:36:02.569Z",
+  "finishedAt": "2026-12-23T02:42:02.505Z",
+  "commitSha": "89ce7022a0b8a9780c8358c7cfe2d0fb9a503ccc",
+  "sourceDigest": "9ef4ad1532ff8ba3337a17d1441f0306e883201a42884e093505b0381578d01b",
+  "sourceDirty": true,
+  "captureBuildMode": "capture",
+  "builtAt": "2026-12-23T02:35:07.562Z",
+  "sourceUnchangedDuringRun": true,
+  "status": "passed",
+  "counts": {
+    "passed": 9,
+    "failed": 0,
+    "timedOut": 0,
+    "skipped": 0,
+    "interrupted": 0
+  },
+  "selection": {
+    "sceneFilter": null
+  },
+  "selectedSuites": [
+    "edupulse-app/tests/snapshots/walkthrough.spec.ts"
+  ],
+  "notSelectedSuites": [
+    "edupulse-app/tests/snapshots/academic-population.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/academic-population.spec.ts",
+    "edupulse-app/tests/snapshots/account-support-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/account-support-reload-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/account-support-reload.spec.ts",
+    "edupulse-app/tests/snapshots/account-support.spec.ts",
+    "edupulse-app/tests/snapshots/approved-course.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/approved-course.spec.ts",
+    "edupulse-app/tests/snapshots/approved-syllabus-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/approved-syllabus.spec.ts",
+    "edupulse-app/tests/snapshots/authenticated.spec.ts",
+    "edupulse-app/tests/snapshots/authored-weeks.spec.ts",
+    "edupulse-app/tests/snapshots/automatic-records.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/automatic-records.spec.ts",
+    "edupulse-app/tests/snapshots/baseline-workflows-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/baseline-workflows.spec.ts",
+    "edupulse-app/tests/snapshots/bounded-loads-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/bounded-loads.spec.ts",
+    "edupulse-app/tests/snapshots/capture.spec.ts",
+    "edupulse-app/tests/snapshots/card-actions.spec.ts",
+    "edupulse-app/tests/snapshots/cit-week-demo.spec.ts",
+    "edupulse-app/tests/snapshots/citation-repair.spec.ts",
+    "edupulse-app/tests/snapshots/class-code-popover.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/class-code-popover.spec.ts",
+    "edupulse-app/tests/snapshots/class-stream.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/class-stream.spec.ts",
+    "edupulse-app/tests/snapshots/classroom-support.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/classroom-support.spec.ts",
+    "edupulse-app/tests/snapshots/component-actions.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/component-actions.spec.ts",
+    "edupulse-app/tests/snapshots/course-seed.spec.ts",
+    "edupulse-app/tests/snapshots/courseware-formatting.spec.ts",
+    "edupulse-app/tests/snapshots/courseware-unified.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/courseware-unified.spec.ts",
+    "edupulse-app/tests/snapshots/dashboard-navigation.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/dashboard-navigation.spec.ts",
+    "edupulse-app/tests/snapshots/dashboard-readonly.spec.ts",
+    "edupulse-app/tests/snapshots/dean-records-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/dean-records.spec.ts",
+    "edupulse-app/tests/snapshots/editable-syllabus-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/editable-syllabus.spec.ts",
+    "edupulse-app/tests/snapshots/editor-layout.spec.ts",
+    "edupulse-app/tests/snapshots/flat-icons.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/flat-icons.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-course.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-handover.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-updates-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-updates.spec.ts",
+    "edupulse-app/tests/snapshots/interface-feedback.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/interface-feedback.spec.ts",
+    "edupulse-app/tests/snapshots/load-field-edit-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/load-field-edit.spec.ts",
+    "edupulse-app/tests/snapshots/loading-audit.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/loading-audit.spec.ts",
+    "edupulse-app/tests/snapshots/loading-feedback.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/loading-feedback.spec.ts",
+    "edupulse-app/tests/snapshots/login-icons-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/login-icons.spec.ts",
+    "edupulse-app/tests/snapshots/managed-classes.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/managed-classes.spec.ts",
+    "edupulse-app/tests/snapshots/manual.spec.ts",
+    "edupulse-app/tests/snapshots/monitoring-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/monitoring.spec.ts",
+    "edupulse-app/tests/snapshots/operator-steps.spec.ts",
+    "edupulse-app/tests/snapshots/original-file-downloads.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/original-file-downloads.spec.ts",
+    "edupulse-app/tests/snapshots/outline-courseware.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/outline-courseware.spec.ts",
+    "edupulse-app/tests/snapshots/outline-progress-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/outline-progress.spec.ts",
+    "edupulse-app/tests/snapshots/outline-selector.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/outline-selector.spec.ts",
+    "edupulse-app/tests/snapshots/outline-sources-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/outline-sources.spec.ts",
+    "edupulse-app/tests/snapshots/oversight.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/oversight.spec.ts",
+    "edupulse-app/tests/snapshots/pipeline-progress-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pipeline-progress.spec.ts",
+    "edupulse-app/tests/snapshots/provider-connection.spec.ts",
+    "edupulse-app/tests/snapshots/provider-status.spec.ts",
+    "edupulse-app/tests/snapshots/public-pulse-search-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/public-pulse-search.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-conversation.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-drafting.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-navigation.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-navigation.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-no-audio.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-no-audio.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-official-documents-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-official-documents.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-source-context.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-source-context.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-source.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-tools.spec.ts",
+    "edupulse-app/tests/snapshots/radar-progress-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/radar-progress.spec.ts",
+    "edupulse-app/tests/snapshots/reference-intake-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/reference-intake.spec.ts",
+    "edupulse-app/tests/snapshots/retained-catalog.spec.ts",
+    "edupulse-app/tests/snapshots/retained-sources-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/retained-sources.spec.ts",
+    "edupulse-app/tests/snapshots/role-monitoring.spec.ts",
+    "edupulse-app/tests/snapshots/role-restoration-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/role-restoration.spec.ts",
+    "edupulse-app/tests/snapshots/second-admin-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/second-admin.spec.ts",
+    "edupulse-app/tests/snapshots/staff-registration-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/staff-registration.spec.ts",
+    "edupulse-app/tests/snapshots/student-directory.spec.ts",
+    "edupulse-app/tests/snapshots/student-learning-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/student-learning.spec.ts",
+    "edupulse-app/tests/snapshots/syllabus-no-loads.spec.ts",
+    "edupulse-app/tests/snapshots/syllabus-upload.spec.ts",
+    "edupulse-app/tests/snapshots/system-search-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/system-search.spec.ts",
+    "edupulse-app/tests/snapshots/targeted-outline-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/targeted-outline.spec.ts",
+    "edupulse-app/tests/snapshots/teaching-load.spec.ts",
+    "edupulse-app/tests/snapshots/teaching-sets.spec.ts",
+    "edupulse-app/tests/snapshots/walkthrough.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/workspace-cache.spec.ts",
+    "edupulse-app/tests/snapshots/workspace-office.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/workspace-office.spec.ts",
+    "edupulse-app/tests/snapshots/workspace-recovery.spec.ts"
+  ],
+  "fixtureCategory": "documentation-preview; task suites may use real local input (see individual guides)",
+  "deploymentOrigin": null,
+  "deploymentSha": null,
+  "productionCheckStatus": "not-run",
+  "tests": [
+    {
+      "suite": "edupulse-app/tests/snapshots/walkthrough.spec.ts",
+      "title": "public site",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "preview/sample-academic",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 29957,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/walkthrough.spec.ts",
+      "title": "public site: the walk through the 3D school",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "preview/sample-academic",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 146271,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/walkthrough.spec.ts",
+      "title": "public site: the themed pages, night and the dial",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "preview/sample-academic",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 119489,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/walkthrough.spec.ts",
+      "title": "shared interface (shown as instructor)",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "preview/sample-academic",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 17605,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/walkthrough.spec.ts",
+      "title": "system admin",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "preview/sample-academic",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 5640,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/walkthrough.spec.ts",
+      "title": "dean and program coordinator",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "preview/sample-academic",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 4111,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/walkthrough.spec.ts",
+      "title": "program coordinator",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "preview/sample-academic",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 3628,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/walkthrough.spec.ts",
+      "title": "instructor",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "preview/sample-academic",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 16098,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/walkthrough.spec.ts",
+      "title": "student",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "preview/sample-academic",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 9421,
+      "problems": []
+    }
+  ],
+  "images": [
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/01-landing-hero.png",
+      "sha256": "5c68e6dd8c278ea34600342310d5d2686b75754f76bc2974f62901276a50eee2",
+      "bytes": 627155
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/02-landing-navigation.png",
+      "sha256": "d8925954d0d294ab2423cd541129c3f2c1c09c3a1d546a8cf6dc3e900b5a962a",
+      "bytes": 20813
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/03-landing-why-edupulse.png",
+      "sha256": "795bf5a2d9c9e1a227a1e3414faebe1e440afaa9966810dffcbd8c73977e3a68",
+      "bytes": 155565
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/04-landing-features.png",
+      "sha256": "85f2e2170b1c89e692b0d17f91ec04c83cd87558b6a70628ebb46616a018e4eb",
+      "bytes": 883093
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/05-landing-how-it-works.png",
+      "sha256": "78a782f1926efc4f7769ce73900cd79ccfa47981dde5a8a68ef9fd2e0799056f",
+      "bytes": 227303
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/06-landing-roles.png",
+      "sha256": "8113b9c4b83978d4792f1eca47886556f3a1ec31d0a866bbeff3dc3f1dd3c824",
+      "bytes": 103706
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/07-landing-roles-student.png",
+      "sha256": "abe51b7c6f381a62535fa18a7cad54a59ced9366f2796285726289ec2d089d19",
+      "bytes": 108576
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/08-landing-pulse.png",
+      "sha256": "24ce02d36e8ddb31fd06abb8a41ecfbc55b4003e06e51f3e40a0794e78c7f4c1",
+      "bytes": 167447
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/08b-landing-agents.png",
+      "sha256": "445e79b9b6f2771e7c2e7573737353f96054476a158abfd8fe291c90789955bc",
+      "bytes": 247958
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/08c-landing-workspace.png",
+      "sha256": "6269b271aa1be692e6f498d7c857c91b4920a48d348d2d8c3f9b81de7cd3db62",
+      "bytes": 772674
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/09-landing-why-it-matters.png",
+      "sha256": "d2bd1c32a9c0b28d3c4eb8a7d712dbac55f0030c801ea588bf8dbdf773094a84",
+      "bytes": 119830
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/10-landing-colleges.png",
+      "sha256": "deb9c9e51260f492789b69c94c2e1b245f7afd9a66a47d0bb692502ca6a0e800",
+      "bytes": 634695
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/11-landing-community.png",
+      "sha256": "d505854752d20b546a411919655fd3e430f6de871cb7eb411bc6e7424f57a227",
+      "bytes": 1129510
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/12-landing-faq.png",
+      "sha256": "c877fdd3e0a9542b6c7032a935888e6c58714c930085acbd8f7a7098ec176bba",
+      "bytes": 110596
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/13-sign-in-panel.png",
+      "sha256": "293a43292817ecbf2ae2f868c4603b9b488b0e8a7bb90dea92072f8652c70b30",
+      "bytes": 520278
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/14-preview-personas.png",
+      "sha256": "2224714dca37856900e0de53e1be8e1df35d6896061834b8477659e364790b32",
+      "bytes": 12651
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/15-landing-footer.png",
+      "sha256": "3100fca2db12d2243edf8d250339be71106b96797ee76dba8e3ce3bf73d7a7b0",
+      "bytes": 132605
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/16-privacy.png",
+      "sha256": "eb5cb02446100a179139daeaf81acb248d9581f76d2c5d6315b2547127bd0680",
+      "bytes": 366197
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/17-terms.png",
+      "sha256": "4727fe8c0d52042d62d4e56666df8c55575e40041e7420d619e9763cbe5d1c39",
+      "bytes": 317712
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/18-server-error.png",
+      "sha256": "d434bef2dbf55b1fdaac34dd887bc1f0c4445037502b1dbe749aeead704fa9c9",
+      "bytes": 241590
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/19-walk-campus.png",
+      "sha256": "f13a54fd7a1eca2ab104a9745c9fe42f5a37052871702933b21ce7b7b8c94748",
+      "bytes": 610698
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/20-walk-bulletin-board.png",
+      "sha256": "c30d00923c7540cfcba6aa5c43aac91b4dbdfa8cfad2c50aa223a5383b2c785e",
+      "bytes": 461524
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/21-walk-blackboard.png",
+      "sha256": "1df2b862f6ee205785073456919bc77d38f739477722a69a00358728566443f8",
+      "bytes": 352146
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/22-walk-class-seats.png",
+      "sha256": "b83569b71c4ff10aadbe01f90c6fc7a1e3d34f5c398f76bbac0fe74aad0da071",
+      "bytes": 306738
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/23-walk-classmates.png",
+      "sha256": "a9181893b8bb69fb0ebbf5e9d374453289c9f5586aec638586086ade1a0bb7ee",
+      "bytes": 232765
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/24-walk-teachers-desk.png",
+      "sha256": "505b9176894b6405df415ada60c0f701ca27ceba2025236f01e6876a446572f8",
+      "bytes": 260089
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/24b-walk-clock-letters.png",
+      "sha256": "c4d537753b10de4661af471edf098d35d8e0c198c5fd7861ddd60069a067ac52",
+      "bytes": 461619
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/24c-walk-scope-agent.png",
+      "sha256": "949d62b30167cfea5ed58e9684267709d143db061790bcb1e2834c1b5a732019",
+      "bytes": 507677
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/24d-walk-agents-line-up.png",
+      "sha256": "d6aa2aa34fd4adf0f25dc14e8fe0367c08eebb6fcdc8f2af98826d0a226857bb",
+      "bytes": 565698
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/25-walk-gallery.png",
+      "sha256": "39cc6c64b719f959d0f541e73f839a6298328eae35510f7fe10dff17ab2fbb95",
+      "bytes": 262909
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/26-walk-front-stage.png",
+      "sha256": "92c96e2b490d68923960397cd27ed1990730a571ea0126707a003bc043fb976e",
+      "bytes": 580473
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/26b-walk-yard-window.png",
+      "sha256": "e1bf94998da7482844f4d725c226a9a632692e9ae4ed9ddcbfe18336a72a137f",
+      "bytes": 414910
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/27-walk-courtyard.png",
+      "sha256": "bc98c95f00c84ff70440d02b1eb541cd2d1eae094973cee97aeb868ac3a47946",
+      "bytes": 1068479
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/28-walk-notebook.png",
+      "sha256": "ddf472e519616e42f5b554fa3a6c1e59f4a419496db1ee32226ec898a4514cb8",
+      "bytes": 281575
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/29-walk-door.png",
+      "sha256": "6b48e2f72f766af74341fcf2989901c091eb8e5a56bf92e61e295f0663413dc7",
+      "bytes": 590611
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/30-page-features.png",
+      "sha256": "2cc2ab6f85a0bf2362064d51c6204c5b4c50dea72461e02954d89832c5d3ccc0",
+      "bytes": 504198
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/30b-page-features-zoom.png",
+      "sha256": "8ca8365f13f143a4c4371a82831b9ed8d3d1df98ea829eec0307c482743c67bb",
+      "bytes": 212136
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/31-page-how-it-works.png",
+      "sha256": "756f10f8858728cefee251a96fa2287fecce76d5ffb7ba4bf6ad945575e877d3",
+      "bytes": 510575
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/32-page-roles.png",
+      "sha256": "e050ae125228762dade06f86eca7ae3ccf59c99d057a843baeeaaae357570bbf",
+      "bytes": 505854
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/33-page-pulse.png",
+      "sha256": "c7de5b691cb9fdaf705156ca4c3b64aa7a26720e589207354ce8777e030c9533",
+      "bytes": 705067
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/34-page-impact.png",
+      "sha256": "6da39973dfb33578ebab05dba45d400a8a5ec485645b2b40d605b745d803d824",
+      "bytes": 484586
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/35-page-colleges.png",
+      "sha256": "acc4be17d8f52f08f6322702382815ee004e93fe2d101beb27dc0839fe3123f0",
+      "bytes": 530010
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/36-page-play.png",
+      "sha256": "fcec757a23844f87c7b3c9a341c237888d17e98964fd7c98c2f050a7a40225c0",
+      "bytes": 468407
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/37-page-faq.png",
+      "sha256": "9cc9baa206802df8646356106ac9339003c4deff836e390f53deeda66d95f0cf",
+      "bytes": 556383
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/38-page-roles-board.png",
+      "sha256": "392d492a42d6475a03729854d1d2e4d04c87f22e283c9d5bfe49668c9716b62a",
+      "bytes": 221759
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/39-page-pulse-chat.png",
+      "sha256": "ae28973d2f08cf5e55776a8231d2360b60fbca37b3b91548cb890269bee8df4a",
+      "bytes": 711541
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/40-page-play-cabinet.png",
+      "sha256": "b42c0b2680b85ca595aaedbebbbca233558c510e6079a8d9fe14f3860272a260",
+      "bytes": 382797
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/41-page-dial.png",
+      "sha256": "47248d9430e69cdae649b45f1f9029655ea3b99676ff4a4040ec62c31f267179",
+      "bytes": 485133
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/41b-page-cat.png",
+      "sha256": "49585feeeb0ff6a66798797e864acea3465c1837c41b08455fa7bd19b44e94de",
+      "bytes": 533899
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/42-night-page-features.png",
+      "sha256": "84708d63aac2e962bd3ac2908ca9e0a49be907ed85768072100ada81fbf8d0d8",
+      "bytes": 570848
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/43-night-walk-campus.png",
+      "sha256": "0929b9449837e6da3ef8cd31c60b29f51e2c521329fe1c48636076704aeeb371",
+      "bytes": 603008
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/01-public-site/44-night-walk-teachers-desk.png",
+      "sha256": "6edcd4071bbb39cf30afbfe68286028298d0bac23ad5313bf5f95f74b316b58e",
+      "bytes": 310528
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/01-top-bar.png",
+      "sha256": "403ec8275a8315cd4a5832d1d8c6b2c630f3d9a89c3e67e1ad1cfbade7f48827",
+      "bytes": 20764
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/02-search-overlay.png",
+      "sha256": "b7825c9942dff947644a9099eb2fed86499e93bd3ea389bbb0a4000c170e5b23",
+      "bytes": 228722
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/03-settings-keyboard-shortcuts.png",
+      "sha256": "4b73baf5a3b8f30d9ac25a8202bbdbe23bc4f80eb3528d577e0247a94cc26eb6",
+      "bytes": 197379
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/04-language-menu.png",
+      "sha256": "63a480e7d617be6883b2f3b22a15f8e318666b76aaae237853f77c3a629bb1dd",
+      "bytes": 259039
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/05-notifications-dropdown.png",
+      "sha256": "313e7e506f38fe25e67e679436c669c613fa649303a10bb7605d528ac5703b18",
+      "bytes": 273280
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/06-account-menu.png",
+      "sha256": "b9141cdd1710be862e3de4e0b54fdbc922088ff9650d2b5510cea400c4bcdc6e",
+      "bytes": 256423
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/08-notifications-page.png",
+      "sha256": "271c7b9ddc27f6c3ca55c1ae04cfa1f0d4253264b49504336db31386a12d57d8",
+      "bytes": 222693
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/09-help-and-support.png",
+      "sha256": "a255c686b51cf7016bf3050ad44429ff4a4366c274e6fdc50f15198c3c629702",
+      "bytes": 255201
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/10-settings-account.png",
+      "sha256": "bc6ca7aef2d6f2aff5847de4b6f726999fce3bacf02c59eb4bf82979687ed392",
+      "bytes": 192173
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/11-settings-appearance.png",
+      "sha256": "441dee4ff4a618600e181cbf37a30b01923a14a9d9c0281aa58f4ba8903e104c",
+      "bytes": 210459
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/12-settings-notifications.png",
+      "sha256": "08bf11979082f81ce73f12c89a05ef2f9fb72dce87d068dd4985397dcef0e4bf",
+      "bytes": 196606
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/13-settings-ai-and-knowledge.png",
+      "sha256": "60cf4e7e372edcca883e4d48052064f6de517784ee836006f85d5c27fecf4f03",
+      "bytes": 388931
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/14-settings-data-and-privacy.png",
+      "sha256": "215319389dacc3b1dc577515bc55c26f2e590d922da9143cbe4e6a2fbcd6ef56",
+      "bytes": 218388
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/15-dark-mode.png",
+      "sha256": "ae8d47ce1bcc54b043059ae4d1ea1716a6bbb95d2cdac1816191efb2a0d1acc9",
+      "bytes": 98376
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/16-pulse-dock.png",
+      "sha256": "ee4ba5306466575c36bb8de7d7b32a5cfb63fc94972300677d37f36a6865deac",
+      "bytes": 5110
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/17-pulse-panel.png",
+      "sha256": "7f18dba5a4266957db7019a9b0bc121d2010234a23f9306b24779a5f71c06c43",
+      "bytes": 238699
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/18-pulse-dwell-help.png",
+      "sha256": "c547250b14379c9c71308e6933eb4467743b35dedad21e08694e427f899e1baf",
+      "bytes": 174563
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/04-monitor-syllabus-status.png",
+      "sha256": "5dd11b79682bc429ce5c0a4b75085bb9e4ea25eb2261b12b7dc7aa8108a5803c",
+      "bytes": 338924
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/11-pulse-on-course-loading.png",
+      "sha256": "a6f7cf6228d5dd3a2438d5e4611e3a83e7a79aec49a3f4565c9d04c1cd7cf8bf",
+      "bytes": 224570
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/13-performance-access-denied.png",
+      "sha256": "1f745a5eff5c0f118f6f58206c66b925187616adae5bc149a7bade1de2ace5f9",
+      "bytes": 27164
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/04-instructor/01-dashboard.png",
+      "sha256": "fec97d8c0ebbbb555676f4a4f3cde87a2c602ffe6a5ecf90061fa4171cfd1cb9",
+      "bytes": 246746
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/04-instructor/03-syllabus-my-syllabus.png",
+      "sha256": "606b3db8991979c62a20d3f5e14221725afdea8515b02a6b0e5459f9ebecb1d4",
+      "bytes": 251325
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/04-instructor/04-syllabus-shared-repository.png",
+      "sha256": "38e327498985eb9232e93ae5eb056e156349ef39d49f5c5bd7aaa53625cf32a2",
+      "bytes": 201583
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/04-instructor/05-syllabus-builder.png",
+      "sha256": "89136dc6535f4bd3e927759aa3b9a9b64626f4898f22833de06f3098021f755e",
+      "bytes": 168066
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/04-instructor/06-syllabus-builder-course-outline.png",
+      "sha256": "3ce912e649320d616281c5cff232845ceb67dbf4ce709283efa8d315379cd2d1",
+      "bytes": 514416
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/04-instructor/07-courseware-my-courseware.png",
+      "sha256": "4a12d8992ec2178afebc49e47ea76f142f643aa9b7b70925747e2676d090bba3",
+      "bytes": 244754
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/04-instructor/08-courseware-builder.png",
+      "sha256": "c92f77ba54f49680984ef9c10ecb0592d661d72c1925456c4dd95b52ef793234",
+      "bytes": 213398
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/05-student/02-my-materials.png",
+      "sha256": "b7ed4a7d35023d1d9b0085c08a5716e0fe505f8a4508a8454c4d083989662ec1",
+      "bytes": 230971
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/05-student/03-my-assessments.png",
+      "sha256": "70175a17996571e3cb88d45c8d7ba9280d65e0af74cae3a7030c95ec0b77178e",
+      "bytes": 259666
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/05-student/04-performance-overview.png",
+      "sha256": "5334c00a330a10e1c57cf12e738a66bde9e5631bd242fa0f66dc0d9c1dcae731",
+      "bytes": 231020
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/05-student/05-performance-by-topic.png",
+      "sha256": "dd678cdac5ecfbf68d5b44e70e315690c023950ee196ed9ecfcf8be0e3faa873",
+      "bytes": 231247
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/05-student/06-performance-learning-materials.png",
+      "sha256": "af35620ff45d7adc3a3859a2f14e163d262c1b4303df2582a58f12bd6b9484f7",
+      "bytes": 220374
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/05-student/07-performance-assessment-scores.png",
+      "sha256": "3ab61ede75a1e1d7a35e63e8f25cbf0ec37312f1fe3c106b35786ea001f34693",
+      "bytes": 217317
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/05-student/08-pulse-for-students.png",
+      "sha256": "bf6574e6320dae89158754cd2c070ac7bc2572c6386ad5224973816050fb1c34",
+      "bytes": 262104
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/05-student/09-pulse-declines-assessment-answers.png",
+      "sha256": "b572c4926d1a6d79832c64ae4ccc6a6a82a5eb972b9a3a2ca8e5eaa663f5f5f6",
+      "bytes": 50213
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/07-system-admin/01-system-console.png",
+      "sha256": "147dfe45a7827afd86507f8a830d66b8a8abc8a88423e4336104b341b58ea3eb",
+      "bytes": 625551
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/07-system-admin/02-health-and-role-coverage.png",
+      "sha256": "e292a43282938dc4eadc7d6c80fe3f8a2cdabf11501a2c12db51f341b238c0e0",
+      "bytes": 64123
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/07-system-admin/03-manage-accounts.png",
+      "sha256": "5265481d40448fdeaed4c64db1b9efe4f215b5a47ce7e37750169031d6c7e3d8",
+      "bytes": 59106
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/07-system-admin/04-audit-activity.png",
+      "sha256": "993e2ad5ac783d7b1625d6802a97db26a3f4c4ee0f46263f28d43a3cfa42de96",
+      "bytes": 32205
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/07-system-admin/05-agent-activity.png",
+      "sha256": "0e3eaca249116f53d2c43c18fd2bfb6cd3767cc8d1434f03d1b084b01404a5fa",
+      "bytes": 164429
+    }
+  ]
+}

@@ -137,7 +137,12 @@ test('the dock clears controls after layout changes and its launcher still opens
   }).toBe(true)
   await control.click()
   await expect(control).toBeFocused()
-  await mascot.click()
+  await expect.poll(() => mascot.evaluate(element => {
+    const rect = element.getBoundingClientRect()
+    return rect.left >= 0 && rect.top >= 0 && rect.right <= document.documentElement.clientWidth && rect.bottom <= document.documentElement.clientHeight
+  })).toBe(true)
+  if (test.info().project.name === 'mobile') await mascot.tap()
+  else await mascot.click()
   await expect(page.getByRole('dialog', { name: 'Pulse', exact: true })).toBeVisible()
 })
 

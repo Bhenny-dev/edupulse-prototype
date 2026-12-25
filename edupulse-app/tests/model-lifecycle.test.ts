@@ -19,8 +19,9 @@ test('deprecated and retired models are not offered, and dated snapshots fold in
 test('a new connection starts on the newest balanced model of its provider', () => {
   assert.equal(preferredModel('openai', list('gpt-6-sol', 'gpt-5.6-terra', 'gpt-6.1-terra', 'gpt-6-luna')), 'gpt-6.1-terra')
   assert.equal(preferredModel('openai', list('gpt-6-sol', 'gpt-6-luna')), 'gpt-6-luna')
-  assert.equal(preferredModel('gemini', list('gemini-3.6-flash', 'gemini-flash-latest', 'gemini-3.8-flash')), 'gemini-flash-latest')
+  assert.equal(preferredModel('gemini', list('gemini-3.6-flash', 'gemini-flash-latest', 'gemini-3.8-flash')), 'gemini-3.8-flash')
   assert.equal(preferredModel('gemini', list('gemini-3.6-flash', 'gemini-3.8-flash')), 'gemini-3.8-flash')
+  assert.equal(preferredModel('gemini', list('gemini-flash-latest', 'gemini-3.5-flash-lite')), 'gemini-3.5-flash-lite')
   assert.equal(preferredModel('anthropic', list('claude-sonnet-4-6', 'claude-sonnet-5-5', 'claude-opus-5-5')), 'claude-sonnet-5-5')
   assert.equal(preferredModel('openrouter', list('anything')), undefined)
 })
@@ -31,5 +32,6 @@ test('DeepSeek and Hermes keep their retired models out and start on a current o
   assert.equal(preferredModel('deepseek', list('deepseek-v4-pro', 'deepseek-flash')), 'deepseek-flash')
   assert.equal(preferredModel('deepseek', list('deepseek-v4-pro', 'deepseek-v5-flash')), 'deepseek-v5-flash')
   assert.equal(preferredModel('hermes', list('anthropic/claude-sonnet-5.5', 'nousresearch/hermes-5', 'nousresearch/hermes-6')), 'nousresearch/hermes-6')
+  assert.equal(preferredModel('hermes', list('nousresearch/hermes-6', 'open/model:free')), 'open/model:free')
   assert.equal(preferredModel('hermes', list('anthropic/claude-sonnet-5.5')), undefined)
 })

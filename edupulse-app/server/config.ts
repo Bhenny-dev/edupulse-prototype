@@ -4,8 +4,8 @@ export function config() {
   return {
     hosted,
     provider: process.env.AI_PROVIDER || (process.env.GEMINI_API_KEY ? 'gemini' : 'retrieval'),
-    // The alias always points at Google's current Flash model (2.5 Flash is legacy since 2026).
-    geminiModel: process.env.GEMINI_MODEL || 'gemini-flash-latest',
+    // Start new connections with a currently listed free-tier text model; account eligibility still varies.
+    geminiModel: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
     // "local" uses PGlite on disk; "supabase" uses the hosted account-scoped store.
     database,
     // Keep the legacy default path so existing local databases are not orphaned.

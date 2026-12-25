@@ -1,6 +1,138 @@
 import test, { type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
-import { invokeModel } from '../server/providers.js'
+import { geminiResponseError, invokeModel, modelResponseError } from '../server/providers.js'
+
+test('Gemini model access, key, quota, input and service failures use safe actionable categories', () => {
+  const cases = [
+    [{ status: 404, message: 'PRIVATE PROJECT DETAIL' }, 'MODEL_NOT_AVAILABLE'],
+    [{ status: 403, message: 'PRIVATE PROJECT DETAIL' }, 'PROVIDER_AUTH'],
+    [{ status: 400, code: 'API_KEY_INVALID', message: 'PRIVATE KEY DETAIL' }, 'PROVIDER_AUTH'],
+    [{ status: 402, message: 'PRIVATE BILLING DETAIL' }, 'PROVIDER_CREDITS'],
+    [{ status: 429, message: 'PRIVATE QUOTA DETAIL' }, 'PROVIDER_QUOTA'],
+    [{ status: 413, message: 'PRIVATE PROMPT DETAIL' }, 'PROMPT_TOO_LONG'],
+    [{ status: 400, message: 'PRIVATE MODEL DETAIL' }, 'MODEL_INCOMPATIBLE'],
+    [{ status: 503, message: 'PRIVATE SERVER DETAIL' }, 'PROVIDER_UNAVAILABLE'],
+  ] as const
+  for (const [failure, expected] of cases) {
+    const result = geminiResponseError(failure, 'gemini-3.5-flash-lite')
+    assert.equal(result?.code, expected)
+    assert(!result?.message.includes('PRIVATE'))
+  }
+  assert.equal(geminiResponseError(new Error('unexpected internal detail'), 'gemini-test'), undefined)
+})
+
+test('Cloudflare inference uses the saved account endpoint and distinguishes paid models from the daily allocation limit', async t => {
+  const original = globalThis.fetch
+  t.after(() => { globalThis.fetch = original })
+  const accountId = '0123456789abcdef0123456789abcdef'
+  const cloudflare = { provider: 'cloudflare', model: '@cf/google/gemma-4-26b-a4b-it', apiKey: 'synthetic-cloudflare-token', cloudflareAccountId: accountId, owner: 'test', expires: Date.now() + 60_000, id: 'cloudflare-test' } as const
+  globalThis.fetch = async (url, init) => {
+    assert.equal(String(url), `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/v1/chat/completions`)
+    assert.equal(new Headers(init?.headers).get('authorization'), `Bearer ${cloudflare.apiKey}`)
+    const body = JSON.parse(String(init?.body))
+    assert.equal(body.model, cloudflare.model)
+    return Response.json({ choices: [{ message: { content: 'Structured output works.' } }] })
+  }
+  assert.equal(await invokeModel('Answer briefly.', 'Confirm the connection.', AbortSignal.timeout(5000), false, cloudflare), 'Structured output works.')
+  const paid = await modelResponseError(Response.json({ errors: [{ code: 5035, message: 'private plan detail' }] }, { status: 403 }), cloudflare.model, 'cloudflare')
+  assert.equal(paid.code, 'PROVIDER_PLAN_REQUIRED')
+  assert.match(paid.message, /Workers Paid plan/)
+  assert(!paid.message.includes('private plan detail'))
+  const limit = await modelResponseError(Response.json({ errors: [{ code: 3036, message: 'private account detail' }] }, { status: 429 }), cloudflare.model, 'cloudflare')
+  assert.equal(limit.code, 'PROVIDER_QUOTA')
+  assert.match(limit.message, /10,000-neuron daily allocation/)
+  assert(!limit.message.includes('private account detail'))
+})
+
+test('SambaNova inference uses the OpenAI-compatible SambaCloud endpoint', async t => {
+  const original = globalThis.fetch
+  t.after(() => { globalThis.fetch = original })
+  const sambanova = { provider: 'sambanova', model: 'gpt-oss-120b', apiKey: 'synthetic-sambanova-key', owner: 'test', expires: Date.now() + 60_000, id: 'sambanova-test' } as const
+  globalThis.fetch = async (url, init) => {
+    assert.equal(String(url), 'https://api.sambanova.ai/v1/chat/completions')
+    assert.equal(new Headers(init?.headers).get('authorization'), `Bearer ${sambanova.apiKey}`)
+    assert.equal(JSON.parse(String(init?.body)).model, sambanova.model)
+    return Response.json({ choices: [{ message: { content: 'SambaCloud answered.' } }] })
+  }
+  assert.equal(await invokeModel('Answer briefly.', 'Confirm the connection.', AbortSignal.timeout(5000), false, sambanova), 'SambaCloud answered.')
+})
+
+test('Cerebras uses its fixed hosted chat endpoint, bounds completion tokens, and reports exhausted trial credits safely', async t => {
+  const original = globalThis.fetch, bodies: Record<string, unknown>[] = []
+  t.after(() => { globalThis.fetch = original })
+  const cerebras = { provider: 'cerebras', model: 'qwen-3.8-27b', apiKey: 'synthetic-cerebras-key', owner: 'test', expires: Date.now() + 60_000, id: 'cerebras-test' } as const
+  globalThis.fetch = async (url, init) => {
+    assert.equal(String(url), 'https://api.cerebras.ai/v1/chat/completions')
+    assert.equal(new Headers(init?.headers).get('authorization'), `Bearer ${cerebras.apiKey}`)
+    bodies.push(JSON.parse(String(init?.body)))
+    return Response.json({ choices: [{ finish_reason: 'stop', message: { content: 'Cerebras answered.' } }] })
+  }
+  assert.equal(await invokeModel('Answer briefly.', 'Confirm the connection.', AbortSignal.timeout(5000), false, cerebras), 'Cerebras answered.')
+  assert.equal(bodies[0].max_completion_tokens, 2624, 'trial requests reserve a bounded answer plus reasoning allowance')
+  assert.equal(bodies[0].max_tokens, undefined)
+  globalThis.fetch = async () => Response.json({ error: { code: 'billing_hard_limit_reached', message: 'PRIVATE TRIAL CREDIT DETAIL' } }, { status: 402 })
+  await assert.rejects(invokeModel('Test.', 'OK', AbortSignal.timeout(1000), false, cerebras), (error: { code?: string; message?: string }) => error.code === 'PROVIDER_CREDITS' && !error.message?.includes('PRIVATE'))
+})
+
+test('Public AI uses its fixed endpoint, required user agent and prompt-based JSON validation request', async t => {
+  const original = globalThis.fetch, bodies: Record<string, unknown>[] = []
+  t.after(() => { globalThis.fetch = original })
+  const publicai = { provider: 'publicai', model: 'swiss-ai/apertus-v1.5-8b', apiKey: 'synthetic-publicai-key', owner: 'test', expires: Date.now() + 60_000, id: 'publicai-test' } as const
+  globalThis.fetch = async (url, init) => {
+    assert.equal(String(url), 'https://api.publicai.co/v1/chat/completions')
+    assert.equal(new Headers(init?.headers).get('authorization'), `Bearer ${publicai.apiKey}`)
+    assert.equal(new Headers(init?.headers).get('user-agent'), 'EduPulse/1.0')
+    const body = JSON.parse(String(init?.body))
+    bodies.push(body)
+    return Response.json({ choices: [{ finish_reason: 'stop', message: { content: '{"ok":true}' } }] })
+  }
+  assert.equal(await invokeModel('Return one JSON object.', 'Confirm the connection.', AbortSignal.timeout(5000), true, publicai, 800), '{"ok":true}')
+  assert.ok(Number(bodies[0].max_tokens) > 800, 'starter requests keep a bounded answer and reasoning allowance')
+  assert.equal(bodies[0].response_format, undefined, 'Public AI documents no response_format field')
+  assert.match(String((bodies[0].messages as { role: string; content: string }[])[0]?.content), /valid JSON object only/)
+})
+
+test('NVIDIA uses its fixed hosted endpoint, prompt-based JSON and status polling for accepted requests', async t => {
+  const original = globalThis.fetch, seen: string[] = [], bodies: Record<string, unknown>[] = []
+  t.after(() => { globalThis.fetch = original })
+  const nvidia = { provider: 'nvidia', model: 'nvidia/nemotron-3.5-bolt-e4b', apiKey: 'synthetic-nvidia-key', owner: 'test', expires: Date.now() + 60_000, id: 'nvidia-test' } as const
+  globalThis.fetch = async (url, init) => {
+    seen.push(String(url))
+    assert.equal(new Headers(init?.headers).get('authorization'), `Bearer ${nvidia.apiKey}`)
+    assert.equal(new Headers(init?.headers).get('accept'), 'application/json')
+    if (String(url) === 'https://integrate.api.nvidia.com/v1/chat/completions') {
+      bodies.push(JSON.parse(String(init?.body)))
+      assert.equal(bodies[0].stream, false)
+      return Response.json({ requestId: '00000000-0000-4000-8000-000000000001' }, { status: 202 })
+    }
+    assert.equal(String(url), 'https://integrate.api.nvidia.com/v1/status/00000000-0000-4000-8000-000000000001')
+    assert.equal(init?.method, 'GET')
+    return Response.json({ choices: [{ finish_reason: 'stop', message: { content: '{"ok":true}' } }] })
+  }
+  assert.equal(await invokeModel('Return one JSON object.', 'Confirm the connection.', AbortSignal.timeout(5000), true, nvidia, 800), '{"ok":true}')
+  assert.ok(Number(bodies[0].max_tokens) > 800)
+  assert.equal(bodies[0].response_format, undefined)
+  assert.match(String((bodies[0].messages as { role: string; content: string }[])[0]?.content), /valid JSON object only/)
+  assert.deepEqual(seen, ['https://integrate.api.nvidia.com/v1/chat/completions', 'https://integrate.api.nvidia.com/v1/status/00000000-0000-4000-8000-000000000001'])
+})
+
+test('Cohere uses its native v2 chat request and reads text blocks without exposing private error details', async t => {
+  const original = globalThis.fetch, bodies: Record<string, unknown>[] = []
+  t.after(() => { globalThis.fetch = original })
+  const cohere = { provider: 'cohere', model: 'command-a-plus-05-2026', apiKey: 'synthetic-cohere-key', owner: 'test', expires: Date.now() + 60_000, id: 'cohere-test' } as const
+  globalThis.fetch = async (url, init) => {
+    assert.equal(String(url), 'https://api.cohere.com/v2/chat')
+    assert.equal(new Headers(init?.headers).get('authorization'), `Bearer ${cohere.apiKey}`)
+    const body = JSON.parse(String(init?.body))
+    bodies.push(body)
+    return Response.json({ message: { content: [{ type: 'thinking', thinking: 'ignored' }, { type: 'text', text: '{"ok":true}' }] }, finish_reason: 'COMPLETE' })
+  }
+  assert.equal(await invokeModel('Return one JSON object.', 'Confirm the connection.', AbortSignal.timeout(5000), true, cohere), '{"ok":true}')
+  assert.deepEqual(bodies[0].messages, [{ role: 'system', content: 'Return one JSON object.' }, { role: 'user', content: 'Confirm the connection.' }])
+  assert.deepEqual(bodies[0].response_format, { type: 'json_object' })
+  globalThis.fetch = async () => Response.json({ message: 'private account details' }, { status: 429 })
+  await assert.rejects(invokeModel('Test.', 'Test.', AbortSignal.timeout(1000), false, cohere), (error: { code?: string; message?: string }) => error.code === 'PROVIDER_QUOTA' && !error.message?.includes('private account details'))
+})
 
 test('Anthropic uses its native Messages format for both conversation and structured planning',async t=>{
  const original=globalThis.fetch,bodies:Record<string,unknown>[]=[]

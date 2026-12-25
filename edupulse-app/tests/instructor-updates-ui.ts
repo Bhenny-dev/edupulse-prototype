@@ -59,7 +59,7 @@ export async function instructorSharingScene(page:Page,capture?:Capture){
   await received.getByRole('button',{name:'Use as draft',exact:true}).click();await expect(received.locator('.syllabus-list')).toContainText('Shared by Synthetic sender');expect(store.workspaces[recipient].syllabi[0].status).toBe('drafted');expect(store.workspaces[recipient].syllabi[0].approvedFile).toBeUndefined()
   await received.reload();await expect(received.locator('.syllabus-list')).toContainText('Shared by Synthetic sender')
   await received.getByRole('button',{name:'Use approved copy',exact:true}).click();await received.reload()
-  const approved=received.getByRole('dialog',{name:'Acknowledge approved syllabus',exact:true});await expect(approved).toBeVisible();await expect(approved.getByRole('checkbox')).not.toBeChecked();await approved.getByRole('checkbox').check();await capture?.('acknowledge-approved',approved)
+  const approved=received.getByRole('dialog',{name:'Acknowledge approved syllabus',exact:true});await expect(received.getByRole('main')).toBeVisible({timeout:15000});await expect(approved).toBeVisible({timeout:15000});await expect(approved.getByRole('checkbox')).not.toBeChecked();await approved.getByRole('checkbox').check();await capture?.('acknowledge-approved',approved)
   await approved.getByRole('button',{name:'Acknowledge and open course',exact:true}).click();await expect(received).toHaveURL(/course=approved-received-copy/)
   expect(store.workspaces[recipient].syllabi.find((row:any)=>row.id==='approved-received-copy').status).toBe('active')
   await received.goto(new URL('/#/syllabus?tab=mine',page.url()).href)

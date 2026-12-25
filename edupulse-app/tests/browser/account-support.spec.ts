@@ -31,6 +31,33 @@ test('admin searches and selects an actual account, keeps the admin token and ex
   await expect(page.getByRole('heading', { name: 'System Admin', exact: true })).toBeVisible()
 })
 
+test('mobile header keeps the selected-account menu inside 390 px and 320 px viewports', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'Phone-width regression')
+  await accountSupportUI(page)
+  await page.goto('/#/dashboard')
+  const account = page.getByRole('button', { name: 'Account menu', exact: true })
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect(account).toBeVisible()
+    const bounds = await page.evaluate(() => {
+      const header = document.querySelector('.app-topbar')!
+      const menu = document.querySelector<HTMLButtonElement>('button[aria-label="Account menu"]')!
+      return {
+        viewport: document.documentElement.clientWidth,
+        headerRight: header.getBoundingClientRect().right,
+        headerScrollWidth: header.scrollWidth,
+        accountRight: menu.getBoundingClientRect().right,
+      }
+    })
+    expect(bounds.accountRight).toBeLessThanOrEqual(bounds.viewport)
+    expect(bounds.accountRight).toBeLessThanOrEqual(bounds.headerRight)
+    expect(bounds.headerScrollWidth).toBeLessThanOrEqual(bounds.viewport)
+    await account.click()
+    await expect(page.locator('.app-tools').getByRole('link', { name: 'Settings', exact: true })).toBeVisible()
+    await page.keyboard.press('Escape')
+  }
+})
+
 test('account lookup failure offers retry and an unavailable selection never changes the view', async ({ page }) => {
   const fixture = await accountSupportUI(page)
   await page.goto('/#/dashboard')

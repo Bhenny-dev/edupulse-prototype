@@ -42,11 +42,12 @@ export type ProviderStatusSnapshot = { records:ProviderStatusRecord[]; selected?
 const providerStatusAliases: [ProviderName,RegExp][] = [
   ['gemini',/\b(?:google\s+)?gemini\b/i],['openai',/\bopenai\b/i],['anthropic',/\b(?:anthropic|claude)\b/i],
   ['openrouter',/\bopen\s*router\b/i],['huggingface',/\b(?:hugging\s*face|hf\s+inference)\b/i],['deepseek',/\bdeep\s*seek\b/i],
-  ['hermes',/\bhermes\b/i],['groq',/\bgroq\b/i],
+  ['hermes',/\bhermes\b/i],['groq',/\bgroq\b/i],['cohere',/\bcohere\b/i],
+  ['cerebras',/\bcerebras\b/i],['publicai',/\bpublic\s*ai\b/i],['nvidia',/\b(?:nvidia|nim)\b/i],['sambanova',/\bsamba\s*nova\b/i],['cloudflare',/\bcloudflare\b/i],
 ]
 const providerStatusVerb=/\b(?:connect(?:ed|ion)?|active|work(?:ing|s)?|test(?:ed|ing)?|verif(?:ied|ication)|ready|available|selected|using)\b/i
 const providerStatusQuestionShape=/(?:\?\s*$|^(?:are|is|am|do|does|did|has|have|can|could|would|which|what)\b)/i
-const providerLabels:Record<ProviderName,string>={gemini:'Google Gemini',openai:'OpenAI',groq:'Groq',anthropic:'Anthropic',openrouter:'OpenRouter',huggingface:'Hugging Face Inference',deepseek:'DeepSeek',hermes:'Hermes'}
+const providerLabels:Record<ProviderName,string>={gemini:'Google Gemini',openai:'OpenAI',groq:'Groq',anthropic:'Anthropic',openrouter:'OpenRouter',huggingface:'Hugging Face Inference',deepseek:'DeepSeek',hermes:'Hermes',sambanova:'SambaNova',cloudflare:'Cloudflare Workers AI',cohere:'Cohere',cerebras:'Cerebras',publicai:'Public AI',nvidia:'NVIDIA NIM'}
 export function providerStatusQuestion(message:string):ProviderName|null {
   const text=message.trim()
   if(!text||/^(?:how|where|why)\b/i.test(text)||!providerStatusVerb.test(text)||!providerStatusQuestionShape.test(text))return null

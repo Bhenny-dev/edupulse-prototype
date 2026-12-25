@@ -57,9 +57,16 @@ test('Hermes lists only chat models from the Nous Portal, hides retired Hermes m
     { id: 'google/gemini-nano-banana-2.1', name: 'Nano Banana', architecture: { output_modalities: ['text', 'image'] } },
     { id: 'old/model', name: 'Old model', ...text, expiration_date: '2020-01-01' },
     { id: 'open/model:free', name: 'Open model', ...text, pricing: { prompt: '0', completion: '0' } },
+    { id: 'zero/model', name: 'Zero model', ...text, pricing: { prompt: '0', completion: '0' } },
   ] }) })
   assert.deepEqual(seen, ['https://inference-api.nousresearch.com/v1/models'])
-  assert.deepEqual(models.map(m => m.id), ['nousresearch/hermes-5', 'open/model:free', 'anthropic/claude-sonnet-5.5'])
+  assert.deepEqual(models.map(m => m.id), ['nousresearch/hermes-5', 'open/model:free', 'zero/model', 'anthropic/claude-sonnet-5.5'])
+  assert.deepEqual(models.map(m => [m.id, m.pricing.kind, m.pricing.label]), [
+    ['nousresearch/hermes-5', 'paid', 'Paid API'],
+    ['open/model:free', 'free', 'Free'],
+    ['zero/model', 'zero-price', '$0 model price'],
+    ['anthropic/claude-sonnet-5.5', 'unknown', 'Portal pricing'],
+  ])
 })
 
 test('a Hermes connection is saved only when the Portal accepts the key, because its model list is public', async t => {

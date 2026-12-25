@@ -463,6 +463,7 @@ export default function Layout() {
         @media (max-width: 980px) {
           .nav-label, .profile-name { display: none !important; }
           .mobile-menu-btn { display: flex !important; }
+          .app-primary-nav { display: none !important; }
           .topbar-search { flex-basis: 190px !important; }
         }
         @media (max-width: 768px) {
@@ -471,10 +472,22 @@ export default function Layout() {
           .profile-name { display: none !important; }
         }
         @media (max-width: 767px) {
-          .app-tools { flex: 1; min-width: 0; }
-          .topbar-search { flex: 1 1 90px !important; min-width: 72px !important; }
+          .app-tools { flex: 1 1 0; min-width: 0; justify-content: flex-end; gap: 4px !important; }
+          .app-tools > div:not(.topbar-search) { flex: 0 0 auto; }
+          .topbar-search { flex: 1 1 48px !important; min-width: 48px !important; }
           .topbar-search kbd { display: none; }
           .topbar-search input::placeholder { color: var(--gray-500); }
+          .app-account-menu-button { flex: 0 0 auto; padding-right: 4px !important; }
+        }
+        @media (max-width: 480px) {
+          .app-brand > a > span { display: none !important; }
+        }
+        @media (max-width: 360px) {
+          .app-topbar { padding: 0 8px !important; gap: 4px !important; }
+          .app-brand { gap: 6px !important; }
+          .app-tools { gap: 4px !important; flex: 1 1 0; min-width: 0; }
+          .topbar-search { flex: 1 1 48px !important; min-width: 48px !important; }
+          .app-tools > div > button[aria-label^="Notifications"] { width: 32px !important; height: 32px !important; }
         }
       `}</style>
     </div>

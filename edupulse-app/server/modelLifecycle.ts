@@ -10,7 +10,7 @@
 //   Nous       https://inference-api.nousresearch.com/v1/models (the Portal answers 404 "retired" for Hermes 3 and 4)
 // Other hosted providers (Groq, OpenRouter, Hugging Face and Nous) list only what they serve.
 
-type Listed = { id: string }
+type Listed = { id: string; pricing?: { inputPerMillion?: number; outputPerMillion?: number } }
 
 const RETIRED: Record<string, RegExp> = {
   // GPT-3.5, GPT-4, GPT-4.1, GPT-4.5, GPT-4o, o1, o3, o4-mini, Codex mini, GPT-5 and GPT-5.1, and the
@@ -58,12 +58,20 @@ export function preferredModel(provider: string, models: Listed[]): string | und
     }
     return ids.filter(id => /^gpt-\d+(\.\d+)?(-mini)?$/.test(id)).sort(newer)[0]
   }
-  if (provider === 'gemini') return ids.find(id => id === 'gemini-flash-latest') || ids.filter(id => /^gemini-\d+(\.\d+)?-flash$/.test(id)).sort(newer)[0]
+  if (provider === 'gemini') return ids.find(id => id === 'gemini-3.8-flash') || ids.find(id => id === 'gemini-3.5-flash-lite') || ids.find(id => id === 'gemini-flash-latest') || ids.filter(id => /^gemini-\d+(\.\d+)?-flash$/.test(id)).sort(newer)[0]
   // Claude writes the version with dashes (claude-sonnet-5-5); a trailing date is not part of it.
   if (provider === 'anthropic') return ids.filter(id => /^claude-sonnet-\d/.test(id)).sort((a, b) => newer(...[a, b].map(id => id.replace('claude-sonnet-', '').split('-').filter(part => part.length <= 2).join('.')) as [string, string]))[0]
   // DeepSeek Flash is the fast, low-cost tier; V4 Pro is the larger one.
   if (provider === 'deepseek') return ids.find(id => id === 'deepseek-flash') || ids.find(id => /flash/.test(id))
+  if (provider === 'sambanova') return ids.find(id => id === 'gpt-oss-120b') || ids.find(id => id === 'gemma-4-31B-it')
+  if (provider === 'cerebras') return ids.find(id => id === 'qwen-3.8-27b') || ids.find(id => id === 'gpt-oss-120b')
+  if (provider === 'publicai') {
+    const priced = models.filter(model => Number.isFinite(model.pricing?.inputPerMillion) && Number.isFinite(model.pricing?.outputPerMillion))
+    return [...priced].sort((a, b) => (a.pricing!.inputPerMillion! + a.pricing!.outputPerMillion!) - (b.pricing!.inputPerMillion! + b.pricing!.outputPerMillion!))[0]?.id
+  }
+  if (provider === 'nvidia') return ids.find(id => id === 'nvidia/nemotron-3.5-bolt-e4b') || ids.find(id => /^nvidia\/nemotron-/i.test(id))
+  if (provider === 'cloudflare') return ids.find(id => id === '@cf/google/gemma-4-26b-a4b-it') || ids.find(id => id === '@cf/zai-org/glm-4.7-flash') || ids.find(id => id === '@cf/nvidia/nemotron-3-120b-a12b')
   // A Hermes model when the Portal lists one, otherwise the first model of the list.
-  if (provider === 'hermes') return ids.filter(id => /hermes/i.test(id)).sort(newer)[0]
+  if (provider === 'hermes') return ids.find(id => /:free$/i.test(id)) || ids.filter(id => /hermes/i.test(id)).sort(newer)[0]
   return undefined
 }

@@ -1,11 +1,12 @@
 # EduPulse feature documentation
 
-Start with the [required workflow register](WORKFLOW-REGISTER.md) before changing a main EduPulse flow.
+Read the root [decisions.md](../decisions.md) before any EduPulse work, then start with the [required workflow register](WORKFLOW-REGISTER.md) before changing a main flow. Update the decision log in the same change set after every repository edit.
 
 ## Standard folders
 
 | Folder | Covers | Contents |
 | --- | --- | --- |
+| [23 December provider access audit](versions/2026-12-23-provider-free-access/README.md) | Current free API options, provider/model pricing hints, account-specific generation checks and Cohere trial boundaries | [Provider scan and release validation](versions/2026-12-23-provider-free-access/validation/results.md) |
 | [22 December second-pass integration](versions/2026-12-08-second-pass-audit/README.md) | Dean/Coordinator to Instructor to Student delivery, source-grounded teaching/assessment, scoped reloads and cross-role regression | [Final validation and release status](versions/2026-12-08-second-pass-audit/validation/results.md) |
 | [12 December on-device model retirement](versions/2026-12-12-hosted-generation/README.md) | Hosted-only inference, deterministic document reading, keyword retrieval and legacy model-data boundaries | [Implementation and release validation](versions/2026-12-12-hosted-generation/validation/results.md) |
 | [7 December Pulse four-source contract](versions/2026-12-07-pulse-four-sources/README.md) | One four-file limit across the chat contract, page sources, saved conversations and planner edits | [Audit matrix and validation](versions/2026-12-07-pulse-four-sources/validation/results.md) |
@@ -111,7 +112,7 @@ Start with the [required workflow register](WORKFLOW-REGISTER.md) before changin
 | [27 October Pulse drafting](versions/2026-10-27-pulse-drafting/README.md) | Course-aware syllabus generation, public research, readable proposals and detailed feature-loss scan | Live; included in the verified baseline release |
 | [System Walkthrough](system-walkthrough/README.md) | Frontend: **what is on each screen**, by role (public site, shared interface, Dean and Associate Dean, Instructor, Student, mobile) | Screenshots of every page, tab, dropdown, popover and modal, with a guide per folder |
 | [System Manual](system-manual/README.md) | Frontend: **how to complete each task**, step by step | Numbered steps with a screenshot for each, from sign-in to syllabus, courseware and the AI features |
-| [Backend System](backend-system/README.md) | Backend: API, agents, data stores, security boundaries | [Supabase configuration](backend-system/supabase.md) and [Vercel configuration](backend-system/vercel.md), written from the live services and the repository |
+| [Backend System](backend-system/README.md) | Backend: API, agents, data stores, security boundaries | [Supabase configuration](backend-system/supabase.md), [Vercel configuration](backend-system/vercel.md), and [scoped latency and recovery decision](backend-system/decisions/006-scoped-latency-and-recovery.md), written from the live services and the repository |
 | [Session-generated material](session-generated/README.md) | Material produced during a work session rather than captured from the interface | Evaluation data and charts, architecture figures, results-and-discussion write-ups |
 
 Screenshots in the walkthrough and manual are real captures of the documentation capture build (`dist-capture`), made by the Playwright scripts in `edupulse-app/tests/snapshots/`. This build includes preview personas and sample academic data; some manual tasks exercise real documents, while local generative models are retired. Section 08 of the walkthrough distinguishes refreshed synthetic UI fixtures from its earlier hosted account validation. [Capture-run metadata](capture-runs/README.md) records executed suites, source/build provenance and image hashes. Charts and diagrams remain in *session-generated*; release validation evidence is recorded in each version folder.
@@ -140,6 +141,7 @@ Version folders are release records. Preserve released records, and add correcti
 
 | Version | Scope | Status |
 | --- | --- | --- |
+| [23 December provider access audit](versions/2026-12-23-provider-free-access/README.md) | Add free and evaluation hosted APIs; classify every provider model by price, quota and account-access limits | [Validation](versions/2026-12-23-provider-free-access/validation/results.md) |
 | [22 December second-pass integration](versions/2026-12-08-second-pass-audit/README.md) | Full Dean/Coordinator to Instructor to Student delivery, context-grounded courseware, references, scoped reload recovery and integrated regression | [962/976 browser, `npm run verify`, six captures passed; migration applied; Vercel deployment waits for school-account authorization](versions/2026-12-08-second-pass-audit/validation/results.md) |
 | [12 December on-device model retirement](versions/2026-12-12-hosted-generation/README.md) | Remove local inference runtimes, OCR and embedding/re-ranking models; keep hosted providers, deterministic extraction and keyword search | [Migration applied; browser/native gates passed; Vercel Ready pending](versions/2026-12-12-hosted-generation/validation/results.md) |
 | [7 November bounded syllabus drafting](versions/2026-11-07-bounded-syllabus-drafting/README.md) | Research once, bounded encrypted draft steps, automatic transient retry and one final preview | [Validation](versions/2026-11-07-bounded-syllabus-drafting/validation/results.md) |

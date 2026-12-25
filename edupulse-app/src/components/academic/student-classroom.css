@@ -127,7 +127,9 @@
 .student-home .student-join-trigger { min-height: 44px; }
 .student-home { padding-left: max(24px, calc(96px - max(0px, (100vw - 1200px) / 2))); }
 @media (max-width: 640px) {
-  .student-home { padding-left: 16px; padding-bottom: 88px; }
+  .student-home { padding-left: 16px; padding-bottom: 24px; }
+  /* Keep the alert shortcuts in the Home flow on phones so they do not cover search or course cards. */
+  .student-home .class-home-rail { position: static; inset: auto; width: 100%; flex-direction: row; justify-content: flex-start; transform: none; margin: 8px 0 16px; }
 }
 .overlay-backdrop.page-modal-overlay > .page-modal.student-join-dialog {
   width: min(520px, calc(100vw - 32px));

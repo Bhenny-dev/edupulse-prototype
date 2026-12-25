@@ -27,6 +27,12 @@ test('Pulse reports saved provider status without calling the provider or exposi
   })
   await saveProvider(owner,connection)
   assert.equal(providerStatusQuestion('Are you connected with Gemini?'),'gemini')
+  assert.equal(providerStatusQuestion('Is Cohere connected and tested?'),'cohere')
+  assert.equal(providerStatusQuestion('Is Public AI connected and tested?'),'publicai')
+  assert.equal(providerStatusQuestion('Is NVIDIA NIM connected and tested?'),'nvidia')
+  assert.equal(providerStatusQuestion('Have you tested Cerebras?'),'cerebras')
+  assert.equal(providerStatusQuestion('Are you connected with SambaNova?'),'sambanova')
+  assert.equal(providerStatusQuestion('Is Cloudflare Workers AI ready?'),'cloudflare')
   assert.equal(providerStatusQuestion('How do I connect Gemini?'),null,'connection instructions should keep their normal help route')
 
   for(const action of ['system-chat','chat']) {

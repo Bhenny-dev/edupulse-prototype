@@ -47,3 +47,15 @@ test('validated progress is visible while the next part is still generating',asy
   await page.getByRole('button',{name:'Stop generation',exact:true}).click();fixture.releaseStep()
   await expect(page.getByRole('button',{name:'Resume',exact:true})).toBeEnabled()
 })
+
+test('a model-access failure keeps courseware open and offers AI settings recovery',async({page})=>{
+  const fixture=await outlineCoursewareUI(page);fixture.failStep('lesson-3','MODEL_NOT_AVAILABLE')
+  await page.goto(`/#/courseware?course=${fixture.syllabus.id}&week=5`)
+  await page.getByRole('button',{name:'Week 5 actions',exact:true}).click();await page.getByRole('menuitem',{name:'Regenerate week',exact:true}).click()
+  const alert=page.getByRole('alert').filter({hasText:'Generation did not finish'})
+  await expect(alert).toContainText('The selected model is unavailable for this account.')
+  await expect(alert.getByRole('button',{name:'Set up Pulse AI',exact:true})).toBeVisible()
+  await alert.screenshot({path:'../feature-documentation/system-manual/03-courseware-generation-and-review/10-model-access-recovery.png',animations:'disabled'})
+  await alert.getByRole('button',{name:'Set up Pulse AI',exact:true}).click()
+  await expect(page).toHaveURL(/settings\?tab=ai-provider/)
+})
