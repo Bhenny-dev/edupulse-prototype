@@ -1,6 +1,6 @@
 import { LoadingProgress, Spinner } from '../ui/LoadingFeedback'
 import { useState, useRef, useCallback } from 'react'
-import { Upload, FileText, X, CheckCircle, AlertCircle, ChevronDown, ChevronRight } from 'lucide-react'
+import { Upload, FileText, CheckCircle, AlertCircle, ChevronDown, ChevronRight } from 'lucide-react'
 import { parseSyllabusFile } from '../../utils/syllabusParser'
 
 const SECTION_LABELS = [
@@ -44,7 +44,7 @@ export default function UploadExistingSyllabus({ onExtract, onCancel, compact, f
     try {
       const result = await parseSyllabusFile(f, setProgress)
       setParsed(result)
-    } catch (err) {
+    } catch {
       setError('Failed to read the syllabus. Choose a valid DOCX or a searchable PDF with selectable text.')
       setParsed(null)
     } finally {

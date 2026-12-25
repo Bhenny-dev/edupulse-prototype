@@ -96,7 +96,7 @@ test('student reader back and forward restores Presentation without recording an
    if(operation)operations.push(operation)
   }
  })
- const {course,reader}=await openStudentMaterial(page,courseId)
+ const {reader}=await openStudentMaterial(page,courseId)
  await reader.getByRole('button',{name:'Presentation',exact:true}).click()
  await reader.getByRole('button',{name:'Next slide',exact:true}).click()
  const counter=await page.locator('.pres-topbar-counter').textContent()

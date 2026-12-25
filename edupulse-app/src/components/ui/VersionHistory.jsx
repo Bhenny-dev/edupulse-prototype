@@ -1,11 +1,7 @@
 import ModalLayer from './ModalLayer'
 import { useState } from 'react'
 import { useToast } from '../../context/ToastContext'
-import {
-  History, Eye, RotateCcw, Tag, Clock, ChevronDown, ChevronRight,
-  GitCompare, Download, AlertTriangle, Check, X, Search, Filter,
-  FileText, Lock, Unlock, Archive, Star, MessageSquare, Link2, Shield
-} from 'lucide-react'
+import { History, RotateCcw, GitCompare, Download, Search, MessageSquare } from 'lucide-react'
 
 const TAG_COLORS = {
   Draft: { bg: 'var(--amber-100)', color: '#92400e' },
@@ -74,7 +70,7 @@ function VersionTimeline({ versions, onSelectVersion, selectedId }) {
   return (
     <div style={{ position: 'relative', paddingLeft: '24px' }}>
       <div style={{ position: 'absolute', left: '8px', top: '0', bottom: '0', width: '2px', background: 'var(--sky-200)' }} />
-      {versions.map((v, i) => {
+      {versions.map((v) => {
         const tagStyle = TAG_COLORS[v.tag] || TAG_COLORS.Draft
         const reviewInfo = REVIEW_STATUS[v.reviewStatus]
         return (

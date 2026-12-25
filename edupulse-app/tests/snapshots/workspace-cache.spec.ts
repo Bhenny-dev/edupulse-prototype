@@ -4,7 +4,7 @@ import {automaticRecordsUI} from '../automatic-records-fixture'
 import {instructorCourseUI} from '../instructor-course-fixture'
 const root='../feature-documentation/system-manual/27-cached-workspaces'
 async function shot(page:any,name:string){await mkdir(root,{recursive:true});await page.mouse.move(2,400);await page.screenshot({path:`${root}/${name}.png`,animations:'disabled',fullPage:true,style:'.app-topbar{position:static !important}'})}
-async function openInstructorLesson(page:any,fixture:any){
+async function openInstructorLesson(page:any,_fixture:any){
  await page.goto('/#/dashboard')
  await page.getByRole('button',{name:'Open course IT 102 - BSIT-1A',exact:true}).click()
  const week=page.getByRole('region',{name:'Week 1',exact:true}),topic=week.getByRole('region',{name:'Variables and named values',exact:true})

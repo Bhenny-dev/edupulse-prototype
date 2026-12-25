@@ -1,34 +1,4 @@
-/* Knowledge library, pipeline status and agent answer details. Tokens only, so .dark-mode applies. */
-.kl-dropzone { border: 2px dashed var(--sky-300); border-radius: var(--radius-lg); padding: 28px 20px; text-align: center; background: var(--sky-50); color: var(--gray-700); transition: border-color var(--duration-fast), background var(--duration-fast); }
-.kl-dropzone.is-over { border-color: var(--sky-600); background: var(--sky-100); }
-.kl-dropzone strong { display: block; font-size: 1rem; margin: 8px 0 4px; color: var(--gray-800); }
-.kl-dropzone p { font-size: .8rem; margin: 0 0 12px; color: var(--gray-500); }
-.kl-queue { display: grid; gap: 14px; margin-top: 18px; }
-.kl-item { border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 16px; background: var(--white); overflow-wrap: anywhere; }
-.kl-item-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.kl-item-head strong { flex: 1; min-width: 160px; }
-.kl-stages { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; padding: 0; list-style: none; }
-.kl-stages li { font-size: .72rem; padding: 4px 9px; border-radius: var(--radius-full); background: var(--gray-100); color: var(--gray-500); display: inline-flex; align-items: center; gap: 4px; }
-.kl-stages li.is-done { background: var(--green-100); color: var(--green-500); }
-.kl-stages li.is-active { background: var(--sky-100); color: var(--sky-700); }
-.kl-stages li.is-error { background: var(--red-100); color: var(--red-500); }
-.kl-report { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 12px 0; }
-.kl-report > div { background: var(--gray-50); border-radius: var(--radius-sm); padding: 12px; font-size: .8rem; color: var(--gray-700); }
-.kl-report h5 { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--gray-500); margin: 0 0 6px; }
-.kl-meter { height: 8px; border-radius: var(--radius-full); background: var(--gray-200); overflow: hidden; margin: 6px 0; }
-.kl-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--green-500); }
-.kl-meter.is-fair > span { background: var(--amber-500); }
-.kl-meter.is-poor > span { background: var(--red-500); }
-.kl-warnings { margin: 8px 0 0; padding-left: 18px; font-size: .78rem; color: var(--gray-700); }
-.kl-flag { background: var(--amber-100); color: #71491a; border-radius: var(--radius-sm); padding: 8px 10px; font-size: .78rem; margin-top: 8px; }
-.kl-review textarea { width: 100%; min-height: 200px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .78rem; line-height: 1.5; resize: vertical; }
-.kl-timings { font-size: .74rem; color: var(--gray-500); margin: 6px 0 0; padding-left: 18px; }
-.kl-library { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .84rem; }
-.kl-library th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--gray-500); padding: 8px; border-bottom: 1px solid var(--gray-200); }
-.kl-library td { padding: 10px 8px; border-bottom: 1px solid var(--gray-100); vertical-align: middle; overflow-wrap: anywhere; }
-.kl-library .kl-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-.kl-type { font-size: .68rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--sky-100); color: var(--sky-700); text-transform: uppercase; }
-.kl-compare-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--sky-50); font-size: .82rem; }
+/* Pipeline status and agent answer details. Tokens only, so .dark-mode applies. */
 .ai-pipeline-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .ai-pipeline-grid > div { border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 14px; font-size: .8rem; color: var(--gray-700); overflow-wrap: anywhere; }
 .ai-pipeline-grid h5 { margin: 0 0 6px; font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--gray-500); }
@@ -71,10 +41,6 @@
 .aa-refs li { margin-bottom: 8px; }
 .aa-revise { display: flex; gap: 6px; margin-top: 8px; }
 .aa-revise input { flex: 1; min-width: 0; }
-@media (prefers-reduced-motion: reduce) { .kl-dropzone { transition: none; } }
-.kl-review .form-label { display: block; margin: 10px 0 6px; }
-.kl-review .form-input { display: block; width: 100%; box-sizing: border-box; }
-
 .ai-connection-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; margin: 16px 0; }
 .card[data-pulse-target="AI connection"] > .card-header { flex-wrap: wrap; gap: 12px; }
 .card[data-pulse-target="AI connection"] > .card-header .badge { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

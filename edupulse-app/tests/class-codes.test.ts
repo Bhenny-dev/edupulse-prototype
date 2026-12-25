@@ -67,7 +67,7 @@ test('retiring only attributed seed sections preserves confirmed classes, answer
 })
 
 test('large workspace projection keeps roster decisions and private proof ends with the projection',async()=>{
- const {db,ids,as,email,maintenance}=await classroomDatabase()
+ const {db,as,email,maintenance}=await classroomDatabase()
  try{
   const syllabus={id:'owned-course',courseCode:'IT 101',courseTitle:'Introduction to Computing',status:'active',approvedFile:{approvalAttested:true},courseInfo:{academicYear:term.academic_year,periodOffered:term.semester},courseOutline:[{week:1,ilos:'Explain computing foundations.',contents:['Computing foundations']}]}
   const data={syllabi:[syllabus],content:{notes:{syllabusId:syllabus.id,week:1,type:'material',status:'draft',content:{title:'Reading companion',sections:[{heading:'Notes',body:'Evidence and reasoning. '.repeat(25000)}]}}},registrations:[{id:'class-roster',courseCode:'IT 101',academicYear:term.academic_year,semester:term.semester,blockSection:'A',status:'active',students:[3,5].map(n=>({Email:email(n),StudentID:`2026-000${n}`,Name:'Registered learner'}))}],enrollmentOverrides:[{courseCode:'IT 101',studentEmail:email(5),excluded:true}]}

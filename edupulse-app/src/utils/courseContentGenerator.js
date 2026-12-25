@@ -38,7 +38,7 @@ const ACTIVITY_CATEGORIES = {
   'Hands-on Lab': {
     icon: '🔬',
     description: 'Practical laboratory exercise with step-by-step instructions',
-    contentTemplate: (topic, subtopics, ilos) => ({
+    contentTemplate: (topic, subtopics) => ({
       title: `${topic} — Laboratory Exercise`,
       subtitle: 'Hands-on Lab',
       sections: [
@@ -70,7 +70,7 @@ const ACTIVITY_CATEGORIES = {
   'Written Exercise': {
     icon: '✏️',
     description: 'Individual written exercise for reinforcement',
-    contentTemplate: (topic, subtopics, ilos) => ({
+    contentTemplate: (topic, subtopics) => ({
       title: `${topic} — Written Exercise`,
       subtitle: 'Written Exercise',
       sections: [
@@ -98,7 +98,7 @@ const ACTIVITY_CATEGORIES = {
   'Case Study Analysis': {
     icon: '🔍',
     description: 'Analysis of real-world scenarios and problem-solving',
-    contentTemplate: (topic, subtopics, ilos) => ({
+    contentTemplate: (topic, subtopics) => ({
       title: `${topic} — Case Study Analysis`,
       subtitle: 'Case Study Analysis',
       sections: [
@@ -124,7 +124,7 @@ const ACTIVITY_CATEGORIES = {
   'Group Project': {
     icon: '👥',
     description: 'Collaborative project work applying course concepts',
-    contentTemplate: (topic, subtopics, ilos) => ({
+    contentTemplate: (topic, subtopics) => ({
       title: `${topic} — Group Project`,
       subtitle: 'Group Project',
       sections: [

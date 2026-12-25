@@ -20,7 +20,7 @@ const explicitlyRefuted = (claim: string, passage: string) => {
  */
 export async function supportMatrix(claims: string[], passages: string[], signal: AbortSignal, symmetric = false) {
   signal.throwIfAborted()
-  const matrix = claims.map((claim, i) => passages.map((passage, j) => {
+  const matrix = claims.map((claim) => passages.map((passage) => {
     if (explicitlyRefuted(claim, passage)) return 0.05
     if (!symmetric && quotedIn(claim, passage)) return 1
     const lexical = symmetric ? (lexicalSupport(claim, passage) + lexicalSupport(passage, claim)) / 2 : lexicalSupport(claim, passage)

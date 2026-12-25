@@ -12,7 +12,6 @@ import {registerEditor,applyEditorProposal,literalEdit,type EditorSnapshot} from
 import {readWorkspace,saveWorkspace,workspaceInput} from '../server/workspace.js'
 import {closeLocalDb} from '../server/database.js'
 import {operatorRequest} from '../server/domains/operator.js'
-import {invokeModel} from '../server/providers.js'
 import {rememberReasoning} from '../server/reasoning.js'
 import type {Connection} from '../server/connections.js'
 

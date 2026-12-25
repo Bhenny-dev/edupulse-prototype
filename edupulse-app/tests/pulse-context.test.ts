@@ -6,8 +6,6 @@ import { chatInput, type Identity } from '../server/contracts.js'
 import { accountFacts, accountQuestion, profileQuery } from '../server/domains/accountContext.js'
 import { academicRows } from '../server/domains/academic.js'
 import type { AgentDeps, Evidence } from '../src/lib/rag/types.js'
-import { handleRequest } from '../server/http.js'
-import { contextualDeps } from '../src/lib/rag/context.js'
 
 const guest: Identity = { id: 'public-guest', role: 'guest', local: false }
 test('intent separates casual chat, public facts, private records, selected documents and researched drafting', () => {

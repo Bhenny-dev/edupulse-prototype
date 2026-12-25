@@ -18,7 +18,7 @@ The public landing page was redesigned in white and light blue, with Sora headin
 
 ## Dependencies and build
 
-- No new dependencies. `three` (already a dependency) now loads only in the two scene chunks: the opening (5.67 kB) and the agent workspace (39.90 kB, with three.js's RoomEnvironment, RoundedBoxGeometry and BufferGeometryUtils), plus three.js itself (560.35 kB, shared). Both load lazily: the opening when the page is idle, the workspace when its section comes near. The landing page no longer imports `lenis`; the package stays in `package.json`.
+- No new dependencies. `three` (already a dependency) now loads only in the two scene chunks: the opening (5.67 kB) and the agent workspace (39.90 kB, with three.js's RoomEnvironment, RoundedBoxGeometry and BufferGeometryUtils), plus three.js itself (560.35 kB, shared). Both load lazily: the opening when the page is idle, the workspace when its section comes near. The landing page no longer imports `lenis`; the unused package was removed from `package.json` in a later cleanup.
 - Animations use GSAP 3.15 (ScrollTrigger, SplitText, ScrollToPlugin) inside `gsap.matchMedia`, so reduced motion reverts them; simple states use CSS.
 
 ## Documentation

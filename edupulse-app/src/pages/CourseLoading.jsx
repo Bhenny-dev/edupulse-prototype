@@ -3,11 +3,11 @@ import { useState } from 'react'
 import { useSearchParams, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import AcademicPortal from '../components/academic/AcademicPortal'
-import { useToast } from '../context/ToastContext'
+
 import { CURRICULUM_COURSES, INSTRUCTORS, DEFAULT_SYLLABI, EUSUITE_COURSE_ASSIGNMENTS, BLOCK_SECTION_REGISTRATIONS } from '../data/mockData'
 import {
   Search, GraduationCap, BookOpen,
-  FileText, CheckCircle, Clock, XCircle,
+  FileText, CheckCircle, XCircle,
 } from 'lucide-react'
 
 // Course Loading — FLOW_SPEC Phase 1 (read-only monitoring view).

@@ -121,7 +121,7 @@ export function correctedPublicTopic(input: ConversationInput) {
 /** Add the user-established subject to a follow-up without treating retrieved prose as instructions. */
 export function resolvePublicReference(text: string, topic: string) {
   const safeTopic = topic.trim().replace(/[\r\n]+/g, ' ').slice(0, 200)
-  return text.replace(/\b(his|her|their)\b/gi, (_, word: string) => `${safeTopic}'s`).replace(/\b(he|him|she|they|them|it|this|that)\b/gi, safeTopic)
+  return text.replace(/\b(his|her|their)\b/gi, () => `${safeTopic}'s`).replace(/\b(he|him|she|they|them|it|this|that)\b/gi, safeTopic)
 }
 const named = (text: string) => {
   const value=profileName(text.replace(/\s+(?:on|sa)\s+(?:facebook|fb)[?!]?$/i,''))

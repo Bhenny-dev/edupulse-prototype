@@ -2,7 +2,7 @@ import PageModal from '../ui/PageModal'
 import { useState, useMemo } from 'react'
 import {
   ArrowLeft, FileText, FlaskConical, ClipboardCheck, BookOpen,
-  ChevronDown, ChevronRight, Flag, Eye, EyeOff, Send, Pencil,
+  ChevronDown, ChevronRight, Flag, EyeOff, Send,
   MonitorPlay,
 } from 'lucide-react'
 import { useWorkspace } from '../../context/WorkspaceContext'

@@ -634,7 +634,7 @@ function SyllabusBuilder({ onComplete, onCancel, initial, courseContext, focusUp
   useEffect(() => {
     if (!outlineExpanded) return
     const overflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; outlineRef.current?.focus()
-    const close = event => { if (event.key === 'Escape' && !event.target.closest('[data-pulse-ui]') && !outlineRef.current?.querySelector('.outline-multi-select[aria-expanded="true"]')) { event.stopPropagation(); setOutlineExpanded(false) } }
+    const close = event => { if (event.key === 'Escape' && !event.target.closest('[data-pulse-ui]')) { event.stopPropagation(); setOutlineExpanded(false) } }
     document.addEventListener('keydown', close, true)
     return () => { document.body.style.overflow = overflow; document.removeEventListener('keydown', close, true) }
   }, [outlineExpanded])
