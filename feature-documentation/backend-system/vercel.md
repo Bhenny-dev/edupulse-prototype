@@ -1,5 +1,15 @@
 # Vercel configuration
 
+## Hosted provider access and second-pass release ? 25 December 2026
+
+Pushed remote `main` commit `123217a2f022ebe4955f397659aee1f58b4a9eae` was deployed from the remote-main archive by the repository-pinned EduPulse CLI command. Vercel deployment `dpl_uMY6ecSqpH1se7kBrQsmX6mV5MBQ` is **Ready**, targets production, and carries the deployment metadata for that exact commit and branch `main`. The canonical alias `edupulse-prototype.vercel.app` and the project alias `edupulse-prototype-bhennys-projects.vercel.app` were assigned.
+
+The production landing page and `/api/ai?action=health` both returned HTTP 200; health reports version `0.4.0`. Its anonymous result reports `provider: none` and `ready: false`; the private library check requires sign-in. No shared provider or live per-account provider request was used to verify this release. Provider access labels and model responses were covered with synthetic fixtures, so key eligibility, user quota and response quality remain unverified. The Vercel runtime error query for this deployment returned 0 error entries in the previous hour.
+
+The CLI preflight verified project `edupulse-prototype`, its `edupulse-app` root, and the project-pinned account scope `bhennys-projects`. The Vercel connector available to this session is scoped to `bhenny-benlor-d-riveras-projects` and lists SOAMS/CMS; it does not list EduPulse. Use the EduPulse project-local school-account CLI configuration for deployment and do not use the connector scope for EduPulse changes.
+
+The matching four production migrations were reviewed and applied from the clean pushed worktree; see [Supabase migration evidence](supabase.md#hosted-provider-access-migrations--25-december-2026).
+
 ## Second-pass course workflow and hosted-only AI — 22 December 2026
 
 Remote `main` commit `e06dc3415dbd1f5079d4256c76451e30886d7534` deployed from the remote archive as `dpl_4eU5NHmVSRE1fKuQQkbwH9gsDqmY`. Vercel reported **Ready** and assigned the canonical alias `edupulse-prototype.vercel.app`. The canonical home and `/api/ai?action=health` both returned HTTP 200; health reports version `0.4.0`, `provider: none`, `ready: false`, so no hosted provider is connected and live inference is unavailable. The clean-worktree linked migration review listed only `20261213065108_retire_ollama_provider.sql`; it was applied and confirmed before this deployment. No Vercel project settings, environment variables or billing were changed. Full verification limits and local-model cleanup status are in the [second-pass validation](../versions/2026-12-08-second-pass-audit/validation/results.md) and [hosted-generation record](../versions/2026-12-12-hosted-generation/validation/results.md).
@@ -22,7 +32,7 @@ The scoped Vercel CLI confirmed that the latest October 8 deployments remain **E
 
 The connector could list the project but denied deployment-list access (403); the scoped CLI fallback supplied the build evidence. The first completion deployment (`dpl_84yZvLxrPEZwNaQcKyWKeyFz89zB`, source `5afbd0c`) exposed a second install gap: the lockfile contained canvas platform packages but lacked their `@napi-rs/canvas@1.0.13` parent entry. Local npm 11 accepted the tree; Vercel's newer npm rejected it. Canvas is now explicitly pinned as a development dependency for the PDF capture renderer, with its complete npm-generated lock entry. The release validation records the subsequent build and hosted checks. [npm ci](https://docs.npmjs.com/cli/commands/npm-ci/) intentionally rejects inconsistent lockfiles; the install command remains strict. The older production statements below are dated historical observations.
 
-**Project:** `edupulse-prototype` (team `bhenny-benlor-d-riveras-projects`) · **Production:** https://edupulse-prototype.vercel.app · **Root directory:** `edupulse-app`
+**Project:** `edupulse-prototype` (team `bhennys-projects`) · **Production:** https://edupulse-prototype.vercel.app · **Root directory:** `edupulse-app`
 
 The settings below come from the repository (`edupulse-app/vercel.json`, `.vercelignore`, `scripts/check-deployment.ts`), the authenticated Vercel REST API, and live HTTP checks of production. The Claude Vercel connector returned *403 — re-authenticate to this scope* on 2026-10-02; the REST API was available on 2026-10-03.
 

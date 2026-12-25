@@ -20,7 +20,7 @@ The scan also rechecked [Mistral's API usage rules](https://docs.mistral.ai/admi
 
 ## Deployment
 
-The production database migrations and code push are complete. The Vercel production deployment and Ready verification remain pending. The completed `npm run verify` passed its docs, lint, typecheck, native tests, production build and deployment checks.
+The production database migrations, code push, Vercel deployment and Ready verification are complete. The completed `npm run verify` passed its docs, lint, typecheck, native tests, production build and deployment checks.
 
 ## Follow-up release-gate validation — 25 December 2026
 
@@ -36,4 +36,11 @@ The production database migrations and code push are complete. The Vercel produc
 - `supabase db push --linked --dry-run`: reported exactly four pending migrations, matching the four files added by that commit; no unrelated migration was listed.
 - `supabase db push --linked --yes`: applied all four migrations successfully.
 - The reviewed migrations extend the saved-provider constraint. No provider credential or academic record was changed by these migrations.
-- Vercel production deployment and Ready verification remain pending.
+- Vercel production deployment and Ready verification are recorded below.
+## Production deployment ? 25 December 2026
+
+- Source: remote `main` commit `123217a2f022ebe4955f397659aee1f58b4a9eae`, deployed from the repository-pinned remote-main archive command.
+- Deployment `dpl_uMY6ecSqpH1se7kBrQsmX6mV5MBQ`: **Ready**, production target, with deployment metadata matching that commit and `main`.
+- Aliases: `edupulse-prototype.vercel.app` and `edupulse-prototype-bhennys-projects.vercel.app`.
+- Canonical landing page and `/api/ai?action=health`: HTTP 200, version `0.4.0`. Anonymous health reports `provider: none`, `ready: false`, and a sign-in-required private-library message; no live user-key inference is claimed.
+- Vercel error-only runtime log query for the previous hour: **0 entries**.
