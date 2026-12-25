@@ -35,7 +35,7 @@ Dates constrain recorded events; student search/progress filters affect the list
 | View | Capture | Sections |
 | --- | --- | --- |
 | **Syllabi & Delivery** | ![Course delivery progress](13-monitor-syllabus-status.png) | Course rows with assessment participation, material access and combined progress. |
-| **Course loads** | ![Course loads](17-course-loading.png) | Course catalog, instructor assignments, block counts, schedule openings and row actions. |
+| **Course loads** | ![Course loads](17-course-loading.png) | The Course page keeps the catalog and assignment filters; Home lists only confirmed instructor loads and provides the Excel course-load upload. |
 | **Instructors** | ![Instructor records](18-instructor-delivery.png) | Instructor account directory with links to the selected instructor's Dashboard loads. |
 
 ## Dean records and Program Coordinator confirmed file intake
@@ -83,7 +83,7 @@ The following scenes use the additional synthetic baseline fixture. SQL integrat
 | Topic mastery | ![Topic radar and heatmap](36-topic-mastery-heatmap.png) | The selected course/block heatmap shows mapped topic results. The other graphs and mastery counts remain in Topic mastery and follow-up; an unassessed result is never invented. |
 | Instructor marking | ![Review responses](37-instructor-response-marking.png) | Select a saved attempt, review each response and 0/1 mark, enter a reason and confirm. |
 | In-app reminder | ![Saved reminder](38-confirmed-in-app-reminder.png) | One saved reminder receipt is visible; duplicate/day and completed-work exclusions are stated. |
-| Program Coordinator Home and course loading | ![Course loading](39-loading-proposals.png) | The current Home workspace shows three courses awaiting assignment and the course-load upload action. |
+| Program Coordinator Home and course loading | ![Course loading](39-loading-proposals.png) | Home has no course rows before a course load is confirmed. The empty state directs the coordinator to the Excel upload action. |
 | Program Coordinator course records | ![Course records](40-course-records.png) | **Records → Courses** lists the current authorized course records; the header keeps **File Import** and **Student directory** available. |
 | Timed written assessment | ![Timed response](42-timed-written-assessment.png) | Server-started session, remaining time, topic names, all questions together in a separate scrollable dialog, without Previous/Next question controls. |
 | Saved result and appeal | ![Submitted answers and appeal form](43-assessment-pending-review-and-appeal.png) | The submitted answers and appeal form are visible beneath the saved result. |
@@ -91,7 +91,7 @@ The following scenes use the additional synthetic baseline fixture. SQL integrat
 | Question topic mapping | ![Assessment mapping](46-assessment-topic-mapping.png) | Each question maps to an approved outline topic and selects multiple choice, True/False or instructor-marked response type. |
 | Delivery settings | ![Delivery settings](47-publication-delivery-settings.png) | Opened from the teaching-plan item menu. The panel shows release/deadline, duration, allowed attempts, **Save delivery settings** and **Close delivery settings**. |
 | Mobile topics | ![Mobile topic mastery](48-mobile-topic-mastery.png) | Stacked topic charts/status and scrollable matrices. |
-| Program Coordinator mobile course loading | ![Mobile course loading](49-mobile-loading-proposal.png) | The responsive Home workspace keeps course records and course-load upload available. |
+| Program Coordinator mobile course loading | ![Mobile course loading](49-mobile-loading-proposal.png) | On mobile, Home shows the empty course-load state before the first confirmed Excel import and keeps the upload action available. |
 
 See [Manual 13](../../system-manual/13-restored-account-sections/README.md), [ADR-002](../../backend-system/decisions/002-feature-preservation-baseline.md) and the [baseline release record](../../versions/2026-10-28-baseline-workflows/README.md). The four new migrations were applied to EduPulse System on 28 October 2026; other installations must apply them before serving this version.
 

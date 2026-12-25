@@ -74,7 +74,7 @@ export async function deanRecordScenes(page: Page, mobile = false, role = 'dean'
     return
   }
   await page.goto('/#/dashboard')
-  await expect(page.getByRole('region', { name: 'Course catalog and instructor loads' })
+  await expect(page.getByRole('region', { name: 'Loaded courses and instructor loads' })
     .getByRole('row').filter({ hasText: 'IT 102' }).filter({ hasText: 'Alex Sample Instructor' }))
     .toContainText('Programming foundations')
   await shot(coordinator ? 'coordinator-dashboard' : '01-dashboard', coordinator ? [`${staff}/12-associate-dean-dashboard`, `${restored}/04-associate_dean-dashboard`] : [`${staff}/01-dashboard`, `${restored}/03-dean-dashboard`])

@@ -9,6 +9,6 @@ test('synthetic baseline mobile Program Coordinator shared loading',async({page}
  await deanRecordsUI(page,'associate_dean')
  await page.goto('/#/dashboard')
  await expect(page.getByRole('heading',{name:'Course loading',exact:true})).toBeVisible()
- await expect(page.getByRole('region',{name:'Course catalog and instructor loads',exact:true})).toContainText('IT 102')
+ await expect(page.getByRole('region',{name:'Loaded courses and instructor loads',exact:true})).toContainText('No course loads have been confirmed')
  await page.screenshot({path:'../feature-documentation/system-walkthrough/09-restored-role-pages/49-mobile-loading-proposal.png',animations:'disabled',fullPage:true,style:'.app-topbar{position:static !important}'})
 })

@@ -2,14 +2,14 @@
 
 **Who:** Dean and Program Coordinator, including a verified Admin support view. **Where:** **Course**.
 
-The Course page combines the catalog and instructor loads in one table. **Search courses** and **All / Loaded / Not yet loaded** filter course records in the selected term. The Actions menu at the end of each row contains course edits, suspensions, load changes and class-list actions.
+The **Course** page combines the catalog and instructor loads in one table. **Search courses** and **All / Loaded / Not yet loaded** filter course records in the selected term. The Actions menu at the end of each row contains course edits, suspensions, load changes and class-list actions. **Home** shows only courses with a confirmed instructor load in the selected term; courses awaiting assignment remain on **Course**.
 
 The sample Dean menu shows **Add instructor**, **View syllabus and contents**, load actions and course edits for a loaded course. The Program Coordinator's **Records → Courses** view lists authorized course records with **File Import** and **Student directory** shortcuts.
 
 ![Dean course-row Actions menu for a sample loaded course](dean-course-actions.png)
 ![Program Coordinator Records course view with import and directory shortcuts](associate_dean-records-course-view.png)
 
-On **Home**, **Course loading** shows **Upload course load (Excel)** above the search, filters and course table. For the other catalog controls, open **Course**.
+On **Home**, **Course loading** shows **Upload course load (Excel)** above the summary cards, search and loaded-course table. The summary counts confirmed courses, instructor loads, block sections and rostered students. Before the first confirmed import, the table is empty. The reviewed Excel upload can add a course from its printed code and title when the course is not already recorded, then save the course and instructor assignment together. The table shows it after the server confirms the import. For catalog filters and other catalog controls, open **Course**.
 
 For a Program Coordinator, opening **Course loading** goes to the shared **Records** workspace. Use the header's **File Import** and **Student directory** links to open the supported import and directory pages.
 

@@ -26,7 +26,7 @@ test('Program Coordinator course loads and catalog use the current shared worksp
  await page.goto('/#/dashboard')
  await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible()
  await expect(page.getByRole('heading',{name:'Course loading',exact:true})).toBeVisible()
- await expect(page.getByRole('region',{name:'Course catalog and instructor loads',exact:true})).toContainText('IT 102')
+ await expect(page.getByRole('region',{name:'Loaded courses and instructor loads',exact:true})).toContainText('No course loads have been confirmed')
  await shot(page,'39-loading-proposals')
  await page.goto('/#/records')
  await expect(page.getByRole('heading',{name:'Records',level:1,exact:true})).toBeVisible()

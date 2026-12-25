@@ -46,10 +46,14 @@ test('a PDF course load is refused in favour of the Excel schedule, and nothing 
  expect(fixture.commands).toHaveLength(0);expect(fixture.inference).toEqual([])
 })
 
-test('a subject missing from the recorded courses is added as a new course when the load is confirmed',async({page})=>{
+for(const role of ['dean','associate_dean'])test(`${role} starts with no Home course rows and the first confirmed workbook load creates the visible course`,async({page})=>{
  test.setTimeout(120000)
- const fixture=await teachingLoadUI(page)
- await page.goto('/#/records')
+ const fixture=await teachingLoadUI(page,role)
+ await page.goto('/#/dashboard')
+ const home=page.getByRole('region',{name:'Loaded courses and instructor loads',exact:true})
+ await expect(home).toContainText('No course loads have been confirmed for 1st Semester · AY 2026-2027.')
+ await expect(home.getByRole('row')).toHaveCount(0)
+ await expect(page.getByText(/Not yet loaded/)).toHaveCount(0)
  await courseLoadInput(page).setInputFiles({name:'education-load-First-Semester-2026-2027.xlsx',mimeType:xlsxMime,buffer:await teachingLoadXlsx(['PROF ED 16','Technology for Teaching and Learning 1'],'')})
  const modal=page.getByRole('dialog',{name:'Review teaching loads',exact:true})
  await expect(modal.getByRole('combobox',{name:'Course',exact:true})).toHaveValue('new:PROF ED 16')
@@ -59,6 +63,10 @@ test('a subject missing from the recorded courses is added as a new course when 
  await modal.getByRole('checkbox',{name:/I compared/}).check()
  await modal.getByRole('button',{name:'Confirm selected loads'}).click()
  await expect(modal).toContainText('Saved 1 selected load')
+ await modal.getByRole('button',{name:'Close',exact:true}).click()
+ await expect(home.getByRole('row').filter({hasText:'PROF ED 16'})).toContainText('Alex Sample')
+ await expect(home.getByRole('row')).toHaveCount(2)
+ for(const code of ['IT 102','IT 202','IT 301','IT 401'])await expect(home.getByRole('row').filter({hasText:code})).toHaveCount(0)
  expect(fixture.records.institutional!.some(r=>r.kind==='course_terms'&&r.data.CourseCode==='PROF ED 16'&&r.data.CourseTitle==='Technology for Teaching and Learning 1'&&r.data.Units==='3')).toBe(true)
  expect(fixture.commands).toHaveLength(1)
  expect(fixture.commands[0].entries[0]).toMatchObject({course_code:'PROF ED 16',course_title:'Technology for Teaching and Learning 1',semester:'1st Semester',academic_year:'2026-2027'})

@@ -2,6 +2,38 @@
   "reviewMethod": "Codex agent opened every image with view_image and checked visible labels, role boundaries, layout and sample provenance; exact matching hashes were retained across repeated runs. This is not a human approval.",
   "images": [
     {
+      "path": "feature-documentation/system-manual/46-course-load-workspace/dean-home-course-loading.png",
+      "sha256": "bdf7c6d0a3cb7e8b7416e5b03a72dd37d3cb2318c9a78b8659265f532de389d3",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T03:22:48.000Z",
+      "captureRun": "2026-12-25T03-20-51-955Z-19d78f8b",
+      "method": "Opened with view_image; confirmed the empty loaded-course state, zero summary metrics, upload action, role layout, and matching guide text."
+    },
+    {
+      "path": "feature-documentation/system-manual/46-course-load-workspace/associate_dean-home-course-loading.png",
+      "sha256": "bdf7c6d0a3cb7e8b7416e5b03a72dd37d3cb2318c9a78b8659265f532de389d3",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T03:22:48.000Z",
+      "captureRun": "2026-12-25T03-20-51-955Z-19d78f8b",
+      "method": "Opened with view_image; confirmed the empty loaded-course state, zero summary metrics, upload action, role layout, and matching guide text."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/09-restored-role-pages/39-loading-proposals.png",
+      "sha256": "62889dcda19dabfcaf5ccc66650e68db4e0a68d8920aacf4a2df05a598d0e98a",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T03:22:48.000Z",
+      "captureRun": "2026-12-25T03-20-51-955Z-19d78f8b",
+      "method": "Opened with view_image; confirmed the empty loaded-course state, zero summary metrics, upload action, role layout, and matching guide text."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/09-restored-role-pages/49-mobile-loading-proposal.png",
+      "sha256": "fca5f942391db6e38bdbec23988079ca5a4afa4e8bd2e19cc8df4fa5e39ddda5",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T03:22:48.000Z",
+      "captureRun": "2026-12-25T03-20-51-955Z-19d78f8b",
+      "method": "Opened with view_image; confirmed the empty loaded-course state, zero summary metrics, upload action, role layout, and matching guide text."
+    },
+    {
       "path": "feature-documentation/system-manual/02-syllabus-lifecycle/03-save-as-drafted-button.png",
       "sha256": "ef8287c0d2d746f9c9b027e53accbaef2bb3d7c0f701e45846e4e600f0675857",
       "reviewer": "Codex agent",
@@ -2480,14 +2512,6 @@
       "method": "Opened with view_image as a labeled contact sheet; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-walkthrough/09-restored-role-pages/39-loading-proposals.png",
-      "sha256": "d382a495c52d74e5514012126397db3ef41fbcf726bf4d1e59b090ac678eda1e",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T01:48:42.6606237Z",
-      "method": "Opened the screenshot and checked its visible role, controls, content and guide description. This is not a human approval.",
-      "captureRun": "2026-12-15T01-40-07-819Z-57175c6c"
-    },
-    {
       "path": "feature-documentation/system-walkthrough/09-restored-role-pages/40-block-correction.png",
       "sha256": "0161ebb248c1750a56bcb581f218cd47d57316583087b71e1cffdbc15cc99540",
       "reviewer": "Codex agent",
@@ -2508,14 +2532,6 @@
       "reviewedAt": "2026-12-15T01:48:42.7899057Z",
       "method": "Opened the screenshot and checked its visible role, controls, content and guide description. This is not a human approval.",
       "captureRun": "2026-12-15T01-40-07-819Z-57175c6c"
-    },
-    {
-      "path": "feature-documentation/system-walkthrough/09-restored-role-pages/49-mobile-loading-proposal.png",
-      "sha256": "d0f8b7ba246d2f1b6ce9a69816a109cdcf1547f8e39008b022c300dc9dcf1ddb",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:15:30.095Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
       "path": "feature-documentation/system-manual/02-syllabus-lifecycle/12-import-preview.png",
@@ -6026,20 +6042,6 @@
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-15T13:56:18.599Z",
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/46-course-load-workspace/dean-home-course-loading.png",
-      "sha256": "8395404174b0ba94cdf1acc7650c190064880c779bad0c0ee79ef815a724d6f2",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-04T02:40:00Z",
-      "captureRun": "2026-12-04T02-39-13-852Z-c5f958eb"
-    },
-    {
-      "path": "feature-documentation/system-manual/46-course-load-workspace/associate_dean-home-course-loading.png",
-      "sha256": "8395404174b0ba94cdf1acc7650c190064880c779bad0c0ee79ef815a724d6f2",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-04T02:40:00Z",
-      "captureRun": "2026-12-04T02-39-13-852Z-c5f958eb"
     },
     {
       "path": "feature-documentation/system-manual/56-academic-population/37-local-cit-week-demo.png",

@@ -26,6 +26,7 @@ export const knownBlocks = (data, model) => [...new Set([...model.blocks.map(b =
 export default function DeanCourses({ data:allData }) {
   const location = useLocation()
   const [params, setParams] = useSearchParams()
+  const isHome = location.pathname === '/dashboard'
   const {term,writable,academicYear,semester}=useAcademicTerm()
   const homePath=location.pathname==='/dashboard'?'/dashboard':'/records'
   const data=useMemo(()=>recordsForLoadTerm(allData,term),[allData,term])
@@ -54,10 +55,13 @@ export default function DeanCourses({ data:allData }) {
   const show = params.get('show') || 'all'
   const setShow = value => { const next = new URLSearchParams(params); if (value === 'all') next.delete('show'); else next.set('show', value); setParams(next) }
   const loaded = catalog.filter(course => course.assignments.length), unloaded = catalog.filter(course => !course.assignments.length)
-  const matches = course => `${course.code} ${course.title}`.toLowerCase().includes(search.trim().toLowerCase()) && (show === 'all' || (show === 'loaded') === Boolean(course.assignments.length))
+  const visibleCatalog = isHome ? loaded : catalog
+  const matches = course => `${course.code} ${course.title}`.toLowerCase().includes(search.trim().toLowerCase()) && (isHome || show === 'all' || (show === 'loaded') === Boolean(course.assignments.length))
   const selected = typeof detail === 'string' && detail.startsWith('course:') ? catalog.find(course => course.code === detail.slice(7)) : null
   const editing = selected?.assignments.find(load => load.key === editingKey)
-  const groups = [...new Set(catalog.filter(matches).map(groupLabel))].sort((a, b) => (a.startsWith('Other') ? 1 : 0) - (b.startsWith('Other') ? 1 : 0) || a.localeCompare(b))
+  const loadedAssignments=loaded.flatMap(course=>course.assignments)
+  const loadedBlocks=loadedAssignments.reduce((count,assignment)=>count+assignment.sections.length,0)
+  const loadedStudents=new Set(loadedAssignments.flatMap(assignment=>assignment.sections.flatMap(section=>section.students.map(student=>student.email.toLowerCase())))).size
   const upload = async file => {
     action.setError(''); action.setNotice(null)
     try {
@@ -75,13 +79,18 @@ export default function DeanCourses({ data:allData }) {
   }
   const filters = <div className="dean-toolbar">
     <label className="academic-filter">Search courses<input className="form-input" type="search" value={search} maxLength={160} onChange={event => setSearch(event.target.value)} placeholder="Course code or title" /></label>
-    <div className="dean-segment" role="group" aria-label="Course load filter">{[['all', `All (${catalog.length})`], ['loaded', `Loaded (${loaded.length})`], ['unloaded', `Not yet loaded (${unloaded.length})`]].map(([value, label]) => <button key={value} className={show === value ? 'active' : ''} aria-pressed={show === value} onClick={() => setShow(value)}>{label}</button>)}</div>
+    {!isHome&&<div className="dean-segment" role="group" aria-label="Course load filter">{[['all', `All (${catalog.length})`], ['loaded', `Loaded (${loaded.length})`], ['unloaded', `Not yet loaded (${unloaded.length})`]].map(([value, label]) => <button key={value} className={show === value ? 'active' : ''} aria-pressed={show === value} onClick={() => setShow(value)}>{label}</button>)}</div>}
   </div>
-  const isHome = location.pathname === '/dashboard'
   const uploadCourseLoad = writable && <UploadButton label={<><FileUp size={15} aria-hidden="true" /> Upload course load (Excel)</>} accept=".xlsx,.xls,.csv,.tsv,.txt" onFile={upload} disabled={!directory.managed || Boolean(action.busy)||Boolean(reading)} />
+  const homeCards=[
+    {label:'Loaded courses',value:loaded.length,icon:BookOpen,to:homePath},
+    {label:'Instructor loads',value:loadedAssignments.length,icon:ClipboardCheck,to:homePath},
+    {label:'Block sections',value:loadedBlocks,icon:Layers,to:homePath},
+    {label:'Rostered students',value:loadedStudents,icon:Users,to:homePath},
+  ]
   return <>
     {!writable&&<p className="text-sm text-muted mb-16">This semester is view-only.</p>}
-    <DeanCards items={[
+    <DeanCards items={isHome?homeCards:[
       { label: 'Courses', value: catalog.length, icon: BookOpen, to: homePath },
       { label: 'Loaded courses', value: loaded.length, icon: ClipboardCheck, to: `${homePath}?show=loaded` },
       { label: 'Not yet loaded', value: unloaded.length, icon: AlertTriangle, tone: 'amber', to: `${homePath}?show=unloaded` },
@@ -97,7 +106,7 @@ export default function DeanCourses({ data:allData }) {
       {writable&&document&&<TeachingLoadImport file={document} initialOpen onClose={()=>setDocument(null)}/>}
       {writable&&classLists&&<DeanClassListImport files={classLists} data={data} students={directory.students} action={action} term={{semester,academicYear}} onClose={()=>setClassLists(null)}/>}
       {filters}
-      <div className="dean-course-loading-table"><Table label="Course catalog and instructor loads" headers={['Course code','Course title','Units','Loaded instructor','Block sections','Students','Actions']} rows={catalog.filter(matches).flatMap(course=>(course.assignments.length?course.assignments:[null]).map(item=>[
+      <div className="dean-course-loading-table"><CourseLoadTable label={isHome?'Loaded courses and instructor loads':'Course catalog and instructor loads'} headers={['Course code','Course title','Units','Loaded instructor','Block sections','Students','Actions']} rows={visibleCatalog.filter(matches).flatMap(course=>(course.assignments.length?course.assignments:[null]).map(item=>[
         course.code,course.title,course.units,item?.instructorName||'Not assigned',item?.blocks.join(', ')||'No block section yet',item?item.sections.reduce((sum,section)=>sum+section.students.length,0):0,
         <CourseCardActions key={item?.key||course.code} label={`Course actions for ${course.code}${item?` ${item.instructorName}`:''}`} course={course} open={catalogMenu===(item?.key||course.code)} onOpenChange={next=>setCatalogMenu((typeof next==='function'?next(catalogMenu===(item?.key||course.code)):next)?(item?.key||course.code):null)} disabled={Boolean(action.busy)} canEdit={directory.managed&&writable} onAction={setCatalogAction} extraActions={[
           ...(directory.managed&&writable&&course.status==='active'?[{label:'Add instructor',icon:Plus,onSelect:()=>setAssignmentCode(course.code)}]:[]),
@@ -107,8 +116,7 @@ export default function DeanCourses({ data:allData }) {
             ...(!item.legacy?[{label:'Add block section',onSelect:()=>setAdding({key:item.key,block:''})},...item.sections.map(section=>({label:`Add students to ${course.code} ${section.block}`,onSelect:()=>setAdding({key:item.key,block:section.block})}))]:[])
           ]:[])]:[])
         ]}/>
-      ]))} empty="No courses match the current filters."/></div>
-      {!groups.length && <Empty>{catalog.length ? 'No course matches this search.' : 'No courses are recorded yet. Add Course or upload the course load to begin.'}</Empty>}
+      ]))} empty={isHome?`No course loads have been confirmed for ${semester} · AY ${academicYear}. Upload the Excel course load to start.`:'No courses match the current filters.'}/></div>
     </Panel>
     {directory.managed&&writable&&catalogAction&&(catalogAction==='add'?<CourseCatalogForm academicYear={academicYear} semester={semester} action={action} onClose={()=>setCatalogAction(null)}/>:actionCourse?(actionKind==='edit'?<CourseCatalogForm academicYear={academicYear} semester={semester} key={catalogAction} course={actionCourse} action={action} onClose={()=>setCatalogAction(null)}/>:<CourseStatusDialog academicYear={academicYear} semester={semester} key={catalogAction} course={actionCourse} kind={actionKind} action={action} onClose={()=>setCatalogAction(null)}/>):<DeanDialog title="Course unavailable" size="narrow" onClose={()=>setCatalogAction(null)}><Empty>This course is no longer available. Close this dialog and choose a current course.</Empty></DeanDialog>)}
     {addingLoad&&<DeanBlockSectionDialog load={addingLoad} block={adding.block} students={directory.students} action={action} onClose={()=>setAdding(null)}/>}
@@ -124,6 +132,10 @@ export default function DeanCourses({ data:allData }) {
     </ConfirmDialog>}
     {writable && review && <LoadReview academicYear={academicYear} semester={semester} review={review} action={action} onClose={() => setReview(null)} />}
   </>
+}
+
+function CourseLoadTable({label,headers,rows,empty}) {
+  return rows.length?<Table label={label} headers={headers} rows={rows}/>:<div className="academic-table-wrap" tabIndex={0} role="region" aria-label={label}><Empty>{empty}</Empty></div>
 }
 
 function LoadReview({ review, action, onClose,academicYear:year,semester }) {

@@ -3,7 +3,8 @@ import {deanManagementUI} from '../dean-management-fixture'
 
 for (const role of ['dean', 'associate_dean']) test(`${role} Home course loading header`, async ({ page }) => {
  await page.setViewportSize({ width: 1440, height: 1100 })
- await deanManagementUI(page, role)
+ const fixture=await deanManagementUI(page, role)
+ fixture.records.institutional=fixture.records.institutional!.filter(record=>record.kind!=='loads')
  await page.goto('/#/dashboard')
  const panel = page.locator('section.card').filter({ has: page.getByRole('heading', { name: 'Course loading', exact: true }) })
  const header = panel.locator('.card-header')
@@ -11,7 +12,8 @@ for (const role of ['dean', 'associate_dean']) test(`${role} Home course loading
  await expect(header).toHaveText('Course loading Upload course load (Excel)', { useInnerText: true })
  await expect(panel.getByRole('link', { name: 'Student directory' })).toHaveCount(0)
  await expect(panel.getByText(/Open a course’s Actions menu|Course loads come from the College/)).toHaveCount(0)
- await expect(panel.getByRole('button', { name: /^Course actions for IT 102/ })).toBeVisible()
+ await expect(panel).toContainText('No course loads have been confirmed for 1st Semester · AY 2026-2027.')
+ await expect(panel.getByRole('row')).toHaveCount(0)
  await panel.screenshot({ path: `../feature-documentation/system-manual/46-course-load-workspace/${role}-home-course-loading.png`, animations: 'disabled' })
 })
 

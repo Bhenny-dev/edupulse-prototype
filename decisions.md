@@ -121,3 +121,15 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Compatibility: Documentation-only; no route, role, data or behavior changes. The SOAMS and CMS repositories remain read-only.
 - Verification: Documentation check passed after adding the exact-hash review for the mobile Student Home alert image.
 - Affected files: `feature-documentation/doc-map.json`, `feature-documentation/capture-runs/image-review.json`, and the existing public, instructor and student guides named in the route entries.
+
+### DEC-20261225-009 - Start the Dean and Program Coordinator pipeline from confirmed loads
+
+- Date: 2026-12-25
+- Status: Accepted
+- Scope: Dean and Program Coordinator Home course loading, Excel intake, first-load state and role documentation.
+- Decision: Home lists only courses with a confirmed instructor load in the selected term. It starts with an empty named table region and zero counts until a reviewed Excel import is confirmed. A confirmed workbook can create a missing course and its instructor assignment together. The full catalog and its filters stay on Course.
+- Reason: Course rows, teaching content and assessment work must begin after management has loaded the actual course assignment.
+- Egress: Home summary cards, table state, search, Excel import, first-load persistence, reload, desktop and mobile captures, the course-load manual, walkthrough, workflow register, core-flow task and owner-preservation decision must describe the same sequence.
+- Compatibility: Preserve Course catalog actions, selected academic term, Dean and Program Coordinator authorization, verified Admin support and reload-safe import confirmation. The empty Home state does not create or remove records by itself.
+- Verification: The focused Dean-record and teaching-load browser run passed 26/26 desktop/mobile checks. The targeted capture run `2026-12-25T03-20-51-955Z-19d78f8b` passed 18/18; the four changed Home images were opened and reviewed at their recorded SHA-256 hashes. `npm run verify` passed docs, lint and typecheck, then 7 unrelated filesystem-backed native cases failed with PGlite `ENOSPC` while C: had about 3 MB free. No production records have been reset. Full release verification, push/deployment and the explicitly authorized one-time academic reset remain pending.
+- Affected files: `edupulse-app/src/components/academic/DeanCourses.jsx`, the Dean-record and teaching-load browser tests, the Home snapshot and role-restoration tests, `feature-documentation/WORKFLOW-REGISTER.md`, `feature-documentation/CORE-FLOW-WORKSPACE.md`, Manual 46 and 47, the restored-role walkthrough, and the affected Home screenshot/capture review files.
