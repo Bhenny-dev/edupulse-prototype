@@ -255,6 +255,13 @@ test('topic AI assessment reads the covered teaching file before drafting and ne
   expect(saved.content.ai.passages[0]).toMatchObject({quote:teaching, location:'loop-notes.txt'})
   expect(saved.content.questions[0]).not.toHaveProperty('sourceQuote')
   expect(generations).toBe(1)
+  // The fixture observes its workspace write before React has necessarily
+  // processed the response. Wait for the actual saved-reader transition before
+  // testing deliberate reload restoration.
+  await expect(form).toHaveCount(0)
+  const savedReader = page.getByRole('dialog', { name: /overall assessment/i })
+  await expect(savedReader).toBeVisible()
+  await expect(savedReader).toContainText('marker 99')
   await page.reload()
   await expect(page.getByRole('dialog', { name: /overall assessment/i })).toBeVisible()
   expect(downloads).toBe(2)

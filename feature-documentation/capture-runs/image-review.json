@@ -410,46 +410,6 @@
       "method": "Opened with view_image; checked the revised synthetic prompt and preserved recovery state."
     },
     {
-      "path": "feature-documentation/system-manual/08-ai-connections/01-pipeline-status.png",
-      "sha256": "849d14bfca941b9174de1ed05d2c0cc9062051bac44cb96c27415552490239be",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-23T04:28:30.161Z",
-      "captureRun": "2026-12-23T04-23-45-978Z-61e1047b",
-      "method": "Opened with view_image and checked visible text, controls, layout, role boundaries and sample provenance. This is an agent review, not human approval."
-    },
-    {
-      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/06-pulse-thinking.png",
-      "sha256": "e4de6b42a95ebadad6d1b4596f5ae8c469b55ba3812512c2f37f8235f6cf2b5c",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:21:55.5207189Z",
-      "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/07-pulse-thinking-dark.png",
-      "sha256": "877ffc9dc363c9b8b3f5eacf37b8ba0d5728063be4a079b6714d0fd3f7f784ad",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:21:55.5237160Z",
-      "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/08-approved-file-loading.png",
-      "sha256": "468447b18094a8f5ca4d3e17fb685b17dd778834df6c3568ce5f325886b7c33b",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:21:55.5277441Z",
-      "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/mobile-06-pulse-thinking.png",
-      "sha256": "56e71dbf55b71b7a01f5e95a76049f9d204707f4511c938adcf21c5bbfefad31",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:21:55.5397169Z",
-      "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
-    },
-    {
       "path": "feature-documentation/system-manual/20-voice-and-provider-errors/01-voice-controls.png",
       "sha256": "6118dceabe844cd2b4f4fbada4b0b2ece45c06b8250c31fa6e67c5f5b6f57f98",
       "reviewer": "Codex agent",
@@ -740,38 +700,6 @@
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-15T13:19:18.6014733Z",
       "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy."
-    },
-    {
-      "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/04-claude-workspace.png",
-      "sha256": "ca757ebbb3e4982e13e40cca8c191bdcceabe9475ac86a45129048b947b4ee07",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:21:24.0003695Z",
-      "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/04-notification-loading.png",
-      "sha256": "c3cc6cfba3569814cb2eb729228ba9ad25672a46e84d3948959bb2df3dcfd7af",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:21:24.0287178Z",
-      "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/05-directory-loading.png",
-      "sha256": "2e5db8d53c2e6fa31f5dfe751b96aef1b7ef057bd6e36764a655eb0d17ba41f5",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:21:55.5026482Z",
-      "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/09-system-loading.png",
-      "sha256": "d889d4b1efd886a582559d555746c330271a2838e6d9c87b59c23602b949f8e5",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:21:55.5307445Z",
-      "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
     },
     {
       "path": "feature-documentation/system-manual/21-automatic-records-and-course-rosters/mobile-04-dashboard.png",
@@ -1393,14 +1321,6 @@
       "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-15T13:22:29.7419427Z",
-      "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/03-anthropic-api-credits.png",
-      "sha256": "f8fb602515524acce2f7811abe89d941faeb97437e3c52d0e10ccfc19fc2c027",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:21:23.9963723Z",
       "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
     },
     {
@@ -2684,18 +2604,6 @@
       "method": "Opened with view_image as a labeled contact sheet; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/01-instructor-view.png",
-      "sha256": "f65c1ea04ff534f615bc749e98d1c307e21d485ccc041ec4997b623468e27592",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T22:42:26.000Z"
-    },
-    {
-      "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/02-role-correction.png",
-      "sha256": "e3482ed231e708a501f9ed12077541c456404ac91892ca18c2125a3879658df9",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T22:42:26.000Z"
-    },
-    {
       "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/01-select-account.png",
       "sha256": "141981c2afa852121bba876b96f0d0e95fe75912df3f6d213faa5baa7d430629",
       "reviewer": "Codex agent",
@@ -2790,58 +2698,10 @@
       "method": "Opened with view_image as a labeled contact sheet; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-manual/08-ai-connections/02-free-provider-options.png",
-      "sha256": "e1b391ae895040bf3b146534a8d7027abc6d675b1ec9bbde6eca35dd44737105",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
       "path": "feature-documentation/system-manual/08-ai-connections/03-on-device-model.png",
       "sha256": "5b5c6587abc0c4f141618797cc46ae6f2474a15f171a04f56b837b0bd6f4ac20",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-11-11T12:42:52.609070+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/04-saved-provider-credential.png",
-      "sha256": "6ea1529d6f4f4692f94f9022cc2b6483af4e13ebd3f0ba63d129caf095966343",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/05-provider-replacement-error.png",
-      "sha256": "6df99e798a784fdd94588613b8d44b215b0085ac6b5ca1c7944d3919bb35bb7f",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/06-generation-verified.png",
-      "sha256": "f11281d5f319c5e8bb9ed55aa68a5609bffbe954c415e9e8f1d1c9e0664be3fa",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/07-model-access-error.png",
-      "sha256": "01a8aed6ff785e18ba37981c920aa9dfc851730e4ab216966cfebda823fde173",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/08-openrouter-catalog-retry.png",
-      "sha256": "a881f022b195301657a78907906be600f7eb52a11fb9724442a521b5ab5151f8",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/09-mobile-provider-connection.png",
-      "sha256": "ce951d29a4b47201c1d3efd84ca437c37eede2adbed7fdb065f7ff055cf4187d",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/10-authorization-error.png",
-      "sha256": "98165750f9c0b5525fb30e01515678bc4af31d4e758e84669ddea99e41391056",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/10-cached-local-model.png",
@@ -2890,58 +2750,8 @@
       "method": "Opened with view_image and checked visible text, controls, layout, role boundaries and sample provenance. This is an agent review, not human approval."
     },
     {
-      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/01-provider-loading.png",
-      "sha256": "89105c36712962a67797260ffd21a13133ddbeacdb6b4d0776c5686bc5fb6832",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:21:24.0181832Z",
-      "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/02-provider-test.png",
-      "sha256": "62d543390c9d0a4ac531ebc3536d7d3c8d96eb0d9ebe105bdfa3df19616e1d5d",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:21:24.0221821Z",
-      "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/03-saved-connections.png",
-      "sha256": "a40b142c4b8e410501d0eff30c218cd5168a993047a1b40dc4e2c9d96613bb1f",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:21:24.0257089Z",
-      "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/mobile-02-provider-test.png",
-      "sha256": "7dfb655240183cb34ce21e57525e57cd5dedd66886536db38679737cf6f96437",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:21:55.5352595Z",
-      "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
-    },
-    {
-      "path": "feature-documentation/system-walkthrough/02-shared-interface/13-settings-ai-and-knowledge.png",
-      "sha256": "158d433e4abfa2b17acee9567f4865b86451bf02cd4a2720c587cff42eafdf0e",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
       "path": "feature-documentation/system-walkthrough/06-mobile/06-settings-ai-and-knowledge.png",
       "sha256": "1f9c847c07749af80ffe4cd79a5f575441b95339f5f3cda373a965fc559c954d",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/12-gemini-provider.png",
-      "sha256": "7df8d05be761c9b1e752f0edc29c532c1d6f7352ae518febb96c6882048f4c6d",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/13-provider-cards-dark.png",
-      "sha256": "4c2ed677b4abd76bb61c638c5fb6c95c671df9d98d63688a5876e5715e199da9",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-24T16:34:51+00:00"
     },
@@ -6170,12 +5980,6 @@
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-manual/08-ai-connections/03-hosted-provider.png",
-      "sha256": "7df8d05be761c9b1e752f0edc29c532c1d6f7352ae518febb96c6882048f4c6d",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
       "path": "feature-documentation/system-manual/12-interface-and-loading/05-searchable-syllabus-review.png",
       "sha256": "d240548e66986233cba9160a9006d096ed5b5772610dbaf035ad601bef62129d",
       "reviewer": "Codex agent",
@@ -6742,78 +6546,12 @@
       "method": "Opened with view_image and checked visible pricing and test-state labels, relevant recovery or courseware state, readability and synthetic-transport limits."
     },
     {
-      "path": "feature-documentation/system-manual/08-ai-connections/14-hermes-model-prices.png",
-      "sha256": "cedf8555270bcc2806535c70ccd60914c011ea9e29622f22888b1d31c4d9da07",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/05-provider-model-picker.png",
-      "sha256": "f1d963f871b8f0755323c5ec2cf53488eb62c8f96e8848a1002986af3d0c6983",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/15-sambanova-free-tier.png",
-      "sha256": "f6aaa72ca69a2bf29a048e56206f3da8e98facd13882a1479722501543b684ec",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/16-cloudflare-daily-allocation.png",
-      "sha256": "34b99ffc0a0ca03861b67dff06da6aca16c14b9cbbf0a994a04226f9e4fb8f1e",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/17-groq-free-plan-access.png",
-      "sha256": "fa6552196a56d486adc217027876d5585a706f2e44ed3cfbf3d65eed5d0a62f2",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/18-huggingface-temporary-route.png",
-      "sha256": "32453f346bc04d7aa1e1f29af4f6813ce232914a5d18c62b95ff81898baeaf8f",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/19-cohere-free-trial-evaluation-only.png",
-      "sha256": "90b87b0fe47a88ffe85a0c5b8949714bb60bbdebd2f063665373e4036e3a196c",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/20-openrouter-free-model-router.png",
-      "sha256": "e82185f01d54bad56dd8c51e7168cda76e9bf9e235be76e08e9746d1893c1284",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
       "path": "feature-documentation/system-walkthrough/06-mobile/10-student-home-alerts.png",
       "sha256": "aecdb90767566a7ec921539aa5fed865cdb38971749022afe3edba67b3caa780",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-23T09:35:31.000Z",
       "captureRun": "2026-12-23T09-31-14-531Z-aac2bbbc",
       "method": "Opened with view_image and checked visible text, controls, layout, role boundaries and sample provenance. This is an agent review, not human approval."
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/21-cerebras-one-time-trial.png",
-      "sha256": "f8042e4566b401537c65c580d893d79973b2b71716238f8a80e8e189ec643857",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/22-publicai-starter-credit.png",
-      "sha256": "59ed09124f5fc0d48c737e84dc12ecb7bbad14ddc903d0173e2f435921701313",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/23-nvidia-developer-preview.png",
-      "sha256": "f9f60b09a115210352362de281c0f5bbdee2988ddd6ba25cf2598fbfc5545422",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
     },
     {
       "path": "feature-documentation/system-manual/21-automatic-records-and-course-rosters/01-course-students.png",
@@ -7216,14 +6954,6 @@
       "method": "Opened with view_image; checked visible labels, controls, role boundaries, layout and sample provenance against the matching guide. This is an agent review, not human approval."
     },
     {
-      "path": "feature-documentation/system-walkthrough/02-shared-interface/13-settings-ai-and-knowledge.png",
-      "sha256": "253e46f85ebacada72c9c4fc0323580689e47b7dd81dcf6c85e970796009d874",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T18:01:12.106Z",
-      "captureRun": "2026-12-24T17-38-05-726Z-c9948305",
-      "method": "Opened with view_image; checked visible labels, controls, role boundaries, layout and sample provenance against the matching guide. This is an agent review, not human approval."
-    },
-    {
       "path": "feature-documentation/system-walkthrough/02-shared-interface/14-settings-data-and-privacy.png",
       "sha256": "9ab9de75a87868a616d22415dafcee86b4269d45d8c9a893b4314810d6d5e35d",
       "reviewer": "Codex agent",
@@ -7254,6 +6984,318 @@
       "reviewedAt": "2026-12-24T18:01:48.105Z",
       "captureRun": "2026-12-24T17-38-05-726Z-c9948305",
       "method": "Opened with view_image; checked visible labels, controls, role boundaries, layout and sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/02-free-provider-options.png",
+      "sha256": "1d222c9a18c718c8228315715576d7d02cab0bab22fdb1237e10994ec8a0a5f4",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T08:12:57.928Z",
+      "captureRun": "2026-12-25T08-11-31-741Z-44660665",
+      "method": "Opened with view_image after capture; checked the visible provider access label, route guidance, layout and synthetic sample disclosure against the provider manual. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/03-hosted-provider.png",
+      "sha256": "bc46890c3eed5374b4f34cb315bd52b80ea8ca119e9dab0ec83a825d54ffe395",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T08:12:57.928Z",
+      "captureRun": "2026-12-25T08-11-31-741Z-44660665",
+      "method": "Opened with view_image after capture; checked the visible provider access label, route guidance, layout and synthetic sample disclosure against the provider manual. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/04-saved-provider-credential.png",
+      "sha256": "1f1d0b0cfe640c3d7d8790a82948f66a8d9c318cbc7e9f15d6074ba62c69d5c9",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/05-provider-replacement-error.png",
+      "sha256": "888e2ed695e6c666ff1df171cf9dd562e8b959740db7b498903546217c97450f",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/06-generation-verified.png",
+      "sha256": "c9eb8e436b24493cff4cd1ce93dd9ff023661fa2f361c08bb2734a4ee03d7185",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/07-model-access-error.png",
+      "sha256": "3c20068f5308d195cf076c2784bf0e15c67b7093175b301a19e799d0fe2fc356",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/08-openrouter-catalog-retry.png",
+      "sha256": "a90c0397caf063f95eaf3ffd78c21376558c980518374ec9d827bc7790969a05",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/09-mobile-provider-connection.png",
+      "sha256": "05ef3be5757e325f00dfc6d1e35045c3a347a95435eca2da1ec93b517d791b91",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/10-authorization-error.png",
+      "sha256": "03e9114c181d667e1faa158d57a78b80d16772fdec9a358c15d96848673bf831",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/12-gemini-provider.png",
+      "sha256": "bc46890c3eed5374b4f34cb315bd52b80ea8ca119e9dab0ec83a825d54ffe395",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T08:12:57.928Z",
+      "captureRun": "2026-12-25T08-11-31-741Z-44660665",
+      "method": "Opened with view_image after capture; checked the visible provider access label, route guidance, layout and synthetic sample disclosure against the provider manual. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/13-provider-cards-dark.png",
+      "sha256": "3d134619b366dbd019e593b47211616826c9b36112fd06e210771911a57259f8",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T08:12:57.928Z",
+      "captureRun": "2026-12-25T08-11-31-741Z-44660665",
+      "method": "Opened with view_image after capture; checked the visible provider access label, route guidance, layout and synthetic sample disclosure against the provider manual. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/14-hermes-model-prices.png",
+      "sha256": "1fb06f52f4e70a8f231f23c485c57d9e9c710fc001ff7b7249ead13e5774a657",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/15-sambanova-free-tier.png",
+      "sha256": "bdfcc27994fabfdaac7f6d1205697ff48b03e39a6193cba3511b2d871d5098f7",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/16-cloudflare-daily-allocation.png",
+      "sha256": "c4c39a08b925252ac83686c64a107a67d44c8af1318f2a4f68f62148bacd3da4",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/17-groq-free-plan-access.png",
+      "sha256": "40d3712cdc083d097a8eef3d582f427af2ebe0c54bb943514b22d2977624aa00",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/18-huggingface-temporary-route.png",
+      "sha256": "fb556c001d916096f6e91cb04742bc98e702d08e947888527a288cbb693c4a49",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T08:12:57.928Z",
+      "captureRun": "2026-12-25T08-11-31-741Z-44660665",
+      "method": "Opened with view_image after capture; checked the visible provider access label, route guidance, layout and synthetic sample disclosure against the provider manual. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/19-cohere-free-trial-evaluation-only.png",
+      "sha256": "4d873f1ac052c9b02f84dcd6f0998d443fadd8dc22dc941cf65bec2d9899db5a",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/20-openrouter-free-model-router.png",
+      "sha256": "06e3ee7de84f12a2061a5612baa2b4fd4c2c7a313335a62fa535b938dd511966",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/21-cerebras-one-time-trial.png",
+      "sha256": "13186bbe452f0e52cb09a463daba0eeaea8bb2224cc7ee44e18fb5679d8c91ba",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/22-publicai-starter-credit.png",
+      "sha256": "c0e306a3c75123250b6cc6e9b9cd4c9f73f357e31270268752ccc9ba090b04f2",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/23-nvidia-developer-preview.png",
+      "sha256": "d74395299c9b6b74168d79e1cb544fa916495cdf8e6d770d95516873c4906c6e",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/05-provider-model-picker.png",
+      "sha256": "f1d963f871b8f0755323c5ec2cf53488eb62c8f96e8848a1002986af3d0c6983",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/01-pipeline-status.png",
+      "sha256": "4b2075d2ac0c97ad2f43a1edf962f65ecacde22f136511c5a33af8ee0a2ede5b",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-19-53-108Z-fa72865b",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/13-settings-ai-and-knowledge.png",
+      "sha256": "089cdd3291a6ec4b7768056dc2c18531740f9bd464d244a26b8afadf164be37f",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-25T07:25:29.980Z",
+      "captureRun": "2026-12-25T07-20-15-683Z-a1df45b3",
+      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/01-instructor-view.png",
+      "sha256": "da7254d88a2f1c7319dfc768ec2b57552ed4a698f46ceb7b31de2aac6b7ac8ec",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/02-role-correction.png",
+      "sha256": "f312252b388f8cec956bcc9e9365ce8211b801efa6c93dc2d3edcd4d45d3a476",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/03-anthropic-api-credits.png",
+      "sha256": "771493f21bf25d8cc2bbfdc74b0dbfa401314213cb0de23dba287d5141b5a9d1",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/04-claude-workspace.png",
+      "sha256": "53db2029635646cbdd1e6428178dee676a6f9b13cb2f0026ba95a3263e4e5b91",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/01-provider-loading.png",
+      "sha256": "3d1a516b7368e914faaedb3d3cdd27ad4c0b5306a55e49d9f7d506678a763fcc",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/02-provider-test.png",
+      "sha256": "e858b8bfb182938ef169aca14deec914f354afa77b1f07f95fb44d7d6877c3eb",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/03-saved-connections.png",
+      "sha256": "25e11a114c79e0da138cb27fe4d6bc4188c32310b0bb0e94787d8af74c2d1fa3",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/04-notification-loading.png",
+      "sha256": "90cba7dcf572a2af1835a01e5ed58373e6c3f6bc802d084c886656b489834f9d",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/05-directory-loading.png",
+      "sha256": "2e5db8d53c2e6fa31f5dfe751b96aef1b7ef057bd6e36764a655eb0d17ba41f5",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/06-pulse-thinking.png",
+      "sha256": "52dca1c2fafa48d832c548ae42062245c58475f5ea4f385b5238900b8e8b217f",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/07-pulse-thinking-dark.png",
+      "sha256": "24f7b6eb83553c6fba81cebe8d96ec74a8701a9333c1d0cdc050205e866d0f9c",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/08-approved-file-loading.png",
+      "sha256": "468447b18094a8f5ca4d3e17fb685b17dd778834df6c3568ce5f325886b7c33b",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/09-system-loading.png",
+      "sha256": "c5e64c033e7e4227d0157d3ef13d126659f143662a978087a483d2acac8064fe",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/mobile-02-provider-test.png",
+      "sha256": "47ca9b45f7222f0b18178ba360bae6363d173f2a8a0ae16508b0c5432be281f9",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/19-loading-and-saved-connections/mobile-06-pulse-thinking.png",
+      "sha256": "56e71dbf55b71b7a01f5e95a76049f9d204707f4511c938adcf21c5bbfefad31",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T04:09:10.238Z",
+      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
+      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
     }
   ]
 }

@@ -4,19 +4,19 @@ These captures use synthetic provider responses and synthetic signed-in account 
 
 ## Connect once, return later
 
-Open **Settings → AI & Knowledge**. **ChatGPT plan** is presented separately from **OpenAI API**: a ChatGPT subscription does not supply API billing or a key. This hosted app cannot offer ChatGPT plan sign-in until OpenAI approves the app; **ChatGPT connection requirements** links to the official requirements. Each card shows a provider logo, name and **Connect** button. **Connect** under **OpenAI API**, **Claude** or **Gemini** selects its key form. **ChatGPT plan** has a disabled button; **Connection details** contains the approval and billing explanation. Claude API credits remain separate from Claude subscriptions. **Connect** under **OpenRouter** opens its browser consent flow. The Knowledge library upload and indexed-document panel is removed from settings.
+Open **Settings → AI & Knowledge**. The connection page starts with **Browse providers and access plans** collapsed. Expand it to review provider access notes and choose a **Connect** action. **ChatGPT plan** is presented separately from **OpenAI API**: a ChatGPT subscription does not supply API billing or a key. This hosted app cannot offer ChatGPT plan sign-in until OpenAI approves the app; **ChatGPT connection requirements** links to the official requirements. The ChatGPT plan card stays disabled. **Connection details** contains the approval and billing explanation. Claude API credits remain separate from Claude subscriptions. **Connect** under **OpenRouter** opens its browser consent flow. The Knowledge library upload and indexed-document panel is removed from settings.
 
 While saved account connections are being read, the form displays skeleton lines and **Loading saved AI connections…**. Connection actions wait for that read; a failed read offers **Retry saved connections** instead of asking for another key. The pipeline also shows a skeleton during its first status request; later status checks retain the last loaded information.
 
 ![Initial saved-connection skeleton](01-provider-loading.png)
 
-Connect a provider, select an **Available model**, and use **Test selected model** to check actual generation permission and quota. Its button and status show a spinner while the test is pending. Listing models alone remains **Model listed · not tested**.
+After a provider is selected, **Advanced settings and diagnostics** contains **Manually select a model**, **Synchronize model list**, and **Optional generation check**. Synchronization checks credential acceptance and refreshes the provider catalog; it does not test generation access. **Optional generation check** sends a short request to test actual generation permission and uses provider quota or credits. Its button and status show a spinner while the test is pending. A saved connection can show **Connected · model listed** while generation remains unverified.
 
 ![Pending model test](02-provider-test.png)
 
 ![Pending model test on a phone](mobile-02-provider-test.png)
 
-For an authenticated account, credentials are encrypted in the account database. **Saved provider credential** is a fixed masked indicator; it never contains the key. Each provider keeps its own selected model, Claude workspace when used and Cloudflare account ID when used. **Sign Out** clears the device connection and retains those saved account connections. Reopening the same account restores its active provider and Cloudflare account ID. To switch back to another saved provider, select it and choose **Use saved connection**; another key or consent is unnecessary while its credential is valid.
+For an authenticated account, credentials are encrypted in the account database. **Saved provider credential** is a fixed masked indicator; it never contains the key. Each provider keeps its own selected model, Claude workspace when used and Cloudflare account ID when used. **Sign Out** clears the device connection and retains those saved account connections. Reopening the same account restores its active provider and Cloudflare account ID. The saved-provider selector can switch back to another saved provider; selecting it restores that connection and synchronizes its model list without requiring another key or consent while its credential is valid.
 
 ![Two saved providers after reloading](03-saved-connections.png)
 

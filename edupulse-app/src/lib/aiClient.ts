@@ -35,14 +35,19 @@ export async function aiRequest<T>(action: string, method = 'GET', body?: unknow
   if (version !== sessionVersion) throw new ApiRequestError('The account view changed. The previous response was discarded.', 409, 'SESSION_CHANGED')
   if (!response.ok) throw new ApiRequestError(data.error?.message || `Request failed (${response.status}).`, response.status, data.error?.code)
   if (typeof window !== 'undefined' && requestToken === accessToken && ((action === 'workspace' && method === 'PUT') || (action === 'academic' && method === 'POST'))) window.dispatchEvent(new CustomEvent('edupulse-records-change', { detail: { action, operation: (body as { operation?: string })?.operation } }))
+  if (typeof window !== 'undefined' && requestToken === accessToken && ['chat', 'courseware'].includes(action) && Array.isArray(data.agentReport)) {
+    // Agent reports contain only names, outcomes and timing. Never forward prompts,
+    // answers, source excerpts or credentials to the settings dashboard.
+    window.dispatchEvent(new CustomEvent('edupulse-agent-report', { detail: { id: data.requestId, agents: data.agentReport, checkedAt: new Date().toISOString() } }))
+  }
   return data as T
 }
 
 export type AiHealth = {
   version: string; provider: string; model: string | null; ready: boolean; message: string
   database: { ready: boolean; kind: string; message: string }; identity: { mode: string; role: string }; checkedAt: string
-  connection?: { provider: string; model: string; source: string; expiresAt: string | null; testedAt?: string; workspaceId?: string } | null
-  pipeline?: { retrieval: string; extraction: { formats: string[]; maxBytes: number; sandbox: string }; agents: string[] }
+  connection?: { provider: string; model: string; source: string; expiresAt: string | null; testedAt?: string; workspaceId?: string; catalogCount?: number; catalogSyncedAt?: string } | null
+  pipeline?: { retrieval: string; extraction: { formats: string[]; maxBytes: number; sandbox: string }; agents: string[]; recentAgentRun?: { id: string; workflow: 'chat' | 'courseware'; outcome: string; agents: { agent: string; operation: 'invoke_agent'; steps: number; ms: number; status: 'done' | 'skipped' | 'fallback' | 'revised' | 'declined'; goalMet: boolean }[]; checkedAt: string } | null }
 }
 export type AiAnswer = AgentAnswer
 export const getAiHealth = (signal?: AbortSignal) => aiRequest<AiHealth>('health', 'GET', undefined, signal)

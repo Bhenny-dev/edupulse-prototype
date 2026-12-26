@@ -265,7 +265,12 @@ test('shared interface (shown as instructor)', async ({ page }) => {
     { folder: f, name: '10-settings-account', title: 'Settings · Account', path: '/settings?tab=account' },
     { folder: f, name: '11-settings-appearance', title: 'Settings · Appearance', path: '/settings?tab=appearance', fullPage: true },
     { folder: f, name: '12-settings-notifications', title: 'Settings · Notifications', path: '/settings?tab=notifications', fullPage: true },
-    { folder: f, name: '13-settings-ai-and-knowledge', title: 'Settings · AI & Knowledge', path: '/settings?tab=ai-provider', act: p => expect(p.getByText('Last checked:')).toBeVisible({ timeout: 60_000 }), fullPage: true },
+    { folder: f, name: '13-settings-ai-and-knowledge', title: 'Settings · AI & Knowledge', path: '/settings?tab=ai-provider', act: async p => {
+      const diagnostics = p.locator('.ai-status-diagnostics')
+      await expect(diagnostics.locator('summary')).toHaveText('Pipeline diagnostics')
+      await expect(diagnostics).not.toHaveAttribute('open', '')
+      await expect(diagnostics.getByText('Last checked:')).toBeHidden()
+    }, fullPage: true },
     { folder: f, name: '14-settings-data-and-privacy', title: 'Settings · Data & Privacy', path: '/settings?tab=privacy' },
     { folder: f, name: '15-dark-mode', title: 'Dark mode (Appearance)', path: '/settings?tab=appearance', act: async p => { await p.getByRole('switch', { name: 'Dark mode' }).click(); await p.goto('/#/dashboard'); await settle(p) } },
     { folder: f, name: '16-pulse-dock', title: 'Pulse assistant dock', path: '/settings?tab=appearance', act: async p => { await p.getByRole('switch', { name: 'Dark mode' }).click(); await p.goto('/#/dashboard'); await settle(p) }, element: p => p.locator('[data-pulse-ui="mascot"]') },

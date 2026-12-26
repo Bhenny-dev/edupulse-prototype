@@ -44,3 +44,10 @@ The production database migrations, code push, Vercel deployment and Ready verif
 - Aliases: `edupulse-prototype.vercel.app` and `edupulse-prototype-bhennys-projects.vercel.app`.
 - Canonical landing page and `/api/ai?action=health`: HTTP 200, version `0.4.0`. Anonymous health reports `provider: none`, `ready: false`, and a sign-in-required private-library message; no live user-key inference is claimed.
 - Vercel error-only runtime log query for the previous hour: **0 entries**.
+
+## Follow-up browser verification ? 26 December 2026
+
+- `npm run verify`: **passed** after the final browser-test fixes, including docs:check, lint (existing warnings only), typecheck, all 131 native test files, production build and deployment checks.
+- Full desktop/mobile `npm run test:browser`: **992 passed, 14 configured skips, 0 failures** across 1,006 cases.
+- The rerun passed the previously failing private-history capacity setup, private-library upload setup and instructor assessment save/reload sequence. The suite kept the product limits unchanged.
+- Browser provider fixtures are synthetic. They do not establish live key access, account eligibility, quota or response quality. The code push, reviewed production migration, deployment and Ready check for this follow-up remain pending.

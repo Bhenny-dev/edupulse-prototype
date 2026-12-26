@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import { makePdf } from '../fixtures'
 
 async function open(page: Page, path = '/#/dashboard') {
@@ -11,6 +11,21 @@ async function open(page: Page, path = '/#/dashboard') {
 async function say(page: Page, text: string) {
   await page.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill(text)
   await page.getByRole('button', { name: 'Send', exact: true }).click()
+}
+async function clearSyntheticConversationHistory(request: APIRequestContext) {
+  // Keep the account-history capacity scenario independent from the other
+  // chat workflows that run earlier against this browser suite's temp store.
+  const response = await request.get('/api/ai?action=conversations')
+  expect(response.ok(), `Synthetic history read returned ${response.status()}.`).toBe(true)
+  const { threads, memories } = await response.json() as { threads: { id: string }[]; memories: { id: string }[] }
+  for (const memory of memories) {
+    const forgotten = await request.post('/api/ai?action=conversations', { data: { operation: 'forget', id: memory.id } })
+    expect(forgotten.ok(), `Synthetic memory cleanup returned ${forgotten.status()}.`).toBe(true)
+  }
+  for (const thread of threads) {
+    const deleted = await request.post('/api/ai?action=conversations', { data: { operation: 'delete', id: thread.id } })
+    expect(deleted.ok(), `Synthetic conversation cleanup returned ${deleted.status()}.`).toBe(true)
+  }
 }
 
 test('natural conversation redirects and starts the real interactive syllabus guide', async ({ page }) => {
@@ -44,7 +59,8 @@ test('PDF syllabus attachment offers exact section previews, preserves unrelated
   await expect(page.getByPlaceholder('Contents...', { exact: true }).first()).toHaveValue('Variables and assignment')
 })
 
-test('private history saves preferences, recalls across chats, forgets and deletes source conversations', async ({ page }) => {
+test('private history saves preferences, recalls across chats, forgets and deletes source conversations', async ({ page, request }) => {
+  await clearSyntheticConversationHistory(request)
   const pulse = await open(page)
   const preference = `I prefer concise bullet points for test ${Date.now()}.`
   await say(page, `Remember that ${preference}`)

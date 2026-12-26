@@ -86,4 +86,24 @@
 .ai-connection-help { margin: 12px 0 18px; font-size: .85rem; color: var(--gray-600); }
 .ai-connection-help summary { cursor: pointer; }
 .ai-connection-help p { margin: 8px 0; line-height: 1.6; }
+.ai-provider-browse, .ai-provider-advanced, .ai-status-diagnostics { margin: 12px 0; border-top: 1px solid var(--gray-200); padding-top: 12px; }
+.ai-provider-browse summary, .ai-provider-advanced summary, .ai-status-diagnostics summary { color: var(--sky-700); font-size: .86rem; font-weight: 650; cursor: pointer; }
+.ai-provider-status { display: grid; gap: 4px; margin: 12px 0; padding: 12px 14px; border: 1px solid var(--green-200); border-radius: var(--radius-md); background: var(--green-50); color: var(--gray-700); font-size: .82rem; overflow-wrap: anywhere; }
+.ai-provider-status strong { color: var(--green-700); }
+.ai-provider-status small { margin-top: 4px; color: var(--gray-600); }
+.ai-agent-status { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--gray-200); }
+.ai-agent-status-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.ai-agent-status-heading h4 { margin: 0; font-size: .92rem; color: var(--gray-800); }
+.ai-agent-status-heading p { margin: 0; font-size: .76rem; color: var(--gray-500); }
+.ai-agent-status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: 8px; margin: 10px 0; }
+.ai-agent-status-card { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); background: var(--gray-50); font-size: .76rem; }
+.ai-agent-status-card strong { color: var(--gray-800); }
+.ai-agent-status-card > span { color: var(--gray-600); font-weight: 650; }
+.ai-agent-status-card.is-completed > span { color: var(--green-700); }
+.ai-agent-status-card.is-warning > span, .ai-agent-status-card.is-skipped > span { color: #8a5a12; }
+.ai-agent-status-card.is-blocked-by-policy > span { color: var(--gray-600); }
+.ai-agent-status-card small { color: var(--gray-500); line-height: 1.4; }
+.ai-provider-advanced .ai-provider-content { margin-top: 12px; }
+.ai-provider-advanced .ai-actions { margin-top: 12px; }
+@media (max-width: 640px) { .ai-agent-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ai-provider-status { padding: 10px; } }
 .aa-lookup { display:block; margin:8px 0; color:var(--gray-600); }

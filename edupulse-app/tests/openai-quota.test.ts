@@ -8,7 +8,7 @@ import { handleRequest } from '../server/http.js'
 import { connectionCookie } from '../server/connections.js'
 import { pageFor } from '../src/agents/operator.js'
 
-test('first-request OpenAI 429 billing causes and throttling remain distinct, safe and never auto-retried', async t => {
+test('OpenAI inference is never retried while catalog discovery gets one bounded retry', async t => {
   const original = globalThis.fetch; t.after(() => { globalThis.fetch = original })
   for (const [code, phrase, expected] of [
     ['credit_balance_exhausted', 'credit balance', 'PROVIDER_CREDITS'],
@@ -25,7 +25,7 @@ test('first-request OpenAI 429 billing causes and throttling remain distinct, sa
     await assert.rejects(invokeModel('Help the user.', 'Explain variables.', AbortSignal.timeout(1000), false, { provider: 'openai', model: 'gpt-5.6-sol', apiKey: 'synthetic-only', owner: 'fixture', id: 'fixture', expires: Date.now() + 10000 }), check)
     assert.equal(calls, 1, 'there is no paid inference retry or automatic model switch')
     await assert.rejects(discoverModels('openai', 'synthetic-only'), check)
-    assert.equal(calls, 2)
+    assert.equal(calls, 3, 'catalog discovery gets one bounded retry; inference above is never retried')
   }
   assert.equal(openaiRequestError(429, '', 'insufficient_quota')?.code, 'PROVIDER_CREDITS')
   assert.equal(openaiRequestError(429, '', '', 'private-header')?.retryAfterSeconds, undefined)

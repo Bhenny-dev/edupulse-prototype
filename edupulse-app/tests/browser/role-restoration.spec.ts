@@ -18,7 +18,9 @@ for (const role of ['instructor', 'student', 'dean', 'associate_dean']) {
       await expect(page.getByRole('heading', { name: /^(Pending Assessments|Recent Announcements)$/ })).toHaveCount(0)
     }
     if (role === 'dean' || role === 'associate_dean') {
-      await expect(page.getByRole('region', { name: 'Loaded courses and instructor loads', exact: true })).toContainText('IT 102')
+      const loadedCourses = page.getByRole('region', { name: 'Loaded courses and instructor loads', exact: true })
+      await expect(loadedCourses).toContainText('No course loads have been confirmed')
+      await expect(loadedCourses).not.toContainText('IT 102')
       if (isMobile) await page.getByRole('button', { name: 'Open menu', exact: true }).click()
       for (const label of ['Schedule','Syllabi & Delivery','Instructors']) await expect(page.getByRole('link', { name: label, exact: true }).first()).toBeVisible()
       await expect(page.getByRole('navigation',{name:isMobile?'Mobile navigation':'Main navigation'}).getByRole('link',{name:'Students',exact:true})).toHaveCount(0)

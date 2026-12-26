@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import { directoryFixture, DIRECTORY_DEPARTMENT, DIRECTORY_PROGRAM } from '../student-directory-fixture'
 
 // Pulse actions: proposals from a conversation that change data only after the
@@ -11,6 +11,18 @@ const outline = [
   { week: 1, ilos: 'Explain how a program runs', contents: ['Introduction to programming', 'Algorithms and flowcharts'], activities: 'Trace a flowchart', assessments: 'Recitation' },
   { week: 2, ilos: 'Use variables and data types correctly', contents: ['Variables', 'Data types', 'Operators'], activities: 'Laboratory: temperature converter', assessments: 'Short quiz' },
 ]
+
+async function clearSyntheticLibrary(request: APIRequestContext) {
+  // The full browser suite shares one temporary local workspace. Start this
+  // quota-sensitive scenario without documents left by earlier synthetic tests.
+  const response = await request.get('/api/ai?action=documents')
+  expect(response.ok(), `Synthetic library read returned ${response.status()}.`).toBe(true)
+  const { documents } = await response.json() as { documents: { id: string }[] }
+  for (const document of documents) {
+    const deleted = await request.delete('/api/ai?action=documents', { data: { id: document.id } })
+    expect(deleted.ok(), `Synthetic document cleanup returned ${deleted.status()}.`).toBe(true)
+  }
+}
 
 test.beforeEach(async ({ request }) => {
   const snapshot = await (await request.get('/api/ai?action=workspace')).json()
@@ -119,6 +131,7 @@ test('the Students uploader reads a real class list instead of sample names and 
 })
 
 test('a student’s material is matched to a course with reasons, and added to the library only after Confirm', async ({ page, request }) => {
+  await clearSyntheticLibrary(request)
   const notes = 'Loops repeat a block of statements. A for loop runs a fixed number of times, and a while loop checks its condition before every pass. Variables hold values, and each variable has a data type. Conditional statements choose which statements run.'
   const pulse = await openPulse(page, 'Student', '/#/dashboard')
   await pulse.locator('input[type="file"]').setInputFiles({ name: 'loops-review.txt', mimeType: 'text/plain', buffer: Buffer.from(notes) })

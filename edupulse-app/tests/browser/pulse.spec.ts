@@ -171,7 +171,7 @@ test('provider settings expose hosted connections and model discovery without lo
   await expect(page.getByRole('option', { name: /Ollama|On this device/ })).toHaveCount(0)
   await page.getByLabel('AI provider', { exact: true }).selectOption('openai')
   await expect(page.getByLabel('Provider API key')).toHaveAttribute('type', 'password')
-  await expect(page.getByRole('button', { name: 'Connect and load models' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Connect and synchronize', exact: true })).toBeDisabled()
   const catalog = await page.request.get('/api/ai?action=providers')
   expect(catalog.status()).toBe(200)
   expect(JSON.stringify(await catalog.json())).not.toContain('apiKey')

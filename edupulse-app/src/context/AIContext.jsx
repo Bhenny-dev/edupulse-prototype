@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react'
 import { aiRequest, getAiHealth } from '../lib/aiClient'
 import { clearLegacyLocalModelDataOnce } from '../lib/legacyLocalModelCleanup'
+import { visibleForOwner } from '../lib/agentRunScope.js'
 import { useAuth } from './AuthContext'
 import { clearProviderAuthorization, providerAuthorizationReturn, PROVIDER_CALLBACK_PATH } from '../lib/providerOAuth'
 
@@ -8,7 +9,9 @@ const AIContext = createContext(null)
 export function AIProvider({ children }) {
   const { user, authLoading } = useAuth()
   const userId = user?.accountId || user?.id, role = user?.role
-  const [health, setHealth] = useState(null)
+  const [healthState, setHealthState] = useState(null)
+  const healthScope = `${userId || 'public'}:${role || 'guest'}`
+  const health = visibleForOwner(healthState, healthScope)
   const [checking, setChecking] = useState(false), [healthError, setHealthError] = useState('')
   const latestHealth = useRef(0), callbackRequest = useRef(null)
   const [connectionNotice, setConnectionNotice] = useState(''), [connectionRevision, setConnectionRevision] = useState(0)
@@ -19,15 +22,15 @@ export function AIProvider({ children }) {
   const refresh = useCallback(async signal => {
     const sequence = ++latestHealth.current
     setChecking(true); setHealthError('')
-    try { const status = await getAiHealth(signal); if (!signal?.aborted && sequence === latestHealth.current) setHealth(status); return status }
+    try { const status = await getAiHealth(signal); if (!signal?.aborted && sequence === latestHealth.current) setHealthState({ ownerId: healthScope, value: status }); return status }
     catch (error) { if (!signal?.aborted && sequence === latestHealth.current) setHealthError(error.message); throw error }
     finally { if (sequence === latestHealth.current) setChecking(false) }
-  }, [])
+  }, [healthScope])
   useEffect(() => {
     if(authLoading)return
     const controller = new AbortController()
     latestHealth.current++
-    setHealth(null)
+    setHealthState(null)
     setChecking(false); setHealthError('')
     if (userId) void refresh(controller.signal).catch(() => {})
     return () => controller.abort()

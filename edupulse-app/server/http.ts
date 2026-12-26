@@ -14,7 +14,7 @@ import { COURSEWARE_PLAN_VERSION } from '../src/lib/rag/coursewarePlan.js'
 import { providerStatusQuestion, simpleLookup, systemLookup } from './systemLookup.js'
 import { config } from './config.js'
 import { invokeModel, providerHealth } from './providers.js'
-import { MAX_DOCUMENTS, deleteDocument, ingest, listDocuments } from './database.js'
+import { MAX_DOCUMENTS, deleteDocument, ingest, listDocuments, userDb } from './database.js'
 import { runChat, runCoursewareStep, serverDeps } from './graph.js'
 import { openLocalSyllabus, readWorkspace, saveWorkspace, workspaceInput, WORKSPACE_BYTES } from './workspace.js'
 import { connectionCookie, connectionInput, createConnection, discoverModels, discoverWorkspaces, workspaceListInput, publicConnection, readConnection, serverConnection, type Connection } from './connections.js'
@@ -37,8 +37,15 @@ import { loadProviders, removeProvider, resolveProvider, saveProvider } from './
 import { checkAppropriateUse } from '../src/lib/rag/policy.js'
 import { supportAction, supportFilters, supportIdentity, resolveSupportSubject } from './domains/support.js'
 import { isSystemAdminEmail } from '../src/lib/authRoles.js'
+import { preferredModel } from './modelLifecycle.js'
 
 export const VERSION = '0.4.0'
+const recentAgentRunSchema = z.object({
+  id: z.string().uuid(), workflow: z.enum(['chat', 'courseware']),
+  outcome: z.enum(['answered', 'quoted-sources', 'insufficient-evidence', 'references', 'declined', 'failed']),
+  agents: z.array(z.object({ agent: z.enum(AGENT_ORDER as [typeof AGENT_ORDER[number], ...typeof AGENT_ORDER[number][]]), operation: z.literal('invoke_agent'), steps: z.number().int().min(0).max(100), ms: z.number().int().min(0).max(3600000), status: z.enum(['done', 'skipped', 'fallback', 'revised', 'declined']), goalMet: z.boolean() }).strict()).max(12),
+  checkedAt: z.string().datetime(),
+}).strict()
 /** Request body limits per action (bytes). Uploads are raw file bytes. */
 export const BODY_LIMITS: Record<string, number> = { 'syllabus-sources': 2_800_000, workspace: WORKSPACE_BYTES, extract: EXTRACTION_LIMITS.bytes, documents: 3_600_000, conversations: 200_000, operator: 330_000, courseware:330_000,
   // Four 18,000-character sources plus twelve 5,000-character history turns fit with room for JSON escaping.
@@ -256,12 +263,23 @@ export async function handleRequest(request: Request): Promise<Response> {
       return json({ connection: null, models: [] }, 200, connectionCookie(null))
     }
     if (action === 'providers' && request.method === 'GET') {
-      try {
-        const models = connection ? await discoverModels(connection.provider, connection.apiKey, undefined, undefined, connection.workspaceId, connection.cloudflareAccountId) : []
-        return json({ connection: publicConnection(connection), models, connections: (await loadProviders(identity)).map(row => ({ ...publicConnection(row.connection), active: row.active })) })
-      } catch (error) {
-        return json({ connection: publicConnection(connection), models: [], connections: (await loadProviders(identity)).map(row => ({ ...publicConnection(row.connection), active: row.active })), warning: error instanceof ApiError ? error.message : 'The saved credential is retained. Models could not be loaded; retry Refresh models.' })
+      let models = connection?.catalog || []
+      let active = connection
+      let warning: string | undefined
+      if (connection) {
+        try {
+          models = await discoverModels(connection.provider, connection.apiKey, undefined, undefined, connection.workspaceId, connection.cloudflareAccountId)
+          const selected = models.some(model => model.id === connection.model) ? connection.model : connection.model || preferredModel(connection.provider, models) || models[0]!.id
+          active = { ...connection, model: selected, catalog: models, catalogSyncedAt: Date.now(), ...(!models.some(model => model.id === connection.model) ? { testedAt: undefined } : {}) }
+          if (connection.owner === identity.id) {
+            try { await saveProvider(identity, active, false) }
+            catch { warning = 'Models were retrieved, but the refreshed list could not be saved. The previous saved configuration remains in place.' }
+          }
+        } catch (error) {
+          warning = error instanceof ApiError ? error.message : 'The provider could not be reached.'
+        }
       }
+      return json({ connection: publicConnection(active), models, connections: (await loadProviders(identity)).map(row => ({ ...publicConnection(row.connection), active: row.active })), ...(warning ? { warning: `${warning} The saved connection and last-known model list are retained.` } : {}) }, 200, connection ? connectionCookie(active || connection) : undefined)
     }
     if (action === 'health') {
       const health = connection ? await providerHealth(connection) : {
@@ -273,9 +291,19 @@ export async function handleRequest(request: Request): Promise<Response> {
         try { const docs = await listDocuments(identity); database = { ready: true, message: `${docs.length} documents in your library.` } }
         catch { database = { ready: false, message: 'Private library is unavailable. Database connection or migration needs attention.' } }
       }
+      let recentAgentRun = null
+      if (identity.token && identity.role !== 'guest') {
+        try {
+          const { data, error } = await userDb(identity).rpc('edupulse_my_recent_agent_run')
+          if (!error && data) {
+            const parsed = recentAgentRunSchema.safeParse(data)
+            if (parsed.success) recentAgentRun = parsed.data
+          }
+        } catch { /* Agent history is optional; service health stays available during migration or network recovery. */ }
+      }
       return json({
         version: VERSION, ...health, connection: publicConnection(connection), database: { ...database, kind: config().database },
-        pipeline: { retrieval: 'PostgreSQL full-text with deterministic keyword ranking; no on-device models', extraction: { formats: EXTRACTION_FORMATS, maxBytes: EXTRACTION_LIMITS.bytes, sandbox: `worker thread · ${SANDBOX_LIMITS.heapLimitMb} MB heap · ${SANDBOX_LIMITS.timeoutMs / 1000} s · empty environment` }, agents: AGENT_ORDER },
+        pipeline: { retrieval: 'PostgreSQL full-text with deterministic keyword ranking; no on-device models', extraction: { formats: EXTRACTION_FORMATS, maxBytes: EXTRACTION_LIMITS.bytes, sandbox: `worker thread · ${SANDBOX_LIMITS.heapLimitMb} MB heap · ${SANDBOX_LIMITS.timeoutMs / 1000} s · empty environment` }, agents: AGENT_ORDER, recentAgentRun },
         identity: { mode: identity.local ? 'local-workspace' : identity.token ? 'authenticated' : 'public-guide', role: identity.role },
         limits: { maxDocuments: MAX_DOCUMENTS, maxDocumentCharacters: DOCUMENT_CHARACTERS, maxUploadBytes: EXTRACTION_LIMITS.bytes, maxAttachments: MAX_CHAT_SOURCES, generationAttempts: COURSEWARE_MAX_ATTEMPTS, requestTimeoutMs: config().timeoutMs }, checkedAt: new Date().toISOString(),
       })

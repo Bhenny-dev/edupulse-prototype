@@ -2,7 +2,7 @@ import { ChatGoogleGenerativeAI } from '@langchain/google-genai'
 import { HumanMessage, SystemMessage } from '@langchain/core/messages'
 import { config } from './config.js'
 import { ApiError } from './contracts.js'
-import { discoverModels, isFreeOpenRouterModel, NOUS_API, providerError, serverConnection, type Connection } from './connections.js'
+import { isFreeOpenRouterModel, NOUS_API, providerError, serverConnection, type Connection } from './connections.js'
 import { openRouterOutput, openRouterReasoning, reasoningAllowance } from './reasoning.js'
 import { anthropicRequestError } from './anthropic.js'
 import { openaiRequestError } from './openaiErrors.js'
@@ -23,11 +23,24 @@ const OPENAI_COMPATIBLE: Record<string, string> = {
 
 export async function providerHealth(connection?: Connection) {
   if (connection) {
-    try {
-      const models = await discoverModels(connection.provider, connection.apiKey, undefined, undefined, connection.workspaceId, connection.cloudflareAccountId)
-      const ready = models.some(m => m.id === connection.model || m.id === `${connection.model}:latest`)
-      return { provider: connection.provider, model: connection.model, ready, message: ready ? connection.testedAt ? 'The selected hosted model answered a generation request. Provider limits can still change; retest if a prompt fails.' : 'Credential saved and model listed. Generation has not been tested. Use Test selected model to check inference access and quota.' : connection.model ? 'The selected model is no longer available. Choose another model in Settings.' : 'Credential saved. Choose a model or use Refresh models to finish setup.' }
-    } catch (error) { return { provider: connection.provider, model: connection.model, ready: false, message: error instanceof ApiError ? error.message : 'The provider could not be reached. Check the connection in Settings.' } }
+    const models = connection.catalog || []
+    const listed = models.some(model => model.id === connection.model || model.id === `${connection.model}:latest`)
+    const ready = Boolean(connection.model) && (!models.length || listed)
+    const accepted = connection.provider === 'hermes'
+      ? 'The public model catalog was retrieved; Nous Portal key access is not verified until a real request.'
+      : 'The selected model appears in the last synchronized provider catalog.'
+    const message = !connection.model
+      ? 'No default text model is saved. Open AI settings to synchronize a compatible text-model catalog.'
+      : !models.length
+        ? connection.testedAt
+          ? 'The selected model answered a prior generation check. Open AI settings to synchronize the model catalog; provider limits can still change.'
+          : 'The provider connection and model are saved. Open AI settings to synchronize the text-model catalog. Generation access and quota have not been tested.'
+        : !listed
+          ? 'The saved model is absent from the last synchronized catalog. Your connection is retained; open Advanced settings to synchronize and choose a listed model.'
+          : connection.testedAt
+            ? 'The selected hosted model answered a generation request. Provider limits can still change.'
+            : `${accepted} Generation capability and current quota have not been tested.`
+    return { provider: connection.provider, model: connection.model || null, ready, message }
   }
   const c = config()
   if (c.provider === 'retrieval') return { provider: 'retrieval', model: null, ready: false, message: 'Keyword source search is available. No generation provider is configured.' }

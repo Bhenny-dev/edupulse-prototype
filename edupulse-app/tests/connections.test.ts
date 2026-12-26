@@ -137,11 +137,11 @@ test('provider discovery distinguishes free model pricing, $0 models, plan limit
   assert.equal(huggingface[0]!.id, 'Qwen/Free')
   assert.equal(huggingface[0]!.pricing.kind, 'zero-price')
   assert.equal(huggingface[0]!.pricing.label, 'Potential $0 route*')
-  assert.match(huggingface[0]!.pricing.detail, /include \$0\.10 in monthly Inference Providers credits/)
-  assert.match(huggingface[0]!.pricing.detail, /Default routing can still choose a paid provider/)
+  assert.match(huggingface[0]!.pricing.detail, /Free accounts have no included monthly Inference Providers credits/)
+  assert.match(huggingface[0]!.pricing.detail, /default routing can choose a paid provider/)
   assert.equal(huggingface[1]!.pricing.kind, 'paid')
   assert.equal(huggingface[1]!.pricing.label, 'Paid route · usage billed*')
-  assert.match(huggingface[1]!.pricing.detail, /include \$0\.10 in monthly Inference Providers credits/)
+  assert.match(huggingface[1]!.pricing.detail, /Free accounts have no included monthly Inference Providers credits/)
   const groq = await discoverModels('groq', 'groq_test', undefined, async url => { seen.push(String(url)); return Response.json({ data: [{ id: 'llama-3.3-70b-versatile' }, { id: 'openai/gpt-oss-120b' }, { id: 'openai/gpt-oss-safeguard-20b' }, { id: 'meta-llama/llama-prompt-guard-2-86m' }, { id: 'whisper-large-v3' }, { id: 'canopylabs/orpheus-v1-english' }, { id: 'qwen/qwen3.8-27b' }] }) })
   assert.deepEqual(groq.map(model => [model.id, model.pricing.kind, model.pricing.label]), [
     ['openai/gpt-oss-120b', 'plan', 'Free plan limits*'],

@@ -191,6 +191,10 @@ Follow-up migration `20261107084843_atomic_provider_cookie_import.sql` adds invo
 
 Migrations `20261224100000_cerebras_provider.sql`, `20261224110000_publicai_provider.sql` and `20261224120000_nvidia_nim_provider.sql` extend the existing provider constraint for the three hosted API connections. All preserve existing active and inactive account rows, encryption, RLS and credential columns. Public AI and NVIDIA keys remain in the existing encrypted payload. `tests/provider-migration.test.ts` applies the migrations in order, reapplies the last migration and verifies that the providers save while unknown IDs remain rejected. No academic records or authorization boundaries change.
 
+## 25 December 2026 recent agent run status
+
+Migration `20261225130000_account_recent_agent_run.sql` adds the `(actor_id, occurred_at DESC, id DESC)` index and the `edupulse_my_recent_agent_run` authenticated RPC. The function returns only the caller's newest privacy-safe run projection (workflow, outcome, agent names/status/goal/timing and timestamp). It does not grant direct table reads and cannot return prompts, answers, source excerpts, keys or another account's run. This supports account-local Settings status while preserving the existing admin-only aggregate RPC. The migration changes no academic data or provider credential rows. Synthetic caller-isolation and direct-read denial coverage is in `tests/agent-status.test.ts`.
+
 ## 23 December 2026 provider connection models
 
 Migration `20261223090000_sambanova_cloudflare_cohere_providers.sql` expands the provider check to accept SambaNova, Cloudflare and Cohere while preserving existing active and inactive connection rows. No credential columns or RLS rules change. The Cloudflare account ID is validated and stored inside the existing AES-GCM encrypted connection payload; it is not an API token and is never used as a caller-controlled host. `tests/provider-retirement-migration.test.ts` applies the migration after the local-model retirement migration, confirms the new provider IDs are accepted and confirms Ollama remains rejected. No academic tables or records are changed.

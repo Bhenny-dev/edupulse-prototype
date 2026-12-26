@@ -83,7 +83,7 @@ test('verified Admin class-list review restores only for the same management sub
   })
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Course catalog and instructor loads', exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Loaded courses and instructor loads', exact: true })).toBeVisible()
   const { card } = await registrarCard(page)
   await card.getByRole('button', { name: 'Review block matches' }).click()
   const dialog = page.getByRole('dialog', { name: 'Class lists', exact: true })

@@ -69,31 +69,28 @@ test('Hermes lists only chat models from the Nous Portal, hides retired Hermes m
   ])
 })
 
-test('a Hermes connection is saved only when the Portal accepts the key, because its model list is public', async t => {
+test('a Hermes connection loads its public catalog without spending quota or claiming its key was verified', async t => {
   const original = globalThis.fetch; t.after(() => { globalThis.fetch = original })
-  let keyAccepted = false
   const chat: { max_tokens: number }[] = []
   globalThis.fetch = async (url, init) => {
     const target = String(url)
     if (target === 'https://inference-api.nousresearch.com/v1/models') return Response.json({ data: [{ id: 'nousresearch/hermes-5', architecture: { output_modalities: ['text'] } }] })
     if (target === 'https://inference-api.nousresearch.com/v1/chat/completions') {
       chat.push(JSON.parse(String(init?.body)))
-      return keyAccepted ? Response.json({ choices: [{ finish_reason: 'length', message: { content: 'H' } }] }) : Response.json({ error: { message: 'invalid, blocked or out of funds' } }, { status: 401 })
+      return Response.json({ error: { message: 'invalid, blocked or out of funds' } }, { status: 401 })
     }
     throw new Error('Unexpected external request')
   }
   const request = (body: unknown, cookie?: string) => new Request('https://edupulse.test/api/ai?action=providers', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) })
-  const rejected = await handleRequest(request({ provider: 'hermes', apiKey: 'wrong-portal-key' }))
-  assert.equal(rejected.status, 400); assert.equal((await rejected.json()).error.code, 'PROVIDER_AUTH')
-  assert.equal(rejected.headers.get('set-cookie'), null, 'a rejected key is not saved')
-  keyAccepted = true
   const accepted = await handleRequest(request({ provider: 'hermes', apiKey: 'portal-key-123' }))
   assert.equal(accepted.status, 200)
   assert.equal((await accepted.json()).connection.model, 'nousresearch/hermes-5')
-  assert.deepEqual(chat.map(c => c.max_tokens), [1, 1], 'each new key is tried with a one-token request')
+  assert.deepEqual(chat, [], 'connection setup never sends a generation request')
   const cookie = accepted.headers.get('set-cookie')!
   assert.equal((await handleRequest(request({ provider: 'hermes', model: 'nousresearch/hermes-5' }, cookie))).status, 200)
-  assert.equal(chat.length, 2, 'choosing a model reuses the saved key without another request')
+  assert.equal(chat.length, 0, 'model selection reuses the saved key without a request')
+  await assert.rejects(invokeModel('Answer briefly.', 'Confirm access.', AbortSignal.timeout(5000), false, connect('hermes', 'nousresearch/hermes-5', 'portal-key-123')), (error: { code?: string }) => error.code === 'PROVIDER_AUTH')
+  assert.equal(chat.length, 1, 'only a real user generation request can verify account model access')
 })
 
 test('Hermes answers through the Portal with headroom for models that reason', async t => {

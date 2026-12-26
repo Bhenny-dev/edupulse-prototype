@@ -42,7 +42,7 @@ async function storedProviders(identity: Identity): Promise<Stored[]> {
 function decodeProviders(identity: Identity, rows: Stored[]): { connection: Connection; active: boolean }[] {
   return rows.filter((row): row is Stored & { ciphertext: string } => row.ciphertext !== null).map(row => {
     try {
-      const envelope = z.object({ purpose: z.literal('account-provider-v1'), connection: connectionSchema }).strict().parse(unsealProviderState(row.ciphertext, 6000))
+      const envelope = z.object({ purpose: z.literal('account-provider-v1'), connection: connectionSchema }).strict().parse(unsealProviderState(row.ciphertext, 500000))
       if (envelope.connection.owner !== identity.id || envelope.connection.provider !== row.provider) throw failure()
       return { connection: envelope.connection, active: row.active }
     } catch { throw failure() }

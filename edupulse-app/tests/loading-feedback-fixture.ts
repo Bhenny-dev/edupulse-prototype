@@ -8,6 +8,10 @@ import { makePdf } from './fixtures'
 export type Capture = (name: string, selector?: string) => Promise<void>
 const noCapture: Capture = async () => {}
 function gate() { let release!: () => void; const pending = new Promise<void>(resolve => { release = resolve }); return { pending, release } }
+async function openDetails(page: Page, selector: string) {
+  const details = page.locator(selector)
+  if (!(await details.evaluate((element: HTMLDetailsElement) => element.open))) await details.locator('summary').click()
+}
 async function preview(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Instructor', exact: true }).click()
@@ -26,33 +30,38 @@ export async function providerLoading(page: Page, capture = noCapture) {
     await expect(page.getByRole('region', { name: 'Checking AI services…' })).toBeVisible()
     await capture('01-provider-loading', '[data-pulse-target="AI connection"]')
   } finally { initial.release() }
+  await openDetails(page, '.ai-provider-browse')
   await page.getByRole('button', { name: 'Connect OpenAI API', exact: true }).click()
   await page.getByLabel('Provider API key', { exact: true }).fill('synthetic-provider-key-for-ui')
-  await page.getByRole('button', { name: 'Connect and load models', exact: true }).click()
+  await page.getByRole('button', { name: 'Connect and synchronize', exact: true }).click()
   await expect(page.getByLabel('Saved provider credential')).toBeVisible()
+  await openDetails(page, '.ai-provider-advanced')
   const test = gate()
   await page.route('**/api/ai?action=provider-test', async route => { await test.pending; return route.fallback() })
   try {
-    await page.getByRole('button', { name: 'Test selected model', exact: true }).click()
-    const button = page.getByRole('button', { name: 'Test selected model', exact: true })
+    await page.getByRole('button', { name: 'Optional generation check', exact: true }).click()
+    const button = page.getByRole('button', { name: 'Optional generation check', exact: true })
     await expect(button).toBeDisabled()
     await expect(button.locator('.loading-spinner')).toBeVisible()
     await expect(page.getByRole('status').filter({ hasText: 'Testing selected model' })).toBeVisible()
     await capture('02-provider-test', '[data-pulse-target="AI connection"]')
   } finally { test.release() }
-  await expect(page.getByRole('button', { name: 'Test selected model', exact: true })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Optional generation check', exact: true })).toBeEnabled()
   await page.getByRole('button', { name: 'Connect Claude API', exact: true }).click()
   await page.getByLabel('Provider API key', { exact: true }).fill('synthetic-provider-key-claude')
-  await page.getByRole('button', { name: 'Connect and load models', exact: true }).click()
+  await page.getByRole('button', { name: 'Connect and synchronize', exact: true }).click()
   await expect(page.getByText('Saved to your account:', { exact: false })).toContainText('openai, anthropic (active)')
   await page.reload()
   await expect(page.getByLabel('AI provider', { exact: true })).toHaveValue('anthropic')
   await expect(page.getByLabel('Saved provider credential')).toBeVisible()
   await capture('03-saved-connections', '[data-pulse-target="AI connection"]')
+  await openDetails(page, '.ai-provider-browse')
   await page.getByRole('button', { name: 'Connect OpenAI API', exact: true }).click()
-  await page.getByRole('button', { name: 'Use saved connection', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Refresh models', exact: true })).toBeEnabled()
-  await expect(page.getByText('ChatGPT plan', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('AI provider', { exact: true })).toHaveValue('openai')
+  await expect(page.getByLabel('Saved provider credential')).toBeVisible()
+  await openDetails(page, '.ai-provider-advanced')
+  await expect(page.getByRole('button', { name: 'Synchronize model list', exact: true })).toBeEnabled()
+  await expect(page.locator('.ai-provider-browse')).toContainText('ChatGPT plan')
   await page.getByText('Connection details', { exact: true }).click()
   await expect(page.getByRole('link', { name: 'ChatGPT connection requirements' })).toHaveAttribute('href', 'https://developers.openai.com/siwc/token-sharing-open-source')
 }
@@ -86,11 +95,13 @@ export async function directoryLoading(page: Page, capture = noCapture) {
 export async function pulseLoading(page: Page, capture = noCapture) {
   await providerFixture(page); await preview(page)
   await page.goto('/#/settings?tab=ai-provider')
+  await openDetails(page, '.ai-provider-browse')
   await page.getByRole('button', { name: 'Connect OpenAI API', exact: true }).click()
   await page.getByLabel('Provider API key', { exact: true }).fill('synthetic-provider-key-for-ui')
-  await page.getByRole('button', { name: 'Connect and load models', exact: true }).click()
+  await page.getByRole('button', { name: 'Connect and synchronize', exact: true }).click()
   await expect(page.getByLabel('Saved provider credential')).toBeVisible()
-  await page.getByRole('button', { name: 'Test selected model', exact: true }).click()
+  await openDetails(page, '.ai-provider-advanced')
+  await page.getByRole('button', { name: 'Optional generation check', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Generation verified' })).toBeVisible()
   await page.goto('/#/dashboard')
   const held = gate()

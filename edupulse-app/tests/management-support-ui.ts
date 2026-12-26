@@ -44,7 +44,7 @@ export async function managementSupportScene(page: Page, role: 'dean' | 'associa
   try { await retry.click() } finally { holdRecovery = false; releaseRecovery() }
 
   await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
-  const courseTable = page.getByRole('region', { name: 'Course catalog and instructor loads', exact: true })
+  const courseTable = page.getByRole('region', { name: 'Loaded courses and instructor loads', exact: true })
   const courseRow = courseTable.getByRole('row').filter({ hasText: 'IT 102' })
   await expect(courseRow).toContainText('Alex Sample Instructor')
   await expect(courseRow).toContainText('Programming foundations')

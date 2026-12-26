@@ -19,9 +19,10 @@ test('connections and selected models survive sign-out, reopening and provider c
   process.env.AI_DATA_DIR = path
   t.after(async () => { globalThis.fetch = originalFetch; await closeLocalDb(); for (const name of names) { if (old[name] === undefined) delete process.env[name]; else process.env[name] = old[name] } })
   const seen: string[] = []
+  let catalogUnavailable = false
   globalThis.fetch = async (url) => {
     seen.push(String(url))
-    if (new URL(String(url)).pathname.endsWith('/models')) return Response.json({ data: String(url).includes('anthropic') ? [{ id: 'claude-synthetic' }] : String(url).includes('openrouter') ? [{ id: 'synthetic/free:free' }] : [{ id: 'gpt-test' }, { id: 'gpt-other' }] })
+    if (new URL(String(url)).pathname.endsWith('/models')) return catalogUnavailable ? new Response('provider outage', { status: 503 }) : Response.json({ data: String(url).includes('anthropic') ? [{ id: 'claude-synthetic' }] : String(url).includes('openrouter') ? [{ id: 'synthetic/free:free' }] : [{ id: 'gpt-test' }, { id: 'gpt-other' }] })
     if (String(url).endsWith('/messages')) return Response.json({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'OK' }] })
     if (String(url).endsWith('/chat/completions')) return Response.json({ choices: [{ finish_reason: 'stop', message: { content: 'OK' } }] })
     throw new Error('Unexpected provider destination')
@@ -32,6 +33,14 @@ test('connections and selected models survive sign-out, reopening and provider c
   }
   await api('POST', { provider: 'openai', apiKey: 'synthetic-private-key-openai', model: 'gpt-other' })
   await api('POST', { provider: 'anthropic', apiKey: 'synthetic-private-key-claude' })
+  const savedBeforeOutage = await loadProviders({ id: 'local-workspace', role: 'instructor', local: true })
+  assert.deepEqual(savedBeforeOutage.find(row => row.connection.provider === 'anthropic')?.connection.catalog?.map(model => model.id), ['claude-synthetic'])
+  catalogUnavailable = true
+  const outageRead = await api('GET')
+  assert.deepEqual(outageRead.models.map((model: { id: string }) => model.id), ['claude-synthetic'], 'the last-known catalog survives a provider outage')
+  assert.match(outageRead.warning, /last-known model list are retained/i)
+  assert.equal(outageRead.connection.model, 'claude-synthetic')
+  catalogUnavailable = false
   const testResponse = await handleRequest(new Request('http://localhost/api/ai?action=provider-test', { method: 'POST', body: '{}' }))
   assert.equal(testResponse.status, 200)
   const tested = (await testResponse.json()).connection.testedAt

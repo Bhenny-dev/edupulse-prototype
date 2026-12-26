@@ -26,6 +26,7 @@ test('preview connects to real health API and shows source-grounded chat without
   await expect(page.getByRole('dialog', { name: 'Pulse', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Pulse options', exact: true }).click(); await page.getByRole('button', { name: 'AI and knowledge settings' }).click()
   await expect(page.getByRole('heading', { name: 'Agentic RAG pipeline', exact: true })).toBeVisible()
+  await page.locator('.ai-status-diagnostics summary').click()
   await expect(page.getByText('Last checked:')).toBeVisible({ timeout: 20000 })
   await expect(page.getByRole('heading', { name: 'Knowledge library' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Open Pulse assistant' }).click()

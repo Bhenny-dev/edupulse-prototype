@@ -13,14 +13,15 @@ export const providerNames = ['gemini', 'openai', 'groq', 'anthropic', 'openrout
 export type ProviderName = typeof providerNames[number]
 /** Hermes connects through the Nous Portal API, an OpenAI-compatible endpoint that takes a Portal API key. */
 export const NOUS_API = 'https://inference-api.nousresearch.com/v1'
-export type Connection = { provider: ProviderName; model: string; apiKey?: string; workspaceId?: string; cloudflareAccountId?: string; owner: string; expires: number; id: string; testedAt?: number }
+export type Connection = { provider: ProviderName; model: string; apiKey?: string; workspaceId?: string; cloudflareAccountId?: string; owner: string; expires: number; id: string; testedAt?: number; catalog?: ModelPreset[]; catalogSyncedAt?: number }
 export type ModelPricing = { kind: 'free' | 'free-tier' | 'zero-price' | 'credits' | 'plan' | 'paid' | 'unknown'; label: string; detail: string; inputPerMillion?: number; outputPerMillion?: number }
 export type ModelPreset = { id: string; name: string; pricing: ModelPricing }
+const modelPresetSchema = z.object({ id: z.string().min(1).max(200), name: z.string().min(1).max(200), pricing: z.object({ kind: z.enum(['free', 'free-tier', 'zero-price', 'credits', 'plan', 'paid', 'unknown']), label: z.string().max(120), detail: z.string().max(1200), inputPerMillion: z.number().finite().optional(), outputPerMillion: z.number().finite().optional() }).strict() }).strict()
 type ListedModel = { id: string; model_id?: string; name?: string; display_name?: string; displayName?: string; active?: boolean; is_deprecated?: boolean; endpoints?: string[]; supported_endpoints?: string[]; model_type?: string; shutdown_date?: string | null; expiration_date?: string | null; task?: string; architecture?: { output_modalities?: string[] }; pricing?: { prompt?: string; completion?: string; input?: number | string; output?: number | string }; providers?: { is_free?: boolean; status?: string; pricing?: { input?: number | string; output?: number | string } }[]; supportedGenerationMethods?: string[] }
 const workspaceId = z.string().regex(/^wrkspc_[a-zA-Z0-9]{1,100}$/, 'Use the workspace ID from Claude Console (wrkspc_…).')
 const cloudflareAccountId = z.string().regex(/^[a-f0-9]{32}$/i, 'Use the 32-character account ID from Cloudflare Workers AI.')
 export const connectionInput = z.object({ provider: z.enum(providerNames), apiKey: z.string().trim().min(8).max(1024).optional(), model: z.string().min(1).max(200).optional(), workspaceId: z.union([workspaceId, z.literal('')]).optional(), cloudflareAccountId: z.union([cloudflareAccountId, z.literal('')]).optional() }).strict()
-export const connectionSchema = connectionInput.extend({ model: z.string().max(200), workspaceId: workspaceId.optional(), cloudflareAccountId: cloudflareAccountId.optional(), owner: z.string(), expires: z.number(), id: z.string(), testedAt: z.number().optional() })
+export const connectionSchema = connectionInput.extend({ model: z.string().max(200), workspaceId: workspaceId.optional(), cloudflareAccountId: cloudflareAccountId.optional(), owner: z.string(), expires: z.number(), id: z.string(), testedAt: z.number().optional(), catalog: z.array(modelPresetSchema).max(500).optional(), catalogSyncedAt: z.number().optional() })
 export const workspaceListInput = z.object({ apiKey: z.string().trim().min(8).max(1024).optional() }).strict()
 const TTL = 7 * 24 * 60 * 60
 const cookieName = () => config().hosted ? '__Host-edupulse-ai' : 'edupulse-ai'
@@ -49,7 +50,10 @@ export function unsealProviderState(value: string, maxLength = 3500): unknown {
   return JSON.parse(Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]).toString('utf8'))
 }
 export function connectionCookie(connection: Connection | null): string {
-  const value = connection ? sealProviderState(connection) : ''
+  // The authenticated account store holds the last-known catalog. Keep the
+  // short-lived legacy cookie small and credential-only.
+  const { catalog: _catalog, catalogSyncedAt: _catalogSyncedAt, ...cookieConnection } = connection || {} as Connection
+  const value = connection ? sealProviderState(cookieConnection) : ''
   return `${cookieName()}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${connection ? TTL : 0}${config().hosted ? '; Secure' : ''}`
 }
 
@@ -106,8 +110,8 @@ function modelPricing(provider: ProviderName, id: string, metadata: { pricing?: 
     return { kind: 'unknown', label: 'Check pricing', detail: 'The model list did not include pricing. Check the provider before generating.' }
   }
   if (provider === 'huggingface') return metadata.providers?.some(item => item.is_free && item.status === 'live')
-    ? { kind: 'zero-price', label: 'Potential $0 route*', detail: 'The catalogue currently marks at least one live provider route for this model as free. Hugging Face Free accounts include $0.10 in monthly Inference Providers credits, subject to change. Default routing can still choose a paid provider; check the selected route before generating. Additional usage requires purchased credits or a plan that includes them.' }
-    : { kind: 'paid', label: 'Paid route · usage billed*', detail: 'This model has routed provider pricing rather than a listed $0 route. Hugging Face Free accounts include $0.10 in monthly Inference Providers credits, subject to change; additional usage requires purchased credits or a plan that includes them. Default routing can choose a paid provider, so check the route before generating.' }
+    ? { kind: 'zero-price', label: 'Potential $0 route*', detail: 'The catalogue currently marks at least one live provider route for this model as free. Hugging Face Free accounts have no included monthly Inference Providers credits. A listed $0 route may still depend on provider and account access; default routing can choose a paid provider, so check the selected route before generating. Paid usage requires purchased credits or an eligible paid plan.' }
+    : { kind: 'paid', label: 'Paid route · usage billed*', detail: 'This model has routed provider pricing rather than a listed $0 route. Hugging Face Free accounts have no included monthly Inference Providers credits. Paid usage requires purchased credits or an eligible paid plan, and default routing can choose a paid provider.' }
   if (provider === 'groq') return GROQ_FREE_PLAN_MODELS.has(id)
     ? { kind: 'plan', label: 'Free plan limits*', detail: 'Groq currently lists this model in the Free plan limits table. Requests and token caps apply at organization level and can change; check your Groq Console limits. A model listing does not prove that your account has access.' }
     : { kind: 'paid', label: 'Paid API or enterprise access', detail: 'Groq does not currently list this model in its Free plan limits table. It may require Developer plan billing or enterprise access; check the model page and account permissions before generating.' }
@@ -162,18 +166,29 @@ export async function discoverModels(provider: ProviderName, apiKey?: string, si
     }
     return response.json()
   }
+  const requestCatalogWithRetry = async (url: string) => {
+    for (let attempt = 0; ; attempt++) {
+      try { return await requestCatalog(url) }
+      catch (error) {
+        const retryable = error instanceof ApiError && (error.status === 429 || error.status >= 500)
+        if (!retryable || attempt >= 1) throw error
+        await new Promise(resolve => setTimeout(resolve, 200 * (attempt + 1)))
+        signal.throwIfAborted()
+      }
+    }
+  }
   if (provider === 'cloudflare') {
     const rows: ListedModel[] = []
     for (let page = 1; page <= 5; page++) {
       const url = new URL(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/models/search`)
       url.searchParams.set('task', 'Text Generation'); url.searchParams.set('per_page', '100'); url.searchParams.set('page', String(page)); url.searchParams.set('hide_experimental', 'true'); url.searchParams.set('format', 'openrouter')
-      const pageData = await requestCatalog(url.toString()) as { data?: ListedModel[]; result?: ListedModel[] }
+      const pageData = await requestCatalogWithRetry(url.toString()) as { data?: ListedModel[]; result?: ListedModel[] }
       const pageRows = Array.isArray(pageData.data) ? pageData.data : Array.isArray(pageData.result) ? pageData.result : []
       rows.push(...pageRows.map(model => ({ ...model, id: model.id || model.model_id || '' })).filter(model => model.id))
       if (pageRows.length < 100) break
     }
     data = { data: rows }
-  } else data = await requestCatalog(urls[provider]!)
+  } else data = await requestCatalogWithRetry(urls[provider]!)
   let models: ModelPreset[] = []
   if (provider === 'gemini') models = (data.models || []).filter((m: ListedModel) => typeof m.name === 'string' && m.supportedGenerationMethods?.includes('generateContent') && !/image|tts|robotics/i.test(m.name)).map((m: ListedModel) => { const id = m.name!.replace(/^models\//, ''); return { id, name: m.displayName || id, pricing: modelPricing(provider, id) } })
   else if (provider === 'cohere') models = (data.models || []).filter((m: ListedModel) => typeof m.name === 'string' && !m.is_deprecated && m.endpoints?.includes('chat')).map((m: ListedModel) => ({ id: m.name!, name: m.name!, pricing: modelPricing(provider, m.name!) }))
@@ -193,19 +208,13 @@ export async function discoverModels(provider: ProviderName, apiKey?: string, si
   // Confirmed free/free-tier entries come first, except the Hermes family keeps its own supported model first.
   const hermes = (m: ModelPreset) => Number(provider === 'hermes' && /hermes/i.test(m.id))
   const rank: Record<ModelPricing['kind'], number> = { free: 0, 'free-tier': 1, 'zero-price': 2, credits: 3, plan: 4, paid: 5, unknown: 6 }
-  models = currentModels(provider, models.filter(m => typeof m.id === 'string' && m.id.length <= 200)).sort((a, b) => hermes(b) - hermes(a) || rank[a.pricing.kind] - rank[b.pricing.kind] || a.name.localeCompare(b.name)).slice(0, 500)
+  const unique = new Map<string, ModelPreset>()
+  for (const model of currentModels(provider, models.filter(m => typeof m.id === 'string' && m.id.length <= 200)).sort((a, b) => hermes(b) - hermes(a) || rank[a.pricing.kind] - rank[b.pricing.kind] || a.name.localeCompare(b.name))) {
+    if (!unique.has(model.id)) unique.set(model.id, model)
+  }
+  models = [...unique.values()].slice(0, 500)
   if (!models.length) throw new ApiError(400, 'NO_MODELS', 'No supported text-generation models are available for this connection.')
   return models
-}
-
-/** The Portal lists its models without a key, so a listing proves nothing about the key. One request for a
- *  single token does: a rejected key is reported when the connection is made, not at the first prompt. A
- *  failure that is not about the key (a busy Portal, a model that refuses the request) does not block it. */
-export async function verifyPortalKey(apiKey: string, model: string, signal = AbortSignal.timeout(12000), transport: typeof fetch = fetch) {
-  let response: Response
-  try { response = await transport(`${NOUS_API}/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }, body: JSON.stringify({ model, max_tokens: 1, messages: [{ role: 'user', content: 'Hello' }] }), signal, redirect: 'error' }) }
-  catch { signal.throwIfAborted(); return }
-  if (response.status === 401 || response.status === 402 || response.status === 403) throw providerError(response.status)
 }
 
 export async function createConnection(input: z.infer<typeof connectionInput>, identity: Identity, previous?: Connection) {
@@ -219,10 +228,9 @@ export async function createConnection(input: z.infer<typeof connectionInput>, i
   if (input.provider === 'cloudflare' && !accountId) throw new ApiError(400, 'CLOUDFLARE_ACCOUNT_REQUIRED', 'Enter your Cloudflare account ID to load Workers AI models.')
   const models = await discoverModels(input.provider, apiKey, undefined, undefined, workspaceId, accountId)
   const preferred = preferredModel(input.provider, models)
-  const model = input.model || (previous?.provider === input.provider && models.some(m => m.id === previous.model) ? previous.model : preferred) || models[0]!.id
+  const model = input.model || (previous?.provider === input.provider && (models.some(m => m.id === previous.model) || !input.apiKey) ? previous.model : preferred) || models[0]!.id
   if (!models.some(m => m.id === model)) throw new ApiError(400, 'MODEL_NOT_AVAILABLE', 'Choose a model returned by the connected provider.')
-  if (input.provider === 'hermes' && input.apiKey) await verifyPortalKey(input.apiKey, model)
-  const connection: Connection = { provider: input.provider, model, apiKey, ...(workspaceId ? { workspaceId } : {}), ...(accountId ? { cloudflareAccountId: accountId } : {}), owner: identity.id, id: randomBytes(12).toString('hex'), expires: Date.now() + TTL * 1000, ...(!input.apiKey && previous?.provider === input.provider && previous.model === model && previous.workspaceId === workspaceId && previous.cloudflareAccountId === accountId && previous.testedAt ? { testedAt: previous.testedAt } : {}) }
+  const connection: Connection = { provider: input.provider, model, apiKey, ...(workspaceId ? { workspaceId } : {}), ...(accountId ? { cloudflareAccountId: accountId } : {}), owner: identity.id, id: randomBytes(12).toString('hex'), expires: Date.now() + TTL * 1000, catalog: models, catalogSyncedAt: Date.now(), ...(!input.apiKey && previous?.provider === input.provider && previous.model === model && models.some(m => m.id === model) && previous.workspaceId === workspaceId && previous.cloudflareAccountId === accountId && previous.testedAt ? { testedAt: previous.testedAt } : {}) }
   return { connection, models }
 }
 
@@ -231,7 +239,7 @@ export function unconfiguredAuthorizedConnection(provider: ProviderName, apiKey:
   return { provider, apiKey, model: '', owner: identity.id, id: randomBytes(12).toString('hex'), expires: Date.now() + TTL * 1000 }
 }
 
-export const publicConnection = (connection?: Connection) => connection ? { provider: connection.provider, model: connection.model, ...(connection.workspaceId ? { workspaceId: connection.workspaceId } : {}), ...(connection.cloudflareAccountId ? { cloudflareAccountId: connection.cloudflareAccountId } : {}), expiresAt: connection.expires === Number.MAX_SAFE_INTEGER ? null : new Date(connection.expires).toISOString(), source: connection.owner === 'server' ? 'server' : 'personal', ...(connection.testedAt ? { testedAt: new Date(connection.testedAt).toISOString() } : {}) } : null
+export const publicConnection = (connection?: Connection) => connection ? { provider: connection.provider, model: connection.model, ...(connection.workspaceId ? { workspaceId: connection.workspaceId } : {}), ...(connection.cloudflareAccountId ? { cloudflareAccountId: connection.cloudflareAccountId } : {}), expiresAt: connection.expires === Number.MAX_SAFE_INTEGER ? null : new Date(connection.expires).toISOString(), source: connection.owner === 'server' ? 'server' : 'personal', ...(connection.testedAt ? { testedAt: new Date(connection.testedAt).toISOString() } : {}), ...(connection.catalog ? { catalogCount: connection.catalog.length } : {}), ...(connection.catalogSyncedAt ? { catalogSyncedAt: new Date(connection.catalogSyncedAt).toISOString() } : {}) } : null
 
 /** Read-only discovery; never chooses a billing/data workspace or requires an admin credential. */
 export async function discoverWorkspaces(apiKey?: string, signal = AbortSignal.timeout(12000), transport: typeof fetch = fetch) {
