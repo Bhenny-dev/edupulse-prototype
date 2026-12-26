@@ -276,3 +276,12 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Compatibility: Preserve assignment matching, separate teaching copies, visibility, per-block release windows and roster counts. No API or migration changes.
 - Verification: All four delivery oversight tests passed, including batched and detail summary parity. Capture run `2026-12-26T14-17-28-932Z-8fae70bd` passed four Dean and Program Coordinator desktop/phone scenarios. Five resulting manual and walkthrough images were opened and reviewed. The performance validation records the completed native verification, focused tests on batching, the current full-browser release gate, and the read-only linked migration result for the pushed cancellation checkpoint.
 - Affected files: `edupulse-app/src/components/academic/StaffCourseLoads.jsx`, `deliveryOversight.ts`, `edupulse-app/tests/delivery-oversight.test.ts`, Manual 36, and the workflow and audit records.
+
+### DEC-20261226-011 - Record Admin startup calls and the linked term query plan
+
+- Date: 2026-12-26
+- Status: Evidence recorded under ADR-006. Existing decisions remain applicable.
+- Scope: Delegated startup and confirmed course-load term filtering.
+- Decision: Separate local production-build transition measurements from hosted SQL timing. Preserve current revision invalidation and index definitions pending representative authorized comparisons.
+- Verification: The four-role transition probe measured six calls through readiness for Dean, Program Coordinator and Student, and seven for Instructor. The linked diagnostic plan matched 27 course loads and filtered 132 other rows, with one execution at 131.785 ms.
+- Egress: Update the performance audit and verification record. No application interface, workflow, or schema changed.

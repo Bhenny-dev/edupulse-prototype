@@ -58,6 +58,8 @@ A read-only `EXPLAIN (ANALYZE, BUFFERS)` for one recipient's 50 latest visible n
 
 Index inspection counted five notice indexes, four each on publications, attempts and enrollments, three on institutional records and one on workspaces. The sample included zero-scan indexes on several relations. This counter does not distinguish integrity constraints, idle query patterns and reset history, so index changes require the affected query plans and invariants.
 
+A linked read-only plan for the exact confirmed course-load count in first semester AY 2026–2027 used `edupulse_load_owner_course_block`, matched 27 rows and removed 132 through the JSON term predicates. The query recorded 364 shared buffer hits and two reads, with 13.627 ms planning and 131.785 ms execution. This is one diagnostic-role execution. Use the production distribution and authorized query variants to compare an existing-index baseline before adding an index.
+
 ### Local CPU benchmark
 
 Node 24 on the development laptop, 100 samples per path after 10 warm-ups, using a 1,318,325-byte synthetic JSON document. The benchmark isolates JSON work while other local checks were running. Times are milliseconds.
@@ -183,6 +185,19 @@ The paired synthetic run compared the prior repeated single-course calculation a
 | Grouped by course | 1.89 | 3.82 | 5.86 | 637 |
 
 The synthetic calculation p95 fell about 80%. The server response and the number of authorized records transferred do not change in this checkpoint.
+
+## Admin transition measurement
+
+A locally served production build ran one initial and one repeated switch per role. Playwright supplied synthetic account responses. Timing starts when selecting a named account, reaches the interface when its name appears in the account menu, and reaches the essential dashboard when records are ready (the empty-class state for Student). Bytes are decoded response bodies captured through the ready marker. Canceled or unfinished bodies can be absent. The fixture neither contacted Supabase nor represents production account sizes. Each cell contains a single observation, so these samples do not establish percentiles or before-and-after latency improvement.
+
+| Admin target | First / repeat interface (ms) | First / repeat dashboard (ms) | First / repeat calls | First / repeat body bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Dean | 486 / 477 | 555 / 504 | 6 / 6 | 1,529 / 422 |
+| Program Coordinator | 497 / 460 | 552 / 490 | 6 / 6 | 1,571 / 464 |
+| Instructor | 497 / 569 | 585 / 600 | 7 / 7 | 1,750 / 1,750 |
+| Student | 548 / 521 | 602 / 551 | 6 / 6 | 1,839 / 732 |
+
+The six calls were support lookup, verified support enter, conversations, academic records, workspace, and provider health. Instructor issued a second academic read. `AcademicContext` invalidates an in-flight projection when the workspace revision settles. Trace the revision sequence and distinguish initial confirmation from a successful mutation before changing that behavior. The development probe saw additional requests during Strict Mode effect remounts, so it should not be used as the production-build request baseline.
 
 ## Verification ledger
 
