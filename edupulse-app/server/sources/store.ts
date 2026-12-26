@@ -17,7 +17,10 @@ function unavailable(error:unknown){if(error&&typeof error==='object'&&'code' in
 const summaryColumns='id,reference_key,reference,url,sha256,name,mime,size,pages,truncated,warnings,created_at'
 export async function latestSnapshotForUrl(identity:Identity,url:string){
  if(config().database==='local')return (await (await local()).query<SourceSummary>(`SELECT ${summaryColumns} FROM ep_source_archives WHERE owner_id=$1 AND (url=$2 OR reference->>'url'=$2) ORDER BY created_at DESC LIMIT 1`,[identity.id,url])).rows[0]
- const result=await userDb(identity).from('edupulse_source_archives').select(summaryColumns).eq('owner_id',identity.id).eq('reference->>url',url).order('created_at',{ascending:false}).limit(1).maybeSingle();unavailable(result.error);return result.data as SourceSummary|null
+ const db=userDb(identity)
+ const byUrl=await db.from('edupulse_source_archives').select(summaryColumns).eq('owner_id',identity.id).eq('url',url).order('created_at',{ascending:false}).limit(1).maybeSingle();unavailable(byUrl.error)
+ if(byUrl.data)return byUrl.data as SourceSummary
+ const byReference=await db.from('edupulse_source_archives').select(summaryColumns).eq('owner_id',identity.id).eq('reference->>url',url).order('created_at',{ascending:false}).limit(1).maybeSingle();unavailable(byReference.error);return byReference.data as SourceSummary|null
 }
 export async function listSnapshots(identity:Identity,keys:string[]):Promise<SourceSummary[]>{
  if(!keys.length)return []

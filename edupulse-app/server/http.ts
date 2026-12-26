@@ -48,6 +48,8 @@ const recentAgentRunSchema = z.object({
 }).strict()
 /** Request body limits per action (bytes). Uploads are raw file bytes. */
 export const BODY_LIMITS: Record<string, number> = { 'syllabus-sources': 2_800_000, workspace: WORKSPACE_BYTES, extract: EXTRACTION_LIMITS.bytes, documents: 3_600_000, conversations: 200_000, operator: 330_000, courseware:330_000,
+  // Dean intake batches (accounts, loads, lists) need the same ceiling the handler enforces at http.ts.
+  academic: 600_000,
   // Four 18,000-character sources plus twelve 5,000-character history turns fit with room for JSON escaping.
   chat: 400_000, 'system-chat': 400_000 }
 export const bodyLimit = (action: string | null) => BODY_LIMITS[action || ''] ?? 100_000
@@ -101,9 +103,26 @@ export function safeFileName(header: string | null) {
 }
 
 async function readJson(request: Request, limit: number): Promise<unknown> {
-  const text = await request.text()
-  if (Buffer.byteLength(text) > limit) throw new ApiError(413, 'BODY_TOO_LARGE', `The request exceeds ${Math.round(limit / 1000)} KB. Use a smaller document.`)
-  try { return JSON.parse(text) } catch { throw new ApiError(400, 'INVALID_JSON', 'Request body must be valid JSON.') }
+  const tooLarge = () => new ApiError(413, 'BODY_TOO_LARGE', `The request exceeds ${Math.round(limit / 1000)} KB. Use a smaller document.`)
+  const declared = Number(request.headers.get('content-length'))
+  if (Number.isFinite(declared) && declared > limit) throw tooLarge()
+  const reader = request.body?.getReader()
+  if (!reader) throw new ApiError(400, 'INVALID_JSON', 'Request body must be valid JSON.')
+  const chunks: Buffer[] = []
+  let size = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > limit) {
+        await reader.cancel().catch(() => undefined)
+        throw tooLarge()
+      }
+      chunks.push(Buffer.from(value))
+    }
+  } finally { reader.releaseLock() }
+  try { return JSON.parse(Buffer.concat(chunks, size).toString('utf8')) } catch { throw new ApiError(400, 'INVALID_JSON', 'Request body must be valid JSON.') }
 }
 
 export async function handleRequest(request: Request): Promise<Response> {
@@ -408,7 +427,7 @@ export async function handleRequest(request: Request): Promise<Response> {
   } catch (error) {
     if (error instanceof z.ZodError) return json({ error: { code: 'INVALID_INPUT', message: 'Some input fields are missing, too long, or invalid.', requestId } }, 400)
     if (error instanceof ApiError) {
-      const invalidateTest = usedPersonalConnection && ['chat', 'courseware', 'operator', 'provider-test'].includes(action) && ['MODEL_NOT_AVAILABLE', 'MODEL_INCOMPATIBLE', 'PROVIDER_AUTH', 'PROVIDER_CREDITS', 'PROVIDER_QUOTA', 'PROVIDER_PLAN_REQUIRED', 'PROVIDER_WORKSPACE_REQUIRED', 'EMPTY_RESPONSE'].includes(error.code)
+      const invalidateTest = usedPersonalConnection && ['chat', 'courseware', 'operator', 'provider-test'].includes(action) && ['MODEL_NOT_AVAILABLE', 'MODEL_INCOMPATIBLE', 'PROVIDER_AUTH', 'PROVIDER_CREDITS', 'PROVIDER_KEY_LIMIT', 'PROVIDER_QUOTA', 'PROVIDER_PLAN_REQUIRED', 'PROVIDER_WORKSPACE_REQUIRED', 'EMPTY_RESPONSE'].includes(error.code)
       if (invalidateTest) {
         // A provider failure keeps its encrypted credential, but removes the
         // earlier verification after the next account reopen as well.

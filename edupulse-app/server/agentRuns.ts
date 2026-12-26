@@ -44,9 +44,14 @@ export function failedRunRow(identity: Identity, workflow: AgentRunRow['workflow
  */
 export async function recordAgentRun(identity: Identity, row: AgentRunRow) {
   if (identity.local || !identity.token || identity.role === 'guest') return
-  const insert = (async () => {
-    const { error } = await userDb(identity).from('edupulse_agent_runs').insert(row)
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 2500)
+  try {
+    const { error } = await userDb(identity).from('edupulse_agent_runs').insert(row).abortSignal(controller.signal)
     if (error) console.error(JSON.stringify({ event: 'agent_run_not_recorded', code: error.code || 'unknown' }))
-  })().catch(() => console.error(JSON.stringify({ event: 'agent_run_not_recorded', code: 'network' })))
-  await Promise.race([insert, new Promise(resolve => setTimeout(resolve, 2500))])
+  } catch {
+    console.error(JSON.stringify({ event: 'agent_run_not_recorded', code: 'network' }))
+  } finally {
+    clearTimeout(timer)
+  }
 }

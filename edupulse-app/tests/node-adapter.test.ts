@@ -51,6 +51,7 @@ test('Node transport enforces route methods, byte limits and safe failures over 
     assert.equal((await handleRequest(new Request(`http://localhost/api/ai?action=${action}`, { method: 'POST' }))).status, 404)
   }
   assert.equal(calls, 0)
+  assert.equal(bodyLimit('academic'), 600_000, 'the HTTP door and the academic handler share the Dean intake ceiling')
   const chatLimit = bodyLimit('chat')
   const oversized = await send('/api/ai?action=chat', 'POST', { 'Transfer-Encoding': 'chunked' }, 'é'.repeat(Math.floor(chatLimit / 2) + 1), true)
   assert.equal(oversized.status, 413); assert.equal(oversized.headers['cache-control'], 'no-store')

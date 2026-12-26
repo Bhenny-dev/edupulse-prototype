@@ -326,3 +326,18 @@ test('API rejects invalid JSON, oversized requests, unknown routes, methods and 
   assert.equal((await handleRequest(request('chat', 'GET'))).status, 405)
   assert.equal((await handleRequest(request('extract', 'POST', 'plain text body', { 'x-file-name': encodeURIComponent('../../etc/passwd') }))).status, 400)
 })
+test('JSON intake stops streaming as soon as the byte cap is exceeded', async () => {
+  let chunksRead = 0
+  const limit = bodyLimit('chat')
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      chunksRead++
+      controller.enqueue(new TextEncoder().encode('x'.repeat(limit + 1)))
+      controller.close()
+    },
+  })
+  const response = await handleRequest(new Request('https://edupulse.test/api/ai?action=chat', { method: 'POST', body: stream, duplex: 'half' } as RequestInit))
+  assert.equal(response.status, 413)
+  assert.equal((await response.json()).error.code, 'BODY_TOO_LARGE')
+  assert.equal(chunksRead, 1, 'no further chunks are pulled after the cap is reached')
+})

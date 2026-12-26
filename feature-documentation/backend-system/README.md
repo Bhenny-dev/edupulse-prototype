@@ -866,3 +866,7 @@ The Schedule filter uses the existing authorized academic response. Where availa
 ### Staff course delivery progress
 
 Migration `20261201090000_staff_delivery_progress.sql` adds publication/block participation totals for the Dean and Program Coordinator. The database counts current unsuspended enrollments and distinct learner actions, excludes Admin demonstrations and superseded assessment attempts, and emits counts without scores, answers or learner identities. Verified Admin support reads the same data through the current subject's management gateway. The table includes a scheduled block only once its delivery window opens.
+
+### Concurrent public research
+
+`searchWeb` in `server/external/web.ts` starts the fixed-origin provider search and the keyless OpenAlex abstract index concurrently instead of waiting for the provider to fail or finish first. Responses are still deduplicated by URL, capped at six evidence passages, and checked against the same HTTPS domain allowlist and untrusted-content rules; a failed provider or scholarly request still degrades to the other source with the same explicit warning. No new origin, credential, migration or API contract is introduced. Regression: `tests/openrouter-free.test.ts` gates both transports and checks that the scholarly request begins before the provider finishes.

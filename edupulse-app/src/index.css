@@ -1006,12 +1006,21 @@ textarea:focus-visible {
 }
 
 /* ─── MOBILE (≤767px) ─── */
+/* Use the actual header width, which is narrower while Pulse occupies the right rail. */
+.app-topbar { container: app-topbar / inline-size; }
+@media (min-width: 768px) {
+  .app-topbar .app-brand { flex: 1 1 auto; min-width: 0; }
+  .app-topbar .app-primary-nav { flex: 1 1 auto; min-width: 0; justify-content: space-evenly; }
+  .app-topbar .app-primary-nav > a { white-space: nowrap; padding: 8px clamp(5px, .45cqi, 14px) !important; }
+}
+@container app-topbar (max-width: 1150px) {
+  .app-topbar .app-brand { flex: 0 1 auto; }
+  .app-topbar .app-primary-nav { flex: 0 1 auto; justify-content: flex-start; }
+  .app-topbar .app-primary-nav > a { padding: 8px 9px !important; }
+  .app-topbar .app-primary-nav .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+}
 @media (min-width: 768px) and (max-width: 1350px) {
   .app-brand { gap: 16px !important; }
-  .app-primary-nav > a { padding: 8px !important; }
-}
-@media (min-width: 768px) and (max-width: 1180px) {
-  .app-primary-nav .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 }
 @media (max-width: 767px) {
   .app-topbar { padding: 0 12px !important; gap: 8px; }

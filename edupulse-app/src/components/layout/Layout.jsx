@@ -461,7 +461,7 @@ export default function Layout() {
 
       <style>{`
         @media (max-width: 980px) {
-          .nav-label, .profile-name { display: none !important; }
+          .profile-name { display: none !important; }
           .mobile-menu-btn { display: flex !important; }
           .app-primary-nav { display: none !important; }
           .topbar-search { flex-basis: 190px !important; }

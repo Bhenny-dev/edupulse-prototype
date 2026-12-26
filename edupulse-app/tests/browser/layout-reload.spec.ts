@@ -51,6 +51,35 @@ test('language preference stays in Settings rather than the top bar',async({page
  await expect.poll(()=>savedOverlay(page,key)).toBeNull()
 })
 
+test('main navigation keeps labels while the top bar has room and retracts them when it narrows',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','This checks desktop top-bar width changes.')
+ await setup(page)
+ const header=page.locator('header.app-topbar'),nav=page.getByRole('navigation',{name:'Main navigation'}),label=nav.locator('.nav-label').first()
+ const noOverlap=async()=>{
+  await expect.poll(()=>page.evaluate(()=>{
+   const links=[...document.querySelectorAll('nav[aria-label="Main navigation"] a')]
+   const tools=document.querySelector('.app-tools')
+   return Math.round(links.at(-1)!.getBoundingClientRect().right-tools!.getBoundingClientRect().left)
+  })).toBeLessThanOrEqual(0)
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+ }
+ await page.setViewportSize({width:1200,height:900})
+ await expect(label).toHaveCSS('position','static')
+ await expect(label).toBeVisible()
+ await noOverlap()
+ await page.getByRole('button',{name:'Open Pulse assistant',exact:true}).click()
+ await expect(page.getByRole('dialog',{name:'Pulse',exact:true})).toBeVisible()
+ await page.setViewportSize({width:1680,height:900})
+ await expect.poll(()=>header.evaluate(element=>element.getBoundingClientRect().width)).toBeGreaterThan(1100)
+ await expect(label).toHaveCSS('position','static')
+ await noOverlap()
+ await page.setViewportSize({width:1500,height:900})
+ await expect.poll(()=>header.evaluate(element=>element.getBoundingClientRect().width)).toBeLessThan(1100)
+ await expect(label).toHaveCSS('position','absolute')
+ await expect(nav.getByRole('link',{name:'Home',exact:true})).toBeVisible()
+ await noOverlap()
+})
+
 for(const overlay of ['account','notifications','roles'] as const)test(`header ${overlay} surface restores after verified account reload`,async({page})=>{
  const {key}=await setup(page)
  if(overlay==='account')await page.getByRole('button',{name:'Account menu',exact:true}).click()
