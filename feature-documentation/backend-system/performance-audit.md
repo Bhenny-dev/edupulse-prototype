@@ -138,6 +138,12 @@ flowchart LR
 
 Each proposed projection takes validated term/resource filters as applicable. Summaries return exact authorized totals. Details return explicit columns and a stable cursor with a unique tie-breaker. Existing GET contracts remain the compatibility path until ordinary and delegated callers have parity. Use the verified support gateway and the same effective role/RLS predicates. Keep existing IDs and use offering-to-assignment and offering-to-enrollment relationships for traversal. Treat a future stable offering key and normalized assignment history as proposals pending lineage and handover validation.
 
+### First structural checkpoint
+
+Start with term-scoped management Home. Accept the same academic year and semester values that the current screen accepts, including its read-only all-terms view. Return confirmed assignment identities and card/table fields, term choices and exact summary totals. Keep the search predicate and cursor distinct from the totals scope. Preserve current row actions through existing load keys, expected instructor checks and the audited selected-account path. Instructor details, student lists and content inspection continue to resolve on their respective authorized operations. Return an explicit failure if a required projection is unavailable. The existing dashboard fixture and a dense management fixture must agree on totals, ordering and historical behavior before routing is switched.
+
+Deploy new database operations additively with stable parameter lists and explicit role grants. Test both ordinary staff and selected staff support before changing the browser path. Rollback restores routing to the existing read operation and leaves the additive database operation available while clients drain. The following checkpoint can scope individual class reads by the authorized class and block. That contract should return summaries independently from cursor-paged roster or result detail, with publication-version checks at the reader. Workspace write decomposition follows only after measuring trigger cost and writer dependencies. Maintain one revision authority during any transitional read model.
+
 ## Findings and checkpoints
 
 | Finding | Evidence and severity | Implemented or next | Verification and remaining risk |
