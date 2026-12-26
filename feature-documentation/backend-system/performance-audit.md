@@ -47,6 +47,7 @@ erDiagram
 | Public tables named `edupulse_%` | 29 tables, RLS enabled on all 29, about 117 MB including indexes and TOAST. The count excludes private and managed schemas. RLS enablement alone does not establish correct policies. |
 | Exact counts from selected tables | 91 courses, 546 publications, 2,988 enrollments, 8,815 attempts, 68,805 notices, 10 workspaces. Counts are global catalog diagnostics, never dashboard payloads. |
 | Allocated space | Notices 38,182,912 bytes, attempts 10,993,664, workspace 6,447,104, enrollments 5,890,048, publications 3,547,136. Several live-row estimates were zero despite exact rows, so use estimates with care. |
+| Workspace document size | Hosted JSON text across ten workspaces measured 51 bytes minimum, 674,009 bytes median, and 2,012,015 bytes maximum. These are document sizes before HTTP compression or response framing. |
 | SQL statistics | `pg_stat_statements` installed in `extensions`. The initial filtered snapshot had 553 entries and 22,296 cumulative calls, totaling 3,100,834 ms. The filter covers statements mentioning the app prefix and includes maintenance and diagnostic traffic. |
 | Activity sample | Six client connections, zero lock waits and zero idle transactions at inspection time. This is a point sample. |
 | Advisor observations | The linked WARN-level inspection reported authenticated execution of existing security-definer RPCs and row-by-row policy initialization warnings, including source archives and delivery schedules. Review these in the context of the RPC and policy contracts before altering privileges or predicate evaluation. [Advisor rule for RPCs](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) and [advisor rule for policy initialization](https://supabase.com/docs/guides/database/database-linter?lint=0003_auth_rls_initplan). |
@@ -85,6 +86,24 @@ The browser already aborts obsolete reads. This checkpoint propagates cancellati
 
 ## Proposed demand-driven contracts
 
+This is the target read relationship model. The diagram groups relationships logically. It does not propose replacing existing stored identifiers or moving all JSON fields into tables.
+
+```mermaid
+erDiagram
+    INSTITUTION ||--o{ PROGRAM : offers
+    ACADEMIC_PERIOD ||--o{ OFFERING : schedules
+    PROGRAM ||--o{ OFFERING : scopes
+    CATALOG_COURSE ||--o{ OFFERING : identifies
+    OFFERING ||--o{ CLASS_BLOCK : groups
+    CLASS_BLOCK ||--o{ ASSIGNMENT : teacher_history
+    INSTRUCTOR ||--o{ ASSIGNMENT : holds
+    STUDENT ||--o{ ENROLLMENT : has
+    CLASS_BLOCK ||--o{ ENROLLMENT : admits
+    OFFERING ||--o{ PUBLICATION : releases
+    PUBLICATION ||--o{ ATTEMPT : records
+    ENROLLMENT ||--o{ ATTEMPT : authorizes
+```
+
 ```mermaid
 flowchart LR
     A[Authorized actor and effective subject] --> B[Role and term summary]
@@ -121,8 +140,23 @@ Each proposed projection takes validated term/resource filters as applicable. Su
 
 Measure ordinary and Admin transitions separately on fresh and warm sessions. Collect selection-to-navigation, selection-to-first data, completion, normalized request and cancellation counts, encoded bytes, handler/database timing and browser parse/render spans. Establish sample counts before reporting p95 or p99. Evaluate the proposed 30% latency and 50% payload targets on the same workload before and after scoped projections ship. Use synthetic identities and realistic data volumes for repeatable comparisons. Record production results separately.
 
+## Admin transition coverage
+
+| Transition | Existing regression evidence source |
+| --- | --- |
+| Admin into the four roles and hard reload | `admin-reload.spec.ts` covers a verified selection or picker for each role. `account-support.spec.ts` checks management records for both staff roles and the original token in Student view. |
+| Return to Admin | `admin-reload.spec.ts` checks selected-subject clearance before another reload. |
+| Same-role account change and pending read | `admin-reload.spec.ts` releases a previous instructor's response after selecting a different instructor and checks isolation. The native cancellation test checks work at the database transport. |
+| Verification unavailable or role changed | `admin-reload.spec.ts` checks retry, unchanged URL, a gated changed subject and explicit exit. `support-subject.test.ts` checks rejected stale permission and role claims. |
+| Remaining measurements | Dedicated cold/warm production switch traces, cross-role rapid switching under realistic feed volumes, and complete timing of first meaningful data are pending. |
+
+## Conditional workspace refresh
+
+The ordinary owner sends the already confirmed cloud revision only on explicit Settings refresh when the workspace is clean. A matching `known` response omits the document, while a changed revision continues through the normal load and conflict checks. With the measured median hosted document the matching response avoids roughly 674 KB of uncompressed document text per refresh. This extrapolates the omitted field from stored document size rather than from captured HTTP traffic. A changed revision incurs the existing metadata lookup followed by the full read. Entry, reload, support and recovery still need a full authorized read.
+
 ## Verification ledger
 
 - Focused native run passed 12 tests across Pulse context, support authorization and workspace revision checks.
 - Capture run `2026-12-26T14-04-16-787Z-faf60b43` passed both ordinary and selected-instructor Home reload scenes. The two images were opened and reviewed.
+- Settings manual refresh browser run passed 4/4 on desktop and phone. Fresh owner reloads and delegated refreshes sent full reads. Owner manual refresh sent the confirmed revision. Capture run `2026-12-26T14-11-15-853Z-e3ac078e` passed the retained-reader and refresh scene, with all three resulting images reviewed.
 - Documentation and decision memory checks passed. The full native verification and browser suites were started. No production release or migration write has been performed for this checkpoint.

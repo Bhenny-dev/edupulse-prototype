@@ -7416,6 +7416,30 @@
       "reviewedAt": "2026-12-26T12:40:49.904Z",
       "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
       "method": "Recaptured from the production capture build and verified against the prior image by pixel diff (changed pixels confined to the top-bar navigation padding and capture-time status text); compared visible labels and layout against the shared-interface guide. Programmatic image review, not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/27-cached-workspaces/01-retained-reader.png",
+      "sha256": "3f4d0e4410c6f86768e8a4f232aaddb6df828df247bb4cb98997bc68a6904425",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T14:12:40.636778+00:00",
+      "captureRun": "2026-12-26T14-11-15-853Z-e3ac078e",
+      "method": "Opened the current image and reviewed the selected presentation or Settings refresh and backup controls against Manual 27."
+    },
+    {
+      "path": "feature-documentation/system-manual/27-cached-workspaces/02-manual-refresh.png",
+      "sha256": "7a6d7ddb9d7c1a24ad74b79f3555c8f3f6c5e87a38547762ae4c853a5e479b7a",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T14:12:40.636778+00:00",
+      "captureRun": "2026-12-26T14-11-15-853Z-e3ac078e",
+      "method": "Opened the current image and reviewed the selected presentation or Settings refresh and backup controls against Manual 27."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/14-settings-data-and-privacy.png",
+      "sha256": "7a6d7ddb9d7c1a24ad74b79f3555c8f3f6c5e87a38547762ae4c853a5e479b7a",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T14:12:40.636778+00:00",
+      "captureRun": "2026-12-26T14-11-15-853Z-e3ac078e",
+      "method": "Opened the current image and reviewed the selected presentation or Settings refresh and backup controls against Manual 27."
     }
   ]
 }

@@ -171,7 +171,13 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
     window.addEventListener('storage',wake)
     return ()=>window.removeEventListener('storage',wake)
   },[preview,key])
-  return <WorkspaceContext.Provider value={{ ...journal.data, revision: journal.revision, viewState, viewStateKey, refreshAvailable, refresh:()=>load(false), setSyllabi, setContent, setRegistrations, updateWorkspace:update, commit, loading, saving, dirty: journal.dirty, mode, error: cacheError || error, conflict, backedUp, exportBackup, retry: () => mode ? setError('') : load(), reload: () => load(true) }}>{children}</WorkspaceContext.Provider>
+  const refresh = () => {
+    // A loaded owner baseline is required. Device storage alone cannot justify a conditional read.
+    const confirmedOwnerRevision = mode === 'cloud' && !user?.supportSubject && base.current !== null
+      && !current.current.dirty && !conflict && !error && current.current.revision > 0
+    return load(false, undefined, confirmedOwnerRevision)
+  }
+  return <WorkspaceContext.Provider value={{ ...journal.data, revision: journal.revision, viewState, viewStateKey, refreshAvailable, refresh, setSyllabi, setContent, setRegistrations, updateWorkspace:update, commit, loading, saving, dirty: journal.dirty, mode, error: cacheError || error, conflict, backedUp, exportBackup, retry: () => mode ? setError('') : load(), reload: () => load(true) }}>{children}</WorkspaceContext.Provider>
 }
 export function useWorkspace() {
   const value = useContext(WorkspaceContext)

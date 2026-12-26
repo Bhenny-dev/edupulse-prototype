@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test'
 import {automaticRecordsUI} from '../automatic-records-fixture'
 import {instructorCourseUI} from '../instructor-course-fixture'
 import {restorationUI} from '../role-restoration-fixture'
+import {adminReloadUI} from '../admin-reload-fixture'
 
 async function openInstructorClass(page:any){
  await page.goto('/#/dashboard')
@@ -138,8 +139,53 @@ test('hard reload restores the current student reader and slide without another 
 })
 
 test('Settings manual refresh revalidates data without business commands or writes',async({page})=>{
- const fixture=await automaticRecordsUI(page);await page.goto('/#/settings?tab=privacy')
- await expect(page.getByRole('button',{name:'Refresh workspace and records',exact:true})).toBeEnabled()
- const before=fixture.counts().gets;await page.getByRole('button',{name:'Refresh workspace and records',exact:true}).click();await expect.poll(()=>fixture.counts().gets).toBeGreaterThan(before)
+ const fixture=await automaticRecordsUI(page)
+ const revisions: (string|null)[]=[]
+ await page.route('**/api/ai?*',route=>{
+  const url=new URL(route.request().url())
+  if(url.searchParams.get('action')!=='workspace'||route.request().method()!=='GET')return route.fallback()
+  const known=url.searchParams.get('known')
+  revisions.push(known)
+  return known==='1'
+   ? route.fulfill({json:{revision:1,updated_at:null,data:null,mode:'cloud',unchanged:true}})
+   : route.fallback()
+ })
+ await page.goto('/#/settings?tab=privacy')
+ const refresh=page.getByRole('button',{name:'Refresh workspace and records',exact:true})
+ await expect(refresh).toBeEnabled()
+ expect(revisions.length).toBeGreaterThan(0)
+ expect(revisions.every(known=>known===null)).toBe(true)
+ const initialReads=revisions.length
+ await refresh.click()
+ await expect.poll(()=>revisions.slice(initialReads)).toEqual(['1'])
+ await expect(refresh).toBeEnabled()
+ const beforeReload=revisions.length
+ await page.reload()
+ await expect(refresh).toBeEnabled()
+ expect(revisions.length).toBeGreaterThan(beforeReload)
+ expect(revisions.slice(beforeReload).every(known=>known===null)).toBe(true)
  expect(fixture.counts().puts).toBe(0);expect(fixture.counts().business).toBe(0)
+})
+
+test('Settings manual refresh reads the verified support workspace in full',async({page})=>{
+ const fixture=await adminReloadUI(page,'instructor')
+ const reads:{known:string|null;subject:string|undefined}[]=[]
+ await page.route('**/api/ai?*',route=>{
+  const request=route.request()
+  const url=new URL(request.url())
+  if(url.searchParams.get('action')==='workspace'&&request.method()==='GET'){
+   reads.push({known:url.searchParams.get('known'),subject:request.headers()['x-edupulse-subject']})
+  }
+  return route.fallback()
+ })
+ await page.goto('/#/settings?tab=privacy')
+ const refresh=page.getByRole('button',{name:'Refresh workspace and records',exact:true})
+ await expect(refresh).toBeEnabled()
+ const authorizedRead={known:null,subject:fixture.account.id}
+ expect(reads.length).toBeGreaterThan(0)
+ for(const read of reads)expect(read).toEqual(authorizedRead)
+ const initialReads=reads.length
+ await refresh.click()
+ await expect.poll(()=>reads.slice(initialReads)).toEqual([authorizedRead])
+ expect(fixture.calls.filter(call=>call.method==='PUT')).toEqual([])
 })

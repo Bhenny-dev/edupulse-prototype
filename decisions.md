@@ -252,3 +252,15 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Compatibility: Existing ordinary RLS, audited support, current subject checks, workspace revisions, journal recovery and explicit refresh behavior continue to apply. This change needs no schema migration.
 - Verification: 12 focused tests passed, including ordinary and delegated management cancellation, support authorization and conditional workspace reads. The two instructor Home reload captures passed in run `2026-12-26T14-04-16-787Z-faf60b43` and both images were opened and reviewed. The local serialization benchmark and remaining release verification are recorded in the performance audit.
 - Affected files: `edupulse-app/server/database.ts`, `edupulse-app/server/http.ts`, `edupulse-app/server/workspace.ts`, `edupulse-app/server/domains/`, `edupulse-app/src/context/AcademicContext.jsx`, `edupulse-app/src/context/WorkspaceContext.jsx`, `edupulse-app/tests/pulse-context.test.ts`, and the backend, workflow and core flow records.
+
+### DEC-20261226-009 - Use confirmed revisions on explicit owner workspace refresh
+
+- Date: 2026-12-26
+- Status: Accepted
+- Scope: Settings Data & Privacy workspace refresh.
+- Decision: Reuse ADR-006's existing conditional endpoint for a clean, confirmed cloud workspace held in memory by the ordinary owner. A full initial read is still required after reload. Admin support keeps its verified full-workspace read. Academic refresh runs through its existing authorization and invalidation path.
+- Reason: The Settings refresh requested the whole document even when the authorized revision had not changed.
+- Egress: Update conditional browser regressions, Manual 27, the workflow register and the performance audit checkpoint.
+- Compatibility: Dirty draft repair, explicit backup, revision mismatch behavior and audited delegation retain the existing paths. No migration or new cache is required.
+- Verification: Desktop and phone owner/support refresh browser tests passed 4/4. The owner test confirms the matching revision request and the full read after reload. The support test checks the selected subject on every workspace read. Capture run `2026-12-26T14-11-15-853Z-e3ac078e` passed and its three images were reviewed. The linked workspace-size query measured a median document of 674,009 bytes before compression.
+- Affected files: `edupulse-app/src/context/WorkspaceContext.jsx`, `edupulse-app/tests/browser/workspace-cache.spec.ts`, Manual 27 and the performance audit, backend, workflow and decision records.

@@ -873,3 +873,5 @@ Migration `20261201090000_staff_delivery_progress.sql` adds publication/block pa
 ## Performance audit
 
 The [performance audit and implementation ledger](performance-audit.md) records hosted schema evidence, current data loading dependencies and the first cancellation and browser processing changes.
+
+Settings manual refresh uses `GET /api/ai?action=workspace&known=<revision>` when an ordinary owner has a clean, confirmed cloud snapshot in memory. A matching revision returns `unchanged: true` and `data: null`. A changed revision returns the current snapshot. Entry, hard reload and Admin support continue to request a fresh full workspace.

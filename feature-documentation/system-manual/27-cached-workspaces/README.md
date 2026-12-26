@@ -8,6 +8,8 @@
 
 2. To deliberately revalidate, open **Data & Privacy** and choose **Refresh workspace and records**. The button is disabled while a load, save, pending edit or conflict requires attention. A manual refresh retains the mounted page and uses existing revision/conflict checks. **Export workspace backup**, save retry and **Load latest after export** recovery remain available where applicable.
 
+   For an already loaded workspace you own, the refresh first checks the saved revision. When the revision matches, the existing document stays open without downloading another copy. In a verified Admin support view the refresh reads the selected person's workspace through the support gateway.
+
    ![Manual workspace and records refresh in Settings](02-manual-refresh.png)
 
 3. When another tab announces a saved change, the loaded records remain visible with **Updates available**. Choose **Refresh records** when ready. The signal contains no names, records, credentials or command payloads, and is scoped to the account's channel. Storage notices likewise do not apply another tab's workspace automatically.
