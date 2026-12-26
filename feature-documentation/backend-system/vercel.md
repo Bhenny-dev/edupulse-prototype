@@ -294,3 +294,8 @@ Commit `8324913b2fa821d2ebd8783609e4f6dc30aebadb` is deployed from the remote `m
 
 The remote `main` archive for `dd5bb4b74dffc454af2e6633fd0b9810b5a39123` deployed as `dpl_Dw44bt5ahwLWVGHsVeaAjU7W1Npv`. Vercel reported **READY** with the canonical alias assigned. The live home page and health response returned HTTP 200, and the instructor assets contain the revised generation controls. The existing workspace write and AI endpoints serve the form. [Release evidence](../versions/2026-12-07-frontend-audit/validation/results.md)
 
+## Provider and first-course-load production release - 26 December 2026
+
+Remote main commit 09b9ff065da534aeb5336b018595fdaecb2b8986 was deployed from the repository-pinned remote-main archive as dpl_5d1Uy78ZrSZ1ztA2JbN3kmLSMAdQ. Vercel reported Ready, production target, with edupulse-prototype.vercel.app and edupulse-prototype-bhennys-projects.vercel.app assigned. Canonical landing page and /api/ai?action=health returned HTTP 200. Anonymous health reports provider none and ready false; this does not verify a user's stored provider or live inference. The release passed npm run verify and the full desktop/mobile browser suite (992 passed, 14 configured skips, 0 failures). Migration evidence is in Supabase operations.
+
+The first-course-load UI is live, but its one-time production reset was blocked by the changed protected auth.users digest. The script stopped before backup or truncation, so this deployment did not clear existing academic records. See first-course-load release validation.

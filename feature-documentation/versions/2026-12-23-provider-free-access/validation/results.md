@@ -28,7 +28,7 @@ The production database migrations, code push, Vercel deployment and Ready verif
 - Initial complete `npm run test:browser`: **980 passed, 14 skipped, 4 failed** across 998 cases. The provider/model chip test expected Gemini 3.5 Flash-Lite, while its current synthetic provider catalog and model lifecycle select Gemini 3.8 Flash. The desktop and mobile flat-icon test and the desktop delivered-assessment test hit a temporary Vite dynamic-import/server interruption.
 - Corrected the provider chip regression to assert the current Gemini 3.8 Flash free-tier entry in `tests/browser/pulse-sessions.spec.ts`.
 - Focused follow-up command `npm run test:browser -- --project=desktop --project=mobile --grep "student Stream submits choice|associate_dean pages use flat icons|provider and model chip switches"`: **6 passed**. This reran the assessment, flat-icon and provider chip scenarios on both projects with a fresh temporary data store.
-- Complete `npm run test:browser` rerun after the assertion correction: **984 passed, 14 skipped, 0 failed** across 998 desktop and mobile cases. The 14 cases were skipped by configured project/test markers. Nonfatal GSAP missing-target and THREE extension warnings appeared; one React list-key warning appeared in Pulse. The four production database migrations and code push are recorded below; Vercel deployment and Ready verification remain pending.
+- Complete `npm run test:browser` rerun after the assertion correction: **984 passed, 14 skipped, 0 failed** across 998 desktop and mobile cases. The 14 cases were skipped by configured project/test markers. Nonfatal GSAP missing-target and THREE extension warnings appeared; one React list-key warning appeared in Pulse. At the end of this 25 December rerun, the Vercel deployment and Ready verification were pending; the final release evidence below records their completion on 26 December.
 - Provider model catalogs and generation replies in these browser fixtures are synthetic. They do not verify live provider key access, account eligibility, quota, or generated-response quality.
 ## Production database migration ? 25 December 2026
 
@@ -50,4 +50,13 @@ The production database migrations, code push, Vercel deployment and Ready verif
 - `npm run verify`: **passed** after the final browser-test fixes, including docs:check, lint (existing warnings only), typecheck, all 131 native test files, production build and deployment checks.
 - Full desktop/mobile `npm run test:browser`: **992 passed, 14 configured skips, 0 failures** across 1,006 cases.
 - The rerun passed the previously failing private-history capacity setup, private-library upload setup and instructor assessment save/reload sequence. The suite kept the product limits unchanged.
-- Browser provider fixtures are synthetic. They do not establish live key access, account eligibility, quota or response quality. The code push, reviewed production migration, deployment and Ready check for this follow-up remain pending.
+- Browser provider fixtures are synthetic. They do not establish live key access, account eligibility, quota or response quality. The code push, reviewed production migration and Ready deployment are complete; exact evidence follows. The separate academic reset stopped on a changed protected auth.users digest before mutation and remains pending review.
+
+## Final production release - 26 December 2026
+
+- Source: pushed remote main commit 09b9ff065da534aeb5336b018595fdaecb2b8986.
+- Clean-worktree migration dry-run: exactly 20261225130000_account_recent_agent_run.sql; it matched the migration in the reviewed commit. The migration was applied and confirmed in linked history.
+- Vercel deployment: dpl_5d1Uy78ZrSZ1ztA2JbN3kmLSMAdQ, Ready, production target; canonical and project aliases assigned.
+- Canonical landing page and /api/ai?action=health: HTTP 200. Anonymous health reports provider none and ready false; this is not evidence of live per-account provider access or generation.
+- Full release evidence: npm run verify passed; desktop/mobile browser suite passed 992/1,006 with 14 configured skips and 0 failures.
+- The academic reset was refused before mutation after the protected auth.users digest changed. No academic rows or storage objects were deleted. See first-course-load validation and DEC-20261226-003.

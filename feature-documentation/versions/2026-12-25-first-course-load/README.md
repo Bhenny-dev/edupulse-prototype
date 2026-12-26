@@ -4,8 +4,8 @@ Dean and Program Coordinator Home now starts from confirmed course loads. The co
 
 The first-load flow accepts an explicitly reviewed workbook even when its course is not already in the catalog. Confirmation creates the missing course and assignment together. The UI change does not remove records by itself.
 
-## Production reset
+## Production release and reset status
 
-The owner authorized a one-time empty-start reset of academic data so the first upload can be tested. `edupulse-app/scripts/maintenance/one-time-course-start-reset-2026-12-25.sql` is a guarded operational script, not a migration or startup cleanup. It verifies the exact observed row counts and digests, preserves account identities, provider/chat settings, agent data and audit history, and saves a restricted recovery copy before clearing course-related records. Its rollback rehearsal completed and left no backup table or data changes. The production reset has not been applied.
+The first-load UI is pushed and deployed. Commit 09b9ff065da534aeb5336b018595fdaecb2b8986 is on main; deployment dpl_5d1Uy78ZrSZ1ztA2JbN3kmLSMAdQ is Ready. Test and migration evidence is in [validation results](validation/results.md).
 
-The course-load screen change and its production reset/deployment are pending the complete release gate and available local disk space.
+The owner authorized a one-time academic reset. Its guarded SQL stopped before backup-table creation or truncation because the protected auth.users digest changed. No academic rows or storage objects were deleted. Production still has 91 course rows, 546 publications and 8,815 assessment attempts. Home is ready for first-load testing, but production is not empty. Review the changed protected state and approve a newly scoped guarded reset plan before any digest is revised or another reset is attempted.

@@ -1,19 +1,25 @@
-# Validation — 25 December 2026
+# Validation - 25 December 2026
 
-## Completed
+## Verification
 
-- `npm run docs:check`: passed before the final release-record update; rerun after this record is written.
-- `npm run build:capture`: passed.
-- Targeted desktop/mobile snapshot run: **18/18 passed**. Four changed Home images were opened and visually reviewed; exact hashes are in `feature-documentation/capture-runs/image-review.json`.
-- Focused browser run for `dean-records.spec.ts` and `teaching-load.spec.ts`: **26/26 passed** across desktop and mobile. This covers the empty Home state, selected term, reload, and the first reviewed workbook import.
-- Production reset rehearsal: all guarded backup, truncate and invariant checks completed inside a transaction that was intentionally rolled back; a follow-up query confirmed no recovery table remained.
+- npm run docs:check: passed after the final release evidence update.
+- npm run build:capture: passed.
+- Targeted desktop/mobile snapshot run: 18/18 passed. Four changed Home images were opened and reviewed; exact hashes are in feature-documentation/capture-runs/image-review.json.
+- Focused Dean-record and teaching-load browser run: 26/26 passed across desktop and mobile, covering empty Home, selected term, reload and first reviewed workbook import.
+- npm run verify: passed docs, lint, typecheck, all 131 native test files, production build and deployment checks.
+- Full desktop/mobile npm run test:browser: 992 passed, 14 configured skips, 0 failures across 1,006 cases.
 
-## Release gate blocked
+## Production release
 
-`npm run verify` passed documentation checks, lint and typecheck, then completed the native suite with **7 failures**. Each failure returned PGlite `ErrnoError` 51 (`ENOSPC`) from filesystem-backed tests. C: had about **3 MB free**. The failures were in reference discovery, reference intake, syllabus sources, system lookup, targeted outline, conditional workspace and workspace persistence; they are outside this Home change. The gate did not reach its production build or deployment check.
+- Commit 09b9ff065da534aeb5336b018595fdaecb2b8986 is pushed to origin/main.
+- Clean-worktree migration dry-run listed exactly 20261225130000_account_recent_agent_run.sql, matching the migration in the reviewed commit. It was applied and confirmed in linked history.
+- Deployment dpl_5d1Uy78ZrSZ1ztA2JbN3kmLSMAdQ is Ready with the canonical aliases.
+- Canonical landing page and /api/ai?action=health returned HTTP 200. Anonymous health reports provider none and ready false; no live user-provider inference is claimed.
 
-An inspection found 421 EduPulse-generated test temporary directories in `%TEMP%`, totaling about **8.0 GB**. No running Node process referenced them. An automatic review blocked the cleanup command, so those directories have not been removed. The complete browser suite, push, deployment, production data reset and storage-object removal remain pending.
+## Production reset guard stop
 
-## Production reset scope
+The owner authorized a one-time empty-start academic reset. Its reviewed SQL ran after the application release from a clean worktree, then stopped with: `A protected account, provider, chat or audit table changed in auth.users. No academic data was reset.` The guard failed before recovery-table creation or truncation.
 
-The explicitly authorized one-time reset has **not** been applied. After the release gate is green and the code is deployed from reviewed remote `main`, apply the reviewed operational SQL from a clean worktree, verify its protected recovery snapshot and preserved-table invariants, then remove the 8 backed-up old teaching-file objects only when the production object set and hashes exactly match the local manifest. Keep account identities and nonacademic provider/chat/audit data.
+A read-only follow-up confirmed 91 course rows, 546 publications, 8,815 assessment attempts, and no recovery table. No academic rows or storage objects were deleted. The eight teaching-file objects remain because the unchanged database still references them. The protected-account digest was not regenerated and the reset SQL was not rerun.
+
+The UI release is complete, but production is not in an empty upload-test state. Review the changed protected account state and approve a newly scoped guarded reset plan before revising the digest or attempting another reset.
