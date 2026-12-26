@@ -38,8 +38,7 @@
 .connected-pulse-dock { position: fixed; right: 24px; bottom: 20px; z-index: 1101; width: 80px; height: 80px; border: 0; border-radius: 50%; background: transparent; box-shadow: none; cursor: grab; display: grid; place-items: center; padding: 0; color: var(--sky-700); touch-action: none; user-select: none; }
 .connected-pulse-dock:focus-visible { outline: 3px solid var(--sky-500); outline-offset: 3px; }
 .connected-pulse-dock .pulse-character, .connected-pulse-dock .pulse-character > svg { width: 100% !important; height: 100% !important; }
-body:has(.overlay-backdrop):not(.pulse-panel-open) .connected-pulse-dock { right: 8px; bottom: 4px; width: 60px; height: 60px; }
-body:has(.overlay-backdrop):not(.pulse-panel-open) .connected-pulse-dock > svg { width: 56px; height: 56px; }
+body:has(.overlay-backdrop):not(.pulse-panel-open) .connected-pulse-dock { right: 8px; bottom: 4px; }
 .connected-pulse-dock.is-dragging { cursor: grabbing; box-shadow: 0 14px 40px #0284c750; }
 .connected-pulse-dock.is-perched { transition: left 260ms var(--transition-smooth), top 260ms var(--transition-smooth); box-shadow: 0 6px 26px #0284c745; }
 .connected-pulse-dock.is-rejected { animation: pulse-reject-shake 420ms ease-in-out; }
@@ -102,7 +101,7 @@ body:has(.overlay-backdrop):not(.pulse-panel-open) .connected-pulse-dock > svg {
 .cw-ai-notice-body span { color: var(--gray-700); line-height: 1.45; }
 .cw-ai-notice.is-error { border-color: var(--red-200); background: var(--red-50); }
 .cw-ai-notice.is-error > svg { color: var(--red-600); }
-@media(max-width: 640px) { .connected-pulse { right: 12px; bottom: 96px; height: calc(100dvh - 116px); } .connected-pulse-dock { left: auto; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 48px; height: 48px; } body:has(.overlay-backdrop):not(.pulse-panel-open) .connected-pulse-dock { left: auto; right: 8px; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); width: 44px; height: 44px; } body:has(.overlay-backdrop):not(.pulse-panel-open) .connected-pulse-dock > svg { width: 42px; height: 42px; } .ai-settings-grid { grid-template-columns: 1fr; } }
+@media(max-width: 640px) { .connected-pulse { right: 12px; bottom: 96px; height: calc(100dvh - 116px); } .connected-pulse-dock { left: auto; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 48px; height: 48px; } body:has(.overlay-backdrop):not(.pulse-panel-open) .connected-pulse-dock { left: auto; right: 8px; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); } .ai-settings-grid { grid-template-columns: 1fr; } }
 @media(max-width: 640px) { .connected-pulse.is-focused { height: min(390px, 48dvh); } .connected-pulse.is-focused .connected-pulse-status, .connected-pulse.is-focused .connected-pulse-footnote { display: none; } .connected-pulse.is-focused .connected-pulse-header { padding: 8px 12px; } .connected-pulse.is-focused .connected-pulse-form { padding: 6px 10px; } .connected-pulse.is-focused .connected-pulse-form textarea { max-height: 45px; } }
 @media(max-width: 640px) { .connected-pulse.panel-left { left: auto; right: 12px; } .connected-pulse.is-focused.panel-top { top: 8px; bottom: auto; } }
 @media(prefers-reduced-motion: reduce) { .connected-pulse * { scroll-behavior: auto; animation: none !important; } }

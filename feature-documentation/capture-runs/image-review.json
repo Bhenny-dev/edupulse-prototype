@@ -6515,15 +6515,15 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/50-mobile-plan-close-control.png",
-      "sha256": "cc5e517d9989b8e4522bf848d5e3c7afa71586fd9f16f3d300a5d5dc72b4a399",
+      "sha256": "d7dd113155e791bf4e763a69e52b0a4c9dbfa60471100ad9e4d638e9ec3b8a97",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-22T04:38:39+00:00",
-      "captureRun": "2026-12-22T04-36-58-721Z-4e4c12b2",
-      "method": "Opened with view_image and checked the visible text, close control, Pulse position, desktop or phone layout, and synthetic sample content."
+      "reviewedAt": "2026-12-26T13:13:16.891Z",
+      "captureRun": "2026-12-26T13-10-57-317Z-8e2d4168",
+      "method": "Opened with view_image after integrated capture; checked launcher size, bottom-right placement, modal close control clearance, and consistency with Manual 44."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/51-landscape-plan-close-control.png",
-      "sha256": "4755e46fcda5449903a01d56d85ddd188a68a41283a0b1b0536ca0efc7a54dc2",
+      "sha256": "bb68b221e5684bc6c3f4c3bf10ad9a006d807c0df094a837ff26d72642d8486a",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-22T04:38:39+00:00",
       "captureRun": "2026-12-22T04-36-58-721Z-4e4c12b2",
@@ -6531,11 +6531,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/53-desktop-plan-close-control.png",
-      "sha256": "e661a1d5692d91f3d7100521516c4476ab547c578011aa23cb78bc18f9be5339",
+      "sha256": "d1b7351c6db96085db902863a510470ed2aa716ca01634a4ec6ec8a782cb5213",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-22T04:38:39+00:00",
-      "captureRun": "2026-12-22T04-36-58-721Z-4e4c12b2",
-      "method": "Opened with view_image and checked the visible text, close control, Pulse position, desktop or phone layout, and synthetic sample content."
+      "reviewedAt": "2026-12-26T13:13:16.891Z",
+      "captureRun": "2026-12-26T13-10-57-317Z-8e2d4168",
+      "method": "Opened with view_image after integrated capture; checked launcher size, bottom-right placement, modal close control clearance, and consistency with Manual 44."
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/10-model-access-recovery.png",

@@ -98,11 +98,14 @@ test('unassigned Courseware links show the current teaching-load explanation and
 test('teaching plan close stays clear of the Pulse dock on desktop', async ({ page }) => {
   const fixture = await instructorCourseUI(page)
   await page.goto('/#/dashboard')
+  const dock = page.getByRole('button', { name: 'Open Pulse assistant', exact: true })
+  const dockSize = await dock.evaluate(element => ({ width: element.getBoundingClientRect().width, height: element.getBoundingClientRect().height }))
   await page.getByRole('button', { name: 'Open course IT 102 - BSIT-1A', exact: true }).click()
   const classPage = page.getByRole('dialog', { name: 'Class IT 102 block BSIT-1A', exact: true })
   await classPage.getByRole('button', { name: 'Manage teaching plan', exact: true }).click()
   const plan = page.getByRole('dialog', { name: 'Manage teaching plan', exact: true })
   const close = plan.getByRole('button', { name: 'Close teaching plan', exact: true })
+  await expect.poll(() => dock.evaluate(element => ({ width: element.getBoundingClientRect().width, height: element.getBoundingClientRect().height }))).toEqual(dockSize)
   await expect.poll(async () => {
     const button = await close.boundingBox()
     const dock = await page.getByRole('button', { name: 'Open Pulse assistant', exact: true }).boundingBox()
