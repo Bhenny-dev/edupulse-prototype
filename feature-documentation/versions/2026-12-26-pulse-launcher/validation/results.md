@@ -10,4 +10,6 @@
 
 ## Production release
 
-The change has no database migration. The clean-worktree linked migration dry-run and production deployment status will be recorded after the reviewed commit is pushed.
+- The clean detached worktree at pushed commit `048817b637d130c71971f4e6355183f67735cf87` linked to EduPulse and ran `npx supabase db push --linked --dry-run`. The remote database was up to date; there were no pending migrations and no migration write was needed.
+- Vercel deployment `dpl_4cGzNakvEtPoFDMnZbHdQU2B9rxt` is **Ready** for production and carries commit `048817b637d130c71971f4e6355183f67735cf87`. The canonical alias `edupulse-prototype.vercel.app` and project alias `edupulse-prototype-bhennys-projects.vercel.app` were assigned.
+- The canonical landing page and `/api/ai?action=health` returned HTTP 200. Anonymous health reports version `0.4.0`, `provider: none`, and `ready: false`; this release does not connect a provider or verify live inference.

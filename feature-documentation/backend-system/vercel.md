@@ -1,5 +1,11 @@
 # Vercel configuration
 
+## Pulse launcher modal-stability release — 26 December 2026
+
+Pushed `main` commit `048817b637d130c71971f4e6355183f67735cf87` was deployed from the repository-pinned remote-main archive. Vercel deployment `dpl_4cGzNakvEtPoFDMnZbHdQU2B9rxt` is **Ready** for production and carries that commit. The canonical alias `edupulse-prototype.vercel.app` and project alias `edupulse-prototype-bhennys-projects.vercel.app` were assigned. Both the canonical landing page and `/api/ai?action=health` returned HTTP 200; anonymous health reports version `0.4.0`, `provider: none`, and `ready: false`.
+
+The linked migration dry-run from a clean detached worktree at the same commit reported the remote database up to date. No migration was pending or applied. Full local test evidence and its two isolated browser-run failures are recorded in the [Pulse launcher validation](../versions/2026-12-26-pulse-launcher/validation/results.md).
+
 ## Hosted provider access and second-pass release ? 25 December 2026
 
 Pushed remote `main` commit `123217a2f022ebe4955f397659aee1f58b4a9eae` was deployed from the remote-main archive by the repository-pinned EduPulse CLI command. Vercel deployment `dpl_uMY6ecSqpH1se7kBrQsmX6mV5MBQ` is **Ready**, targets production, and carries the deployment metadata for that exact commit and branch `main`. The canonical alias `edupulse-prototype.vercel.app` and the project alias `edupulse-prototype-bhennys-projects.vercel.app` were assigned.
