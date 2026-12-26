@@ -52,7 +52,9 @@ time and updates the task rows and the log **in the same commit** as the work.
 
 | Task | Stage | Evidence |
 | --- | --- | --- |
-| Trace authenticated startup and stop obsolete reads during account switches | Build | [Performance audit](backend-system/performance-audit.md) and ordinary/delegated cancellation regression in `tests/pulse-context.test.ts`. Full browser and release evidence pending. |
+| Trace authenticated startup and stop obsolete reads during account switches | Complete | [Performance audit](backend-system/performance-audit.md), ordinary/delegated cancellation regression in `tests/pulse-context.test.ts` and 18 focused Admin browser checks. |
+| Revalidate a clean owner workspace by revision on manual refresh | Complete | Four Settings browser checks cover ordinary and delegated desktop/phone flows. Matching revision omits the document. |
+| Compute staff load delivery without repeated institution-size scans | Complete | Four delivery oversight tests and four management capture scenes passed. [Synthetic benchmark](backend-system/performance-audit.md#staff-delivery-calculation). |
 | Replace broad Home and selected class retrieval with scoped projections | Draft | [Role and contract matrix](backend-system/performance-audit.md#proposed-demand-driven-contracts). |
 
 ### Private data

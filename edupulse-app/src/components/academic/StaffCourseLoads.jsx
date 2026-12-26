@@ -7,7 +7,7 @@ import { curriculumCourse } from '../../utils/curriculumMetadata'
 import { Empty } from './AcademicUI'
 import { DeanDialog, DeanFeedback, StatusBadge } from './DeanCommon'
 import { courseAssignments, courseCatalog, deanDirectory, deanRecords, syllabusState } from './deanRecordModel'
-import { courseDelivery } from './deliveryOversight'
+import { courseDeliveries } from './deliveryOversight'
 import { useDeanAction } from './deanActions'
 import DeanCourseAssignment from './DeanCourseAssignment'
 import DeanCourseInspection from './DeanCourseInspection'
@@ -55,9 +55,11 @@ export default function StaffCourseLoads({ data, term, writable, academicYear, s
     const directory = deanDirectory(data, model)
     const catalog = courseCatalog(data, model, curriculumCourse)
     const coursesByLoad = new Map(catalog.flatMap(course => course.assignments.map(load => [load.key, course])))
-    const loads = courseAssignments(data).map(load => {
+    const assignments = courseAssignments(data)
+    const deliveries = courseDeliveries(data, assignments)
+    const loads = assignments.map((load, index) => {
       const course = coursesByLoad.get(load.key)
-      const delivery = courseDelivery(data, load)
+      const delivery = deliveries[index]
       return { ...load, title: load.title || course?.title || delivery.syllabus?.course_title || 'Title not recorded', units: load.units || course?.units, delivery }
     })
     const people = new Map(directory.instructors.map(person => [person.id, { ...person, canAssign: person.status === 'active', loads: [] }]))

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { courseDelivery, deliveryProgressRows } from '../src/components/academic/deliveryOversight.js'
+import { courseDeliveries, courseDelivery, deliveryProgressRows } from '../src/components/academic/deliveryOversight.js'
 import { courseAssignments } from '../src/components/academic/deanRecordModel.js'
 import type { AcademicData } from '../src/components/academic/academicData.js'
 
@@ -64,4 +64,10 @@ test('course progress combines opened block windows and excludes future or hidde
   assert.deepEqual(rows[0].assessments,{expected:2,completed:1})
   assert.deepEqual(rows[0].materials,{expected:5,completed:4})
   assert.deepEqual(rows[0].overall,{expected:7,completed:5})
+})
+
+test('batched staff summaries match detail for independent syllabus copies and an unavailable assignment', () => {
+  const assignments = courseAssignments(data)
+  const loads = [...assignments, { ...assignments[0]!, instructorId: 'unassigned' }]
+  assert.deepEqual(courseDeliveries(data, loads, now), loads.map(assignment => courseDelivery(data, assignment, now)))
 })

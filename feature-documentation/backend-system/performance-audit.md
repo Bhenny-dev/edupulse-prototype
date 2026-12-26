@@ -49,11 +49,14 @@ erDiagram
 | Allocated space | Notices 38,182,912 bytes, attempts 10,993,664, workspace 6,447,104, enrollments 5,890,048, publications 3,547,136. Several live-row estimates were zero despite exact rows, so use estimates with care. |
 | Workspace document size | Hosted JSON text across ten workspaces measured 51 bytes minimum, 674,009 bytes median, and 2,012,015 bytes maximum. These are document sizes before HTTP compression or response framing. |
 | SQL statistics | `pg_stat_statements` installed in `extensions`. The initial filtered snapshot had 553 entries and 22,296 cumulative calls, totaling 3,100,834 ms. The filter covers statements mentioning the app prefix and includes maintenance and diagnostic traffic. |
+| SQL families | A later filtered sample attributed 15,460 calls and 2,075,679 aggregate ms (7,822 ms maximum) to statements mentioning the support gateway. Workspace-save statements accounted for 63 calls and 191,999 aggregate ms (8,423 ms maximum). These are normalized statement families pooled across operations, not separate Switch View or save workflow traces. |
 | Activity sample | Six client connections, zero lock waits and zero idle transactions at inspection time. This is a point sample. |
 | Advisor observations | The linked WARN-level inspection reported authenticated execution of existing security-definer RPCs and row-by-row policy initialization warnings, including source archives and delivery schedules. Review these in the context of the RPC and policy contracts before altering privileges or predicate evaluation. [Advisor rule for RPCs](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) and [advisor rule for policy initialization](https://supabase.com/docs/guides/database/database-linter?lint=0003_auth_rls_initplan). |
 | Missing evidence | No authenticated production browser traces or per-workflow latency distributions collected in this checkpoint. Cumulative SQL statistics cannot provide p50, p95 or p99. Cold/warm, constrained-network, API serialization, response-size and browser rendering baselines are pending. Two concurrent linked CLI diagnostics encountered temporary pooler authentication failures. Subsequent catalog inspection succeeded sequentially. |
 
 A read-only `EXPLAIN (ANALYZE, BUFFERS)` for one recipient's 50 latest visible notices returned 28 rows in 21.566 ms with 29 shared buffer hits and one read at the root. PostgreSQL used the existing recipient/time index. The query selected a representative recipient inside SQL under the diagnostic role and disclosed no identifier. This is one SQL execution, outside the authenticated RLS and API path. Use the existing index for the first bounded-notice prototype.
+
+Index inspection counted five notice indexes, four each on publications, attempts and enrollments, three on institutional records and one on workspaces. The sample included zero-scan indexes on several relations. This counter does not distinguish integrity constraints, idle query patterns and reset history, so index changes require the affected query plans and invariants.
 
 ### Local CPU benchmark
 
@@ -81,6 +84,15 @@ flowchart LR
 ```
 
 An ordinary Dean read starts eleven table traversals, then reads faculty, directory and participation, plus roster-year enrichment when applicable. The selected Dean uses the same eleven resources through the support gateway with a 100-row publication page and 500-row pages for other tables. Ordinary tables use 1,000-row pages. Student startup also calls assigned loads and home block, a publication RPC, classroom reads, schedule and receipts. These are source-derived request dependencies and minimums, not measured network traces. Authorization and support-subject resolution add separate calls. Large Node responses are transported with backpressure, but assembling and encoding the snapshot still happens first.
+
+| Current request | Response and boundary |
+| --- | --- |
+| `GET action=support&subject=<id>` | Verified selected-account identity for restoration. The Admin credential supplies the actor. The selected ID is a requested scope, and the gateway checks the account's current role and availability. |
+| `POST action=support` | Explicit enter or exit gets the current subject through the audited support path. Restoring a saved view uses the GET path. |
+| `GET action=academic` | Existing authorized arrays, optional auxiliary collections, and server time. The support header is resolved before reading academic data. A required page failure errors the snapshot. |
+| `GET action=workspace` | Mode, revision, timestamp and validated workspace snapshot. Known revision is accepted for an ordinary owner. A verified Admin selected-account read uses `workspace.read`. |
+| `PUT action=workspace` | Existing expected revision and document. The revision-checked transaction applies the projection. Conflict returns the existing recovery path. |
+| Authorized publication or file read | Selected publication version and attachment permission determine access. Existing commands handle explicit learner activity and file bytes remain under the current storage authorization. |
 
 The browser already aborts obsolete reads. This checkpoint propagates cancellation to the effective-subject lookup, scoped Supabase transport, ordinary and support academic pagination, and workspace reads. The active view still receives the same DTO and error states. A single Pulse account-context resolution shares the academic promise if its name fallback and account summary both need it.
 
@@ -132,6 +144,7 @@ Each proposed projection takes validated term/resource filters as applicable. Su
 | --- | --- | --- | --- |
 | Obsolete requests continue paging | High. `AcademicContext` cancels the browser fetch, but `readAcademic` and `readWorkspace` previously lacked the request signal. | Thread cancellation through ordinary and delegated reads and stop pagination between pages. | Synthetic regression aborts first-page fetches and asserts zero subsequent pages/RPCs for both management paths. Upstream SQL cancellation timing depends on the proxy. |
 | Repeated serialization and parsing | Medium. `AcademicContext` evaluated cache parsing on every render, and `WorkspaceContext` serialized the same journal separately for each browser store. | Initialize snapshot once per session mount and serialize once per journal persistence effect. | Source operation count is zero repeat parses per rerender and one rather than two serializations per persistence effect. No measured browser CPU percentile yet. |
+| Repeated staff delivery scans | Medium. Staff course load rows previously ran the single-course filter over the same publication and schedule lists for every assignment. | Group released publications and schedules by projected course once per list. Call the same delivery calculator for each assigned syllabus. | At 91 synthetic assignments and 546 publications, the batch matched all prior summaries. Publication keys were read 637 times instead of 49,686. The result isolates computation from rendering, fetches, and selection of the assigned syllabus. |
 | Whole institutional read behind initial views | High. `academicRows` and support pages assemble complete authorized records. `readAcademic` is shared across unrelated routes. | Start the structural checkpoint with term-scoped confirmed loads on management Home and measure ordinary and delegated paths. Keep class, directory, publication and result detail independently keyed. | Pending contract tests, exact count parity, authorization and payload benchmarks. |
 | Full workspace in every view | High. `WorkspaceContext` starts a GET at identity entry. The existing conditional metadata response applies only to ordinary owner requests with a known revision. | Separate route-independent recovery metadata from teaching-editor access, preserving revisions and dirty-journal behavior. | Pending field dependency and Admin support validation. |
 | Broad Pulse reads | High. `accountContext.ts` can read an academic snapshot twice in one resolution. | Share one promise per resolution. Next use bounded authorized facts by intent. | Branches now share the request-local result. Independent prompts and selected accounts still resolve separately. |
@@ -154,9 +167,22 @@ Measure ordinary and Admin transitions separately on fresh and warm sessions. Co
 
 The ordinary owner sends the already confirmed cloud revision only on explicit Settings refresh when the workspace is clean. A matching `known` response omits the document, while a changed revision continues through the normal load and conflict checks. With the measured median hosted document the matching response avoids roughly 674 KB of uncompressed document text per refresh. This extrapolates the omitted field from stored document size rather than from captured HTTP traffic. A changed revision incurs the existing metadata lookup followed by the full read. Entry, reload, support and recovery still need a full authorized read.
 
+## Staff delivery calculation
+
+The paired synthetic run compared the prior repeated single-course calculation and the batched calculation over the same 91 assignments and 546 publications. Node 24 ran 100 samples per variant after 10 warm-ups, alternating execution order. Summaries were equal. The timings cover the calculation only.
+
+| Variant | p50 ms | p95 ms | p99 ms | Publication key reads |
+| --- | ---: | ---: | ---: | ---: |
+| Per row | 4.80 | 18.75 | 27.55 | 49,686 |
+| Grouped by course | 1.89 | 3.82 | 5.86 | 637 |
+
+The synthetic calculation p95 fell about 80%. The server response and the number of authorized records transferred do not change in this checkpoint.
+
 ## Verification ledger
 
 - Focused native run passed 12 tests across Pulse context, support authorization and workspace revision checks.
 - Capture run `2026-12-26T14-04-16-787Z-faf60b43` passed both ordinary and selected-instructor Home reload scenes. The two images were opened and reviewed.
 - Settings manual refresh browser run passed 4/4 on desktop and phone. Fresh owner reloads and delegated refreshes sent full reads. Owner manual refresh sent the confirmed revision. Capture run `2026-12-26T14-11-15-853Z-e3ac078e` passed the retained-reader and refresh scene, with all three resulting images reviewed.
+- Focused Admin browser run passed 18/18 on desktop and phone across four selected-role reloads, late same-role replies, explicit retry and rejected selected subjects. This is synthetic functional evidence. It does not establish production Switch View latency.
+- Staff delivery native regressions passed 4/4. Capture run `2026-12-26T14-17-28-932Z-8fae70bd` passed all four management scenes. Five manual and walkthrough images were reviewed.
 - Documentation and decision memory checks passed. The full native verification and browser suites were started. No production release or migration write has been performed for this checkpoint.

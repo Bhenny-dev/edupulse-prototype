@@ -264,3 +264,15 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Compatibility: Dirty draft repair, explicit backup, revision mismatch behavior and audited delegation retain the existing paths. No migration or new cache is required.
 - Verification: Desktop and phone owner/support refresh browser tests passed 4/4. The owner test confirms the matching revision request and the full read after reload. The support test checks the selected subject on every workspace read. Capture run `2026-12-26T14-11-15-853Z-e3ac078e` passed and its three images were reviewed. The linked workspace-size query measured a median document of 674,009 bytes before compression.
 - Affected files: `edupulse-app/src/context/WorkspaceContext.jsx`, `edupulse-app/tests/browser/workspace-cache.spec.ts`, Manual 27 and the performance audit, backend, workflow and decision records.
+
+### DEC-20261226-010 - Group staff delivery records by course before computing load rows
+
+- Date: 2026-12-26
+- Status: Accepted
+- Scope: Dean and Program Coordinator instructor load lists, including delegated support.
+- Decision: Index released publications and schedules once per current list model. Use the same delivery calculator for each assigned syllabus and for the independently opened course detail.
+- Reason: The list repeatedly scanned all publications and schedules for each assignment. An interleaved synthetic comparison with 91 assignments and 546 publications measured calculation p95 of 18.75 ms before and 3.82 ms after.
+- Egress: Update the load workspace guide, capture evidence, workflow register, core-flow checkpoints, audit benchmark and performance release record.
+- Compatibility: Preserve assignment matching, separate teaching copies, visibility, per-block release windows and roster counts. No API or migration changes.
+- Verification: All four delivery oversight tests passed, including batched and detail summary parity. Capture run `2026-12-26T14-17-28-932Z-8fae70bd` passed four Dean and Program Coordinator desktop/phone scenarios. Five resulting manual and walkthrough images were opened and reviewed.
+- Affected files: `edupulse-app/src/components/academic/StaffCourseLoads.jsx`, `deliveryOversight.ts`, `edupulse-app/tests/delivery-oversight.test.ts`, Manual 36, and the workflow and audit records.

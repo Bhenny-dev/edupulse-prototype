@@ -6,6 +6,7 @@ Read the root [decisions.md](../decisions.md) before any EduPulse work, then sta
 
 | Folder | Covers | Contents |
 | --- | --- | --- |
+| [26 December performance audit and checkpoints](versions/2026-12-26-performance-audit/README.md) | Scoped read cancellation, owner revision refresh, staff delivery grouping and next bounded projections | [Verification and release tracking](versions/2026-12-26-performance-audit/validation/results.md) |
 | [26 December Pulse launcher stability](versions/2026-12-26-pulse-launcher/README.md) | Consistent responsive Pulse launcher size and modal-safe placement | [Capture, verification and release status](versions/2026-12-26-pulse-launcher/validation/results.md) |
 | [23 December provider access audit](versions/2026-12-23-provider-free-access/README.md) | Current free API options, provider/model pricing hints, account-specific generation checks and Cohere trial boundaries | [Provider scan and release validation](versions/2026-12-23-provider-free-access/validation/results.md) |
 | [22 December second-pass integration](versions/2026-12-08-second-pass-audit/README.md) | Dean/Coordinator to Instructor to Student delivery, source-grounded teaching/assessment, scoped reloads and cross-role regression | [Final validation and release status](versions/2026-12-08-second-pass-audit/validation/results.md) |

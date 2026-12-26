@@ -18,6 +18,8 @@ From **Role coverage**, find **Dean** or **Program Coordinator**, choose **Open 
 3. Choose **Assign course** beside an active instructor. Select **Course to assign**, enter the schedule and load details, and select **Load course** to save. Use **Edit load** below an assigned course to change its schedule or reassign it through the existing handover flow.
 4. Choose **View course** to review the approved file, outline and teaching contents. **Delivery by block** lists the enrolled roster count, planned and released weeks, opened weeks, later openings and weeks without a class window. Each released week counts once per block. Two blocks opening the same week count as two block weeks in the dashboard row.
 
+The list and detail use the same release and block-window rules. The list groups records by the assigned course before calculating its rows, including in verified Admin support. See the [staff delivery calculation benchmark](../../backend-system/performance-audit.md#staff-delivery-calculation).
+
 | Screen | Desktop | Phone |
 | --- | --- | --- |
 | Dean Dashboard | ![Dean instructor course loads](01-dashboard.png) | ![Dean instructor course loads on a phone](mobile-01-dashboard.png) |

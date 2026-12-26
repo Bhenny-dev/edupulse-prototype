@@ -7440,6 +7440,46 @@
       "reviewedAt": "2026-12-26T14:12:40.636778+00:00",
       "captureRun": "2026-12-26T14-11-15-853Z-e3ac078e",
       "method": "Opened the current image and reviewed the selected presentation or Settings refresh and backup controls against Manual 27."
+    },
+    {
+      "path": "feature-documentation/system-manual/36-dean-activity-records/coordinator-course-delivery.png",
+      "sha256": "ef10cf3c7ee3732ccf0225a209e0186d878147d1382b928e8bddfed52ed9540f",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T14:18:37.158730+00:00",
+      "captureRun": "2026-12-26T14-17-28-932Z-8fae70bd",
+      "method": "Opened the current capture and verified staff load rows or block delivery details, controls, academic term and sample content against Manual 36."
+    },
+    {
+      "path": "feature-documentation/system-manual/36-dean-activity-records/course-delivery.png",
+      "sha256": "2ddce6693d5f4eeafa4605ba36e82f6034eb8446ca308087b38478b078250389",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T14:18:37.158730+00:00",
+      "captureRun": "2026-12-26T14-17-28-932Z-8fae70bd",
+      "method": "Opened the current capture and verified staff load rows or block delivery details, controls, academic term and sample content against Manual 36."
+    },
+    {
+      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-coordinator-course-delivery.png",
+      "sha256": "243210acb78555b3a500afcdde6a518f67c76f4ab97c25f0dc88d02d19588899",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T14:18:37.158730+00:00",
+      "captureRun": "2026-12-26T14-17-28-932Z-8fae70bd",
+      "method": "Opened the current capture and verified staff load rows or block delivery details, controls, academic term and sample content against Manual 36."
+    },
+    {
+      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-course-delivery.png",
+      "sha256": "c48be83950854a2eca1e985ed98de9c04a85a8d8935c8bcb3d335de72b2a151f",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T14:18:37.158730+00:00",
+      "captureRun": "2026-12-26T14-17-28-932Z-8fae70bd",
+      "method": "Opened the current capture and verified staff load rows or block delivery details, controls, academic term and sample content against Manual 36."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/13-associate-dean-course-delivery.png",
+      "sha256": "ef10cf3c7ee3732ccf0225a209e0186d878147d1382b928e8bddfed52ed9540f",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-26T14:18:37.158730+00:00",
+      "captureRun": "2026-12-26T14-17-28-932Z-8fae70bd",
+      "method": "Opened the current capture and verified staff load rows or block delivery details, controls, academic term and sample content against Manual 36."
     }
   ]
 }

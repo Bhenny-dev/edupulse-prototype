@@ -113,15 +113,6 @@
     {
       "role": "Program Coordinator",
       "folder": "03-dean-and-associate-dean",
-      "file": "13-associate-dean-course-delivery.png",
-      "title": "Staff course load and delivery",
-      "route": "/dashboard",
-      "ok": true,
-      "taskCapture": true
-    },
-    {
-      "role": "Program Coordinator",
-      "folder": "03-dean-and-associate-dean",
       "file": "14-associate-dean-records-tools.png",
       "title": "Staff course load and delivery",
       "route": "/records",
@@ -299,6 +290,15 @@
       "title": "“Ask Pulse about this” hover badge",
       "route": "/syllabus",
       "ok": true
+    },
+    {
+      "role": "Program Coordinator",
+      "folder": "03-dean-and-associate-dean",
+      "file": "13-associate-dean-course-delivery.png",
+      "title": "Staff course load and delivery",
+      "route": "/dashboard",
+      "ok": true,
+      "taskCapture": true
     }
   ]
 }
