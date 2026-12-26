@@ -4,7 +4,7 @@ import { planRequest } from '../src/lib/rag/plan.js'
 import { runChat } from '../server/graph.js'
 import { chatInput, type Identity } from '../server/contracts.js'
 import { accountFacts, accountQuestion, profileQuery } from '../server/domains/accountContext.js'
-import { academicRows } from '../server/domains/academic.js'
+import { academicRows, readAcademic } from '../server/domains/academic.js'
 import type { AgentDeps, Evidence } from '../src/lib/rag/types.js'
 
 const guest: Identity = { id: 'public-guest', role: 'guest', local: false }
@@ -52,6 +52,47 @@ test('academic read paginates beyond 1000 and fails rather than presenting parti
   fail=true;await assert.rejects(academicRows(client,'attempts'),/could not be loaded completely/)
 })
 
+
+test('an interrupted academic read stops paging for both ordinary and delegated management accounts', async t => {
+  const settings = { SUPABASE_URL: 'https://synthetic.invalid', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_synthetic' }
+  for (const [key, value] of Object.entries(settings)) {
+    const previous = process.env[key]
+    process.env[key] = value
+    t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous })
+  }
+  const id = '11111111-1111-4111-8111-111111111111'
+  for (const supportActor of [undefined, '22222222-2222-4222-8222-222222222222']) {
+    const controller = new AbortController()
+    const ranges: number[] = []
+    const releases: (() => void)[] = []
+    const transport = t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input))
+      const command = init?.body ? JSON.parse(String(init.body)) : null
+      if (supportActor) {
+        assert.equal(command.subject, id)
+        assert.equal(command.operation, 'academic.read.page')
+      }
+      ranges.push(Number(command?.input.offset ?? url.searchParams.get('offset') ?? 0))
+      const upstream = init?.signal
+      assert.ok(upstream)
+      return new Promise<Response>((resolve) => {
+        releases.push(() => resolve(Response.json(Array.from({ length: supportActor ? 500 : 1000 }, () => ({})))))
+      }).then(response => {
+        assert.equal(upstream.aborted, true, 'cancel reaches the database transport')
+        return response
+      })
+    })
+    const pending = readAcademic({ id, role: 'dean', local: false, token: 'synthetic', supportActor }, controller.signal)
+    const rejected = assert.rejects(pending, { name: 'AbortError' })
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.ok(releases.length > 0)
+    controller.abort()
+    releases.forEach(release => release())
+    await rejected
+    assert.ok(ranges.every(offset => offset === 0), 'no next page or secondary RPC starts')
+    transport.mock.restore()
+  }
+})
 
 test('a registered-name question reads authorized profiles before public research and never sends the profile to web search', async t => {
   const savedFetch=globalThis.fetch, savedUrl=process.env.SUPABASE_URL, savedKey=process.env.SUPABASE_PUBLISHABLE_KEY

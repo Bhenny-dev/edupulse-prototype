@@ -48,6 +48,13 @@ time and updates the task rows and the log **in the same commit** as the work.
 5. Deployment: the GitHub status of the pushed commit reports the Vercel deployment as successful and
    the live bundle contains the new screen text.
 
+## Performance checkpoint
+
+| Task | Stage | Evidence |
+| --- | --- | --- |
+| Trace authenticated startup and stop obsolete reads during account switches | Build | [Performance audit](backend-system/performance-audit.md) and ordinary/delegated cancellation regression in `tests/pulse-context.test.ts`. Full browser and release evidence pending. |
+| Replace broad Home and selected class retrieval with scoped projections | Draft | [Role and contract matrix](backend-system/performance-audit.md#proposed-demand-driven-contracts). |
+
 ### Private data
 
 The official samples in `C:\Users\Benny\OneDrive\Documents\EduPulse\` (`Class List`, `Course Load`,

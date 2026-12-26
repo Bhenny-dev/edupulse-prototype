@@ -25,9 +25,9 @@ export async function supportAction(identity: Identity, operation: string, input
   return data
 }
 /** The header selects a subject, never grants authorization. SQL rechecks the live owner and target on every operation. */
-export async function supportIdentity(actor: Identity, id: string | null): Promise<Identity> {
+export async function supportIdentity(actor: Identity, id: string | null, signal?: AbortSignal): Promise<Identity> {
   if (!id) return actor
-  const result=await resolveSupportSubject(actor,id)
+  const result=await resolveSupportSubject(actor,id,signal)
   return { ...actor, id: result.id, role: result.role, supportActor: actor.id, name: result.name, email: result.email }
 }
 /** Resolving a saved view is read-only; it does not replay an enter/leave command. */

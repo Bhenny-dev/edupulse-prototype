@@ -88,13 +88,15 @@ export async function authorizedAccountContext(identity: Identity, question: str
   if (identity.role === 'guest' || identity.local || !contextual && !name) return { evidence: [] }
   try {
     let text = '', correction: string | undefined
+    let academic: ReturnType<typeof readAcademic> | undefined
+    const loadAcademic = () => academic ??= readAcademic(identity, signal)
     if (name) {
       const found = await findStudentProfiles(identity,name,signal)
       text = found.matches.map(({person}) => `Registered student: ${person.full_name}; student number ${person.student_number}; year ${person.year_level}; department ${person.department}; program ${person.program}.`).join('\n')
       if (found.truncated) text += '\nCandidate search is limited; refine the name or student number for additional matches.'
       if (found.matches.length===1 && words(name).join(' ')!==words(String(found.matches[0]!.person.full_name)).join(' ') && !/\d/.test(name)) correction=String(found.matches[0]!.person.full_name)
       if (!text) {
-        const records=await readAcademic(identity)
+        const records=await loadAcademic()
         for (const course of records.courses) if (course.instructor_name && nameMatch(name,String(course.instructor_name),'')>=0.82) text+=`Recorded instructor: ${course.instructor_name}; course ${course.course_code}: ${course.course_title}.\n`
         for (const faculty of records.faculty||[]) {
           const fullName=String(faculty.full_name||faculty.name||faculty.faculty_name||'')
@@ -104,7 +106,7 @@ export async function authorizedAccountContext(identity: Identity, question: str
       if (!contextual && !text) return { evidence: [],warning:'No matching student or staff profile was found in the accessible records. Check the spelling or provide the exact student number.' }
     }
     if (contextual) {
-      const records = await readAcademic(identity)
+      const records = await loadAcademic()
       const assessment = identity.role==='student' && !identity.supportActor
         ? question.match(/\bmy\s+(?:assessment\s+)?(?:scores?|results?)\s+(?:for|on|in)\s+(.+)/i)?.[1] : ''
       if (assessment) {
@@ -128,7 +130,7 @@ export async function authorizedAccountContext(identity: Identity, question: str
     }
     if (identity.name && contextual) text = `The selected account is ${identity.name}.\n${text}`
     if (['instructor','admin','dean','associate_dean'].includes(identity.role) && /\b(?:syllab\w*|drafts?|outline|workspace|sections?)\b/i.test(normalized)) {
-      const workspace = await readWorkspace(identity)
+      const workspace = await readWorkspace(identity, undefined, signal)
       text += `\nThe saved workspace contains ${workspace.data?.syllabi.length || 0} syllabi and ${Object.keys(workspace.data?.content || {}).length} authored items. Saved workspace revision: ${workspace.revision}.`
       for (const syllabus of workspace.data?.syllabi.slice(0, 12) || []) text += `\nSaved syllabus: ${syllabus.courseCode} ${syllabus.courseTitle}; status ${syllabus.status}; ${syllabus.courseOutline.length} outline weeks.`
     }

@@ -870,3 +870,6 @@ Migration `20261201090000_staff_delivery_progress.sql` adds publication/block pa
 ### Concurrent public research
 
 `searchWeb` in `server/external/web.ts` starts the fixed-origin provider search and the keyless OpenAlex abstract index concurrently instead of waiting for the provider to fail or finish first. Responses are still deduplicated by URL, capped at six evidence passages, and checked against the same HTTPS domain allowlist and untrusted-content rules; a failed provider or scholarly request still degrades to the other source with the same explicit warning. No new origin, credential, migration or API contract is introduced. Regression: `tests/openrouter-free.test.ts` gates both transports and checks that the scholarly request begins before the provider finishes.
+## Performance audit
+
+The [performance audit and implementation ledger](performance-audit.md) records hosted schema evidence, current data loading dependencies and the first cancellation and browser processing changes.

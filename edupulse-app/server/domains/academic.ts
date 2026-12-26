@@ -5,24 +5,27 @@ import { supportAction } from './support.js'
 
 const orderedKeys: Record<string, string[]> = { delivery_schedules: ['course_id','block_section'], enrollments: ['course_id','student_email','block_section'], material_access: ['publication_id','student_id'], material_progress:['publication_id','student_id','source_version'], institutional_records: ['kind','record_key'] }
 /** PostgREST caps individual responses. Never present a truncated roster/attempt list as complete statistics. */
-async function collectAcademicRows(pageSize: number, readPage: (offset: number) => Promise<Record<string, unknown>[]>) {
+async function collectAcademicRows(pageSize: number, readPage: (offset: number) => Promise<Record<string, unknown>[]>, signal?: AbortSignal) {
   const rows: Record<string, unknown>[] = []
   for (let offset = 0; offset < 250000; offset += pageSize) {
+    signal?.throwIfAborted()
     const page = await readPage(offset)
+    signal?.throwIfAborted()
     rows.push(...page)
     if (page.length < pageSize) return rows
   }
   throw new ApiError(503, 'ACADEMIC_CAPACITY', 'These records exceed the current workspace capacity. Statistics were not silently truncated.')
 }
 
-export async function academicRows(client: ReturnType<typeof userDb>, table: string) {
+export async function academicRows(client: ReturnType<typeof userDb>, table: string, signal?: AbortSignal) {
   return collectAcademicRows(1000, async offset => {
     let query = client.from(`edupulse_${table}`).select('*')
     for (const key of orderedKeys[table] || ['id']) query = query.order(key)
     const { data, error } = await query.range(offset, offset + 999)
+    signal?.throwIfAborted()
     if (error || !Array.isArray(data)) throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Academic records could not be loaded completely. Retry when connected; incomplete statistics are not shown.')
     return data
-  })
+  }, signal)
 }
 
 const identifier = z.string().regex(/^[a-f0-9]{32}$/)
@@ -121,21 +124,23 @@ export const academicCommand = z.discriminatedUnion('operation', [
   z.object({operation:z.literal('class-list'),assignment:field(200).min(1),block:field(40).min(1),revision:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),mode:z.enum(['append','replace']),filename:field(255).optional(),students:z.array(z.object({StudentID:field(80).optional(),Email:field(254).optional()}).refine(row=>Boolean(row.StudentID||row.Email),'A registered student number or email is required.')).min(1).max(35)}),
   z.object({ operation: z.literal('dean'), command: deanCommand }),
 ])
-export async function readAcademic(identity: Identity) {
+export async function readAcademic(identity: Identity, signal?: AbortSignal) {
+  signal?.throwIfAborted()
   if (identity.role === 'guest') throw new ApiError(401, 'SIGN_IN_REQUIRED', 'Sign in to read academic records.')
   if (identity.local) return { mode: 'local', courses: [], enrollments: [], publications: [], attempts: [], accesses: [] }
   const managementSupport = identity.supportActor && ['dean', 'associate_dean'].includes(identity.role)
-    ? (resource: string, offset = 0) => supportAction(identity, 'academic.read.page', { role: identity.role, resource, offset })
+    ? (resource: string, offset = 0) => supportAction(identity, 'academic.read.page', { role: identity.role, resource, offset }, signal)
     : null
   if (identity.supportActor && !managementSupport) {
-    const data=await supportAction(identity, 'academic.read')
-    if(['dean','associate_dean','instructor'].includes(identity.role))data.enrollments=await academicStudentYears(userDb(identity),data.enrollments||[])
-    if (identity.role === 'instructor') data.submissionParticipation = await supportAction(identity, 'submission_participation').catch(() => undefined)
-    if (identity.role === 'student') data.submissionReceipts = await supportAction(identity, 'submission_receipts').catch(() => undefined)
+    const data=await supportAction(identity, 'academic.read', {}, signal)
+    if(['dean','associate_dean','instructor'].includes(identity.role))data.enrollments=await academicStudentYears(userDb(identity, signal),data.enrollments||[])
+    if (identity.role === 'instructor') data.submissionParticipation = await supportAction(identity, 'submission_participation', {}, signal).catch(() => undefined)
+    if (identity.role === 'student') data.submissionReceipts = await supportAction(identity, 'submission_receipts', {}, signal).catch(() => undefined)
+    signal?.throwIfAborted()
     data.serverNow=new Date().toISOString()
     return data
   }
-  const client = userDb(identity)
+  const client = userDb(identity, signal)
   const [assigned,home]=identity.role==='student'?await Promise.all([client.rpc('edupulse_student_course_loads'),client.rpc('edupulse_student_home_block')]):[null,null]
   if(assigned?.error||home?.error)throw new ApiError(503,'ACADEMIC_UNAVAILABLE','Assigned course loads could not be verified. Retry when connected.')
   const tables = ['courses', 'enrollments', ...(identity.role === 'student' ? [] : ['publications']), 'delivery_schedules', 'notices', 'academic_events', ...(['dean','associate_dean','admin','instructor'].includes(identity.role) ? ['institutional_records'] : []), ...(identity.role === 'associate_dean' ? [] : ['attempts', 'material_access','material_progress','assessment_sessions'])]
@@ -145,8 +150,8 @@ export async function readAcademic(identity: Identity) {
         const page = await managementSupport(table, offset)
         if (!Array.isArray(page)) throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Academic records could not be loaded completely. Retry when connected.')
         return page
-      })
-      : await academicRows(client, table)
+      }, signal)
+      : await academicRows(client, table, signal)
     if (['notices','academic_events'].includes(table)) data.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))
     return [table==='delivery_schedules'?'deliverySchedules':table==='material_progress'?'reading':table==='assessment_sessions'?'sessions':table === 'material_access' ? 'accesses' : table === 'academic_events' ? 'events' : table === 'institutional_records' ? 'institutional' : table, data] as const
   }))
@@ -212,6 +217,7 @@ export async function readAcademic(identity: Identity) {
   const submissions = submissionAction ? await client.rpc(submissionAction).then(result => Array.isArray(result.data) ? result.data : undefined) : undefined
   const result={ ...(identity.role === 'instructor' ? { submissionParticipation: submissions } : { submissionReceipts: submissions }), mode: 'cloud', serverNow: new Date().toISOString(), attempts: [], accesses: [], enrollments:[] as Record<string,unknown>[], faculty, homeBlock:home?.data||null,assignedCourses:assigned?.data||[], classSchedule, ...(scheduleError ? { scheduleError } : {}), ...Object.fromEntries(rows), ...(deliveryParticipation ? { deliveryParticipation } : {}), ...classroom, ...(directory ? { directory } : {}), ...(directoryError ? { directoryError } : {}) }
   if(['dean','associate_dean','instructor'].includes(identity.role))result.enrollments=await academicStudentYears(client,result.enrollments as Record<string,unknown>[])
+  signal?.throwIfAborted()
   return result
 }
 type ClassroomInput = Extract<z.infer<typeof academicCommand>, { operation: 'class-code' | 'class-join' | 'announcement' }>

@@ -3874,19 +3874,19 @@
     },
     {
       "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/10-read-only-dashboard.png",
-      "sha256": "fdb271684ebaddc2e4f66862835f3c868564a399a932c5efcefae26c559dd633",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "abc8273d43e426466ab9e370ca31103d1edac536950951a21dd9cc8177c93dbb",
+      "captureRun": "2026-12-26T14-04-16-787Z-faf60b43",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:23:10.5340157Z",
-      "method": "Opened with view_image; checked labels, layout, sample provenance, recovery controls, and consistency with the linked guide."
+      "reviewedAt": "2026-12-26T14:05:17.332925+00:00",
+      "method": "Opened the current image and checked the Home heading, account role, class or empty state, and the matching guide."
     },
     {
       "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/11-support-dashboard.png",
-      "sha256": "d9f744096519f0bfa2fe73379d0d8e3d57db4e49aeb5fc34c8139ea8bf768cf4",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "f698e6e8b55032deb0c52f37ba8f3810cb4406d58c54dac7106f870091476dd7",
+      "captureRun": "2026-12-26T14-04-16-787Z-faf60b43",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:23:10.5668044Z",
-      "method": "Opened with view_image; checked labels, layout, sample provenance, recovery controls, and consistency with the linked guide."
+      "reviewedAt": "2026-12-26T14:05:17.332925+00:00",
+      "method": "Opened the current image and checked the Home heading, account role, class or empty state, and the matching guide."
     },
     {
       "path": "feature-documentation/system-manual/37-instructor-monitoring/13-bounded-loads.png",

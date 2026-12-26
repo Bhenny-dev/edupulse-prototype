@@ -32,6 +32,8 @@ On smaller screens the account results scroll, and the filters and actions remai
 
 ## Ask about authorized account records
 
+If you select another person while a view is loading, EduPulse cancels unfinished academic and workspace reads for the previous selection. The newly selected account still goes through account verification before its records appear.
+
 Ask Pulse about courses, syllabi, rosters, released materials and saved activity. Answers use the server-authorized academic snapshot and, where relevant, the saved syllabus workspace. A failed data read is reported as unavailable rather than zero records. Source details identify live account records separately from public guidance and Internet sources.
 
 ![Pulse explains sample account records with a source citation](05-authorized-context.png)

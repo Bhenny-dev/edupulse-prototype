@@ -149,7 +149,7 @@ export async function handleRequest(request: Request): Promise<Response> {
       const subject = await supportIdentity(identity, command.id)
       return json(await supportAction(subject, command.operation))
     }
-    const effective = ['system-chat','teaching-files','practice','syllabi','academic','workspace','chat','courseware','operator','context','web-search','students','syllabus-sources'].includes(action) ? await supportIdentity(identity, request.headers.get('X-EduPulse-Subject')) : identity
+    const effective = ['system-chat','teaching-files','practice','syllabi','academic','workspace','chat','courseware','operator','context','web-search','students','syllabus-sources'].includes(action) ? await supportIdentity(identity, request.headers.get('X-EduPulse-Subject'), request.signal) : identity
     let chatBody: ReturnType<typeof chatInput.parse> | undefined
     let operatorBody: ReturnType<typeof operatorInput.parse> | undefined
     let courseBody:ReturnType<typeof courseInput.parse>|undefined
@@ -246,7 +246,7 @@ export async function handleRequest(request: Request): Promise<Response> {
     }
     if (action === 'syllabi') return json(await syllabusSharing(effective, sharingCommand.parse(await readJson(request, 5000))))
     if (action === 'academic') {
-      if (request.method === 'GET') return json(await readAcademic(effective))
+      if (request.method === 'GET') return json(await readAcademic(effective, request.signal))
       // Dean intake batches (accounts, loads, lists) are larger; an announcement (5,000 characters and up to ten
       // links) gets 32 KB; every other command keeps the 5 KB cap.
       const body = await readJson(request, 600_000) as { operation?: unknown }
@@ -260,7 +260,7 @@ export async function handleRequest(request: Request): Promise<Response> {
         const source = query.get('originalSyllabus')
         if (source !== null) return json(await openLocalSyllabus(effective, source, query.get('checksum') || ''))
         const known = query.get('known')
-        return json(await readWorkspace(effective, known !== null && /^\d{1,9}$/.test(known) ? Number(known) : undefined))
+        return json(await readWorkspace(effective, known !== null && /^\d{1,9}$/.test(known) ? Number(known) : undefined, request.signal))
       }
       if (!['instructor', 'admin', 'dean', 'associate_dean'].includes(effective.role)) throw new ApiError(403, 'FORBIDDEN', 'Sign in with an academic account to save a workspace.')
       return json(await saveWorkspace(effective, workspaceInput.parse(await readJson(request, WORKSPACE_BYTES))))

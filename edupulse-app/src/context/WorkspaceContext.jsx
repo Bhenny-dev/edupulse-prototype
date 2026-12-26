@@ -44,7 +44,12 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
   current.current = journal
   useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
   useEffect(() => {
-    try { sessionStorage.setItem(key, JSON.stringify(journal)); localStorage.setItem(key, JSON.stringify(journal)); setCacheError('') }
+    try {
+      const serialized = JSON.stringify(journal)
+      sessionStorage.setItem(key, serialized)
+      localStorage.setItem(key, serialized)
+      setCacheError('')
+    }
     catch { setCacheError('Device storage is full or unavailable. Export a backup before leaving this page.') }
   }, [key, journal])
   const load = useCallback(async (discard = false, signal, background = false) => {

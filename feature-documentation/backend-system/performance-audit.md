@@ -1,0 +1,128 @@
+# EduPulse performance audit and implementation ledger
+
+Baseline sampled on 26 December 2026 against the linked EduPulse project `xyziepdkdvvuhgkymooo`. SQL inspection used counts and catalog metadata. Application and authorization tests use synthetic fixtures.
+
+## Current relationships
+
+The diagram shows the physical foreign keys on the critical academic path, verified in the hosted catalog. Names omit the `edupulse_` prefix. Some tables have several actor foreign keys, which the labels combine. Institutional rows represent typed records with term, course, and block links encoded in keys or JSON. The dashed workspace projection edge represents processing rather than a foreign key.
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--o| WORKSPACES : owns
+    AUTH_USERS o|--o{ STUDENTS : account
+    AUTH_USERS ||--o| STAFF_PROFILES : profile
+    AUTH_USERS ||--o{ COURSES : instructor
+    AUTH_USERS o|--o{ INSTITUTIONAL_RECORDS : updated_by
+    WORKSPACES ||..o{ COURSES : projects
+    COURSES ||--o{ ENROLLMENTS : course
+    COURSES ||--o{ PUBLICATIONS : course
+    COURSES ||--o{ DELIVERY_SCHEDULES : course
+    PUBLICATIONS ||--o{ ATTEMPTS : publication
+    PUBLICATIONS ||--o{ ASSESSMENT_SESSIONS : publication
+    PUBLICATIONS ||--o{ MATERIAL_ACCESS : publication
+    PUBLICATIONS ||--o{ MATERIAL_PROGRESS : publication
+    PUBLICATIONS o|--o{ NOTICES : publication
+    AUTH_USERS ||--o{ ATTEMPTS : learner_or_instructor
+    AUTH_USERS ||--o{ NOTICES : recipient
+    AUTH_USERS ||--o{ SUPPORT_EVENTS : actor_or_subject
+    AUTH_USERS ||--o{ PULSE_THREADS : owns
+    PULSE_THREADS ||--o{ PULSE_MESSAGES : owner_and_thread
+    PULSE_THREADS ||--o{ AGENT_MEMORY : owner_and_thread
+    AUTH_USERS ||--o{ AI_DOCUMENTS : owns
+    AI_DOCUMENTS ||--o{ AI_CHUNKS : document
+```
+
+| Domain | Authority and relationship notes |
+| --- | --- |
+| Identity and institution | Supabase Auth and verified role metadata establish the actor. Staff profiles and the registered student directory supply institutional attributes. The support gateway verifies the selected subject and records delegated actions. |
+| Terms, catalog, class assignment | Typed institutional records supply management catalog, term, course loads and block definitions. Instructor-authored course projections reference the instructor. Load continuity maps old work into the reassigned class under existing handover rules. |
+| Teaching and delivery | Workspace JSON stores revisioned authoring state and retained attachment references. Course and publication rows project the approved teaching and delivery state. Delivery schedules scope release to course/block. Syllabus shares track sender and recipient. |
+| Learner records | Enrollments are the relationship between learners and courses/blocks. Attempts, sessions, access and reading rows refer to the publication and carry learner identity and applicable version. Practice sets are separate from official assessment results. Private answer keys and topic work use additional private relations. |
+| AI, files and operations | AI documents/chunks and source archives hold owner-scoped provenance; Supabase Storage retains original bytes. Provider credentials, conversation messages, memories, run and audit entries retain their own scope. The agent execution graph is separate from these relationships. |
+
+## Baseline and measurement limits
+
+| Production observation | Result |
+| --- | --- |
+| Public tables named `edupulse_%` | 29 tables, RLS enabled on all 29, about 117 MB including indexes and TOAST. The count excludes private and managed schemas. RLS enablement alone does not establish correct policies. |
+| Exact counts from selected tables | 91 courses, 546 publications, 2,988 enrollments, 8,815 attempts, 68,805 notices, 10 workspaces. Counts are global catalog diagnostics, never dashboard payloads. |
+| Allocated space | Notices 38,182,912 bytes, attempts 10,993,664, workspace 6,447,104, enrollments 5,890,048, publications 3,547,136. Several live-row estimates were zero despite exact rows, so use estimates with care. |
+| SQL statistics | `pg_stat_statements` installed in `extensions`. The initial filtered snapshot had 553 entries and 22,296 cumulative calls, totaling 3,100,834 ms. The filter covers statements mentioning the app prefix and includes maintenance and diagnostic traffic. |
+| Activity sample | Six client connections, zero lock waits and zero idle transactions at inspection time. This is a point sample. |
+| Advisor observations | The linked WARN-level inspection reported authenticated execution of existing security-definer RPCs and row-by-row policy initialization warnings, including source archives and delivery schedules. Review these in the context of the RPC and policy contracts before altering privileges or predicate evaluation. [Advisor rule for RPCs](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) and [advisor rule for policy initialization](https://supabase.com/docs/guides/database/database-linter?lint=0003_auth_rls_initplan). |
+| Missing evidence | No authenticated production browser traces or per-workflow latency distributions collected in this checkpoint. Cumulative SQL statistics cannot provide p50, p95 or p99. Cold/warm, constrained-network, API serialization, response-size and browser rendering baselines are pending. Two concurrent linked CLI diagnostics encountered temporary pooler authentication failures. Subsequent catalog inspection succeeded sequentially. |
+
+A read-only `EXPLAIN (ANALYZE, BUFFERS)` for one recipient's 50 latest visible notices returned 28 rows in 21.566 ms with 29 shared buffer hits and one read at the root. PostgreSQL used the existing recipient/time index. The query selected a representative recipient inside SQL under the diagnostic role and disclosed no identifier. This is one SQL execution, outside the authenticated RLS and API path. Use the existing index for the first bounded-notice prototype.
+
+### Local CPU benchmark
+
+Node 24 on the development laptop, 100 samples per path after 10 warm-ups, using a 1,318,325-byte synthetic JSON document. The benchmark isolates JSON work while other local checks were running. Times are milliseconds.
+
+| Operation | Before p50 / p95 / p99 | After p50 / p95 / p99 |
+| --- | --- | --- |
+| Repeat academic snapshot parse and key enumeration | 2.28 / 5.71 / 6.96 | Parse and enumeration removed from rerenders |
+| Serialize workspace journal for two stores | 15.54 / 34.45 / 74.90 | 9.90 / 35.99 / 101.35 |
+
+Journal serialization count fell from two to one. Median CPU time fell about 36% in this sample, while the tail was noisy and showed no improvement. Storage writes, initial network transfer, page readiness and production latency were outside this microbenchmark.
+
+## Request pipeline
+
+```mermaid
+flowchart LR
+    A[Auth and selected subject verification] --> B[Workspace GET]
+    A --> C[Academic GET]
+    A --> D[Actor scoped AI services]
+    B --> E[Owner workspace or audited support RPC]
+    C --> F[Authorized tables or paged support RPC]
+    F --> G[Full snapshot with auxiliary reads]
+    E --> H[Workspace journal and revision]
+    G --> I[Academic context and route selectors]
+```
+
+An ordinary Dean read starts eleven table traversals, then reads faculty, directory and participation, plus roster-year enrichment when applicable. The selected Dean uses the same eleven resources through the support gateway with a 100-row publication page and 500-row pages for other tables. Ordinary tables use 1,000-row pages. Student startup also calls assigned loads and home block, a publication RPC, classroom reads, schedule and receipts. These are source-derived request dependencies and minimums, not measured network traces. Authorization and support-subject resolution add separate calls. Large Node responses are transported with backpressure, but assembling and encoding the snapshot still happens first.
+
+The browser already aborts obsolete reads. This checkpoint propagates cancellation to the effective-subject lookup, scoped Supabase transport, ordinary and support academic pagination, and workspace reads. The active view still receives the same DTO and error states. A single Pulse account-context resolution shares the academic promise if its name fallback and account summary both need it.
+
+## Proposed demand-driven contracts
+
+```mermaid
+flowchart LR
+    A[Authorized actor and effective subject] --> B[Role and term summary]
+    A --> C[Authorized route or explicit selection]
+    C --> D[Class, block or publication detail]
+    D --> E[Cursor page and independent totals]
+    C --> F[Workspace metadata or selected draft]
+    F --> G[Revision checked authoring transaction]
+    G --> H[Changed course or block projections]
+    A --> I[Bounded Pulse intent]
+```
+
+| Entry point | Essential data | On demand |
+| --- | --- | --- |
+| Direct Admin | Operational summaries and verified role picker | Search directory pages, role history and selected-subject data |
+| Dean / Program Coordinator | Confirmed loads and exact totals for the selected term | Detail by instructor or class/block, authorized directory and delivery aggregates |
+| Instructor | Assigned load/class identifiers and display cards | Selected class plan, roster, submissions, grading and original attachment |
+| Student | Own enrollment and released overview | Selected Stream topic/material, personal scores, submitted-result review |
+| Pulse | Intent-specific facts and bounded evidence | Selected source, relevant course or assessment result |
+
+Each proposed projection takes validated term/resource filters as applicable. Summaries return exact authorized totals. Details return explicit columns and a stable cursor with a unique tie-breaker. Existing GET contracts remain the compatibility path until ordinary and delegated callers have parity. Use the verified support gateway and the same effective role/RLS predicates. Keep existing IDs and use offering-to-assignment and offering-to-enrollment relationships for traversal. Treat a future stable offering key and normalized assignment history as proposals pending lineage and handover validation.
+
+## Findings and checkpoints
+
+| Finding | Evidence and severity | Implemented or next | Verification and remaining risk |
+| --- | --- | --- | --- |
+| Obsolete requests continue paging | High. `AcademicContext` cancels the browser fetch, but `readAcademic` and `readWorkspace` previously lacked the request signal. | Thread cancellation through ordinary and delegated reads and stop pagination between pages. | Synthetic regression aborts first-page fetches and asserts zero subsequent pages/RPCs for both management paths. Upstream SQL cancellation timing depends on the proxy. |
+| Repeated serialization and parsing | Medium. `AcademicContext` evaluated cache parsing on every render, and `WorkspaceContext` serialized the same journal separately for each browser store. | Initialize snapshot once per session mount and serialize once per journal persistence effect. | Source operation count is zero repeat parses per rerender and one rather than two serializations per persistence effect. No measured browser CPU percentile yet. |
+| Whole institutional read behind initial views | High. `academicRows` and support pages assemble complete authorized records. `readAcademic` is shared across unrelated routes. | Start the structural checkpoint with term-scoped confirmed loads on management Home and measure ordinary and delegated paths. Keep class, directory, publication and result detail independently keyed. | Pending contract tests, exact count parity, authorization and payload benchmarks. |
+| Full workspace in every view | High. `WorkspaceContext` starts a GET at identity entry. The existing conditional metadata response applies only to ordinary owner requests with a known revision. | Separate route-independent recovery metadata from teaching-editor access, preserving revisions and dirty-journal behavior. | Pending field dependency and Admin support validation. |
+| Broad Pulse reads | High. `accountContext.ts` can read an academic snapshot twice in one resolution. | Share one promise per resolution. Next use bounded authorized facts by intent. | Branches now share the request-local result. Independent prompts and selected accounts still resolve separately. |
+| Projection write amplification | Investigation. Workspace trigger migrations `20261125111555`, `20261125112525`, `20261125122500` and `20261125123200` implement bounded scopes, deduplication, materialization and a save budget. `20261128102811` provides paged support. | Compare representative save and rollover plans before narrowing updates. Preserve atomic writes and handover lineage. | No trigger SQL changed. Costs for changed versus unchanged writes remain unmeasured. |
+| Indexing and migration | Investigation. Scan counters and relation sizes establish candidates but do not prove a missing index. | Inspect existing definitions, advisor results and plans under representative predicates before proposing additions. Validate with local migrations and a clean linked dry run at release. | No schema changes in this checkpoint. |
+
+Measure ordinary and Admin transitions separately on fresh and warm sessions. Collect selection-to-navigation, selection-to-first data, completion, normalized request and cancellation counts, encoded bytes, handler/database timing and browser parse/render spans. Establish sample counts before reporting p95 or p99. Evaluate the proposed 30% latency and 50% payload targets on the same workload before and after scoped projections ship. Use synthetic identities and realistic data volumes for repeatable comparisons. Record production results separately.
+
+## Verification ledger
+
+- Focused native run passed 12 tests across Pulse context, support authorization and workspace revision checks.
+- Capture run `2026-12-26T14-04-16-787Z-faf60b43` passed both ordinary and selected-instructor Home reload scenes. The two images were opened and reviewed.
+- Documentation and decision memory checks passed. The full native verification and browser suites were started. No production release or migration write has been performed for this checkpoint.

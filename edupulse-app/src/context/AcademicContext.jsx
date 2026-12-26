@@ -31,9 +31,11 @@ function AcademicSession({ children, user,authLoading }) {
   const timing = useRef({ invalidation: 0 })
   const [refreshAvailable,setRefreshAvailable]=useState(false)
   const seenRevision = useRef(null)
-  const cachedData = enabled ? readAcademicCache(cacheKey) : null
-  const [snapshot, setSnapshot] = useState({ cacheKey, role, data: cachedData || EMPTY_ACADEMIC, loaded: Boolean(cachedData) })
-  const [loading, setLoading] = useState(enabled && !cachedData), [error, setError] = useState('')
+  const [snapshot, setSnapshot] = useState(() => {
+    const cachedData = enabled ? readAcademicCache(cacheKey) : null
+    return { cacheKey, role, data: cachedData || EMPTY_ACADEMIC, loaded: Boolean(cachedData) }
+  })
+  const [loading, setLoading] = useState(enabled && !snapshot.loaded), [error, setError] = useState('')
   const [online, setOnline] = useState(navigator.onLine !== false)
   useEffect(() => { alive.current = true; return () => { alive.current = false; request.current?.controller.abort() } }, [])
 

@@ -41,7 +41,8 @@ export type WorkspaceSnapshot = { revision: number; data: WorkspaceData | null; 
 type Row = Omit<WorkspaceSnapshot, 'mode'>
 const mode = () => config().database === 'local' ? 'local' as const : 'cloud' as const
 
-export async function readWorkspace(identity: Identity, known?: number): Promise<WorkspaceSnapshot> {
+export async function readWorkspace(identity: Identity, known?: number, signal?: AbortSignal): Promise<WorkspaceSnapshot> {
+  signal?.throwIfAborted()
   if (identity.role === 'guest') return { revision: 0, data: null, updated_at: null, mode: 'preview' }
   // A background check names the revision it already holds. Only the revision column is read then,
   // so an unchanged workspace costs neither the document's transfer nor reading it from disk.
@@ -50,20 +51,22 @@ export async function readWorkspace(identity: Identity, known?: number): Promise
     let head: { revision: number | string; updated_at: string | null } | undefined
     if (config().database === 'local') head = (await (await localDb()).query<Row>('SELECT revision, updated_at FROM ep_workspaces WHERE owner_id=$1', [identity.id])).rows[0]
     else {
-      const { data, error } = await userDb(identity).from('edupulse_workspaces').select('revision,updated_at').maybeSingle()
+      const { data, error } = await userDb(identity, signal).from('edupulse_workspaces').select('revision,updated_at').maybeSingle()
       if (error) throw new ApiError(503, 'WORKSPACE_UNAVAILABLE', 'Your saved workspace could not be loaded. Local edits have been preserved.')
       head = data || undefined
     }
+    signal?.throwIfAborted()
     if (Number(head?.revision || 0) === known) return { revision: known, data: null, updated_at: head?.updated_at || null, mode: mode(), unchanged: true }
   }
   let row: Row | undefined
   if (config().database === 'local') {
     row = (await (await localDb()).query<Row>('SELECT revision, data, updated_at FROM ep_workspaces WHERE owner_id=$1', [identity.id])).rows[0]
   } else {
-    const { data, error } = identity.supportActor ? { data: await supportAction(identity, 'workspace.read'), error: null } : await userDb(identity).from('edupulse_workspaces').select('revision,data,updated_at').maybeSingle()
+    const { data, error } = identity.supportActor ? { data: await supportAction(identity, 'workspace.read', {}, signal), error: null } : await userDb(identity, signal).from('edupulse_workspaces').select('revision,data,updated_at').maybeSingle()
     if (error) throw new ApiError(503, 'WORKSPACE_UNAVAILABLE', 'Your saved workspace could not be loaded. Local edits have been preserved.')
     row = data || undefined
   }
+  signal?.throwIfAborted()
   const parsed = row ? workspaceData.safeParse(row.data) : null
   if (parsed && !parsed.success) throw new ApiError(503, 'WORKSPACE_INVALID', 'The saved workspace needs repair. Your pending local edits are preserved; export a backup before continuing.')
   return { revision: Number(row?.revision || 0), data: parsed?.success ? parsed.data : null, updated_at: row?.updated_at || null, mode: mode() }

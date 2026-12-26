@@ -73,12 +73,21 @@ export async function closeLocalDb() {
   await database.close()
 }
 
-export function userDb(identity: Identity) {
+export function userDb(identity: Identity, signal?: AbortSignal) {
   const c = config()
   if (!c.supabaseUrl || !c.supabaseKey) throw new ApiError(503, 'DATABASE_UNAVAILABLE', 'Supabase is not configured on the server.')
   return createClient(c.supabaseUrl, c.supabaseKey, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: identity.token ? { Authorization: `Bearer ${identity.token}` } : {}, fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.any([AbortSignal.timeout(15000), ...(init?.signal ? [init.signal] : [])]) }) },
+    global: {
+      headers: identity.token ? { Authorization: `Bearer ${identity.token}` } : {},
+      fetch: (url, init) => {
+        signal?.throwIfAborted()
+        const signals = [AbortSignal.timeout(15000)]
+        if (signal) signals.push(signal)
+        if (init?.signal) signals.push(init.signal)
+        return fetch(url, { ...init, signal: AbortSignal.any(signals) })
+      },
+    },
   })
 }
 
