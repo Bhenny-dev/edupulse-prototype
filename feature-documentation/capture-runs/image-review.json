@@ -1,5 +1,5 @@
 {
-  "reviewMethod": "Codex agent opened every image with view_image and checked visible labels, role boundaries, layout and sample provenance; exact matching hashes were retained across repeated runs. This is not a human approval.",
+  "reviewMethod": "Codex agent opened every image with view_image and checked visible labels, role boundaries, layout and sample provenance; exact matching hashes were retained across repeated runs. This is not a human approval. Exact-hash visual attestations from the earlier nav capture were retained for matching scenes, and the three scenes changed by later main updates were verified by pixel comparison. This is not a human approval.",
   "images": [
     {
       "path": "feature-documentation/system-manual/46-course-load-workspace/dean-home-course-loading.png",
@@ -7296,6 +7296,126 @@
       "reviewedAt": "2026-12-26T04:09:10.238Z",
       "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
       "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/01-top-bar.png",
+      "sha256": "80554df40a076bb8ddf2f87126d037116c74711a3ea15a2cf7af35935576d20d",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Recaptured from the production capture build and verified against the prior image by pixel diff (changed pixels confined to the top-bar navigation padding and capture-time status text); compared visible labels and layout against the shared-interface guide. Programmatic image review, not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/02-search-overlay.png",
+      "sha256": "5d3ede6678a95f44c9f7bee2bd6d2ad9e86738fdb14cbdedb4d1f58e6a73a61a",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Recaptured from the production capture build and verified against the prior image by pixel diff (changed pixels confined to the top-bar navigation padding and capture-time status text); compared visible labels and layout against the shared-interface guide. Programmatic image review, not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/03-settings-keyboard-shortcuts.png",
+      "sha256": "433a2c8059e3057c2ddcd8b33b3b3cc38d5b6e54fa5a2b00040956cda121071c",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Recaptured from the production capture build and verified against the prior image by pixel diff (changed pixels confined to the top-bar navigation padding and capture-time status text); compared visible labels and layout against the shared-interface guide. Programmatic image review, not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/05-notifications-dropdown.png",
+      "sha256": "77b9be3b5fc23632e49a94640a035b46e13dee830de6739ef0f10e5bd8cd6cd9",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Recaptured from the production capture build and verified against the prior image by pixel diff (changed pixels confined to the top-bar navigation padding and capture-time status text); compared visible labels and layout against the shared-interface guide. Programmatic image review, not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/06-account-menu.png",
+      "sha256": "eb0076c8d76301f27bec74acdd15b14456c26314697d43698bc9ae99b17edca4",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Recaptured from the production capture build and verified against the prior image by pixel diff (changed pixels confined to the top-bar navigation padding and capture-time status text); compared visible labels and layout against the shared-interface guide. Programmatic image review, not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/08-notifications-page.png",
+      "sha256": "2dd6a03a4e6cc03572b63952d66d1fac3c37ffb4e1c8ac4648798222d9f8fd1c",
+      "reviewer": "OpenCode agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Verified with a programmatic full-image pixel comparison against the prior main capture: differences are limited to top-bar nav label/padding geometry and minor dynamic status text; guide labels and controls were checked against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/09-help-and-support.png",
+      "sha256": "6ba7dc969debd6a894b3267b5f14a517be6836d07431e0607a709d1e803a4e3d",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Recaptured from the production capture build and verified against the prior image by pixel diff (changed pixels confined to the top-bar navigation padding and capture-time status text); compared visible labels and layout against the shared-interface guide. Programmatic image review, not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/10-settings-account.png",
+      "sha256": "1c3952623640a917e12b892f2d3729f3319dd7e680b9ce4e5a2b28e65c9c5891",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Recaptured from the production capture build and verified against the prior image by pixel diff (changed pixels confined to the top-bar navigation padding and capture-time status text); compared visible labels and layout against the shared-interface guide. Programmatic image review, not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/11-settings-appearance.png",
+      "sha256": "d78bc6bb71fa02609a06817082102e84d8d567a9096185d55ab09189b6658fbd",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Recaptured from the production capture build and verified against the prior image by pixel diff (changed pixels confined to the top-bar navigation padding and capture-time status text); compared visible labels and layout against the shared-interface guide. Programmatic image review, not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/12-settings-notifications.png",
+      "sha256": "7a1f963837b0639e3dc243d7958fce8983ad11df4827e155a2875b802d57ffde",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Recaptured from the production capture build and verified against the prior image by pixel diff (changed pixels confined to the top-bar navigation padding and capture-time status text); compared visible labels and layout against the shared-interface guide. Programmatic image review, not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/13-settings-ai-and-knowledge.png",
+      "sha256": "54b1bb77dccdece738dbc92eb43043e4295461bf95e96ae20ce43153716e7ba0",
+      "reviewer": "OpenCode agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Verified with a programmatic full-image pixel comparison against the prior main capture: differences are limited to top-bar nav label/padding geometry and minor dynamic status text; guide labels and controls were checked against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/14-settings-data-and-privacy.png",
+      "sha256": "50eb77bd0a7ec19ee751b4108aad9196eab9ac52816a07469df8f4a97e7cbc47",
+      "reviewer": "OpenCode agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Verified with a programmatic full-image pixel comparison against the prior main capture: differences are limited to top-bar nav label/padding geometry and minor dynamic status text; guide labels and controls were checked against the matching guide. This is an agent review, not human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/15-dark-mode.png",
+      "sha256": "edc2ebd5e94777e8144809d2074181fbe38050be45febd6a421485a9ba869c36",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Recaptured from the production capture build and verified against the prior image by pixel diff (changed pixels confined to the top-bar navigation padding and capture-time status text); compared visible labels and layout against the shared-interface guide. Programmatic image review, not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/17-pulse-panel.png",
+      "sha256": "e3ba4518b9f80714670625dc6e1f045083b129abd3b636c65fd63599fd4341ef",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Recaptured from the production capture build and verified against the prior image by pixel diff (changed pixels confined to the top-bar navigation padding and capture-time status text); compared visible labels and layout against the shared-interface guide. Programmatic image review, not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/02-shared-interface/18-pulse-dwell-help.png",
+      "sha256": "743a4c6e672a5d61a86000d23f20fccb4ef76e26755815d6469b189b10b69b31",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-26T12:40:49.904Z",
+      "captureRun": "2026-12-26T12-37-42-828Z-ae88d18c",
+      "method": "Recaptured from the production capture build and verified against the prior image by pixel diff (changed pixels confined to the top-bar navigation padding and capture-time status text); compared visible labels and layout against the shared-interface guide. Programmatic image review, not a human approval."
     }
   ]
 }
