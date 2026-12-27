@@ -1,5 +1,11 @@
 # Vercel configuration
 
+## Pulse mascot bottom-right placement release — 27 December 2026
+
+Pushed `main` commit `c02b2fdf0b9e5728ca5c41c97fd6ff84b6546bbb` was deployed from the repository-pinned remote-main archive. Vercel deployment `dpl_BPjoTiWQT4DPgkf5NY6NumnE8Gd8` is **Ready** for production, carries `githubCommitSha=c02b2fdf0b9e5728ca5c41c97fd6ff84b6546bbb` / `githubCommitRef=main`, and executed in Singapore (`sin1`, confirmed by `X-Vercel-Id`). The canonical alias `edupulse-prototype.vercel.app` and project alias `edupulse-prototype-bhennys-projects.vercel.app` were assigned. Both the canonical landing page and `/api/ai?action=health` returned HTTP 200; anonymous health reports version `0.4.0`, `provider: none`, and `ready: false`.
+
+The linked migration dry-run from a clean detached worktree at the same commit reported the remote database up to date. No migration was pending or applied. Full local test evidence is recorded in [DEC-20261227-007](../../decisions.md#dec-20261227-007---restore-the-pulse-mascot-to-its-bottom-right-home-after-collisions-clear).
+
 ## Pulse launcher modal-stability release — 26 December 2026
 
 Pushed `main` commit `048817b637d130c71971f4e6355183f67735cf87` was deployed from the repository-pinned remote-main archive. Vercel deployment `dpl_4cGzNakvEtPoFDMnZbHdQU2B9rxt` is **Ready** for production and carries that commit. The canonical alias `edupulse-prototype.vercel.app` and project alias `edupulse-prototype-bhennys-projects.vercel.app` were assigned. Both the canonical landing page and `/api/ai?action=health` returned HTTP 200; anonymous health reports version `0.4.0`, `provider: none`, and `ready: false`.
