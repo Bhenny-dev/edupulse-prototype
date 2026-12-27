@@ -56,7 +56,7 @@ The settings below come from the repository (`edupulse-app/vercel.json`, `.verce
 | --- | --- |
 | Function | `api/ai.ts` (the single API endpoint) on Fluid Compute, Node.js runtime |
 | `maxDuration` | 120 s (the API itself stops AI work at 110 s and returns a clear timeout message) |
-| Function region | `sin1` (Singapore), configured in `vercel.json` to match the linked Supabase project's `ap-southeast-1` region. Verify the function region on the Ready deployment. |
+| Function region | `sin1` (Singapore), configured in `vercel.json` to match the linked Supabase project's `ap-southeast-1` region. The remote-main archive command passes the reviewed value to Vercel explicitly. Verify the function region on the Ready deployment. |
 | `includeFiles` | No model weights or ONNX runtime are packaged. |
 
 ## Routing and headers

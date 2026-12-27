@@ -34,15 +34,19 @@ export function main(args=process.argv.slice(2)){
  run('git',['fetch','origin','main'])
  const sha=run('git',['rev-parse','refs/remotes/origin/main']).trim()
  if(!/^[a-f0-9]{40}$/.test(sha))throw Error('Remote main did not resolve to a full commit SHA.')
- if(args.includes('--check')){console.log(JSON.stringify({accessVerified:true,scope:target.scope,project:target.project,commit:sha}));return}
+ const config=JSON.parse(run('git',['show',`${sha}:edupulse-app/vercel.json`]))
+ const regions=config.functions?.['api/ai.ts']?.regions??config.regions
+ if(!Array.isArray(regions)||regions.length!==1||regions[0]!=='sin1')throw Error('Reviewed EduPulse API configuration must specify Singapore (sin1).')
+ const [region]=regions
+ if(args.includes('--check')){console.log(JSON.stringify({accessVerified:true,scope:target.scope,project:target.project,commit:sha,region}));return}
  const folder=join(privateDir,sha+'-'+Date.now()),source=join(folder,'source');mkdirSync(source,{recursive:true})
  const archive=join(folder,'source.tar');archiveCommit(repo,sha,archive,source)
  mkdirSync(join(source,'.vercel'),{recursive:true});writeFileSync(join(source,'.vercel','project.json'),JSON.stringify(link))
  let output
- try{output=vc(['deploy','--cwd',source,'--prod','--yes','--no-wait','--meta','githubCommitSha='+sha,'--meta','githubCommitRef=main'])}catch(error){writeFileSync(join(folder,'deployment-error.log'),error instanceof Error?error.message:String(error));throw Error('Vercel did not confirm a deployment. Private diagnostics: '+folder)}
+ try{output=vc(['deploy','--cwd',source,'--prod','--yes','--no-wait','--regions',region,'--meta','githubCommitSha='+sha,'--meta','githubCommitRef=main'])}catch(error){writeFileSync(join(folder,'deployment-error.log'),error instanceof Error?error.message:String(error));throw Error('Vercel did not confirm a deployment. Private diagnostics: '+folder)}
  writeFileSync(join(folder,'deployment-output.log'),output)
  const url=output.match(/https:\/\/[^\s]+\.vercel\.app/)?.[0]
- const receipt={triggered:true,scope:target.scope,project:target.project,commit:sha,url:url||null,status:'Inspect Vercel for build completion; triggered is not Ready.'}
+ const receipt={triggered:true,scope:target.scope,project:target.project,commit:sha,region,url:url||null,status:'Inspect Vercel for build completion; triggered is not Ready.'}
  writeFileSync(join(privateDir,'latest.json'),JSON.stringify(receipt,null,2));console.log(JSON.stringify(receipt,null,2))
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{main()}catch(error){console.error(error instanceof Error?error.message:String(error));process.exitCode=1}}

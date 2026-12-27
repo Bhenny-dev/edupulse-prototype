@@ -324,3 +324,11 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Reason: The Students tab had the same card label and count. A diagnostic confirmed the assessment heading was still absent after the existing readiness assertion, so the test could click the roster card during navigation.
 - Egress: Update the monitoring regression and release evidence. Application behavior and screenshots are unaffected by this test synchronization.
 - Verification: The corrected regression passed on desktop and phone. The six other failures from the full 1,010-case run passed on rerun without changes. The release evidence retains both runs and their limits.
+
+### DEC-20261227-005 - Pass the reviewed API region to the archive deployment command
+
+- Date: 2026-12-27
+- Status: Accepted under DEC-20261227-002.
+- Decision: Read the region from the exact remote-main commit and pass it explicitly to the scoped Vercel CLI upload. Reject a candidate that omits the intended region.
+- Reason: The first Ready performance deployment returned HTTP 200 on both public routes but Vercel listed `iad1` for the API even though the nested application config specifies `sin1`.
+- Egress: Update the release runbook and deployment evidence. Browser behavior and screenshots are unaffected.

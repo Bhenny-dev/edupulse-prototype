@@ -14,4 +14,6 @@
 - The browser release run exposed an uncaught storage-access error from the external YouTube iframe. The desktop and phone regression now serves an isolated provider fixture and passed both targeted cases. The release suite must cover the revised fixture.
 - The full suite at `09710d3f` covered the revised fixture and finished with 988 passes, 15 configured skips, and seven failures. Six passed unchanged in the focused rerun. The remaining monitoring test could click a shared summary card before the scores tab had become active. The revised test checks the selected tab, retains the original scroll assertion, and passed on desktop and phone. Application runtime and deployment configuration are identical to those exercised by the full suite.
 
-The [performance audit](../../../backend-system/performance-audit.md) describes the measured scope and limitations. Full suite evidence and production verification are pending. These checkpoints have no schema migration.
+The production deployment for `02ae5848`, `dpl_Cr9yEc2PXu3PTBb7hn4Wibgz8K4L`, reached Ready and served the canonical Home and health endpoints with HTTP 200. Vercel still reported `iad1` for the API. The archive deployment command now forwards `sin1` explicitly from the reviewed commit. The final deployment region must be confirmed separately.
+
+The [performance audit](../../../backend-system/performance-audit.md) describes the measured scope and limitations. These checkpoints have no schema migration.
