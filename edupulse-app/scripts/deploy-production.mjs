@@ -1,5 +1,6 @@
 // Shared Claude/Codex deployment entry point. Never uploads the working tree.
-import {execFileSync} from 'node:child_process'
+import {execFileSync,spawn} from 'node:child_process'
+import {pipeline} from 'node:stream/promises'
 import {mkdirSync,writeFileSync,existsSync} from 'node:fs'
 import {dirname,resolve,join} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
@@ -11,14 +12,27 @@ export function validateTarget(project,remote){
  if(project.rootDirectory!=='edupulse-app')throw Error('Unexpected build root; deployment refused.')
  return {projectId:project.id,orgId:project.accountId,projectName:project.name}
 }
-/** @param {string} repo @param {string} sha @param {string} archive @param {string} source */
-export function archiveCommit(repo,sha,archive,source){
- if(!/^[a-f0-9]{40}$/.test(sha))throw Error('A full immutable commit is required.')
- mkdirSync(source,{recursive:true})
- execFileSync('git',['archive','--format=tar','--output='+archive,sha],{cwd:repo,stdio:'pipe'})
- execFileSync('tar',['-xf',archive,'-C',source],{cwd:repo,stdio:'pipe'})
+/** @param {import('node:child_process').ChildProcess} child @param {string} name */
+function checkExit(child, name) {
+ return new Promise((resolve, reject) => {
+  child.once('error', reject)
+  child.once('close', (code, signal) => {
+   if (code === 0) resolve(undefined)
+   else reject(new Error(name + ' failed with ' + (signal || 'exit code ' + code)))
+  })
+ })
 }
-export function main(args=process.argv.slice(2)){
+/** @param {string} repo @param {string} sha @param {string} source */
+export async function archiveCommit(repo, sha, source) {
+ if (!/^[a-f0-9]{40}$/.test(sha)) throw Error('A full immutable commit is required.')
+ mkdirSync(source, {recursive:true})
+ const git = spawn('git', ['archive', '--format=tar', sha], {cwd:repo, stdio:['ignore', 'pipe', 'inherit']})
+ const tar = spawn('tar', ['-xf', '-', '-C', source], {cwd:repo, stdio:['pipe', 'ignore', 'inherit']})
+ // Require a complete archive and successful extraction before starting an upload.
+ const results = await Promise.allSettled([checkExit(git, 'git archive'), checkExit(tar, 'tar'), pipeline(git.stdout, tar.stdin)])
+ for (const result of results) if (result.status === 'rejected') throw result.reason
+}
+export async function main(args=process.argv.slice(2)){
  if(args.some(arg=>arg!=='--check'))throw Error('Only --check is supported. Default deploys remote main to EduPulse production.')
  const app=resolve(dirname(fileURLToPath(import.meta.url)),'..'),repo=resolve(app,'..'),privateDir=join(app,'.data','deployment-control'),auth=join(app,'.data','vercel-auth')
  mkdirSync(privateDir,{recursive:true})
@@ -40,7 +54,7 @@ export function main(args=process.argv.slice(2)){
  const [region]=regions
  if(args.includes('--check')){console.log(JSON.stringify({accessVerified:true,scope:target.scope,project:target.project,commit:sha,region}));return}
  const folder=join(privateDir,sha+'-'+Date.now()),source=join(folder,'source');mkdirSync(source,{recursive:true})
- const archive=join(folder,'source.tar');archiveCommit(repo,sha,archive,source)
+ await archiveCommit(repo,sha,source)
  mkdirSync(join(source,'.vercel'),{recursive:true});writeFileSync(join(source,'.vercel','project.json'),JSON.stringify(link))
  let output
  try{output=vc(['deploy','--cwd',source,'--prod','--yes','--no-wait','--regions',region,'--meta','githubCommitSha='+sha,'--meta','githubCommitRef=main'])}catch(error){writeFileSync(join(folder,'deployment-error.log'),error instanceof Error?error.message:String(error));throw Error('Vercel did not confirm a deployment. Private diagnostics: '+folder)}
@@ -49,4 +63,4 @@ export function main(args=process.argv.slice(2)){
  const receipt={triggered:true,scope:target.scope,project:target.project,commit:sha,region,url:url||null,status:'Inspect Vercel for build completion; triggered is not Ready.'}
  writeFileSync(join(privateDir,'latest.json'),JSON.stringify(receipt,null,2));console.log(JSON.stringify(receipt,null,2))
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{main()}catch(error){console.error(error instanceof Error?error.message:String(error));process.exitCode=1}}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{await main()}catch(error){console.error(error instanceof Error?error.message:String(error));process.exitCode=1}}

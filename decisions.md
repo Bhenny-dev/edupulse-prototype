@@ -448,3 +448,11 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Decision: Track the workspace revision on each pending and completed academic read. A workspace response confirming the same revision reuses that read within its original authenticated account, role and projection. A newer revision still triggers an authorized reread.
 - Downstream effects: The initial authorized GET and workspace request still run independently. Explicit refresh, retry, confirmed-write readback, obsolete request cancellation and selected-account isolation use the existing rules. This follows ADR-006.
 - Verification: The workspace-cache browser fixture holds workspace responses and counts completed academic GETs at unchanged and changed revisions in ordinary and verified Admin instructor views. All four desktop and mobile cases passed. Unchanged revision confirmation used one academic response and a changed revision used two, with no workspace write or replayed support action. The UI and its captures do not change.
+
+### DEC-20261228-003 - Stream the reviewed production archive into staging
+
+- Decision: Pipe the immutable remote main archive into the private staging extractor and require both processes to complete before deployment.
+- Downstream effects: Removes the intermediate tar file while preserving the reviewed SHA, target checks, regional configuration, project-local authentication and Ready verification. No application or database changes.
+- Verification: Both deployment-control tests passed on Windows. Streaming candidate 144835c0 to a byte counter measured 195,399,680 bytes. The production deployment command was not invoked.
+
+The candidate branch remains separate from production. GitHub Actions refused to start the release checks. Keep the existing gates and see the performance audit for the local rerun status.

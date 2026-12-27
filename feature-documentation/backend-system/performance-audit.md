@@ -282,3 +282,11 @@ The client reuses an academic read already started or completed in the same acco
 ### Native verification disk usage
 
 The native runner starts one process per test file and gives each process its own temporary directory. It removes that directory when the process exits, including after failed assertions. This bounds accumulated temporary database and document files during `npm run verify`. Release archives and browser captures still require separate disk space.
+
+### Production archive staging
+
+The current candidate produced 195,399,680 archive bytes when streamed to a byte counter. The release script streams that data directly into the staging extractor, eliminating one approximately 195 MB intermediate file for a source tree of this size. The deployment-control tests verify exact-commit content, private-file exclusion and failure before deployment when the commit tree cannot be read. This check exercised local archive handling only.
+
+### Integrated release gate
+
+GitHub Actions run 52142823254 received candidate 144835c0 but reported that the account is locked due to a billing issue. No verification step started. The local concurrent attempt stopped after two native suites ran out of process memory and Playwright timed out in instructor marking. The focused marking rerun passed on desktop and mobile, and the full native gate was restarted serially. The production database and deployment did not change in this checkpoint.

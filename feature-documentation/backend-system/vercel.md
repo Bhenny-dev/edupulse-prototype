@@ -200,6 +200,8 @@ Use an isolated, ignored CLI sign-in from `edupulse-app`: `vercel login --global
 
 After pushing reviewed work to main, both agents run `npm run deploy:production -- --check`, then `npm run deploy:production`. The command checks the EduPulse project/build root and remote, fetches remote main and archives that exact commit into ignored private storage. Only that archive is uploaded, with the transferred project's own settings and production environment; unfinished working-tree edits and private account files are excluded. It creates no new project and changes no billing or environment variables.
 
+The deploy command streams the archive of the reviewed remote main commit directly into its private staging directory. It starts the upload only after Git and the archive extractor both finish successfully. Allow space for the extracted staging tree and Vercel CLI scratch files.
+
 The command reports a deployment URL and SHA and stores a private receipt in `.data/deployment-control/latest.json`. A successful trigger is not a successful build: inspect Vercel for Ready and the canonical production alias before reporting live. If access fails, complete the project-local sign-in; do not generate empty commits or deploy from the old team. Automatic Git deployment still requires a working Vercel GitHub integration on the destination account.
 
 Verified transfer diagnosis: the destination project has no Git link. `vercel git connect` for Bhenny-dev/edupulse-prototype returns that the connected GitHub identity needs admin/write access. Direct source deployment does not require widening repository access. Keep this explicit; do not claim automatic push deployment is repaired until the Vercel Git integration is successfully reconnected.
