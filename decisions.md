@@ -385,6 +385,7 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Reason: The full browser rerun at `89d4b6b` recorded a click with the Privacy heading still visible. The legal page reveal animates the clickable clip independently of the layout box.
 - Egress: Test-only change. Preserve the legal route, reveal, and settled interface.
 - Verification: The foreground-tab regression passed on desktop and phone. The prior full run was stopped after its recorded failure and is not release evidence.
+- Follow-up: Both no-WebGL cases rendered the flat landing page successfully, then failed on an unrelated HTTP 401 from the sign-in settings probe. The browser fixture now supplies the supported provider settings response, while the test still rejects every unexpected console error.
 
 ### DEC-20261227-011 - Revalidate clean saved workspaces by revision
 

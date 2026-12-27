@@ -692,6 +692,9 @@ test('the speed dial appears once the hero is reached and reaches every room and
 
 test('without WebGL the page keeps its flat emblem and the opening still works', async ({ page }) => {
   test.setTimeout(90_000)
+  await page.route('https://*.supabase.co/auth/v1/settings', route => route.fulfill({
+    json: { external: { google: true } }
+  }))
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
