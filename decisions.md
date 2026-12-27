@@ -332,3 +332,4 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Decision: Read the region from the exact remote-main commit and pass it explicitly to the scoped Vercel CLI upload. Reject a candidate that omits the intended region.
 - Reason: The first Ready performance deployment returned HTTP 200 on both public routes but Vercel listed `iad1` for the API even though the nested application config specifies `sin1`.
 - Egress: Update the release runbook and deployment evidence. Browser behavior and screenshots are unaffected.
+- Verification: Deployment control tests passed. The canonical production alias points to Ready deployment `dpl_46PD2u4xM4aGJWiPxoYbgQfm1tiL` at `05ba1a4b`. Vercel and the public health response both confirmed `sin1` execution. Home and health returned HTTP 200. The reviewed linked Supabase dry run reported no pending migrations.
