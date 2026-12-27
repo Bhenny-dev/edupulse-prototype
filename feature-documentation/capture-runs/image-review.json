@@ -7538,6 +7538,14 @@
       "reviewedAt": "2026-12-27T16:56:14.372Z",
       "captureRun": "2026-12-27T16-52-40-356Z-a15ff360",
       "method": "Opened with view_image. Checked the selected term, role header, course row, progress totals and readable table."
+    },
+    {
+      "path": "feature-documentation/system-manual/55-class-code-invitations/dark-popover.png",
+      "sha256": "64ae503d66660c39ba4f4e550d2c6617f250172d3d5ab20e93fd99681bec191e",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-27T17:33:28.302Z",
+      "captureRun": "2026-12-27T17-32-23-800Z-14ffce77",
+      "method": "Opened with view_image. Confirmed the delegated instructor header, dark dialog, class and block, readable invitation QR, copy controls and absence of the temporary theme toast."
     }
   ]
 }

@@ -456,3 +456,9 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Verification: Both deployment-control tests passed on Windows. Streaming candidate 144835c0 to a byte counter measured 195,399,680 bytes. The production deployment command was not invoked.
 
 The candidate branch remains separate from production. GitHub Actions refused to start the release checks. Keep the existing gates and see the performance audit for the local rerun status.
+
+### DEC-20261228-004 - Wait for the authorized class before exercising theme changes
+
+- Decision: The QR browser and capture cases confirm the authorized Class Code on the legacy route before using the Appearance settings helper.
+- Downstream effects: Exercises return to the authorized class after opening Appearance and still verifies decoding, clipboard and reload without academic writes. This follows the preserved class-code and view-restoration decisions.
+- Verification: The serial release browser run stopped because the dark delegated case returned to Home instead of the class. All ten focused desktop and mobile cases passed. The dark-mode capture passed and its reviewed image contains the correct class, block and readable QR.

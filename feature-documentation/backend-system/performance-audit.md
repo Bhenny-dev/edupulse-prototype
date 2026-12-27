@@ -290,3 +290,7 @@ The current candidate produced 195,399,680 archive bytes when streamed to a byte
 ### Integrated release gate
 
 GitHub Actions run 52142823254 received candidate 144835c0 but reported that the account is locked due to a billing issue. No verification step started. The local concurrent attempt stopped after two native suites ran out of process memory and Playwright timed out in instructor marking. The focused marking rerun passed on desktop and mobile, and the full native gate was restarted serially. The production database and deployment did not change in this checkpoint.
+
+The production alias resolved to Ready commit c02b2fdf in sin1. A read-only probe of its anonymous health endpoint received HTTP 200 and 908 decoded bytes in 20 consecutive requests. The first request took 2,230.1 ms. The next 19 had a 101.6 ms median and a 146.6 ms empirical p95. Both edge and execution region headers reported Singapore. One first request cannot determine cold-start latency. These numbers describe the anonymous endpoint and do not establish authenticated dashboard or Switch View performance.
+
+The serial native run of the application candidate passed all 133 test files, Vite build and deployment validation. The first serial browser run passed 74 cases and encountered the dark delegated QR setup failure. The test navigated away from the legacy class route before its authorized stream was ready. The corrected test waits for Class Code before visiting Appearance, then checks the active dark theme and all original QR and restoration assertions.

@@ -9,8 +9,13 @@ for (const dark of [false,true]) for (const support of [false,true]) test(`compa
  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async(text:string)=>{(window as any).__copied=text}},configurable:true}))
  const fixture=await classroomSupportUI(page,support)
  await page.goto('/#/dashboard?course=IT%20201&tab=announcements')
- if(dark) await setAppearanceTheme(page, true)
  const card=page.getByRole('region',{name:'Class Code',exact:true})
+ // Wait for the legacy announcement route to finish opening the authorized class.
+ await expect(card).toContainText('P4Q8RST')
+ if(dark) {
+  await setAppearanceTheme(page, true)
+  await expect(page.locator('html')).toHaveClass(/dark-mode/)
+ }
  await expect(card.getByRole('heading')).toHaveText('Class Code')
  await expect(card.getByRole('button')).toHaveCount(1)
  await expect(card.locator('p')).toHaveCount(0)

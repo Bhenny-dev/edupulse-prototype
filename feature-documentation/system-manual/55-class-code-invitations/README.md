@@ -20,6 +20,8 @@ Reload restores the popover only after the current account, support subject, cou
 
 ![Dark popover retains a readable black-and-white QR code](dark-popover.png)
 
+The dark Admin support example shows the invitation for block BSIT-2A. The code and link remain readable and the QR uses a white background.
+
 ![Compact class-code card on a phone](phone-card.png)
 
 ![Class code, QR and link fit the phone popover](phone-popover.png)
