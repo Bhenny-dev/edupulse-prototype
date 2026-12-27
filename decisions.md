@@ -285,3 +285,12 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Decision: Separate local production-build transition measurements from hosted SQL timing. Preserve current revision invalidation and index definitions pending representative authorized comparisons.
 - Verification: The four-role transition probe measured six calls through readiness for Dean, Program Coordinator and Student, and seven for Instructor. The linked diagnostic plan matched 27 course loads and filtered 132 other rows, with one execution at 131.785 ms.
 - Egress: Update the performance audit and verification record. No application interface, workflow, or schema changed.
+
+### DEC-20261227-001 - Verify the existing database relationships and remote release candidate
+
+- Date: 2026-12-27
+- Status: Evidence recorded under ADR-006. Existing decisions remain applicable.
+- Scope: Hosted catalog relationships and migration verification for remote main `eb9ef51e`.
+- Decision: Document physical foreign keys separately from logical workspace, term, roster and handover associations. Preserve the existing schema pending evidence from authorized workflow benchmarks.
+- Verification: Linked catalog inspection verified foreign-key nullability and uniqueness across the 29 public and 20 private relations. An aggregate sample sized a publication list at 140,683 bytes versus 1,030,849 for its complete row JSON, before transport compression. The documented production preflight passed. The dry run from a clean detached checkout reported no pending migrations. GitHub's billing lock prevented its verification job from starting. Local browser verification resumed with a persisted log.
+- Egress: Expand the audit diagrams and record release-gate evidence. No application interface, workflow, or schema changed.

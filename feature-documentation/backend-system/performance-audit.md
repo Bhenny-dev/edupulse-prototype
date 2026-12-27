@@ -4,19 +4,21 @@ Baseline sampled on 26 December 2026 against the linked EduPulse project `xyziep
 
 ## Current relationships
 
-The diagram shows the physical foreign keys on the critical academic path, verified in the hosted catalog. Names omit the `edupulse_` prefix. Some tables have several actor foreign keys, which the labels combine. Institutional rows represent typed records with term, course, and block links encoded in keys or JSON. The dashed workspace projection edge represents processing rather than a foreign key.
+The diagrams show the hosted application catalog, grouped by workflow. Public table names omit the `edupulse_` prefix. Some tables have several account foreign keys. The diagrams show the primary relationship and label additional account references where relevant. Institutional rows represent typed records with term, course, and block links encoded in keys or JSON. The dashed workspace projection edge represents processing rather than a foreign key.
 
 ```mermaid
 erDiagram
     AUTH_USERS ||--o| WORKSPACES : owns
-    AUTH_USERS o|--o{ STUDENTS : account
+    AUTH_USERS ||--o| STUDENTS : account
     AUTH_USERS ||--o| STAFF_PROFILES : profile
     AUTH_USERS ||--o{ COURSES : instructor
-    AUTH_USERS o|--o{ INSTITUTIONAL_RECORDS : updated_by
+    AUTH_USERS ||--o{ INSTITUTIONAL_RECORDS : updated_by
     WORKSPACES ||..o{ COURSES : projects
     COURSES ||--o{ ENROLLMENTS : course
     COURSES ||--o{ PUBLICATIONS : course
     COURSES ||--o{ DELIVERY_SCHEDULES : course
+    AUTH_USERS ||--o{ ENROLLMENTS : instructor
+    PUBLICATIONS ||--o| ASSESSMENT_KEYS : private_key
     PUBLICATIONS ||--o{ ATTEMPTS : publication
     PUBLICATIONS ||--o{ ASSESSMENT_SESSIONS : publication
     PUBLICATIONS ||--o{ MATERIAL_ACCESS : publication
@@ -25,12 +27,51 @@ erDiagram
     AUTH_USERS ||--o{ ATTEMPTS : learner_or_instructor
     AUTH_USERS ||--o{ NOTICES : recipient
     AUTH_USERS ||--o{ SUPPORT_EVENTS : actor_or_subject
+```
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--o{ CLASS_CODES : instructor
+    CLASS_CODES ||--o{ CLASS_JOINS : code
+    AUTH_USERS ||--o{ CLASS_JOINS : student
+    AUTH_USERS ||--o{ CLASS_ANNOUNCEMENTS : instructor
+    AUTH_USERS ||--o{ COURSE_LOAD_IMPORT_RECEIPTS : actor
+    AUTH_USERS ||--o{ TEACHING_HANDOVER_BUNDLES : source_owner_and_creator
+    TEACHING_HANDOVER_BUNDLES ||--o{ TEACHING_LOAD_CONTINUITY : bundle
+    AUTH_USERS ||--o{ TEACHING_HANDOVER_COPIES : recipient_and_creator
+    AUTH_USERS ||--o{ TEACHING_HANDOVER_FILES : owner
+    AUTH_USERS ||--o{ SYLLABUS_SHARES : sender_and_recipient
+    AUTH_USERS ||--o{ LOCAL_SYLLABUS_LINKS : owner
+    LOCAL_SYLLABUS_FILES ||--o{ LOCAL_SYLLABUS_LINKS : checksum
+    PUBLICATIONS ||--o{ PIPELINE_ACTIVITY_GRANTS : publication
+    PUBLICATIONS ||--o{ TOPIC_COMMENTS : publication
+    TOPIC_COMMENTS o|--o{ TOPIC_COMMENTS : reply_to
+    PUBLICATIONS ||--o{ TOPIC_SUBMISSIONS : publication
+    COURSES ||--o{ PRACTICE_SETS : course
+    PUBLICATIONS ||--o{ PRACTICE_SETS : source_publication
+    PRACTICE_SETS ||--o| PRACTICE_KEYS : private_key
+    PRACTICE_SETS ||--o{ PRACTICE_ATTEMPTS : set
+```
+
+```mermaid
+erDiagram
     AUTH_USERS ||--o{ PULSE_THREADS : owns
     PULSE_THREADS ||--o{ PULSE_MESSAGES : owner_and_thread
     PULSE_THREADS ||--o{ AGENT_MEMORY : owner_and_thread
+    PULSE_MESSAGES o|--o{ PULSE_MEMORIES : source_message_and_owner
+    AUTH_USERS ||--o| PULSE_PREFERENCES : owner
     AUTH_USERS ||--o{ AI_DOCUMENTS : owns
     AI_DOCUMENTS ||--o{ AI_CHUNKS : document
+    AUTH_USERS ||--o{ SOURCE_ARCHIVES : owner
+    AUTH_USERS ||--o{ PROVIDER_CONNECTIONS : owner
+    AUTH_USERS ||--o{ AGENT_RUNS : actor
+    AUTH_USERS ||--o{ AUDIT_EVENTS : actor
+    AUTH_USERS ||--o{ ACADEMIC_EVENTS : actor
+    AUTH_USERS ||--o{ POPULATION_BATCHES : actor
+    AUTH_USERS ||--o| REQUEST_LEASES : owner
 ```
+
+Private tables `class_load_writes`, `roster_projection_context` and `teaching_handover_writes` have no foreign keys. Handover copies and files reference accounts. Other continuity associations are checked in application and function contracts. The enrollments table references an instructor and course. Learner linkage follows the roster and enrollment predicates and has no direct student-account foreign key in this table. Published assessments, sessions, material access, progress, pipeline grants and practice records use explicit account references where shown in the hosted catalog.
 
 | Domain | Authority and relationship notes |
 | --- | --- |
@@ -45,6 +86,7 @@ erDiagram
 | Production observation | Result |
 | --- | --- |
 | Public tables named `edupulse_%` | 29 tables, RLS enabled on all 29, about 117 MB including indexes and TOAST. The count excludes private and managed schemas. RLS enablement alone does not establish correct policies. |
+| Private tables | 20 tables in `edupulse_private`, all with RLS enabled. Catalog foreign-key nullability and single-reference uniqueness were checked separately for the diagrams. |
 | Exact counts from selected tables | 91 courses, 546 publications, 2,988 enrollments, 8,815 attempts, 68,805 notices, 10 workspaces. Counts are global catalog diagnostics, never dashboard payloads. |
 | Allocated space | Notices 38,182,912 bytes, attempts 10,993,664, workspace 6,447,104, enrollments 5,890,048, publications 3,547,136. Several live-row estimates were zero despite exact rows, so use estimates with care. |
 | Workspace document size | Hosted JSON text across ten workspaces measured 51 bytes minimum, 674,009 bytes median, and 2,012,015 bytes maximum. These are document sizes before HTTP compression or response framing. |
@@ -59,6 +101,8 @@ A read-only `EXPLAIN (ANALYZE, BUFFERS)` for one recipient's 50 latest visible n
 Index inspection counted five notice indexes, four each on publications, attempts and enrollments, three on institutional records and one on workspaces. The sample included zero-scan indexes on several relations. This counter does not distinguish integrity constraints, idle query patterns and reset history, so index changes require the affected query plans and invariants.
 
 A linked read-only plan for the exact confirmed course-load count in first semester AY 2026–2027 used `edupulse_load_owner_course_block`, matched 27 rows and removed 132 through the JSON term predicates. The query recorded 364 shared buffer hits and two reads, with 13.627 ms planning and 131.785 ms execution. This is one diagnostic-role execution. Use the production distribution and authorized query variants to compare an existing-index baseline before adding an index.
+
+An aggregate-only comparison on the 546 hosted publications found 1,030,849 bytes of complete row JSON, including 767,013 bytes of content. A sample list of ID, course, instructor, week, type, title and active status totaled 140,683 bytes, about 86% smaller for this collection. This is a projection sizing sample with no rows exported. A release contract must add the fields its consumers need for visibility and version checks, and then measure authorized API responses and compressed transfer separately.
 
 ### Local CPU benchmark
 
@@ -198,6 +242,8 @@ A locally served production build ran one initial and one repeated switch per ro
 | Student | 548 / 521 | 602 / 551 | 6 / 6 | 1,839 / 732 |
 
 The six calls were support lookup, verified support enter, conversations, academic records, workspace, and provider health. Instructor issued a second academic read. `AcademicContext` invalidates an in-flight projection when the workspace revision settles. Trace the revision sequence and distinguish initial confirmation from a successful mutation before changing that behavior. The development probe saw additional requests during Strict Mode effect remounts, so it should not be used as the production-build request baseline.
+
+The conversation list starts when `usePulseArchive` mounts, even when the Pulse panel is closed. `AIContext` clears health state and starts a fresh health read on academic role change. These are separate from the minimum dashboard and support-enter authorization. Before moving them to first use, test an already-open or restored Pulse panel, unsaved message archival when the panel closes, retained Admin threads on return, Settings provider authorization callbacks and refreshed health when provider settings change. Health and conversation responses must resolve for the correct principal and delegated scope.
 
 ## Verification ledger
 
