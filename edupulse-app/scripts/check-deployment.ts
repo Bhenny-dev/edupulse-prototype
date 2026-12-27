@@ -30,6 +30,7 @@ try {
 }
 
 const config = JSON.parse(await readFile('vercel.json', 'utf8'))
+assert.deepEqual(config.functions['api/ai.ts'].regions ?? config.regions, ['sin1'], 'EduPulse API must run in the linked Supabase region')
 assert(config.functions['api/ai.ts'].maxDuration >= 120)
 assert(!JSON.stringify(config).includes('onnxruntime') && !JSON.stringify(config).includes('models/**'), 'Production must not package local inference models')
 const pkg = JSON.parse(await readFile('package.json', 'utf8'))

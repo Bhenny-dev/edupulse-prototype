@@ -1,6 +1,7 @@
 {
   "buildCommand": "npm run build && npm run deployment:check",
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
   "functions": {
     "api/ai.ts": {
       "maxDuration": 120

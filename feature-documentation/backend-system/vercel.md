@@ -46,7 +46,7 @@ The settings below come from the repository (`edupulse-app/vercel.json`, `.verce
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Build command | `npm run verify` | Vercel runs docs, lint, typecheck, unit and integration tests, production build and deployment checks. The build does not download or package model weights. |
+| Build command | `npm run build && npm run deployment:check` | Vercel builds the static and serverless assets and runs the deployment checks. Local and GitHub verification run the broader test gates. |
 | Output | `dist/` (Vite) | Static app with PDF.js assets for selectable-text extraction and original-file previews. No OCR worker, OCR model, ONNX runtime or inference weights are bundled. |
 | Ignored on upload | `.data`, `.env.local`, `node_modules`, `test-results`, `supabase/.temp`, `models/` | Local databases, secrets and legacy model files never leave the machine. The application build does not fetch models. |
 
@@ -56,6 +56,7 @@ The settings below come from the repository (`edupulse-app/vercel.json`, `.verce
 | --- | --- |
 | Function | `api/ai.ts` (the single API endpoint) on Fluid Compute, Node.js runtime |
 | `maxDuration` | 120 s (the API itself stops AI work at 110 s and returns a clear timeout message) |
+| Function region | `sin1` (Singapore), configured in `vercel.json` to match the linked Supabase project's `ap-southeast-1` region. Verify the function region on the Ready deployment. |
 | `includeFiles` | No model weights or ONNX runtime are packaged. |
 
 ## Routing and headers

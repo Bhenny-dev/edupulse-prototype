@@ -294,3 +294,14 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Decision: Document physical foreign keys separately from logical workspace, term, roster and handover associations. Preserve the existing schema pending evidence from authorized workflow benchmarks.
 - Verification: Linked catalog inspection verified foreign-key nullability and uniqueness across the 29 public and 20 private relations. An aggregate sample sized a publication list at 140,683 bytes versus 1,030,849 for its complete row JSON, before transport compression. The documented production preflight passed. The dry run from a clean detached checkout reported no pending migrations. GitHub's billing lock prevented its verification job from starting. Local browser verification resumed with a persisted log.
 - Egress: Expand the audit diagrams and record release-gate evidence. No application interface, workflow, or schema changed.
+
+### DEC-20261227-002 - Run the Vercel API in the linked Supabase region
+
+- Date: 2026-12-27
+- Status: Accepted under ADR-006.
+- Scope: Node API deployment region.
+- Decision: Set one Vercel region, `sin1`, in the checked-in application configuration and verify it in the deployment check. The current Ready API runs at `iad1` and the linked database is at `ap-southeast-1`.
+- Reason: Authentication, database reads and Storage calls cross regions in the previous deployment. Align the Node function with the institutional data path.
+- Compatibility: The API build, credentials, database migrations and application behavior retain their existing contracts. Production probes and deployment inspection will verify the region after release.
+- Verification: The added Singapore configuration assertion and existing deployment checks passed locally. The release record captures a separate ten-request public probe against the previous deployment.
+- Egress: Update the Vercel runbook and performance audit. No UI or capture changes are required for the deployment region.
