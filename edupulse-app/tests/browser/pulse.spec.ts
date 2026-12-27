@@ -146,6 +146,34 @@ test('the dock clears controls after layout changes and its launcher still opens
   await expect(page.getByRole('dialog', { name: 'Pulse', exact: true })).toBeVisible()
 })
 
+test('the dock returns to the bottom-right home slot after a collision clears', async ({ page }) => {
+  const mobile = test.info().project.name === 'mobile'
+  const home = mobile ? { right: 10, bottom: 12, size: 48 } : { right: 24, bottom: 20, size: 80 }
+  const mascot = page.getByRole('button', { name: 'Open Pulse assistant' })
+  const homeGaps = () => mascot.evaluate(element => {
+    const rect = element.getBoundingClientRect()
+    return { right: Math.round(document.documentElement.clientWidth - rect.right), bottom: Math.round(document.documentElement.clientHeight - rect.bottom), size: Math.round(rect.width) }
+  })
+  await expect.poll(homeGaps).toEqual(home)
+  await page.evaluate(offset => {
+    const button = document.createElement('button')
+    button.id = 'pulse-placement-obstacle'
+    button.textContent = 'Temporary bottom-right control'
+    Object.assign(button.style, { position: 'fixed', right: `${offset.right}px`, bottom: `${offset.bottom}px`, width: `${offset.size + 10}px`, height: `${offset.size + 10}px`, zIndex: '1100' })
+    document.body.appendChild(button)
+  }, home)
+  await expect.poll(() => page.evaluate(() => {
+    const dock = document.querySelector('[data-pulse-ui="mascot"]')?.getBoundingClientRect()
+    const obstacle = document.getElementById('pulse-placement-obstacle')?.getBoundingClientRect()
+    return Boolean(dock && obstacle && (obstacle.right <= dock.left || obstacle.left >= dock.right || obstacle.bottom <= dock.top || obstacle.top >= dock.bottom))
+  })).toBe(true)
+  await page.evaluate(() => document.getElementById('pulse-placement-obstacle')?.remove())
+  await expect.poll(homeGaps).toEqual(home)
+  if (mobile) await mascot.tap()
+  else await mascot.click()
+  await expect(page.getByRole('dialog', { name: 'Pulse', exact: true })).toBeVisible()
+})
+
 test('touch drag opens focused guidance on a form control', async ({ page }) => {
   test.skip(test.info().project.name !== 'mobile')
   const control = page.getByRole('combobox', { name: 'Course', exact: true })
