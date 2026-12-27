@@ -30,6 +30,11 @@ function transport(t:TestContext) {
     assert.equal(url.pathname,'/rest/v1/rpc/edupulse_support_action','no business, audit, provider, or conversation writes are requested')
     assert.equal(init?.method,'POST','PostgREST RPC transport uses POST even for the read-only subject operation')
     const body=JSON.parse(String(init?.body));calls.push({path:url.pathname,body})
+    if(body.operation==='academic.management.home'){
+      assert.equal(body.subject,subjectId)
+      assert.deepEqual(body.input,{term:'2026-2027|1st Semester'})
+      return Response.json({institutional:[],courses:[],enrollments:[],publications:[],deliverySchedules:[],termChoices:[]})
+    }
     if(body.operation==='academic.read.page'){
       assert.equal(body.subject,subjectId)
       assert.equal(body.input.role,state.targetRole)
@@ -49,6 +54,25 @@ function transport(t:TestContext) {
   const get=(id=subjectId,headers:Record<string,string>={})=>handleRequest(new Request(`http://localhost/api/ai?action=support&subject=${encodeURIComponent(id)}&operation=enter&role=admin`,{headers:{authorization:'Bearer synthetic-owner-token','X-EduPulse-Subject':otherSubject,...headers}}))
   return {state,calls,get}
 }
+
+test('delegated management Home uses its selected term projection and rejects a non-management subject', async t=>{
+  const {state,calls}=transport(t)
+  const read=()=>handleRequest(new Request('http://localhost/api/ai?action=academic',{
+    headers:{authorization:'Bearer synthetic-owner-token','X-EduPulse-Subject':subjectId,'X-EduPulse-Management-Term':'2026-2027|1st Semester'},
+  }))
+  for(const role of ['dean','associate_dean']){
+    state.targetRole=role
+    calls.length=0
+    const response=await read()
+    assert.equal(response.status,200)
+    assert.equal(response.headers.get('cache-control'),'no-store')
+    const reads=calls.flatMap(call=>call.body?[call.body]:[]) as {operation:string;input:{resource?:string}}[]
+    assert.deepEqual(new Set(reads.map(call=>call.operation)), new Set(['subject','academic.management.home','academic.read.page']))
+    assert.deepEqual(new Set(reads.filter(call=>call.operation==='academic.read.page').map(call=>call.input.resource)), new Set(['directory','notices']))
+  }
+  state.targetRole='student'
+  assert.equal((await read()).status,403)
+})
 
 test('GET support subject is repeatable, read-only and reauthenticates the actor on every request',async t=>{
   const {state,calls,get}=transport(t)

@@ -11,6 +11,8 @@ The sample Dean menu shows **Add instructor**, **View syllabus and contents**, l
 
 On **Home**, **Course loading** shows **Upload course load (Excel)** above the summary cards, search and loaded-course table. The summary counts confirmed courses, instructor loads, block sections and rostered students. Before the first confirmed import, the table is empty. The reviewed Excel upload can add a course from its printed code and title when the course is not already recorded, then save the course and instructor assignment together. The table shows it after the server confirms the import. For catalog filters and other catalog controls, open **Course**.
 
+Switch **Academic term** to load that term's course assignments and linked class lists. The loading state stays visible until the selected term is ready. The same scoped read applies when a System Admin opens a verified Dean or Program Coordinator view.
+
 For a Program Coordinator, opening **Course loading** goes to the shared **Records** workspace. Use the header's **File Import** and **Student directory** links to open the supported import and directory pages.
 
 ![Dean Home course loading with Excel upload](dean-home-course-loading.png)

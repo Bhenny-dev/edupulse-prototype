@@ -24,6 +24,10 @@ time and updates the task rows and the log **in the same commit** as the work.
 | Tested | The release gate passes on the exact commit | gate run |
 | Ready | Pushed to `main`, migration applied to production, deployment live | commit, migration, deploy check |
 
+| Current checkpoint | Scope | Evidence | Stage |
+| --- | --- | --- | --- |
+| Management Home term projection | Read one term for Dean, Program Coordinator, and verified Admin support. Preserve legacy roster and catalog relationships, Excel review and read-only history. | `tests/management-home.test.ts`, `tests/browser/dean-records.spec.ts`, and the shared management support scene. Production verification pending. | Build |
+
 1. One goal at a time. A goal is Ready only when every task in it is Ready; then push, migrate and
    start the next goal.
 2. Keep what works. Read the feature's manual, walkthrough and ADRs before changing it

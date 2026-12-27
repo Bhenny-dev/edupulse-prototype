@@ -147,9 +147,10 @@ export function useNotifications(role) {
     const look = { blue: 'info', orange: 'warning', red: 'error' }
     pendingReminders(data, recordsNow(data)).forEach(reminder => add(reminder.key, reminder.kind === 'assessment' ? `Unanswered assessment: ${reminder.title}` : `Not opened: ${reminder.title}`, reminder.kind === 'assessment' ? 'missing_assessment' : 'unopened_material', look[reminder.state], reminder.when || 'Current records', courseItemPath(reminder.id)))
   } else if (['dean', 'associate_dean', 'instructor'].includes(role)) {
-    data.courses.forEach(course => {
+    const noticeCourses = data.managementAlerts || data.courses
+    noticeCourses.forEach(course => {
       if (!course.active) add(`syllabus:${course.id}`, `${course.course_code}: no active syllabus in the shared records`, 'syllabus_status', 'warning')
-      else if (!data.publications.some(item => item.active && item.course_id === course.id)) add(`delivery:${course.id}`, `${course.course_code}: no published courseware`, 'delivery_gap', 'warning')
+      else if (!(course.hasPublication ?? data.publications.some(item => item.active && item.course_id === course.id))) add(`delivery:${course.id}`, `${course.course_code}: no published courseware`, 'delivery_gap', 'warning')
     })
     if (role === 'instructor') Object.entries(workspace.content).filter(([, item]) => item.status === 'draft').forEach(([id, item]) => add(`draft:${id}`, `Courseware draft awaiting review: ${item.content.title}`, 'courseware'))
   }

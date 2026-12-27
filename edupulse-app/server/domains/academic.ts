@@ -124,6 +124,49 @@ export const academicCommand = z.discriminatedUnion('operation', [
   z.object({operation:z.literal('class-list'),assignment:field(200).min(1),block:field(40).min(1),revision:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),mode:z.enum(['append','replace']),filename:field(255).optional(),students:z.array(z.object({StudentID:field(80).optional(),Email:field(254).optional()}).refine(row=>Boolean(row.StudentID||row.Email),'A registered student number or email is required.')).min(1).max(35)}),
   z.object({ operation: z.literal('dean'), command: deanCommand }),
 ])
+export async function readManagementHome(identity: Identity, term: string, signal?: AbortSignal) {
+  signal?.throwIfAborted()
+  if (!['dean', 'associate_dean'].includes(identity.role)) throw new ApiError(403, 'FORBIDDEN', 'Select a current academic management account.')
+  if (!['all', 'unspecified'].includes(term) && !/^20\d{2}-20\d{2}\|(1st Semester|2nd Semester|Summer)$/.test(term)) {
+    throw new ApiError(400, 'INVALID_TERM', 'Select an academic term.')
+  }
+  if (identity.local) return { mode: 'local', institutional: [], courses: [], enrollments: [], publications: [], deliverySchedules: [], termChoices: [], notices: [] }
+  const client = userDb(identity, signal)
+  const unavailable = 'Course loads for this academic term could not be verified. Retry when connected.'
+  const directoryError = 'Instructor and student accounts could not be loaded. Retry when connected.'
+  const delegated = identity.supportActor
+    ? (resource: string, offset = 0) => supportAction(identity, 'academic.read.page', { role: identity.role, resource, offset }, signal)
+    : null
+  const [home, notices, directory] = await Promise.all([
+    delegated
+      ? supportAction(identity, 'academic.management.home', { term }, signal)
+      : client.rpc('edupulse_management_home', { selected_term: term }).then(({ data, error }) => {
+        if (error) throw new ApiError(error.code === '42501' ? 403 : 503, 'ACADEMIC_UNAVAILABLE', unavailable)
+        return data
+      }),
+    delegated
+      ? collectAcademicRows(500, async offset => {
+        const rows = await delegated('notices', offset)
+        if (!Array.isArray(rows)) throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', unavailable)
+        return rows
+      }, signal)
+      : academicRows(client, 'notices', signal),
+    delegated
+      ? delegated('directory').catch(error => {
+        if (error instanceof ApiError && error.status === 403) throw error
+        return null
+      })
+      : client.rpc('edupulse_dean_command', { command: { action: 'directory' } }).then(({ data, error }) => error ? null : data),
+  ])
+  signal?.throwIfAborted()
+  if (!home || !['institutional', 'courses', 'enrollments', 'publications', 'deliverySchedules', 'termChoices'].every(key => Array.isArray(home[key]))) {
+    throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', unavailable)
+  }
+  notices.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+  return { ...home, mode: 'cloud', serverNow: new Date().toISOString(), notices, attempts: [], accesses: [],
+    ...(directory ? { directory } : { directoryError }) }
+}
+
 export async function readAcademic(identity: Identity, signal?: AbortSignal) {
   signal?.throwIfAborted()
   if (identity.role === 'guest') throw new ApiError(401, 'SIGN_IN_REQUIRED', 'Sign in to read academic records.')

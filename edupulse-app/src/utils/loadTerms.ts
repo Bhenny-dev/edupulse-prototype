@@ -8,12 +8,16 @@ export function loadTerm(year:string,semester:string){
  const canonical=/^(?:1|first)/i.test(semester)?'1st Semester':/^(?:2|second)/i.test(semester)?'2nd Semester':/summer/i.test(semester)?'Summer':semester
  return year&&canonical?termKey(year,canonical):'unspecified'
 }
-export function loadTermOptions(data:AcademicData){
+export function loadTermOptions(data:AcademicData & {termChoices?:string[]}){
  const options=new Map([[CURRENT_LOAD_TERM,'Current · 1st Semester · AY 2026–2027'],['2026-2027|2nd Semester','Next · 2nd Semester · AY 2026–2027'],['2025-2026|2nd Semester','Previous · 2nd Semester · AY 2025–2026']])
  for(const course of [...data.courses,...(data.assignedCourses||[])]){const key=loadTerm(course.academic_year||'',course.semester||'');if(key!=='unspecified'&&!options.has(key))options.set(key,`${course.semester} · AY ${course.academic_year}`)}
  for(const row of data.institutional||[])if(row.kind==='loads'||row.kind==='course_terms'){
   const key=loadTerm(row.data.AcademicYear||'',row.data.Semester||'')
   if(!options.has(key))options.set(key,key==='unspecified'?'Term not recorded':`${row.data.Semester} · AY ${row.data.AcademicYear}`)
+ }
+ for(const term of data.termChoices||[])if(validLoadTerm(term)&&term!=='all'&&!options.has(term)){
+  const [year,semester]=term.split('|')
+  options.set(term,term==='unspecified'?'Term not recorded':`${semester} · AY ${year}`)
  }
  return [...options]
 }

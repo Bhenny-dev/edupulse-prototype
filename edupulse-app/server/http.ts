@@ -27,7 +27,7 @@ import { researchCourse, searchWeb } from './external/web.js'
 import { agentRunRow, failedRunRow, recordAgentRun } from './agentRuns.js'
 import { AGENT_ORDER, agentReport } from '../src/lib/rag/registry.js'
 import { canGenerateCourseware } from '../src/lib/access.js'
-import { academicCommand, executeAcademic, readAcademic } from './domains/academic.js'
+import { academicCommand, executeAcademic, readAcademic, readManagementHome } from './domains/academic.js'
 import { readStudents } from './domains/students.js'
 import { changeLease } from './requestLimits.js'
 import { providerOAuth, providerOAuthInput } from './domains/providerOAuth.js'
@@ -246,7 +246,12 @@ export async function handleRequest(request: Request): Promise<Response> {
     }
     if (action === 'syllabi') return json(await syllabusSharing(effective, sharingCommand.parse(await readJson(request, 5000))))
     if (action === 'academic') {
-      if (request.method === 'GET') return json(await readAcademic(effective, request.signal))
+      if (request.method === 'GET') {
+        const managementTerm = request.headers.get('x-edupulse-management-term')
+        return json(managementTerm === null
+          ? await readAcademic(effective, request.signal)
+          : await readManagementHome(effective, managementTerm, request.signal))
+      }
       // Dean intake batches (accounts, loads, lists) are larger; an announcement (5,000 characters and up to ten
       // links) gets 32 KB; every other command keeps the 5 KB cap.
       const body = await readJson(request, 600_000) as { operation?: unknown }

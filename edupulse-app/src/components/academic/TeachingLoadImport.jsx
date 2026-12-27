@@ -57,9 +57,10 @@ export default function TeachingLoadImport({file,initialOpen=false,openSignal=0,
  useEffect(()=>{
   if(!open||!manage)return
   const controller=new AbortController();setLoading(true);setError('');setData(null);setDraft({});setEdits({});setReviewed(false);setReceipt(null)
-  void aiRequest('academic','GET',undefined,controller.signal).then(result=>{if(!controller.signal.aborted){if(!result.directory)throw new Error(result.directoryError||'Instructor accounts could not be verified.');setData(recordsForLoadTerm(result,term))}}).catch(failure=>{if(!controller.signal.aborted)setError(failure.message)}).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
+  const options = user?.role === 'admin' ? {} : { headers: { 'X-EduPulse-Management-Term': term } }
+  void aiRequest('academic','GET',undefined,controller.signal,options).then(result=>{if(!controller.signal.aborted){if(!result.directory)throw new Error(result.directoryError||'Instructor accounts could not be verified.');setData(recordsForLoadTerm(result,term))}}).catch(failure=>{if(!controller.signal.aborted)setError(failure.message)}).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
   return ()=>controller.abort()
- },[open,manage,user?.id,retry,term])
+ },[open,manage,user?.id,user?.role,retry,term])
  const mapping=entry=>{
   // The exact printed name first; otherwise the full name inside a longer one, then a surname only one instructor has.
   const exact=directory.filter(i=>personKey(i.name)===personKey(entry.instructor)),near=exact.length||placeholderInstructor(entry.instructor)?null:matchInstructor(entry.instructor,directory)

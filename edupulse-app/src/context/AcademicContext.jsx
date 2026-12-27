@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import { useWorkspace } from './WorkspaceContext'
 import { aiRequest } from '../lib/aiClient'
+import { CURRENT_LOAD_TERM, validLoadTerm } from '../utils/loadTerms'
 import { academicCacheKey, clearAcademicCache, clearAllAcademicCaches, clearLegacyAcademicCaches, readAcademicCache, writeAcademicCache } from '../lib/academicSnapshotCache'
 
 const EMPTY_ACADEMIC = { classSchedule: [], announcements: [], classCodes: [], classJoins: [], courses: [],assignedCourses:[], publications: [], deliverySchedules: [], enrollments: [], attempts: [], accesses: [],reading:[],sessions:[], institutional: [], faculty: [], events: [], notices: [] }
@@ -19,10 +21,18 @@ export function AcademicProvider({ children }) {
 
 function AcademicSession({ children, user,authLoading }) {
   const workspace = useWorkspace()
+  const { pathname, search } = useLocation()
   const workspaceVersion = `${workspace.mode}:${workspace.revision}`
   const currentWorkspaceVersion = useRef(workspaceVersion)
   currentWorkspaceVersion.current = workspaceVersion
-  const role = user?.role, cacheKey = academicCacheKey(user, role)
+  const role = user?.role
+  const params = new URLSearchParams(search)
+  const plainManagementHome = ['dean', 'associate_dean'].includes(role) && pathname === '/dashboard'
+    && !['loads', 'overview', 'alerts'].includes(params.get('tab')) && !params.has('instructor') && !params.has('loads') && !params.has('item')
+  const selectedTerm = params.get('term') ?? workspace.viewState.get('academic-term') ?? CURRENT_LOAD_TERM
+  const managementTerm = plainManagementHome ? (typeof selectedTerm === 'string' && validLoadTerm(selectedTerm) ? selectedTerm : 'unspecified') : null
+  const accountCacheKey = academicCacheKey(user, role)
+  const cacheKey = accountCacheKey && managementTerm ? `${accountCacheKey}:management-home:${encodeURIComponent(managementTerm)}` : accountCacheKey
   const enabled = Boolean(!authLoading && user?.authenticated && role !== 'admin' && cacheKey)
   const currentRole = useRef(role), alive = useRef(true), request = useRef(null), channel = useRef(null)
   currentRole.current = role
@@ -36,6 +46,12 @@ function AcademicSession({ children, user,authLoading }) {
     return { cacheKey, role, data: cachedData || EMPTY_ACADEMIC, loaded: Boolean(cachedData) }
   })
   const [loading, setLoading] = useState(enabled && !snapshot.loaded), [error, setError] = useState('')
+  if (snapshot.cacheKey !== cacheKey) {
+    const cachedData = enabled ? readAcademicCache(cacheKey) : null
+    setSnapshot({ cacheKey, role, data: cachedData || EMPTY_ACADEMIC, loaded: Boolean(cachedData) })
+    setLoading(enabled)
+    setError('')
+  }
   const [online, setOnline] = useState(navigator.onLine !== false)
   useEffect(() => { alive.current = true; return () => { alive.current = false; request.current?.controller.abort() } }, [])
 
@@ -56,7 +72,8 @@ function AcademicSession({ children, user,authLoading }) {
           const projectionVersion = currentWorkspaceVersion.current
           // Confirmed workspace saves project records transactionally. Opening or
           // restoring a view must only read them, never replay a projection write.
-          const records = await aiRequest('academic', 'GET', undefined, controller.signal)
+          const records = await aiRequest('academic', 'GET', undefined, controller.signal,
+            managementTerm ? { headers: { 'X-EduPulse-Management-Term': managementTerm } } : {})
           if (!valid()) return
           // A mutation arriving during a GET invalidates that response; read the newer projection.
           if (version === timing.current.invalidation) {
@@ -66,6 +83,9 @@ function AcademicSession({ children, user,authLoading }) {
               // Dean-only account directory (object) and its unavailable notice travel with the records.
               ...(records.directory && typeof records.directory === 'object' && !Array.isArray(records.directory) ? { directory: records.directory } : {}),
               ...(Array.isArray(records.deliveryParticipation)?{deliveryParticipation:records.deliveryParticipation}:{}),
+              ...(Array.isArray(records.termChoices) ? { termChoices: records.termChoices } : {}),
+              ...(Array.isArray(records.blockChoices) ? { blockChoices: records.blockChoices } : {}),
+              ...(Array.isArray(records.managementAlerts) ? { managementAlerts: records.managementAlerts } : {}),
               ...(typeof records.classroomError==='string'?{classroomError:records.classroomError}:{}),
               ...(typeof records.scheduleError==='string'?{scheduleError:records.scheduleError}:{}),
               ...(typeof records.directoryError === 'string' ? { directoryError: records.directoryError } : {}) }
@@ -86,7 +106,7 @@ function AcademicSession({ children, user,authLoading }) {
       }
     })()
     return entry.promise
-  }, [enabled, cacheKey, role, user])
+  }, [enabled, cacheKey, role, user, managementTerm])
 
   useEffect(() => {
     if (enabled) void load(true)
@@ -94,8 +114,8 @@ function AcademicSession({ children, user,authLoading }) {
   }, [enabled, load])
   useEffect(() => {
     const revision = `${role}:${workspace.mode}:${workspace.revision}`
-    if (enabled && !workspace.loading && !workspace.saving && !workspace.dirty && !workspace.error && !workspace.conflict && seenRevision.current !== revision) { seenRevision.current = revision; void load(true) }
-  }, [enabled, load, workspace.loading, workspace.saving, workspace.dirty, workspace.error, workspace.conflict, workspace.revision])
+    if (enabled && !managementTerm && !workspace.loading && !workspace.saving && !workspace.dirty && !workspace.error && !workspace.conflict && seenRevision.current !== revision) { seenRevision.current = revision; void load(true) }
+  }, [enabled, load, managementTerm, workspace.loading, workspace.saving, workspace.dirty, workspace.error, workspace.conflict, workspace.revision])
 
   useEffect(() => {
     if (!enabled) {

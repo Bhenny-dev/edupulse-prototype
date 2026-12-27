@@ -21,7 +21,7 @@ import {recordsForLoadTerm,loadTerm} from '../../utils/loadTerms'
 import {CourseCardActions,CourseCatalogForm,CourseStatusDialog} from './DeanCatalogActions'
 
 const groupLabel = course => course.semester || 'Courses'
-export const knownBlocks = (data, model) => [...new Set([...model.blocks.map(b => b.name), ...loadRows(data).map(l => l.block), ...(data.institutional || []).filter(r => r.kind === 'rosters').map(r => String(r.data.Block || ''))])].filter(b => b && b !== 'IRREGULAR').sort()
+export const knownBlocks = (data, model) => [...new Set([...model.blocks.map(b => b.name), ...loadRows(data).map(l => l.block), ...(data.blockChoices || []), ...(data.institutional || []).filter(r => r.kind === 'rosters').map(r => String(r.data.Block || ''))])].filter(b => b && b !== 'IRREGULAR').sort()
 
 export default function DeanCourses({ data:allData }) {
   const location = useLocation()

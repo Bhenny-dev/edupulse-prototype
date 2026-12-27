@@ -5145,35 +5145,35 @@
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/admin-dean-dashboard.png",
-      "sha256": "840866ea882ab4a80349731930bae6eab185ece655c49f6cc7d2b7c60c748a31",
+      "sha256": "1b19adcd449fb33effe161e8a2201b87f8c1b6e8fa6952494e18ee37b70244c7",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T01:48:42.0568789Z",
-      "method": "Opened the screenshot and checked its visible role, controls, content and guide description. This is not a human approval.",
-      "captureRun": "2026-12-15T01-40-07-819Z-57175c6c"
+      "reviewedAt": "2026-12-27T07:01:10.574Z",
+      "captureRun": "2026-12-27T06-57-45-559Z-c69e2e07",
+      "method": "Opened with view_image and confirmed selected term, assignment counts, sample course and Excel upload. Checked selected account indicators and the desktop and mobile layouts."
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/admin-coordinator-dashboard.png",
-      "sha256": "27778931c016acc4da799f633037d117ee1c6d65570e6c3415d74c4a5e8f8ae9",
+      "sha256": "024e4d885c1c8684aca94eeb9b33ae3b11eb3ccee58d760cb5ee9c0357225fd5",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T01:48:42.0358526Z",
-      "method": "Opened the screenshot and checked its visible role, controls, content and guide description. This is not a human approval.",
-      "captureRun": "2026-12-15T01-40-07-819Z-57175c6c"
+      "reviewedAt": "2026-12-27T07:01:10.572Z",
+      "captureRun": "2026-12-27T06-57-45-559Z-c69e2e07",
+      "method": "Opened with view_image and confirmed selected term, assignment counts, sample course and Excel upload. Checked selected account indicators and the desktop and mobile layouts."
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-admin-dean-dashboard.png",
-      "sha256": "4a22a34725e1b4df76bcecb395614911c50fda71528a2f72c1ed087974c09363",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "99daec1ccc28b10600e0bab593491d3c05de148b2a92f205543d08850b6b5651",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:48:41.145Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "reviewedAt": "2026-12-27T07:01:10.576Z",
+      "captureRun": "2026-12-27T06-57-45-559Z-c69e2e07",
+      "method": "Opened with view_image and confirmed selected term, assignment counts, sample course and Excel upload. Checked selected account indicators and the desktop and mobile layouts."
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-admin-coordinator-dashboard.png",
-      "sha256": "4761304bceb090f30b17b41b592a33b0b987e94a9316248e0c1dd419cee30c6a",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "e4424cfe64abbcd30b3e865869fef0c66913566cb485e831bc87ee480264c9ce",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:48:41.143Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "reviewedAt": "2026-12-27T07:01:10.575Z",
+      "captureRun": "2026-12-27T06-57-45-559Z-c69e2e07",
+      "method": "Opened with view_image and confirmed selected term, assignment counts, sample course and Excel upload. Checked selected account indicators and the desktop and mobile layouts."
     },
     {
       "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/20-student-join-guidance.png",

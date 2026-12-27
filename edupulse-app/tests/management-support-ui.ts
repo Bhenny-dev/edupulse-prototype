@@ -20,11 +20,13 @@ export async function managementSupportScene(page: Page, role: 'dean' | 'associa
     { kind: 'loads', record_key: 'course:IT 102:teacher-a', data: { CourseCode: 'IT 102', InstructorID: 'teacher-a', InstructorName: 'Alex Sample Instructor', LoadType: 'course', AcademicYear: '2026-2027', Semester: '1st Semester' } },
   ]
   let unavailable = true
+  const requestedTerms: (string | undefined)[] = []
   let holdRecovery = false
   let releaseRecovery!: () => void
   const recovery = new Promise<void>(resolve => { releaseRecovery = resolve })
   await page.route('**/api/ai?action=academic', async route => {
     if (route.request().method() !== 'GET' || route.request().headers()['x-edupulse-subject'] !== subject.id) return route.fallback()
+    requestedTerms.push(route.request().headers()['x-edupulse-management-term'])
     if (unavailable) return route.fulfill({ status: 503, json: { error: { code: 'ACADEMIC_UNAVAILABLE', message: retryMessage } } })
     if (holdRecovery) await recovery
     return route.fulfill({ json: { ...records, institutional, directory, ...(role === 'associate_dean' ? { attempts: [], accesses: [] } : {}) } })
@@ -57,10 +59,12 @@ export async function managementSupportScene(page: Page, role: 'dean' | 'associa
   await expect(page).toHaveURL(savedPath)
   await expect(page.getByLabel('Switch admin view', { exact: true })).toHaveText('Admin · ' + title)
   expect(writes()).toHaveLength(previousWrites)
+  expect(new Set(requestedTerms)).toEqual(new Set(['2026-2027|1st Semester']))
   expect(fixture.calls.some(call => call.action === 'support' && call.method === 'GET' && call.lookupSubject === subject.id)).toBe(true)
   await shot(role === 'dean' ? 'admin-dean-dashboard' : 'admin-coordinator-dashboard')
   await page.goto('/#/schedule')
   await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible()
+  await expect.poll(() => requestedTerms.at(-1)).toBeUndefined()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible()
   await page.goto('/#/syllabi-delivery')

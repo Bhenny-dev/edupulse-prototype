@@ -46,6 +46,8 @@ In **Settings → Appearance**, switches interface text between **English** and 
 
 The three most recent notices for the role (warnings in amber, information in blue; read items are dimmed). Category switches in Settings filter this list and the Notifications page while preserving read state. Email and weekly digest are unavailable until a delivery service is connected. **View All** opens the Notifications page.
 
+On Dean and Program Coordinator Home, the academic term filters the Course loading table and its summary cards. The Notifications dropdown continues to include eligible notices across terms, including in a verified Admin view of either role.
+
 *Changed in v0.4.0:* the dropdown, the badge and the Notifications page read one shared list, so the badge always equals the page's *Unread* count, and **Mark All Read** clears the badge (it previously showed a fixed “3”).
 
 ### 6. Account menu

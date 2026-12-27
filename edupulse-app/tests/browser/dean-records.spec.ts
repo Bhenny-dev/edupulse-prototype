@@ -28,12 +28,27 @@ test('Dean Home shows course loading and exposes the five staff pages',async({pa
 
 for(const role of ['dean','associate_dean'])test(`${role} Home lists confirmed course loads and hides unassigned catalog courses`,async({page})=>{
  const {deanManagementUI}=await import('../dean-management-fixture')
- await deanManagementUI(page,role);await page.goto('/#/dashboard')
+ await deanManagementUI(page,role)
+ const requestedTerms:(string|undefined)[]=[]
+ page.on('request',request=>{
+  if(request.method()==='GET'&&new URL(request.url()).searchParams.get('action')==='academic') requestedTerms.push(request.headers()['x-edupulse-management-term'])
+ })
+ await page.goto('/#/dashboard')
  const table=page.getByRole('region',{name:'Loaded courses and instructor loads',exact:true})
  await expect(table.getByRole('row').filter({hasText:'IT 102'})).toContainText('Programming foundations')
  for(const code of ['IT 202','IT 301','IT 401'])await expect(table.getByRole('row').filter({hasText:code})).toHaveCount(0)
  await expect(page.getByText(/Not yet loaded/)).toHaveCount(0)
  await expect(page.locator('.kpi-card .glass-icon')).toHaveCount(4)
+ expect(requestedTerms.length).toBeGreaterThan(0)
+ expect(new Set(requestedTerms)).toEqual(new Set(['2026-2027|1st Semester']))
+ await page.getByRole('combobox',{name:'Academic term',exact:true}).selectOption('2026-2027|2nd Semester')
+ await expect.poll(()=>requestedTerms.at(-1)).toBe('2026-2027|2nd Semester')
+ await expect(table.getByRole('row').filter({hasText:'IT 102'})).toHaveCount(0)
+ await page.reload()
+ await expect(page.getByRole('combobox',{name:'Academic term',exact:true})).toHaveValue('2026-2027|2nd Semester')
+ await expect.poll(()=>requestedTerms.at(-1)).toBe('2026-2027|2nd Semester')
+ await page.goto('/#/instructors')
+ await expect.poll(()=>requestedTerms.at(-1)).toBeUndefined()
 })
 
 test('Program Coordinator Records exposes File Import and student directory and reaches instructor accounts',async({page})=>{
