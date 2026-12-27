@@ -1,6 +1,7 @@
 import { managementSupportScene } from '../management-support-ui'
 import { test, expect } from './fixtures'
 import { accountSupportUI } from '../account-support-fixture'
+import { adminReloadUI } from '../admin-reload-fixture'
 const folder = '../feature-documentation/system-manual/23-account-support-and-pulse-context'
 
 test('synthetic account search, filtered selection, student support view and solid dark modal', async ({ page }) => {
@@ -81,6 +82,29 @@ test('synthetic Pulse account answer, public reference and mixed-language exchan
     if (file === '06-public-reference') await panel.getByText('Sources (1)', { exact: true }).last().click()
     await panel.screenshot({ path: `${folder}/${file}.png`, animations: 'disabled' })
   }
+})
+
+test('Pulse shows the selected instructor workspace summary', async ({ page }) => {
+  const { account } = await adminReloadUI(page, 'instructor')
+  const summary = 'The saved workspace contains 1 syllabus and 1 authored item. Saved syllabus: IT 102 Computer Programming 1. Status: drafted. Outline: 2 weeks.'
+  await page.route('**/api/ai?*', async route => {
+    const request = route.request()
+    if (request.method() !== 'POST' || !['chat', 'system-chat'].includes(new URL(request.url()).searchParams.get('action') || '')) return route.fallback()
+    expect(request.headers()['x-edupulse-subject']).toBe(account.id)
+    return route.fulfill({ json: {
+      answer: summary, requestId: 'synthetic-workspace-summary', mode: 'retrieval', task: 'answer',
+      sources: [{ id: 'synthetic-workspace', title: 'Live authorized instructor records', text: summary, citation: 1, origin: 'account' }],
+      trace: [], agents: [], references: [],
+    } })
+  })
+  await page.goto('/#/dashboard')
+  await expect(page.getByLabel('Switch admin view', { exact: true })).toHaveText('Admin · Instructor')
+  await page.getByRole('button', { name: 'Open Pulse assistant' }).click()
+  const panel = page.getByRole('dialog', { name: 'Pulse', exact: true })
+  await panel.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill('Show my syllabi')
+  await panel.getByRole('button', { name: 'Send', exact: true }).click()
+  await expect(panel).toContainText(summary)
+  await panel.screenshot({ path: `${folder}/33-pulse-workspace-summary.png`, animations: 'disabled' })
 })
 
 test('workspace navigation handoff keeps Tab and Escape within the office', async ({ page }) => {

@@ -7490,6 +7490,14 @@
       "reviewedAt": "2026-12-27T04:16:47.978Z",
       "captureRun": "2026-12-27T04-15-56-813Z-2806af0c",
       "method": "Opened the captured image and confirmed that the unsaved conversation and its explicit Retry history save control remain visible."
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/33-pulse-workspace-summary.png",
+      "sha256": "c2e447a53e39cad276b45e662fd5829aab62da44a929a65ad67d6814284d76ac",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-27T11:52:05.708Z",
+      "captureRun": "2026-12-27T11-50-56-831Z-297e1c0d",
+      "method": "Opened with view_image. Checked the saved syllabus and authored item totals, sample syllabus status and week count, plus the visible source and verification controls."
     }
   ]
 }

@@ -41,6 +41,26 @@ export type WorkspaceSnapshot = { revision: number; data: WorkspaceData | null; 
 type Row = Omit<WorkspaceSnapshot, 'mode'>
 const mode = () => config().database === 'local' ? 'local' as const : 'cloud' as const
 
+const summaryOutput = z.object({
+  revision: z.number().int().nonnegative(),
+  syllabusCount: z.number().int().nonnegative(),
+  itemCount: z.number().int().nonnegative(),
+  syllabi: z.array(z.object({
+    courseCode: z.string(), courseTitle: z.string(), status: z.string(), weeks: z.number().int().nonnegative()
+  })).max(12),
+})
+
+export async function readWorkspaceSummary(identity: Identity, signal?: AbortSignal) {
+  signal?.throwIfAborted()
+  const { data, error } = identity.supportActor
+    ? { data: await supportAction(identity, 'workspace.summary', {}, signal), error: null }
+    : await userDb(identity, signal).rpc('edupulse_workspace_summary')
+  signal?.throwIfAborted()
+  const summary = summaryOutput.safeParse(data)
+  if (error || !summary.success) throw new ApiError(503, 'WORKSPACE_UNAVAILABLE', 'Your saved workspace summary could not be loaded.')
+  return summary.data
+}
+
 export async function readWorkspace(identity: Identity, known?: number, signal?: AbortSignal): Promise<WorkspaceSnapshot> {
   signal?.throwIfAborted()
   if (identity.role === 'guest') return { revision: 0, data: null, updated_at: null, mode: 'preview' }

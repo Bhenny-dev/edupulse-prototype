@@ -395,3 +395,13 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Verification: Eight isolated native cases passed, including PGlite support authorization and claim restoration. Matching delegated fixture response was 88 bytes versus 21,125 bytes for the full snapshot. Eight desktop and phone browser cases passed across conditional workspace reload, explicit refresh, verified Admin Pulse entry and the landing recovery check. Four assignment and workspace capture cases passed, with ten changed images reviewed.
 - Capture maintenance: The assigned-class documentation scenes explicitly seed an active syllabus. Other builder fixtures retain the drafted status their workflows expect.
 - Integration: Reconciled the candidate with the Pulse placement release on remote main. Twelve integrated desktop and mobile capture cases passed, and the changed screenshots were opened and reviewed. Production migration and authenticated timing evidence remain pending.
+
+### DEC-20261227-012 - Read syllabus headings and totals for Pulse workspace questions
+
+- Date: 2026-12-27
+- Status: In verification.
+- Decision: Route workspace evidence to an owner-scoped summary with exact counts and the first 12 syllabus headings, statuses and outline lengths. A workspace-only question skips the general academic read. For verified selected accounts the audited support operation invokes the same projection under the effective account.
+- Compatibility: The operation applies the existing workspace policy, keeps saved revision and write authority in the workspace table and returns no document bodies or attachment records. Multi-domain questions retain the existing academic evidence.
+- Egress: Update the Pulse and selected-account guides and measure both direct and delegated response scope.
+- Verification: The native transport check used only the summary RPC for **Show my syllabi**. The SQL fixture verified direct and delegated parity, student denial, owner isolation and actor claim restoration. Serialized fixture payload was 1,047 bytes for the summary versus 57,461 bytes for the workspace.
+- Capture: The selected Instructor support response passed and was opened and reviewed in capture `2026-12-27T11-50-56-831Z-297e1c0d`. Output uses synthetic account records.

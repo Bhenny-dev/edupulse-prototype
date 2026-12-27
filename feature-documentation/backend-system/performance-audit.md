@@ -218,6 +218,8 @@ The demand-driven history checkpoint defers the conversation-list request while 
 
 Clean workspace cache revalidation reuses the existing owner endpoint and adds the revision check inside the selected-account support gateway. A delegated fixture returned 88 bytes for a matching revision and 21,125 bytes when the complete workspace was needed. The support read stays a single RPC and the migration changes no data or function permissions. Initial loads and draft reconciliation still use complete snapshots. Syllabus and item-level reads remain separate modernization work.
 
+The Pulse workspace summary reads exact counts and the first 12 syllabus headings, statuses and outline lengths for the authorized owner. Pure saved-syllabus and draft queries use this single projection. A native request check confirmed that no academic read accompanies the summary for **Show my syllabi**. The isolated 13-syllabus fixture used 1,047 bytes for the summary versus 57,461 bytes for the input workspace document. This is a serialized fixture comparison. Hosted query latency and the mixed-intent academic snapshot remain open.
+
 | Transition | Existing regression evidence source |
 | --- | --- |
 | Admin into the four roles and hard reload | `admin-reload.spec.ts` covers a verified selection or picker for each role. `account-support.spec.ts` checks management records for both staff roles and the original token in Student view. |

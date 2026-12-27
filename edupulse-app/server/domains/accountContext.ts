@@ -3,7 +3,7 @@ import type { Identity } from '../contracts.js'
 import type { Evidence } from '../../src/lib/rag/types.js'
 import { readAcademic } from './academic.js'
 import { evidence } from '../systemIndex.js'
-import { readWorkspace } from '../workspace.js'
+import { readWorkspaceSummary } from '../workspace.js'
 import { readStudents } from './students.js'
 import { keywordMatch, nameMatch, words, wordMatch } from '../../src/lib/rag/lookup.js'
 import { profileName as profileQuery } from '../../src/lib/rag/conversation.js'
@@ -86,6 +86,10 @@ export async function authorizedAccountContext(identity: Identity, question: str
   const productHelp=/\b(?:what can (?:i|you|the system)|features?|functionalities)\b/i.test(normalized)&&! /\b(?:my|our|selected|aking|namin)\b/i.test(normalized)
   const contextual = accountQuestion(normalized)&&!productHelp
   if (identity.role === 'guest' || identity.local || !contextual && !name) return { evidence: [] }
+  const workspaceIntent = ['instructor','admin','dean','associate_dean'].includes(identity.role)
+    && /\b(?:syllab\w*|drafts?|outline|workspace|sections?)\b/i.test(normalized)
+  const workspaceOnly = workspaceIntent && !name
+    && /^(?:please\s+)?(?:(?:show|list|count)(?: me)?\s+)?(?:my|our)\s+(?:saved\s+)?(?:syllab\w*|drafts?)\s*[?.!]*$/i.test(normalized.trim())
   try {
     let text = '', correction: string | undefined
     let academic: ReturnType<typeof readAcademic> | undefined
@@ -105,7 +109,7 @@ export async function authorizedAccountContext(identity: Identity, question: str
       }
       if (!contextual && !text) return { evidence: [],warning:'No matching student or staff profile was found in the accessible records. Check the spelling or provide the exact student number.' }
     }
-    if (contextual) {
+    if (contextual && !workspaceOnly) {
       const records = await loadAcademic()
       const assessment = identity.role==='student' && !identity.supportActor
         ? question.match(/\bmy\s+(?:assessment\s+)?(?:scores?|results?)\s+(?:for|on|in)\s+(.+)/i)?.[1] : ''
@@ -129,10 +133,11 @@ export async function authorizedAccountContext(identity: Identity, question: str
       text += `\n${accountFacts(records, identity, normalized)}`
     }
     if (identity.name && contextual) text = `The selected account is ${identity.name}.\n${text}`
-    if (['instructor','admin','dean','associate_dean'].includes(identity.role) && /\b(?:syllab\w*|drafts?|outline|workspace|sections?)\b/i.test(normalized)) {
-      const workspace = await readWorkspace(identity, undefined, signal)
-      text += `\nThe saved workspace contains ${workspace.data?.syllabi.length || 0} syllabi and ${Object.keys(workspace.data?.content || {}).length} authored items. Saved workspace revision: ${workspace.revision}.`
-      for (const syllabus of workspace.data?.syllabi.slice(0, 12) || []) text += `\nSaved syllabus: ${syllabus.courseCode} ${syllabus.courseTitle}; status ${syllabus.status}; ${syllabus.courseOutline.length} outline weeks.`
+    if (workspaceIntent) {
+      const workspace = await readWorkspaceSummary(identity, signal)
+      text += `\nThe saved workspace contains ${workspace.syllabusCount} ${workspace.syllabusCount === 1 ? 'syllabus' : 'syllabi'} and ${workspace.itemCount} authored ${workspace.itemCount === 1 ? 'item' : 'items'}. Saved workspace revision: ${workspace.revision}.`
+      for (const syllabus of workspace.syllabi) text += `\nSaved syllabus: ${syllabus.courseCode} ${syllabus.courseTitle}; status ${syllabus.status}; ${syllabus.weeks} outline weeks.`
+      if (workspace.syllabusCount > workspace.syllabi.length) text += '\nThe syllabus list is limited to the first 12 saved entries. Use the workspace to see the complete list.'
     }
     return { correction:correction||(!name&&normalized!==question?normalized:undefined), evidence: [{ id: 'authorized-account-snapshot', documentId: null, title: `Live authorized ${identity.role.replace('_',' ')} records`, text: text.slice(0, 9500), page: null, section: 'Account records', flagged: false, origin: 'account', method: 'provided', relevance: null, rrf: 1, query: question }] }
   } catch {

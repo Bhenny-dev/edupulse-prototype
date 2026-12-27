@@ -34,9 +34,11 @@ On smaller screens the account results scroll, and the filters and actions remai
 
 If you select another person while a view is loading, EduPulse cancels unfinished academic and workspace reads for the previous selection. The newly selected account still goes through account verification before its records appear.
 
-Ask Pulse about courses, syllabi, rosters, released materials and saved activity. Answers use the server-authorized academic snapshot and, where relevant, the saved syllabus workspace. A failed data read is reported as unavailable rather than zero records. Source details identify live account records separately from public guidance and Internet sources.
+Ask Pulse about courses, syllabi, rosters, released materials and saved activity. **Show my syllabi** reads the selected account's saved workspace summary. It lists up to 12 headings and reports the complete syllabus count. Questions spanning multiple academic topics may require additional authorized records. A failed data read is reported as unavailable. Source details identify live account records separately from public guidance and Internet sources.
 
 ![Pulse explains sample account records with a source citation](05-authorized-context.png)
+
+![Selected instructor workspace summary in Pulse](33-pulse-workspace-summary.png)
 
 The source counts include all accessible paginated records. Any bounded list included in an answer is identified as a partial listing. A first-open record shows access, not completion or mastery; drafts and checked items are not published items.
 
