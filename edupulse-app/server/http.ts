@@ -248,9 +248,10 @@ export async function handleRequest(request: Request): Promise<Response> {
     if (action === 'academic') {
       if (request.method === 'GET') {
         const managementTerm = request.headers.get('x-edupulse-management-term')
+        const managementView = request.headers.get('x-edupulse-academic-view')
         return json(managementTerm === null
           ? await readAcademic(effective, request.signal)
-          : await readManagementProjection(effective, request.headers.get('X-EduPulse-Academic-View') === 'schedule' ? 'schedule' : 'home', managementTerm, request.signal))
+          : await readManagementProjection(effective, managementView === 'schedule' || managementView === 'delivery' ? managementView : 'home', managementTerm, request.signal))
       }
       // Dean intake batches (accounts, loads, lists) are larger; an announcement (5,000 characters and up to ten
       // links) gets 32 KB; every other command keeps the 5 KB cap.

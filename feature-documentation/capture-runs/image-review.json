@@ -7498,6 +7498,46 @@
       "reviewedAt": "2026-12-27T11:52:05.708Z",
       "captureRun": "2026-12-27T11-50-56-831Z-297e1c0d",
       "method": "Opened with view_image. Checked the saved syllabus and authored item totals, sample syllabus status and week count, plus the visible source and verification controls."
+    },
+    {
+      "path": "feature-documentation/system-manual/29-combined-oversight/associate_dean-overview.png",
+      "sha256": "8cbf01580108b8ffc26054d58697b228fa20042b87ac920e4a85b9d1de4154a4",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-27T16:56:14.368Z",
+      "captureRun": "2026-12-27T16-52-40-356Z-a15ff360",
+      "method": "Opened with view_image. Checked the selected term, role header, course row, progress totals and readable table."
+    },
+    {
+      "path": "feature-documentation/system-manual/29-combined-oversight/dean-overview.png",
+      "sha256": "d00eebda133223547070e06fc4f807c16f486010f2cf0d1f9d2d0c0092a91662",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-27T16:56:14.370Z",
+      "captureRun": "2026-12-27T16-52-40-356Z-a15ff360",
+      "method": "Opened with view_image. Checked the selected term, role header, course row, progress totals and readable table."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/04-monitor-syllabus-status.png",
+      "sha256": "6c3543ba7d595f0fcaea845392b069c6a34789374d5309e3a1452e48f0a20bcb",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-27T16:56:14.371Z",
+      "captureRun": "2026-12-27T16-52-40-356Z-a15ff360",
+      "method": "Opened with view_image. Checked the selected term, role header, course row, progress totals and readable table."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/08-authenticated-records/06-associate-dean-oversight.png",
+      "sha256": "8cbf01580108b8ffc26054d58697b228fa20042b87ac920e4a85b9d1de4154a4",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-27T16:56:14.372Z",
+      "captureRun": "2026-12-27T16-52-40-356Z-a15ff360",
+      "method": "Opened with view_image. Checked the selected term, role header, course row, progress totals and readable table."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/09-restored-role-pages/13-monitor-syllabus-status.png",
+      "sha256": "d00eebda133223547070e06fc4f807c16f486010f2cf0d1f9d2d0c0092a91662",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-27T16:56:14.372Z",
+      "captureRun": "2026-12-27T16-52-40-356Z-a15ff360",
+      "method": "Opened with view_image. Checked the selected term, role header, course row, progress totals and readable table."
     }
   ]
 }

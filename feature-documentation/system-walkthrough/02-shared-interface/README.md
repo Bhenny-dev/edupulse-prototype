@@ -202,7 +202,7 @@ Pulse's explicit whole-week courseware action uses the approved outline and save
 
 ## Current Monitor guidance
 
-Pulse and Dashboard links open **Syllabus & Delivery**. Old syllabus/delivery links resolve to the combined view without an extra browser-history entry. Guidance retains offline review and the Program Coordinator score restriction. See [Manual 29](../../system-manual/29-combined-oversight/README.md).
+Pulse and Dashboard links open **Syllabi & Delivery**. The course totals follow the selected academic term, including when a System Admin opens a Dean or Program Coordinator view. Old syllabus/delivery links resolve to the combined view without an extra browser-history entry. Guidance retains offline review and the Program Coordinator score restriction. See [Manual 29](../../system-manual/29-combined-oversight/README.md).
 
 ## Named people and person follow-ups
 

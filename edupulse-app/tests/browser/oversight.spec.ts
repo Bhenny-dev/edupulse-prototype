@@ -3,8 +3,10 @@ import {oversightUI} from '../oversight-fixture'
 
 for(const role of ['dean','associate_dean'])test(`${role} tracks course delivery in one table`,async({page})=>{
  const fixture=await oversightUI(page,role)
+ const request=page.waitForRequest(request=>request.method()==='GET'&&request.headers()['x-edupulse-academic-view']==='delivery')
  await page.goto('/#/monitor?tab=delivery&term=2026-2027%7C1st+Semester')
  await expect(page).toHaveURL(/#\/syllabi-delivery\?term=/)
+ expect((await request).headers()['x-edupulse-management-term']).toBe('2026-2027|1st Semester')
  const table=page.getByRole('region',{name:'Course delivery progress',exact:true})
  await expect(table.getByRole('row')).toHaveCount(2)
  await expect(table.getByRole('columnheader')).toHaveText(['Course','Assessments taken','Materials accessed','Overall course progress'])

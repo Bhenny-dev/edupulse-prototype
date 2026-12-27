@@ -15,7 +15,7 @@ export function PulseClassListCard({ attachments, onReview, notice }) {
   const lists = attachments.map(item => `${item.classList.label} (${item.roster.students.length} enrolled)`).join(', ')
   return <section className="pulse-action" aria-label="Registrar class lists">
     <p>{attachments.length === 1 ? 'This is a registrar class list' : 'These are registrar class lists'}: {lists}. Review the block matches before adding students.</p>
-    {writable && loaded && (data.directory || managementView === 'schedule') ? <button className="btn btn-primary btn-sm" onClick={() => onReview(attachments.map(item => ({ name: item.fileName, report: item.classList })))}>Review block matches</button>
+    {writable && loaded && (data.directory || ['schedule', 'delivery'].includes(managementView)) ? <button className="btn btn-primary btn-sm" onClick={() => onReview(attachments.map(item => ({ name: item.fileName, report: item.classList })))}>Review block matches</button>
       : <p className="pulse-action-note">{writable ? 'Open an authorized Dean or Program Coordinator view to review block matches.' : 'Choose the current or next semester to add class lists.'}</p>}
     {notice && <p role="status">{notice.text}</p>}
   </section>
@@ -23,10 +23,10 @@ export function PulseClassListCard({ attachments, onReview, notice }) {
 
 export default function PulseClassListImport({ files, onFiles, onClose, onSaved }) {
   const records = useAcademicRecords(), { term, writable, semester, academicYear } = useAcademicTerm()
-  const onSchedule = records.managementView === 'schedule'
+  const needsReviewData = ['schedule', 'delivery'].includes(records.managementView)
   const [review, setReview] = useState(null), [retry, setRetry] = useState(0)
   useEffect(() => {
-    if (!onSchedule || !writable || !files.length) return
+    if (!needsReviewData || !writable || !files.length) return
     const controller = new AbortController()
     setReview(null)
     queueMicrotask(() => {
@@ -39,17 +39,17 @@ export default function PulseClassListImport({ files, onFiles, onClose, onSaved 
         .catch(error => { if (!controller.signal.aborted) setReview({ term, error: error.message }) })
     })
     return () => controller.abort()
-  }, [onSchedule, writable, files.length, term, retry])
-  const allData = onSchedule && review?.term === term && review.data ? review.data : records.data
+  }, [needsReviewData, writable, files.length, term, retry])
+  const allData = needsReviewData && review?.term === term && review.data ? review.data : records.data
   const data = useMemo(() => recordsForLoadTerm(allData, term), [allData, term])
   const students = useMemo(() => deanDirectory(data, deanRecords(data)).students, [data])
   const action = useDeanAction()
-  if (!writable || (!onSchedule && (!records.loaded || !allData.directory))) return null
+  if (!writable || (!needsReviewData && (!records.loaded || !allData.directory))) return null
   if (!files.length) return <DeanDialog title="Class lists" onClose={onClose}>
     <p>Choose the registrar class list files again to review their block matches.</p>
     <UploadButton label="Upload class lists" onFiles={onFiles} />
   </DeanDialog>
-  if (onSchedule && !allData.directory) return <DeanDialog title="Class lists" onClose={onClose}>
+  if (needsReviewData && !allData.directory) return <DeanDialog title="Class lists" onClose={onClose}>
     {review?.term === term && review.error ? <>
       <p role="alert">{review.error}</p>
       <button type="button" className="btn btn-secondary" onClick={() => setRetry(value => value + 1)}>Retry loading block matches</button>

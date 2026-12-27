@@ -224,6 +224,10 @@ Management Schedule reads confirmed assignment and meeting fields for the select
 
 A fresh linked read of aggregate row counts again found 159 loads and 88 course-term records with complete period fields, 67 legacy catalog records with incomplete periods, and 2,286 roster records with incomplete periods. `pg_column_size(data)` reported 276,104 stored bytes for loads and 815,103 for rosters. These are database storage sizes, which differ from JSON response bytes. The inspection sent no production academic writes.
 
+The linked current-term projection has 43 courses and 2,988 enrollment rows. Of the 2,286 institutional placement rows, 1,032 matched an enrollment by email and 1,032 matched by student number. None matched both normalized email and block. This confirms that an institutional placement block cannot be treated as an enrolled course section. Home derives membership from loads and course enrollments, and joins the active student directory by normalized email for year level. A single buffered plan for the diagnostic email/block join took 119.55 ms with 411 shared-buffer hits and zero reads. It measured the mismatch query only and is excluded from hosted workflow latency and index recommendations.
+
+Syllabi & Delivery now has a candidate term projection. The existing participation calculation accepts the selected course IDs before reading roster and activity inputs. The response includes the course and block-window fields needed to interpret totals, with no learner or score rows. A native fixture compared the result with the previous calculation and verified term and delegated-role parity. The projected fixture payload was 2,135 bytes versus 526,777 bytes for the broader academic records, excluding the separate notice traffic.
+
 | Transition | Existing regression evidence source |
 | --- | --- |
 | Admin into the four roles and hard reload | `admin-reload.spec.ts` covers a verified selection or picker for each role. `account-support.spec.ts` checks management records for both staff roles and the original token in Student view. |

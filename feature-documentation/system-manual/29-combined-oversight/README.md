@@ -17,3 +17,5 @@
 ![Dean preview using sample records](preview-combined.png)
 
 The table counts work whose release time has arrived. For delivery scheduled by block, that block's window must also have opened. It combines counts across eligible blocks and leaves future work out until it opens.
+
+The page reads totals for the selected term under the Dean, Program Coordinator, or verified Admin view of either role. Individual submissions, marks and source files open through their authorized detail views.

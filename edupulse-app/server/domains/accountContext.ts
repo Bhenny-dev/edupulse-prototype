@@ -11,6 +11,9 @@ export { profileQuery }
 
 export const accountTerms=(text:string)=>text.replace(/[\p{L}]{4,}/gu,word=>['syllabus','student','course','score','statistics','profile','material','outline','instructor'].find(known=>wordMatch(word.toLowerCase(),known)>=0.82)||word)
 
+export const asksForRecordDetails = (text: string) =>
+  /\b(?:says?|about|covers?|topics?|outcomes?|requirements?|polic\w*|grading|references?|lessons?|concepts?|weeks?|activit\w*)\b/i.test(text)
+
 export const accountQuestion = (text: string) => /\b(?:my|our|this|selected|enrolled|registered)\b.{0,45}\b(?:courses?|syllab\w*|students?|instructors?|teachers?|faculty|users?|department|program|year level|topics?|class|block|materials?|progress|statistics|stats|performance|assessments?|scores?|drafts?|account|profile)|\b(?:who am i|who teaches|what can (?:i|you|the system)|which (?:courses?|students?)|published items|released materials)\b|\b(?:sino|ilan|aking|ko|nakaenrol)\b.{0,40}\b(?:estudyante|mag-aaral|guro|kurso|klase|marka|syllabus|instructors?|teachers?|students?|courses?)\b|\b(?:courses?|classes|students?|instructors?|teachers?|scores?|grades?|kurso|klase|estudyante|guro|marka)\s+(?:ko|namin|natin|aking|ating)\b/i.test(text)
 
 
@@ -133,7 +136,7 @@ export async function authorizedAccountContext(identity: Identity, question: str
       text += `\n${accountFacts(records, identity, normalized)}`
     }
     if (identity.name && contextual) text = `The selected account is ${identity.name}.\n${text}`
-    if (workspaceIntent) {
+    if (workspaceIntent && (workspaceOnly || !asksForRecordDetails(question))) {
       const workspace = await readWorkspaceSummary(identity, signal)
       text += `\nThe saved workspace contains ${workspace.syllabusCount} ${workspace.syllabusCount === 1 ? 'syllabus' : 'syllabi'} and ${workspace.itemCount} authored ${workspace.itemCount === 1 ? 'item' : 'items'}. Saved workspace revision: ${workspace.revision}.`
       for (const syllabus of workspace.syllabi) text += `\nSaved syllabus: ${syllabus.courseCode} ${syllabus.courseTitle}; status ${syllabus.status}; ${syllabus.weeks} outline weeks.`

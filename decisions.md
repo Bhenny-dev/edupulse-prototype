@@ -409,6 +409,7 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Egress: Update the Pulse and selected-account guides and measure both direct and delegated response scope.
 - Verification: The native transport check used only the summary RPC for **Show my syllabi**. The SQL fixture verified direct and delegated parity, student denial, owner isolation and actor claim restoration. Serialized fixture payload was 1,047 bytes for the summary versus 57,461 bytes for the workspace.
 - Capture: The selected Instructor support response passed and was opened and reviewed in capture `2026-12-27T11-50-56-831Z-297e1c0d`. Output uses synthetic account records.
+- Release follow-up: The complete native gate exposed an unnecessary summary read before detailed syllabus lookup. The shared detail predicate now lets the existing authorized passage search answer policy and week questions independently of the summary. Keep `system-lookup.test.ts` in the release gate.
 
 ### DEC-20261227-013 - Retrieve management Schedule independently from academic detail
 
@@ -427,3 +428,11 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Evidence: The management Schedule capture still moved Pulse to the middle of the header after DEC-20261227-007. The entire focusable timetable was classified as one blocked area even when the launcher covered only an empty slot.
 - Egress: Update the placement regression and visual capture. Continue to avoid actual meeting buttons, modal controls and focused targets.
 - Verification: Six production-build captures passed in `2026-12-27T12-12-33-780Z-6d1aaa6c`. The management and instructor Schedule images show Pulse in its bottom-right slot. The management capture asserts its desktop edge offset.
+
+### DEC-20261227-015 - Read delivery aggregates for the active academic term
+
+- Date: 2026-12-27
+- Status: In verification.
+- Decision: The management Syllabi & Delivery page requests lightweight course, meeting, release and block-window records for the selected academic term. Constrain the existing guarded participation calculation to those course IDs so the database still counts the exact eligible activity. Use the same query for verified Admin delegation.
+- Compatibility: Preserve the term calendar, explicit teaching syllabus bindings, block windows, source versions and the rules that keep demonstrations and submission-only materials out of participation. Assessment attempts, raw scores, learner identities and publication bodies do not enter the delivery projection.
+- Verification: The isolated database matched the existing summary counts for the selected term and excluded activity from the other term. Raw serialized fixture sizes were 2,135 bytes for the projected fields versus 526,777 bytes for the broader academic records. Six targeted capture cases and eight focused browser cases passed for ordinary and delegated management. The focused native run passed all 16 tests, including authorized syllabus-passage retrieval. Hosted timing, the full release gate and deployment remain pending.

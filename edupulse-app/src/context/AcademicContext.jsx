@@ -27,9 +27,11 @@ function AcademicSession({ children, user,authLoading }) {
   currentWorkspaceVersion.current = workspaceVersion
   const role = user?.role
   const params = new URLSearchParams(search)
-  const plainManagementHome = ['dean', 'associate_dean'].includes(role) && pathname === '/dashboard'
+  const staffManagement = ['dean', 'associate_dean'].includes(role)
+  const plainManagementHome = staffManagement && pathname === '/dashboard'
     && !['loads', 'overview', 'alerts'].includes(params.get('tab')) && !params.has('instructor') && !params.has('loads') && !params.has('item')
-  const managementView = plainManagementHome ? 'home' : ['dean', 'associate_dean'].includes(role) && pathname === '/schedule' ? 'schedule' : null
+  const plainDelivery = staffManagement && pathname === '/syllabi-delivery' && !params.has('item') && !params.has('publication')
+  const managementView = plainManagementHome ? 'home' : plainDelivery ? 'delivery' : staffManagement && pathname === '/schedule' ? 'schedule' : null
   const selectedTerm = params.get('term') ?? workspace.viewState.get('academic-term') ?? CURRENT_LOAD_TERM
   const managementTerm = managementView ? (typeof selectedTerm === 'string' && validLoadTerm(selectedTerm) ? selectedTerm : 'unspecified') : null
   const accountCacheKey = academicCacheKey(user, role)

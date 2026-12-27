@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { ApiError, type ChatInput, type Identity } from './contracts.js'
 import type { Connection, ProviderName } from './connections.js'
 import { publicKnowledge } from './knowledge.js'
-import { authorizedAccountContext, accountQuestion, profileQuery } from './domains/accountContext.js'
+import { authorizedAccountContext, accountQuestion, asksForRecordDetails, profileQuery } from './domains/accountContext.js'
 import { readAcademic } from './domains/academic.js'
 import { readWorkspace } from './workspace.js'
 import { keywordSearch } from './rag/keyword.js'
@@ -187,7 +187,7 @@ export async function systemLookup(input:ChatInput,owner:Identity,subject:Identi
     result.plan=plan
     return result
   }
-  if (live.evidence.length && (profileQuery(input.message)||! /\b(?:says?|about|covers?|topics?|outcomes?|requirements?|polic\w*|grading|references?|lessons?|concepts?|weeks?|activit\w*)\b/i.test(input.message))) return lookupAnswer(input,live.evidence,signal,'system',live.correction)
+  if (live.evidence.length && (profileQuery(input.message) || !asksForRecordDetails(input.message))) return lookupAnswer(input,live.evidence,signal,'system',live.correction)
   candidates.push(...live.evidence)
   if (!input.documentIds.length) for (const [i,file] of input.attachments.entries()) candidates.push(evidence(`attachment-${i}`,file.title,file.text,'attachment'))
   if (!scoped&&!selectedFiles) candidates.push(...publicKnowledge.map(row=>evidence(row.id,row.title,row.text,'public-guide')))
