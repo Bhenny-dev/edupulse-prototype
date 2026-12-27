@@ -22,7 +22,7 @@ export function AcademicProvider({ children }) {
 function AcademicSession({ children, user,authLoading }) {
   const workspace = useWorkspace()
   const { pathname, search } = useLocation()
-  const workspaceVersion = `${workspace.mode}:${workspace.revision}`
+  const workspaceVersion = workspace.revision
   const currentWorkspaceVersion = useRef(workspaceVersion)
   currentWorkspaceVersion.current = workspaceVersion
   const role = user?.role
@@ -73,6 +73,7 @@ function AcademicSession({ children, user,authLoading }) {
         do {
           version = timing.current.invalidation
           const projectionVersion = currentWorkspaceVersion.current
+          entry.projectionVersion = projectionVersion
           // Confirmed workspace saves project records transactionally. Opening or
           // restoring a view must only read them, never replay a projection write.
           const records = await aiRequest('academic', 'GET', undefined, controller.signal,
@@ -109,16 +110,22 @@ function AcademicSession({ children, user,authLoading }) {
       }
     })()
     return entry.promise
-  }, [enabled, cacheKey, role, user, managementTerm, managementView])
+  }, [enabled, cacheKey, role, managementTerm, managementView])
 
   useEffect(() => {
     if (enabled) void load(true)
     return () => { request.current?.controller.abort(); request.current = null }
   }, [enabled, load])
   useEffect(() => {
-    const revision = `${role}:${workspace.mode}:${workspace.revision}`
-    if (enabled && !managementTerm && !workspace.loading && !workspace.saving && !workspace.dirty && !workspace.error && !workspace.conflict && seenRevision.current !== revision) { seenRevision.current = revision; void load(true) }
-  }, [enabled, load, managementTerm, workspace.loading, workspace.saving, workspace.dirty, workspace.error, workspace.conflict, workspace.revision])
+    if (!enabled || managementTerm || workspace.loading || workspace.saving || workspace.dirty || workspace.error || workspace.conflict || seenRevision.current === workspaceVersion) return
+    seenRevision.current = workspaceVersion
+    // The same projection may finish before or during confirmation of a
+    // cached workspace. A different revision requires fresh records.
+    const pending = request.current
+    const savedVersion = snapshot.cacheKey === cacheKey ? snapshot.projectionVersion : undefined
+    const projectionVersion = pending?.cacheKey === cacheKey ? pending.projectionVersion : savedVersion
+    if (projectionVersion !== workspaceVersion) void load(true)
+  }, [cacheKey, enabled, load, managementTerm, snapshot.cacheKey, snapshot.projectionVersion, workspace.loading, workspace.saving, workspace.dirty, workspace.error, workspace.conflict, workspaceVersion])
 
   useEffect(() => {
     if (!enabled) {

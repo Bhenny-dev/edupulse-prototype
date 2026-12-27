@@ -275,6 +275,10 @@ In that baseline, the conversation list started when `usePulseArchive` mounted, 
 - Staff delivery native regressions passed 4/4. Capture run `2026-12-26T14-17-28-932Z-8fae70bd` passed all four management scenes. Five manual and walkthrough images were reviewed.
 - Documentation and decision memory checks passed. The full native verification and browser suites were started. No production release or migration write has been performed for this checkpoint.
 
+### Academic reads during workspace confirmation
+
+The client reuses an academic read already started or completed in the same account and projection when the workspace confirms the same revision. A confirmed newer revision still invalidates the read. The same scope checks govern owner and verified Admin traffic. The held-response browser fixture counted one completed academic GET when the revision matched and two when the revision advanced. Four desktop and mobile checks passed across ordinary and verified Admin instructor views. Hosted latency remains unmeasured.
+
 ### Native verification disk usage
 
 The native runner starts one process per test file and gives each process its own temporary directory. It removes that directory when the process exits, including after failed assertions. This bounds accumulated temporary database and document files during `npm run verify`. Release archives and browser captures still require separate disk space.

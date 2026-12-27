@@ -1,6 +1,6 @@
-import {test,expect} from '@playwright/test'
+import {test,expect,type Request} from '@playwright/test'
 import {automaticRecordsUI} from '../automatic-records-fixture'
-import {instructorCourseUI} from '../instructor-course-fixture'
+import {holdTopicRequest,instructorCourseUI} from '../instructor-course-fixture'
 import {restorationUI} from '../role-restoration-fixture'
 import {adminReloadUI} from '../admin-reload-fixture'
 
@@ -198,4 +198,58 @@ test('Settings refresh and reload check the revision through the verified suppor
  expect(reads.length).toBeGreaterThan(beforeReload)
  for(const read of reads.slice(beforeReload))expect(read).toEqual(conditionalRead)
  expect(fixture.calls.filter(call=>call.method==='PUT')).toEqual([])
+})
+
+for (const delegated of [false, true]) test(`workspaces confirm unchanged academic projections in ${delegated ? 'verified Admin' : 'ordinary instructor'} view`, async ({ page }) => {
+  const admin = delegated ? await adminReloadUI(page, 'instructor') : null
+  const ordinary = admin ? null : await automaticRecordsUI(page)
+  const subject = admin?.account.id
+  let workspaceRevision = 1
+  let gate: ReturnType<typeof holdTopicRequest> | null = null
+  const workspaceReads: {known: string | null; subject?: string}[] = []
+  const academicReads: (string | undefined)[] = []
+  const isAcademicRead = (request: Request) =>
+    request.method() === 'GET' && new URL(request.url()).searchParams.get('action') === 'academic'
+
+  await page.route('**/api/ai?*', async route => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.searchParams.get('action') !== 'workspace' || request.method() !== 'GET') return route.fallback()
+    const known = url.searchParams.get('known')
+    workspaceReads.push({ known, subject: request.headers()['x-edupulse-subject'] })
+    await gate?.pending
+    const unchanged = known === String(workspaceRevision)
+    return route.fulfill({ json: {
+      mode: 'cloud', revision: workspaceRevision, unchanged,
+      data: unchanged ? null : ordinary?.workspace().data || { syllabi: [], content: {}, registrations: [] },
+    } })
+  })
+  page.on('response', response => {
+    if (response.ok() && isAcademicRead(response.request())) academicReads.push(response.request().headers()['x-edupulse-subject'])
+  })
+
+  await page.goto('/#/settings?tab=privacy')
+  const refresh = page.getByRole('button', { name: 'Refresh workspace and records', exact: true })
+  await expect(refresh).toBeEnabled()
+  expect(academicReads.length).toBeGreaterThan(0)
+
+  for (const revision of [1, 2]) {
+    workspaceRevision = revision
+    workspaceReads.length = 0
+    academicReads.length = 0
+    gate = holdTopicRequest()
+    const firstRead = page.waitForResponse(response => response.ok() && isAcademicRead(response.request()))
+    await page.reload()
+    await firstRead
+    await expect.poll(() => workspaceReads.length).toBeGreaterThan(0)
+    await expect(refresh).toBeDisabled()
+    gate.release()
+    await expect(refresh).toBeEnabled()
+    expect(workspaceReads.every(read => read.known === '1' && read.subject === subject)).toBe(true)
+    // Let the workspace confirmation effect settle before checking for an extra read.
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+    await expect.poll(() => academicReads).toEqual(revision === 1 ? [subject] : [subject, subject])
+  }
+  if (admin) expect(admin.calls.filter(call => call.method === 'PUT' || call.action === 'support' && call.method === 'POST')).toEqual([])
+  if (ordinary) expect(ordinary.counts().puts).toBe(0)
 })

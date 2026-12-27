@@ -442,3 +442,9 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Decision: Give each serial native test process a freshly created temporary directory and remove it after the process exits.
 - Downstream effects: The documented verification command retains the same files, assertions and failure reporting. Tests that use the OS temporary directory no longer accumulate scratch databases across suites. Existing app data, browser captures and deployment archives are outside the test-owned directory. This follows the existing release verification decision.
 - Verification: See the verification ledger in the backend performance audit for gate results. No user-facing screen or capture changes.
+
+### DEC-20261228-002 - Reuse academic reads on unchanged workspace confirmation
+
+- Decision: Track the workspace revision on each pending and completed academic read. A workspace response confirming the same revision reuses that read within its original authenticated account, role and projection. A newer revision still triggers an authorized reread.
+- Downstream effects: The initial authorized GET and workspace request still run independently. Explicit refresh, retry, confirmed-write readback, obsolete request cancellation and selected-account isolation use the existing rules. This follows ADR-006.
+- Verification: The workspace-cache browser fixture holds workspace responses and counts completed academic GETs at unchanged and changed revisions in ordinary and verified Admin instructor views. All four desktop and mobile cases passed. Unchanged revision confirmation used one academic response and a changed revision used two, with no workspace write or replayed support action. The UI and its captures do not change.
