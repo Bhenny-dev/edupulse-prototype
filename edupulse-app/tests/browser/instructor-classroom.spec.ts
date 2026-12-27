@@ -491,22 +491,27 @@ test('Class List shows each block with its code; a code is replaced or turned of
   expect(fixture.forbidden).toEqual([])
 })
 
-test('a teaching draft takes a provider link that opens with its provider, and a YouTube link can play here', async ({ page }) => {
+test('a teaching draft saves a provider link and opens the YouTube embed on request', async ({ page }) => {
   const fixture = await classroomUI(page)
+  const videoUrl = 'https://youtu.be/EduPulse001'
+  const embedUrl = 'https://www.youtube-nocookie.com/embed/EduPulse001'
+  await page.route(embedUrl, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Fixture player</title><p>Embedded player loaded</p>' }))
   await page.goto(`/#/courseware?course=${fixture.syllabus.id}&tab=materials`)
   await expect(page.locator('[data-topic="variables"]')).toBeVisible()
   await page.locator('details.instructor-topic').evaluateAll(nodes => nodes.forEach(node => { (node as HTMLDetailsElement).open = true }))
   await page.locator('.instructor-sequence-item').filter({ hasText: 'Variable check' }).getByRole('button', { name: 'Open', exact: true }).click()
   const attachments = page.getByRole('region', { name: 'Attached teaching files' })
   await attachments.getByRole('button', { name: 'Add link', exact: true }).click()
-  await attachments.getByLabel('Link', { exact: true }).fill('https://youtu.be/dQw4w9WgXcQ')
+  await attachments.getByLabel('Link', { exact: true }).fill(videoUrl)
   await attachments.getByLabel('Title (optional)').fill('Variables explained')
   await attachments.getByRole('group', { name: 'Add a link' }).getByRole('button', { name: 'Add link', exact: true }).click()
   const card = attachments.getByRole('article', { name: 'YouTube: Variables explained' })
-  await expect(card.getByRole('link', { name: 'Watch on YouTube' })).toHaveAttribute('href', 'https://youtu.be/dQw4w9WgXcQ')
+  await expect(card.getByRole('link', { name: 'Watch on YouTube' })).toHaveAttribute('href', videoUrl)
   await expect.poll(() => Object.values((fixture.getWorkspace() as any).content).some((item: any) => item.content.attachments?.some((link: any) => link.kind === 'link' && link.provider === 'youtube' && link.title === 'Variables explained'))).toBe(true)
+  await expect(card.locator('iframe')).toHaveCount(0)
   await card.getByRole('button', { name: 'Play here', exact: true }).click()
-  await expect(card.locator('iframe')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
+  await expect(card.locator('iframe')).toHaveAttribute('src', embedUrl)
+  await expect(card.frameLocator('iframe').getByText('Embedded player loaded')).toBeVisible()
   await attachments.getByRole('button', { name: 'Add link', exact: true }).click()
   await attachments.getByLabel('Link', { exact: true }).fill('javascript:alert(1)')
   await attachments.getByRole('group', { name: 'Add a link' }).getByRole('button', { name: 'Add link', exact: true }).click()

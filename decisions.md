@@ -305,3 +305,13 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Compatibility: The API build, credentials, database migrations and application behavior retain their existing contracts. Production probes and deployment inspection will verify the region after release.
 - Verification: The added Singapore configuration assertion and existing deployment checks passed locally. The release record captures a separate ten-request public probe against the previous deployment.
 - Egress: Update the Vercel runbook and performance audit. No UI or capture changes are required for the deployment region.
+
+### DEC-20261227-003 - Make the provider-link regression independent of live media
+
+- Date: 2026-12-27
+- Status: Accepted. The existing instructor attachment contract remains applicable.
+- Scope: Instructor classroom browser verification.
+- Decision: Serve a synthetic player at the expected embed URL in the provider-link test and assert that it loads only after the explicit action. Keep the saved link, external redirect and invalid URL checks.
+- Reason: Live provider JavaScript raised a browser storage-access error and failed the page-error assertion, which made EduPulse release verification depend on an external player.
+- Egress: Update the instructor links workflow row and release validation. Application behavior and screenshots are unaffected by the fixture.
+- Verification: Both focused browser cases passed with the isolated provider fixture on desktop and phone.
