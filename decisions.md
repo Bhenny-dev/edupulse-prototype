@@ -436,3 +436,9 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Decision: The management Syllabi & Delivery page requests lightweight course, meeting, release and block-window records for the selected academic term. Constrain the existing guarded participation calculation to those course IDs so the database still counts the exact eligible activity. Use the same query for verified Admin delegation.
 - Compatibility: Preserve the term calendar, explicit teaching syllabus bindings, block windows, source versions and the rules that keep demonstrations and submission-only materials out of participation. Assessment attempts, raw scores, learner identities and publication bodies do not enter the delivery projection.
 - Verification: The isolated database matched the existing summary counts for the selected term and excluded activity from the other term. Raw serialized fixture sizes were 2,135 bytes for the projected fields versus 526,777 bytes for the broader academic records. Six targeted capture cases and eight focused browser cases passed for ordinary and delegated management. The focused native run passed all 16 tests, including authorized syllabus-passage retrieval. Hosted timing, the full release gate and deployment remain pending.
+
+### DEC-20261228-001 - Contain native verification temporary files
+
+- Decision: Give each serial native test process a freshly created temporary directory and remove it after the process exits.
+- Downstream effects: The documented verification command retains the same files, assertions and failure reporting. Tests that use the OS temporary directory no longer accumulate scratch databases across suites. Existing app data, browser captures and deployment archives are outside the test-owned directory. This follows the existing release verification decision.
+- Verification: See the verification ledger in the backend performance audit for gate results. No user-facing screen or capture changes.

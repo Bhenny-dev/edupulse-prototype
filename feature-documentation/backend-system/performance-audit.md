@@ -238,7 +238,7 @@ Syllabi & Delivery now has a candidate term projection. The existing participati
 
 ## Conditional workspace refresh
 
-The ordinary owner sends the already confirmed cloud revision only on explicit Settings refresh when the workspace is clean. A matching `known` response omits the document, while a changed revision continues through the normal load and conflict checks. With the measured median hosted document the matching response avoids roughly 674 KB of uncompressed document text per refresh. This extrapolates the omitted field from stored document size rather than from captured HTTP traffic. A changed revision incurs the existing metadata lookup followed by the full read. Entry, reload, support and recovery still need a full authorized read.
+The ordinary owner or verified selected account sends the confirmed cloud revision on reload and explicit Settings refresh when the workspace is clean. A matching `known` response omits the document. A changed revision continues through the authorized full read and the normal conflict checks. Cold entry and dirty-draft recovery still require a complete authorized document. Based on the median stored document size, a match avoids roughly 674 KB of uncompressed text. This estimate uses database storage evidence and has yet to be validated in authenticated HTTP traffic.
 
 ## Staff delivery calculation
 
@@ -264,7 +264,7 @@ A locally served production build ran one initial and one repeated switch per ro
 
 The six calls were support lookup, verified support enter, conversations, academic records, workspace, and provider health. Instructor issued a second academic read. `AcademicContext` invalidates an in-flight projection when the workspace revision settles. Trace the revision sequence and distinguish initial confirmation from a successful mutation before changing that behavior. The development probe saw additional requests during Strict Mode effect remounts, so it should not be used as the production-build request baseline.
 
-The conversation list starts when `usePulseArchive` mounts, even when the Pulse panel is closed. `AIContext` clears health state and starts a fresh health read on academic role change. These are separate from the minimum dashboard and support-enter authorization. Before moving them to first use, test an already-open or restored Pulse panel, unsaved message archival when the panel closes, retained Admin threads on return, Settings provider authorization callbacks and refreshed health when provider settings change. Health and conversation responses must resolve for the correct principal and delegated scope.
+In that baseline, the conversation list started when `usePulseArchive` mounted, even when the Pulse panel was closed. `AIContext` cleared health state and started a fresh health read on academic role change. These are separate from the minimum dashboard and support-enter authorization. Before moving them to first use, test an already-open or restored Pulse panel, unsaved message archival when the panel closes, retained Admin threads on return, Settings provider authorization callbacks and refreshed health when provider settings change. Health and conversation responses must resolve for the correct principal and delegated scope.
 
 ## Verification ledger
 
@@ -274,3 +274,7 @@ The conversation list starts when `usePulseArchive` mounts, even when the Pulse 
 - Focused Admin browser run passed 18/18 on desktop and phone across four selected-role reloads, late same-role replies, explicit retry and rejected selected subjects. This is synthetic functional evidence. It does not establish production Switch View latency.
 - Staff delivery native regressions passed 4/4. Capture run `2026-12-26T14-17-28-932Z-8fae70bd` passed all four management scenes. Five manual and walkthrough images were reviewed.
 - Documentation and decision memory checks passed. The full native verification and browser suites were started. No production release or migration write has been performed for this checkpoint.
+
+### Native verification disk usage
+
+The native runner starts one process per test file and gives each process its own temporary directory. It removes that directory when the process exits, including after failed assertions. This bounds accumulated temporary database and document files during `npm run verify`. Release archives and browser captures still require separate disk space.
