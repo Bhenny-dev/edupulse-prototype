@@ -290,3 +290,9 @@ The current candidate produced 195,399,680 archive bytes when streamed to a byte
 ### Integrated release gate
 
 GitHub Actions run 52142823254 received candidate 144835c0 but reported that the account is locked due to a billing issue. No verification step started. The local concurrent attempt stopped after two native suites ran out of process memory and Playwright timed out in instructor marking. The focused marking rerun passed on desktop and mobile, and the full native gate was restarted serially. The production database and deployment did not change in this checkpoint.
+
+### Health check library count
+
+The health endpoint uses a bodyless exact count scoped to the signed-in library. It no longer retrieves document metadata or related chunk counts merely to report library availability. A native simulated Supabase response verifies the count, missing-count behavior and the retained actor boundary during Switch View. Full document operations continue through the established library endpoint.
+
+Instructor Home skips the extra list calculations for its two retained legacy panels until a panel route opens. This removes work from the normal class-card render. Existing record retrieval and the selected class authorization path still apply. No end-to-end latency estimate is attributed to this render change.

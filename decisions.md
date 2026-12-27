@@ -456,3 +456,15 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Verification: Both deployment-control tests passed on Windows. Streaming candidate 144835c0 to a byte counter measured 195,399,680 bytes. The production deployment command was not invoked.
 
 The candidate branch remains separate from production. GitHub Actions refused to start the release checks. Keep the existing gates and see the performance audit for the local rerun status.
+
+### DEC-20261228-006 - Count private library documents for provider diagnostics
+
+- Decision: Use the authenticated owner count for the health endpoint. Local database verification uses the same owner predicate without grouping chunk rows.
+- Downstream effects: Existing provider setup, retained catalogs, library indexing and agent activity remain on their current authorization paths. The reported count belongs to the signed-in actor in a selected Admin view. This follows the approved provider status and scoped retrieval decisions.
+- Verification: Hosted transport fixture verifies an exact count without a response body, actor ownership and a failed count response. Local RAG fixture covers a populated owner and an empty second owner. The two focused native suites passed all nine cases. UI and captures are unchanged.
+
+### DEC-20261228-007 - Calculate Instructor Home panels only when opened
+
+- Decision: Gate the retained To review and Upcoming list calculations by their restored panel route.
+- Downstream effects: Keep the instructor class cards and legacy panel links. Plain Home skips the extra publication, saved-content and assessment scans. This change is limited to rendering and does not change network or persistence contracts.
+- Verification: The instructor classroom regression passed on desktop and mobile with both retained panels restored after reload. The screenshots and visible controls are unchanged.

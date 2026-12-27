@@ -11,7 +11,7 @@ const hosted = process.env.VERCEL
 delete process.env.VERCEL
 process.env.AI_VECTOR_STORE = 'local'
 process.env.AI_DATA_DIR = join(await mkdtemp(join(tmpdir(), 'edupulse-rag-')), 'db')
-const { ingest, listDocuments, localDb } = await import('../server/database.js')
+const { countLibraryDocuments, ingest, listDocuments, localDb } = await import('../server/database.js')
 const { searchSources, research } = await import('../server/rag/search.js')
 const { findReferences } = await import('../server/external/references.js')
 const { handleRequest } = await import('../server/http.js')
@@ -36,6 +36,8 @@ test('documents are indexed without model inference and found by keyword search'
   assert.ok(top.some(e => e.title === 'EduPulse flow specification' && /Course loading/.test(e.section || '')), JSON.stringify(top.map(e => [e.title, e.section])))
   const sentinel = (await searchSources(owner, 'What value stops a sentinel loop?', {}, signal())).evidence.find(e => e.title === 'Loop lecture')!
   assert.equal(sentinel.page, 2); assert.equal(sentinel.method, 'keyword')
+  assert.equal(await countLibraryDocuments(owner), 3)
+  assert.equal(await countLibraryDocuments(stranger), 0)
   const documents = await listDocuments(owner)
   assert.equal(documents.length, 3); assert.ok(documents.every(d => d.chunks > 0 && typeof d.quality.score === 'number'))
 })

@@ -131,6 +131,19 @@ export async function ingest(identity: Identity, input: IngestInput, signal: Abo
 }
 
 export type DocumentRow = { id: string; title: string; content_hash: string; created_at: string; source_type: string; file_name: string | null; char_count: number; page_count: number | null; quality: Record<string, unknown>; chunks: number }
+export async function countLibraryDocuments(identity: Identity, signal?: AbortSignal): Promise<number> {
+  signal?.throwIfAborted()
+  if (config().database === 'local') {
+    const { rows } = await (await localDb()).query<{ total: number }>(
+      'SELECT count(*)::int AS total FROM ai_documents WHERE owner_id=$1', [identity.id])
+    return rows[0]!.total
+  }
+  const { count, error } = await userDb(identity, signal).from('edupulse_ai_documents')
+    .select('id', { count: 'exact', head: true }).eq('owner_id', identity.id)
+  if (error || count === null) throw new ApiError(503, 'DATABASE_UNAVAILABLE', 'Private knowledge is unavailable. Check the Supabase connection and apply the AI migrations.')
+  return count
+}
+
 export async function listDocuments(identity: Identity): Promise<DocumentRow[]> {
   if (config().database === 'local') {
     return (await (await localDb()).query<DocumentRow>(`SELECT d.id, d.title, d.content_hash, d.created_at, d.source_type, d.file_name, d.char_count, d.page_count, d.quality, count(c.id)::int AS chunks
