@@ -9,7 +9,7 @@ export async function referenceIntakeUI(page:Page,failIndex=false){
  const requests:any[]=[],writes:any[]=[],copies=new Map<string,any>();let indexCalls=0,release=()=>{}
  const held=new Promise<void>(resolve=>{release=resolve})
  let workspace={syllabi:[],content:{},registrations:[]}
- await page.route('**/api/ai?action=workspace',async route=>{if(route.request().method()==='PUT'){const input=route.request().postDataJSON();writes.push(input);workspace=input.data}return route.fulfill({json:{revision:writes.length,mode:'local',data:workspace}})})
+ await page.route(/\/api\/ai\?(?:known=\d+&)?action=workspace$/,async route=>{if(route.request().method()==='PUT'){const input=route.request().postDataJSON();writes.push(input);workspace=input.data}return route.fulfill({json:{revision:writes.length,mode:'local',data:workspace}})})
  await page.route('**/api/ai?action=syllabus-sources',async route=>{
   const command=route.request().postDataJSON();requests.push(command)
   if(command.operation==='list')return route.fulfill({json:{sources:command.references.map((reference:any)=>({reference,status:'unread',snapshot:[...copies.values()].find(copy=>copy.reference.title===reference.title)}))}})

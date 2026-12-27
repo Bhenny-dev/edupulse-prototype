@@ -7,7 +7,7 @@ export async function workspaceRecoveryUI(page: Page, conflict = false) {
   const preparedWorkspace = structuredClone(baselineWorkspace)
   preparedWorkspace.syllabi[0].status = 'drafted'
   let remote = preparedWorkspace, revision = 0, failing = true
-  await page.route('**/api/ai?action=workspace', async route => {
+  await page.route(/\/api\/ai\?(?:known=\d+&)?action=workspace$/, async route => {
     if (route.request().method() === 'PUT') {
       if (failing) {
         if (conflict) {
@@ -23,6 +23,10 @@ export async function workspaceRecoveryUI(page: Page, conflict = false) {
       const body = route.request().postDataJSON()
       if (body.revision !== revision) return route.fulfill({ status: 409, json: { error: { code: 'WORKSPACE_CONFLICT', message: 'A newer workspace exists.' } } })
       remote = body.data; revision++
+    }
+    if (route.request().method() === 'GET' && revision > 0
+      && new URL(route.request().url()).searchParams.get('known') === String(revision)) {
+      return route.fulfill({ json: { revision, data: null, mode: 'cloud', unchanged: true } })
     }
     return route.fulfill({ json: { revision, data: remote, mode: 'cloud' } })
   })

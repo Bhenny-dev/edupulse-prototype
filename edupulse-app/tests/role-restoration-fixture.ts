@@ -32,11 +32,15 @@ export async function restorationUI(page: Page, role = 'instructor', options: { 
   await academicUI(page, async () => ({ json: records }), role, {}, {}, options)
   let revision = 0
   let workspace: Record<string, unknown> = { syllabi: [], content: {}, registrations: [] }
-  await page.route('**/api/ai?action=workspace', async route => {
+  await page.route(/\/api\/ai\?(?:known=\d+&)?action=workspace$/, async route => {
     if (route.request().method() === 'PUT') {
       const body = route.request().postDataJSON()
       if (body.revision !== revision) return route.fulfill({ status: 409, json: { error: { code: 'WORKSPACE_CONFLICT', message: 'Revision conflict' } } })
       workspace = body.data; revision++
+    }
+    if (route.request().method() === 'GET' && revision > 0
+      && new URL(route.request().url()).searchParams.get('known') === String(revision)) {
+      return route.fulfill({ json: { revision, data: null, mode: 'cloud', unchanged: true } })
     }
     return route.fulfill({ json: { revision, data: workspace, mode: 'cloud' } })
   })

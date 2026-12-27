@@ -4,7 +4,7 @@ import {adminReloadUI} from './admin-reload-fixture'
 export async function studentLearningUI(page:Page,support=false){
  page.setDefaultTimeout(10000)
  const store=monitoringStore();store.records.courses[0].instructor_name='Rowan Sample Instructor';store.records.publications[0].title='Advanced variables reading';store.records.attempts=store.records.attempts.slice(0,1)
- if(support){await adminReloadUI(page,'student');await page.route('**/api/ai?action=academic',r=>r.fulfill({json:store.records}));await page.route('**/api/ai?action=workspace*',r=>r.fulfill({json:{mode:'cloud',revision:1,data:store.workspace}}))}else await monitoringUI(page,'student',store)
+ if(support){await adminReloadUI(page,'student');await page.route('**/api/ai?action=academic',r=>r.fulfill({json:store.records}));await page.route(/\/api\/ai\?(?:known=\d+&)?action=workspace$/,r=>r.fulfill({json:{mode:'cloud',revision:1,data:store.workspace}}))}else await monitoringUI(page,'student',store)
  const sets:any[]=[],attempts:any[]=[],commands:any[]=[]
  await page.route('**/api/ai?action=practice',async route=>{
   const input=route.request().postDataJSON();commands.push(input)
