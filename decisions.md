@@ -468,3 +468,9 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Decision: Gate the retained To review and Upcoming list calculations by their restored panel route.
 - Downstream effects: Keep the instructor class cards and legacy panel links. Plain Home skips the extra publication, saved-content and assessment scans. This change is limited to rendering and does not change network or persistence contracts.
 - Verification: The instructor classroom regression passed on desktop and mobile with both retained panels restored after reload. The screenshots and visible controls are unchanged.
+
+### DEC-20261228-008 - Record the existing selected-roster index plan
+
+- Decision: Preserve the current indexes while evaluating direct roster reads by stable course and block identity.
+- Downstream effects: No schema, role or data changes. This follows ADR-006 and the existing evidence requirement for indexing changes.
+- Verification: Read-only production EXPLAIN used the course primary key and enrollment course/block index. The performance audit records the plan timings and the separate limits of the PostgreSQL usage counters.

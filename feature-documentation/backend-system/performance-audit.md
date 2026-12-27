@@ -296,3 +296,9 @@ GitHub Actions run 52142823254 received candidate 144835c0 but reported that the
 The health endpoint uses a bodyless exact count scoped to the signed-in library. It no longer retrieves document metadata or related chunk counts merely to report library availability. A native simulated Supabase response verifies the count, missing-count behavior and the retained actor boundary during Switch View. Full document operations continue through the established library endpoint.
 
 Instructor Home skips the extra list calculations for its two retained legacy panels until a panel route opens. This removes work from the normal class-card render. Existing record retrieval and the selected class authorization path still apply. No end-to-end latency estimate is attributed to this render change.
+
+### Existing indexes for a selected roster
+
+A linked production read counted active enrollments for one current-term course selected by stable ID order. The buffered plan used the course primary key and the existing course/block enrollment index. It returned 132 active enrollment rows to the aggregate with 13 execution buffer hits and zero physical reads. Planning took 21.464 ms and execution took 19.929 ms in this single sample. This was a direct database diagnostic, without HTTP handling, browser work or an authenticated application role.
+
+The enrollment, student email and publication course indexes already serve relevant access paths. PostgreSQL showed zero estimated live rows for several populated tables in this statistics sample. The counters and single plan are insufficient grounds for a new index or for removing one. Use the existing course/block index when designing the selected roster projection and measure its authorized request before proposing index changes.
