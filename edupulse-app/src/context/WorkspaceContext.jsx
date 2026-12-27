@@ -60,7 +60,10 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
       if (!mounted.current || signal?.aborted) return
       setMode(remote.mode); setRefreshAvailable(false)
       if (remote.mode === 'preview') { const next={...current.current,dirty:false};current.current=next;setConflict(false);setJournal(next);return }
-      if (remote.unchanged && remote.revision === current.current.revision) { setConflict(false); return }
+      if (remote.unchanged) {
+        if (remote.revision === current.current.revision) setConflict(false)
+        return
+      }
       const local = current.current
       if (remote.data && remote.revision === local.revision) base.current = remote.data
       if (!discard && local.dirty && remote.revision > local.revision && jsonValue(remote.data) === jsonValue(local.data)) {
@@ -77,7 +80,13 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
     } catch (err) { if (mounted.current && !signal?.aborted) setError(err.message) }
     finally { if (mounted.current && !signal?.aborted) setLoading(false) }
   }, [])
-  useEffect(() => { if(authLoading)return;const controller = new AbortController(); void load(false, controller.signal); return () => controller.abort() }, [load,authLoading])
+  useEffect(() => {
+    if (authLoading) return
+    const controller = new AbortController()
+    const confirmedRevision = !preview && !current.current.dirty && current.current.revision > 0
+    void load(false, controller.signal, confirmedRevision)
+    return () => controller.abort()
+  }, [load, authLoading, preview])
   useEffect(() => {
     if (authLoading || !journal.dirty || loading || saving || conflict || error || !mode) return
     if (mode === 'preview') { setJournal(previous => ({ ...previous, dirty: false })); return }
@@ -172,10 +181,9 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
     return ()=>window.removeEventListener('storage',wake)
   },[preview,key])
   const refresh = () => {
-    // A loaded owner baseline is required. Device storage alone cannot justify a conditional read.
-    const confirmedOwnerRevision = mode === 'cloud' && !user?.supportSubject && base.current !== null
+    const confirmedRevision = mode === 'cloud' && base.current !== null
       && !current.current.dirty && !conflict && !error && current.current.revision > 0
-    return load(false, undefined, confirmedOwnerRevision)
+    return load(false, undefined, confirmedRevision)
   }
   return <WorkspaceContext.Provider value={{ ...journal.data, revision: journal.revision, viewState, viewStateKey, refreshAvailable, refresh, setSyllabi, setContent, setRegistrations, updateWorkspace:update, commit, loading, saving, dirty: journal.dirty, mode, error: cacheError || error, conflict, backedUp, exportBackup, retry: () => mode ? setError('') : load(), reload: () => load(true) }}>{children}</WorkspaceContext.Provider>
 }

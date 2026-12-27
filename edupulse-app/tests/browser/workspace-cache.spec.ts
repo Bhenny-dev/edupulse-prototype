@@ -163,18 +163,21 @@ test('Settings manual refresh revalidates data without business commands or writ
  await page.reload()
  await expect(refresh).toBeEnabled()
  expect(revisions.length).toBeGreaterThan(beforeReload)
- expect(revisions.slice(beforeReload).every(known=>known===null)).toBe(true)
+ expect(revisions.slice(beforeReload).every(known=>known==='1')).toBe(true)
  expect(fixture.counts().puts).toBe(0);expect(fixture.counts().business).toBe(0)
 })
 
-test('Settings manual refresh reads the verified support workspace in full',async({page})=>{
+test('Settings refresh and reload check the revision through the verified support workspace',async({page})=>{
  const fixture=await adminReloadUI(page,'instructor')
  const reads:{known:string|null;subject:string|undefined}[]=[]
  await page.route('**/api/ai?*',route=>{
   const request=route.request()
   const url=new URL(request.url())
   if(url.searchParams.get('action')==='workspace'&&request.method()==='GET'){
-   reads.push({known:url.searchParams.get('known'),subject:request.headers()['x-edupulse-subject']})
+   const known=url.searchParams.get('known')
+   const subject=request.headers()['x-edupulse-subject']
+   reads.push({known,subject})
+   if(known==='1'&&subject===fixture.account.id)return route.fulfill({json:{revision:1,updated_at:null,data:null,mode:'cloud',unchanged:true}})
   }
   return route.fallback()
  })
@@ -186,6 +189,13 @@ test('Settings manual refresh reads the verified support workspace in full',asyn
  for(const read of reads)expect(read).toEqual(authorizedRead)
  const initialReads=reads.length
  await refresh.click()
- await expect.poll(()=>reads.slice(initialReads)).toEqual([authorizedRead])
+ const conditionalRead={known:'1',subject:fixture.account.id}
+ await expect.poll(()=>reads.slice(initialReads)).toEqual([conditionalRead])
+ await expect(refresh).toBeEnabled()
+ const beforeReload=reads.length
+ await page.reload()
+ await expect(refresh).toBeEnabled()
+ expect(reads.length).toBeGreaterThan(beforeReload)
+ for(const read of reads.slice(beforeReload))expect(read).toEqual(conditionalRead)
  expect(fixture.calls.filter(call=>call.method==='PUT')).toEqual([])
 })

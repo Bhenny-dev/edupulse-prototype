@@ -24,7 +24,7 @@ SOAMS's CMS dashboard uses a small public projection and a short process-memory 
 The audited code already implements several compatible patterns:
 
 - `AcademicContext` restores a five-minute `sessionStorage` snapshot only for a key scoped to actor, support subject, role and projection; it deduplicates an in-flight request for that key and aborts the previous request after a scope change. Fresh session restoration remains the gate for the protected view.
-- The workspace API supports a conditional revision read only for the ordinary owner; selected-account support always reads through its audited full-data path. `WorkspaceContext` accepts an unchanged response when a caller uses that path and aborts its initial read on unmount. Current UI call sites still use a full initial workspace read, so a faster client reload is not claimed. Workspace conflicts retain pending local edits.
+- The workspace API initially supported a conditional revision read for the ordinary owner. DEC-20261227-011 extends that behavior to the verified selected account and to reloads with a clean, versioned journal. `WorkspaceContext` aborts obsolete initial reads. Dirty journals still require the current document and keep pending edits on conflict.
 - The verified System Admin selected-account reload path has explicit tests that separate subject snapshots and recheck the account before protected view restoration.
 - Manual refresh remains deliberate. Focus, reconnects and timers do not silently refresh loaded academic pages.
 

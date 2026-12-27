@@ -14,12 +14,12 @@ export function unifiedWorkspace() {
   } }
 }
 
-export async function unifiedCoursewareUI(page: Page, demo = false) {
+export async function unifiedCoursewareUI(page: Page, demo = false, syllabusStatus = 'drafted') {
   const fixture = await baselineUI(page, 'instructor', demo)
   const workspace = unifiedWorkspace()
   // These builder tests exercise prepared syllabus work. Active assigned
   // syllabi use the shared Home → Drafting class workspace instead.
-  workspace.syllabi[0].status = 'drafted'
+  workspace.syllabi[0].status = syllabusStatus
   fixture.setWorkspace(workspace)
   fixture.records.courses[0].syllabus_id = 'baseline-syllabus'
   return fixture

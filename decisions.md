@@ -345,7 +345,7 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Verification: 60 desktop and phone browser cases passed across Pulse history, tools and Admin restoration. Capture `2026-12-27T04-15-56-813Z-2806af0c` passed and its changed recovery image was opened and reviewed. Linked read-only term inventory found that 2,286 roster and 67 catalog rows lack complete term fields. Keep their existing load/block relationships when implementing the separate management Home projection.
 - Release verification: `npm run verify` passed. The initial complete browser suite reported 994 passes, 15 configured skips and one recurring mobile retained-source drag failure. The setup now awaits hit-test readiness before sampling coordinates and still exercises a genuine touch gesture, perch and fullscreen reset. Three focused repetitions per viewport passed, as did documentation, decision memory and type checks after the test-only correction. A clean complete rerun is required for release.
 
-### DEC-20261227-007 - Scope management Home records to the selected term
+### DEC-20261227-008 - Scope management Home records to the selected term
 
 - Date: 2026-12-27
 - Status: Passed scoped verification. Full release verification pending.
@@ -355,3 +355,29 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Compatibility: Preserve registered learner identities, historic archive ownership, notice counts, directory-driven load controls, legacy details routes, and the existing audited authoring operations. The additive read migration changes no stored academic records. The Home cache is separated by role, subject, projection and term.
 - Egress: Update the course-loading guide, workflow register, core flow and performance ledger. Run native SQL parity, role browser and capture checks before the full release gates.
 - Verification: Seven native tests and eight desktop/phone browser checks passed. Six capture tests passed in `2026-12-27T06-57-45-559Z-c69e2e07`; all four changed images were opened and reviewed. The isolated SQL fixture transferred 2,444 bytes for the scoped records versus 528,570 bytes for the corresponding broad records. Directory and notice traffic and hosted latency were outside that measurement.
+
+### DEC-20261227-009 - Check hosted provider health when an AI surface opens
+
+- Date: 2026-12-27
+- Status: In verification.
+- Decision: Start connection health on the existing Pulse and Settings paths and when the instructor opens the courseware generation workspace. Keep the connection status in the existing account-scoped context and leave the provider callback and deliberate health checks available.
+- Egress: Update the provider manual and startup regression. Existing saved connections, catalog recovery, manual generation checks and the delegated account boundary continue to apply.
+- Verification: Ordinary instructor provider setup passed on desktop and phone. Both viewports verified that restoring a selected Dean account does not check provider health and opening Pulse starts one check. Direct System Admin dashboard health remains part of the operations console. Two provider/Pulse captures passed and the two changed conversation images were reviewed.
+
+### DEC-20261227-010 - Verify the legal-page Home link after the opening reveal
+
+- Date: 2026-12-27
+- Status: In verification.
+- Decision: Check the Privacy reveal and Home link in the foreground tab and require the link to receive pointer input before clicking. Assert the destination as well as the Home heading and intro bypass.
+- Reason: The full browser rerun at `89d4b6b` recorded a click with the Privacy heading still visible. The legal page reveal animates the clickable clip independently of the layout box.
+- Egress: Test-only change. Preserve the legal route, reveal, and settled interface.
+- Verification: The foreground-tab regression passed on desktop and phone. The prior full run was stopped after its recorded failure and is not release evidence.
+
+### DEC-20261227-011 - Revalidate clean saved workspaces by revision
+
+- Date: 2026-12-27
+- Status: In verification.
+- Decision: Reuse the conditional workspace read when reloading a clean, positively versioned account journal and when manually refreshing. Selected Admin views pass the known revision through the existing verified gateway, which omits the JSONB document on a match. Cold loads, dirty journals and explicit discard use the complete document.
+- Compatibility: The existing owner and subject checks, revision validation, synchronized saves and draft reconciliation still govern all writes. Both migrations are additive and change no saved records.
+- Verification: Eight isolated native cases passed, including PGlite support authorization and claim restoration. Matching delegated fixture response was 88 bytes versus 21,125 bytes for the full snapshot. Eight desktop and phone browser cases passed across conditional workspace reload, explicit refresh, verified Admin Pulse entry and the landing recovery check. Four assignment and workspace capture cases passed, with ten changed images reviewed.
+- Capture maintenance: The assigned-class documentation scenes explicitly seed an active syllabus. Other builder fixtures retain the drafted status their workflows expect.

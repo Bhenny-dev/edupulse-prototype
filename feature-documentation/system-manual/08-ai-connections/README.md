@@ -16,7 +16,7 @@ On browser reload, connection health checks wait until the signed-in account and
 
 The pipeline reports hosted generation separately from deterministic document extraction and keyword search. Catalog discovery does not claim that a listed model can generate for your account or that quota is available. A real generation check remains optional. Synthetic credential UI captures below are labelled separately.
 
-Background health refreshes use the saved last-known catalog and do not contact the provider. Opening Settings or choosing **Synchronize model list** refreshes the catalog; neither action sends a generation request.
+Ordinary academic startup leaves provider health idle. Opening Pulse, AI Settings or the courseware generation workspace checks the saved connection. Health refreshes use the last-known catalog. Opening Settings or choosing **Synchronize model list** refreshes the catalog. These reads do not send a generation request.
 
 ![Pipeline status](01-pipeline-status.png)
 

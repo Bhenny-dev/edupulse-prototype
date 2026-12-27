@@ -1,6 +1,7 @@
 import { managementSupportScene } from '../management-support-ui'
 import { test, expect } from '@playwright/test'
 import { accountSupportUI, supportAccounts } from '../account-support-fixture'
+import { adminReloadUI } from '../admin-reload-fixture'
 
 test('admin searches and selects an actual account, keeps the admin token and exits cleanly', async ({ page }) => {
   const fixture = await accountSupportUI(page)
@@ -74,4 +75,17 @@ test('account lookup failure offers retry and an unavailable selection never cha
 
 for (const role of ['dean', 'associate_dean'] as const) test('Admin management records load and reload for ' + role, async ({ page }) => {
   await managementSupportScene(page, role)
+})
+
+test('provider health waits for Pulse in a verified Admin management view', async ({ page }) => {
+  const fixture = await adminReloadUI(page, 'dean')
+  await page.goto('/#/dashboard')
+  await expect(page.getByLabel('Switch admin view', { exact: true })).toHaveText('Admin · Dean')
+  await expect(page.locator('.academic-sync-status')).toHaveAttribute('data-records-state', 'ready')
+  expect(fixture.calls.some(call => call.action === 'support' && call.lookupSubject === fixture.account.id)).toBe(true)
+  expect(fixture.calls.filter(call => call.action === 'health')).toHaveLength(0)
+  await page.getByRole('button', { name: 'Open Pulse assistant' }).click()
+  await expect(page.getByRole('dialog', { name: 'Pulse', exact: true })).toBeVisible()
+  await expect.poll(() => fixture.calls.filter(call => call.action === 'health').length).toBe(1)
+  expect(fixture.calls.some(call => call.method === 'POST' && call.action === 'chat')).toBe(false)
 })

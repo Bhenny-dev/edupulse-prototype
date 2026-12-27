@@ -46,7 +46,7 @@ export async function readWorkspace(identity: Identity, known?: number, signal?:
   if (identity.role === 'guest') return { revision: 0, data: null, updated_at: null, mode: 'preview' }
   // A background check names the revision it already holds. Only the revision column is read then,
   // so an unchanged workspace costs neither the document's transfer nor reading it from disk.
-  // A selected account is only ever read in full, through the audited support function below.
+  // The selected-account gateway checks the revision and returns the appropriate fields in its one call below.
   if (known !== undefined && !identity.supportActor) {
     let head: { revision: number | string; updated_at: string | null } | undefined
     if (config().database === 'local') head = (await (await localDb()).query<Row>('SELECT revision, updated_at FROM ep_workspaces WHERE owner_id=$1', [identity.id])).rows[0]
@@ -62,11 +62,14 @@ export async function readWorkspace(identity: Identity, known?: number, signal?:
   if (config().database === 'local') {
     row = (await (await localDb()).query<Row>('SELECT revision, data, updated_at FROM ep_workspaces WHERE owner_id=$1', [identity.id])).rows[0]
   } else {
-    const { data, error } = identity.supportActor ? { data: await supportAction(identity, 'workspace.read', {}, signal), error: null } : await userDb(identity, signal).from('edupulse_workspaces').select('revision,data,updated_at').maybeSingle()
+    const { data, error } = identity.supportActor ? { data: await supportAction(identity, 'workspace.read', known === undefined ? {} : { known }, signal), error: null } : await userDb(identity, signal).from('edupulse_workspaces').select('revision,data,updated_at').maybeSingle()
     if (error) throw new ApiError(503, 'WORKSPACE_UNAVAILABLE', 'Your saved workspace could not be loaded. Local edits have been preserved.')
     row = data || undefined
   }
   signal?.throwIfAborted()
+  if (row?.unchanged && known !== undefined && Number(row.revision) === known) {
+    return { revision: known, data: null, updated_at: row.updated_at, mode: mode(), unchanged: true }
+  }
   const parsed = row ? workspaceData.safeParse(row.data) : null
   if (parsed && !parsed.success) throw new ApiError(503, 'WORKSPACE_INVALID', 'The saved workspace needs repair. Your pending local edits are preserved; export a backup before continuing.')
   return { revision: Number(row?.revision || 0), data: parsed?.success ? parsed.data : null, updated_at: row?.updated_at || null, mode: mode() }

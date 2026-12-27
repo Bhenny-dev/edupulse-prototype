@@ -14,6 +14,8 @@ With a connected hosted model, type a greeting or a situational question in **As
 
 Your provider connection belongs to your signed-in account. The system admin can reuse it while switching role views; another signed-in user or a guest cannot inherit it.
 
+Opening Pulse checks the saved connection. In these examples the composer shows **Set up Pulse AI** while the assistant can still answer a greeting or search authorized system content.
+
 ## Drag Pulse onto a component
 
 1. Press and drag the Pulse character. While you drag, the component under it is outlined and a label names it (here *Help with Course · dropdown*); the character remains avatar-only; the separate drag hint names the target.

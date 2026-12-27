@@ -8,6 +8,8 @@ Text, file and link authoring work without AI. Explicit generation uses the conf
 
 Pulse also offers an explicit **Generate Week** action for a selected course and outline week. It prepares the planned teaching sequence, uses the generated teaching text for the assessment, saves private drafts and opens that class week in **Drafting** for review. See the [Pulse week proposal](../09-pulse-actions/README.md#prepare-a-week-of-courseware-instructors) and [Manual 26](../26-outline-driven-courseware/README.md#generate-a-whole-planned-week-with-pulse).
 
+The courseware generation workspace checks the saved provider connection when opened. If the check is still running, the generation action waits for provider availability before extracting sources or requesting a draft.
+
 The following screenshots use a synthetic account and controlled provider/database fixtures. They document the current route and visible controls; synthetic draft checks are fixture values, not measured model accuracy.
 
 1. On **Home**, open a Dean-assigned course and block. The assigned class opens as a labelled class page.

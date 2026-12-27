@@ -21,12 +21,18 @@ async function openBrowse(page: Page) {
 }
 
 test('provider save synchronizes pipeline status, survives reopening, retains model selection and failed replacement input', async ({ page }) => {
+  const healthRequests: string[] = []
+  page.on('request', request => {
+    if (new URL(request.url()).searchParams.get('action') === 'health') healthRequests.push(request.method())
+  })
   const fixture = await providerFixture(page)
   await page.goto('/')
   await page.getByRole('button', { name: 'Instructor', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('edupulse_user') || 'null')?.role)).toBe('instructor')
+  expect(healthRequests).toHaveLength(0)
   await page.goto('/#/settings?tab=ai-provider')
+  await expect.poll(() => healthRequests.length).toBeGreaterThan(0)
   await page.getByLabel('AI provider', { exact: true }).selectOption('openai')
   await page.getByLabel('Provider API key', { exact: true }).fill('synthetic-provider-key-for-ui')
   await submitConnection(page)

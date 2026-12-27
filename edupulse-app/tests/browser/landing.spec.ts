@@ -137,12 +137,19 @@ test('the opening plays on every load at the top, a reload included; section lin
   await direct.goto('/#/?section=faq')
   await expect(direct.locator('.lp-prelude')).toHaveCount(0)
   await expect(direct.locator('#faq')).toBeInViewport()
+  await direct.close()
 
-  const legal = await page.context().newPage()
-  await legal.goto('/#/privacy')
-  await legal.getByRole('link', { name: 'Back to Home' }).click()
-  await expect(legal.getByRole('heading', { level: 1 })).toContainText('One shared home for')
-  await expect(legal.locator('.lp-prelude')).toHaveCount(0)
+  await page.goto('/#/privacy')
+  const backHome = page.getByRole('link', { name: 'Back to Home' })
+  // The legal-page reveal can clip the link even when its box is stable and visible.
+  await expect.poll(() => backHome.evaluate(link => {
+    const { x, y, width, height } = link.getBoundingClientRect()
+    return link.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+  })).toBe(true)
+  await backHome.click()
+  await expect(page).toHaveURL(/#\/$/)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('One shared home for')
+  await expect(page.locator('.lp-prelude')).toHaveCount(0)
 })
 
 test('speed dial stops reach their sections below the bar; role tabs and the FAQ work; no horizontal overflow', async ({ page }, info) => {

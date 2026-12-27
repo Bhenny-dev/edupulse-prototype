@@ -147,19 +147,19 @@
     },
     {
       "path": "feature-documentation/system-manual/07-pulse-guidance/06-general-conversation.png",
-      "sha256": "83c5b836c238c69807ec79fd55f3a0942cafb76acb25f669d91f7c587d547ecd",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "0b3c82b5b3c80b1c70ae76cfb2d4effe6bfdea74c1c06a46f66182446b93c686",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:06:41.7313536Z",
-      "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy."
+      "reviewedAt": "2026-12-27T07:08:52.828Z",
+      "captureRun": "2026-12-27T07-06-42-826Z-02cf0fe5",
+      "method": "Opened with view_image. Checked conversation messages, system search response, working provider setup entry and absence of audio controls."
     },
     {
       "path": "feature-documentation/system-manual/07-pulse-guidance/07-situational-exchange.png",
-      "sha256": "85819943d7c80c359b07befd0278150f2cba495fe3c661eb10344935c19a2fde",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "ec01ca3519c67f9fc72709df6ff53a8378950e551b06d56f1799d3c8cdb56a31",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:06:41.7323552Z",
-      "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy."
+      "reviewedAt": "2026-12-27T07:08:52.832Z",
+      "captureRun": "2026-12-27T07-06-42-826Z-02cf0fe5",
+      "method": "Opened with view_image. Checked conversation messages, system search response, working provider setup entry and absence of audio controls."
     },
     {
       "path": "feature-documentation/system-manual/09-pulse-actions/10-pdf-section-preview.png",
@@ -369,11 +369,11 @@
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/17-pulse-courseware-guidance.png",
-      "sha256": "506766a2afdfec7b1aa76c9a78314dc052203dcfabd6a7e9bfcbf1a2d907a6ae",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "ecb44f8dab70eae3d42f6ff459b1ac2ab27d0ef49c3645309b8b65d8fef5152e",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:06:10.0810828Z",
-      "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy."
+      "reviewedAt": "2026-12-27T11:42:05.910Z",
+      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
+      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
     },
     {
       "path": "feature-documentation/versions/2026-11-06-unified-courseware/validation/prior-live-courseware-drafts.png",
@@ -539,11 +539,11 @@
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/02-weekly-outline-ready-to-generate.png",
-      "sha256": "7e4f1375883cd2999cab128e1d559e412454fe157ca34a99872e10fe9c491efb",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "ee3a8aaa353ec86f4bac64a1cf58a71b6877a4ce8c6eb32b906ba189d7ad2099",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:05:49.4558402Z",
-      "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy."
+      "reviewedAt": "2026-12-27T11:42:05.897Z",
+      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
+      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/03-generating-with-pulse-thinking.png",
@@ -1361,11 +1361,11 @@
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/14-item-actions-menu.png",
-      "sha256": "546f27c1add273a8ea20c7638acd9b4b04dd61c0e48c7852eb96ab0811f481eb",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "897c302172b8b6be909e7a848b7764967c3d7664dead9e29f35cc63191bc7a89",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:06:10.0810828Z",
-      "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy."
+      "reviewedAt": "2026-12-27T11:42:05.909Z",
+      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
+      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
     },
     {
       "path": "feature-documentation/system-manual/15-backend-content-delivery/04-persisted-courseware-drafts.png",
@@ -1543,11 +1543,11 @@
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/12-course-actions-menu.png",
-      "sha256": "d7799b50574a2b2b6c5e15a7223c2895596d1355d6b262fc4977d4d0737780d9",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "7d3d4c286c8751e7b6dc2e9a0a762fe192af2f5d06ee7c0977ca21b730825166",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:06:10.0720529Z",
-      "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy."
+      "reviewedAt": "2026-12-27T11:42:05.905Z",
+      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
+      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
     },
     {
       "path": "feature-documentation/system-manual/12-interface-and-loading/01-page-tabs.png",
@@ -2061,11 +2061,11 @@
     },
     {
       "path": "feature-documentation/system-manual/27-cached-workspaces/05-reloaded-reader.png",
-      "sha256": "43c8d0b89e9c6fe88cb43e9184e8296f10e915340ed88f90af0922ee490d0661",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "01f6f65ce588c5b06c9b17ae7f23f0bf6fdd9131723dca8fb53cfd6b4fa849af",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:40:46.192Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "reviewedAt": "2026-12-27T11:42:05.912Z",
+      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
+      "method": "Opened with view_image. Checked Variables lesson, Presentation mode and slide 2 / 2 after reload."
     },
     {
       "path": "feature-documentation/system-manual/01-getting-started/01-sign-in-icons.png",
@@ -6125,43 +6125,43 @@
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/05-reloaded-generated-lesson.png",
-      "sha256": "712b4a84065cab7817aa0b8fb480f25f51df0d9dd46b0a96c7335f6f1e1d6c31",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "cfd49d469e8198649018a09017fd59c81cdfd9520369a1b792961e987900479d",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:05:49.4558402Z",
-      "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy."
+      "reviewedAt": "2026-12-27T11:42:05.903Z",
+      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
+      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/01-assigned-class-home.png",
-      "sha256": "726539d87daf08b4358f4c05230dd0dab3db8fb7e41868f1954304edb8701cf1",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "32fba819684445210840ff54f7540d4a9947e9ffa6650910651bb68cf661d4ed",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:05:49.4459609Z",
-      "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy."
+      "reviewedAt": "2026-12-27T11:42:05.893Z",
+      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
+      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/03-generation-scope-review.png",
-      "sha256": "eb5de4c42b19bf39b9ed47fc1543430d82088a11b105a5b73cbf9fec2492058b",
+      "sha256": "035a9ea0b5bea94e6ef85ddfbc8f31e1a82d1e7e100ebda4ec3b7bcc6941dd05",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T12:35:37.254Z",
-      "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy.",
-      "captureRun": "2026-12-15T12-08-05-846Z-7c695d6f"
+      "reviewedAt": "2026-12-27T11:42:05.899Z",
+      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
+      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/04-topic-reader-teaching-materials.png",
-      "sha256": "467bfe86c1553c7e009826e9c5657343bcf02a03129a528dd2ce9741565555f7",
+      "sha256": "8fc7e22f83b50b8c1be5719bb014d1e472b884c4af311c6afc69cd85b1a654b6",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T12:37:59.235Z",
-      "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy.",
-      "captureRun": "2026-12-15T12-08-05-846Z-7c695d6f"
+      "reviewedAt": "2026-12-27T11:42:05.901Z",
+      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
+      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/13-teaching-material-actions-menu.png",
-      "sha256": "f1742e3d16ac57f070c1a5b8eb131e888e5b5a126f375c0501e454e02da5777d",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "6edd8822a996ff94c33b22887d11b640743f61a868442dd55a1376e7ae1ce9aa",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:06:10.0800824Z",
-      "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy."
+      "reviewedAt": "2026-12-27T11:42:05.907Z",
+      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
+      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/15-mobile-assigned-class-home.png",

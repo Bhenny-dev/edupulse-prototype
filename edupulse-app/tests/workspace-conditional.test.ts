@@ -1,14 +1,40 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp } from 'node:fs/promises'
+import { mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { readWorkspace, saveWorkspace, workspaceInput } from '../server/workspace.js'
 import { localDb } from '../server/database.js'
 import { handleRequest } from '../server/http.js'
 import type { Identity } from '../server/contracts.js'
+import { semesterDatabase } from './semester-fixture'
 
 const empty = { syllabi: [], content: {}, registrations: [] }
+
+test('verified Admin reads a selected workspace revision without its document when the revision matches', async t => {
+  const { db, ids, as } = await semesterDatabase()
+  try {
+    await db.exec(await readFile('supabase/migrations/20261227070910_conditional_support_workspace.sql', 'utf8'))
+    await as(0)
+    const data = { ...empty, marker: 'sample document body '.repeat(1000) }
+    await db.query('SELECT public.edupulse_save_workspace(0,$1::jsonb)', [JSON.stringify(data)])
+    const read = async (known?: number) => (await db.query<{ result: Record<string, any> | null }>(
+      "SELECT public.edupulse_support_action($1,'workspace.read',$2::jsonb) result", [ids[0], JSON.stringify({ known })])).rows[0].result
+    await as(4)
+    const unchanged = await read(1)
+    const changed = await read(2)
+    assert.deepEqual(unchanged, { unchanged: true, revision: 1, updated_at: changed?.updated_at, data: null })
+    assert.deepEqual(changed?.data, data)
+    assert.deepEqual(await read(), changed)
+    const before = Buffer.byteLength(JSON.stringify(changed))
+    const after = Buffer.byteLength(JSON.stringify(unchanged))
+    assert.ok(after < before / 2)
+    t.diagnostic(`Delegated workspace fixture: ${before} bytes for the document and ${after} bytes for the matching revision`)
+    assert.equal((await db.query<{ actor: string }>('SELECT auth.uid()::text actor')).rows[0].actor, ids[4])
+    await as(2)
+    await assert.rejects(read(1), { code: '42501' })
+  } finally { await db.close() }
+})
 
 // A background check names the revision it already holds. When that is still the current one, the
 // answer carries no document: only the revision column is read and nothing large is sent.

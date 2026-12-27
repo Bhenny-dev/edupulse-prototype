@@ -10,7 +10,7 @@ const shot = async (page: Page, name: string) => {
 }
 
 test('assigned class teaching plan preserves sequence, drafts, and item actions', async ({ page }) => {
-  await unifiedCoursewareUI(page)
+  await unifiedCoursewareUI(page, false, 'active')
   await page.goto('/#/dashboard')
   const home = page.getByRole('region', { name: 'Your classes', exact: true })
   await expect(home).toContainText('IT 102')
@@ -58,7 +58,7 @@ test('assigned class teaching plan preserves sequence, drafts, and item actions'
 })
 
 test('Pulse guidance opens from the assigned class and explains teaching-plan entry', async ({ page }) => {
-  await unifiedCoursewareUI(page)
+  await unifiedCoursewareUI(page, false, 'active')
   await page.route('**/api/ai?action=health', route => route.fulfill({ json: { ready: false, provider: 'retrieval', model: null, message: 'Connect a hosted provider in AI settings, then retry.', database: { ready: true, kind: 'synthetic', message: 'Synthetic source store' }, identity: { mode: 'synthetic', role: 'instructor' }, checkedAt: '2026-12-13T00:00:00.000Z' } }))
   await page.route('**/api/ai?action=providers', route => route.fulfill({ json: { connection: null, connections: [], models: [] } }))
   await page.route('**/api/ai?action=conversations', route => route.fulfill({ json: { threads: [], messages: [], memories: [], automaticMemory: true, mode: 'session' } }))

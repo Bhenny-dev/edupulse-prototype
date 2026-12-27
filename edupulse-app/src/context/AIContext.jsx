@@ -11,30 +11,35 @@ export function AIProvider({ children }) {
   const userId = user?.accountId || user?.id, role = user?.role
   const [healthState, setHealthState] = useState(null)
   const healthScope = `${userId || 'public'}:${role || 'guest'}`
-  const health = visibleForOwner(healthState, healthScope)
-  const [checking, setChecking] = useState(false), [healthError, setHealthError] = useState('')
+  const { health = null, checking = false, healthError = '' } = visibleForOwner(healthState, healthScope) || {}
   const latestHealth = useRef(0), callbackRequest = useRef(null)
+  const currentHealthScope = useRef(healthScope)
+  currentHealthScope.current = healthScope
   const [connectionNotice, setConnectionNotice] = useState(''), [connectionRevision, setConnectionRevision] = useState(0)
   const [connectionFailed, setConnectionFailed] = useState(false)
   useEffect(() => { void clearLegacyLocalModelDataOnce() }, [])
   const clearConnectionNotice = useCallback(() => { setConnectionNotice(''); setConnectionFailed(false) }, [])
   const [callback] = useState(() => providerAuthorizationReturn(new URL(window.location.href)))
   const refresh = useCallback(async signal => {
+    if (currentHealthScope.current !== healthScope) throw new Error('The active EduPulse view changed.')
     const sequence = ++latestHealth.current
-    setChecking(true); setHealthError('')
-    try { const status = await getAiHealth(signal); if (!signal?.aborted && sequence === latestHealth.current) setHealthState({ ownerId: healthScope, value: status }); return status }
-    catch (error) { if (!signal?.aborted && sequence === latestHealth.current) setHealthError(error.message); throw error }
-    finally { if (sequence === latestHealth.current) setChecking(false) }
+    const update = fields => {
+      if (sequence === latestHealth.current && currentHealthScope.current === healthScope) {
+        setHealthState(previous => ({ ownerId: healthScope, value: { ...visibleForOwner(previous, healthScope), ...fields } }))
+      }
+    }
+    update({ checking: true, healthError: '' })
+    try {
+      const health = await getAiHealth(signal)
+      if (!signal?.aborted) update({ health })
+      return health
+    } catch (error) {
+      if (!signal?.aborted) update({ healthError: error.message })
+      throw error
+    } finally {
+      update({ checking: false })
+    }
   }, [healthScope])
-  useEffect(() => {
-    if(authLoading)return
-    const controller = new AbortController()
-    latestHealth.current++
-    setHealthState(null)
-    setChecking(false); setHealthError('')
-    if (userId) void refresh(controller.signal).catch(() => {})
-    return () => controller.abort()
-  }, [userId, role, refresh,authLoading])
   useEffect(() => {
     if (!callback) return
     const clean = new URL(window.location.href)

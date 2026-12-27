@@ -214,7 +214,9 @@ Measure ordinary and Admin transitions separately on fresh and warm sessions. Co
 
 ## Admin transition coverage
 
-The demand-driven history checkpoint defers the conversation-list request while Pulse is closed and idle. Opening Pulse or resuming a conversation starts the account-scoped list read. Academic records, workspace and provider health continue through their existing independent paths. This removes one startup request from the previously measured six- or seven-request closed-panel transition. It does not establish an authenticated production latency percentile.
+The demand-driven history checkpoint defers the conversation-list request while Pulse is closed and idle. Opening Pulse or resuming a conversation starts the account-scoped list read. A separate candidate also defers provider health until Pulse, AI Settings, or the courseware generation workspace opens. Academic records and workspace load independently. The two deferments remove one conversation request and one health request from the previously observed closed-panel transition pattern. Hosted latency percentiles remain unverified.
+
+Clean workspace cache revalidation reuses the existing owner endpoint and adds the revision check inside the selected-account support gateway. A delegated fixture returned 88 bytes for a matching revision and 21,125 bytes when the complete workspace was needed. The support read stays a single RPC and the migration changes no data or function permissions. Initial loads and draft reconciliation still use complete snapshots. Syllabus and item-level reads remain separate modernization work.
 
 | Transition | Existing regression evidence source |
 | --- | --- |

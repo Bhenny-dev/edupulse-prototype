@@ -8,7 +8,7 @@
 
 2. To deliberately revalidate, open **Data & Privacy** and choose **Refresh workspace and records**. The button is disabled while a load, save, pending edit or conflict requires attention. A manual refresh retains the mounted page and uses existing revision/conflict checks. **Export workspace backup**, save retry and **Load latest after export** recovery remain available where applicable.
 
-   For an already loaded workspace you own, the refresh first checks the saved revision. When the revision matches, the existing document stays open without downloading another copy. In a verified Admin support view the refresh reads the selected person's workspace through the support gateway.
+   With a clean saved copy in this account and view, manual refresh or browser reload can check the revision before downloading a full workspace. A matching revision keeps the existing document. In a verified Admin support view, the same check runs against the selected person's workspace through the support gateway. First loads, pending local drafts, and an explicit **Load latest after export** continue to request the workspace document.
 
    ![Manual workspace and records refresh in Settings](02-manual-refresh.png)
 
