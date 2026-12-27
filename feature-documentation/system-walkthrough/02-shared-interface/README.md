@@ -120,7 +120,7 @@ The whole interface switches to a dark palette from **Settings → Appearance**.
 
 ![Pulse dock](16-pulse-dock.png)
 
-The mascot sits bottom-right on every page. Its eyes follow the pointer. **Click** to open the panel; **drag** it onto any field, card, table or section for help with exactly that component (see [System Manual 7](../../system-manual/07-pulse-guidance/README.md)).
+The mascot sits bottom-right on every page (80 px with 24 px right and 20 px bottom gaps on desktop, 48 px with 10 px and 12 px on phones). Its eyes follow the pointer. If a visible control briefly occupies that corner, the mascot moves aside until the corner is clear and then returns to its bottom-right position. **Click** to open the panel; **drag** it onto any field, card, table or section for help with exactly that component (see [System Manual 7](../../system-manual/07-pulse-guidance/README.md)).
 
 ### 17. Pulse panel
 

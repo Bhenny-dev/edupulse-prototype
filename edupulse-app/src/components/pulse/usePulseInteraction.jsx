@@ -30,7 +30,24 @@ export default function usePulseInteraction({ dockRef, role, onTarget, onToggle 
     dock.style.top = `${Math.round(Math.max(8, Math.min(viewport.height - h - 8, r.top - 6)))}px`
     dock.style.right = 'auto'; dock.style.bottom = 'auto'
   }, [dockRef])
-  /** Moves the launcher out of the way when responsive or async content puts a control beneath it. */
+  /** Measures the CSS home slot (bottom-right) without leaving inline coordinates behind. */
+  const homeRect = dock => {
+    const keys = ['left', 'top', 'right', 'bottom'], saved = keys.map(key => dock.style[key])
+    for (const key of keys) dock.style[key] = ''
+    const rect = dock.getBoundingClientRect()
+    keys.forEach((key, index) => { dock.style[key] = saved[index] })
+    return rect
+  }
+  const placeDock = (dock, x, y) => {
+    const next = { left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto' }
+    if (Object.entries(next).every(([key, value]) => dock.style[key] === value)) return
+    for (const [key, value] of Object.entries(next)) dock.style[key] = value
+  }
+  /**
+   * Keeps the launcher in its bottom-right home slot, moving it only while a
+   * visible control actually covers that slot (or a focused perch overlaps a
+   * control), and restoring the CSS position as soon as the slot is clear again.
+   */
   const avoidControls = useCallback(() => {
     const dock = dockRef.current
     if (!dock || pointer.current || (matchMedia('(hover: hover)').matches && dock.matches(':hover')) || !dock.offsetWidth || !dock.offsetHeight) return
@@ -45,17 +62,24 @@ export default function usePulseInteraction({ dockRef, role, onTarget, onToggle 
       .map(element => ({ element, rect: element.getBoundingClientRect(), style: getComputedStyle(element) }))
       .filter(({ rect, style }) => rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < viewport.height && rect.left < viewport.width && style.display !== 'none' && style.visibility !== 'hidden' && style.pointerEvents !== 'none')
     const overlaps = (x, y) => controls.some(({ rect }) => rect.right > x && rect.left < x + width && rect.bottom > y && rect.top < y + height)
-    const outOfBounds = current.left < 8 || current.top < 8 || current.right > viewport.width - 8 || current.bottom > viewport.height - 8
-    if (!outOfBounds && !overlaps(current.left, current.top)) return
+    const isPerched = Boolean(perched.current || dock.classList.contains('is-perched'))
+    const displaced = Boolean(dock.style.left || dock.style.top || dock.style.right || dock.style.bottom)
+    const home = isPerched ? current : homeRect(dock)
+    const outOfBounds = home.left < 8 || home.top < 8 || home.right > viewport.width - 8 || home.bottom > viewport.height - 8
+    const blocked = outOfBounds || overlaps(home.left, home.top)
+    if (!blocked) {
+      if (!isPerched && displaced) reset()
+      return
+    }
     const maxX = Math.max(8, viewport.width - width - 8), maxY = Math.max(8, viewport.height - height - 8)
     const clamp = (value, max) => Math.max(8, Math.min(max, value))
-    const xs = [...new Set([clamp(current.left, maxX), 8, maxX, Math.round((8 + maxX) / 2)])]
-    const ys = [...new Set([clamp(current.top, maxY), maxY, 8, ...Array.from({ length: Math.ceil(maxY / (height + 12)) }, (_, index) => Math.max(8, Math.round(maxY - (index + 1) * (height + 12))) )])]
-    const candidates = xs.flatMap(x => ys.map(y => ({ x, y, distance: Math.hypot(x - current.left, y - current.top) }))).sort((a, b) => a.distance - b.distance)
+    const xs = [...new Set([clamp(home.left, maxX), 8, maxX, Math.round((8 + maxX) / 2)])]
+    const ys = [...new Set([clamp(home.top, maxY), maxY, 8, ...Array.from({ length: Math.ceil(maxY / (height + 12)) }, (_, index) => Math.max(8, Math.round(maxY - (index + 1) * (height + 12))) )])]
+    const candidates = xs.flatMap(x => ys.map(y => ({ x, y, distance: Math.hypot(x - home.left, y - home.top) }))).sort((a, b) => a.distance - b.distance)
     const clear = candidates.find(({ x, y }) => !overlaps(x, y))
     if (!clear) return
-    dock.style.left = `${clear.x}px`; dock.style.top = `${clear.y}px`; dock.style.right = 'auto'; dock.style.bottom = 'auto'
-  }, [dockRef])
+    placeDock(dock, clear.x, clear.y)
+  }, [dockRef, reset])
   useEffect(() => {
     const follow = () => { if (!perched.current || pointer.current) return; cancelAnimationFrame(frame.current); frame.current = requestAnimationFrame(() => perched.current?.isConnected ? perch(perched.current) : reset()) }
     window.addEventListener('resize', follow); window.addEventListener('scroll', follow, true)

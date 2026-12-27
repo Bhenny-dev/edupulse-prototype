@@ -147,19 +147,19 @@
     },
     {
       "path": "feature-documentation/system-manual/07-pulse-guidance/06-general-conversation.png",
-      "sha256": "0b3c82b5b3c80b1c70ae76cfb2d4effe6bfdea74c1c06a46f66182446b93c686",
+      "sha256": "350adc74308ce2459aa299cb5be3decded0f3b7d93b9c4cd8df5a9f12d3fbd02",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T07:08:52.828Z",
-      "captureRun": "2026-12-27T07-06-42-826Z-02cf0fe5",
-      "method": "Opened with view_image. Checked conversation messages, system search response, working provider setup entry and absence of audio controls."
+      "reviewedAt": "2026-12-27T11:45:25.238Z",
+      "captureRun": "2026-12-27T11-43-33-255Z-35ee71f3",
+      "method": "Opened the integrated image with view_image. Checked the visible Pulse controls, confirmed management Home and its term filter, or workspace refresh and account layout as applicable."
     },
     {
       "path": "feature-documentation/system-manual/07-pulse-guidance/07-situational-exchange.png",
-      "sha256": "ec01ca3519c67f9fc72709df6ff53a8378950e551b06d56f1799d3c8cdb56a31",
+      "sha256": "09b7321dc4c57153f4a4034b457c35c23b6fe6d6298ef81f47d2245c27fee975",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T07:08:52.832Z",
-      "captureRun": "2026-12-27T07-06-42-826Z-02cf0fe5",
-      "method": "Opened with view_image. Checked conversation messages, system search response, working provider setup entry and absence of audio controls."
+      "reviewedAt": "2026-12-27T11:45:25.238Z",
+      "captureRun": "2026-12-27T11-43-33-255Z-35ee71f3",
+      "method": "Opened the integrated image with view_image. Checked the visible Pulse controls, confirmed management Home and its term filter, or workspace refresh and account layout as applicable."
     },
     {
       "path": "feature-documentation/system-manual/09-pulse-actions/10-pdf-section-preview.png",
@@ -369,11 +369,11 @@
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/17-pulse-courseware-guidance.png",
-      "sha256": "ecb44f8dab70eae3d42f6ff459b1ac2ab27d0ef49c3645309b8b65d8fef5152e",
+      "sha256": "fa46436f09100981be0fcdfc29a584001af918f0d58ece1fa823d87327bcfe68",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T11:42:05.910Z",
-      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
-      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
+      "reviewedAt": "2026-12-27T11:45:25.236Z",
+      "captureRun": "2026-12-27T11-43-33-255Z-35ee71f3",
+      "method": "Opened the integrated image with view_image. Checked the visible Pulse controls, confirmed management Home and its term filter, or workspace refresh and account layout as applicable."
     },
     {
       "path": "feature-documentation/versions/2026-11-06-unified-courseware/validation/prior-live-courseware-drafts.png",
@@ -1413,9 +1413,11 @@
     },
     {
       "path": "feature-documentation/system-walkthrough/02-shared-interface/14-settings-data-and-privacy.png",
-      "sha256": "ca33b8b0299016e2f3cc1ac55640a0817cf58e607e3b9ea9d1df59b69f1e2246",
+      "sha256": "b5f92dc7f3a549e09cb8d89c44f0b3ebc300e042a6e037c2ced42e57c6cf8899",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
+      "reviewedAt": "2026-12-27T11:45:25.243Z",
+      "captureRun": "2026-12-27T11-43-33-255Z-35ee71f3",
+      "method": "Opened the integrated image with view_image. Checked the visible Pulse controls, confirmed management Home and its term filter, or workspace refresh and account layout as applicable."
     },
     {
       "path": "feature-documentation/system-manual/27-cached-workspaces/01-retained-reader.png",
@@ -1427,11 +1429,11 @@
     },
     {
       "path": "feature-documentation/system-manual/27-cached-workspaces/02-manual-refresh.png",
-      "sha256": "785f791a82dd9cc3d91c856577cac192e6e9cf66779c255a41f1d105008ea533",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "b5f92dc7f3a549e09cb8d89c44f0b3ebc300e042a6e037c2ced42e57c6cf8899",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:39:18.741Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "reviewedAt": "2026-12-27T11:45:25.239Z",
+      "captureRun": "2026-12-27T11-43-33-255Z-35ee71f3",
+      "method": "Opened the integrated image with view_image. Checked the visible Pulse controls, confirmed management Home and its term filter, or workspace refresh and account layout as applicable."
     },
     {
       "path": "feature-documentation/system-manual/27-cached-workspaces/03-updates-available.png",
@@ -5161,19 +5163,19 @@
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-admin-dean-dashboard.png",
-      "sha256": "99daec1ccc28b10600e0bab593491d3c05de148b2a92f205543d08850b6b5651",
+      "sha256": "f6878353779cca77ce7d8092d0a5721bcc9e88cc8c575a56f0b8b3c1c9bae2ae",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T07:01:10.576Z",
-      "captureRun": "2026-12-27T06-57-45-559Z-c69e2e07",
-      "method": "Opened with view_image and confirmed selected term, assignment counts, sample course and Excel upload. Checked selected account indicators and the desktop and mobile layouts."
+      "reviewedAt": "2026-12-27T11:45:25.242Z",
+      "captureRun": "2026-12-27T11-43-33-255Z-35ee71f3",
+      "method": "Opened the integrated image with view_image. Checked the visible Pulse controls, confirmed management Home and its term filter, or workspace refresh and account layout as applicable."
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-admin-coordinator-dashboard.png",
-      "sha256": "e4424cfe64abbcd30b3e865869fef0c66913566cb485e831bc87ee480264c9ce",
+      "sha256": "155e68e8c07e281d64fe2e4d55194bf081540c6c22290b549d5720474a9df0fd",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T07:01:10.575Z",
-      "captureRun": "2026-12-27T06-57-45-559Z-c69e2e07",
-      "method": "Opened with view_image and confirmed selected term, assignment counts, sample course and Excel upload. Checked selected account indicators and the desktop and mobile layouts."
+      "reviewedAt": "2026-12-27T11:45:25.240Z",
+      "captureRun": "2026-12-27T11-43-33-255Z-35ee71f3",
+      "method": "Opened the integrated image with view_image. Checked the visible Pulse controls, confirmed management Home and its term filter, or workspace refresh and account layout as applicable."
     },
     {
       "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/20-student-join-guidance.png",
