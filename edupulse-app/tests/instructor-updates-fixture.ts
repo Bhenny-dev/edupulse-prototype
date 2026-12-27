@@ -39,12 +39,16 @@ export async function instructorUpdatesUI(page:Page,owner=sender,store=sharedSto
   if(input.operation==='delete'){archive.threads=archive.threads.filter((row:any)=>row.id!==input.id);archive.messages=archive.messages.filter((row:any)=>row.thread_id!==input.id);archive.memories=archive.memories.filter((row:any)=>row.source_thread_id!==input.id)}
   return route.fulfill({json:archive})
  })
- await page.route('**/api/ai?action=workspace*',async route=>{
+ await page.route(/\/api\/ai\?(?:known=\d+&)?action=workspace$/,async route=>{
   if(route.request().method()==='PUT'){
    const input=route.request().postDataJSON();store.commands.push(input)
    if(store.failDelete&&input.data.syllabi.length<store.workspaces[owner].syllabi.length){store.failDelete=false;return route.fulfill({status:503,json:{error:{message:'Synthetic unavailable save',code:'WORKSPACE_UNAVAILABLE'}}})}
    if(input.revision!==store.revisions[owner])return route.fulfill({status:409,json:{error:{message:'Workspace changed',code:'WORKSPACE_CONFLICT'}}})
    store.workspaces[owner]=input.data;store.revisions[owner]++
+  }
+  if(route.request().method()==='GET'&&store.revisions[owner]>0
+    &&new URL(route.request().url()).searchParams.get('known')===String(store.revisions[owner])){
+   return route.fulfill({json:{mode:'cloud',revision:store.revisions[owner],data:null,unchanged:true}})
   }
   return route.fulfill({json:{mode:'cloud',revision:store.revisions[owner],data:store.workspaces[owner]}})
  })

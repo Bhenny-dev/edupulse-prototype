@@ -50,7 +50,7 @@ export async function populatedAcademicUI(page:Page,role='instructor') {
   writes.push(command)
   return route.fulfill({status:500,json:{error:{message:'Capture does not perform academic commands.'}}})
  })
- await page.route('**/api/ai?action=workspace*',route=>route.fulfill({json:{mode:'cloud',revision:1,data:role==='student'?{syllabi:[],content:{},registrations:[]}:workspace}}))
+ await page.route(/\/api\/ai\?(?:known=\d+&)?action=workspace$/,route=>route.fulfill({json:{mode:'cloud',revision:1,data:role==='student'?{syllabi:[],content:{},registrations:[]}:workspace}}))
  return {records,workspace,writes}
 }
 

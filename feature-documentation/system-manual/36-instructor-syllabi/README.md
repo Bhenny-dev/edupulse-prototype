@@ -4,6 +4,8 @@
 
 Before a Dean or Program Coordinator assigns a course and block, **Home** shows **No classes yet** for the selected term. The assigned classes appear here after the load is confirmed.
 
+On reload, an eligible clean workspace can restore from its saved revision. EduPulse verifies the account and checks for a newer revision before retaining the saved file or reader.
+
 ![Instructor Home before a course and block are assigned](dashboard.png)
 ![Instructor Home empty state on a phone](mobile-dashboard.png)
 
