@@ -29,10 +29,11 @@ function AcademicSession({ children, user,authLoading }) {
   const params = new URLSearchParams(search)
   const plainManagementHome = ['dean', 'associate_dean'].includes(role) && pathname === '/dashboard'
     && !['loads', 'overview', 'alerts'].includes(params.get('tab')) && !params.has('instructor') && !params.has('loads') && !params.has('item')
+  const managementView = plainManagementHome ? 'home' : ['dean', 'associate_dean'].includes(role) && pathname === '/schedule' ? 'schedule' : null
   const selectedTerm = params.get('term') ?? workspace.viewState.get('academic-term') ?? CURRENT_LOAD_TERM
-  const managementTerm = plainManagementHome ? (typeof selectedTerm === 'string' && validLoadTerm(selectedTerm) ? selectedTerm : 'unspecified') : null
+  const managementTerm = managementView ? (typeof selectedTerm === 'string' && validLoadTerm(selectedTerm) ? selectedTerm : 'unspecified') : null
   const accountCacheKey = academicCacheKey(user, role)
-  const cacheKey = accountCacheKey && managementTerm ? `${accountCacheKey}:management-home:${encodeURIComponent(managementTerm)}` : accountCacheKey
+  const cacheKey = accountCacheKey && managementTerm ? `${accountCacheKey}:management-${managementView}:${encodeURIComponent(managementTerm)}` : accountCacheKey
   const enabled = Boolean(!authLoading && user?.authenticated && role !== 'admin' && cacheKey)
   const currentRole = useRef(role), alive = useRef(true), request = useRef(null), channel = useRef(null)
   currentRole.current = role
@@ -73,7 +74,7 @@ function AcademicSession({ children, user,authLoading }) {
           // Confirmed workspace saves project records transactionally. Opening or
           // restoring a view must only read them, never replay a projection write.
           const records = await aiRequest('academic', 'GET', undefined, controller.signal,
-            managementTerm ? { headers: { 'X-EduPulse-Management-Term': managementTerm } } : {})
+            managementTerm ? { headers: { 'X-EduPulse-Management-Term': managementTerm, 'X-EduPulse-Academic-View': managementView } } : {})
           if (!valid()) return
           // A mutation arriving during a GET invalidates that response; read the newer projection.
           if (version === timing.current.invalidation) {
@@ -106,7 +107,7 @@ function AcademicSession({ children, user,authLoading }) {
       }
     })()
     return entry.promise
-  }, [enabled, cacheKey, role, user, managementTerm])
+  }, [enabled, cacheKey, role, user, managementTerm, managementView])
 
   useEffect(() => {
     if (enabled) void load(true)
@@ -155,7 +156,7 @@ function AcademicSession({ children, user,authLoading }) {
   }, [cacheKey, load, role])
   const sameView = enabled && snapshot.cacheKey === cacheKey && snapshot.role === role
   const verifying = authLoading && Boolean(user?.authenticated && role !== 'admin')
-  return <AcademicContext.Provider value={{ data: sameView ? snapshot.data : EMPTY_ACADEMIC, loading: sameView ? loading : enabled || verifying, loaded: sameView && snapshot.loaded, projectionCurrent: sameView && snapshot.projectionVersion === workspaceVersion, error: sameView ? error : '', online, refreshAvailable, load, command }}>{children}</AcademicContext.Provider>
+  return <AcademicContext.Provider value={{ data: sameView ? snapshot.data : EMPTY_ACADEMIC, loading: sameView ? loading : enabled || verifying, loaded: sameView && snapshot.loaded, managementView, projectionCurrent: sameView && snapshot.projectionVersion === workspaceVersion, error: sameView ? error : '', online, refreshAvailable, load, command }}>{children}</AcademicContext.Provider>
 }
 
 export function useAcademicRecords() {

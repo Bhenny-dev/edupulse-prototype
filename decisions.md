@@ -406,3 +406,21 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Egress: Update the Pulse and selected-account guides and measure both direct and delegated response scope.
 - Verification: The native transport check used only the summary RPC for **Show my syllabi**. The SQL fixture verified direct and delegated parity, student denial, owner isolation and actor claim restoration. Serialized fixture payload was 1,047 bytes for the summary versus 57,461 bytes for the workspace.
 - Capture: The selected Instructor support response passed and was opened and reviewed in capture `2026-12-27T11-50-56-831Z-297e1c0d`. Output uses synthetic account records.
+
+### DEC-20261227-013 - Retrieve management Schedule independently from academic detail
+
+- Date: 2026-12-27
+- Status: In verification.
+- Decision: Route staff Schedule to a read-only projection of selected-term loads, meeting provenance, course classifications, term choices and compact alert inputs. Verified delegated staff use the same projection. Class-list evidence and directory records are deferred until a class-list review explicitly opens from Schedule.
+- Compatibility: Reuse the existing meeting interpretation, term/filter restoration and load action paths. Read legacy printed meeting rows without rewriting their assignments. Preserve the lookup and confirmation boundary for Pulse class-list imports.
+- Verification: Eight isolated native cases passed. Exact meeting interpretation matched the previous record set for the representative loaded classes. The same SQL fixture returned 1,645 bytes of meeting projection versus 526,282 bytes for the broad record set. Hosted metrics, complete browser verification and release are pending.
+- Follow-up: Both browser viewports confirmed that only the Schedule read occurs on entry and one matching-records request follows an explicit Pulse class-list review. The mount effect skips a request if its controller was already canceled during rendering or navigation.
+
+### DEC-20261227-014 - Keep Pulse at its edge beside keyboard-scrollable calendars
+
+- Date: 2026-12-27
+- Status: In verification.
+- Decision: Collision detection treats a keyboard-scrollable calendar as a surface and checks the actionable controls inside it. Keep the region keyboard focusable. Avoid repeating the layout measurement solely because Pulse updated its own styles.
+- Evidence: The management Schedule capture still moved Pulse to the middle of the header after DEC-20261227-007. The entire focusable timetable was classified as one blocked area even when the launcher covered only an empty slot.
+- Egress: Update the placement regression and visual capture. Continue to avoid actual meeting buttons, modal controls and focused targets.
+- Verification: Six production-build captures passed in `2026-12-27T12-12-33-780Z-6d1aaa6c`. The management and instructor Schedule images show Pulse in its bottom-right slot. The management capture asserts its desktop edge offset.

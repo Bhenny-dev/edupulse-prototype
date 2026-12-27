@@ -27,7 +27,7 @@ import { researchCourse, searchWeb } from './external/web.js'
 import { agentRunRow, failedRunRow, recordAgentRun } from './agentRuns.js'
 import { AGENT_ORDER, agentReport } from '../src/lib/rag/registry.js'
 import { canGenerateCourseware } from '../src/lib/access.js'
-import { academicCommand, executeAcademic, readAcademic, readManagementHome } from './domains/academic.js'
+import { academicCommand, executeAcademic, readAcademic, readManagementProjection } from './domains/academic.js'
 import { readStudents } from './domains/students.js'
 import { changeLease } from './requestLimits.js'
 import { providerOAuth, providerOAuthInput } from './domains/providerOAuth.js'
@@ -250,7 +250,7 @@ export async function handleRequest(request: Request): Promise<Response> {
         const managementTerm = request.headers.get('x-edupulse-management-term')
         return json(managementTerm === null
           ? await readAcademic(effective, request.signal)
-          : await readManagementHome(effective, managementTerm, request.signal))
+          : await readManagementProjection(effective, request.headers.get('X-EduPulse-Academic-View') === 'schedule' ? 'schedule' : 'home', managementTerm, request.signal))
       }
       // Dean intake batches (accounts, loads, lists) are larger; an announcement (5,000 characters and up to ten
       // links) gets 32 KB; every other command keeps the 5 KB cap.

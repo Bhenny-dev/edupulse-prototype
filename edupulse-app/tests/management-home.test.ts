@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { semesterDatabase } from './semester-fixture'
-import { courseCatalog, deanRecords } from '../src/components/academic/deanRecordModel'
+import { courseAssignments, courseCatalog, deanRecords } from '../src/components/academic/deanRecordModel'
 import { recordsForLoadTerm } from '../src/utils/loadTerms'
 
 test('management Home follows term loads and retains related legacy records through verified support', async context => {
@@ -11,7 +11,8 @@ test('management Home follows term loads and retains related legacy records thro
   const next = '2026-2027|2nd Semester'
   try {
     for (const file of ['20261118061807_historical_teaching_load_backfill', '20261118082233_instructor_load_details', '20261118090000_course_load_block_sections',
-      '20261128102811_page_management_admin_support', '20261227064700_management_home_projection']) {
+      '20261128102811_page_management_admin_support', '20261227064700_management_home_projection',
+      '20261227070910_conditional_support_workspace', '20261227114629_pulse_workspace_summary', '20261227115518_management_schedule_projection']) {
       await db.exec(await readFile(`supabase/migrations/${file}.sql`, 'utf8'))
     }
     await as(2)
@@ -74,17 +75,30 @@ test('management Home follows term loads and retains related legacy records thro
       })))
     }
     assert.deepEqual(visibleLoads({ attempts: [], accesses: [], ...selected }), visibleLoads(baseline.result))
+    const readSchedule = async () => (await db.query<{ result: any }>(
+      'SELECT public.edupulse_management_schedule($1) result', [current])).rows[0].result
+    const schedule = await readSchedule()
+    const scheduleSlots = (input: Parameters<typeof recordsForLoadTerm>[0]) => courseAssignments(recordsForLoadTerm(input,current))
+      .flatMap(assignment=>assignment.sections.map(section=>[assignment.code,section.block,section.slots]))
+    assert.deepEqual(scheduleSlots({ ...selected, ...schedule, attempts:[], accesses:[], courses:[], enrollments:[], publications:[] }),scheduleSlots(baseline.result))
+    assert.ok(schedule.termChoices.includes(next))
+    assert.doesNotMatch(JSON.stringify(schedule), /StudentID|unrelated-|selected-material|SourceForms/)
+    context.diagnostic(`Synthetic Schedule data before ${beforeBytes} bytes; meeting projection ${Buffer.byteLength(JSON.stringify(schedule))} bytes`)
     assert.ok((await home('all')).courses.length > selected.courses.length)
     await assert.rejects(home('invalid'), { code: '22023' })
     await as(6)
     assert.deepEqual(await home(current), selected)
+    assert.deepEqual(await readSchedule(), schedule)
     await as(4)
     await assert.rejects(home(current), { code: '42501' })
     assert.deepEqual(await support(ids[2], current), selected)
     assert.deepEqual(await support(ids[6], current), selected)
+    assert.deepEqual((await db.query<{ result: any }>(
+      "SELECT public.edupulse_support_action($1,'academic.management.schedule',$2) result", [ids[2],JSON.stringify({term:current})])).rows[0].result,schedule)
     await assert.rejects(support(ids[0], current), { code: '42501' })
     assert.equal((await db.query<{ actor: string }>('SELECT auth.uid()::text actor')).rows[0].actor, ids[4])
     await as(3)
     await assert.rejects(home(current), { code: '42501' })
+    await assert.rejects(readSchedule(), { code: '42501' })
   } finally { await db.close() }
 })

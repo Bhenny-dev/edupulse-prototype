@@ -220,6 +220,10 @@ Clean workspace cache revalidation reuses the existing owner endpoint and adds t
 
 The Pulse workspace summary reads exact counts and the first 12 syllabus headings, statuses and outline lengths for the authorized owner. Pure saved-syllabus and draft queries use this single projection. A native request check confirmed that no academic read accompanies the summary for **Show my syllabi**. The isolated 13-syllabus fixture used 1,047 bytes for the summary versus 57,461 bytes for the input workspace document. This is a serialized fixture comparison. Hosted query latency and the mixed-intent academic snapshot remain open.
 
+Management Schedule reads confirmed assignment and meeting fields for the selected term. It retains inherited source-row meeting times, calendar classifications, term choices and the compact inputs used by global alerts. The same ordinary and delegated read contracts omit publication bodies, marks and roster rows. Opening the Pulse class-list review requests the authorized metadata needed to match and confirm the uploaded list. The isolated fixture reduced the primary Schedule payload from 526,282 bytes to 1,645 bytes before notice traffic.
+
+A fresh linked read of aggregate row counts again found 159 loads and 88 course-term records with complete period fields, 67 legacy catalog records with incomplete periods, and 2,286 roster records with incomplete periods. `pg_column_size(data)` reported 276,104 stored bytes for loads and 815,103 for rosters. These are database storage sizes, which differ from JSON response bytes. The inspection sent no production academic writes.
+
 | Transition | Existing regression evidence source |
 | --- | --- |
 | Admin into the four roles and hard reload | `admin-reload.spec.ts` covers a verified selection or picker for each role. `account-support.spec.ts` checks management records for both staff roles and the original token in Student view. |

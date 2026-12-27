@@ -5171,11 +5171,11 @@
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-admin-coordinator-dashboard.png",
-      "sha256": "155e68e8c07e281d64fe2e4d55194bf081540c6c22290b549d5720474a9df0fd",
+      "sha256": "e4424cfe64abbcd30b3e865869fef0c66913566cb485e831bc87ee480264c9ce",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T11:45:25.240Z",
-      "captureRun": "2026-12-27T11-43-33-255Z-35ee71f3",
-      "method": "Opened the integrated image with view_image. Checked the visible Pulse controls, confirmed management Home and its term filter, or workspace refresh and account layout as applicable."
+      "reviewedAt": "2026-12-27T12:14:06.292Z",
+      "captureRun": "2026-12-27T12-12-33-780Z-6d1aaa6c",
+      "method": "Opened with view_image. Checked the selected term and visible role, readable meeting lanes and course filter, and lower-right mascot without obscuring controls."
     },
     {
       "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/20-student-join-guidance.png",
@@ -5377,11 +5377,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/adjacent-class-meetings.png",
-      "sha256": "066115087534ebb29638f3b45d0350b51c66bcdffe39d9cb524b53823ac8f38e",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "56b693e57863efe71af7a0eab27b3f1b51381a81b38dba2cfd462132254901bd",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:02:44.518Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "reviewedAt": "2026-12-27T12:14:06.295Z",
+      "captureRun": "2026-12-27T12-12-33-780Z-6d1aaa6c",
+      "method": "Opened with view_image. Checked the selected term and visible role, readable meeting lanes and course filter, and lower-right mascot without obscuring controls."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-adjacent-class-meetings.png",
@@ -5657,11 +5657,11 @@
     },
     {
       "path": "feature-documentation/system-manual/46-course-load-workspace/wide-week-calendar.png",
-      "sha256": "ddd2055d8826fa954428bc925677c55085566d02a406da30f301baa678cb6667",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "e0b33e84ad168ff266c27311f0fbb5a421aad8805c63e12612d66497bf66fc1b",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:03:45.790Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "reviewedAt": "2026-12-27T12:14:06.297Z",
+      "captureRun": "2026-12-27T12-12-33-780Z-6d1aaa6c",
+      "method": "Opened with view_image. Checked the selected term and visible role, readable meeting lanes and course filter, and lower-right mascot without obscuring controls."
     },
     {
       "path": "feature-documentation/system-manual/47-teaching-load-documents/06-excel-rows-needing-mapping.png",
@@ -5673,11 +5673,11 @@
     },
     {
       "path": "feature-documentation/system-manual/46-course-load-workspace/filtered-ge-calendar.png",
-      "sha256": "97291dd81e30e9f15004671238e826378ebcf208da94c59890392baa06e0b7fd",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
+      "sha256": "f7a9069fa62f77c15c64704f7b4972cfc7be9768c63d961f13ccdc04fa714eb0",
       "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:03:45.787Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "reviewedAt": "2026-12-27T12:14:06.296Z",
+      "captureRun": "2026-12-27T12-12-33-780Z-6d1aaa6c",
+      "method": "Opened with view_image. Checked the selected term and visible role, readable meeting lanes and course filter, and lower-right mascot without obscuring controls."
     },
     {
       "path": "feature-documentation/system-manual/12-interface-and-loading/09-mobile-delivery-progress.png",

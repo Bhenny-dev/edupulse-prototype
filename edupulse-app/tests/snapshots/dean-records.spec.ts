@@ -26,6 +26,8 @@ test('dense management calendar keeps readable meeting lanes', async ({page}) =>
   const narrowest=await monday.getByRole('button').evaluateAll(items=>Math.min(...items.map(item=>item.getBoundingClientRect().width)))
   expect(narrowest).toBeGreaterThan(160)
   expect(await region.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true)
+  const mascot=page.getByRole('button',{name:'Open Pulse assistant',exact:true})
+  await expect.poll(() => mascot.evaluate(element => Math.round(innerWidth-element.getBoundingClientRect().right))).toBe(24)
   const folder='../feature-documentation/system-manual/46-course-load-workspace'
   await page.screenshot({path:`${folder}/wide-week-calendar.png`,animations:'disabled'})
   await page.getByRole('combobox',{name:'Course type'}).selectOption('minor')

@@ -35,6 +35,11 @@ function transport(t:TestContext) {
       assert.deepEqual(body.input,{term:'2026-2027|1st Semester'})
       return Response.json({institutional:[],courses:[],enrollments:[],publications:[],deliverySchedules:[],termChoices:[]})
     }
+    if(body.operation==='academic.management.schedule'){
+      assert.equal(body.subject,subjectId)
+      assert.deepEqual(body.input,{term:'2026-2027|1st Semester'})
+      return Response.json({institutional:[],termChoices:[],managementAlerts:[]})
+    }
     if(body.operation==='academic.read.page'){
       assert.equal(body.subject,subjectId)
       assert.equal(body.input.role,state.targetRole)
@@ -54,6 +59,20 @@ function transport(t:TestContext) {
   const get=(id=subjectId,headers:Record<string,string>={})=>handleRequest(new Request(`http://localhost/api/ai?action=support&subject=${encodeURIComponent(id)}&operation=enter&role=admin`,{headers:{authorization:'Bearer synthetic-owner-token','X-EduPulse-Subject':otherSubject,...headers}}))
   return {state,calls,get}
 }
+
+test('delegated Schedule sends only the selected term projection and notices', async t=>{
+  const {state,calls}=transport(t)
+  state.targetRole='dean'
+  const response=await handleRequest(new Request('http://localhost/api/ai?action=academic',{headers:{
+    authorization:'Bearer synthetic-owner-token','X-EduPulse-Subject':subjectId,
+    'X-EduPulse-Management-Term':'2026-2027|1st Semester','X-EduPulse-Academic-View':'schedule'
+  }}))
+  assert.equal(response.status,200)
+  const operations=calls.map(call=>call.body as {operation?:string;input?:{resource?:string}}|undefined).filter(Boolean)
+  assert.deepEqual(operations.map(call=>call?.operation),['subject','academic.management.schedule','academic.read.page'])
+  assert.equal(operations.at(-1)?.input?.resource,'notices')
+  assert.equal((await response.json()).directory,undefined)
+})
 
 test('delegated management Home uses its selected term projection and rejects a non-management subject', async t=>{
   const {state,calls}=transport(t)

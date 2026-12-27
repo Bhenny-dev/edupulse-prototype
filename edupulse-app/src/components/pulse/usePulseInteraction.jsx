@@ -56,7 +56,13 @@ export default function usePulseInteraction({ dockRef, role, onTarget, onToggle 
     // Controls behind the top modal cannot be reached. Avoiding them can move
     // Pulse over the dialog's own text, so measure only the active surface.
     const overlay = [...document.querySelectorAll('.overlay-backdrop')].at(-1)
-    const controls = Array.from(document.querySelectorAll('button:not(:disabled):not([aria-disabled="true"]),a[href],[role="button"]:not([aria-disabled="true"]),input:not([type="hidden"]):not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex]:not([tabindex="-1"])'))
+    // A keyboard-scrollable region is a surface. Only its actual controls can
+    // block the launcher, even when the region itself is in the tab order.
+    const controls = Array.from(document.querySelectorAll(
+      'button:not(:disabled):not([aria-disabled="true"]),a[href],input:not([type="hidden"]):not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,' +
+      ':is([role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="checkbox"],[role="radio"],[role="switch"],' +
+      '[role="combobox"],[role="option"],[role="slider"],[role="spinbutton"],[contenteditable="true"]):not([aria-disabled="true"])'
+    ))
       .filter(element => !dock.contains(element) && !element.closest('[aria-hidden="true"]'))
       .filter(element => !overlay || element.closest('.overlay-backdrop') === overlay)
       .map(element => ({ element, rect: element.getBoundingClientRect(), style: getComputedStyle(element) }))
@@ -64,8 +70,8 @@ export default function usePulseInteraction({ dockRef, role, onTarget, onToggle 
     const overlaps = (x, y) => controls.some(({ rect }) => rect.right > x && rect.left < x + width && rect.bottom > y && rect.top < y + height)
     const isPerched = Boolean(perched.current || dock.classList.contains('is-perched'))
     const displaced = Boolean(dock.style.left || dock.style.top || dock.style.right || dock.style.bottom)
-    const home = isPerched ? current : homeRect(dock)
-    const outOfBounds = home.left < 8 || home.top < 8 || home.right > viewport.width - 8 || home.bottom > viewport.height - 8
+    const home = isPerched || !displaced ? current : homeRect(dock)
+    const outOfBounds = home.left < 0 || home.top < 0 || home.right > viewport.width || home.bottom > viewport.height
     const blocked = outOfBounds || overlaps(home.left, home.top)
     if (!blocked) {
       if (!isPerched && displaced) reset()
@@ -100,13 +106,15 @@ export default function usePulseInteraction({ dockRef, role, onTarget, onToggle 
       if (document.querySelector('.page-modal-overlay-fullscreen') && perched.current) reset()
       cancelAnimationFrame(scheduled); scheduled = requestAnimationFrame(avoidControls)
     }
-    const observer = new MutationObserver(check)
+    const observer = new MutationObserver(mutations => {
+      if (mutations.some(mutation => !dockRef.current?.contains(mutation.target))) check()
+    })
     observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'class', 'style'] })
     window.addEventListener('resize', check)
     window.addEventListener('scroll', check, true)
     check()
     return () => { observer.disconnect(); window.removeEventListener('resize', check); window.removeEventListener('scroll', check, true); cancelAnimationFrame(scheduled) }
-  }, [avoidControls, reset])
+  }, [avoidControls, dockRef, reset])
   useEffect(() => {
     const keyboard = event => {
       if (event.altKey && event.key.toLowerCase() === 'p') {

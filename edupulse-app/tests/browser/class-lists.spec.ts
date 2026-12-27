@@ -68,6 +68,32 @@ for (const role of ['dean', 'associate_dean']) test(`${role} reviews a registrar
   await expect(role === 'dean' ? card : page.locator('.toast')).toContainText('Class lists added: IT 202 A (2 students)')
 })
 
+test('Pulse on management Schedule requests the class-list review records only after opening the review', async ({ page }) => {
+  const fixture = await deanManagementUI(page, 'dean')
+  fixture.records.institutional!.push(structuredClone(registrarLoad))
+  const reads: string[] = []
+  await page.route('**/api/ai?action=academic', route => {
+    const request = route.request()
+    if (request.method() !== 'GET') return route.fallback()
+    if (request.headers()['x-edupulse-academic-view'] === 'schedule') {
+      reads.push('schedule')
+      return route.fulfill({ json: { institutional: [registrarLoad], termChoices: ['2026-2027|1st Semester'], managementAlerts: [] } })
+    }
+    reads.push('review')
+    return route.fallback()
+  })
+  await page.goto('/#/schedule')
+  await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible()
+  const { card } = await registrarCard(page)
+  expect(reads).toContain('schedule')
+  expect(reads).not.toContain('review')
+  await card.getByRole('button', { name: 'Review block matches' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Class lists' })
+  await expect(dialog.getByRole('combobox', { name: 'Add to block section' })).toHaveValue('course:IT 202:teacher-b|A')
+  expect(reads.filter(read => read === 'review')).toHaveLength(1)
+  expect(fixture.commands).toEqual([])
+})
+
 test('verified Admin class-list review restores only for the same management subject', async ({ page }) => {
   const { fixture, subject, directory, institutional } = await managementSupportScene(page, 'dean')
   institutional.push(structuredClone(registrarLoad))

@@ -21,12 +21,14 @@ export async function managementSupportScene(page: Page, role: 'dean' | 'associa
   ]
   let unavailable = true
   const requestedTerms: (string | undefined)[] = []
+  const requestedViews: (string | undefined)[] = []
   let holdRecovery = false
   let releaseRecovery!: () => void
   const recovery = new Promise<void>(resolve => { releaseRecovery = resolve })
   await page.route('**/api/ai?action=academic', async route => {
     if (route.request().method() !== 'GET' || route.request().headers()['x-edupulse-subject'] !== subject.id) return route.fallback()
     requestedTerms.push(route.request().headers()['x-edupulse-management-term'])
+    requestedViews.push(route.request().headers()['x-edupulse-academic-view'])
     if (unavailable) return route.fulfill({ status: 503, json: { error: { code: 'ACADEMIC_UNAVAILABLE', message: retryMessage } } })
     if (holdRecovery) await recovery
     return route.fulfill({ json: { ...records, institutional, directory, ...(role === 'associate_dean' ? { attempts: [], accesses: [] } : {}) } })
@@ -64,11 +66,13 @@ export async function managementSupportScene(page: Page, role: 'dean' | 'associa
   await shot(role === 'dean' ? 'admin-dean-dashboard' : 'admin-coordinator-dashboard')
   await page.goto('/#/schedule')
   await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible()
-  await expect.poll(() => requestedTerms.at(-1)).toBeUndefined()
+  await expect.poll(() => requestedViews.at(-1)).toBe('schedule')
+  expect(requestedTerms.at(-1)).toBe('2026-2027|1st Semester')
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible()
   await page.goto('/#/syllabi-delivery')
   await expect(page.getByRole('heading', { name: 'Syllabi & Delivery', exact: true })).toBeVisible()
+  await expect.poll(() => requestedTerms.at(-1)).toBeUndefined()
   const delivery = page.getByRole('region', { name: 'Course delivery progress', exact: true })
   await expect(delivery.getByRole('row').filter({hasText:'IT 102'})).toContainText('3 of 4')
   await expect(delivery.getByRole('columnheader', {name:/Score|Grade/i})).toHaveCount(0)

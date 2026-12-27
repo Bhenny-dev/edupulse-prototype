@@ -122,6 +122,8 @@ The whole interface switches to a dark palette from **Settings → Appearance**.
 
 The mascot sits bottom-right on every page (80 px with 24 px right and 20 px bottom gaps on desktop, 48 px with 10 px and 12 px on phones). Its eyes follow the pointer. If a visible control briefly occupies that corner, the mascot moves aside until the corner is clear and then returns to its bottom-right position. **Click** to open the panel; **drag** it onto any field, card, table or section for help with exactly that component (see [System Manual 7](../../system-manual/07-pulse-guidance/README.md)).
 
+The weekly calendar remains keyboard-scrollable. An empty part of the calendar does not move the launcher. Meeting buttons still get space when one overlaps its corner.
+
 ### 17. Pulse panel
 
 ![Pulse panel](17-pulse-panel.png)
