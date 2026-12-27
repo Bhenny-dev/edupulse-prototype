@@ -92,7 +92,9 @@ test('dashboard cards filter memberships; action menus restore without a write a
  const menu=page.getByRole('menu',{name:'Actions for Synthetic learner',exact:true});await expect(menu).toBeVisible();await page.keyboard.press('Escape');await expect(menu).toHaveCount(0);await expect(dialog).toBeVisible();await expect(trigger).toBeFocused()
  await trigger.click();const writes=store.commands.length;await page.reload();await expect(menu).toBeVisible();await expect(menu.getByRole('menuitem').first()).toBeFocused();expect(store.commands).toHaveLength(writes)
  await page.keyboard.press('Tab');await expect(menu).toHaveCount(0);await expect(dialog).toBeVisible()
- await dialog.getByRole('button',{name:'Assessment Scores',exact:true}).click();await expect(dialog.locator('.monitoring-summary .glass-icon')).toHaveCount(4)
+ const scoresTab=dialog.getByRole('button',{name:'Assessment Scores',exact:true})
+ await scoresTab.click();await expect(scoresTab).toHaveAttribute('aria-pressed','true')
+ await expect(dialog.locator('.monitoring-summary .glass-icon')).toHaveCount(4)
  await dialog.getByRole('button',{name:'Students in this block',exact:true}).click();await expect(dialog.getByRole('heading',{name:'Assessment scores by student',exact:true})).toBeInViewport()
 })
 

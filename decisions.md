@@ -315,3 +315,12 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Reason: Live provider JavaScript raised a browser storage-access error and failed the page-error assertion, which made EduPulse release verification depend on an external player.
 - Egress: Update the instructor links workflow row and release validation. Application behavior and screenshots are unaffected by the fixture.
 - Verification: Both focused browser cases passed with the isolated provider fixture on desktop and phone.
+
+### DEC-20261227-004 - Synchronize the monitoring summary browser check with tab navigation
+
+- Date: 2026-12-27
+- Status: Accepted. The existing monitoring workflow remains applicable.
+- Decision: Wait for the Assessment Scores tab to report itself selected before exercising the shared Students in this block card. Keep the viewport assertion on the assessment table.
+- Reason: The Students tab had the same card label and count. A diagnostic confirmed the assessment heading was still absent after the existing readiness assertion, so the test could click the roster card during navigation.
+- Egress: Update the monitoring regression and release evidence. Application behavior and screenshots are unaffected by this test synchronization.
+- Verification: The corrected regression passed on desktop and phone. The six other failures from the full 1,010-case run passed on rerun without changes. The release evidence retains both runs and their limits.
