@@ -7480,6 +7480,14 @@
       "reviewedAt": "2026-12-26T14:18:37.158730+00:00",
       "captureRun": "2026-12-26T14-17-28-932Z-8fae70bd",
       "method": "Opened the current capture and verified staff load rows or block delivery details, controls, academic term and sample content against Manual 36."
+    },
+    {
+      "path": "feature-documentation/system-manual/09-pulse-actions/21-private-history-save-retry.png",
+      "sha256": "c86973666c91d0fa6b9b59adf9d8297ad8a706e684042401b90b8d9c61ed1ee5",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-27T04:16:47.978Z",
+      "captureRun": "2026-12-27T04-15-56-813Z-2806af0c",
+      "method": "Opened the captured image and confirmed that the unsaved conversation and its explicit Retry history save control remain visible."
     }
   ]
 }

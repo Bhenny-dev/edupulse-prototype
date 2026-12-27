@@ -121,6 +121,8 @@ For a class list, ask *Remove student B102 from the IT 102 class list* or attach
 
 ## Private conversations and reusable preferences
 
+Pulse loads account history when you open its panel. A conversation already in progress can finish saving after you close the panel.
+
 Open **Pulse options → Conversations and memory**. Chats are stored under the signed-in account; local development uses its local database. **New conversation** keeps saved chats available in history. Select a title to reopen its most recent 100 messages; older stored text remains searchable through explicit recall. **Archive**, **Restore**, and **Delete** control history. Deleting a source conversation also removes memories derived from it. Restored action cards are plain transcripts and cannot execute again.
 
 If a conversation cannot be saved, Pulse keeps the exchange visible and shows **Chat not saved** with **Retry history save**. A full history at 100 conversations needs an older conversation removed before saving can succeed. Use the retry after clearing space, then confirm the saved status before assuming the exchange is in account history.

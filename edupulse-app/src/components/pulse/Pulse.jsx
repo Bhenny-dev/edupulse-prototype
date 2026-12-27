@@ -78,7 +78,7 @@ export default function Pulse() {
   // Opening another account view remounts the app; the conversation that was open continues in the new view.
   const [resumed] = useState(() => resumeConversation(principalKey, viewKey))
   const [open, setOpen] = useState(() => Boolean(resumed?.open)), [messages, setMessages] = useState(() => resumed?.messages || [])
-  const archive = usePulseArchive(user, messages, setMessages, resumed?.thread)
+  const archive = usePulseArchive(user, messages, setMessages, open, resumed?.thread)
   const [sourceReference, setSourceReference] = useWorkspaceViewState('pulse-source', null)
   const [syllabusReader,setSyllabusReader]=useWorkspaceViewState('syllabus-reader',null)
   const previousSyllabusTask=useRef(null)

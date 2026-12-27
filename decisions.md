@@ -333,3 +333,14 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Reason: The first Ready performance deployment returned HTTP 200 on both public routes but Vercel listed `iad1` for the API even though the nested application config specifies `sin1`.
 - Egress: Update the release runbook and deployment evidence. Browser behavior and screenshots are unaffected.
 - Verification: Deployment control tests passed. The canonical production alias points to Ready deployment `dpl_46PD2u4xM4aGJWiPxoYbgQfm1tiL` at `05ba1a4b`. Vercel and the public health response both confirmed `sin1` execution. Home and health returned HTTP 200. The reviewed linked Supabase dry run reported no pending migrations.
+
+### DEC-20261227-006 - Defer Pulse history during academic startup
+
+- Date: 2026-12-27
+- Status: Accepted. Full release gates are in progress.
+- Scope: Pulse archive startup on ordinary accounts and selected Admin views.
+- Decision: Start the existing history read when the Pulse panel opens or carries messages needing archival. Keep the request scoped to that mounted view and continue saving pending messages after the panel closes.
+- Reason: The previous build made a history request during every measured closed-panel Admin transition before the academic dashboard was ready.
+- Egress: Update the private conversation guide, capture and verified support checks. Keep existing session gates, thread ownership, saved-message IDs and provider credentials.
+- Verification: 60 desktop and phone browser cases passed across Pulse history, tools and Admin restoration. Capture `2026-12-27T04-15-56-813Z-2806af0c` passed and its changed recovery image was opened and reviewed. Linked read-only term inventory found that 2,286 roster and 67 catalog rows lack complete term fields. Keep their existing load/block relationships when implementing the separate management Home projection.
+- Release verification: `npm run verify` passed. The initial complete browser suite reported 994 passes, 15 configured skips and one recurring mobile retained-source drag failure. The setup now awaits hit-test readiness before sampling coordinates and still exercises a genuine touch gesture, perch and fullscreen reset. Three focused repetitions per viewport passed, as did documentation, decision memory and type checks after the test-only correction. A clean complete rerun is required for release.

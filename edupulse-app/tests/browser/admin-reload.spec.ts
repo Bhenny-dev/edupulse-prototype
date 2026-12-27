@@ -60,6 +60,13 @@ for(const {role,path} of roleReloadCases)test(`hard reload preserves the selecte
   expect(lookup.subject).toBeUndefined()
   expect(JSON.parse(Buffer.from(lookup.authorization!.slice(7).split('.')[1],'base64url').toString()).sub).toBe(ADMIN_ACTOR_ID)
   await expect.poll(()=>fixture.calls.filter(call=>['workspace','academic'].includes(call.action)&&call.subject===fixture.account.id).length).toBeGreaterThan(0)
+  expect(fixture.calls.filter(call=>call.action==='conversations')).toEqual([])
+  if(role==='instructor'){
+    const archive=page.waitForRequest(req=>req.method()==='GET'&&new URL(req.url()).searchParams.get('action')==='conversations')
+    await page.getByRole('button',{name:'Open Pulse assistant',exact:true}).click()
+    const archiveRequest=await archive
+    expect(archiveRequest.headers()['x-edupulse-subject']).toBe(fixture.account.id)
+  }
   noReplayedActions(fixture)
 })
 

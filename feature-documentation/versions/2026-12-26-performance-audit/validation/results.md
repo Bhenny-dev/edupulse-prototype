@@ -19,3 +19,12 @@ The production deployment for `02ae5848`, `dpl_Cr9yEc2PXu3PTBb7hn4Wibgz8K4L`, re
 Production commit `05ba1a4b647665b0b86d1401f6e5889d1b25e778` is Ready as `dpl_46PD2u4xM4aGJWiPxoYbgQfm1tiL`. A separate canonical-alias inspection resolved to that deployment, and the API function ran in `sin1`. Home and `/api/ai?action=health` returned HTTP 200. The health response request ID also showed Singapore ingress and execution. Authenticated production latency remains unmeasured. Supabase's linked dry run from a clean detached checkout reported up to date. No migration was applied.
 
 The [performance audit](../../../backend-system/performance-audit.md) describes the measured scope and limitations. These checkpoints have no schema migration.
+
+## 27 December continuation
+
+- Reconciled remote `main` at `9471299b` with the Ready Singapore runtime at `05ba1a4b` before changing the application. The difference was release documentation.
+- Closed-panel history now starts on first Pulse use or when there are carried messages. The recovery capture `2026-12-27T04-15-56-813Z-2806af0c` checked zero conversation reads before opening and exactly one after opening. Its retry image was opened and reviewed. This is local fixture evidence.
+- All 60 focused desktop/phone cases passed across `admin-reload.spec.ts`, `pulse-sessions.spec.ts` and `pulse-tools.spec.ts`. The selected-instructor check verifies the outgoing subject header when Pulse is first opened after verified reload.
+- The linked read-only catalog summary identified term fields on load and course-term records, with roster and catalog relationships still required for accurate Home totals. No schema or hosted records were changed by this continuation.
+- Native verification passed. The first full 1,010-case run reported 994 passed, 15 configured skips and one failure in the mobile fullscreen retained-source perch scenario. The test now waits for the launcher and course control to be actionable before sampling gesture coordinates. A clean complete browser result is still required before production release. The initial logs are `.data/demand-history-full-browser.log` and `.data/demand-history-verify.log` in `edupulse-app`.
+- The corrected retained-source regression passed three times each on desktop and phone. Documentation, decision memory and type checks passed after the test-only stabilization. The next complete browser log is `.data/demand-history-release-browser.log`.

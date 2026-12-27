@@ -6,8 +6,10 @@ import { archivedMessage } from './archivedMessage'
  * Archive text and file names only. Restored action cards cannot replay mutations.
  * `resume` continues a thread across an account view switch (pulseContinuity): same id, and its saved messages are not sent again.
  */
-export default function usePulseArchive(user, messages, setMessages, resume = null) {
+export default function usePulseArchive(user, messages, setMessages, panelOpen, resume = null) {
   const userKey = user?.accountId || user?.id || null
+  const needsHistory = panelOpen || messages.length > 0
+  const [requestedHistory, setRequestedHistory] = useState(false)
   const [state, setState] = useState({ threads: [], memories: [], automaticMemory: true, mode: 'session', loading: false, saving: false, error: '' })
   const [threadId, setThreadId] = useState(() => resume?.id || null), [revision, setRevision] = useState(0)
   const [contextKey,setContextKey]=useState(()=>crypto.randomUUID())
@@ -22,19 +24,28 @@ export default function usePulseArchive(user, messages, setMessages, resume = nu
     return result
   }, [userKey])
   useEffect(() => {
-    const version = ++owner.current, controller = new AbortController()
+    owner.current++
     setContextKey(crypto.randomUUID())
     // A Pulse instance keeps one principal (the app remounts it for another), so the resumed thread applies to this key only.
     const resumed = resumedThread.current
     active.current = resumed?.id || null; created.current = Boolean(resumed?.id && resumed.created); saved.current = new Set(resumed?.saved || []); saving.current = false; setThreadId(resumed?.id || null)
-    setState({ threads: [], memories: [], automaticMemory: true, mode: 'session', loading: Boolean(userKey), saving: false, error: '' })
-    if (userKey) void aiRequest('conversations', 'GET', undefined, controller.signal).then(result => {
-      if (version === owner.current) setState(previous => ({ ...previous, ...result, loading: false }))
-    }).catch(error => { if (version === owner.current && !controller.signal.aborted) setState(previous => ({ ...previous, error: error.message, loading: false })) })
-    return () => { owner.current = version + 1; controller.abort() }
+    setState({ threads: [], memories: [], automaticMemory: true, mode: 'session', loading: false, saving: false, error: '' })
+    return () => { owner.current++ }
   }, [userKey])
   useEffect(() => {
-    if (!userKey || state.loading || state.error || !messages.length || saving.current) return
+    if (needsHistory) setRequestedHistory(true)
+  }, [needsHistory])
+  useEffect(() => {
+    if (!userKey || !requestedHistory) return
+    const version = owner.current, controller = new AbortController()
+    setState(previous => ({ ...previous, loading: true }))
+    void aiRequest('conversations', 'GET', undefined, controller.signal).then(result => {
+      if (version === owner.current && !controller.signal.aborted) setState(previous => ({ ...previous, ...result, loading: false }))
+    }).catch(error => { if (version === owner.current && !controller.signal.aborted) setState(previous => ({ ...previous, error: error.message, loading: false })) })
+    return () => controller.abort()
+  }, [userKey, requestedHistory])
+  useEffect(() => {
+    if (!userKey || !requestedHistory || state.loading || state.error || !messages.length || saving.current) return
     const version = owner.current
     const timer = setTimeout(async () => {
       const pending = []
@@ -65,7 +76,7 @@ export default function usePulseArchive(user, messages, setMessages, resume = nu
       finally { if (version === owner.current) { saving.current = false; setState(previous => ({ ...previous, saving: false })); setRevision(value => value + 1) } }
     }, 350)
     return () => clearTimeout(timer)
-  }, [messages, userKey, state.loading, state.error, refresh, revision])
+  }, [messages, userKey, requestedHistory, state.loading, state.error, refresh, revision])
   const ensureThread = async title => {
     if (!user?.authenticated || !userKey) return null
     const version = owner.current
@@ -100,5 +111,5 @@ export default function usePulseArchive(user, messages, setMessages, resume = nu
   const rename = async (id, title) => { const name = title.replace(/\s+/g, ' ').trim().slice(0, 160); if (!name) throw new Error('Enter a name for this conversation.'); await command({ operation: 'rename', id, title: name }) }
   const title = state.threads.find(thread => thread.id === threadId)?.title || ''
   const snapshot = () => ({ id: active.current, created: created.current, saved: [...saved.current] })
-  return { ...state, contextKey,threadId, title, ensureThread, unsaved: hasUnsaved(), refresh, openThread, newThread, deleteThread, rename, command, snapshot, retry: () => { setState(previous => ({ ...previous, error: '' })); setRevision(value => value + 1) } }
+  return { ...state, loading: state.loading || Boolean(userKey && needsHistory && !requestedHistory), contextKey,threadId, title, ensureThread, unsaved: hasUnsaved(), refresh, openThread, newThread, deleteThread, rename, command, snapshot, retry: () => { setState(previous => ({ ...previous, error: '' })); setRevision(value => value + 1) } }
 }

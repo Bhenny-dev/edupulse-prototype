@@ -15,8 +15,14 @@ test('Pulse greets and reports unavailable system context without a connected mo
 })
 
 test('Pulse shows a retry when private conversation history cannot be saved', async ({ page }) => {
+  const archiveReads: string[] = []
+  page.on('request', request => {
+    if (request.method() === 'GET' && new URL(request.url()).searchParams.get('action') === 'conversations') archiveReads.push(request.url())
+  })
   await page.goto('/')
   await page.getByRole('button', { name: 'Instructor', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Open Pulse assistant' })).toBeVisible()
+  expect(archiveReads).toHaveLength(0)
   await page.getByRole('button', { name: 'Open Pulse assistant' }).click()
   const dialog = page.getByRole('dialog', { name: 'Pulse', exact: true })
   await page.route('**/api/ai?action=conversations', async route => {
@@ -26,6 +32,7 @@ test('Pulse shows a retry when private conversation history cannot be saved', as
   await page.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill('Remember that I prefer concise bullet points for testing.')
   await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(dialog.getByRole('button', { name: 'Retry history save', exact: true })).toBeVisible({ timeout: 15000 })
+  expect(archiveReads).toHaveLength(1)
   await expect(dialog.locator('.connected-pulse-warning')).toContainText('Chat not saved')
   await dialog.screenshot({ path: '../feature-documentation/system-manual/09-pulse-actions/21-private-history-save-retry.png', animations: 'disabled' })
 })

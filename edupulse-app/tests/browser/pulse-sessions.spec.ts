@@ -15,6 +15,7 @@ async function sessionUI(page: Page) {
     { id: NETWORKS, title: 'Networking references', archived: false, updated_at: new Date(now - 3 * 86400e3).toISOString() },
   ]
   const commands: Record<string, unknown>[] = [], chats: Record<string, unknown>[] = []
+  const historyReads: URL[] = []
   let releaseChat: (() => void) | null = null, holdChat = false
   const [{ lookupAnswer }, { chatInput }] = await Promise.all([import('../../server/systemLookup'), import('../../server/contracts')])
   await page.route('**/api/ai?*', async route => {
@@ -29,6 +30,7 @@ async function sessionUI(page: Page) {
         return route.fulfill({ json: { saved: true } })
       }
       const id = url.searchParams.get('id')
+      historyReads.push(url)
       return route.fulfill({ json: { threads, memories: [], automaticMemory: true, mode: 'cloud', ...(id ? { messages: [{ id: `${id}-1`, role: 'user', text: 'Plan the week 3 quiz', attachments: [] }, { id: `${id}-2`, role: 'assistant', text: 'Here is a week 3 quiz plan.', attachments: [] }] } : {}) } })
     }
     if (action === 'operator') return route.fulfill({ json: { plan: { tool: 'chat' } } })
@@ -43,14 +45,16 @@ async function sessionUI(page: Page) {
     return route.fallback()
   })
   await page.goto('/#/dashboard')
+  await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
+  expect(historyReads).toHaveLength(0)
   await page.getByRole('button', { name: 'Open Pulse assistant', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Pulse', exact: true })
   await expect(dialog.getByRole('button', { name: 'Conversation history', exact: true })).toBeVisible()
-  return { dialog, commands, chats, hold: () => { holdChat = true }, release: () => { holdChat = false; releaseChat?.() } }
+  return { dialog, commands, chats, historyReads, hold: () => { holdChat = true }, release: () => { holdChat = false; releaseChat?.() } }
 }
 
 test('the session dropdown searches and opens chats, and the options rename, archive and delete the open one', async ({ page }) => {
-  const { dialog, commands } = await sessionUI(page)
+  const { dialog, commands, historyReads } = await sessionUI(page)
   const heading = dialog.locator('.pulse-session-name')
   await expect(heading).toHaveText('New chat')
   await dialog.getByRole('button', { name: 'Conversation history', exact: true }).click()
@@ -58,6 +62,7 @@ test('the session dropdown searches and opens chats, and the options rename, arc
   await expect(sessions.getByRole('searchbox', { name: 'Search recent chats', exact: true })).toBeFocused()
   await expect(sessions.getByRole('button', { name: /Week 3 quiz plan\s*2h/ })).toBeVisible()
   await expect(sessions.getByRole('button', { name: /Networking references\s*3d/ })).toBeVisible()
+  expect(historyReads).toHaveLength(1)
   await sessions.getByRole('searchbox', { name: 'Search recent chats', exact: true }).fill('network')
   await expect(sessions.getByRole('button', { name: /Week 3 quiz plan/ })).toHaveCount(0)
   await sessions.getByRole('searchbox', { name: 'Search recent chats', exact: true }).fill('')

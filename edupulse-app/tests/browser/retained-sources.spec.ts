@@ -31,11 +31,15 @@ test('opening a fullscreen retained source clears a page-relative Pulse perch',a
  const fixture=await retainedSourcesUI(page)
  await page.goto('/#/syllabus?tab=builder')
  const mascot=page.locator('[data-pulse-ui="mascot"]'),course=page.getByRole('combobox',{name:'Course',exact:true})
- await course.scrollIntoViewIfNeeded()
+ const client=info.project.name==='mobile'?await page.context().newCDPSession(page):null
+ // The launcher can relocate when scrolling exposes a reachable control.
+ // Wait for both hit targets before sampling the coordinates for the gesture.
+ await course.click({trial:true})
+ await mascot.click({trial:true})
  const from=await mascot.boundingBox(),to=await course.boundingBox()
  expect(from&&to).toBeTruthy()
- if(info.project.name==='mobile'){
-  const client=await page.context().newCDPSession(page),startX=from!.x+from!.width/2,startY=from!.y+from!.height/2,endX=to!.x+to!.width/2,endY=to!.y+to!.height/2,point=(x:number,y:number)=>[{x,y,id:1}]
+ if(client){
+  const startX=from!.x+from!.width/2,startY=from!.y+from!.height/2,endX=to!.x+to!.width/2,endY=to!.y+to!.height/2,point=(x:number,y:number)=>[{x,y,id:1}]
   await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:point(startX,startY)})
   for(let step=1;step<=12;step++)await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:point(startX+(endX-startX)*step/12,startY+(endY-startY)*step/12)})
   await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await client.detach()
