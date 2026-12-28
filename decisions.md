@@ -437,7 +437,7 @@ Every entry must consider user-visible behavior, accessibility, data and migrati
 - Compatibility: Preserve the term calendar, explicit teaching syllabus bindings, block windows, source versions and the rules that keep demonstrations and submission-only materials out of participation. Assessment attempts, raw scores, learner identities and publication bodies do not enter the delivery projection.
 - Verification: The isolated database matched the existing summary counts for the selected term and excluded activity from the other term. Raw serialized fixture sizes were 2,135 bytes for the projected fields versus 526,777 bytes for the broader academic records. Six targeted capture cases and eight focused browser cases passed for ordinary and delegated management. The focused native run passed all 16 tests, including authorized syllabus-passage retrieval. Hosted timing, the full release gate and deployment remain pending.
 
-### DEC-20261228-001 - Contain native verification temporary files
+### DEC-20261228-020 - Contain native verification temporary files
 
 - Decision: Give each serial native test process a freshly created temporary directory and remove it after the process exits.
 - Downstream effects: The documented verification command retains the same files, assertions and failure reporting. Tests that use the OS temporary directory no longer accumulate scratch databases across suites. Existing app data, browser captures and deployment archives are outside the test-owned directory. This follows the existing release verification decision.
@@ -606,3 +606,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: The instructor case is unchanged.
 - Verification: The Admin support case passed five consecutive runs on desktop. The full run must be repeated on the commit that contains this change.
 - Affected files: `edupulse-app/tests/classroom-support-ui.ts`
+
+### DEC-20261228-001 - Center course identity and unify class navigation
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: Instructor assigned-class workspace header and section navigation, including verified Admin instructor support views.
+- Decision: Use the shared `ClassWorkspaceNavigation` component to show the course title and approved course description in a centered, course-colored identity panel. Center the section controls in a framed bar with a clear active state and include **Syllabus** when an approved retained original is available. Keep selected-block and term details visible as supporting metadata.
+- Reason: Make course identity and the available class sections easier to scan while keeping the existing approved-syllabus access condition.
+- Egress: Instructor class workspace, desktop and phone captures, Manual 44, instructor walkthrough, workflow register and existing selected-block/Admin support regressions use the shared component. The component is presentation-only; no route, data, persistence, authorization or migration behavior changes.
+- Compatibility: Class section URL state, selected block scope, approved-file checks, Syllabus reader behavior, and reload authorization remain unchanged.
+- Verification: `tests/snapshots/instructor-course.spec.ts` and `tests/snapshots/instructor-course.mobile.spec.ts` passed 13/13 in capture run `2026-12-28T07-31-48-296Z-159498d0`. Opened and reviewed all 27 changed or added Manual 44 images; exact-hash attestations are in `feature-documentation/capture-runs/image-review.json`. `npm run check:decision-log` and `npm run docs:check` passed. The unfiltered `npm run snapshots` suite could not collect because three existing mobile specs import desktop spec files (`load-field-edit-mobile.spec.ts`, `outline-selector.mobile.spec.ts`, `targeted-outline-mobile.spec.ts`); the focused desktop and phone capture run passed.
+- Affected files: `edupulse-app/src/components/classroom/ClassWorkspaceNavigation.jsx`, `edupulse-app/src/components/classroom/classroom.css`, `edupulse-app/src/components/courseware/InstructorCourses.jsx`, `edupulse-app/tests/instructor-course-fixture.ts`, `edupulse-app/tests/snapshots/instructor-course.spec.ts`, `edupulse-app/tests/snapshots/instructor-course.mobile.spec.ts`, `feature-documentation/WORKFLOW-REGISTER.md`, `feature-documentation/system-manual/44-instructor-course-workspace/README.md`, the recaptured Manual 44 PNGs, `feature-documentation/system-walkthrough/04-instructor/README.md`, and capture run/review records in `feature-documentation/capture-runs/`.

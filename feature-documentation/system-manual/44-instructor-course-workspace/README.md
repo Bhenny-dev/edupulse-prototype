@@ -4,7 +4,11 @@
 
 ## Class codes and announcements in an Admin support view
 
-Open a loaded class from the cards on **Home**. Home has no floating **To review** or **Upcoming** shortcuts. A saved link to either panel still opens the panel and shows its list. **Stream** shows **Class Code** and **Upcoming** beside the delivered work and announcements on desktop. On a phone, the sidebar follows the feed. The class tabs include **Drafting**, **Scores**, **Teaching Material Access**, **Class List** and **Performance**. The class header has **Block section** and shows **Syllabus** after an approved file is saved.
+Open a loaded class from the cards on **Home**. Its centered course title and description appear in the highlighted course panel, with the selected block and term details underneath. The centered section bar uses a clear active indicator; **Syllabus** appears there when an approved file is available. Home has no floating **To review** or **Upcoming** shortcuts. A saved link to either panel still opens the panel and shows its list. **Stream** shows **Class Code** and **Upcoming** beside the delivered work and announcements on desktop. On a phone, the sidebar follows the feed. The class sections include **Stream**, **Drafting**, **Scores**, **Teaching Material Access**, **Class List**, **Performance** and, when available, **Syllabus**.
+
+![Centered course identity and class section bar with the Syllabus tab](06-class-workspace.png)
+
+![The course identity and section bar wrap cleanly on a phone](07-mobile-course.png)
 
 A System Admin viewing a selected instructor sees the same active class codes as that instructor. The **Class Code** card shows only the code and an enlarge icon. Select it to open the code, QR and **Invitation link**, with **Copy code**, **Copy link** and the existing code-management menu inside the popover. Codes are generated when management loads the class; this card does not ask the instructor to create a block or a code. [Manual 55](../55-class-code-invitations/README.md) shows the current popover in both themes and on a phone.
 
@@ -71,7 +75,7 @@ A same-class instructor switch can provide a continued teaching copy, labelled *
 1. Open an assigned course. When no approved, unsuspended retained syllabus is available, choose **Upload approved syllabus** in **Stream** to open **Upload syllabi**. A repository draft is not the course's teaching outline. Drop an approved PDF or DOCX, or activate the browse area. The retained approved-file limit is 750 KB; this is separate from the teaching-file limit below.
 2. Review the extracted course identity, weekly contents and warnings. **View syllabus** and the retained original allow comparison. The uploaded course code must match the selected loaded course. Text extraction does not verify signatures or invent missing weekly mappings; image-only pages need a searchable copy.
 3. Confirm the approved-copy acknowledgment and choose **Use syllabus for course**. Wait for the revision-checked save. The retained original and extracted outline are saved; use the source panel for explicit reference reading/indexing. An unread or inaccessible source remains disclosed.
-4. The upload area disappears after save. The header's **Syllabus** button appears only when the class has its approved uploaded file, and opens that original and its extracted outline. Personal drafts and shared copies remain on the separate **Syllabus** page.
+4. The upload area disappears after save. The **Syllabus** tab appears in the centered class section bar only when the class has its approved uploaded file, and opens that original and its extracted outline. Personal drafts and shared copies remain on the separate **Syllabus** page.
 
 The course selects an attested retained syllabus with **Approved — Uploaded** or **Active** status, within its assigned course, term and teaching basis. Its extracted weekly outline appears without another upload area or **Continue editing draft** link. A newer repository draft does not replace that approved teaching copy. Use **Syllabus** for draft editing and approval preparation. If only a draft exists, the course offers approved intake and does not display that draft's outline. Delivery still requires activation; approval and publication remain separate.
 
