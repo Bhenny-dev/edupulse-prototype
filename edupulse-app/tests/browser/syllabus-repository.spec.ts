@@ -63,7 +63,8 @@ test('Course has a single approved teaching basis and legacy nested builder link
   const views = page.getByRole('navigation', { name: 'Class sections' })
   await expect(views.getByRole('button', { name: 'Drafting', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('heading', { name: 'Drafting', exact: true })).toBeVisible()
-  await expect(views.getByRole('button', { name: 'Syllabus', exact: true })).toHaveCount(0)
+  // The class shows its one approved file; uploading stays on the Syllabus page.
+  await expect(views.getByRole('button', { name: 'Syllabus', exact: true })).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByLabel('Upload approved syllabus PDF or DOCX')).toHaveCount(0)
   await views.getByRole('button', { name: 'Stream', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Manage teaching plan', exact: true })).toBeVisible()

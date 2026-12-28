@@ -40,3 +40,18 @@ test('unique Home and Assessments destinations remain in primary navigation',asy
   await page.evaluate(()=>{localStorage.removeItem('edupulse_user')});await page.goto('/');await page.reload()
  }
 })
+
+test('a button stays under a pointer that rests on its lower edge', async ({ page }) => {
+  await academicUI(page, async () => ({ json: { courses: [], publications: [], enrollments: [], attempts: [], accesses: [] } }))
+  await page.goto('/#/dashboard')
+  // One plain button, placed by the test so that nothing else on a page can move it.
+  await page.evaluate(() => { const button = document.createElement('button'); button.className = 'btn btn-secondary'; button.id = 'edge'; button.textContent = 'Cancel'; button.style.cssText = 'position:fixed;left:40px;top:200px;z-index:99999'; document.body.append(button) })
+  const button = page.locator('#edge'), box = (await button.boundingBox())!
+  const held: boolean[] = []
+  for (let step = 0; step < 24; step++) {
+    await page.mouse.move(box.x + box.width / 2 + step % 2, box.y + box.height - 1)
+    await page.waitForTimeout(60)
+    held.push(await button.evaluate(element => element.matches(':hover')))
+  }
+  expect(held).toEqual(held.map(() => true))
+})

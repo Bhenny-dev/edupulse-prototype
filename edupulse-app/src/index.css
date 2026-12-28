@@ -184,6 +184,16 @@ img { max-width: 100%; display: block; }
   box-shadow: var(--shadow-3d-hover);
 }
 
+/* These buttons lift on hover. The strip keeps the pointer on them: without it, a pointer resting on the lower edge
+   loses the button as it rises, and the button drops and rises without end. */
+:where(.btn-primary, .btn-secondary, .btn-danger) { position: relative; }
+:is(.btn-primary, .btn-secondary, .btn-danger):hover:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8px;
+}
+
 .btn-ghost {
   background: transparent;
   color: var(--gray-500);

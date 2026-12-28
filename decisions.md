@@ -630,3 +630,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: None affected.
 - Verification: `block-delivery`, `stream-courseware` and the changed `instructor-classroom` case pass on desktop and phone.
 - Affected files: `edupulse-app/tests/browser/block-delivery.spec.ts`, `edupulse-app/tests/browser/instructor-classroom.spec.ts`, `edupulse-app/tests/browser/stream-courseware.spec.ts`
+
+### DEC-20261228-024 - Keep hovered buttons under the pointer and linked weeks in view
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: Shared button hover style and links to a teaching week
+- Decision: Primary, secondary and danger buttons keep an invisible strip under their lower edge while hovered, so lifting never takes them away from the pointer. A link to a week scrolls that week into view once when it starts outside the window. The syllabus repository test expects the Syllabus section that DEC-20261228-001 added to a class with an approved file.
+- Reason: A pointer resting on the lower edge of a button made it rise and drop without end, which also blocked clicks in the phone tests. The class header now fills a phone screen, so a linked week opened out of sight. The complete run on `c13960b6` failed on the old Syllabus expectation and was stopped, so it does not count as clean.
+- Egress: None.
+- Compatibility: Appearance at rest is unchanged.
+- Verification: `layout-feedback.spec.ts` (fails without the style), `instructor-courses.spec.ts`, `stream-courseware.spec.ts` and `syllabus-repository.spec.ts`.
+- Affected files: `edupulse-app/src/index.css`, `edupulse-app/src/components/courseware/CourseTopicWeeks.jsx`, `edupulse-app/tests/browser/layout-feedback.spec.ts`, `edupulse-app/tests/browser/syllabus-repository.spec.ts`
