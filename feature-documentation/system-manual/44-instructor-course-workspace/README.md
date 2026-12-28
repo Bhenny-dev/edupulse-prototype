@@ -210,6 +210,8 @@ Reload restores the authorized assessment, its selected view and any authorized 
 
 **Scores** has one column per opened assessment and a final **Average score** column. The average uses the latest marked attempts for the current assessment version. A zero is shown as a score, while missing and pending work have separate labels. Use the review tools below the table to mark written responses.
 
+Opening a class loads that class's student activity. **Loading student activity...** appears until it arrives. If it cannot be loaded, choose **Retry loading student activity**. Moving between the tabs of the same class does not load it again.
+
 ![The per-assessment score table for one class block](30-class-score-matrix.png)
 
 **Teaching Material Access** shows the recorded first open for each material. Each student has an access rate at the right. The footer shows the active class rate by material and the overall rate in the bottom right.

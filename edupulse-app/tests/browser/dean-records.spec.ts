@@ -47,8 +47,9 @@ for(const role of ['dean','associate_dean'])test(`${role} Home lists confirmed c
  await page.reload()
  await expect(page.getByRole('combobox',{name:'Academic term',exact:true})).toHaveValue('2026-2027|2nd Semester')
  await expect.poll(()=>requestedTerms.at(-1)).toBe('2026-2027|2nd Semester')
+ // The other staff pages read every term once, so their term filter makes no request.
  await page.goto('/#/instructors')
- await expect.poll(()=>requestedTerms.at(-1)).toBeUndefined()
+ await expect.poll(()=>requestedTerms.at(-1)).toBe('all')
 })
 
 test('Program Coordinator Records exposes File Import and student directory and reaches instructor accounts',async({page})=>{
@@ -104,4 +105,39 @@ test('legacy Dean links resolve to the right workspace and instructor selection 
 test('Dean record totals keep their values without test suffixes',async({page})=>{
  const fixture=await deanRecordsUI(page);await page.goto('/#/records');await expect(page.getByRole('heading',{name:'Courses',level:2,exact:true})).toBeVisible();await expect(page.locator('.academic-portal')).not.toContainText(/pipeline test|\d+ test/i);expect(fixture.records.attempts.some(a=>a.is_test)).toBe(true)
  await page.goto('/#/instructors');await expect(page.getByRole('link',{name:'View instructor Alex Sample Instructor',exact:true})).toBeVisible();await expect(page.locator('.academic-portal')).not.toContainText(/pipeline test|\d+ test/i)
+})
+
+test('Dean Students asks for results of the students on screen and recovers from a failed read',async({page})=>{
+ const {records}=await deanRecordsUI(page)
+ const requested:string[][]=[],reads:(string|undefined)[]=[]
+ let unavailable=true
+ await page.route('**/api/ai?action=academic',async route=>{
+  const request=route.request()
+  if(request.method()==='GET'){
+   reads.push(request.headers()['x-edupulse-academic-view'])
+   return route.fulfill({json:{...records,attempts:[],accesses:[],studentRecords:'on-request'}})
+  }
+  const input=request.postDataJSON()
+  expect(input.operation).toBe('student-records')
+  requested.push(input.emails)
+  if(unavailable)return route.fulfill({status:503,json:{error:{code:'ACADEMIC_UNAVAILABLE',message:'Student results and reading records could not be loaded. Retry when connected.'}}})
+  const mine=(row:{student_email?:string})=>input.emails.includes(row.student_email?.toLowerCase())
+  return route.fulfill({json:{attempts:records.attempts.filter(mine),accesses:records.accesses.filter(mine)}})
+ })
+ await page.goto('/#/students')
+ const list=page.getByRole('region',{name:'Student list',exact:true}),riley=list.getByRole('row').filter({hasText:'Riley Example'})
+ const alert=page.getByRole('alert').filter({hasText:'Student results and reading records could not be loaded.'})
+ await expect(alert).toBeVisible()
+ // An unavailable read is never shown as zero.
+ await expect(riley.getByRole('cell').nth(4)).toHaveText('—')
+ unavailable=false
+ await alert.getByRole('button',{name:'Retry',exact:true}).click()
+ await expect(alert).toHaveCount(0)
+ await expect(riley.getByRole('cell').nth(4)).toHaveText('1')
+ await expect(riley.getByRole('cell').nth(5)).toHaveText('1')
+ expect(requested.at(-1)).toContain('riley@example.invalid')
+ await riley.getByRole('button',{name:'View student Riley Example',exact:true}).click()
+ await expect(page.getByRole('dialog',{name:'Student Riley Example',exact:true}).locator('.dean-mini-stats')).toContainText('1 of 1 materials opened')
+ expect(reads.every(view=>view==='people')).toBe(true)
+ expect(new Set(requested.map(emails=>emails.join())).size,'the same students are read once more only after Retry').toBe(1)
 })

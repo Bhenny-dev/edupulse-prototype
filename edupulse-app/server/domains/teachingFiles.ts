@@ -25,7 +25,7 @@ export async function teachingFiles(owner: Identity, subject: Identity, input: z
   const workspace = await readWorkspace(subject)
   const syllabus = workspace.data?.syllabi.find(item => item.id === input.syllabusId && !item.suspended)
   if (!syllabus) throw new ApiError(403, 'FORBIDDEN', 'Open an accessible syllabus for a loaded course before adding a file.')
-  const records = await readAcademic(subject)
+  const records = await readAcademic(subject, undefined, ['institutional'])
   if (!(records.institutional || []).some((row: {kind: string; data: Record<string,string>}) => row.kind === 'loads' && row.data.InstructorID === subject.id && (row.data.CourseCode || '').replace(/\s/g, '').toLowerCase() === syllabus.courseCode.replace(/\s/g, '').toLowerCase() && !/^(inactive|suspended|withdrawn|deleted)$/i.test(row.data.Status || ''))) throw new ApiError(403, 'COURSE_NOT_LOADED', 'The Dean has not assigned this course to the current instructor.')
   // oxlint-disable-next-line no-control-regex -- remove control characters from the display/download filename.
   const filename = input.name.split(/[\\/]/).at(-1)!.replace(/[\u0000-\u001f\u007f<>:"|?*]/g, '_').slice(-200) || 'teaching-file'

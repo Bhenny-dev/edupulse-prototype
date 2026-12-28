@@ -13,7 +13,7 @@ export class ApiRequestError extends Error {
 }
 
 type AcademicCommandIntent = { operation?: string; action?: string }
-const academicReadOperations = new Set(['read-publication', 'instructor-assessment-key', 'feedback'])
+const academicReadOperations = new Set(['read-publication', 'instructor-assessment-key', 'feedback', 'student-records'])
 export function isReadOnlyAcademicCommand(command: AcademicCommandIntent | null | undefined) {
   return academicReadOperations.has(command?.operation || '') || (command?.operation === 'class-join' && command.action === 'lookup')
 }

@@ -549,3 +549,52 @@ test('Stream opens on the latest teaching week for the selected block after relo
   expect(fixture.commands).toEqual([])
   expect(fixture.sent).toEqual([])
 })
+
+test('Home reads no student activity; an open class loads its own, retries a failed read and clears after refused access', async ({ page }) => {
+  const { records } = await instructorCourseUI(page)
+  const reads: { view?: string, classes?: string }[] = []
+  const course = records.courses.find(item => item.course_code === 'IT 102')!
+  let answer = 503
+  await page.route('**/api/ai?action=academic', route => {
+    const headers = route.request().headers(), view = headers['x-edupulse-academic-view'], classes = headers['x-edupulse-academic-classes']
+    if (route.request().method() !== 'GET') return route.fallback()
+    reads.push({ view, classes })
+    const open = (classes || '').split(',').filter(Boolean), items = new Set(records.publications.filter(item => open.includes(item.course_id)).map(item => item.id))
+    const mine = (rows: { publication_id: string }[] = []) => rows.filter(row => items.has(row.publication_id))
+    const activity = { attempts: mine(records.attempts), accesses: mine(records.accesses), reading: mine(records.reading), sessions: mine(records.sessions), classActivity: open }
+    if (view === 'instructor') return route.fulfill({ json: { ...records, ...activity } })
+    expect(view).toBe('class')
+    return answer === 200 ? route.fulfill({ json: { mode: 'cloud', ...activity } }) : route.fulfill({ status: answer, json: { error: { code: 'ACADEMIC_UNAVAILABLE', message: 'Your class records could not be loaded completely. Retry when connected.' } } })
+  })
+  await page.goto('/#/dashboard')
+  await expect(page.getByRole('button', { name: /IT 102/ }).first()).toBeVisible()
+  expect(reads.length).toBeGreaterThan(0)
+  expect(reads.every(read => read.view === 'instructor' && !read.classes), 'Home asks for no class activity').toBe(true)
+  await page.goto('/#/dashboard?course=IT%20102&tab=scores')
+  const alert = page.getByRole('alert').filter({ hasText: 'Your class records could not be loaded completely.' })
+  await expect(alert).toBeVisible()
+  await expect(page.locator('.class-result-scroll')).toHaveCount(0)
+  await expect.poll(() => reads.at(-1)).toEqual({ view: 'class', classes: course.id })
+  answer = 200
+  await alert.getByRole('button', { name: 'Retry loading student activity', exact: true }).click()
+  await expect(alert).toHaveCount(0)
+  await expect(page.getByText('Loading student activity...')).toHaveCount(0)
+  const settled = reads.length
+  await page.goto('/#/dashboard?course=IT%20102&tab=stream')
+  await page.goto('/#/dashboard?course=IT%20102&tab=scores')
+  await expect(page.getByText('Loading student activity...')).toHaveCount(0)
+  expect(reads.length, 'moving between tabs of one class reads nothing again').toBe(settled)
+
+  await expect(page.locator('.class-result-scroll')).toBeVisible()
+
+  // Access that ended after Home was read clears the records already shown.
+  await page.goto('/#/dashboard')
+  await page.reload()
+  await expect(page.getByRole('button', { name: /IT 102/ }).first()).toBeVisible()
+  answer = 403
+  await page.goto('/#/dashboard?course=IT%20102&tab=scores')
+  await expect.poll(() => reads.at(-1)?.view).toBe('class')
+  await expect(page.locator('.class-result-scroll')).toHaveCount(0)
+  await page.goto('/#/dashboard')
+  await expect(page.getByRole('button', { name: /IT 102/ })).toHaveCount(0)
+})

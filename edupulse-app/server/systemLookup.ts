@@ -199,7 +199,7 @@ export async function systemLookup(input:ChatInput,owner:Identity,subject:Identi
   const academic=async():Promise<Found>=>{
     if(!records)return {passages:[]}
     try {
-      const rows=await readAcademic(subject), passages:Evidence[]=[]
+      const rows=await readAcademic(subject,signal,['courses','publications']), passages:Evidence[]=[]
       for (const row of rows.courses) {
         const path = subject.role === 'student'
           ? studentClassPath(String(row.id),{studentTab:'materials'})

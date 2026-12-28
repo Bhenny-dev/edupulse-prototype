@@ -338,3 +338,34 @@ Collected on 2026-12-28 from production commit `c02b2fdf` in one Chrome session,
 - One Program Coordinator read of 18.0 seconds ran beside a read-only diagnostic query and remains in the sample.
 
 Status: production measured. The after-release sample must use the same views and method.
+
+### Compact staff reads
+
+Status: Implemented and locally verified. Not deployed.
+
+| Page group | Read | Data on production records, 28 December 2026 | Earlier full read |
+|---|---|---:|---:|
+| Dean: Instructors, Students, Records, Course loads, Settings | `edupulse_management_records('people')` and the account directory | about 2.0 MB plus the directory | 27.6 MB |
+| Program Coordinator: the same pages | the same read | about 2.0 MB plus the directory | 6.8 MB |
+| Program Coordinator: Records | `edupulse_management_records('rosters')` | about 2.5 MB | 6.8 MB |
+| Dean: Performance | `edupulse_management_records('performance')` and `edupulse_management_participation` | about 3.0 MB | 27.6 MB |
+
+The sizes are uncompressed JSON from read-only SQL. They exclude the account directory where stated and are not response times. Signed-in timings follow after release.
+
+A Switch View load of these pages uses at most eight gateway calls. The earlier Dean load used about 112. A term change on these pages makes no request because each read already holds every term.
+
+The Students page requests results for the visible page, the open block and the open student. The earlier page received every student's rows. A link with an `item` or `publication` address still uses the full read because it needs that item's content.
+
+### Instructor and student reads
+
+Status: Implemented and locally verified. Not deployed.
+
+| Read | Measured on production records, 28 December 2026 | Expected after release |
+|---|---|---|
+| Instructor Home, largest teaching load | 5.5 MB full read | about 0.55 MB |
+| One open class, largest course | included in the full read | about 1.7 MB, requested only when that class opens |
+| Student assigned courses | 356 ms for the registration half, of which 318 ms unpacked ten workspaces | registration rows found by an index |
+
+The sizes are uncompressed JSON from read-only SQL and exclude the instructor workspace. The expected values are estimates until the release is measured.
+
+The instructor Performance page still uses the full read. Moving between the tabs of one class makes no further request.

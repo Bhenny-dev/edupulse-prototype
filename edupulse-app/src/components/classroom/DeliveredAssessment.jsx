@@ -7,6 +7,8 @@ import { isWrittenQuestion } from '../../utils/assessmentTrial'
 import { emailKey } from '../../utils/courseRoster'
 import { currentAttempts, filterAcademic, percent } from '../academic/academicData'
 import { Table } from '../academic/AcademicUI'
+import { useAcademicRecords } from '../../context/AcademicContext'
+import ClassActivityStatus from './ClassActivityStatus'
 import { AttemptMarking } from '../academic/AttemptReview'
 import StudentResourceLinks from '../academic/StudentResourceLinks'
 import AssessmentTrial from '../courseware/AssessmentTrial'
@@ -72,6 +74,7 @@ function AssessmentScores({ publication, course, data, scope, readOnly, question
 /** An instructor works with the authorized published version and the selected block's existing records. */
 export default function DeliveredAssessment({ publication, course, data, readOnly = false }) {
   const { id, source_version: version, content } = publication
+  const { activityCurrent } = useAcademicRecords()
   const questionCount = content.questions?.length || 0
   const scope = ['delivered-assessment', course.id, course.block, id, version].join(':')
   const [view, setView] = useWorkspaceViewState(scope + ':view', 'form')
@@ -103,7 +106,7 @@ export default function DeliveredAssessment({ publication, course, data, readOnl
     <nav className="tabs delivered-assessment-tabs" aria-label="Delivered assessment views">
       {views.map(([id, label]) => <button key={id} type="button" className={'tab' + (view === id ? ' active' : '')} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>)}
     </nav>
-    {view === 'scores' ? <AssessmentScores publication={publication} course={course} data={data} scope={scope} readOnly={readOnly} questions={questions} /> : <>
+    {view === 'scores' && !activityCurrent ? <ClassActivityStatus /> : view === 'scores' ? <AssessmentScores publication={publication} course={course} data={data} scope={scope} readOnly={readOnly} questions={questions} /> : <>
       {questions.length > 0 && !verified && (error ?
         <p role="alert" className="reader-notice">{error} <button type="button" className="btn btn-secondary btn-sm" onClick={() => void loadKey()}>Retry answer key</button></p> :
         <LoadingStatus label="Loading the published answer key..." />)}

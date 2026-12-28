@@ -137,7 +137,7 @@ export async function practiceRequest(identity:Identity,input:z.infer<typeof pra
    previous=sets.filter(set=>set.id===parent?.id||(parent?.session_id&&set.session_id===parent.session_id))
     .sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')))
   }else context=input.context
-  const records=await readAcademic(identity)
+  const records=await readAcademic(identity,signal,['publications'])
   const publications=records.publications as Item[]
   const materials=selectedPracticeMaterials(publications,context)
   if(!materials)throw new ApiError(409,'PRACTICE_SOURCE_UNAVAILABLE','Choose currently available teaching materials from the same course and week. If a saved source changed, create a new practice session.')
@@ -163,7 +163,7 @@ export async function practiceRequest(identity:Identity,input:z.infer<typeof pra
   command={operation:'create',...context.materials[0],context,title:draft.title,questions,...(input.operation==='regenerate'?{retry:input.set}:{}),...(input.adminTest?{adminTest:true}:{})}
  }else if(input.operation==='generate'){
   if(!connection)throw new ApiError(400,'CONNECTION_REQUIRED','Connect your own AI provider in Settings to generate new practice questions. Existing delivered assessments remain available.')
-  const records=await readAcademic(identity)
+  const records=await readAcademic(identity,signal,['publications','attempts'])
   const publications=records.publications as Item[]
   let prompt:{system:string,user:string},source:Item,quiz:Item|null=null
   if(input.source==='assessment'){

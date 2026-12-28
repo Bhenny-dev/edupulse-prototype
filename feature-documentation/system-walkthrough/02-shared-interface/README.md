@@ -178,7 +178,7 @@ Provisioned students also see read-only **Student number**, **Year level** and *
 
 Saved provider keys and selected models now survive sign-out under the same account. **ChatGPT plan** and **OpenAI API** are separate choices; the former links to OpenAI hosted-app approval requirements. Initial account/connection/list reads use skeletons, pending actions use spinners, and Pulse uses animated dots. Notifications wait for their record request before showing an empty state. Static popovers open immediately. [Manual 19](../../system-manual/19-loading-and-saved-connections/README.md) contains the current captures and surface-by-surface audit.
 
-The academic dashboard can load before provider health is checked. Opening Pulse or AI Settings starts the connection check. **Data & Privacy** can keep a clean workspace open after an authorized revision check confirms the saved copy is current.
+The academic dashboard can load before provider health is checked. Opening Pulse or AI Settings starts the connection check. **Data & Privacy** can keep a clean workspace open after an authorized revision check confirms the saved copy is current. Each page loads the records it shows. Results that are still loading or unavailable appear as a loading line, **…** or **—** with a retry, never as zero.
 
 ## Account support and contextual Pulse, 8 November 2026
 

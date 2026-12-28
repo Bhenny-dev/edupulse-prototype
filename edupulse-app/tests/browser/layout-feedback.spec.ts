@@ -7,7 +7,13 @@ test('page navigation has one tab set and Pulse launcher is avatar only',async({
  const launcher=page.getByRole('button',{name:'Open Pulse assistant',exact:true});await expect(launcher).toHaveText('');expect(await launcher.evaluate(e=>getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)')
 })
 test('syllabus dialog and assistant share space and Escape preserves the assistant',async({page,request},info)=>{
- const {DEFAULT_SYLLABI}=await import(new URL('../../src/data/mockData.js',import.meta.url).href);const current=await(await request.get('/api/ai?action=workspace')).json();const seeded=await request.put('/api/ai?action=workspace',{data:{revision:current.revision,data:{syllabi:[{...DEFAULT_SYLLABI[0],status:'drafted',sample:false}],content:{},registrations:[]}}});expect(seeded.status()).toBe(200)
+ const {DEFAULT_SYLLABI}=await import(new URL('../../src/data/mockData.js',import.meta.url).href);let current=await(await request.get('/api/ai?action=workspace')).json()
+ // Earlier specs share this workspace. Their syllabi must be suspended in a saved update before they can be replaced.
+ if(current.data?.syllabi.some((item:{suspended?:boolean})=>!item.suspended)){
+  const retired=await request.put('/api/ai?action=workspace',{data:{revision:current.revision,data:{...current.data,syllabi:current.data.syllabi.map((item:object)=>({...item,suspended:true,status:'archived'}))}}})
+  expect(retired.status()).toBe(200);current=await retired.json()
+ }
+ const seeded=await request.put('/api/ai?action=workspace',{data:{revision:current.revision,data:{syllabi:[{...DEFAULT_SYLLABI[0],status:'drafted',sample:false}],content:{},registrations:[]}}});expect(seeded.status()).toBe(200)
  await page.goto('/');await page.getByRole('button',{name:'Instructor',exact:true}).click();await page.goto('/#/syllabus?tab=mine')
  await page.getByTitle('View Syllabus',{exact:true}).first().click();const modal=page.locator('[data-dialog="syllabus-view"]');await expect(modal).toBeVisible();const pdf=page.waitForEvent('download');await modal.getByRole('button',{name:'Download PDF',exact:true}).click();expect((await pdf).suggestedFilename()).toMatch(/\.pdf$/)
  await page.getByRole('button',{name:'Open Pulse assistant',exact:true}).click();const panel=page.getByRole('dialog',{name:'Pulse',exact:true});await expect(panel).toBeVisible();expect(await modal.getAttribute('data-pulse-zone')).toBe('syllabus-builder');expect(await modal.locator('.modal-actions').evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');if(info.project.name==='mobile')expect((await panel.locator('.connected-pulse-feed').boundingBox())!.height).toBeGreaterThan(60)

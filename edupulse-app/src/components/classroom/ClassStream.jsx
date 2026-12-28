@@ -22,6 +22,7 @@ import { classUpcoming } from './classWork'
 import ClassUpcomingCard from './ClassUpcomingCard'
 import { classStreamWeekOrder } from '../../utils/classStreamOrder'
 import { percent } from '../academic/academicData'
+import ClassActivityStatus from './ClassActivityStatus'
 import { streamParticipation } from '../../utils/streamParticipation'
 import { recordsNow } from '../academic/studentProgress'
 import { LinkCard, LinkForm } from './LinkAttachments'
@@ -114,8 +115,8 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
     posts: editing && draft.week ? [...posts, { week: Number(draft.week) }] : posts,
     data, course, syllabus, now: recordsNow(data),
   })
-  const current = records.projectionCurrent
-  const progress = useMemo(() => streamParticipation(data, course.block), [data, course.block])
+  const current = records.projectionCurrent, activity = records.activityCurrent
+  const progress = useMemo(() => activity ? streamParticipation(data, course.block) : () => null, [activity, data, course.block])
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
   const readPublication = current && plannedWeeks.flatMap(week => week.entries).find(item => item.publication?.id === readerId && item.publication.content)?.publication
   const removing = !readOnly && posts.find(post => post.id === removeId)
@@ -173,6 +174,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
     ? data.deliverySchedules?.find(schedule => schedule.course_id === item.course_id && schedule.block_section === course.block)?.windows.find(window => window.week === item.week)?.opens_at || item.delivery_open_at
     : item.release_at
   const topicProgress = (entries, assessment) => {
+    if (current && !activity) return null
     const counts = current ? entries.filter(entry => isAssessment(entry) === assessment && entry.publication && !entry.content?.submissionOnly)
       .map(({ publication }) => progress(publication, openingFor(publication))).filter(Boolean) : []
     return counts.reduce((sum, item) => ({ completed: sum.completed + item.completed, expected: sum.expected + item.expected }), { completed: 0, expected: 0 })
@@ -199,7 +201,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
         {!publication && draftLabel && <p className="text-sm text-muted">{draftLabel}</p>}
       </div>
       {publication && !publication.content?.submissionOnly && <div className="class-stream-progress">
-        {rate === null ? <span className="text-sm text-muted">{stats ? 'No enrolled students' : 'Progress available after opening'}</span> : <>
+        {rate === null ? <span className="text-sm text-muted">{stats ? 'No enrolled students' : !activity ? records.classError ? 'Student activity unavailable' : 'Loading student activity…' : 'Progress available after opening'}</span> : <>
           <span className="text-sm">{stats.completed}/{stats.expected} {assessment ? 'submitted' : 'opened'}</span>
           <progress aria-label={`${assessment ? 'Assessment submissions' : 'Material access'} for ${title}`} value={stats.completed} max={stats.expected} />
         </>}
@@ -225,6 +227,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
       {!current && (records.error || !records.online || !records.loading
         ? <p className="text-sm">The latest delivery could not be verified. <button type="button" className="btn btn-secondary btn-sm" onClick={() => void records.load(true)} disabled={!records.online || records.loading}>Retry</button></p>
         : <LoadingStatus label="Updating delivered course content..." />)}
+      {current && records.classError && <ClassActivityStatus />}
       {authoring && <div className="class-section-tools"><button type="button" className="btn btn-secondary btn-sm" onClick={() => authoring.showPlan()}>Manage teaching plan</button></div>}
       {current && !hasDeliveries && <p className="text-sm text-muted">No teaching materials or assessments have been delivered for this class yet.</p>}
       {weeks.map(week => {
@@ -255,8 +258,8 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
                 <section className="class-stream-topic" aria-label={topic.title}>
                   <div className="stream-topic-summary">
                     <div>{groups.length > 1 && <h3>{topic.title}</h3>}{announce(row, topic)}</div>
-                    <TopicProgress title="Teaching materials" stats={topicProgress(entries, false)} action="opened" />
-                    <TopicProgress title="Assessments" stats={topicProgress(entries, true)} action="submitted" />
+                    <TopicProgress title="Teaching materials" stats={topicProgress(entries, false)} action="opened" unavailable={Boolean(records.classError)} />
+                    <TopicProgress title="Assessments" stats={topicProgress(entries, true)} action="submitted" unavailable={Boolean(records.classError)} />
                     <button type="button" className="btn btn-secondary btn-sm" aria-label={`Open topic ${topic.title}, Week ${week}`} onClick={() => setTopicKey(key)}>Open</button>
                   </div>
                   {topicPosts.filter(post => post.placement !== 'before').map(post => renderPost(post, topic))}
@@ -297,10 +300,10 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
 }
 
 
-function TopicProgress({ title, stats, action }) {
+function TopicProgress({ title, stats, action, unavailable = false }) {
   return <div className="stream-topic-progress">
     <strong>{title}</strong>
-    {stats.expected ? <>
+    {!stats ? <span className="text-sm text-muted">{unavailable ? 'Student activity unavailable' : 'Loading student activity…'}</span> : stats.expected ? <>
       <span className="text-sm text-muted">{stats.completed}/{stats.expected} {action}</span>
       <progress aria-label={`${title} ${action}`} value={stats.completed} max={stats.expected} />
     </> : <span className="text-sm text-muted">No participation recorded yet</span>}

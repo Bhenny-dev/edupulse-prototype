@@ -11,6 +11,7 @@ import GlassIcon from '../ui/GlassIcon'
 import { useAuth } from '../../context/AuthContext'
 import { DeanCards, DeanDialog, ActivityTable, DeanFeedback, ConfirmDialog, StatusBadge, Pager, UploadButton } from './DeanCommon'
 import { useDeanAction } from './deanActions'
+import useStudentRecords from './useStudentRecords'
 import DeanAccountDialog from './DeanAccountDialog'
 import { knownBlocks } from './DeanCourses'
 import { readGrid, planStudentList, chunk } from './eduSuiteImport'
@@ -57,7 +58,10 @@ export default function DeanStudents({ data:allData }) {
   const selected = typeof detail === 'string' && detail.startsWith('student:') ? byId(detail.slice(8)) : null
   const block = typeof detail === 'string' && detail.startsWith('block:') ? (detail.slice(6) === 'irregular' ? { id: 'irregular', name: 'Irregular students', irregular: true } : homeBlocks.find(b => b.id === detail.slice(6))) : null
   const blockStudents = block ? block.irregular ? irregular : students.filter(s => s.block && s.block.toLowerCase() === block.id) : []
-  const activity = s => model.activity(new Set(data.enrollments.filter(e => e.student_email.toLowerCase() === s.email.toLowerCase()).map(e => e.course_id)), s.email.toLowerCase())
+  // Students on screen: this page of the list, the open block and the open student.
+  const results = useStudentRecords(data, allData, [...visible, ...blockStudents, ...(selected ? [selected] : [])].map(s => s.email), scores)
+  const resultModel = useMemo(() => results.data === data ? model : deanRecords(results.data), [results.data, data, model])
+  const activity = s => results.loading || results.error ? { submissions: results.loading ? '…' : '—', opens: results.loading ? '…' : '—' } : resultModel.activity(new Set(data.enrollments.filter(e => e.student_email.toLowerCase() === s.email.toLowerCase()).map(e => e.course_id)), s.email.toLowerCase())
   const rosterCounts = useMemo(() => Object.fromEntries(blocks.map(name => [name, students.filter(s => s.block === name).length])), [blocks, students])
   const [reading,setReading]=useState(false)
   const upload = async file => {
@@ -97,15 +101,17 @@ export default function DeanStudents({ data:allData }) {
     </section>}
     <section ref={list} className="student-directory-list">
       <div className="student-directory-heading"><h2>Student list</h2><span className="text-sm text-muted" role="status">{filtered.length} matching student{filtered.length===1?'':'s'}</span>{(department||search||year||blockFilter||status)&&<button className="btn btn-ghost btn-sm" onClick={clearFilters}>Clear filters</button>}<CsvButton headers={['Student number','Name','Email','Department','Year level','Block','Classes','Status']} rows={filtered.map(s=>[s.student_number,s.name,s.email,departmentLabel(s),s.year_level,placementLabel(s),classesOf(directory,s).map(c=>`${c.CourseCode} ${c.Block}`).join('; '),s.status])} name="students"/></div>
+      {!block && !selected && <ResultsStatus results={results} />}
       <ActivityTable scores={scores} label="Student list" headers={['Student number','Name','Year','Block','Assessments taken','Materials opened','Status','Actions']} rows={visible.map(s=>{const a=activity(s);return [s.student_number||'—',<button key="name" className="dean-link" onClick={()=>setDetail(`student:${s.id}`)} aria-label={`View student ${s.name}`}>{s.name}</button>,s.year_level?`Year ${s.year_level}`:'—',isIrregular(s)?<span key="p" className="dean-tag dean-tag-reassign">Irregular</span>:s.block||'—',a.submissions,a.opens,<StatusBadge key="s" status={s.status}/>,manage(s)||'—']})} empty={students.length?'No student matches these filters.':'No student accounts yet. Upload the EduSuite student list or add a student.'}/>
       <Pager page={current} pages={pages} onPage={setPage} total={filtered.length} label="students"/>
     </section>
     {block && <DeanDialog title={block.name} subtitle={block.irregular ? 'Students who attend classes by subject instead of one block' : `${yearLabel(block)} · ${blockStudents.length} registered student${blockStudents.length === 1 ? '' : 's'} · ${block.courseIds.size} course offering${block.courseIds.size === 1 ? '' : 's'}`} icon={block.irregular ? Shuffle : Users} tone={block.irregular ? 'amber' : 'sky'} label={block.irregular ? 'Irregular students' : `Block ${block.name}`} onClose={() => setDetail(null)}>
       <div className="academic-filters"><CsvButton headers={['Student number', 'Name', 'Email', 'Year level', 'Classes']} rows={blockStudents.map(s => [s.student_number, s.name, s.email, s.year_level, classesOf(directory, s).map(c => `${c.CourseCode} ${c.Block}`).join('; ')])} name={block.irregular ? 'irregular-students' : `block-${block.name}`} /></div>
+      {!selected && <ResultsStatus results={results} />}
       <ActivityTable scores={scores} headers={['Student number', 'Name', 'Year', ...(block.irregular ? ['Classes'] : []), 'Assessments taken', 'Materials opened', 'Status']} rows={blockStudents.map(s => { const a = activity(s); return [s.student_number, <button key="n" className="dean-link" onClick={() => setDetail(`student:${s.id}`)}>{s.name}</button>, s.year_level || '—', ...(block.irregular ? [classesOf(directory, s).map(c => `${c.CourseCode} · ${c.Block}`).join(', ') || 'No classes yet'] : []), a.submissions, a.opens, <StatusBadge key="s" status={s.status} />] })} empty={block.irregular ? 'No irregular students are recorded.' : 'No registered students in this block.'} />
     </DeanDialog>}
     {typeof detail === 'string' && (detail.startsWith('block:') && !block || detail.startsWith('student:') && !selected) && <DeanDialog title="Record unavailable" size="narrow" onClose={() => setDetail(null)}><Empty>This record is no longer in your authorized view. Close this dialog and choose a current record.</Empty></DeanDialog>}
-    {selected && <StudentDialog scores={scores} student={selected} data={data} model={model} directory={directory} actions={manage(selected)} onClose={() => setDetail(null)} />}
+    {selected && <StudentDialog scores={scores} student={selected} data={results.data} model={resultModel} results={results} directory={directory} actions={manage(selected)} onClose={() => setDetail(null)} />}
     {writable&&editing && <DeanAccountDialog role="student" account={editing === 'new' ? null : editing} blocks={blocks} action={action} onClose={() => setEditing(null)} />}
     {writable&&confirm && <ConfirmDialog title={confirm.next === 'suspended' ? 'Suspend student' : confirm.next === 'active' ? 'Reactivate student' : 'Remove student'} confirmLabel={confirm.next === 'suspended' ? 'Suspend' : confirm.next === 'active' ? 'Reactivate' : 'Remove account'} danger={confirm.next !== 'active'} busy={action.busy}
       onClose={() => setConfirm(null)} onConfirm={async () => {
@@ -122,7 +128,13 @@ export default function DeanStudents({ data:allData }) {
 
 const classesOf = (directory, student) => directory.irregular.filter(row => row.StudentID === student.student_number)
 
-function StudentDialog({ student, data, model, directory, actions, scores, onClose }) {
+function ResultsStatus({ results }) {
+  if (results.loading) return <LoadingStatus label="Loading results and opened materials..." />
+  return results.error ? <p role="alert">{results.error} <button className="btn btn-secondary btn-sm" onClick={results.retry}>Retry</button></p> : null
+}
+
+function StudentDialog({ student, data, model, results, directory, actions, scores, onClose }) {
+  const shown = value => results.loading ? '…' : results.error ? '—' : value
   const rows = studentCourseProgress(data, model, student.email), classes = classesOf(directory, student)
   const total = key => rows.reduce((sum, row) => sum + row[key], 0)
   const scored = rows.filter(row => row.average !== null), average = scored.length ? Math.round(scored.reduce((sum, row) => sum + row.average, 0) / scored.length) : null
@@ -134,14 +146,15 @@ function StudentDialog({ student, data, model, directory, actions, scores, onClo
       <div><dt>Status</dt><dd><StatusBadge status={student.status} /></dd></div>
       <div><dt>Last sign-in</dt><dd>{student.last_sign_in_at ? new Date(student.last_sign_in_at).toLocaleDateString() : 'Never'}</dd></div>
     </dl>
+    <ResultsStatus results={results} />
     {scores && <div className="dean-mini-stats">
       <span><strong>{rows.length}</strong> course{rows.length === 1 ? '' : 's'}</span>
-      <span><strong>{total('opened')}</strong> of {total('materials')} materials opened</span>
-      <span><strong>{total('taken')}</strong> of {total('assessments')} assessments taken</span>
-      <span><strong>{percentText(average)}</strong> average raw score</span>
+      <span><strong>{shown(total('opened'))}</strong> of {total('materials')} materials opened</span>
+      <span><strong>{shown(total('taken'))}</strong> of {total('assessments')} assessments taken</span>
+      <span><strong>{shown(percentText(average))}</strong> average raw score</span>
     </div>}
     <h3 className="dean-subhead">{scores ? 'Assessments and learning materials by course' : 'Courses and class blocks'}</h3>
-    <ActivityTable scores={scores} headers={['Course', 'Block', 'Instructor', 'Materials opened', 'Assessments taken', 'Average raw score']} rows={rows.map(row => [`${row.code} — ${row.title}`, row.block || '—', row.instructor || '—', `${row.opened} / ${row.materials}`, `${row.taken} / ${row.assessments}${row.pending ? ` (${row.pending} awaiting review)` : ''}`, percentText(row.average)])} empty="Not in any class list yet." />
+    <ActivityTable scores={scores} headers={['Course', 'Block', 'Instructor', 'Materials opened', 'Assessments taken', 'Average raw score']} rows={rows.map(row => [`${row.code} — ${row.title}`, row.block || '—', row.instructor || '—', `${shown(row.opened)} / ${row.materials}`, `${shown(row.taken)} / ${row.assessments}${row.pending ? ` (${row.pending} awaiting review)` : ''}`, shown(percentText(row.average))])} empty="Not in any class list yet." />
     {isIrregular(student) && <><h3 className="dean-subhead">Irregular classes</h3><ActivityTable scores={scores} headers={['Course', 'Class block', 'In class list']} rows={classes.map(c => [c.CourseCode, c.Block, rows.some(r => r.code === c.CourseCode && r.block === c.Block) ? 'Yes' : 'Waiting for the instructor’s course'])} empty="No classes recorded. Upload the EduSuite list with the subjects this student attends." /></>}
     {scores && <p className="text-xs text-muted mt-16">Raw scores from EduPulse assessments, not official grades.</p>}
   </DeanDialog>

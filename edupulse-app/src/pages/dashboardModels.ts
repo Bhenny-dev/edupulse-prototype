@@ -1,3 +1,4 @@
+import { outlineWeeks } from '../utils/managementRecords'
 // View models for the account role dashboards. Signed-in accounts render the
 // same dashboard components as the preview personas (see dashboardPreview.js),
 // filled from their authorized academic records and their own workspace.
@@ -77,7 +78,7 @@ export function accountManagementModel(data: AcademicData, now = Date.now()) {
     activity: accountActivity(data.events, 5, now),
     courses: data.courses.map(c => ({
       id: c.id, code: c.course_code, title: c.course_title, instructor: c.instructor_name || (c.instructor_id && people.get(c.instructor_id)) || 'Not assigned',
-      status: statusOf(c), outlineWeeks: c.outline?.length || 0, updated: dateOnly(c.updated_at),
+      status: statusOf(c), outlineWeeks: outlineWeeks(c), updated: dateOnly(c.updated_at),
     })),
   }
 }

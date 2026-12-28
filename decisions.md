@@ -528,3 +528,29 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: Application code is unchanged. The other provider tests already use the same approach.
 - Verification: On `d6c670a7`, all 135 native test files, the build and the deployment check passed. The hosted run passed 134 of 135 files, with this test as the only failure. The corrected file passes in both modes. The browser suite runs on the commit that carries this entry.
 - Affected files: `edupulse-app/tests/openrouter-free.test.ts`, `feature-documentation/backend-system/performance-audit.md`, `decisions.md`
+
+### DEC-20261228-014 - Give every staff page a compact read
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: Dean and Program Coordinator reads, server callers of the shared academic read, verified Admin support
+- Decision: Replace the remaining broad staff read with `edupulse_management_records` (people, class lists or performance), `edupulse_management_student_records` and `edupulse_management_participation`. Add an optional compact form of management Home. Let server callers of `readAcademic` name the collections they use.
+- Reason: The Dean's first load carried 27.6 MB, mostly participation rows, although the Students page shows 25 students at a time. The previous Dean read failed four times in production sampling.
+- Egress: People pages load no attempts or opens. The Students page requests them for the students on screen, up to 200 addresses per request, and applies the existing counting rules. Performance receives scores without answers, options or keys. Outline text stays in the database; pages receive planned week numbers.
+- Authorization: Each function runs as the caller under row-level security and checks the role first. Student results stay limited to the Dean. The support dispatcher adopts the selected account before each read and restores the owner.
+- Compatibility: The migration is additive. Management Home without the new argument returns its earlier response. A link to one item or material keeps the full read. A failed results read shows a retry and a dash, never zero.
+- Verification: `management-records.test.ts` compares the visible results of the compact and full reads for the Dean, Program Coordinator and verified Admin, and checks refused roles. `support-subject.test.ts` bounds the delegated calls.
+- Affected files: `edupulse-app/supabase/migrations/20261228120000_management_records_projection.sql`, `edupulse-app/server/domains/academic.ts`, `edupulse-app/server/http.ts`, `edupulse-app/src/context/AcademicContext.jsx`, `edupulse-app/src/components/academic/DeanStudents.jsx`, `edupulse-app/src/components/academic/useStudentRecords.js`, `edupulse-app/src/utils/managementRecords.ts`
+
+### DEC-20261228-015 - Read instructor classes first and student activity for the open class
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: Instructor and student reads, academic data provider, verified Admin support
+- Decision: Instructor pages read `edupulse_instructor_records`: classes, delivery, and pending responses without their answers. An open class adds `edupulse_instructor_class` for that class only. A private table lists registered students by class, so a student's assigned courses no longer unpack each instructor's workspace. Independent parts of the shared read run together.
+- Reason: The largest instructor read carried 5.5 MB on every page. In the student course-load read, 318 of 356 ms went to unpacking ten workspace documents.
+- Loading states: Pages show a loading line or a retry until the open class has arrived. They never show unread activity as zero. If access is refused during the class read, the records already on screen are cleared.
+- Authorization: The instructor functions run as the caller under row-level security. The course list sent by the page only narrows the result. The registration table is private and has no grants. The workspace document stays the source of truth.
+- Compatibility: The migrations are additive. Instructor Performance keeps the full read because it compares every class. The registration rows are rebuilt only when an instructor's class lists change.
+- Verification: `instructor-records.test.ts` compares Home plus one class with the full read. `student-registration-lookup.test.ts` compares the old and new course lists through each class-list change. `support-subject.test.ts` covers delegated and refused requests.
+- Affected files: `edupulse-app/supabase/migrations/20261228130000_instructor_class_reads.sql`, `edupulse-app/supabase/migrations/20261228140000_student_registration_lookup.sql`, `edupulse-app/server/domains/academic.ts`, `edupulse-app/server/http.ts`, `edupulse-app/src/context/AcademicContext.jsx`, `edupulse-app/src/components/classroom/ClassActivityStatus.jsx`

@@ -32,9 +32,18 @@ function transport(t:TestContext) {
     const body=JSON.parse(String(init?.body));calls.push({path:url.pathname,body})
     if(body.operation==='academic.management.home'){
       assert.equal(body.subject,subjectId)
-      assert.deepEqual(body.input,{term:'2026-2027|1st Semester'})
+      assert.deepEqual(body.input,{term:'2026-2027|1st Semester',compact:true})
       return Response.json({institutional:[],courses:[],enrollments:[],publications:[],deliverySchedules:[],termChoices:[]})
     }
+    if(body.operation==='academic.management.records'){
+      assert.equal(body.subject,subjectId)
+      return Response.json({institutional:[],courses:[],enrollments:[],publications:[],deliverySchedules:[],faculty:[],events:[]})
+    }
+    if(body.operation==='academic.management.participation')return Response.json({students:[],attempts:{},accesses:{},questions:{}})
+    if(body.operation==='academic.management.student-records')return Response.json({attempts:[],accesses:[]})
+    if(body.operation==='academic.instructor.records')return Response.json({institutional:[],courses:[{id:'one'}],enrollments:[],deliverySchedules:[],notices:[],events:[],
+      publications:[{id:'one-quiz',course_id:'one'},{id:'two-quiz',course_id:'two'}],attempts:[{id:'waiting-one',publication_id:'one-quiz'},{id:'waiting-two',publication_id:'two-quiz'}]})
+    if(body.operation==='academic.instructor.class')return Response.json({attempts:[{id:'waiting-one',publication_id:'one-quiz'},{id:'marked-one',publication_id:'one-quiz'}],accesses:[],reading:[],sessions:[]})
     if(body.operation==='academic.management.schedule'){
       assert.equal(body.subject,subjectId)
       assert.deepEqual(body.input,{term:'2026-2027|1st Semester'})
@@ -194,4 +203,62 @@ test('verified Admin loads all Dean pages and can retry the same selected view a
   assert.equal(response.status,200)
   assert.deepEqual((await response.json()).attempts,[])
   assert(!calls.some(call=>['attempts','material_access','material_progress','assessment_sessions'].includes((call.body as {input?:{resource?:string}})?.input?.resource||'')))
+})
+
+for (const view of ['people','rosters','performance']) test(`delegated ${view} uses one compact read, never table pages of participation`, async t=>{
+  const {state,calls}=transport(t)
+  const read=()=>handleRequest(new Request('http://localhost/api/ai?action=academic',{headers:{
+    authorization:'Bearer synthetic-owner-token','X-EduPulse-Subject':subjectId,'X-EduPulse-Management-Term':'all','X-EduPulse-Academic-View':view}}))
+  state.targetRole='dean'
+  const response=await read(),body=await response.json()
+  assert.equal(response.status,200)
+  const operations=calls.flatMap(call=>call.body?[call.body]:[]) as {operation:string;input:{resource?:string;scope?:string}}[]
+  assert.equal(operations.find(call=>call.operation==='academic.management.records')?.input.scope,view)
+  assert.ok(operations.length<=8,`${operations.length} gateway calls`)
+  assert.ok(operations.every(call=>call.operation!=='academic.read.page'||['notices','directory'].includes(String(call.input.resource))))
+  assert.equal(operations.some(call=>call.operation==='academic.management.participation'),view==='performance')
+  assert.equal(body.studentRecords,view==='people'?'on-request':undefined)
+  state.targetRole='associate_dean'
+  const coordinator=await read()
+  assert.equal(coordinator.status,view==='performance'?403:200)
+  if(coordinator.ok)assert.equal((await coordinator.json()).studentRecords,undefined)
+  state.targetRole='instructor'
+  assert.equal((await read()).status,403)
+})
+
+test('student results on request stay with the Dean and take a bounded list of addresses', async t=>{
+  const {state,calls}=transport(t)
+  const post=(emails:string[])=>handleRequest(new Request('http://localhost/api/ai?action=academic',{method:'POST',body:JSON.stringify({operation:'student-records',emails}),
+    headers:{'content-type':'application/json',origin:'http://localhost',authorization:'Bearer synthetic-owner-token','X-EduPulse-Subject':subjectId}}))
+  state.targetRole='dean'
+  const many=Array.from({length:200},(_,index)=>`student.number.${index}@example.invalid`)
+  const response=await post(many)
+  assert.equal(response.status,200)
+  assert.deepEqual(await response.json(),{attempts:[],accesses:[]})
+  assert.ok(calls.some(call=>(call.body as {operation?:string}|undefined)?.operation==='academic.management.student-records'))
+  assert.equal((await post([...many,'one.more@example.invalid'])).status,400)
+  assert.equal((await post([])).status,400)
+  for(const role of ['associate_dean','instructor','student']){state.targetRole=role;assert.equal((await post(['a@example.invalid'])).status,403)}
+})
+
+test('delegated instructor pages read Home and only the open class, and refuse other roles', async t=>{
+  const {state,calls}=transport(t)
+  const read=(view:string,classes?:string)=>handleRequest(new Request('http://localhost/api/ai?action=academic',{headers:{authorization:'Bearer synthetic-owner-token','X-EduPulse-Subject':subjectId,
+    'X-EduPulse-Academic-View':view,...(classes===undefined?{}:{'X-EduPulse-Academic-Classes':classes})}}))
+  const operations=()=>calls.splice(0).flatMap(call=>call.body?[call.body as {operation:string;input:object}]:[])
+  state.targetRole='instructor'
+  const home=await (await read('instructor')).json()
+  assert.deepEqual(home.classActivity,[])
+  assert.deepEqual(home.attempts.map((row:{id:string})=>row.id),['waiting-one','waiting-two'])
+  const homeCalls=operations()
+  assert.ok(!homeCalls.some(call=>['academic.read','academic.instructor.class'].includes(call.operation)))
+  const opened=await (await read('instructor','one,one')).json()
+  assert.deepEqual(opened.classActivity,['one'])
+  assert.deepEqual(opened.attempts.map((row:{id:string})=>row.id).sort(),['marked-one','waiting-one','waiting-two'],'the open class is complete and nothing is listed twice')
+  assert.deepEqual(operations().find(call=>call.operation==='academic.instructor.class')?.input,{courses:['one']})
+  const only=await (await read('class','one')).json()
+  assert.deepEqual(Object.keys(only).sort(),['accesses','attempts','classActivity','mode','reading','sessions'])
+  assert.ok(!operations().some(call=>call.operation==='academic.instructor.records'))
+  assert.equal((await read('class','one;drop')).status,400)
+  for(const role of ['dean','associate_dean','student']){state.targetRole=role;for(const view of ['instructor','class'])assert.equal((await read(view,'one')).status,403)}
 })

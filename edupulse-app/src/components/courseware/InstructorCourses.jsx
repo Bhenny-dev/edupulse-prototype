@@ -5,7 +5,7 @@ import PageModal from '../ui/PageModal'
 import { BookOpen } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useWorkspace } from '../../context/WorkspaceContext'
-import { useAcademicRecords } from '../../context/AcademicContext'
+import { useAcademicRecords, useClassActivity } from '../../context/AcademicContext'
 import { instructorCourses, instructorRecords, syllabusForCourse, approvedSyllabusForCourse, sameCourseCode } from '../../utils/instructorCourses'
 import { LoadingStatus } from '../ui/LoadingFeedback'
 import CourseBlockSections from './CourseBlockSections'
@@ -18,6 +18,7 @@ import { classOf, classStudents, classTone, studentCount } from '../../utils/cla
 import ClassStream, { classAnnouncements } from '../classroom/ClassStream'
 import { classTeachingPlan } from '../../utils/classTeachingPlan'
 import ClassPeople, { ClassScores } from '../classroom/ClassPeople'
+import ClassActivityStatus from '../classroom/ClassActivityStatus'
 import ClassSyllabus from '../classroom/ClassSyllabus'
 import ApprovedSyllabusIntake from '../syllabus/ApprovedSyllabusIntake'
 import './instructor-courses.css'
@@ -40,6 +41,7 @@ export default function InstructorCourses({ onClose }) {
   // A class is one block section: ?block= picks it; without a valid one the course's first block is used.
   const blockParam = params.get('block') || '', block = course ? (course.blocks.includes(blockParam) ? blockParam : course.blocks[0] || '') : ''
   const selected = course ? classOf(course, block) : undefined
+  const activityCurrent = useClassActivity(selected?.courseIds)
   const syllabus = selected && approvedSyllabusForCourse(workspace.syllabi, selected)
   const ready = Boolean(syllabus)
   const schedules=selected?loadRows(records.data,true).filter(load=>load.instructorId===user.id&&sameCourseCode(load.code,selected.code)&&(load.loadType==='course'||selected.blocks.includes(load.block))&&load.academicYear===selected.academicYear&&load.semester===selected.semester&&(load.time||load.source||load.sourceRows?.length)):[]
@@ -135,7 +137,7 @@ export default function InstructorCourses({ onClose }) {
         </section>)}
       {section === 'class-syllabus' && (syllabus?.approvedFile ? <ClassSyllabus course={selected} syllabus={syllabus} onOpenStream={() => go('stream')} /> : <p>No uploaded syllabus is recorded for this class.</p>)}
       {section === 'class-list' && <ClassPeople course={selected} data={scoped} readOnly={!writable} />}
-      {['scores', 'access', 'performance'].includes(section) && (records.projectionCurrent ? <ClassScores course={selected} data={scoped} view={section} /> : records.loading ? <LoadingStatus label="Loading class results..." /> : <button type="button" className="btn btn-secondary" disabled={!records.online} onClick={() => void records.load(true)}>Retry loading class results</button>)}
+      {['scores', 'access', 'performance'].includes(section) && (records.projectionCurrent && !activityCurrent ? <ClassActivityStatus /> : records.projectionCurrent ? <ClassScores course={selected} data={scoped} view={section} /> : records.loading ? <LoadingStatus label="Loading class results..." /> : <button type="button" className="btn btn-secondary" disabled={!records.online} onClick={() => void records.load(true)}>Retry loading class results</button>)}
       {section === 'blocks' && <>
         <div className="class-section-heading"><h2>Block section</h2><button type="button" className="btn btn-ghost btn-sm" onClick={() => go('stream')}>Back to Stream</button></div>
         {schedules.length>0&&<section className="card mb-24"><div className="card-header"><h2>Teaching schedule and load</h2></div><div className="card-body">{schedules.map(load=><div key={load.key} className="mb-16"><strong>{load.block}</strong><TeachingLoadFacts load={load}/></div>)}<p className="text-sm text-muted">These are the reviewed load records. Set actual class dates and delivery times below.</p></div></section>}

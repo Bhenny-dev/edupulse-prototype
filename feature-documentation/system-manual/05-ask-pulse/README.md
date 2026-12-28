@@ -14,6 +14,8 @@ Ask **do you know me?**, **who am I?** or **kilala mo ba ako?** to see your veri
 
 Pulse chat uses typed messages. The composer has file attachment, text input and **Send** controls; replies do not include audio playback controls.
 
+System Search reads only the courses and published materials your account can open. It does not load class lists, scores or attempts to answer a search.
+
 Ask **Show my syllabi** for the saved count and the first 12 syllabus entries, including their status and number of outline weeks. In a verified Admin support view, these details belong to the selected person. Open the workspace to see the full list or read a document.
 
 ![Typed Pulse chat without audio controls](07-typed-chat-no-audio.png)

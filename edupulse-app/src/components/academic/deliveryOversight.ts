@@ -1,3 +1,4 @@
+import { plannedWeeks as weeksPlanned } from '../../utils/managementRecords'
 import { termCalendar, weekDeliveries } from '../../utils/blockCalendar'
 import type { AcademicData } from './academicData'
 import { loadTerm } from '../../utils/loadTerms'
@@ -17,7 +18,7 @@ function summarizeDelivery(
   recordsForCourse: (id: string) => DeliveryRecords,
 ) {
   const syllabus = assignedLoadSyllabus(data, load)
-  const plannedWeeks = new Set((syllabus?.outline || []).filter(row => row.ilos?.trim() && row.contents?.length).map(row => row.week)).size
+  const plannedWeeks = new Set(weeksPlanned(syllabus)).size
   const records = syllabus ? recordsForCourse(syllabus.id) : null
   const released = syllabus?.active ? records?.publications || [] : []
   const weeks = [...new Set(released.map(item => item.week))]

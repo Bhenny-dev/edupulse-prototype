@@ -106,6 +106,7 @@ export const academicCommand = z.discriminatedUnion('operation', [
   z.object({ operation: z.literal('announcement'), command: announcementCommand }),
   z.object({ operation: z.literal('delivery-schedule'), syllabus: field(120).min(1), block: field(80).min(1), revision: z.number().int().nonnegative(), windows: z.array(z.object({ week: z.number().int().min(1).max(52), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), start: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/), end: z.union([z.literal(''), z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/)]).optional() })).min(1).max(52) }),
   z.object({ operation: z.literal('read-publication'), publication: identifier, version: identifier }),
+  z.object({ operation: z.literal('student-records'), emails: z.array(email).min(1).max(200) }),
   z.object({ operation: z.literal('sync') }),
   z.object({ operation: z.literal('open'), publication: identifier, version: identifier, adminTest: z.boolean().optional() }),
   z.object({operation:z.literal('reading-progress'),publication:identifier,version:identifier,adminTest:z.boolean().optional(),percent:z.number().int().min(1).max(100)}),
@@ -124,7 +125,10 @@ export const academicCommand = z.discriminatedUnion('operation', [
   z.object({operation:z.literal('class-list'),assignment:field(200).min(1),block:field(40).min(1),revision:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),mode:z.enum(['append','replace']),filename:field(255).optional(),students:z.array(z.object({StudentID:field(80).optional(),Email:field(254).optional()}).refine(row=>Boolean(row.StudentID||row.Email),'A registered student number or email is required.')).min(1).max(35)}),
   z.object({ operation: z.literal('dean'), command: deanCommand }),
 ])
-export async function readManagementProjection(identity: Identity, view: 'home' | 'schedule' | 'delivery', term: string, signal?: AbortSignal) {
+const managementViews = ['home', 'schedule', 'delivery', 'people', 'rosters', 'performance'] as const
+type ManagementView = typeof managementViews[number]
+export const managementViewFrom = (value: string | null): ManagementView => managementViews.find(view => view === value) || 'home'
+export async function readManagementProjection(identity: Identity, view: ManagementView, term: string, signal?: AbortSignal) {
   signal?.throwIfAborted()
   if (!['dean', 'associate_dean'].includes(identity.role)) throw new ApiError(403, 'FORBIDDEN', 'Select a current academic management account.')
   if (!['all', 'unspecified'].includes(term) && !/^20\d{2}-20\d{2}\|(1st Semester|2nd Semester|Summer)$/.test(term)) {
@@ -132,16 +136,23 @@ export async function readManagementProjection(identity: Identity, view: 'home' 
   }
   if (identity.local) return { mode: 'local', institutional: [], courses: [], enrollments: [], publications: [], deliverySchedules: [], termChoices: [], notices: [] }
   const client = userDb(identity, signal)
-  const recordLabel = { home: 'Course loads', schedule: 'Course meetings', delivery: 'Delivery totals' }[view]
-  const unavailable = `${recordLabel} for this academic term could not be verified. Retry when connected.`
+  // People, class-list and performance pages switch terms without another request, so they read every term once.
+  const allTerms = view === 'people' || view === 'rosters' || view === 'performance'
+  if (view === 'performance' && identity.role !== 'dean') throw new ApiError(403, 'FORBIDDEN', 'Student results are available to the Dean.')
+  const recordLabel = { home: 'Course loads', schedule: 'Course meetings', delivery: 'Delivery totals', people: 'Academic records', rosters: 'Class lists', performance: 'Assessment records' }[view]
+  const unavailable = allTerms ? `${recordLabel} could not be loaded completely. Retry when connected.` : `${recordLabel} for this academic term could not be verified. Retry when connected.`
+  const [operation, action, input, parameters]: [string, string, object, Record<string, unknown>] = allTerms
+    ? ['academic.management.records', 'edupulse_management_records', { scope: view }, { scope: view }]
+    : view === 'home' ? ['academic.management.home', 'edupulse_management_home', { term, compact: true }, { selected_term: term, compact: true }]
+      : [`academic.management.${view}`, `edupulse_management_${view}`, { term }, { selected_term: term }]
   const directoryError = 'Instructor and student accounts could not be loaded. Retry when connected.'
   const delegated = identity.supportActor
     ? (resource: string, offset = 0) => supportAction(identity, 'academic.read.page', { role: identity.role, resource, offset }, signal)
     : null
-  const [projection, notices, directory] = await Promise.all([
+  const [projection, notices, directory, participation] = await Promise.all([
     delegated
-      ? supportAction(identity, `academic.management.${view}`, { term }, signal)
-      : client.rpc(`edupulse_management_${view}`, { selected_term: term }).then(({ data, error }) => {
+      ? supportAction(identity, operation, input, signal)
+      : client.rpc(action, parameters).then(({ data, error }) => {
         if (error) throw new ApiError(error.code === '42501' ? 403 : 503, 'ACADEMIC_UNAVAILABLE', unavailable)
         return data
       }),
@@ -152,25 +163,76 @@ export async function readManagementProjection(identity: Identity, view: 'home' 
         return rows
       }, signal)
       : academicRows(client, 'notices', signal),
-    view !== 'home' ? Promise.resolve(null) : delegated
+    !['home', 'people'].includes(view) ? Promise.resolve(null) : delegated
       ? delegated('directory').catch(error => {
         if (error instanceof ApiError && error.status === 403) throw error
         return null
       })
       : client.rpc('edupulse_dean_command', { command: { action: 'directory' } }).then(({ data, error }) => error ? null : data),
+    view !== 'performance' ? Promise.resolve(null) : delegated
+      ? supportAction(identity, 'academic.management.participation', {}, signal)
+      : client.rpc('edupulse_management_participation').then(({ data, error }) => {
+        if (error) throw new ApiError(error.code === '42501' ? 403 : 503, 'ACADEMIC_UNAVAILABLE', unavailable)
+        return data
+      }),
   ])
   signal?.throwIfAborted()
+  const records = ['institutional', 'courses', 'enrollments', 'publications', 'deliverySchedules', 'faculty', 'events']
   const required = {
+    people: records, rosters: records, performance: records,
     home: ['institutional', 'courses', 'enrollments', 'publications', 'deliverySchedules', 'termChoices'],
     schedule: ['institutional', 'termChoices', 'managementAlerts'],
     delivery: ['institutional', 'courses', 'publications', 'deliverySchedules', 'deliveryParticipation', 'termChoices', 'managementAlerts']
   }[view]
-  if (!projection || !required.every(key => Array.isArray(projection[key]))) {
+  if (!projection || !required.every(key => Array.isArray(projection[key])) ||
+    (view === 'performance' && !Array.isArray(participation?.students)) ||
+    (view === 'performance' && !['attempts', 'accesses', 'questions'].every(key => participation?.[key] && typeof participation[key] === 'object'))) {
     throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', unavailable)
   }
   notices.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
   return { ...projection, mode: 'cloud', serverNow: new Date().toISOString(), notices, attempts: [], accesses: [],
-    ...(view !== 'home' ? {} : directory ? { directory } : { directoryError }) }
+    // Without this marker an empty list means nobody has taken or opened anything.
+    ...(view === 'people' && identity.role === 'dean' ? { studentRecords: 'on-request' } : {}),
+    ...(participation ? { participation } : {}),
+    ...(!['home', 'people'].includes(view) ? {} : directory ? { directory } : { directoryError }) }
+}
+
+const classCourses = z.array(z.string().regex(/^[\w:.-]{1,120}$/)).max(50)
+/** The open classes named by the page. Row-level policies, not this list, decide what the instructor can read. */
+export const classCoursesFrom = (value: string | null) => {
+  const courses = classCourses.safeParse([...new Set((value || '').split(',').map(id => id.trim()).filter(Boolean))])
+  if (!courses.success) throw new ApiError(400, 'INVALID_INPUT', 'Open a class from your current teaching load.')
+  return courses.data
+}
+type ActivityRow = Record<string, unknown> & { publication_id: string }
+/**
+ * Instructor pages: classes, delivery and responses that wait for marking, plus student activity for the open
+ * classes only. `classActivity` names those classes, so a page never shows unread activity as zero.
+ */
+export async function readInstructorRecords(identity: Identity, courses: string[], onlyClasses: boolean, signal?: AbortSignal) {
+  signal?.throwIfAborted()
+  if (identity.role !== 'instructor') throw new ApiError(403, 'FORBIDDEN', 'Use the assigned instructor account for these class records.')
+  if (identity.local) return { mode: 'local', courses: [], enrollments: [], publications: [], attempts: [], accesses: [] }
+  const read = async (operation: string, action: string, input: object, parameters?: Record<string, unknown>) => {
+    if (identity.supportActor) return supportAction(identity, operation, input, signal)
+    const { data, error } = await userDb(identity, signal).rpc(action, parameters)
+    if (error) throw new ApiError(error.code === '42501' ? 403 : 503, 'ACADEMIC_UNAVAILABLE', 'Your class records could not be loaded completely. Retry when connected.')
+    return data
+  }
+  const [records, activity] = await Promise.all([
+    onlyClasses ? null : read('academic.instructor.records', 'edupulse_instructor_records', {}),
+    courses.length ? read('academic.instructor.class', 'edupulse_instructor_class', { courses }, { selected_courses: courses }) : null,
+  ])
+  signal?.throwIfAborted()
+  const incomplete = !onlyClasses && !['courses', 'enrollments', 'publications', 'deliverySchedules', 'institutional', 'attempts', 'notices', 'events'].every(key => Array.isArray(records?.[key]))
+    || courses.length > 0 && !['attempts', 'accesses', 'reading', 'sessions'].every(key => Array.isArray(activity?.[key]))
+  if (incomplete) throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Your class records could not be loaded completely. Retry when connected.')
+  if (onlyClasses) return { mode: 'cloud', classActivity: courses, ...activity }
+  const open = new Set(records.publications.filter((item: { course_id: string }) => courses.includes(item.course_id)).map((item: { id: string }) => item.id))
+  return { ...records, submissionParticipation: Array.isArray(records.submissionParticipation) ? records.submissionParticipation : undefined,
+    mode: 'cloud', serverNow: new Date().toISOString(), faculty: [], assignedCourses: [], homeBlock: null, classActivity: courses,
+    accesses: activity?.accesses || [], reading: activity?.reading || [], sessions: activity?.sessions || [],
+    attempts: [...records.attempts.filter((row: ActivityRow) => !open.has(row.publication_id)), ...(activity?.attempts || [])] }
 }
 
 const studentCourseLabels = z.array(z.object({
@@ -191,7 +253,11 @@ export async function readStudentCourseLabels(identity: Identity, signal?: Abort
   return labels.data
 }
 
-export async function readAcademic(identity: Identity, signal?: AbortSignal) {
+type AcademicPart = 'courses' | 'enrollments' | 'publications' | 'attempts' | 'institutional' | 'faculty'
+const partTables: Record<string, AcademicPart> = { courses: 'courses', enrollments: 'enrollments', publications: 'publications', attempts: 'attempts', institutional_records: 'institutional' }
+/** Without `parts` every collection is read. A caller that names its parts gets only those; the other lists are empty, not zero counts. */
+export async function readAcademic(identity: Identity, signal?: AbortSignal, parts?: AcademicPart[]) {
+  const wants = (part: AcademicPart) => !parts || parts.includes(part)
   signal?.throwIfAborted()
   if (identity.role === 'guest') throw new ApiError(401, 'SIGN_IN_REQUIRED', 'Sign in to read academic records.')
   if (identity.local) return { mode: 'local', courses: [], enrollments: [], publications: [], attempts: [], accesses: [] }
@@ -208,10 +274,14 @@ export async function readAcademic(identity: Identity, signal?: AbortSignal) {
     return data
   }
   const client = userDb(identity, signal)
-  const [assigned,home]=identity.role==='student'?await Promise.all([client.rpc('edupulse_student_course_loads'),client.rpc('edupulse_student_home_block')]):[null,null]
-  if(assigned?.error||home?.error)throw new ApiError(503,'ACADEMIC_UNAVAILABLE','Assigned course loads could not be verified. Retry when connected.')
-  const tables = ['courses', 'enrollments', ...(identity.role === 'student' ? [] : ['publications']), 'delivery_schedules', 'notices', 'academic_events', ...(['dean','associate_dean','admin','instructor'].includes(identity.role) ? ['institutional_records'] : []), ...(identity.role === 'associate_dean' ? [] : ['attempts', 'material_access','material_progress','assessment_sessions'])]
-  const rows = await Promise.all(tables.map(async table => {
+  const readAssigned = async () => {
+    if (identity.role !== 'student' || parts) return [null, null] as const
+    const [assigned, home] = await Promise.all([client.rpc('edupulse_student_course_loads'), client.rpc('edupulse_student_home_block')])
+    if (assigned.error || home.error) throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Assigned course loads could not be verified. Retry when connected.')
+    return [assigned, home] as const
+  }
+  const tables = ['courses', 'enrollments', ...(identity.role === 'student' ? [] : ['publications']), 'delivery_schedules', 'notices', 'academic_events', ...(['dean','associate_dean','admin','instructor'].includes(identity.role) ? ['institutional_records'] : []), ...(identity.role === 'associate_dean' ? [] : ['attempts', 'material_access','material_progress','assessment_sessions'])].filter(table => !parts || (partTables[table] && wants(partTables[table])))
+  const readTables = () => Promise.all(tables.map(async table => {
     const data = managementSupport
       ? await collectAcademicRows(table === 'publications' ? 100 : 500, async offset => {
         const page = await managementSupport(table, offset)
@@ -222,18 +292,20 @@ export async function readAcademic(identity: Identity, signal?: AbortSignal) {
     if (['notices','academic_events'].includes(table)) data.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))
     return [table==='delivery_schedules'?'deliverySchedules':table==='material_progress'?'reading':table==='assessment_sessions'?'sessions':table === 'material_access' ? 'accesses' : table === 'academic_events' ? 'events' : table === 'institutional_records' ? 'institutional' : table, data] as const
   }))
-  if (identity.role === 'student') {
+  const readStudentPublications = async () => {
+    if (identity.role !== 'student' || !wants('publications')) return null
     const { data, error } = await client.rpc('edupulse_student_publications')
     if (error || !Array.isArray(data)) throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Your class delivery times could not be verified. Retry when connected.')
-    rows.push(['publications', data])
+    return data
   }
   let deliveryParticipation: unknown[] | undefined
   let faculty: unknown[] = []
   let directory: unknown, directoryError: string | undefined
-  if (['dean', 'associate_dean', 'admin'].includes(identity.role)) {
+  const readStaff = async () => {
+    if (!wants('faculty') || !['dean', 'associate_dean', 'admin'].includes(identity.role)) return
     const unavailable = 'Instructor and student accounts could not be loaded. Retry when connected.'
     const [deliveryResult, facultyResult, directoryResult] = await Promise.all([
-      (identity.role === 'dean' || identity.role === 'associate_dean')
+      !parts && (identity.role === 'dean' || identity.role === 'associate_dean')
         ? Promise.resolve(managementSupport ? managementSupport('delivery_participation') : client.rpc('edupulse_delivery_participation').then(result => result.data))
             .then(counts => (Array.isArray(counts) ? counts : undefined))
             .catch(failure => {
@@ -250,7 +322,7 @@ export async function readAcademic(identity: Identity, signal?: AbortSignal) {
             if (result.error) throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Shared faculty records need the baseline-workflow migration.')
             return result.data || []
           }),
-      managementSupport
+      parts ? Promise.resolve(null) : managementSupport
         ? managementSupport('directory')
             .then(result => ({ directory: result }))
             .catch(failure => {
@@ -267,23 +339,30 @@ export async function readAcademic(identity: Identity, signal?: AbortSignal) {
     if (directoryResult && typeof directoryResult === 'object' && 'directoryError' in (directoryResult as Record<string, unknown>)) directoryError = (directoryResult as Record<string, unknown>).directoryError as string
   }
   // Class codes and announcements are additive: when they cannot be read, the academic records stay readable.
-  let classroom: { classCodes: unknown[]; classJoins: unknown[]; announcements: unknown[]; classroomError?: string } = { classCodes: [], classJoins: [], announcements: [] }
-  if (identity.role === 'instructor' || identity.role === 'student') {
+  const readClassroom = async (): Promise<{ classCodes: unknown[]; classJoins: unknown[]; announcements: unknown[]; classroomError?: string }> => {
+    const none = { classCodes: [], classJoins: [], announcements: [] }
+    if (parts || (identity.role !== 'instructor' && identity.role !== 'student')) return none
     const [codes, posts] = await Promise.all([client.rpc('edupulse_class_codes'), client.rpc('edupulse_class_announcements')])
-    if (codes.error || posts.error) classroom = { ...classroom, classroomError: 'Class codes and announcements could not be loaded. Retry when connected.' }
-    else classroom = { classCodes: codes.data?.codes || [], classJoins: codes.data?.joins || [], announcements: Array.isArray(posts.data) ? posts.data : [] }
+    if (codes.error || posts.error) return { ...none, classroomError: 'Class codes and announcements could not be loaded. Retry when connected.' }
+    return { classCodes: codes.data?.codes || [], classJoins: codes.data?.joins || [], announcements: Array.isArray(posts.data) ? posts.data : [] }
   }
   // A student's class meeting times are additive too: without them the Schedule page says so and the rest stays readable.
-  let classSchedule: unknown[] = [], scheduleError: string | undefined
-  if (identity.role === 'student') {
+  const readMeetings = async (): Promise<{ classSchedule: unknown[]; scheduleError?: string }> => {
+    if (parts || identity.role !== 'student') return { classSchedule: [] }
     const meetings = await client.rpc('edupulse_student_class_schedule')
-    if (meetings.error || !Array.isArray(meetings.data)) scheduleError = 'Your class schedule could not be loaded. Retry when connected.'
-    else classSchedule = meetings.data
+    return meetings.error || !Array.isArray(meetings.data) ? { classSchedule: [], scheduleError: 'Your class schedule could not be loaded. Retry when connected.' } : { classSchedule: meetings.data }
   }
-  const submissionAction = identity.role === 'instructor' ? 'edupulse_submission_participation' : identity.role === 'student' ? 'edupulse_submission_receipts' : null
-  const submissions = submissionAction ? await client.rpc(submissionAction).then(result => Array.isArray(result.data) ? result.data : undefined) : undefined
-  const result={ ...(identity.role === 'instructor' ? { submissionParticipation: submissions } : { submissionReceipts: submissions }), mode: 'cloud', serverNow: new Date().toISOString(), attempts: [], accesses: [], enrollments:[] as Record<string,unknown>[], faculty, homeBlock:home?.data||null,assignedCourses:assigned?.data||[], classSchedule, ...(scheduleError ? { scheduleError } : {}), ...Object.fromEntries(rows), ...(deliveryParticipation ? { deliveryParticipation } : {}), ...classroom, ...(directory ? { directory } : {}), ...(directoryError ? { directoryError } : {}) }
-  if(['dean','associate_dean','instructor'].includes(identity.role))result.enrollments=await academicStudentYears(client,result.enrollments as Record<string,unknown>[])
+  const submissionAction = parts ? null : identity.role === 'instructor' ? 'edupulse_submission_participation' : identity.role === 'student' ? 'edupulse_submission_receipts' : null
+  const readSubmissions = async () => submissionAction ? client.rpc(submissionAction).then(result => Array.isArray(result.data) ? result.data : undefined) : undefined
+  // These reads do not depend on each other, so the page waits for the slowest one instead of their sum.
+  const [[assigned, home], rows, studentPublications, classroom, meetings, submissions] = await Promise.all([
+    readAssigned(), readTables(), readStudentPublications(), readClassroom(), readMeetings(), readSubmissions(),
+  ]).catch(failure => { signal?.throwIfAborted(); throw failure })
+  // A cancelled staff read stops at its table pages: the account reads start only after they finish.
+  await readStaff()
+  if (studentPublications) rows.push(['publications', studentPublications])
+  const result={ ...(identity.role === 'instructor' ? { submissionParticipation: submissions } : { submissionReceipts: submissions }), mode: 'cloud', serverNow: new Date().toISOString(), attempts: [], accesses: [], enrollments:[] as Record<string,unknown>[], faculty, homeBlock:home?.data||null,assignedCourses:assigned?.data||[], ...meetings, ...Object.fromEntries(rows), ...(deliveryParticipation ? { deliveryParticipation } : {}), ...classroom, ...(directory ? { directory } : {}), ...(directoryError ? { directoryError } : {}) }
+  if(wants('enrollments')&&['dean','associate_dean','instructor'].includes(identity.role))result.enrollments=await academicStudentYears(client,result.enrollments as Record<string,unknown>[])
   signal?.throwIfAborted()
   return result
 }
@@ -336,6 +415,18 @@ export async function executeAcademic(identity: Identity, input: z.infer<typeof 
       return publication
     }
     return result
+  }
+  if (input.operation === 'student-records') {
+    if (identity.role !== 'dean') throw new ApiError(403, 'FORBIDDEN', 'Student results and reading records are available to the Dean.')
+    const unavailable = new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Student results and reading records could not be loaded. Retry when connected.')
+    const records = identity.supportActor
+      ? await supportAction(identity, 'academic.management.student-records', { emails: input.emails })
+      : await userDb(identity).rpc('edupulse_management_student_records', { selected_emails: input.emails }).then(({ data, error }) => {
+        if (error) throw error.code === '42501' ? new ApiError(403, 'FORBIDDEN', 'Student results and reading records are available to the Dean.') : unavailable
+        return data
+      })
+    if (!Array.isArray(records?.attempts) || !Array.isArray(records?.accesses)) throw unavailable
+    return { attempts: records.attempts, accesses: records.accesses }
   }
   if (input.operation === 'instructor-assessment-key') {
     if (identity.role !== 'instructor') throw new ApiError(403, 'FORBIDDEN', 'The published key is available to the assigned instructor.')

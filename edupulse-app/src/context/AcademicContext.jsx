@@ -4,6 +4,7 @@ import { useAuth } from './AuthContext'
 import { useWorkspace } from './WorkspaceContext'
 import { aiRequest, isReadOnlyAcademicCommand } from '../lib/aiClient'
 import { CURRENT_LOAD_TERM, validLoadTerm } from '../utils/loadTerms'
+import { expandParticipation } from '../utils/managementRecords'
 import { academicCacheKey, clearAcademicCache, clearAllAcademicCaches, clearLegacyAcademicCaches, readAcademicCache, writeAcademicCache } from '../lib/academicSnapshotCache'
 
 const EMPTY_ACADEMIC = { classSchedule: [], announcements: [], classCodes: [], classJoins: [], courses: [],assignedCourses:[], publications: [], deliverySchedules: [], enrollments: [], attempts: [], accesses: [],reading:[],sessions:[], institutional: [], faculty: [], events: [], notices: [] }
@@ -31,11 +32,18 @@ function AcademicSession({ children, user,authLoading }) {
   const plainManagementHome = staffManagement && pathname === '/dashboard'
     && !['loads', 'overview', 'alerts'].includes(params.get('tab')) && !params.has('instructor') && !params.has('loads') && !params.has('item')
   const plainDelivery = staffManagement && pathname === '/syllabi-delivery' && !params.has('item') && !params.has('publication')
-  const managementView = plainManagementHome ? 'home' : plainDelivery ? 'delivery' : staffManagement && pathname === '/schedule' ? 'schedule' : null
+  const managementView = plainManagementHome ? 'home' : plainDelivery ? 'delivery' : staffManagement && pathname === '/schedule' ? 'schedule'
+    // A link to one item or material needs its content, which only the full read carries.
+    : !staffManagement || params.has('item') || params.has('publication') ? null
+      : pathname === '/performance' && role === 'dean' ? 'performance' : pathname === '/records' && role === 'associate_dean' ? 'rosters' : 'people'
+  // These views hold every term, so changing the term filter makes no request.
+  const allTerms = ['people', 'rosters', 'performance'].includes(managementView)
   const selectedTerm = params.get('term') ?? workspace.viewState.get('academic-term') ?? CURRENT_LOAD_TERM
-  const managementTerm = managementView ? (typeof selectedTerm === 'string' && validLoadTerm(selectedTerm) ? selectedTerm : 'unspecified') : null
+  const managementTerm = allTerms ? 'all' : managementView ? (typeof selectedTerm === 'string' && validLoadTerm(selectedTerm) ? selectedTerm : 'unspecified') : null
+  // Instructor pages read the classes first and student activity for the open class only.
+  const classReads = role === 'instructor' && pathname !== '/performance'
   const accountCacheKey = academicCacheKey(user, role)
-  const cacheKey = accountCacheKey && managementTerm ? `${accountCacheKey}:management-${managementView}:${encodeURIComponent(managementTerm)}` : accountCacheKey
+  const cacheKey = accountCacheKey && managementTerm ? `${accountCacheKey}:management-${managementView}:${encodeURIComponent(managementTerm)}` : accountCacheKey && classReads ? `${accountCacheKey}:classes` : accountCacheKey
   const enabled = Boolean(!authLoading && user?.authenticated && role !== 'admin' && cacheKey)
   const currentRole = useRef(role), alive = useRef(true), request = useRef(null), channel = useRef(null)
   currentRole.current = role
@@ -55,6 +63,8 @@ function AcademicSession({ children, user,authLoading }) {
     setLoading(enabled)
     setError('')
   }
+  const [openClasses, setOpenClasses] = useState(''), openClassesRef = useRef(''), [classError, setClassError] = useState(''), [classRetry, setClassRetry] = useState(0)
+  openClassesRef.current = openClasses
   const [online, setOnline] = useState(navigator.onLine !== false)
   useEffect(() => { alive.current = true; return () => { alive.current = false; request.current?.controller.abort() } }, [])
 
@@ -77,7 +87,8 @@ function AcademicSession({ children, user,authLoading }) {
           // Confirmed workspace saves project records transactionally. Opening or
           // restoring a view must only read them, never replay a projection write.
           const records = await aiRequest('academic', 'GET', undefined, controller.signal,
-            managementTerm ? { headers: { 'X-EduPulse-Management-Term': managementTerm, 'X-EduPulse-Academic-View': managementView } } : {})
+            managementTerm ? { headers: { 'X-EduPulse-Management-Term': managementTerm, 'X-EduPulse-Academic-View': managementView } }
+              : classReads ? { headers: { 'X-EduPulse-Academic-View': 'instructor', ...(openClassesRef.current ? { 'X-EduPulse-Academic-Classes': openClassesRef.current } : {}) } } : {})
           if (!valid()) return
           // A mutation arriving during a GET invalidates that response; read the newer projection.
           if (version === timing.current.invalidation) {
@@ -86,6 +97,9 @@ function AcademicSession({ children, user,authLoading }) {
               clockOffset:Number.isFinite(Date.parse(records.serverNow))?Date.parse(records.serverNow)-Date.now():0,
               // Dean-only account directory (object) and its unavailable notice travel with the records.
               ...(records.directory && typeof records.directory === 'object' && !Array.isArray(records.directory) ? { directory: records.directory } : {}),
+              ...(classReads && Array.isArray(records.classActivity) ? { classActivity: records.classActivity } : {}),
+              ...(records.studentRecords === 'on-request' ? { studentRecords: 'on-request' } : {}),
+              ...(records.participation ? expandParticipation(records, records.participation) : {}),
               ...(Array.isArray(records.deliveryParticipation)?{deliveryParticipation:records.deliveryParticipation}:{}),
               ...(Array.isArray(records.termChoices) ? { termChoices: records.termChoices } : {}),
               ...(Array.isArray(records.blockChoices) ? { blockChoices: records.blockChoices } : {}),
@@ -110,14 +124,14 @@ function AcademicSession({ children, user,authLoading }) {
       }
     })()
     return entry.promise
-  }, [enabled, cacheKey, role, managementTerm, managementView])
+  }, [enabled, cacheKey, role, managementTerm, managementView, classReads])
 
   useEffect(() => {
     if (enabled) void load(true)
     return () => { request.current?.controller.abort(); request.current = null }
   }, [enabled, load])
   useEffect(() => {
-    if (!enabled || managementTerm || workspace.loading || workspace.saving || workspace.dirty || workspace.error || workspace.conflict || seenRevision.current === workspaceVersion) return
+    if (!enabled || managementTerm && !allTerms || workspace.loading || workspace.saving || workspace.dirty || workspace.error || workspace.conflict || seenRevision.current === workspaceVersion) return
     seenRevision.current = workspaceVersion
     // The same projection may finish before or during confirmation of a
     // cached workspace. A different revision requires fresh records.
@@ -125,7 +139,7 @@ function AcademicSession({ children, user,authLoading }) {
     const savedVersion = snapshot.cacheKey === cacheKey ? snapshot.projectionVersion : undefined
     const projectionVersion = pending?.cacheKey === cacheKey ? pending.projectionVersion : savedVersion
     if (projectionVersion !== workspaceVersion) void load(true)
-  }, [cacheKey, enabled, load, managementTerm, snapshot.cacheKey, snapshot.projectionVersion, workspace.loading, workspace.saving, workspace.dirty, workspace.error, workspace.conflict, workspaceVersion])
+  }, [allTerms, cacheKey, enabled, load, managementTerm, snapshot.cacheKey, snapshot.projectionVersion, workspace.loading, workspace.saving, workspace.dirty, workspace.error, workspace.conflict, workspaceVersion])
 
   useEffect(() => {
     if (!enabled) {
@@ -154,6 +168,30 @@ function AcademicSession({ children, user,authLoading }) {
       window.removeEventListener('edupulse-records-change', changed)
     }
   }, [authLoading, enabled, load, user?.authenticated, user?.id])
+  // Opening a class adds its activity to the loaded snapshot. A later full read asks for both together.
+  const loadedClasses = snapshot.cacheKey === cacheKey && snapshot.loaded ? snapshot.data.classActivity : undefined
+  const missingClasses = enabled && Array.isArray(loadedClasses) ? openClasses.split(',').filter(id => id && !loadedClasses.includes(id)).join(',') : ''
+  useEffect(() => {
+    if (!missingClasses || loading || !online) return undefined
+    const controller = new AbortController(), courses = missingClasses.split(',')
+    setClassError('')
+    aiRequest('academic', 'GET', undefined, controller.signal, { headers: { 'X-EduPulse-Academic-View': 'class', 'X-EduPulse-Academic-Classes': missingClasses } }).then(activity => {
+      if (controller.signal.aborted) return
+      setSnapshot(previous => {
+        if (previous.cacheKey !== cacheKey || !Array.isArray(previous.data.classActivity)) return previous
+        const items = new Set(previous.data.publications.filter(item => courses.includes(item.course_id)).map(item => item.id))
+        const merged = Object.fromEntries(['attempts', 'accesses', 'reading', 'sessions'].map(key => [key, [...previous.data[key].filter(row => !items.has(row.publication_id)), ...(Array.isArray(activity[key]) ? activity[key] : [])]]))
+        return { ...previous, data: { ...previous.data, ...merged, classActivity: [...new Set([...previous.data.classActivity, ...courses])] } }
+      })
+    }).catch(failure => {
+      if (controller.signal.aborted) return
+      // Access that ended between the two reads clears the records already shown, as the first read does.
+      if ([401, 403].includes(failure.status)) { setSnapshot({ cacheKey, role, data: EMPTY_ACADEMIC, loaded: false }); clearAcademicCache(cacheKey); setError(failure.message) }
+      else setClassError(failure.message)
+    })
+    return () => controller.abort()
+  }, [missingClasses, cacheKey, role, loading, online, classRetry])
+  const openClassRecords = useCallback(ids => { setClassError(''); setOpenClasses(ids) }, []), retryClass = useCallback(() => setClassRetry(value => value + 1), [])
   const command = useCallback(async (input, options) => {
     // Business commands are sent once. Only their authorized readback is automatic.
     const result = await aiRequest('academic', 'POST', input, undefined, options)
@@ -165,7 +203,18 @@ function AcademicSession({ children, user,authLoading }) {
   }, [cacheKey, load, role])
   const sameView = enabled && snapshot.cacheKey === cacheKey && snapshot.role === role
   const verifying = authLoading && Boolean(user?.authenticated && role !== 'admin')
-  return <AcademicContext.Provider value={{ data: sameView ? snapshot.data : EMPTY_ACADEMIC, loading: sameView ? loading : enabled || verifying, loaded: sameView && snapshot.loaded, managementView, projectionCurrent: sameView && snapshot.projectionVersion === workspaceVersion, error: sameView ? error : '', online, refreshAvailable, load, command }}>{children}</AcademicContext.Provider>
+  return <AcademicContext.Provider value={{ data: sameView ? snapshot.data : EMPTY_ACADEMIC, loading: sameView ? loading : enabled || verifying, loaded: sameView && snapshot.loaded, managementView, projectionCurrent: sameView && snapshot.projectionVersion === workspaceVersion, error: sameView ? error : '', online, refreshAvailable, load, command, openClassRecords, activityCurrent: !enabled || sameView && !missingClasses, classError, retryClass }}>{children}</AcademicContext.Provider>
+}
+
+/** Requests the activity of the open class; false until it has arrived. Previews and full reads already hold it. */
+export function useClassActivity(courseIds) {
+  const { openClassRecords, activityCurrent } = useAcademicRecords()
+  const ids = [...new Set(courseIds || [])].sort().join(',')
+  useEffect(() => {
+    openClassRecords?.(ids)
+    return () => openClassRecords?.('')
+  }, [ids, openClassRecords])
+  return activityCurrent
 }
 
 export function useAcademicRecords() {

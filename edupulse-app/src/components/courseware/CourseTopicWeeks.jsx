@@ -30,6 +30,8 @@ const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 const weekCounts = (items, posts) => [plural(items.filter(item => item.type !== 'assessment' && !item.content.submissionOnly).length, 'teaching material'), items.some(item => item.content.submissionOnly) ? plural(items.filter(item => item.content.submissionOnly).length, 'submission bin') : '', plural(items.filter(item => item.type === 'assessment').length, 'assessment'), posts.length ? plural(posts.length, 'announcement') : ''].filter(Boolean).join(' · ')
 
 function ProgressPills({ data, entries }) {
+  const { activityCurrent, classError } = useAcademicRecords()
+  if (!activityCurrent) return <span className="instructor-stat-pill">{classError ? 'Student activity unavailable' : 'Loading student activity…'}</span>
   const stats = topicProgress(data, entries)
   return <>{entries.some(item => item.type !== 'assessment' && !item.content.submissionOnly) && <span className="instructor-stat-pill">Materials accessed: {stats.access === null ? 'Not delivered' : `${stats.access}%`}{stats.access !== null && <progress aria-label="Teaching material access" value={stats.access} max="100" />}</span>}{entries.some(item => item.type === 'assessment') && <span className="instructor-stat-pill">Assessment average: {stats.average === null ? 'No scores yet' : `${stats.average}%`}{stats.average !== null && <progress aria-label="Average assessment score" value={stats.average} max="100" />}</span>}</>
 }
