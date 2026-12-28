@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { ApiError, type ChatInput, type Identity } from './contracts.js'
 import type { Connection, ProviderName } from './connections.js'
 import { publicKnowledge } from './knowledge.js'
-import { authorizedAccountContext, accountQuestion, asksForRecordDetails, profileQuery } from './domains/accountContext.js'
+import { STUDENT_COURSE_CONTEXT_ID, authorizedAccountContext, accountQuestion, asksForRecordDetails, profileQuery } from './domains/accountContext.js'
 import { readAcademic } from './domains/academic.js'
 import { readWorkspace } from './workspace.js'
 import { keywordSearch } from './rag/keyword.js'
@@ -94,7 +94,8 @@ export async function selfAccountAnswer(input:ChatInput,owner:Identity,subject:I
  * themselves, without a "not found in the system" preamble for a search that never ran.
  */
 export async function lookupAnswer(input: ChatInput, sources: Evidence[], signal: AbortSignal, scope:'system'|'web', correction?:string, warning?:string, requested=false):Promise<AgentAnswer> {
-  const core=profileQuery(input.message) && sources[0]?.origin==='account' ? `${sources[0].text} [1]` : extractiveAnswer(input.message,sources).replace(/^Source excerpts \(no model-generated answer\):\s*/,'')
+  const structuredAccount = sources[0]?.origin === 'account' && (profileQuery(input.message) || sources[0].id === STUDENT_COURSE_CONTEXT_ID)
+  const core = structuredAccount ? `${sources[0].text} [1]` : extractiveAnswer(input.message,sources).replace(/^Source excerpts \(no model-generated answer\):\s*/,'')
   const verification=sources.length?await verifyAnswer(core,sources,signal):null
   const prefix=correction?`Did you mean ${correction}?\n\n`:''
   const label=scope==='web'&&!requested&&sources.length?'These are Internet suggestions, not EduPulse records:\n\n':''

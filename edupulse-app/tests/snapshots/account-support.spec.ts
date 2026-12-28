@@ -2,6 +2,10 @@ import { managementSupportScene } from '../management-support-ui'
 import { test, expect } from './fixtures'
 import { accountSupportUI } from '../account-support-fixture'
 import { adminReloadUI } from '../admin-reload-fixture'
+import { chatInput } from '../../server/contracts'
+import { STUDENT_COURSE_CONTEXT_ID } from '../../server/domains/accountContext'
+import { evidence } from '../../server/systemIndex'
+import { lookupAnswer } from '../../server/systemLookup'
 const folder = '../feature-documentation/system-manual/23-account-support-and-pulse-context'
 
 test('synthetic account search, filtered selection, student support view and solid dark modal', async ({ page }) => {
@@ -135,4 +139,26 @@ for (const role of ['dean', 'associate_dean'] as const) test('Admin management r
     await page.mouse.move(0, 0)
     await page.screenshot({path: '../feature-documentation/system-manual/36-dean-activity-records/' + name + '.png', animations: 'disabled'})
   })
+})
+
+test('Pulse lists courses for the verified selected student', async ({ page }) => {
+  const { account } = await adminReloadUI(page, 'student')
+  const source = evidence(STUDENT_COURSE_CONTEXT_ID, 'My assigned courses',
+    'Your account has 1 assigned course across 1 course and block entry.\nIT 102, Computer Programming 1, BSIT-1A, 1st Semester 2026-2027.',
+    'account', { path: '/dashboard', label: 'Open my classes' })
+  await page.route('**/api/ai?*', async route => {
+    const request = route.request()
+    const action = new URL(request.url()).searchParams.get('action')
+    if (request.method() !== 'POST' || !['chat', 'system-chat'].includes(action || '')) return route.fallback()
+    expect(request.headers()['x-edupulse-subject']).toBe(account.id)
+    return route.fulfill({ json: await lookupAnswer(chatInput.parse(request.postDataJSON()), [source], AbortSignal.timeout(5000), 'system') })
+  })
+  await page.goto('/#/dashboard')
+  await expect(page.getByLabel('Switch admin view', { exact: true })).toHaveText(/Admin.*Student/)
+  await page.getByRole('button', { name: 'Open Pulse assistant' }).click()
+  const panel = page.getByRole('dialog', { name: 'Pulse', exact: true })
+  await panel.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill('What courses am I enrolled in?')
+  await panel.getByRole('button', { name: 'Send', exact: true }).click()
+  await expect(panel).toContainText('Computer Programming 1')
+  await panel.screenshot({ path: folder + '/34-pulse-student-assigned-courses.png', animations: 'disabled' })
 })

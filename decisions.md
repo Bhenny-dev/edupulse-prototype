@@ -474,3 +474,10 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Decision: Preserve the current indexes while evaluating direct roster reads by stable course and block identity.
 - Downstream effects: No schema, role or data changes. This follows ADR-006 and the existing evidence requirement for indexing changes.
 - Verification: Read-only production EXPLAIN used the course primary key and enrollment course/block index. The performance audit records the plan timings and the separate limits of the PostgreSQL usage counters.
+
+### DEC-20261228-010 - Scope exact student course questions to enrolled labels
+
+- Decision: Route explicit course-list questions to the existing student assignment projection. Add a read operation to the verified support dispatcher for the same selected-student result.
+- Downstream effects: Course and block labels, terms and accurate assignment counts are available to Pulse System Search without retrieving full academic activity. Mixed questions retain the established contextual route. The selected Admin actor is restored after the read. No academic records are rewritten.
+- Verification: The native Pulse workflow exercised a single read for each path and a safe unavailable result. The integrated SQL fixture matched ordinary and delegated responses, isolated two student accounts and rejected a non-student support subject.
+- Capture: The selected student Pulse screenshot passed the production-build capture against synthetic transport. Reviewed the course, academic term and source citation.

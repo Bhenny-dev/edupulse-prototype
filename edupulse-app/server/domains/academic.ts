@@ -173,6 +173,24 @@ export async function readManagementProjection(identity: Identity, view: 'home' 
     ...(view !== 'home' ? {} : directory ? { directory } : { directoryError }) }
 }
 
+const studentCourseLabels = z.array(z.object({
+  id: z.string(), course_code: z.string(), course_title: z.string().nullish(),
+  block_section: z.string().nullish(), academic_year: z.string().nullish(), semester: z.string().nullish(),
+  suspended: z.boolean().optional(),
+})).max(200)
+
+export async function readStudentCourseLabels(identity: Identity, signal?: AbortSignal) {
+  if (identity.role !== 'student') throw new ApiError(403, 'FORBIDDEN', 'Select an active student account.')
+  signal?.throwIfAborted()
+  const result = identity.supportActor
+    ? { data: await supportAction(identity, 'academic.student.course-labels', {}, signal), error: null }
+    : await userDb(identity, signal).rpc('edupulse_student_course_loads')
+  signal?.throwIfAborted()
+  const labels = studentCourseLabels.safeParse(result.data)
+  if (result.error || !labels.success) throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Assigned courses could not be verified.')
+  return labels.data
+}
+
 export async function readAcademic(identity: Identity, signal?: AbortSignal) {
   signal?.throwIfAborted()
   if (identity.role === 'guest') throw new ApiError(401, 'SIGN_IN_REQUIRED', 'Sign in to read academic records.')

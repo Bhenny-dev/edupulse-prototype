@@ -302,3 +302,7 @@ Instructor Home skips the extra list calculations for its two retained legacy pa
 A linked production read counted active enrollments for one current-term course selected by stable ID order. The buffered plan used the course primary key and the existing course/block enrollment index. It returned 132 active enrollment rows to the aggregate with 13 execution buffer hits and zero physical reads. Planning took 21.464 ms and execution took 19.929 ms in this single sample. This was a direct database diagnostic, without HTTP handling, browser work or an authenticated application role.
 
 The enrollment, student email and publication course indexes already serve relevant access paths. PostgreSQL showed zero estimated live rows for several populated tables in this statistics sample. The counters and single plan are insufficient grounds for a new index or for removing one. Use the existing course/block index when designing the selected roster projection and measure its authorized request before proposing index changes.
+
+### Pulse student course-list intent
+
+Simple enrolled-course questions reuse the joined assignment labels through one database read after authorizing the effective account. The reply includes course and block counts, reports up to 12 labels and links back to the student Home. The regression checks that no broad academic retrieval accompanies this intent. The verified Admin path uses the same student projection through the existing support dispatcher. Mixed academic questions and detailed authorized passages retain their established retrieval.

@@ -40,6 +40,10 @@ Ask Pulse about courses, syllabi, rosters, released materials and saved activity
 
 ![Selected instructor workspace summary in Pulse](33-pulse-workspace-summary.png)
 
+A student can ask **What courses am I enrolled in?**. Pulse shows the authorized course and block entries with their academic terms and a link to Home. The same question in a verified Admin student view uses the selected student. The count excludes suspended entries.
+
+![Pulse shows the selected student course and block](34-pulse-student-assigned-courses.png)
+
 The source counts include all accessible paginated records. Any bounded list included in an answer is identified as a partial listing. A first-open record shows access, not completion or mastery; drafts and checked items are not published items.
 
 ## Ask a public question or chat naturally
