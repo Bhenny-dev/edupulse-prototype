@@ -43,8 +43,14 @@ export default function InstructorHome({ data, loaded, status, actions }) {
   }
   const named = course => `${course.code}${course.block ? ` - ${course.block}` : ''}`
   const [now] = useState(() => Date.now())
-  const review = useMemo(() => courses.map(course => ({ course, count: pendingReview(data, course), assessments: pendingAssessments(data, course) })).filter(item => item.count > 0), [courses, data])
-  const upcoming = useMemo(() => courses.flatMap(course => classUpcoming({ content: workspace.content, data, course, syllabus: syllabusForCourse(workspace.syllabi, course), now }).map(item => ({ ...item, course }))).sort((a, b) => a.at.localeCompare(b.at)).slice(0, 50), [courses, data, workspace.content, workspace.syllabi, now])
+  const review = useMemo(() => {
+    if (panel !== 'review') return []
+    return courses.map(course => ({ course, count: pendingReview(data, course), assessments: pendingAssessments(data, course) })).filter(item => item.count > 0)
+  }, [panel, courses, data])
+  const upcoming = useMemo(() => {
+    if (panel !== 'upcoming') return []
+    return courses.flatMap(course => classUpcoming({ content: workspace.content, data, course, syllabus: syllabusForCourse(workspace.syllabi, course), now }).map(item => ({ ...item, course }))).sort((a, b) => a.at.localeCompare(b.at)).slice(0, 50)
+  }, [panel, courses, data, workspace.content, workspace.syllabi, now])
   const copyCode = async (code, block) => {
     try { await navigator.clipboard.writeText(code); addToast(`Copied the class code of block ${block}`, 'success') }
     catch { addToast('Copy is unavailable here. Open the class and select the code.', 'warning') }

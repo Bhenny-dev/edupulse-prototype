@@ -7546,6 +7546,14 @@
       "reviewedAt": "2026-12-27T17:33:28.302Z",
       "captureRun": "2026-12-27T17-32-23-800Z-14ffce77",
       "method": "Opened with view_image. Confirmed the delegated instructor header, dark dialog, class and block, readable invitation QR, copy controls and absence of the temporary theme toast."
+    },
+    {
+      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/34-pulse-student-assigned-courses.png",
+      "sha256": "916939f364229dd76fc8942f555838806370f715db4bcacfdf98790318012e61",
+      "reviewer": "Codex agent",
+      "reviewedAt": "2026-12-28T01:55:09.121Z",
+      "captureRun": "2026-12-28T01-54-11-590Z-8bf10dbf",
+      "method": "Opened with view_image. Verified the question, course and block count, academic term, citation and System search label."
     }
   ]
 }

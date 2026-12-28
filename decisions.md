@@ -469,8 +469,51 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Downstream effects: Preserves the public routes, current-page styling, 3D workflow and navigation control. The check verifies both the actual Home view and its accessibility state.
 - Verification: The serial browser gate reported the outgoing Pulse link while the URL already named Home. The focused desktop and mobile cases passed the complete navigation sequence.
 
+### DEC-20261228-006 - Count private library documents for provider diagnostics
+
+- Decision: Use the authenticated owner count for the health endpoint. Local database verification uses the same owner predicate without grouping chunk rows.
+- Downstream effects: Existing provider setup, retained catalogs, library indexing and agent activity remain on their current authorization paths. The reported count belongs to the signed-in actor in a selected Admin view. This follows the approved provider status and scoped retrieval decisions.
+- Verification: Hosted transport fixture verifies an exact count without a response body, actor ownership and a failed count response. Local RAG fixture covers a populated owner and an empty second owner. The two focused native suites passed all nine cases. UI and captures are unchanged.
+
+### DEC-20261228-007 - Calculate Instructor Home panels only when opened
+
+- Decision: Gate the retained To review and Upcoming list calculations by their restored panel route.
+- Downstream effects: Keep the instructor class cards and legacy panel links. Plain Home skips the extra publication, saved-content and assessment scans. This change is limited to rendering and does not change network or persistence contracts.
+- Verification: The instructor classroom regression passed on desktop and mobile with both retained panels restored after reload. The screenshots and visible controls are unchanged.
+
+### DEC-20261228-008 - Record the existing selected-roster index plan
+
+- Decision: Preserve the current indexes while evaluating direct roster reads by stable course and block identity.
+- Downstream effects: No schema, role or data changes. This follows ADR-006 and the existing evidence requirement for indexing changes.
+- Verification: Read-only production EXPLAIN used the course primary key and enrollment course/block index. The performance audit records the plan timings and the separate limits of the PostgreSQL usage counters.
+
 ### DEC-20261228-009 - Verify Pulse collision against page layout changes
 
 - Decision: Move the actual search control across Pulse in the browser regression. Pulse recomputes placement for outside layout changes while ignoring placement mutations it generates itself.
 - Downstream effects: Preserve the tested ability to focus the search control, keep Pulse inside the viewport and open the assistant after the movement. No product or screenshot change.
 - Verification: Both dock cases passed on desktop and mobile. The candidate Supabase dry run listed exactly the five reviewable migration files with no database write.
+
+### DEC-20261228-010 - Scope exact student course questions to enrolled labels
+
+- Decision: Route explicit course-list questions to the existing student assignment projection. Add a read operation to the verified support dispatcher for the same selected-student result.
+- Downstream effects: Course and block labels, terms and accurate assignment counts are available to Pulse System Search without retrieving full academic activity. Mixed questions retain the established contextual route. The selected Admin actor is restored after the read. No academic records are rewritten.
+- Verification: The native Pulse workflow exercised a single read for each path and a safe unavailable result. The integrated SQL fixture matched ordinary and delegated responses, isolated two student accounts and rejected a non-student support subject.
+- Capture: The selected student Pulse screenshot passed the production-build capture against synthetic transport. Reviewed the course, academic term and source citation.
+
+### DEC-20261228-011 - Keep read-only academic commands out of mutation refresh
+
+- Decision: Use a single read-only operation check to suppress the academic refresh event and command readback for publication detail, answer-key and feedback reads, and class-code lookup.
+- Downstream effects: The selected record still arrives through the existing authorized transport. Version-matched publications still hydrate the current snapshot. Confirmed mutations, cross-tab refresh notices and the explicit refresh control retain their behavior. No change to UI or persisted academic data.
+- Verification: The native transport fixture checks four reads emit no refresh and that class join, grading and workspace saves still emit invalidation. The delivered assessment browser regression passed across desktop and mobile. It counted zero broad academic GETs on a successful key read and confirmed that saving a grade still refreshes the results.
+
+### DEC-20261228-012 - Release the two backend performance lines together
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: Release integration, coding-agent instructions and backend documentation
+- Decision: Merge the verified release branch (`e7ecf649`) and its follow-up branch (`09986d5e`) into `claude/backend-performance` and release them as one candidate with six migrations. Correct the instruction files that still described the documentation pause and the former five-question limit.
+- Reason: Neither line had a complete browser result, and the follow-up changes application code. One gate on the merged commit covers both. The documentation policy resumed on 2026-12-03 and the publishing limit became 3 to 200 questions in migration `20261127120000`; the stale notes contradicted both.
+- Egress: The merge conflicted only in this log, the performance audit and two capture records. Both sides were kept, entries are in number order and the latest-run marker names the newer capture. Earlier test results for either line do not count as evidence for the merged commit.
+- Compatibility: No behavior beyond DEC-20261227 and DEC-20261228 entries 001 to 011. Existing captures and guides stay valid.
+- Verification: Recorded with the release gate for the merged commit.
+- Affected files: `CLAUDE.md`, `.claude/CLAUDE.md`, `decisions.md`, `feature-documentation/backend-system/README.md`, `feature-documentation/backend-system/performance-audit.md`, `feature-documentation/capture-runs/`

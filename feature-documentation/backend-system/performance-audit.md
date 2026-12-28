@@ -298,3 +298,23 @@ The serial native run of the application candidate passed all 133 test files, Vi
 ### Browser gate continuation
 
 The interrupted browser run reached case 400 of 1,020. The two failures occurred in the public Home navigation and the Pulse dock layout regression. Both corrected cases and the dock return test passed on desktop and mobile. The new tests keep the actual Home and control checks. A checked Playwright manifest matches 374 passing cases from unchanged test files to the current suite. The complementary list contains all other 646 cases, including both affected files and all earlier skips. Application files are identical across these runs. The linked candidate migration dry run listed only the five reviewed migrations.
+
+### Health check library count
+
+The health endpoint uses a bodyless exact count scoped to the signed-in library. It no longer retrieves document metadata or related chunk counts merely to report library availability. A native simulated Supabase response verifies the count, missing-count behavior and the retained actor boundary during Switch View. Full document operations continue through the established library endpoint.
+
+Instructor Home skips the extra list calculations for its two retained legacy panels until a panel route opens. This removes work from the normal class-card render. Existing record retrieval and the selected class authorization path still apply. No end-to-end latency estimate is attributed to this render change.
+
+### Existing indexes for a selected roster
+
+A linked production read counted active enrollments for one current-term course selected by stable ID order. The buffered plan used the course primary key and the existing course/block enrollment index. It returned 132 active enrollment rows to the aggregate with 13 execution buffer hits and zero physical reads. Planning took 21.464 ms and execution took 19.929 ms in this single sample. This was a direct database diagnostic, without HTTP handling, browser work or an authenticated application role.
+
+The enrollment, student email and publication course indexes already serve relevant access paths. PostgreSQL showed zero estimated live rows for several populated tables in this statistics sample. The counters and single plan are insufficient grounds for a new index or for removing one. Use the existing course/block index when designing the selected roster projection and measure its authorized request before proposing index changes.
+
+### Pulse student course-list intent
+
+Simple enrolled-course questions reuse the joined assignment labels through one database read after authorizing the effective account. The reply includes course and block counts, reports up to 12 labels and links back to the student Home. The regression checks that no broad academic retrieval accompanies this intent. The verified Admin path uses the same student projection through the existing support dispatcher. Mixed academic questions and detailed authorized passages retain their established retrieval.
+
+### Read-only academic commands
+
+The browser previously treated any successful academic POST as a write. Reading a selected publication, answer key, feedback or a class code could therefore trigger an extra broad academic GET. The client now distinguishes these read operations before publishing an invalidation while retaining versioned publication hydration. A native transport test checks unchanged mutation notifications. The delivered-assessment browser regression counts GETs before and after a key read and confirms that a grade still refreshes the displayed results.

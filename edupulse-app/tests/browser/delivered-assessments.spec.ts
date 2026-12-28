@@ -7,6 +7,10 @@ test.setTimeout(60_000)
 test('a delivered assessment shows its form, verified key and the selected block scores in both instructor tabs', async ({ page }) => {
   const fixture = await deliveredAssessmentUI(page, 'instructor')
   fixture.failKey(true)
+  let academicReads = 0
+  page.on('request', request => {
+    if (request.method() === 'GET' && new URL(request.url()).searchParams.get('action') === 'academic') academicReads++
+  })
   await page.goto(`/#/dashboard?course=${fixture.course.id}&tab=stream`)
   const week = page.getByRole('region', { name: 'Week 1', exact: true })
   const topicCard = week.getByRole('region', { name: 'Variables and named values', exact: true })
@@ -15,6 +19,7 @@ test('a delivered assessment shows its form, verified key and the selected block
   await page.getByRole('button', { name: 'Open ' + fixture.check.title, exact: true }).click()
   const dialog = page.getByRole('dialog', { name: fixture.check.title, exact: true })
   await expect(dialog.getByRole('button', { name: 'Retry answer key' })).toBeVisible()
+  const beforeKey = academicReads
   fixture.failKey(false)
   await dialog.getByRole('button', { name: 'Retry answer key' }).click()
   await expect(dialog.getByText('Loading the published answer key...', { exact: true })).toHaveCount(0)
@@ -30,6 +35,7 @@ test('a delivered assessment shows its form, verified key and the selected block
   await dialog.getByRole('button', { name: 'Answer key', exact: true }).click()
   await expect(dialog.getByText('Accept parameter.', { exact: true })).toBeVisible()
   await expect(dialog.getByText('Correct answer: False', { exact: true })).toBeVisible()
+  expect(academicReads).toBe(beforeKey)
 
   await dialog.getByRole('button', { name: 'Student scores', exact: true }).click()
   await expect(dialog.getByRole('row', { name: /Ada Reyes/ })).toContainText('0/5')
@@ -51,7 +57,9 @@ test('a delivered assessment shows its form, verified key and the selected block
   expect(fixture.commands.filter(command => command.operation !== 'instructor-assessment-key')).toEqual([])
   await review.getByRole('combobox', { name: 'Question 3 points', exact: true }).selectOption('1')
   await review.getByRole('textbox', { name: 'Review reason' }).fill('Correct identification.')
+  const beforeGrade = academicReads
   await review.getByRole('button', { name: 'Confirm reviewed marks' }).click()
+  await expect.poll(() => academicReads).toBeGreaterThan(beforeGrade)
   await expect(dialog.getByRole('row', { name: /Bea Santos/ })).toContainText('3/5')
   expect(fixture.commands.filter(command => command.operation === 'grade')).toEqual([
     { operation: 'grade', attempt: 'aaaaaaaa-0000-4000-8000-000000000003', reason: 'Correct identification.', points: [1, 1, 1, 0, 0] },

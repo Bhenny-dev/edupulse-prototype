@@ -1,7 +1,7 @@
 import { studentClassPath } from '../../src/utils/studentClassPath.js'
 import type { Identity } from '../contracts.js'
 import type { Evidence } from '../../src/lib/rag/types.js'
-import { readAcademic } from './academic.js'
+import { readAcademic, readStudentCourseLabels } from './academic.js'
 import { evidence } from '../systemIndex.js'
 import { readWorkspaceSummary } from '../workspace.js'
 import { readStudents } from './students.js'
@@ -14,7 +14,12 @@ export const accountTerms=(text:string)=>text.replace(/[\p{L}]{4,}/gu,word=>['sy
 export const asksForRecordDetails = (text: string) =>
   /\b(?:says?|about|covers?|topics?|outcomes?|requirements?|polic\w*|grading|references?|lessons?|concepts?|weeks?|activit\w*)\b/i.test(text)
 
-export const accountQuestion = (text: string) => /\b(?:my|our|this|selected|enrolled|registered)\b.{0,45}\b(?:courses?|syllab\w*|students?|instructors?|teachers?|faculty|users?|department|program|year level|topics?|class|block|materials?|progress|statistics|stats|performance|assessments?|scores?|drafts?|account|profile)|\b(?:who am i|who teaches|what can (?:i|you|the system)|which (?:courses?|students?)|published items|released materials)\b|\b(?:sino|ilan|aking|ko|nakaenrol)\b.{0,40}\b(?:estudyante|mag-aaral|guro|kurso|klase|marka|syllabus|instructors?|teachers?|students?|courses?)\b|\b(?:courses?|classes|students?|instructors?|teachers?|scores?|grades?|kurso|klase|estudyante|guro|marka)\s+(?:ko|namin|natin|aking|ating)\b/i.test(text)
+export const STUDENT_COURSE_CONTEXT_ID = 'authorized-student-course-labels'
+
+const assignedCourseQuestion = (text: string) =>
+  /^(?:please\s+)?(?:(?:(?:show|list|count)(?: me)?\s+)?my\s+(?:assigned\s+|enrolled\s+)?(?:courses|classes)|(?:which|what|how many)\s+(?:courses|classes)\s+am\s+i\s+(?:enrolled in|taking))\s*[?.!]*$/i.test(text.trim())
+
+export const accountQuestion = (text: string) => assignedCourseQuestion(text) || /\b(?:my|our|this|selected|enrolled|registered)\b.{0,45}\b(?:courses?|syllab\w*|students?|instructors?|teachers?|faculty|users?|department|program|year level|topics?|class|block|materials?|progress|statistics|stats|performance|assessments?|scores?|drafts?|account|profile)|\b(?:who am i|who teaches|what can (?:i|you|the system)|which (?:courses?|students?)|published items|released materials)\b|\b(?:sino|ilan|aking|ko|nakaenrol)\b.{0,40}\b(?:estudyante|mag-aaral|guro|kurso|klase|marka|syllabus|instructors?|teachers?|students?|courses?)\b|\b(?:courses?|classes|students?|instructors?|teachers?|scores?|grades?|kurso|klase|estudyante|guro|marka)\s+(?:ko|namin|natin|aking|ating)\b/i.test(text)
 
 
 /** Candidate reads retain the directory's existing RLS, including selected-account support. */
@@ -87,13 +92,28 @@ export function accountFacts(records: Academic, identity: Identity, question: st
 export async function authorizedAccountContext(identity: Identity, question: string, signal?:AbortSignal): Promise<{ evidence: Evidence[]; warning?: string; correction?: string }> {
   const name = profileQuery(question), normalized=accountTerms(question)
   const productHelp=/\b(?:what can (?:i|you|the system)|features?|functionalities)\b/i.test(normalized)&&! /\b(?:my|our|selected|aking|namin)\b/i.test(normalized)
-  const contextual = accountQuestion(normalized)&&!productHelp
+  const studentCourseIntent = identity.role === 'student' && assignedCourseQuestion(question)
+  const contextual = (studentCourseIntent || accountQuestion(normalized)) && !productHelp
   if (identity.role === 'guest' || identity.local || !contextual && !name) return { evidence: [] }
   const workspaceIntent = ['instructor','admin','dean','associate_dean'].includes(identity.role)
     && /\b(?:syllab\w*|drafts?|outline|workspace|sections?)\b/i.test(normalized)
   const workspaceOnly = workspaceIntent && !name
     && /^(?:please\s+)?(?:(?:show|list|count)(?: me)?\s+)?(?:my|our)\s+(?:saved\s+)?(?:syllab\w*|drafts?)\s*[?.!]*$/i.test(normalized.trim())
   try {
+    if (studentCourseIntent) {
+      const labels = await readStudentCourseLabels(identity, signal)
+      const unique = new Map(labels.map(row => [JSON.stringify([row.id, row.block_section || '']), row]))
+      const assigned = [...unique.values()].filter(row => !row.suspended)
+      const courseCount = new Set(assigned.map(row => row.id)).size
+      const lines = [courseCount ? `Your account has ${courseCount} assigned ${courseCount === 1 ? 'course' : 'courses'} across ${assigned.length} course and block ${assigned.length === 1 ? 'entry' : 'entries'}.` : 'There are no assigned course entries for this account.']
+      if (unique.size > assigned.length) lines.push('The count excludes suspended assignments.')
+      for (const row of assigned.slice(0, 12)) {
+        const period = [row.semester, row.academic_year].filter(Boolean).join(' ')
+        lines.push([row.course_code, row.course_title, row.block_section, period].filter(Boolean).join(', ') + '.')
+      }
+      if (assigned.length > 12) lines.push('This list shows the first 12 entries. Open Home for all your assigned classes.')
+      return { evidence: [evidence(STUDENT_COURSE_CONTEXT_ID, 'My assigned courses', lines.join('\n'), 'account', { path: '/dashboard', label: 'Open my classes' })] }
+    }
     let text = '', correction: string | undefined
     let academic: ReturnType<typeof readAcademic> | undefined
     const loadAcademic = () => academic ??= readAcademic(identity, signal)

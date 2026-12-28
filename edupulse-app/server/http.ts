@@ -14,7 +14,7 @@ import { COURSEWARE_PLAN_VERSION } from '../src/lib/rag/coursewarePlan.js'
 import { providerStatusQuestion, simpleLookup, systemLookup } from './systemLookup.js'
 import { config } from './config.js'
 import { invokeModel, providerHealth } from './providers.js'
-import { MAX_DOCUMENTS, deleteDocument, ingest, listDocuments, userDb } from './database.js'
+import { MAX_DOCUMENTS, countLibraryDocuments, deleteDocument, ingest, listDocuments, userDb } from './database.js'
 import { runChat, runCoursewareStep, serverDeps } from './graph.js'
 import { openLocalSyllabus, readWorkspace, saveWorkspace, workspaceInput, WORKSPACE_BYTES } from './workspace.js'
 import { connectionCookie, connectionInput, createConnection, discoverModels, discoverWorkspaces, workspaceListInput, publicConnection, readConnection, serverConnection, type Connection } from './connections.js'
@@ -313,7 +313,7 @@ export async function handleRequest(request: Request): Promise<Response> {
       }
       let database: { ready: boolean; message: string } = { ready: false, message: 'Sign in to check your private library.' }
       if (identity.role !== 'guest') {
-        try { const docs = await listDocuments(identity); database = { ready: true, message: `${docs.length} documents in your library.` } }
+        try { const count = await countLibraryDocuments(identity, request.signal); database = { ready: true, message: `${count} documents in your library.` } }
         catch { database = { ready: false, message: 'Private library is unavailable. Database connection or migration needs attention.' } }
       }
       let recentAgentRun = null

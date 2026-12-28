@@ -15,7 +15,7 @@ test('management Home follows term loads and retains related legacy records thro
       '20261119010000_term_calendar_default_delivery', '20261128102811_page_management_admin_support',
       '20261201090000_staff_delivery_progress', '20261227064700_management_home_projection',
       '20261227070910_conditional_support_workspace', '20261227114629_pulse_workspace_summary', '20261227115518_management_schedule_projection',
-      '20261227121545_management_delivery_projection']) {
+      '20261227121545_management_delivery_projection', '20261228015200_pulse_student_course_labels']) {
       await db.exec(await readFile(`supabase/migrations/${file}.sql`, 'utf8'))
     }
     await as(2)
@@ -128,5 +128,17 @@ test('management Home follows term loads and retains related legacy records thro
     await assert.rejects(home(current), { code: '42501' })
     await assert.rejects(readSchedule(), { code: '42501' })
     await assert.rejects(readDelivery(), { code: '42501' })
+    const directLabels = async () => (await db.query<{ result: { id: string }[] }>(
+      'SELECT public.edupulse_student_course_loads() result')).rows[0].result
+    const delegatedLabels = async (subject: string) => (await db.query<{ result: { id: string }[] }>(
+      "SELECT public.edupulse_support_action($1,'academic.student.course-labels','{}') result", [subject])).rows[0].result
+    const learner = await directLabels()
+    assert.deepEqual(learner.map(row => row.id), ['selected'])
+    await assert.rejects(delegatedLabels(ids[5]), { code: '42501' })
+    await as(4)
+    assert.deepEqual(await delegatedLabels(ids[3]), learner)
+    assert.deepEqual((await delegatedLabels(ids[5])).map(row => row.id), ['other'])
+    await assert.rejects(delegatedLabels(ids[0]), { code: '42501' })
+    assert.equal((await db.query<{ actor: string }>('SELECT auth.uid()::text actor')).rows[0].actor, ids[4])
   } finally { await db.close() }
 })
