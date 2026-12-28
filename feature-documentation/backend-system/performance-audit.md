@@ -356,6 +356,16 @@ A Switch View load of these pages uses at most eight gateway calls. The earlier 
 
 The Students page requests results for the visible page, the open block and the open student. The earlier page received every student's rows. A link with an `item` or `publication` address still uses the full read because it needs that item's content.
 
+#### Home failed on production after the first release
+
+Release `a92ab338` reached production on 28 December 2026 at 22:20 (Manila time). Home returned 503 for the Dean at 22:26, during the first signed-in check. The database stopped the read at its 8 second limit.
+
+- **Cause:** row-level policies hide the real row counts from the query planner. It expected one enrollment and one class-list row, so it compared every pair. With 2,988 enrollments and 2,286 class-list rows the read took 11.7 seconds.
+- **Why the gate missed it:** the native and browser tests used a few rows. The size measurements before the release checked bytes, not time.
+- **Correction:** `20261229100000_management_home_joins.sql` makes the function match these records by hash. On production records the same read takes 0.14 to 0.18 seconds and returns the same amount of data.
+- **Other reads:** every other new read was timed on production records for each role. The slowest took 0.95 seconds. No other function changed.
+- **Prevention:** `management-volume.test.ts` runs Home on 90 courses, 3,000 enrollments, 1,300 students and 2,300 class-list rows. It takes 9.8 seconds without the correction and 0.1 seconds with it.
+
 ### Instructor and student reads
 
 Status: Implemented and locally verified. Not deployed.

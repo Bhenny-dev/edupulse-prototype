@@ -666,3 +666,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: Appearance at rest is unchanged.
 - Verification: `layout-feedback.spec.ts` (fails without the style), `instructor-courses.spec.ts`, `stream-courseware.spec.ts` and `syllabus-repository.spec.ts`.
 - Affected files: `edupulse-app/src/index.css`, `edupulse-app/src/components/courseware/CourseTopicWeeks.jsx`, `edupulse-app/tests/browser/layout-feedback.spec.ts`, `edupulse-app/tests/browser/syllabus-repository.spec.ts`
+
+### DEC-20261228-025 - Match Home records by hash
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: `edupulse_management_home`, the Dean and Program Coordinator Home read
+- Decision: The function runs with `enable_nestloop=off`. No row, column, policy or role check changes.
+- Reason: Release `a92ab338` was Ready, but Home answered 503 for the Dean on production. Row-level policies hide row counts from the planner, which expected one enrollment and one class-list row and compared every pair: 11.7 s for 2,988 enrollments against the 8 s limit of a signed-in request. The release gate used small data and could not show it. Every other new read was then timed on production records for each role and stays under 1 s, so only this function changes.
+- Egress: None.
+- Compatibility: Additive migration; the application is unchanged, so no new deployment is needed. To undo it, reset the setting on the function.
+- Verification: `management-volume.test.ts` uses 90 courses, 3,000 enrollments, 1,300 students and 2,300 class-list rows: 9.8 s without the setting, 0.1 s with it, identical results for the Dean and Switch View.
+- Affected files: `edupulse-app/supabase/migrations/20261229100000_management_home_joins.sql`, `edupulse-app/tests/management-volume.test.ts`
