@@ -462,3 +462,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Decision: The QR browser and capture cases confirm the authorized Class Code on the legacy route before using the Appearance settings helper.
 - Downstream effects: Exercises return to the authorized class after opening Appearance and still verifies decoding, clipboard and reload without academic writes. This follows the preserved class-code and view-restoration decisions.
 - Verification: The serial release browser run stopped because the dark delegated case returned to Home instead of the class. All ten focused desktop and mobile cases passed. The dark-mode capture passed and its reviewed image contains the correct class, block and readable QR.
+
+### DEC-20261228-005 - Verify the public Home view before checking its active link
+
+- Decision: The public navigation regression waits for the visible Home heading after returning from Pulse before asserting the exact active link.
+- Downstream effects: Preserves the public routes, current-page styling, 3D workflow and navigation control. The check verifies both the actual Home view and its accessibility state.
+- Verification: The serial browser gate reported the outgoing Pulse link while the URL already named Home. The focused desktop and mobile cases passed the complete navigation sequence.
+
+### DEC-20261228-009 - Verify Pulse collision against page layout changes
+
+- Decision: Move the actual search control across Pulse in the browser regression. Pulse recomputes placement for outside layout changes while ignoring placement mutations it generates itself.
+- Downstream effects: Preserve the tested ability to focus the search control, keep Pulse inside the viewport and open the assistant after the movement. No product or screenshot change.
+- Verification: Both dock cases passed on desktop and mobile. The candidate Supabase dry run listed exactly the five reviewable migration files with no database write.

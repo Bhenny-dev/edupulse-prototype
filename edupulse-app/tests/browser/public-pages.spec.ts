@@ -40,7 +40,8 @@ test('the bar lists Home and the pages, opens them and marks the current one', a
   }
   await openPage(page, mobile, 'Home')
   await expect(page).toHaveURL(/#\/$/)
-  if (!mobile) await expect(page.locator('.lp-nav .nav-link.is-active')).toHaveText('Home')
+  await expect(page.getByRole('heading', { name: /^One shared home for syllabi/, level: 1 })).toBeVisible({ timeout: 30_000 })
+  if (!mobile) await expect(page.getByRole('navigation', { name: 'Pages', exact: true }).getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page')
 })
 
 for (const entry of PAGES) {

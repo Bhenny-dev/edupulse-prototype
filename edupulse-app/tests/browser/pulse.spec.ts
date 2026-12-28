@@ -121,16 +121,12 @@ test('invalid drop returns to the dock and reduced motion disables cursor animat
 test('the dock clears controls after layout changes and its launcher still opens Pulse', async ({ page }) => {
   const control = page.getByRole('textbox', { name: 'Search pages and settings', exact: true })
   await expect(control).toBeVisible()
-  const box = (await control.boundingBox())!
-  const x = box.x + box.width / 2, y = box.y + box.height / 2
   const mascot = page.getByRole('button', { name: 'Open Pulse assistant' })
-  await mascot.evaluate((element, point) => {
-    const dock = element as HTMLElement
-    dock.style.left = `${point.x - dock.offsetWidth / 2}px`
-    dock.style.top = `${point.y - dock.offsetHeight / 2}px`
-    dock.style.right = 'auto'
-    dock.style.bottom = 'auto'
-  }, { x, y })
+  const home = (await mascot.boundingBox())!
+  // Reposition the actual control. Dock-owned style writes are deliberately ignored.
+  await control.evaluate((element, box) => {
+    Object.assign((element as HTMLElement).style, { position: 'fixed', left: box.x + 'px', top: box.y + 'px', width: box.width + 'px', height: box.height + 'px', margin: '0' })
+  }, home)
   await expect.poll(async () => {
     const [target, dock] = await Promise.all([control.boundingBox(), mascot.boundingBox()])
     return !target || !dock || target.x + target.width <= dock.x || target.x >= dock.x + dock.width || target.y + target.height <= dock.y || target.y >= dock.y + dock.height
