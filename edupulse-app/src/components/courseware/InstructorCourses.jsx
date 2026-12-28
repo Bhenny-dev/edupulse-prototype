@@ -2,7 +2,6 @@ import {SYLLABUS_STATUS_META} from '../../data/syllabusStatus'
 import { useMemo, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import PageModal from '../ui/PageModal'
-import { BookOpen } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useWorkspace } from '../../context/WorkspaceContext'
 import { useAcademicRecords } from '../../context/AcademicContext'
@@ -19,6 +18,7 @@ import ClassStream, { classAnnouncements } from '../classroom/ClassStream'
 import { classTeachingPlan } from '../../utils/classTeachingPlan'
 import ClassPeople, { ClassScores } from '../classroom/ClassPeople'
 import ClassSyllabus from '../classroom/ClassSyllabus'
+import ClassWorkspaceNavigation from '../classroom/ClassWorkspaceNavigation'
 import ApprovedSyllabusIntake from '../syllabus/ApprovedSyllabusIntake'
 import './instructor-courses.css'
 import '../classroom/classroom.css'
@@ -98,29 +98,23 @@ export default function InstructorCourses({ onClose }) {
   const counts = selected ? classStudents(selected, workspace.registrations, termData.enrollments) : new Map()
   const title = !records.loaded ? 'Opening class' : selected ? `${selected.code} ${selected.title}` : 'Class unavailable'
   const facts = selected ? [selected.block && `Block ${selected.block}`, selected.semester, selected.academicYear && `AY ${selected.academicYear}`, selected.units && `${selected.units} units`].filter(Boolean).join(' · ') : ''
+  const termFacts = selected ? [selected.semester, selected.academicYear && `AY ${selected.academicYear}`, selected.units && `${selected.units} units`].filter(Boolean).join(' · ') : ''
   const openAnnouncement = id => setParams({ ...own, term, tab: 'stream', announcement: id })
   const openIntake = () => setParams({ ...own, term, tab: 'stream', intake: '1' })
   const renderStream = authoring => <ClassStream key={selected.id + ':' + selected.block} course={selected} syllabus={syllabus} plan={plan} data={scoped} readOnly={!writable} highlight={params.get('announcement')} onOpenIntake={openIntake} authoring={authoring} />
-  return <PageModal title={title} subtitle={facts} label={selected ? `Class ${selected.code}${selected.block ? ` block ${selected.block}` : ''}` : title} closeLabel="Close class and return to Home" onClose={onClose} className="class-modal" bodyClassName="classroom">
+  return <PageModal title={selected ? 'Class workspace' : title} label={selected ? `Class ${selected.code}${selected.block ? ` block ${selected.block}` : ''}` : title} closeLabel="Close class and return to Home" onClose={onClose} className="class-modal" bodyClassName="classroom">
     <div data-pulse-zone="courseware" data-pulse-target={selected ? `${selected.code} course` : 'Loaded courses'}>
     {!records.loaded ? <LoadingStatus label="Loading your class..." /> : !selected ? <section className="class-empty" aria-label="Class unavailable">
       <p role="alert">{matching.length>1?'Choose the block-labelled course you want to open from Home.':'This course is not in your current teaching load. Choose one of your assigned classes on Home.'}</p>
       <div className="class-empty-actions"><button type="button" className="btn btn-primary" onClick={onClose}>Back to Home</button></div>
     </section> : <>
-      <header className="class-banner" data-tone="course" style={{ '--course-hue': `${classTone(selected.code, selected.block)}deg` }}>
-        <div>
-          <div className="class-banner-meta">
-            {selected.block ? <span className="class-chip">Block {selected.block} · {studentCount(counts.get(selected.block)?.size || 0)}</span> : <span className="class-chip">No block section yet</span>}
-            <span className="class-chip">{syllabus ? `Syllabus: ${SYLLABUS_STATUS_META[syllabus.status]?.label || syllabus.status}` : 'Syllabus not added'}</span>
-          </div></div>
-        <div className="class-banner-actions">
-          {syllabus?.approvedFile && <button type="button" className={`btn btn-sm ${section === 'class-syllabus' ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={section === 'class-syllabus'} onClick={() => go('class-syllabus')}><BookOpen size={14} aria-hidden="true" />Syllabus</button>}
-        </div>
-      </header>
       {records.error && <p role="alert">{records.error}</p>}{error && <p role="alert">{error}</p>}{notice && <p role="status" className="mb-16">{notice}</p>}
       {!writable&&<p className="text-sm text-muted mb-16">This semester is view-only.</p>}
       {syllabus?.handedOverFrom?.instructorName&&<p className="text-sm text-muted mb-16">Continued from {syllabus.handedOverFrom.instructorName} for {selected.blocks.join(', ')}.</p>}
-      <nav className="tabs class-tabs" aria-label="Class sections">{TABS.map(([key, label]) => <button type="button" key={key} className={`tab ${section === key ? 'active' : ''}`} aria-pressed={section === key} onClick={() => go(key)}>{label}</button>)}</nav>
+      <ClassWorkspaceNavigation tone={classTone(selected.code, selected.block)} title={`${selected.code} ${selected.title}`} description={syllabus?.courseDescription || facts}
+        meta={[selected.block ? `Block ${selected.block} · ${studentCount(counts.get(selected.block)?.size || 0)}` : 'No block section yet', ...(syllabus?.courseDescription ? [termFacts] : [])]}
+        syllabusStatus={syllabus ? SYLLABUS_STATUS_META[syllabus.status]?.label || syllabus.status : undefined}
+        showSyllabus={Boolean(syllabus?.approvedFile)} tabs={TABS} activeTab={section} onSelect={go} />
       {section === 'stream' && (workspace.loading && !workspace.mode ? <LoadingStatus label="Loading the teaching plan..." /> : ready && syllabus.courseOutline?.length > 0
         ? <CourseTopicWeeks key={selected.id + ':' + selected.block} readOnly={!writable} syllabus={syllabus} plan={plan} data={scoped} course={selected} announcements={classAnnouncements(scoped, selected)} onOpenAnnouncement={openAnnouncement} onSchedule={() => go('blocks')} renderStream={renderStream} />
         : <>{renderStream(null)}{!ready && writable && params.get('intake') === '1' && <PageModal title="Upload approved syllabus" onClose={() => go('stream')}>

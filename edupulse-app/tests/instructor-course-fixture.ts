@@ -5,7 +5,7 @@ import type { Evidence } from '../src/lib/rag/types'
 // UI transport fixtures only. No real accounts, inference, or learner achievement is claimed.
 export async function instructorCourseUI(page: Page, options: { demo?: boolean } = {}) {
   const fixture = await baselineUI(page, 'instructor', Boolean(options.demo))
-  const syllabus = { ...structuredClone(baselineWorkspace.syllabi[0]), books: [], onlineReferences: [{ title: 'Programming source', url: 'https://example.invalid/programming' }], courseOutline: [
+  const syllabus = { ...structuredClone(baselineWorkspace.syllabi[0]), courseDescription: 'Introduces programming concepts, problem solving and structured code.', books: [], onlineReferences: [{ title: 'Programming source', url: 'https://example.invalid/programming' }], courseOutline: [
     { week: 1, ilos: 'Explain named values.', contents: ['Variables and named values'], activities: 'Read the worked example and trace its values.', assessments: 'Check variable naming and assignment.', assessmentTypes: ['True or false'], sections: [{ id: 'variables', ilos: 'Explain named values.', contents: ['Variables and named values'], activities: 'Read the worked example and trace its values.', assessments: 'Check variable naming and assignment.', assessmentTypes: ['True or false'], resources: [] }] },
     { week: 2, ilos: 'Explain function parameters.', contents: ['Functions and parameters'], activities: 'Trace function calls.', assessments: 'Identify parameters.' },
     { week: 3, ilos: 'Compare array elements.', contents: ['Arrays and indexes'], activities: 'Trace a list.', assessments: 'Check valid indexes.' },
