@@ -8,7 +8,7 @@ test('legacy review routes resolve to the assigned class Block section and prese
   await expect(page).toHaveURL(/view=blocks/, { timeout: 20_000 })
   await expect(page).toHaveURL(/dashboard\?/)
   const sections=page.getByRole('navigation',{name:'Class sections'})
-  await expect(sections.getByRole('button')).toHaveText(['Stream','Drafting','Scores','Teaching Material Access','Class List','Performance'])
+  await expect(sections.getByRole('button')).toHaveText(['Stream','Drafting','Scores','Teaching Material Access','Class List','Performance','Syllabus'])
   await expect(page.getByRole('heading',{name:'Block section',exact:true})).toBeVisible()
   await expect(page.getByRole('button',{name:'Schedule BSIT-1A'})).toBeVisible()
  }

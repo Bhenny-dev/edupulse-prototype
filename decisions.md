@@ -618,3 +618,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: Class section URL state, selected block scope, approved-file checks, Syllabus reader behavior, and reload authorization remain unchanged.
 - Verification: `tests/snapshots/instructor-course.spec.ts` and `tests/snapshots/instructor-course.mobile.spec.ts` passed 13/13 in capture run `2026-12-28T07-31-48-296Z-159498d0`. Opened and reviewed all 27 changed or added Manual 44 images; exact-hash attestations are in `feature-documentation/capture-runs/image-review.json`. `npm run check:decision-log` and `npm run docs:check` passed. The unfiltered `npm run snapshots` suite could not collect because three existing mobile specs import desktop spec files (`load-field-edit-mobile.spec.ts`, `outline-selector.mobile.spec.ts`, `targeted-outline-mobile.spec.ts`); the focused desktop and phone capture run passed.
 - Affected files: `edupulse-app/src/components/classroom/ClassWorkspaceNavigation.jsx`, `edupulse-app/src/components/classroom/classroom.css`, `edupulse-app/src/components/courseware/InstructorCourses.jsx`, `edupulse-app/tests/instructor-course-fixture.ts`, `edupulse-app/tests/snapshots/instructor-course.spec.ts`, `edupulse-app/tests/snapshots/instructor-course.mobile.spec.ts`, `feature-documentation/WORKFLOW-REGISTER.md`, `feature-documentation/system-manual/44-instructor-course-workspace/README.md`, the recaptured Manual 44 PNGs, `feature-documentation/system-walkthrough/04-instructor/README.md`, and capture run/review records in `feature-documentation/capture-runs/`.
+
+### DEC-20261228-021 - Expect the Syllabus section in the class tabs
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: Browser tests for the instructor class page
+- Decision: The tab lists checked by three tests now include **Syllabus**, and the check that Block section is not offered reads the class section bar instead of the removed banner.
+- Reason: DEC-20261228-001 moved Syllabus into the class sections. The tests still expected the earlier six tabs, and one looked for an element that no longer exists, so it could not fail.
+- Egress: Tests only. The class page is unchanged.
+- Compatibility: None affected.
+- Verification: `block-delivery`, `stream-courseware` and the changed `instructor-classroom` case pass on desktop and phone.
+- Affected files: `edupulse-app/tests/browser/block-delivery.spec.ts`, `edupulse-app/tests/browser/instructor-classroom.spec.ts`, `edupulse-app/tests/browser/stream-courseware.spec.ts`
