@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import { useWorkspace } from './WorkspaceContext'
-import { aiRequest } from '../lib/aiClient'
+import { aiRequest, isReadOnlyAcademicCommand } from '../lib/aiClient'
 import { CURRENT_LOAD_TERM, validLoadTerm } from '../utils/loadTerms'
 import { academicCacheKey, clearAcademicCache, clearAllAcademicCaches, clearLegacyAcademicCaches, readAcademicCache, writeAcademicCache } from '../lib/academicSnapshotCache'
 
@@ -159,7 +159,7 @@ function AcademicSession({ children, user,authLoading }) {
     const result = await aiRequest('academic', 'POST', input, undefined, options)
     if (alive.current && currentRole.current === role && currentCacheKey.current === cacheKey) {
       if(input.operation==='read-publication')setSnapshot(previous=>previous.cacheKey===cacheKey?({...previous,data:{...previous.data,publications:previous.data.publications.map(item=>item.id===result.id&&item.source_version===result.source_version?result:item)}}):previous)
-      else if(input.operation!=='class-join'||input.action!=='lookup')void load(input.operation==='class-join')
+      else if(!isReadOnlyAcademicCommand(input))void load(input.operation==='class-join')
     }
     return result
   }, [cacheKey, load, role])

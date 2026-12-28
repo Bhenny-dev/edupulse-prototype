@@ -481,3 +481,9 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Downstream effects: Course and block labels, terms and accurate assignment counts are available to Pulse System Search without retrieving full academic activity. Mixed questions retain the established contextual route. The selected Admin actor is restored after the read. No academic records are rewritten.
 - Verification: The native Pulse workflow exercised a single read for each path and a safe unavailable result. The integrated SQL fixture matched ordinary and delegated responses, isolated two student accounts and rejected a non-student support subject.
 - Capture: The selected student Pulse screenshot passed the production-build capture against synthetic transport. Reviewed the course, academic term and source citation.
+
+### DEC-20261228-011 - Keep read-only academic commands out of mutation refresh
+
+- Decision: Use a single read-only operation check to suppress the academic refresh event and command readback for publication detail, answer-key and feedback reads, and class-code lookup.
+- Downstream effects: The selected record still arrives through the existing authorized transport. Version-matched publications still hydrate the current snapshot. Confirmed mutations, cross-tab refresh notices and the explicit refresh control retain their behavior. No change to UI or persisted academic data.
+- Verification: The native transport fixture checks four reads emit no refresh and that class join, grading and workspace saves still emit invalidation. The delivered assessment browser regression passed across desktop and mobile. It counted zero broad academic GETs on a successful key read and confirmed that saving a grade still refreshes the results.

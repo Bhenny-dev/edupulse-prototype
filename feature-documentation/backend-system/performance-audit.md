@@ -306,3 +306,7 @@ The enrollment, student email and publication course indexes already serve relev
 ### Pulse student course-list intent
 
 Simple enrolled-course questions reuse the joined assignment labels through one database read after authorizing the effective account. The reply includes course and block counts, reports up to 12 labels and links back to the student Home. The regression checks that no broad academic retrieval accompanies this intent. The verified Admin path uses the same student projection through the existing support dispatcher. Mixed academic questions and detailed authorized passages retain their established retrieval.
+
+### Read-only academic commands
+
+The browser previously treated any successful academic POST as a write. Reading a selected publication, answer key, feedback or a class code could therefore trigger an extra broad academic GET. The client now distinguishes these read operations before publishing an invalidation while retaining versioned publication hydration. A native transport test checks unchanged mutation notifications. The delivered-assessment browser regression counts GETs before and after a key read and confirms that a grade still refreshes the displayed results.

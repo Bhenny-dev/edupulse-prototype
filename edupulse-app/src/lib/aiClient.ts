@@ -12,6 +12,12 @@ export class ApiRequestError extends Error {
   constructor(message: string, public status: number, public code?: string) { super(message) }
 }
 
+type AcademicCommandIntent = { operation?: string; action?: string }
+const academicReadOperations = new Set(['read-publication', 'instructor-assessment-key', 'feedback'])
+export function isReadOnlyAcademicCommand(command: AcademicCommandIntent | null | undefined) {
+  return academicReadOperations.has(command?.operation || '') || (command?.operation === 'class-join' && command.action === 'lookup')
+}
+
 type RequestOptions = { timeoutMs?: number; keepalive?: boolean; raw?: Blob; headers?: Record<string, string>; query?: Record<string, string> }
 // Generation is bounded by the server's own budget (110 s hosted, up to 10 minutes in the local app),
 // so the browser waits for the server's answer or its timeout error instead of giving up first.
@@ -34,7 +40,12 @@ export async function aiRequest<T>(action: string, method = 'GET', body?: unknow
   if (typeof window !== 'undefined' && requestToken === accessToken && ['chat', 'courseware', 'operator'].includes(action) && ((!data.pending && response.ok) || ['MODEL_NOT_AVAILABLE', 'MODEL_INCOMPATIBLE', 'PROVIDER_AUTH', 'PROVIDER_CREDITS', 'PROVIDER_QUOTA', 'PROVIDER_PLAN_REQUIRED', 'PROVIDER_WORKSPACE_REQUIRED', 'EMPTY_RESPONSE'].includes(data.error?.code))) window.dispatchEvent(new Event('edupulse-ai-change'))
   if (version !== sessionVersion) throw new ApiRequestError('The account view changed. The previous response was discarded.', 409, 'SESSION_CHANGED')
   if (!response.ok) throw new ApiRequestError(data.error?.message || `Request failed (${response.status}).`, response.status, data.error?.code)
-  if (typeof window !== 'undefined' && requestToken === accessToken && ((action === 'workspace' && method === 'PUT') || (action === 'academic' && method === 'POST'))) window.dispatchEvent(new CustomEvent('edupulse-records-change', { detail: { action, operation: (body as { operation?: string })?.operation } }))
+  const command = body as AcademicCommandIntent | null | undefined
+  const workspaceWrite = action === 'workspace' && method === 'PUT'
+  const academicWrite = action === 'academic' && method === 'POST' && !isReadOnlyAcademicCommand(command)
+  if (typeof window !== 'undefined' && requestToken === accessToken && (workspaceWrite || academicWrite)) {
+    window.dispatchEvent(new CustomEvent('edupulse-records-change', { detail: { action, operation: command?.operation } }))
+  }
   if (typeof window !== 'undefined' && requestToken === accessToken && ['chat', 'courseware'].includes(action) && Array.isArray(data.agentReport)) {
     // Agent reports contain only names, outcomes and timing. Never forward prompts,
     // answers, source excerpts or credentials to the settings dashboard.
