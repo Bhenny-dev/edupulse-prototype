@@ -579,7 +579,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Egress: The wording and limits of the answers stay the same. Pulse receives no more than before.
 - Authorization: The function runs as the caller under row-level security. The support gateway runs it as the selected account.
 - Compatibility: The migration is additive.
-- Verification: `account-summary.test.ts` compares the summary with the previous calculation for each staff role and question type. `pulse-context.test.ts` covers the wording and refused reads.
+- Verification: `account-summary.test.ts` compares the summary with the previous calculation for each staff role and question type. `pulse-context.test.ts` covers the wording and refused reads. `system-lookup.test.ts` answers the summary request in its synthetic database and checks that workspace passages still answer without a provider.
 - Affected files: `edupulse-app/supabase/migrations/20261228160000_account_summary.sql`, `edupulse-app/server/domains/accountContext.ts`
 
 ### DEC-20261228-018 - Keep class, offering and assignment in the existing records
