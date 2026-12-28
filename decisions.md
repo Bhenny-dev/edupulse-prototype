@@ -706,11 +706,23 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261229-002 - Finish the core flow in stages with a real AI provider (G28)
 
 - Date: 2026-12-29
-- Status: Accepted
+- Status: Accepted. DEC-20261229-003 replaces its provider and model.
 - Scope: Goal G28 in `feature-documentation/CORE-FLOW-WORKSPACE.md`: the flow from the Dean to the Instructor, the Student and monitoring, saved AI keys, changes to AI content, and chat commands
 - Decision: Build 30 tasks in this order: true instructions and trackers, one real AI result, saved keys, the seven steps, changes to AI content, then the chat. A stage starts only after the owner confirms the one before it on the live site. The owner's five answers are settled. The generation check shows "Generation verified" for the Gemini key. Gemini 3.5 Flash-Lite writes drafts, and 50 questions stay the default. Every account uses its own key. The final run uses a real Second Semester 2026-2027 class. An assessment covers only its own topic. An account may save several keys per provider with one in use, and a failing key never moves to another key or model by itself. Claude is used only with a Claude Console API key, never through a Claude subscription.
 - Reason: Every recorded AI test used synthetic answers, so nobody has completed the flow with a real key, and the later stages depend on real drafts. Anthropic does not let third-party apps send requests through plan logins.
 - Egress: None now. During G28, generation still goes only to the provider that the signed-in account connected.
 - Compatibility: This entry changes documentation only. ADR-004 still forbids a shared key. T28.6 will amend it for several keys per provider and holds the goal's only migration.
 - Verification: The plan was checked against the code at `5016abe2` by reading. Every flow step has a task or an existing test, and every task has a proving command. `npm run docs:check` and `npm run check:decision-log` pass. No build, migration, deployment or AI request was run.
+- Affected files: `feature-documentation/CORE-FLOW-WORKSPACE.md`
+
+### DEC-20261229-003 - Use Claude instead of Gemini for goal G28
+
+- Date: 2026-12-29
+- Status: Accepted
+- Scope: The AI provider of goal G28 in `feature-documentation/CORE-FLOW-WORKSPACE.md`
+- Decision: G28 is built and proven with an API key from Claude Console, through the Claude connection that the application already has. This replaces two of the five answers in DEC-20261229-002: the Gemini key and Gemini 3.5 Flash-Lite. The other three answers, the build order and the gates stay. The owner has not named a Claude model, so a new key starts on the newest Sonnet, now Claude Sonnet 5.6, by the application's existing rule. The owner can choose another model in Settings. The key will have no expiry date, as the owner asked. Clearer Gemini messages move to the later list, and Gemini and the other providers keep working as they do today.
+- Reason: The owner asked for Claude instead of Gemini. Every Claude request spends credit, so the Generate dialog will show an estimated cost before a run starts.
+- Egress: None now. During G28, syllabus text, references and generated questions go to Anthropic under the signed-in account's own key.
+- Compatibility: This entry changes documentation only. ADR-004, the saved connections and `AI_CONNECTION_SECRET` are unchanged. A Claude subscription login is still never used.
+- Verification: The code for Claude requests, errors and waiting was read at `dc9a7dbd`. Prices, limits and error codes were checked on Anthropic's pages on 29 December 2026. An offline measurement with a made-up key showed that Claude's present model list fits the saved connection record. `npm run docs:check` and `npm run check:decision-log` pass. No build, migration, deployment or AI request was run.
 - Affected files: `feature-documentation/CORE-FLOW-WORKSPACE.md`

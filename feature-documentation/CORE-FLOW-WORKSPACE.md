@@ -327,6 +327,7 @@ typing dates; an instructor can still save other dates for a block.
 
 ## Log
 
+- 2026-12-29: G28 now uses Claude instead of Gemini, as the owner asked (`DEC-20261229-003`). T28.2 to T28.5, the key examples and the cost section changed. The order, the gates and the owner's other answers stay. Nothing was built and no AI request was made.
 - 2026-12-29: Goal G28 added as **Draft** after the owner approved its plan (`DEC-20261229-002`). Its 30 tasks lead to a complete run of the core flow on the live site with a real AI key. Planning only read code and documents; nothing was built, migrated or deployed.
 - 2026-12-28: T9.9, T9.10 and T10.5 reached **Complete**. Commit `a92ab338` is Ready on production with its migration applied. The live instructor pages show **Generate drafts** on Stream and in Drafting, and finished weeks are read-only. Generation with a real provider was not run on production.
 - 2026-12-22: T9.8 and T27.3 reached **Tested** after `npm run verify`, the complete 976-case browser gate (962 passed, 14 skipped) and six current retained-source snapshots passed. The 11 changed images were opened and their hashes recorded. Commit `bf5fe664` is pushed and its sole migration was applied from a clean worktree. T27.6's later production deployment and Ready verification are recorded below.
@@ -821,16 +822,16 @@ The five-iteration, six-phase audit plan and SYS evidence are tracked in [the se
 
 ## 29 December 2026 - Make the core flow work end to end with a real AI provider (G28)
 
-For the builder session, which sees only this repository and this plan. Checked against `main` at `5016abe2` on 29 December 2026. File paths are inside `edupulse-app/` unless they start with `feature-documentation/` or name a root file.
+For the builder session, which sees only this repository and this plan. Checked against `main` at `5016abe2` on 29 December 2026. File paths are inside `edupulse-app/` unless they start with `feature-documentation/` or name a root file. The provider changed from Gemini to Claude later the same day (`DEC-20261229-003`).
 
 | Task | Work | Acceptance and evidence | Stage |
 | --- | --- | --- | --- |
 | T28.1 | Correct the project instructions and the tracker | New sessions start from true instructions, and released rows say Ready. | Draft |
-| T28.2 | Gemini requests that fail clearly | Each failure names its cause and what to do next. | Draft |
-| T28.3 | Flash-Lite for new Gemini keys, and the model named before you generate | The Generate dialog names the model and links to its limits. | Draft |
+| T28.2 | Claude requests that fail clearly | Each failure names its cause and what to do next. | Draft |
+| T28.3 | The model and its cost named before you generate | The Generate dialog names the model and an estimated cost. | Draft |
 | T28.4 | Prove a full draft on this computer with a real key | `npm run ai:prove` prints PASS with a real provider. | Draft |
 | T28.5 | Gate 1: one topic, live | One real material and one real assessment reopen with their sources. | Draft |
-| T28.6 | Store several keys per provider | Two Gemini keys of one account both stay, with one in use. | Draft |
+| T28.6 | Store several keys per provider | Two Claude keys of one account both stay, with one in use. | Draft |
 | T28.7 | The server remembers, labels and switches keys | A failing key is named and stays in use. Nothing switches by itself. | Draft |
 | T28.8 | Saved keys in Settings | Each key shows its label, account, last use and last problem. | Draft |
 | T28.9 | Switch keys in one click, and name the key in errors | The chat and the Generate dialog switch keys. Gate 2 follows. | Draft |
@@ -900,7 +901,7 @@ The owner's request listed 12 findings: (1) no hosted key is proven to work; (2)
 
 Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 commands were not run again. Four need a correction:
 
-- **1, partly out of date.** The live generation check now says "Generation verified", so the key and model answer. A full draft is still unproven.
+- **1, partly out of date.** The live generation check says "Generation verified" for the saved Gemini key. No Claude key is connected yet, and a full draft is unproven with any key.
 - **8, corrected.** Uploading in the class does not read references at that moment, but generation still reads linked references itself. A printed book stays a listing without text.
 - **10, closed.** Migration `20261229100000` is applied and recorded in `feature-documentation/backend-system/vercel.md`. The Dean's Home was opened live and 30 reads returned 200.
 - **11, updated.** T9.9, T9.10 and T10.5 now say Complete, although they are live.
@@ -908,9 +909,9 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 #### What the scan missed
 
 1. **Five-answer limit.** The server accepts 3 to 5 answers (`submit`, `respond`) and 3 to 5 marks (`grade`) at `server/domains/academic.ts:114,119,120`. `server/http.ts:262` also refuses an answer sheet over 5,000 bytes. The database has no such limit.
-2. **Key records can grow too large to save.** Since `09b9ff06` the model list is stored inside the encrypted key, which is limited to 6,000 characters. A list of about 20 Gemini models, or OpenRouter's full list, no longer fits, and connecting fails with "Saved AI connections could not be loaded".
+2. **Key records can grow too large to save.** Since `09b9ff06` the model list is stored inside the encrypted key, which is limited to 6,000 characters. A list of about 20 Gemini models, or OpenRouter's full list, no longer fits, and connecting fails with "Saved AI connections could not be loaded". Claude's present list of about 16 models fits, at about 5,200 characters, with room for two more.
 3. **One unreadable key hides all saved keys** (`decodeProviders` in `server/providerStore.ts`).
-4. **Gemini failures look alike.** A reply cut off by the token limit or blocked by Google's filter is not recognised. A used-up day is treated like a busy minute, so drafting waits for nothing.
+4. **Claude answers can be cut off, and its failures look alike.** Current Claude models think before they answer, and the thinking uses the same limit as the answer, but `server/providers.ts:69-80` assumes that they do not think. A declined request is not recognised. A monthly spend limit looks like a busy minute or a wrong model, and an overloaded minute stops the run. Gemini has similar gaps, which are now on the later list.
 5. **Practice from a reading or a finished quiz has no explanations and no source.** Only custom practice has them (`server/domains/practice.ts`).
 6. **Workspace space.** One topic with three contents and 50 questions takes about 102 kB, so one instructor's 3 MB workspace holds about 28 topics. A saved syllabus file can use up to 1 MB of that. One course fits; two full courses at 50 questions do not.
 7. **Switch View keeps references under the Admin's account.** The instructor does not see those copies later, and the Admin does not see the instructor's.
@@ -922,13 +923,13 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 
 | Question | Recommended | The owner's answer | What it settles |
 |---|---|---|---|
-| What does the optional generation check show for the Gemini key? | Report it before stage 1 | **Generation verified** | Key and model access work. Stage 1 proves a full draft. |
-| Which Gemini model writes drafts? | 3.5 Flash-Lite | **3.5 Flash-Lite** | T28.3. The 50-question default stays (R-I7). |
+| Which provider writes drafts? | Gemini, with the saved key | **Claude** (changed later the same day) | T28.2 to T28.5 use an API key from Claude Console. The saved Gemini key, which showed "Generation verified", keeps working as it does today. |
+| Which Claude model writes drafts? | The newest Sonnet, now Sonnet 5.6 | Not named yet | A new Claude key already starts on the newest Sonnet (`server/modelLifecycle.ts:63`). The owner can choose another model in Settings without a code change; section 5 compares the costs. The 50-question default stays (R-I7). |
 | May the Admin share one key with a daily limit? | No, one key each | **No, one key each** | ADR-004 stays. A shared key goes to the later list. |
 | Which class for the final run? | A Second Semester class | **A real 2nd Semester class** | Real students see what is delivered, so section 6 ends with a clean-up. |
 | Does an assessment cover earlier topics? | Its own topic only | **Its own topic only** | T10.1 closes with no further work. |
 
-**Claude.** EduPulse never uses a Claude subscription, because Anthropic does not let third-party apps route requests through plan logins. The alternative to Gemini is a Claude Console API key, which Settings already accepts and Anthropic bills separately.
+**Claude.** EduPulse uses an API key from Claude Console, which Settings already accepts and Anthropic bills separately. It never uses a Claude subscription login, because Anthropic does not let third-party apps route requests through plan logins. Max, Ultra and Team plans do include monthly API credits that can pay for such a key (section 5).
 
 ### 3. Tasks in build order
 
@@ -943,7 +944,7 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 4. When a role check or a data read changes, test the ordinary role and the verified Admin in Switch View.
 5. T28.6 holds the only migration in this goal. No task adds a page.
 6. Tests use synthetic data. No key, real name, class list or syllabus goes into a file, log or screenshot. Do not touch the courses of the two instructors listed under "Seeded data and exclusions" in `CORE-FLOW-WORKSPACE.md`.
-7. Every task also stops for the cases in the owner's build prompt: a real key is needed, paid credits would be spent, the pending migration list holds anything else, or the same check fails three times for the same cause. "Stop and ask" below lists only extra cases.
+7. Every task also stops for the cases in the owner's build prompt: a real key is needed, paid credits would be spent, the pending migration list holds anything else, or the same check fails three times for the same cause. Every Claude request spends credit, so name the expected cost from section 5 when you ask. One yes covers only the runs you named. "Stop and ask" below lists only extra cases.
 8. **A stage gate is a release plus the owner's check.** Run `npm run verify`, then `$env:VERCEL='1'; npm test; Remove-Item Env:VERCEL`, then `npm run test:browser`. Push. Apply the reviewed migration, if the stage has one, from a clean worktree after comparing the dry-run list. Run `npm run deploy:production -- --check`, then `npm run deploy:production`. Verify Ready, open one page per role signed in, then ask the owner to do the gate's clicks.
 
 #### Stage 0. True instructions
@@ -969,78 +970,87 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 
 #### Stage 1. One real result
 
-##### T28.2 Gemini requests that fail clearly
+##### T28.2 Claude requests that fail clearly
 
-- **You see:** a Gemini draft no longer ends half-written or with a vague message. The message says whether the key, the model, a busy minute, the daily limit or Google's filter stopped it, and what to do.
-- **Change:** new `server/gemini.ts` with `geminiRequest({apiKey, model, system, prompt, json, visible, signal})`, called from the Gemini branch of `invokeModel` (`server/providers.ts:122-139`) with plain `fetch`. Move `geminiResponseError` into it and remove the `@langchain/google-genai` dependency.
-  - Request: `POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`, key in the `x-goog-api-key` header, `systemInstruction`, one user `contents` entry, `redirect: 'error'`.
-  - The next settings go in `generationConfig`. `maxOutputTokens` = visible budget + 4,096, because Gemini counts its thinking in the same limit. `responseMimeType: 'application/json'` for JSON requests.
-  - `thinkingConfig.thinkingLevel`: `low` for `gemini-3.8-flash`; `minimal` for `gemini-3.6-flash` and `gemini-3.5-flash-lite`; left out for every other model. If Google answers 400 and names "thinking", send once more without it.
-  - `temperature: 0.1` only for model names that do not start with `gemini-3`. Skip reply parts marked `thought: true`.
+- **You see:** a Claude draft no longer ends half-written or with a vague message. The message says whether the key, the credit, a spend limit, a busy minute or Claude itself stopped it, and what to do.
+- **Change:** the Claude branch of `invokeModel` (`server/providers.ts:69-118`) and `server/anthropic.ts`. Keep the existing `fetch`; no new dependency.
+  - `max_tokens` = visible budget + 4,096, because Claude's thinking counts in the same limit. Correct the two comments that say otherwise (`server/providers.ts:69-71`, `server/reasoning.ts:1-4`).
+  - Add `output_config: {effort: 'low'}`. Anthropic advises `low` for requests that used to run without thinking, and a live drafting request has only 98 seconds. If Claude answers 400 and names `effort` or `output_config`, which some older models do, send once more without it.
+  - Keep sending no `temperature`, `top_p`, `top_k` or `thinking`, and no started answer, as today. Current models refuse sampling settings and started answers.
+  - Check `stop_reason` before the text, and keep joining only the `text` parts.
+  - `anthropicRequestError` also receives the error's `type`, its `details.error_code` and the `retry-after` header. Both callers pass them: `modelResponseError` (`server/providers.ts:197`) and `discoverModels` (`server/connections.ts:160-163`).
 
-| Google's answer | Code (status) | Message |
+| Claude's answer | Code (status) | Message |
 |---|---|---|
-| `finishReason` `MAX_TOKENS` | `INCOMPLETE_RESPONSE` (502) | the existing text |
-| `SAFETY`, `RECITATION`, `BLOCKLIST`, `PROHIBITED_CONTENT`, `SPII`, or a prompt `blockReason` | new `RESPONSE_BLOCKED` (502) | "Google's filter blocked this answer. Nothing was applied. Try again, or reword the topic or instruction." |
-| no candidate, or no text | `EMPTY_RESPONSE` (502) | the existing text |
-| 429 whose `quotaId` contains `PerDay` | new `PROVIDER_DAILY_LIMIT` (429) | "Today's requests for `<model>` are used up for this Google project. They return at `<time>` Philippine time. Saved drafts are kept. Wait, use another saved key, or choose another model." |
-| 429 with `limit: 0` | `MODEL_NOT_AVAILABLE` (400) | "This Google project has no allowance for `<model>`. Choose another model, for example Gemini 3.5 Flash-Lite, or check billing in Google AI Studio." |
-| any other 429 | `PROVIDER_QUOTA` (429) with `retryAfterSeconds` from `RetryInfo` (5 to 60, default 30) | the existing text |
-| invalid key, 401, 402, 403, 404, 413, other 4xx, 5xx | as today | the existing text |
+| `stop_reason` `max_tokens` | `INCOMPLETE_RESPONSE` (502) | the existing text |
+| `stop_reason` `refusal` | new `RESPONSE_BLOCKED` (502) | "Claude declined this request. Nothing was applied. Reword the topic or instruction, or choose another model." |
+| no text | `EMPTY_RESPONSE` (502) | the existing text |
+| 429 with `enforced_spend_limit_reached`, or 400 whose message starts "You have reached your specified" | `PROVIDER_CREDITS` (402) | "Your Claude account has reached its spend limit. Saved drafts are kept. Raise the limit in Claude Console, wait until it resets, or use another key." |
+| any other 429 | `PROVIDER_QUOTA` (429) with `retryAfterSeconds` from `retry-after`, else 30 | "Claude temporarily rate-limited this request. Wait at least N seconds before retrying. Your saved connection is retained." |
+| 529, or 503 with `overloaded_error` | `PROVIDER_UNAVAILABLE` (503) with `retryAfterSeconds` from `retry-after`, else 30 | "Claude is temporarily overloaded. Wait a moment, then try again. Your saved connection is retained." |
+| workspace, low credit, 401, 402, 403, 404, 413, other 4xx and 5xx | as today | the existing text |
 
-  - `<time>` is the next midnight in `America/Los_Angeles`, shown in `Asia/Manila` (4:00 PM in winter, 3:00 PM in summer).
-  - `patiently` in `src/utils/topicGeneration.ts` waits only for `RATE_LIMIT`, `REQUEST_IN_PROGRESS` and `PROVIDER_QUOTA`. Every other 429 stops the run at once.
-  - `RESPONSE_BLOCKED` joins `contentFailure` and the writer's one compact retry in `src/lib/rag/courseware.ts`. `PROVIDER_DAILY_LIMIT` joins `src/lib/aiProviderRecovery.js`. `PROVIDER_DAILY_LIMIT` and `PROVIDER_KEY_LIMIT` join the `edupulse-ai-change` list in `src/lib/aiClient.ts`.
+  - `patiently` (`src/utils/topicGeneration.ts:51`) waits only for `RATE_LIMIT`, `REQUEST_IN_PROGRESS`, `PROVIDER_QUOTA`, and a `PROVIDER_UNAVAILABLE` that carries `retryAfterSeconds`. It no longer waits for used-up credit, which some providers also report as 429.
+  - `RESPONSE_BLOCKED` joins `contentFailure`, so a declined topic does not stop the others, and `src/lib/aiProviderRecovery.js`. It stays out of the writer's compact retry (`src/lib/rag/courseware.ts:433`), because the same request would most likely be declined again.
+  - `PROVIDER_KEY_LIMIT` joins the `edupulse-ai-change` list in `src/lib/aiClient.ts:40`.
   - `server/http.ts:440`: `PROVIDER_QUOTA` no longer clears the verified state, because a limit says nothing about the key.
-  - Use the real button names, "Synchronize model list" and "Optional generation check", in `server/providers.ts:203,205,225,228`, the NVIDIA message, `server/domains/providerOAuth.ts:42`, `server/systemLookup.ts:75` and `PulseModelPicker.jsx`.
-- **Test first:** new `tests/gemini.test.ts` with a mocked `fetch` covers every row of the table, the resend without thinking, skipped thought parts and the token budget. `topic-generation` gains: a daily limit and used-up credits stop at once; a busy minute waits.
-- **Prove:** unit `gemini`, `providers`, `connections`, `topic-generation`, `provider-status`, `providerOAuth`, `openai-quota`; browser `provider-connection`.
-- **Docs:** Manual 08, `backend-system/integrations.md`.
+  - Use the real button names, "Synchronize model list" and "Optional generation check", in `server/anthropic.ts:5`, `server/providers.ts:203,205,225,228`, the NVIDIA message, `server/domains/providerOAuth.ts:42`, `server/systemLookup.ts:75` and `PulseModelPicker.jsx`.
+- **Test first:** new `tests/anthropic.test.ts` with a mocked `fetch` covers every row of the table, the token budget, `effort` and the resend without it, skipped thinking parts, and that no sampling setting is sent. `topic-generation` gains: used-up credit and a spend limit stop at once; a busy or overloaded minute waits; a declined topic does not stop the next one.
+- **Prove:** unit `anthropic`, `providers`, `connections`, `targeted-outline`, `topic-generation`, `provider-status`, `providerOAuth`, `openai-quota`; browser `provider-connection`.
+- **Docs:** Manual 08 and 17, `backend-system/integrations.md`.
 - **Needs:** T28.1.
 
-##### T28.3 Flash-Lite for new Gemini keys, and the model named before you generate
+##### T28.3 The model and its cost named before you generate
 
-- **You see:** a new Gemini key starts on 3.5 Flash-Lite. The Generate dialog says which model it will use and links to your limits. A key you already saved keeps its model until you change it.
-- **Change:** in `preferredModel` (`server/modelLifecycle.ts:61`) put `gemini-3.5-flash-lite` before `gemini-3.8-flash`; same default in `server/config.ts:8`.
-  - In the `GenerateDrafts.jsx` footer, replace "to your connected AI provider" with the model name from `useAI()`. For Gemini add the link "Today's limits in Google AI Studio" (`https://aistudio.google.com/rate-limit`, new tab).
-  - Above 200 estimated requests (retries can double a run) add: "This can use up most of a free day. If the daily limit is reached, finished drafts stay saved and the same button continues later."
-- **Test first:** `model-lifecycle` (new key picks Flash-Lite, saved key unchanged); `generate-drafts` (model name, link, large-run note).
-- **Prove:** unit `model-lifecycle`, `connections`; browser `generate-drafts`.
+- **You see:** the Generate dialog says which model it will use and about what it will cost, such as "using at least 8 requests to Claude Sonnet 5.6, about $0.52". A new Claude key starts on the newest Sonnet, and a saved key keeps its model until you change it.
+- **Change:** new pure `src/utils/generationCost.ts` with the names and list prices of Claude Haiku 5.5, Sonnet 5.6 and Opus 5.6, the date they were checked, and `estimateCost(model, requests)` from the tokens per request in section 5. It returns nothing for any other model.
+  - In the `GenerateDrafts.jsx` footer, replace "to your connected AI provider" with the model's name, from `health.model` of `useAI()`. When there is an estimate, show it with "This is an estimate at Anthropic's list prices. Retries add to it." and the link "Your real costs in Claude Console" (`https://platform.claude.com/spending/cost`, new tab).
+  - Above 200 requests add: "This is a long run. If it stops, finished drafts stay saved and the same button continues later."
+  - Keep the prices out of the saved key record, which has a size limit until T28.6.
+  - `ProviderConnection.jsx:28`: the key link becomes `https://platform.claude.com/keys/api-keys`.
+  - Leave `preferredModel` (`server/modelLifecycle.ts:63`) as it is. It already picks the newest Sonnet.
+- **Test first:** new `generation-cost` (the three models, and none for another model); `model-lifecycle` (a list with Sonnet 4.6, 5.5 and 5.6 gives `claude-sonnet-5-6`, and a saved key keeps its model); `generate-drafts` (model name, estimate, link, long-run note, and no estimate for another provider).
+- **Prove:** unit `generation-cost`, `model-lifecycle`, `connections`; browser `generate-drafts`.
 - **Docs:** Manual 08 and 44; scene `instructor-course`.
 - **Needs:** T28.2.
 
 ##### T28.4 Prove a full draft on this computer with a real key
 
-- **You see:** `npm run ai:prove` prints PASS with the provider, model, number of requests and source counts, or the exact step that failed.
+- **You see:** `npm run ai:prove` prints PASS with the provider, model, number of requests, tokens, estimated cost, slowest request and source counts, or the exact step that failed.
 - **Change:** new `scripts/lib/prove-generation.ts` (the logic), `scripts/prove-generation.ts` (the command) and the script `"ai:prove": "node --env-file-if-exists=.env.local --import tsx scripts/prove-generation.ts"`.
-  - It uses a fresh `.data/ai-proof-<timestamp>` folder and the real API code, following the pattern in `tests/harness-delivery.test.ts`: requests to `/api/ai` go to `handleRequest`, all others go to the network.
+  - It uses a fresh `.data/ai-proof-<timestamp>` folder and the real API code, following the pattern in `tests/harness-delivery.test.ts`: requests to `/api/ai` go to `handleRequest`, all others go to the network. It reads `usage` from Claude's replies to count tokens, and sets `AI_TIMEOUT_MS=110000` so that the live time limit applies.
   - It saves a synthetic course TEST101 with one topic of two contents, attaches a synthetic text reference of about 6,000 characters, runs `draftTasks` and `draftTopics` with 10 questions, then reads the workspace again.
   - PASS needs: two saved drafts with status `draft`; at least half of the material's sections with a passage from the reference; every question with a passage found in the saved material; provider and model recorded.
   - It never prints the key or a raw reply. Exit codes: 0 pass, 1 failed step with its error code, 2 no key.
+  - Put the measured tokens per request into `src/utils/generationCost.ts` and section 5. If the app's own checks refuse drafts written at `low` effort, compare `medium` and keep the better one.
 - **Test first:** new `tests/prove-generation.test.ts` runs the same function with a stand-in provider: a good one passes, one that returns a question without a quotation fails.
-- **Prove:** unit `prove-generation`; then `npm run ai:prove`.
+- **Prove:** unit `prove-generation`, `generation-cost`; then `npm run ai:prove`.
 - **Docs:** `backend-system/integrations.md`.
 - **Needs:** T28.2, T28.3.
-- **Stop and ask:** when `.env.local` has no key. The owner adds `GEMINI_API_KEY=` and `GEMINI_MODEL=gemini-3.5-flash-lite` themselves. If Gemini fails three times for the same cause, report the cause. Ask before trying a Claude Console key (`AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`), because it spends credit.
+- **Stop and ask:** before the first paid run (3 requests, about $0.20 on Sonnet 5.6), and when `edupulse-app/.env.local` has no Claude key (exit code 2). It needs these three lines: `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY=` with the key, and `ANTHROPIC_MODEL=claude-sonnet-5-6`. Use a key for one workspace, such as Default, because this file has no place for a workspace ID. If Claude fails three times for the same cause, report the cause.
+  - With those lines, `npm run dev` and `npm run ai:smoke` also spend credit when they generate. Unit tests, browser tests and captures do not use the key.
 
 ##### T28.5 Gate 1: one topic, live
 
 - **You see:** one real material and one real assessment, reopened with their sources.
 - **Do:** release stage 1 (no migration). Then the owner does this in Switch View as the instructor of a Second Semester class that is not one of the two excluded instructors:
-  1. Settings, AI & Knowledge, Advanced settings and diagnostics: choose Gemini 3.5 Flash-Lite, then Optional generation check.
+  1. Settings, AI & Knowledge: set "AI provider" to "Claude API" and paste the key under "Provider API key". "Default model" should read Claude Sonnet 5.6. Then open "Advanced settings and diagnostics" and press "Optional generation check".
   2. Home: choose "Next · 2nd Semester · AY 2026–2027" and open the class. Upload the approved syllabus if it has none.
   3. Drafting, Syllabus sources: "Search and read sources". At least one entry must say "Retained". For a printed book use "Attach readable copy".
-  4. "Generate drafts": one week, 10 questions.
+  4. "Generate drafts": one week, 10 questions. A topic with 3 contents takes 4 requests, about $0.26 on Sonnet 5.6.
   5. Open both drafts and press "Source passage" on a section and on a question. Reload the page and open them again.
 - **If it stops, the message says why:**
 
 | Message | Cause | Next step |
 |---|---|---|
-| "Google rejected this API key" | Key | Replace the key |
-| "no allowance for" or "unavailable for this project" | Model access | Choose Flash-Lite |
+| "The provider rejected this key or model permission" | Key | Replace the key |
+| "Choose your Claude workspace" | The key covers several workspaces | Choose the workspace, or use a key for one workspace |
+| "no available credits" | Credit | Add credit in Claude Console, Billing |
+| "reached its spend limit" | Spend limit | Raise the limit in Claude Console, or wait until it resets |
 | "Waiting N seconds for the provider" | Busy minute | Nothing; it continues |
-| "Today's requests … are used up" | Daily limit | Wait for the shown time, or use another key |
-| "Google could not accept this request" | Our request | Builder: run `npm run ai:prove` and fix `server/gemini.ts` |
+| "Claude declined this request" | Claude's own safety check | Reword the topic or instruction, then try again |
+| "The provider could not accept this request" | Our request | Builder: run `npm run ai:prove` and fix the Claude branch of `server/providers.ts` |
+| "Saved AI connections could not be loaded" | Claude's model list has outgrown the saved record | Builder: do T28.6 first, as the one exception to rule 1, then repeat gate 1 |
 | "reached its output limit" or "Not finished" | Size or model | Try again once; if it repeats, the builder fixes it here |
 | "Needs a reference" | No readable reference | Attach a readable copy, then try again |
 
@@ -1072,7 +1082,7 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
   - Every function keeps `SECURITY INVOKER`, `search_path=''`, the existing account lock, and execute rights for `authenticated` only.
   - The live application keeps working with this table and these function names, so migrate first, then deploy.
   - `server/database.ts` gives the local table `ep_provider_connections` the same shape with statements that can run at every open. In `server/providerStore.ts`, `decodeProviders` marks one damaged row `unreadable` instead of failing the whole list.
-- **Test first:** `provider-migration`: two Gemini keys of one account both stay, only one is in use, a 40,000-character record saves, a second run changes nothing, an old row keeps its key, another account sees nothing. `provider-store`: one damaged row does not hide the others.
+- **Test first:** `provider-migration`: two Claude keys of one account both stay, only one is in use, a 40,000-character record saves, a second run changes nothing, an old row keeps its key, another account sees nothing. `provider-store`: one damaged row does not hide the others.
 - **Prove:** unit `provider-migration`, `provider-store`, `provider-health`, `provider-retirement-migration`, `provider-status`; `npm run typecheck`.
 - **Docs:** `backend-system/supabase.md`; amend ADR-004 (several keys per provider, same encryption and ownership rules).
 - **Needs:** gate 1.
@@ -1087,7 +1097,7 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 | `GET providers` | Each entry of `connections[]` gains `id`, `label`, `accountName`, `method`, `keyHint`, `connectedAt`, `lastSuccessAt`, `lastError`, `unreadable`. `keyHint` is the last four characters, worked out on the server; the key itself never leaves it. |
 | `POST {operation:'use', connectionId}` | Puts that key in use. No provider request when its saved model list is present. |
 | `POST {operation:'describe', connectionId, label, accountName}` | Renames it. |
-| `POST {provider, apiKey, label?, accountName?}` | Checks the key as today, adds it and puts it in use. The same key again updates the saved one. Default label: the provider's name and the first number not in use, such as "Gemini key 2". |
+| `POST {provider, apiKey, label?, accountName?}` | Checks the key as today, adds it and puts it in use. The same key again updates the saved one. Default label: the provider's name and the first number not in use, such as "Claude key 2". |
 | `POST {provider, connectionId, apiKey}` | Replaces the secret. Id, label and history stay. If the new key is refused, the old one stays. |
 | `POST {provider, connectionId, model}` | Changes the model. No provider request when the model is in the saved list. |
 | `POST {provider}` or `{provider, model}` (older tabs) | Uses that provider's key in use, else its most recently used one. |
@@ -1096,11 +1106,11 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
   - `createConnection` keeps the saved `id` unless a new key is being added. Today it makes a new id every time.
   - The label, account name, method, last success and last error are written with a plain update of the owner's own row. The existing grants and row-level security already allow it, so `edupulse_save_provider` keeps its arguments. If that update fails after a key was saved, the key stays and shows its provider and last four characters.
   - New `recordUse(identity, connection, outcome)` replaces rewriting the encrypted record after each request. Success writes `last_success_at`, at most once a minute, and clears `last_error`. A failure whose code starts with `PROVIDER_` or `MODEL_` writes `last_error`. Call it for chat, courseware, operator, practice and the generation check.
-  - The `testedAt` in replies is the later of the sealed value and `last_success_at`. It is empty when a later error exists, unless that error is `PROVIDER_QUOTA`, `PROVIDER_DAILY_LIMIT` or `PROVIDER_UNAVAILABLE`. The guest cookie path is unchanged.
+  - The `testedAt` in replies is the later of the sealed value and `last_success_at`. It is empty when a later error exists, unless that error is `PROVIDER_QUOTA` or `PROVIDER_UNAVAILABLE`. The guest cookie path is unchanged.
   - A failing key stays in use. The error names its label, and nothing switches to another key or model.
   - `server/systemLookup.ts` answers for the key in use and names it. `server/domains/providerOAuth.ts` saves with `method: 'sign-in'`.
-- **Errors:** `KEY_NOT_FOUND` (404, database code `P0002`) "This saved key is no longer available. Refresh the list." `KEY_LIMIT` (409, database code `22023`) "You already saved 10 keys for this provider. Disconnect one first." `KEY_UNREADABLE` (409), with the key's label: "The saved key “Gemini key 2” can no longer be read. Replace it or use another saved key."
-- **Test first:** `provider-store`: add two Gemini keys, switch, sign out and in; both remain and the chosen one is in use; a refused replacement keeps the old key; a failing key stays in use with its last error; a disconnected key does not return from an old cookie or a request that was still running.
+- **Errors:** `KEY_NOT_FOUND` (404, database code `P0002`) "This saved key is no longer available. Refresh the list." `KEY_LIMIT` (409, database code `22023`) "You already saved 10 keys for this provider. Disconnect one first." `KEY_UNREADABLE` (409), with the key's label: "The saved key “Claude key 2” can no longer be read. Replace it or use another saved key."
+- **Test first:** `provider-store`: add two Claude keys, switch, sign out and in; both remain and the chosen one is in use; a refused replacement keeps the old key; a failing key stays in use with its last error; a disconnected key does not return from an old cookie or a request that was still running.
 - **Prove:** unit `provider-store`, `connections`, `provider-status`, `providerOAuth`, `openai-quota`, `openrouter-free`, `ai`.
 - **Docs:** `backend-system/integrations.md`, ADR-004.
 - **Needs:** T28.6.
@@ -1111,10 +1121,10 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 - **Change:** new `src/components/ai/SavedKeys.jsx` at the top of `ProviderConnection.jsx`. The key in use comes first, then the others by provider and label.
   - Row actions: button "Use this key"; menu "Rename", "Change model", "Replace key", "Check now" (the existing generation check, for the key in use), "Disconnect".
   - "Add a key" holds the provider, the key, "Name this key" (filled in with the default label), "Account it belongs to (optional)" and "Connect". Pasting no longer connects by itself, and choosing a provider no longer switches to it.
-  - The account is typed by the user, because Google does not tell EduPulse which account a key belongs to. Below the field: "Keys of the same Google project share one daily limit."
-  - Older rows show "Connected before key history was added". Without a label they show the provider and the last four characters, such as "Gemini •••• 1a2b".
-  - Disconnect asks first, with the key's label: "Disconnect “Gemini key 2”? EduPulse deletes this saved key. Your drafts stay." Afterwards no other key takes over; the list says "No key in use. Choose a saved key."
-- **Test first:** `provider-connection`: add two labelled Gemini keys, switch, rename, disconnect the one in use, reload.
+  - The account is typed by the user, because the provider does not tell EduPulse which account a key belongs to. For Claude, show below the field: "Keys of one Claude Console organization share its credit and limits."
+  - Older rows show "Connected before key history was added". Without a label they show the provider and the last four characters, such as "Claude •••• 1a2b".
+  - Disconnect asks first, with the key's label: "Disconnect “Claude key 2”? EduPulse deletes this saved key. Your drafts stay." Afterwards no other key takes over; the list says "No key in use. Choose a saved key."
+- **Test first:** `provider-connection`: add two labelled Claude keys, switch, rename, disconnect the one in use, reload.
 - **Prove:** browser `provider-connection`, on desktop and phone.
 - **Docs:** Manual 08 and 19; scene `provider-connection` with synthetic keys only.
 - **Needs:** T28.7.
@@ -1123,12 +1133,12 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 
 - **You see:** the model button in the chat lists your saved keys. One click switches. When a key fails, the chat and the Generate dialog name it and offer "Switch key" and "AI settings".
 - **Change:** move the list out of `PulseModelPicker.jsx` into a new `src/components/ai/SavedKeyMenu.jsx` and use it in the picker, the chat's error line (`Pulse.jsx:713`) and `GenerateDrafts.jsx`. `AIContext` gains `keyLabel`. A switch sends `{operation:'use'}`. "Try again" then continues with what is still missing.
-- **Test first:** `pulse-sessions` (switch from the chat); `generate-drafts` (a daily limit names the key; switching and "Try again" finishes the run).
+- **Test first:** `pulse-sessions` (switch from the chat); `generate-drafts` (a spend limit names the key; switching and "Try again" finishes the run).
 - **Prove:** browser `pulse-sessions`, `generate-drafts`, `provider-connection`.
 - **Docs:** Manual 08 and 17; scenes `provider-connection`, `instructor-course`.
 - **Needs:** T28.7, T28.8.
 
-**Gate 2.** Release with the T28.6 migration. The owner adds a second Gemini key with a name and account, switches between the two in Settings and in the chat, signs out and in, and finds both keys with the same one in use.
+**Gate 2.** Release with the T28.6 migration. The owner adds a second Claude key with a name and account, switches between the two in Settings and in the chat, signs out and in, and finds both keys with the same one in use. Both keys may come from one Claude Console account.
 
 #### Stage 3. The seven steps, role by role
 
@@ -1472,6 +1482,8 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 3. Change the due date of a delivered item without a draft revision.
 4. Mark assessments for review by themselves when their material changes.
 5. A shared Admin key with a daily limit per person (ADR-004 forbids it today).
+6. Clearer Gemini failures: its daily limit, Google's filter, and thinking that uses the answer's limit. The design is task T28.2 of this file at commit `dc9a7dbd`.
+7. Let one of Claude's fallback models answer a request that the chosen model declined. G28 leaves this off, because no model changes by itself.
 
 ### 4. Open documented tasks
 
@@ -1479,7 +1491,7 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 |---|---|---|---|
 | SYS-032 | Live provider check, blocked since 7 December | Now | Stage 1 (T28.4, T28.5); closed in T28.30 |
 | T9.1, T9.2 | Grounded generation; say what has no source | Now | Live, but proven only with synthetic answers: T28.5. Report and add references: T28.13, T28.14 |
-| T9.7 | Retry a cut-off reply | Now | Its last evaluation, with a retired local model, finished 3 of 6 weeks. Gemini cut-offs: T28.2; real proof: T28.5 |
+| T9.7 | Retry a cut-off reply | Now | Its last evaluation, with a retired local model, finished 3 of 6 weeks. Claude cut-offs: T28.2; real proof: T28.5 |
 | T9.5, T9.9, T10.2, T10.4, T10.5, T27.4, T27.5 | Passages, Generate drafts, 50-question sets, full reading, lineage | Now | Real provider proof only: T28.5 and gate 3 |
 | T10.1 | Which topics an assessment covers | Closed | The owner's answer: its own topic only (T28.1) |
 | T7.7 | Dean and Program Coordinator workspace | Now | Stage 3, T28.11: loading tools on Home |
@@ -1519,13 +1531,25 @@ One request writes one content item; one request writes 10 questions. These are 
 | IT 209: 15 weeks, 46 contents | 61 | 76 | 121 |
 | IT 102: 17 weeks, 50 contents | 67 | 84 | 135 |
 
-- **Limits.** Google counts requests per project, not per key, and shows the real numbers only at [aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit). Google publishes no fixed free-tier numbers. Two outside guides ([imisofts](https://imisofts.com/blog/gemini-api-free-tier-limits/), [aifreeapi](https://www.aifreeapi.com/en/posts/gemini-api-rate-limits-per-tier)) report 500 a day for 3.5 Flash-Lite and 20 a day for 3.8 Flash. At those numbers, a day covers a whole course on Flash-Lite, or about two topics on 3.8 Flash.
-- **Reset.** The daily count returns at 4:00 PM Philippine time (3:00 PM during US daylight time).
-- **Defaults that fit:** 3.5 Flash-Lite, 50 questions, one week at a time.
+Estimated cost at [Anthropic's list prices](https://platform.claude.com/docs/en/about-claude/pricing), checked on 29 December 2026:
+
+| | Haiku 5.5 | Sonnet 5.6 | Opus 5.6 |
+|---|---|---|---|
+| Price per million tokens, in / out | $0.10 / $0.50 | $2 / $10 | $4 / $20 |
+| `npm run ai:prove` (3 requests) | $0.01 | $0.20 | $0.39 |
+| Gate 1 (4 requests) | $0.01 | $0.26 | $0.52 |
+| One topic with 3 contents and 50 questions (8 requests) | $0.03 | $0.52 | $1.04 |
+| IT 102 with 50 questions a week (135 requests) | $0.44 | $8.78 | $17.55 |
+| All of G28, repeats included (about 100 requests) | $0.33 | $6.50 | $13.00 |
+
+- **Estimate.** The table assumes 6,250 tokens in and 5,250 out per request. Nothing was measured yet; T28.4 measures it.
+- **Credit.** A new Claude Console account has no free credit, and the smallest purchase is $5. Max, Ultra and Team plans include monthly API credits that can pay for the key instead ([how to claim them](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers)).
+- **Limits.** Claude has no daily request limit. The Start tier allows 4,000 requests a minute and $500 a month, and a new account may begin lower ([limits](https://platform.claude.com/docs/en/api/rate-limits)). The account's own numbers are at [platform.claude.com/spending/rate-limits](https://platform.claude.com/spending/rate-limits). All keys of one Console organization share them.
+- **Time.** The live site stops a drafting request after 98 seconds, so a model that thinks longer has less room.
+- **Defaults that fit:** Claude Sonnet 5.6, 50 questions, one week at a time.
 - **Other requests:** a practice set takes 1 or 2, a rewrite 1 or 2, removing or moving an item none. Writing an item again costs the same as writing it.
-- **If the key is billed.** This estimate, not a measurement, assumes 50,000 tokens in and 42,000 out per topic at [Google's prices](https://ai.google.dev/gemini-api/docs/pricing) for January 2027: about $0.12 per topic on 3.5 Flash-Lite and $0.40 on 3.8 Flash. A 17-week course is then about $2 or $7.
 - **Space.** One topic with 50 questions takes about 102 kB, so one instructor's workspace holds about 28 topics.
-- **Privacy.** On the free tier, Google may use what is sent to improve its products. Keep student records out of files attached to the chat.
+- **Privacy.** By default, Anthropic does not train its models on what is sent through the API ([policy](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training)). Still keep student records out of files attached to the chat.
 
 ### 6. Final script
 
@@ -1536,7 +1560,7 @@ This script is for the owner. Use the live site. Do the steps in order. Students
 | # | Do | You should see |
 |---|---|---|
 | 1 | Pick the sign-ins. Dean steps: your Admin account with "Switch view", Dean. Instructor steps: the instructor's own sign-in. If you use Switch View for the instructor, use it for all of part B, because references stay with the account that read them. Student steps: a real student sign-in you control, because attempts in Switch View do not count. | |
-| 2 | In each of those accounts: Settings, AI & Knowledge, "Add a key". Enter the key, a name and its account, then "Connect". | The key under "Saved keys" with "In use" and Gemini 3.5 Flash-Lite |
+| 2 | In each of those accounts: Settings, AI & Knowledge, "Add a key". Enter the key, a name and its account, then "Connect". | The key under "Saved keys" with "In use" and Claude Sonnet 5.6 |
 
 **A. Dean or Program Coordinator: load**
 
@@ -1555,7 +1579,7 @@ This script is for the owner. Use the live site. Do the steps in order. Students
 | 8 | Home, same term | A card for each loaded block; nobody created it by hand |
 | 9 | Open the class, "Upload approved syllabus", choose the file, check the outline, tick the approval, "Use syllabus for course" | "Approved syllabus saved. …", then how many references can be read and which cannot |
 | 10 | "Open references". For a book: "Attach readable copy". If nothing is listed: "Add a reference". | "Retained" and the date |
-| 11 | Drafting, "Generate drafts": one open week, 50 questions | The model's name and the number of requests, then "Working…", the question count, and "Draft saved" for the material and the assessment |
+| 11 | Drafting, "Generate drafts": one open week, 50 questions | The model's name, the number of requests and the estimated cost, then "Working…", the question count, and "Draft saved" for the material and the assessment |
 | 12 | "Open teaching material", then "Source passage" on two sections | The title, page and highlighted passage. "Open original at passage" shows the file |
 | 13 | "Open assessment", then "Source passage" on two questions | How many of the 50 have a source, the lesson passage, and the reference behind it |
 | 14 | "Change with AI", question 3, "Harder", "Prepare preview", "Save change" | Before and After with their sources, then the changed question |
@@ -1594,7 +1618,7 @@ This script is for the owner. Use the live site. Do the steps in order. Students
 
 | # | Do | You should see |
 |---|---|---|
-| 30 | Settings, "Add a key" for a second Google account, then switch keys in Settings and in the chat | One "In use" at a time, each with its name, account and last use |
+| 30 | Settings, "Add a key" for a second Claude key, then switch keys in Settings and in the chat | One "In use" at a time, each with its name, account and last use |
 | 31 | Sign out and in | Both keys, with the same one in use |
 | 32 | As Admin, open each role with "Switch view". As Student, open an assessment. | Every Home opens. The attempt is marked as a demonstration and is not in the instructor's scores. Private class work stays closed |
 
@@ -1630,4 +1654,4 @@ Checked before approval: every step has a task or a proof, every task has a prov
 
 ### 8. Approval
 
-The owner approved this plan on 29 December 2026 (`DEC-20261229-002`). The planning session saved it here and built nothing. The builder starts at T28.1.
+The owner approved this plan on 29 December 2026 (`DEC-20261229-002`) and chose Claude instead of Gemini later the same day (`DEC-20261229-003`). The planning session saved it here and built nothing. The builder starts at T28.1.
