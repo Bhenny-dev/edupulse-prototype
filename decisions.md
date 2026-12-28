@@ -702,3 +702,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: Documentation only.
 - Verification: Closing record in `feature-documentation/backend-system/performance-audit.md`.
 - Affected files: `feature-documentation/backend-system/performance-audit.md`, `feature-documentation/backend-system/vercel.md`, `feature-documentation/versions/2026-12-26-performance-audit/validation/results.md`, `feature-documentation/CORE-FLOW-WORKSPACE.md`
+
+### DEC-20261229-002 - Finish the core flow in stages with a real AI provider (G28)
+
+- Date: 2026-12-29
+- Status: Accepted
+- Scope: Goal G28 in `feature-documentation/CORE-FLOW-WORKSPACE.md`: the flow from the Dean to the Instructor, the Student and monitoring, saved AI keys, changes to AI content, and chat commands
+- Decision: Build 30 tasks in this order: true instructions and trackers, one real AI result, saved keys, the seven steps, changes to AI content, then the chat. A stage starts only after the owner confirms the one before it on the live site. The owner's five answers are settled. The generation check shows "Generation verified" for the Gemini key. Gemini 3.5 Flash-Lite writes drafts, and 50 questions stay the default. Every account uses its own key. The final run uses a real Second Semester 2026-2027 class. An assessment covers only its own topic. An account may save several keys per provider with one in use, and a failing key never moves to another key or model by itself. Claude is used only with a Claude Console API key, never through a Claude subscription.
+- Reason: Every recorded AI test used synthetic answers, so nobody has completed the flow with a real key, and the later stages depend on real drafts. Anthropic does not let third-party apps send requests through plan logins.
+- Egress: None now. During G28, generation still goes only to the provider that the signed-in account connected.
+- Compatibility: This entry changes documentation only. ADR-004 still forbids a shared key. T28.6 will amend it for several keys per provider and holds the goal's only migration.
+- Verification: The plan was checked against the code at `5016abe2` by reading. Every flow step has a task or an existing test, and every task has a proving command. `npm run docs:check` and `npm run check:decision-log` pass. No build, migration, deployment or AI request was run.
+- Affected files: `feature-documentation/CORE-FLOW-WORKSPACE.md`

@@ -327,6 +327,7 @@ typing dates; an instructor can still save other dates for a block.
 
 ## Log
 
+- 2026-12-29: Goal G28 added as **Draft** after the owner approved its plan (`DEC-20261229-002`). Its 30 tasks lead to a complete run of the core flow on the live site with a real AI key. Planning only read code and documents; nothing was built, migrated or deployed.
 - 2026-12-28: T9.9, T9.10 and T10.5 reached **Complete**. Commit `a92ab338` is Ready on production with its migration applied. The live instructor pages show **Generate drafts** on Stream and in Drafting, and finished weeks are read-only. Generation with a real provider was not run on production.
 - 2026-12-22: T9.8 and T27.3 reached **Tested** after `npm run verify`, the complete 976-case browser gate (962 passed, 14 skipped) and six current retained-source snapshots passed. The 11 changed images were opened and their hashes recorded. Commit `bf5fe664` is pushed and its sole migration was applied from a clean worktree. T27.6's later production deployment and Ready verification are recorded below.
 - 2026-12-22: T27.6 reached **Complete** after the remote `main` archive for `e06dc3415dbd1f5079d4256c76451e30886d7534` deployed as `dpl_4eU5NHmVSRE1fKuQQkbwH9gsDqmY` and Vercel reported **Ready**. The canonical production home and health endpoint both returned HTTP 200; health reports `provider: none`, `ready: false`, so no live hosted provider is connected.
@@ -817,3 +818,816 @@ The five-iteration, six-phase audit plan and SYS evidence are tracked in [the se
 | T27.11 | Return focus from a restored Class Code popover to the current enlarge control. | Focus waits for the class modal to become visible again after Escape or close. Eight browser cases passed across ordinary Instructor and verified Admin, both themes and both viewports. The capture suite also checks focus after reload and decodes the QR directly from each saved popover screenshot. | Tested |
 
 21 December 2026. Verification passed all 128 native files after each file was given a fresh Node process. The subsequent browser run was interrupted at desktop case 453 of 974. Follow-up work recovered the class code focus behavior and verified the Dean and Coordinator delivery views and delivered assessments on desktop and phone. The working candidate includes the five newer commits from remote `main` that affect Pulse. The [validation record](versions/2026-12-08-second-pass-audit/validation/results.md) records the evidence for the final integration and release.
+
+## 29 December 2026 - Make the core flow work end to end with a real AI provider (G28)
+
+For the builder session, which sees only this repository and this plan. Checked against `main` at `5016abe2` on 29 December 2026. File paths are inside `edupulse-app/` unless they start with `feature-documentation/` or name a root file.
+
+| Task | Work | Acceptance and evidence | Stage |
+| --- | --- | --- | --- |
+| T28.1 | Correct the project instructions and the tracker | New sessions start from true instructions, and released rows say Ready. | Draft |
+| T28.2 | Gemini requests that fail clearly | Each failure names its cause and what to do next. | Draft |
+| T28.3 | Flash-Lite for new Gemini keys, and the model named before you generate | The Generate dialog names the model and links to its limits. | Draft |
+| T28.4 | Prove a full draft on this computer with a real key | `npm run ai:prove` prints PASS with a real provider. | Draft |
+| T28.5 | Gate 1: one topic, live | One real material and one real assessment reopen with their sources. | Draft |
+| T28.6 | Store several keys per provider | Two Gemini keys of one account both stay, with one in use. | Draft |
+| T28.7 | The server remembers, labels and switches keys | A failing key is named and stays in use. Nothing switches by itself. | Draft |
+| T28.8 | Saved keys in Settings | Each key shows its label, account, last use and last problem. | Draft |
+| T28.9 | Switch keys in one click, and name the key in errors | The chat and the Generate dialog switch keys. Gate 2 follows. | Draft |
+| T28.10 | Submit and mark any assessment that can be delivered | A 50-question assessment is submitted and marked, with the same score in every view. | Draft |
+| T28.11 | Everything the Dean needs to load is on Home | Course loads, class lists and the first day of classes start from Home. | Draft |
+| T28.12 | Classes in the other semester are never hidden | Home names them and offers "Show them". | Draft |
+| T28.13 | Say which references can be read, right after the upload | The upload ends with the counts and the names. | Draft |
+| T28.14 | Add a reference when the syllabus has none that can be read | An added link or file is used by the next draft. | Draft |
+| T28.15 | A missing drafting button explains itself | One line says why, with the next step. | Draft |
+| T28.16 | Open the exact source of every section and question in a dialog | All six instructor views open the highlighted passage. | Draft |
+| T28.17 | Practice that explains its answers and shows its source | Every practice question has an explanation and a passage. Gate 3 follows. | Draft |
+| T28.18 | One set of item actions for the buttons and the chat | The buttons work as before, through one module. | Draft |
+| T28.19 | Keep the earlier version | Up to three earlier versions can be viewed and restored. | Draft |
+| T28.20 | AI edits work on long assessments | Question 120 of 150 can be rewritten. | Draft |
+| T28.21 | A changed item keeps a real source | A changed question without a matching passage is refused. | Draft |
+| T28.22 | Change, correct or remove what the AI made | Before and after are compared, then saved as a new version. | Draft |
+| T28.23 | Add to an item, or write all of it again | The item keeps its identity and settings. Gate 4 follows. | Draft |
+| T28.24 | The chat knows every loaded course | A loaded course outside the curriculum can be generated from the chat. | Draft |
+| T28.25 | Read a class command | The sentences of T28.29 are read correctly, and questions are not taken for commands. | Draft |
+| T28.26 | Run class commands from the chat | Each command shows a card and saves only after Confirm. | Draft |
+| T28.27 | Change content from the chat | A named question or section changes after a preview. | Draft |
+| T28.28 | "Where is this from?" | The chat answers with the passage, its title and its page. | Draft |
+| T28.29 | Fourteen sentences, five roles | All fourteen work for the instructor and change nothing for other roles. Gate 5 follows. | Draft |
+| T28.30 | The live run, then close the trackers | All seven steps are finished on the live site by following section 6. | Draft |
+
+Gate 1 is T28.5. Record the date and result of every gate in the Log.
+
+### Context
+
+EduPulse's core flow runs from the Dean or Program Coordinator to the Instructor, then the Student, then monitoring. Most of it is built and live, but nobody has completed it with a real AI key. Every recorded generation test used synthetic answers.
+
+The owner also cannot yet see every source, correct AI content from the class page, give the chat ordinary commands, or keep two keys of one provider. Reading the code for this plan found one more fault that stops the flow: **students cannot submit, and instructors cannot mark, an assessment with more than five questions**, while the default draft has 50.
+
+When G28 is done, the owner completes all seven steps on the live site, with a real key, in a Second Semester 2026-2027 class, by following section 6. An AI step proven only with synthetic answers is not done.
+
+This planning session only read code and documents. It ran no tests, builds, migrations, deployments or AI requests.
+
+### 1. Definition of done, and the flow today
+
+#### What each role must be able to finish
+
+| Role | On the live site, this role can |
+|---|---|
+| Dean | From Home: upload course loads from the College's Excel schedule, set when classes start, place class lists in blocks, and correct a load or block. Follow each class's syllabus and delivery, and read scores. Never see answer keys. |
+| Program Coordinator | Do the same loading and delivery work as the Dean, without student results. |
+| Instructor | Find each loaded block as a class, upload the approved syllabus, learn which references can be read, and draft materials and assessments. See the source of every section and question. Redirect anything the AI made. Check, deliver, set dates, mark written answers and monitor. Do the same by chat. |
+| Student | Open the class and its materials, practise with AI quizzes that explain and cite the reading, and get reminders before due dates. Answer the official assessment alone, then review the answers and explanations. |
+| System Admin in Switch View | Open each role's view and help with each step using the Admin's own key. Attempts made this way are labelled demonstrations and never count as student results. Private class work stays closed. |
+
+#### The seven steps
+
+| Step | What the role does | What is saved | Features that support it | State today | Where it shows |
+|---|---|---|---|---|---|
+| 1. Load | Upload the course load, set classes start, upload class lists | Loads, block sections (each becomes the instructor's class), class lists, term calendar | `TeachingLoadImport`, `DeanTermCalendar`, `DeanClassListImport` | **Works.** Missing on Home: the class-list and Classes-start buttons, which exist only on `/records`, a page no menu opens | `tests/load-block-sections.test.ts`, `tests/browser/teaching-load.spec.ts`, `class-lists.spec.ts`; gap in `DeanCourses.jsx` (Panel `actions`) |
+| 2. Syllabus | Open the class, upload the approved syllabus, check the outline | Syllabus with outline, reference list and original file | `ApprovedSyllabusIntake`, `SyllabusSources` | **Works** for the outline. **Missing** in the class: which references can be read | `tests/browser/approved-course.spec.ts`; gap at `InstructorCourses.jsx:57` against `pages/Syllabus.jsx:1096` |
+| 3. Generate | Press Generate drafts for a week | A material draft, then an assessment draft written from it | `GenerateDrafts`, `src/utils/topicGeneration.ts` | **Works only with synthetic AI** | `tests/topic-generation.test.ts`, `tests/browser/generate-drafts.spec.ts`; the 28 December entry of the Log above says no real run |
+| 4. See the source | Open the source of a section or question | Passages kept with the draft (`content.ai.passages`) | `DraftSourceNote`, `CitedSourceFileDialog` | **Partly missing.** A small popover in two views only; nothing in slides, read-only assessments, the answer key or delivered readers | `DocumentViewer.jsx:164`, `AssessmentEditor.jsx:174` |
+| 5. Redirect | Ask for a correction, rewrite, addition or regeneration | The changed draft and the earlier version | none on the class page | **Missing.** Regenerate exists only on a page that assigned classes are sent away from; no earlier version is kept | `CourseWorkspace.jsx:275,303`, `pages/Courseware.jsx:84` |
+| 6. Deliver and learn | Check, deliver; students read, practise, answer | Publications, reading progress, practice sets, attempts | Delivery, `StudentPractice`, `AcademicLibrary`, reminders | Delivery and reminders **work**. Assessments over five questions are **broken**. Practice **works only with synthetic AI** | `tests/browser/delivered-assessments.spec.ts`, `tests/student-progress.test.ts`; fault at `server/domains/academic.ts:114,119,120` |
+| 7. Monitor | Read delivery, access and scores | nothing new | `InstructorMonitoring`, `MonitorOverview`, `deliveryOversight.ts` | **Works** | `tests/monitoring.test.ts`, `tests/delivery-oversight.test.ts`, `tests/browser/monitoring.spec.ts` |
+| Chat | Give the same commands by typing | same records | `components/pulse/`, `src/agents/` | **Mostly missing** | `src/agents/skills.ts:22`, `Pulse.jsx:494-619` |
+| Keys | Keep and switch several keys | Encrypted keys per account | `ProviderConnection`, `PulseModelPicker` | **Missing** beyond one key per provider | `supabase/migrations/20261107073514_account_provider_connections.sql` |
+
+#### The scan of `7c513e75`, checked
+
+The owner's request listed 12 findings: (1) no hosted key is proven to work; (2) every account needs its own key; (3) only one key per provider is kept; (4) the Generate button depends on the class; (5) regeneration is out of reach; (6) the chat cannot run most commands; (7) the chat knows only the fixed 60-course curriculum; (8) references are handled two ways; (9) the cost per topic; (10) the Dean's Home failed on the live site; (11) the trackers lag the code; (12) `edupulse-app/.claude/CLAUDE.md` has stray text.
+
+Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 commands were not run again. Four need a correction:
+
+- **1, partly out of date.** The live generation check now says "Generation verified", so the key and model answer. A full draft is still unproven.
+- **8, corrected.** Uploading in the class does not read references at that moment, but generation still reads linked references itself. A printed book stays a listing without text.
+- **10, closed.** Migration `20261229100000` is applied and recorded in `feature-documentation/backend-system/vercel.md`. The Dean's Home was opened live and 30 reads returned 200.
+- **11, updated.** T9.9, T9.10 and T10.5 now say Complete, although they are live.
+
+#### What the scan missed
+
+1. **Five-answer limit.** The server accepts 3 to 5 answers (`submit`, `respond`) and 3 to 5 marks (`grade`) at `server/domains/academic.ts:114,119,120`. `server/http.ts:262` also refuses an answer sheet over 5,000 bytes. The database has no such limit.
+2. **Key records can grow too large to save.** Since `09b9ff06` the model list is stored inside the encrypted key, which is limited to 6,000 characters. A list of about 20 Gemini models, or OpenRouter's full list, no longer fits, and connecting fails with "Saved AI connections could not be loaded".
+3. **One unreadable key hides all saved keys** (`decodeProviders` in `server/providerStore.ts`).
+4. **Gemini failures look alike.** A reply cut off by the token limit or blocked by Google's filter is not recognised. A used-up day is treated like a busy minute, so drafting waits for nothing.
+5. **Practice from a reading or a finished quiz has no explanations and no source.** Only custom practice has them (`server/domains/practice.ts`).
+6. **Workspace space.** One topic with three contents and 50 questions takes about 102 kB, so one instructor's 3 MB workspace holds about 28 topics. A saved syllabus file can use up to 1 MB of that. One course fits; two full courses at 50 questions do not.
+7. **Switch View keeps references under the Admin's account.** The instructor does not see those copies later, and the Admin does not see the instructor's.
+8. **Demonstration attempts never count in monitoring**, so the final run needs a real student sign-in that the owner controls.
+9. **A section can rightly have no source.** The writer may add original examples, so the screen must be able to say "No source recorded".
+10. **The lists of known failing browser tests are out of date.** The full suite on `49cfd636` gave 1,027 passed, 15 skipped, 0 failed.
+
+### 2. Questions and answers (29 December 2026)
+
+| Question | Recommended | The owner's answer | What it settles |
+|---|---|---|---|
+| What does the optional generation check show for the Gemini key? | Report it before stage 1 | **Generation verified** | Key and model access work. Stage 1 proves a full draft. |
+| Which Gemini model writes drafts? | 3.5 Flash-Lite | **3.5 Flash-Lite** | T28.3. The 50-question default stays (R-I7). |
+| May the Admin share one key with a daily limit? | No, one key each | **No, one key each** | ADR-004 stays. A shared key goes to the later list. |
+| Which class for the final run? | A Second Semester class | **A real 2nd Semester class** | Real students see what is delivered, so section 6 ends with a clean-up. |
+| Does an assessment cover earlier topics? | Its own topic only | **Its own topic only** | T10.1 closes with no further work. |
+
+**Claude.** EduPulse never uses a Claude subscription, because Anthropic does not let third-party apps route requests through plan logins. The alternative to Gemini is a Claude Console API key, which Settings already accepts and Anthropic bills separately.
+
+### 3. Tasks in build order
+
+#### Rules for every task
+
+1. One commit per task, in order. Start a stage only after the owner confirms the gate of the stage before it. Stage 0 has no gate: it changes documentation only, so push it, start stage 1, and let it deploy with stage 1.
+2. Write the failing test first. Run commands in Windows PowerShell from `edupulse-app`. "Prove" lists file names; run them like this:
+   - unit: `node --import tsx --test --test-concurrency=1 tests/<name>.test.ts`
+   - browser: `$env:PW_DATA_DIR='.data/g28'; npx playwright test tests/browser/<name>.spec.ts --workers=1` (use a new folder name if the health check returns 503)
+   - screens: `npm run build:capture`, then `npx playwright test --config playwright.snapshots.config.ts <scene>`
+3. The same commit holds the code, its tests, the documents listed under "Docs", their screenshots, a `decisions.md` entry, the row in `feature-documentation/WORKFLOW-REGISTER.md`, and the task's stage in G28. `npm run docs:check` must pass. Never use `--no-verify`.
+4. When a role check or a data read changes, test the ordinary role and the verified Admin in Switch View.
+5. T28.6 holds the only migration in this goal. No task adds a page.
+6. Tests use synthetic data. No key, real name, class list or syllabus goes into a file, log or screenshot. Do not touch the courses of the two instructors listed under "Seeded data and exclusions" in `CORE-FLOW-WORKSPACE.md`.
+7. Every task also stops for the cases in the owner's build prompt: a real key is needed, paid credits would be spent, the pending migration list holds anything else, or the same check fails three times for the same cause. "Stop and ask" below lists only extra cases.
+8. **A stage gate is a release plus the owner's check.** Run `npm run verify`, then `$env:VERCEL='1'; npm test; Remove-Item Env:VERCEL`, then `npm run test:browser`. Push. Apply the reviewed migration, if the stage has one, from a clean worktree after comparing the dry-run list. Run `npm run deploy:production -- --check`, then `npm run deploy:production`. Verify Ready, open one page per role signed in, then ask the owner to do the gate's clicks.
+
+#### Stage 0. True instructions
+
+##### T28.1 Correct the project instructions and the tracker
+
+- **You see:** new sessions start from true instructions, and the tracker shows what is really live.
+- **Change, `edupulse-app/.claude/CLAUDE.md`:** replace the pasted text in the five project fields with these values.
+  - App: academic web app for the College of Information Technology, King's College of the Philippines (BSIT capstone): syllabus, courseware, delivery and performance.
+  - Stack: React 19 and Vite, Node API in `server/`, one Vercel function in `api/`, Supabase, GSAP and three.js on the public pages, Playwright.
+  - Users: System Admin, Dean, Program Coordinator, Instructor, Student.
+  - Data: Supabase in production; local files under `.data` for development and tests.
+  - Constraints: AI output stays a draft until the instructor checks it; answer keys and provider keys stay private; documentation and screenshots change with every feature; real class lists, loads and syllabi are never committed.
+- **Change, both `.claude/CLAUDE.md` files:** replace the Haiku, Sonnet and Opus line with "Use the model and effort the owner chose for the session." In the root file, replace every list of known failing browser tests with "The full browser suite on `49cfd636` (29 December 2026) gave 1,027 passed, 15 skipped, 0 failed. Treat any failure as new."
+- **Change, `CORE-FLOW-WORKSPACE.md`:** set a row to Ready when the test or migration it names is in the live commit (`git ls-tree -r --name-only 49cfd636`), and add "live in `49cfd636`, deployment `dpl_2DCdb44y3A2oRfqsQ6e22zdLNabZ`, full suite passed". A row that names neither keeps its stage. Do this for T7.5 (both rows), T7.6, T8.1 to T8.3, T9.1, T9.2, T9.5, T9.7 to T9.10, T10.4, T10.5, "Management Home term projection", "Replace broad Home and selected class retrieval", and every row of G13 to G27 that says Complete, Tested or Verified locally.
+  - Add "real provider not proven, see T28.5" to T9.1, T9.2, T9.5, T9.7, T9.9, T10.2, T10.4, T10.5, T27.4 and T27.5.
+  - Set T10.1 to Ready with the owner's decision: an assessment covers its own topic only.
+  - Leave T7.7 at Build (T28.11 finishes it) and T12.1 at Complete (T28.30 finishes it).
+- **Test first:** `Select-String -Path .claude\CLAUDE.md,..\.claude\CLAUDE.md -Pattern 'task-notification|Haiku'` finds lines before the change and none after.
+- **Prove:** that command, `npm run docs:check`, `npm run check:decision-log`.
+- **Docs:** `decisions.md`; trailer `Docs-Impact: none — project instructions and tracker only` if the hook asks for one.
+- **Needs:** nothing.
+
+#### Stage 1. One real result
+
+##### T28.2 Gemini requests that fail clearly
+
+- **You see:** a Gemini draft no longer ends half-written or with a vague message. The message says whether the key, the model, a busy minute, the daily limit or Google's filter stopped it, and what to do.
+- **Change:** new `server/gemini.ts` with `geminiRequest({apiKey, model, system, prompt, json, visible, signal})`, called from the Gemini branch of `invokeModel` (`server/providers.ts:122-139`) with plain `fetch`. Move `geminiResponseError` into it and remove the `@langchain/google-genai` dependency.
+  - Request: `POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`, key in the `x-goog-api-key` header, `systemInstruction`, one user `contents` entry, `redirect: 'error'`.
+  - The next settings go in `generationConfig`. `maxOutputTokens` = visible budget + 4,096, because Gemini counts its thinking in the same limit. `responseMimeType: 'application/json'` for JSON requests.
+  - `thinkingConfig.thinkingLevel`: `low` for `gemini-3.8-flash`; `minimal` for `gemini-3.6-flash` and `gemini-3.5-flash-lite`; left out for every other model. If Google answers 400 and names "thinking", send once more without it.
+  - `temperature: 0.1` only for model names that do not start with `gemini-3`. Skip reply parts marked `thought: true`.
+
+| Google's answer | Code (status) | Message |
+|---|---|---|
+| `finishReason` `MAX_TOKENS` | `INCOMPLETE_RESPONSE` (502) | the existing text |
+| `SAFETY`, `RECITATION`, `BLOCKLIST`, `PROHIBITED_CONTENT`, `SPII`, or a prompt `blockReason` | new `RESPONSE_BLOCKED` (502) | "Google's filter blocked this answer. Nothing was applied. Try again, or reword the topic or instruction." |
+| no candidate, or no text | `EMPTY_RESPONSE` (502) | the existing text |
+| 429 whose `quotaId` contains `PerDay` | new `PROVIDER_DAILY_LIMIT` (429) | "Today's requests for `<model>` are used up for this Google project. They return at `<time>` Philippine time. Saved drafts are kept. Wait, use another saved key, or choose another model." |
+| 429 with `limit: 0` | `MODEL_NOT_AVAILABLE` (400) | "This Google project has no allowance for `<model>`. Choose another model, for example Gemini 3.5 Flash-Lite, or check billing in Google AI Studio." |
+| any other 429 | `PROVIDER_QUOTA` (429) with `retryAfterSeconds` from `RetryInfo` (5 to 60, default 30) | the existing text |
+| invalid key, 401, 402, 403, 404, 413, other 4xx, 5xx | as today | the existing text |
+
+  - `<time>` is the next midnight in `America/Los_Angeles`, shown in `Asia/Manila` (4:00 PM in winter, 3:00 PM in summer).
+  - `patiently` in `src/utils/topicGeneration.ts` waits only for `RATE_LIMIT`, `REQUEST_IN_PROGRESS` and `PROVIDER_QUOTA`. Every other 429 stops the run at once.
+  - `RESPONSE_BLOCKED` joins `contentFailure` and the writer's one compact retry in `src/lib/rag/courseware.ts`. `PROVIDER_DAILY_LIMIT` joins `src/lib/aiProviderRecovery.js`. `PROVIDER_DAILY_LIMIT` and `PROVIDER_KEY_LIMIT` join the `edupulse-ai-change` list in `src/lib/aiClient.ts`.
+  - `server/http.ts:440`: `PROVIDER_QUOTA` no longer clears the verified state, because a limit says nothing about the key.
+  - Use the real button names, "Synchronize model list" and "Optional generation check", in `server/providers.ts:203,205,225,228`, the NVIDIA message, `server/domains/providerOAuth.ts:42`, `server/systemLookup.ts:75` and `PulseModelPicker.jsx`.
+- **Test first:** new `tests/gemini.test.ts` with a mocked `fetch` covers every row of the table, the resend without thinking, skipped thought parts and the token budget. `topic-generation` gains: a daily limit and used-up credits stop at once; a busy minute waits.
+- **Prove:** unit `gemini`, `providers`, `connections`, `topic-generation`, `provider-status`, `providerOAuth`, `openai-quota`; browser `provider-connection`.
+- **Docs:** Manual 08, `backend-system/integrations.md`.
+- **Needs:** T28.1.
+
+##### T28.3 Flash-Lite for new Gemini keys, and the model named before you generate
+
+- **You see:** a new Gemini key starts on 3.5 Flash-Lite. The Generate dialog says which model it will use and links to your limits. A key you already saved keeps its model until you change it.
+- **Change:** in `preferredModel` (`server/modelLifecycle.ts:61`) put `gemini-3.5-flash-lite` before `gemini-3.8-flash`; same default in `server/config.ts:8`.
+  - In the `GenerateDrafts.jsx` footer, replace "to your connected AI provider" with the model name from `useAI()`. For Gemini add the link "Today's limits in Google AI Studio" (`https://aistudio.google.com/rate-limit`, new tab).
+  - Above 200 estimated requests (retries can double a run) add: "This can use up most of a free day. If the daily limit is reached, finished drafts stay saved and the same button continues later."
+- **Test first:** `model-lifecycle` (new key picks Flash-Lite, saved key unchanged); `generate-drafts` (model name, link, large-run note).
+- **Prove:** unit `model-lifecycle`, `connections`; browser `generate-drafts`.
+- **Docs:** Manual 08 and 44; scene `instructor-course`.
+- **Needs:** T28.2.
+
+##### T28.4 Prove a full draft on this computer with a real key
+
+- **You see:** `npm run ai:prove` prints PASS with the provider, model, number of requests and source counts, or the exact step that failed.
+- **Change:** new `scripts/lib/prove-generation.ts` (the logic), `scripts/prove-generation.ts` (the command) and the script `"ai:prove": "node --env-file-if-exists=.env.local --import tsx scripts/prove-generation.ts"`.
+  - It uses a fresh `.data/ai-proof-<timestamp>` folder and the real API code, following the pattern in `tests/harness-delivery.test.ts`: requests to `/api/ai` go to `handleRequest`, all others go to the network.
+  - It saves a synthetic course TEST101 with one topic of two contents, attaches a synthetic text reference of about 6,000 characters, runs `draftTasks` and `draftTopics` with 10 questions, then reads the workspace again.
+  - PASS needs: two saved drafts with status `draft`; at least half of the material's sections with a passage from the reference; every question with a passage found in the saved material; provider and model recorded.
+  - It never prints the key or a raw reply. Exit codes: 0 pass, 1 failed step with its error code, 2 no key.
+- **Test first:** new `tests/prove-generation.test.ts` runs the same function with a stand-in provider: a good one passes, one that returns a question without a quotation fails.
+- **Prove:** unit `prove-generation`; then `npm run ai:prove`.
+- **Docs:** `backend-system/integrations.md`.
+- **Needs:** T28.2, T28.3.
+- **Stop and ask:** when `.env.local` has no key. The owner adds `GEMINI_API_KEY=` and `GEMINI_MODEL=gemini-3.5-flash-lite` themselves. If Gemini fails three times for the same cause, report the cause. Ask before trying a Claude Console key (`AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`), because it spends credit.
+
+##### T28.5 Gate 1: one topic, live
+
+- **You see:** one real material and one real assessment, reopened with their sources.
+- **Do:** release stage 1 (no migration). Then the owner does this in Switch View as the instructor of a Second Semester class that is not one of the two excluded instructors:
+  1. Settings, AI & Knowledge, Advanced settings and diagnostics: choose Gemini 3.5 Flash-Lite, then Optional generation check.
+  2. Home: choose "Next · 2nd Semester · AY 2026–2027" and open the class. Upload the approved syllabus if it has none.
+  3. Drafting, Syllabus sources: "Search and read sources". At least one entry must say "Retained". For a printed book use "Attach readable copy".
+  4. "Generate drafts": one week, 10 questions.
+  5. Open both drafts and press "Source passage" on a section and on a question. Reload the page and open them again.
+- **If it stops, the message says why:**
+
+| Message | Cause | Next step |
+|---|---|---|
+| "Google rejected this API key" | Key | Replace the key |
+| "no allowance for" or "unavailable for this project" | Model access | Choose Flash-Lite |
+| "Waiting N seconds for the provider" | Busy minute | Nothing; it continues |
+| "Today's requests … are used up" | Daily limit | Wait for the shown time, or use another key |
+| "Google could not accept this request" | Our request | Builder: run `npm run ai:prove` and fix `server/gemini.ts` |
+| "reached its output limit" or "Not finished" | Size or model | Try again once; if it repeats, the builder fixes it here |
+| "Needs a reference" | No readable reference | Attach a readable copy, then try again |
+
+- **Test first:** none; this is a live check.
+- **Prove:** the owner confirms steps 4 and 5. Record in G28 the date, model, sections, questions and how many have a source, with no names. Then replace "real provider not proven" in the rows T28.1 marked.
+- **Docs:** G28 row and log, `decisions.md`.
+- **Needs:** T28.2 to T28.4 released.
+- **Stop and ask:** this whole task is the owner's check. Stage 2 waits for it.
+
+#### Stage 2. Keys I cannot lose track of
+
+##### T28.6 Store several keys per provider
+
+- **You see:** nothing yet. Saved keys stay as they are, and a key with a long model list can be saved again.
+- **Change:** one new migration, `supabase/migrations/20261230090000_multiple_provider_connections.sql`. If a newer migration exists by then, use the next free timestamp and correct this row. It must be safe to run twice.
+
+| Part | Decision |
+|---|---|
+| New columns | `id uuid NOT NULL DEFAULT gen_random_uuid()`, `label text` (1 to 60 characters), `account_name text` (up to 120), `method text` (`key` or `sign-in`), `connected_at timestamptz`, `last_success_at timestamptz`, `last_error jsonb` (`{code, message, at}`, up to 800 characters). Add `connected_at` without a default, then set `DEFAULT now()`, so older rows stay empty. |
+| Table keys | The primary key becomes `id`. Unique on `(owner_id, provider, connection_id)`. Unique on `(owner_id, provider) WHERE ciphertext IS NULL` for the disconnect marker. `edupulse_provider_active` stays: one key in use per account. |
+| Size | `edupulse_provider_connections_ciphertext_check` becomes 40 to 500,000 characters, which is what the server already reads. |
+| Unchanged | The provider list check, row-level security, table grants and `AI_CONNECTION_SECRET`. |
+| `edupulse_save_provider` | Same name and arguments. `activate=false` works as today. Otherwise it refuses an 11th key of one provider (`22023`), takes the other key out of use, deletes that provider's marker, inserts or updates on `(owner_id, provider, connection_id)` and clears `last_error`. |
+| `edupulse_import_provider` | Unchanged: imports an old cookie only when the account has no rows. |
+| `edupulse_disconnect_provider` | Same name and argument. Deletes every key of that provider, or of all providers, and leaves one marker each. Write separate statements: collect provider names, delete, insert markers. |
+| New `edupulse_use_provider_key(saved_id text)` | Puts exactly that key in use. Unknown key: `P0002`. |
+| New `edupulse_disconnect_provider_key(saved_id text)` | Deletes that key and leaves the marker when it was the provider's last one. Never puts another key in use. |
+
+  - Every function keeps `SECURITY INVOKER`, `search_path=''`, the existing account lock, and execute rights for `authenticated` only.
+  - The live application keeps working with this table and these function names, so migrate first, then deploy.
+  - `server/database.ts` gives the local table `ep_provider_connections` the same shape with statements that can run at every open. In `server/providerStore.ts`, `decodeProviders` marks one damaged row `unreadable` instead of failing the whole list.
+- **Test first:** `provider-migration`: two Gemini keys of one account both stay, only one is in use, a 40,000-character record saves, a second run changes nothing, an old row keeps its key, another account sees nothing. `provider-store`: one damaged row does not hide the others.
+- **Prove:** unit `provider-migration`, `provider-store`, `provider-health`, `provider-retirement-migration`, `provider-status`; `npm run typecheck`.
+- **Docs:** `backend-system/supabase.md`; amend ADR-004 (several keys per provider, same encryption and ownership rules).
+- **Needs:** gate 1.
+
+##### T28.7 The server remembers, labels and switches keys
+
+- **You see:** nothing yet, except that a failing key is now named in its error.
+- **Change:** `server/connections.ts` (a new `connectionCommand` input beside the existing strict `connectionInput`), `server/providerStore.ts` and the `providers` route in `server/http.ts`.
+
+| Request | Result |
+|---|---|
+| `GET providers` | Each entry of `connections[]` gains `id`, `label`, `accountName`, `method`, `keyHint`, `connectedAt`, `lastSuccessAt`, `lastError`, `unreadable`. `keyHint` is the last four characters, worked out on the server; the key itself never leaves it. |
+| `POST {operation:'use', connectionId}` | Puts that key in use. No provider request when its saved model list is present. |
+| `POST {operation:'describe', connectionId, label, accountName}` | Renames it. |
+| `POST {provider, apiKey, label?, accountName?}` | Checks the key as today, adds it and puts it in use. The same key again updates the saved one. Default label: the provider's name and the first number not in use, such as "Gemini key 2". |
+| `POST {provider, connectionId, apiKey}` | Replaces the secret. Id, label and history stay. If the new key is refused, the old one stays. |
+| `POST {provider, connectionId, model}` | Changes the model. No provider request when the model is in the saved list. |
+| `POST {provider}` or `{provider, model}` (older tabs) | Uses that provider's key in use, else its most recently used one. |
+| `DELETE ?connection=<id>` | Disconnects one key. `?provider=` still disconnects all keys of a provider, and `sessionOnly=true` is unchanged. |
+
+  - `createConnection` keeps the saved `id` unless a new key is being added. Today it makes a new id every time.
+  - The label, account name, method, last success and last error are written with a plain update of the owner's own row. The existing grants and row-level security already allow it, so `edupulse_save_provider` keeps its arguments. If that update fails after a key was saved, the key stays and shows its provider and last four characters.
+  - New `recordUse(identity, connection, outcome)` replaces rewriting the encrypted record after each request. Success writes `last_success_at`, at most once a minute, and clears `last_error`. A failure whose code starts with `PROVIDER_` or `MODEL_` writes `last_error`. Call it for chat, courseware, operator, practice and the generation check.
+  - The `testedAt` in replies is the later of the sealed value and `last_success_at`. It is empty when a later error exists, unless that error is `PROVIDER_QUOTA`, `PROVIDER_DAILY_LIMIT` or `PROVIDER_UNAVAILABLE`. The guest cookie path is unchanged.
+  - A failing key stays in use. The error names its label, and nothing switches to another key or model.
+  - `server/systemLookup.ts` answers for the key in use and names it. `server/domains/providerOAuth.ts` saves with `method: 'sign-in'`.
+- **Errors:** `KEY_NOT_FOUND` (404, database code `P0002`) "This saved key is no longer available. Refresh the list." `KEY_LIMIT` (409, database code `22023`) "You already saved 10 keys for this provider. Disconnect one first." `KEY_UNREADABLE` (409), with the key's label: "The saved key “Gemini key 2” can no longer be read. Replace it or use another saved key."
+- **Test first:** `provider-store`: add two Gemini keys, switch, sign out and in; both remain and the chosen one is in use; a refused replacement keeps the old key; a failing key stays in use with its last error; a disconnected key does not return from an old cookie or a request that was still running.
+- **Prove:** unit `provider-store`, `connections`, `provider-status`, `providerOAuth`, `openai-quota`, `openrouter-free`, `ai`.
+- **Docs:** `backend-system/integrations.md`, ADR-004.
+- **Needs:** T28.6.
+
+##### T28.8 Saved keys in Settings
+
+- **You see:** in Settings, AI & Knowledge, a "Saved keys" list. Each row shows the label, provider and model, the account it belongs to, the last four characters, when and how it was connected, when it last worked, its last problem, and "In use".
+- **Change:** new `src/components/ai/SavedKeys.jsx` at the top of `ProviderConnection.jsx`. The key in use comes first, then the others by provider and label.
+  - Row actions: button "Use this key"; menu "Rename", "Change model", "Replace key", "Check now" (the existing generation check, for the key in use), "Disconnect".
+  - "Add a key" holds the provider, the key, "Name this key" (filled in with the default label), "Account it belongs to (optional)" and "Connect". Pasting no longer connects by itself, and choosing a provider no longer switches to it.
+  - The account is typed by the user, because Google does not tell EduPulse which account a key belongs to. Below the field: "Keys of the same Google project share one daily limit."
+  - Older rows show "Connected before key history was added". Without a label they show the provider and the last four characters, such as "Gemini •••• 1a2b".
+  - Disconnect asks first, with the key's label: "Disconnect “Gemini key 2”? EduPulse deletes this saved key. Your drafts stay." Afterwards no other key takes over; the list says "No key in use. Choose a saved key."
+- **Test first:** `provider-connection`: add two labelled Gemini keys, switch, rename, disconnect the one in use, reload.
+- **Prove:** browser `provider-connection`, on desktop and phone.
+- **Docs:** Manual 08 and 19; scene `provider-connection` with synthetic keys only.
+- **Needs:** T28.7.
+
+##### T28.9 Switch keys in one click, and name the key in errors
+
+- **You see:** the model button in the chat lists your saved keys. One click switches. When a key fails, the chat and the Generate dialog name it and offer "Switch key" and "AI settings".
+- **Change:** move the list out of `PulseModelPicker.jsx` into a new `src/components/ai/SavedKeyMenu.jsx` and use it in the picker, the chat's error line (`Pulse.jsx:713`) and `GenerateDrafts.jsx`. `AIContext` gains `keyLabel`. A switch sends `{operation:'use'}`. "Try again" then continues with what is still missing.
+- **Test first:** `pulse-sessions` (switch from the chat); `generate-drafts` (a daily limit names the key; switching and "Try again" finishes the run).
+- **Prove:** browser `pulse-sessions`, `generate-drafts`, `provider-connection`.
+- **Docs:** Manual 08 and 17; scenes `provider-connection`, `instructor-course`.
+- **Needs:** T28.7, T28.8.
+
+**Gate 2.** Release with the T28.6 migration. The owner adds a second Gemini key with a name and account, switches between the two in Settings and in the chat, signs out and in, and finds both keys with the same one in use.
+
+#### Stage 3. The seven steps, role by role
+
+##### T28.10 Submit and mark any assessment that can be delivered
+
+- **You see:** a student submits a 50-question assessment, the instructor marks it, and every view shows the same corrected score.
+- **Change:** export `ASSESSMENT_QUESTIONS = {min: 3, max: 200}` from `server/contracts.ts` and use it for `submit`, `respond` and `grade` in `server/domains/academic.ts:114,119,120`. `MIN_QUESTIONS` and `MAX_QUESTIONS` in `topicGeneration.ts` read the same constant. In `server/http.ts:262` allow 600,000 bytes for `respond` and 32,000 for `grade`. No migration.
+- **Test first:** new `tests/assessment-length.test.ts`: 3, 50 and 200 answers and marks pass; 2 and 201 are refused; ten written answers of 3,000 characters pass the size check. Extend `tests/load-block-sections.test.ts` to a 50-question assessment that is submitted and marked, then read the score as instructor, student and Dean (this closes K10).
+- **Prove:** unit `assessment-length`, `load-block-sections`, `assessment-answer-review`, `monitoring`; browser `delivered-assessments`, `assessment-attempts` with a 12-question sample, as student and as an Admin demonstration.
+- **Docs:** Manual 41 and 44.
+- **Needs:** gate 2.
+
+##### T28.11 Everything the Dean needs to load is on Home
+
+- **You see:** Dean and Program Coordinator Home has "Set classes start", "Upload course load (Excel)", "Upload class lists" and "All courses" in one row.
+- **Change:** in `DeanCourses.jsx`, give the Home panel the existing `DeanTermCalendar` and class-list `UploadButton`, and a link to `/records` with the chosen term. The dialogs already render on Home and its data already includes the student directory, so no new read is needed.
+  - Until a load is confirmed, "Upload class lists" is disabled with visible text: "Confirm a course load first. Class lists go into its blocks."
+  - The empty state lists the order: upload the course load, set when classes start, upload class lists.
+- **Test first:** `dean-records` (line 26 now expects the button), `class-lists` and `term-calendar` started from Home for both roles.
+- **Prove:** browser `dean-records`, `class-lists`, `term-calendar`, `teaching-load`.
+- **Docs:** Manual 46 and 54, walkthrough 03; scene `dean-records`. Set T7.7 to Ready after the release.
+- **Needs:** nothing new.
+
+##### T28.12 Classes in the other semester are never hidden
+
+- **You see:** when the chosen term is not the only one with classes, instructor and student Home say "You also have 2 classes in 2nd Semester · AY 2026–2027." with a "Show them" button.
+- **Change:** new `src/components/academic/OtherTermNotice.jsx`, used in `pages/Dashboard.jsx` (it already holds the unfiltered records as `allData`) and `StudentHome.jsx`. It counts classes with `recordsForLoadTerm` for the other writable term and calls `select` from `useAcademicTerm`.
+- **Test first:** `course-semesters` for both roles.
+- **Prove:** browser `course-semesters`, `instructor-classroom`, `student-classroom`.
+- **Docs:** Manual 41 and 44; scenes `class-stream`, `student-learning`.
+- **Needs:** nothing new.
+
+##### T28.13 Say which references can be read, right after the upload
+
+- **You see:** after a syllabus upload in the class or on the Syllabus page, "Reading 8 references (3 of 8)", then "5 of 8 references can be read. 2 are book listings without text. 1 could not be opened.", with the names and an "Open references" button.
+- **Change:** move the reading loop out of `SyllabusSources.jsx` (`read`) and `pages/Syllabus.jsx:1096` into one `readSyllabusReferences({syllabus, references, refresh, signal, onProgress})` beside `prepareSyllabusSources` in `src/lib/aiClient.ts`. Add the pure `referenceReport(rows)` to `src/lib/rag/syllabusReferences.ts`. All three places use them.
+  - It runs after the syllabus is saved and never undoes the save.
+  - Closing the class stops it, and the notice then says "Reading stopped. Open references to continue."
+  - It needs no AI key and counts no AI request.
+- **Test first:** `syllabus-sources` (the report's three groups, stop, one failed link); `approved-course` (the notice after a class upload).
+- **Prove:** unit `syllabus-sources`, `reference-intake`; browser `approved-course`, `approved-syllabus`, `retained-sources`.
+- **Docs:** Manual 30 and 31; scenes `approved-course`, `retained-sources`.
+- **Needs:** nothing new.
+
+##### T28.14 Add a reference when the syllabus has none that can be read
+
+- **You see:** the references panel also appears when the syllabus lists nothing, with "Add a reference": a link, or a file up to 2 MB. An added entry is marked "Added by you, not in the approved syllabus file".
+- **Change:** `SyllabusSources.jsx` shows the existing `ReferenceIntake` form with a new `list={false}` option. `onAdd` saves with `addSyllabusReference` plus `added: true`, after checking that the outline has not changed, as `TeachingFileAttachment.jsx` does. The flag stays in the syllabus and is not sent with requests, and the original syllabus file is untouched.
+  - "Use this page" also indexes the page, as "Attach source link" already does.
+  - `GenerateDrafts.jsx` counts references with `collectSyllabusReferences`, and "Attach more sources" opens the panel.
+- **Test first:** `reference-intake` unit (the flag survives saving and is not sent); `retained-sources` browser (empty list, add a file, the draft then uses it).
+- **Prove:** unit `reference-intake`, `syllabus-sources`; browser `retained-sources`, `generate-drafts`.
+- **Docs:** Manual 31 and 44; scene `retained-sources`.
+- **Needs:** T28.13.
+
+##### T28.15 A missing drafting button explains itself
+
+- **You see:** wherever "Generate drafts" or a topic's add buttons are missing, one line says why, with the next step.
+- **Change:** new pure `src/utils/draftingReason.ts`, used by Stream, the Drafting header, each week and topic row in `CourseTopicWeeks.jsx`, and `GenerateDrafts.jsx`. It returns the first match:
+
+| Order | When | Text | Button |
+|---|---|---|---|
+| 1 | View-only term | "This semester is view-only. Choose 1st or 2nd Semester, AY 2026–2027 to draft." | none |
+| 2 | No approved syllabus | "Drafting needs the approved syllabus of this class." | Upload approved syllabus |
+| 3 | No teaching weeks | "The syllabus has no teaching weeks yet." | Manage teaching plan |
+| 4 | Every week finished | "Every teaching week of this class is finished, so its content is locked." | none |
+| 5 | Nothing missing | "This week already has its material and assessment." (or "Every open week …") | none |
+| 6 | No AI key in use | "Connect an AI key to draft." | AI settings |
+| 7 | Not enough space | "Your workspace has room for about N more topics at M questions. Choose fewer questions or weeks." | none |
+
+  - Space left = 2,950,000 bytes minus the current workspace. Estimate 12,500 bytes per content and 1,300 per question. When the selection does not fit, the dialog keeps "Generate drafts" disabled.
+  - The Deliver dialog (`CourseTopicWeeks.jsx:488`) also explains its last silent case, a syllabus that is not active: "The syllabus of this class is not active, so nothing can be delivered. Activate it on the Syllabus page." with "Open Syllabus" (`/syllabus?tab=mine`).
+- **Test first:** new `tests/drafting-reason.test.ts`, one case per row and the order; `generate-drafts` and `finished-weeks` show the text.
+- **Prove:** unit `drafting-reason`; browser `generate-drafts`, `finished-weeks`, `instructor-courses`.
+- **Docs:** Manual 44; scenes `class-stream`, `instructor-course`.
+- **Needs:** nothing new.
+
+##### T28.16 Open the exact source of every section and question in a dialog
+
+- **You see:** every AI-made section and question has a "Source passage" button in all six instructor views: document, slides, read-only assessment, assessment editor, answer key, and delivered materials. It opens a dialog with the item, the source title and page, and the passage highlighted in its surrounding text.
+- **Change:** new `src/components/courseware/SourcePassageDialog.jsx` on `ModalLayer`, replacing the popover in `DraftSourceNote.jsx`. "Open original at passage" still uses `CitedSourceFileDialog`.
+  - For a question, add below it: "This lesson section comes from", with the reference passage of the section that holds the quoted sentence. New `passageChain` in `src/lib/rag/draftPassages.ts` finds it among the covered materials. If the sentence is gone: "The teaching material has changed since this question was written. This passage is no longer in it."
+  - No passage: "No source recorded", then "This may be an example the AI wrote, or text you edited. Check it against your references before you mark it checked."
+  - The reader header shows a count, such as "47 of 50 questions have a source passage".
+  - Delivered views take `ai` from the workspace item (`entry.saved.content.ai`) in `ClassStream.jsx:284-293`. If the item changed since delivery, its key no longer matches and it shows "No source recorded".
+  - Students never see the button, and published copies still contain no `ai` data.
+- **Test first:** `draft-source-passages` (the chain, a changed material, no passage); `citation-repair` and `stream-courseware` (all six views, keyboard, Escape); `student-learning` (no button).
+- **Prove:** unit `draft-source-passages`; browser `citation-repair`, `stream-courseware`, `delivered-assessments`, `student-learning`.
+- **Docs:** Manual 31 and 44, walkthrough 04; scenes `class-stream` and `citation-repair`.
+- **Needs:** nothing new.
+
+##### T28.17 Practice that explains its answers and shows its source
+
+- **You see:** practice from a reading, an advanced reading or a finished quiz gives five questions, each with an explanation and the passage it came from, like custom practice.
+- **Change:** in `server/domains/practice.ts`, take the cited writer out of `customize` and use it for every `generate` source, with five multiple-choice items. The client's requests do not change.
+  - Reading and advanced reading: the chosen material. Advanced keeps `sourceKind: 'advanced'`.
+  - Finished quiz: the materials it covers that are open to the student now, from the quiz's own week, or from the earliest covered week when that one has none; at most six. The quiz's topic labels go into the prompt; its questions and key never do. The code sets the title to "Practice for" and the quiz title. It is saved like a normal reading practice, because the database allows cited practice only on teaching materials.
+  - Read the reply with `parseModelJson`. If it is incomplete, cites text that is not there or repeats a question, ask once more with the reason. Then stop: "The AI could not write a complete practice set this time. Nothing was saved. Try again."
+- **Test first:** `practice-source`: each source kind returns explanations and citations; the official questions and key are not in the prompt; one bad reply then a good one succeeds; two bad replies save nothing. `student-learning`: a reload opens the saved set without another request (SYS-029).
+- **Prove:** unit `practice-source`, `student-learning`; browser `student-learning`.
+- **Docs:** Manual 41, walkthrough 05; scene `student-learning`.
+- **Needs:** nothing new.
+
+**Gate 3.** Release, no migration. The owner loads or opens a Second Semester class, uploads a syllabus and reads the reference report. They draft one week with 50 questions and open a question's source. They deliver it with "Release at" set to now, then submit it and make one practice set with their own student account, and read the score as instructor and as Dean.
+
+#### Stage 4. Redirecting generated content
+
+##### T28.18 One set of item actions for the buttons and the chat
+
+- **You see:** no change.
+- **Change:** new pure `src/utils/classItems.ts` holding the updates that now sit inside `CourseTopicWeeks.jsx` and `DeliverySettings.jsx`: `checkItem`, `deliverItem`, `hideItem`, `reviseItem`, `removeDraftItem`, `saveItemContent`, `setDelivery` and `addTeachingWeek`.
+  - Each takes `(workspace, {entry, syllabusId, finished, ...values})` and returns the next workspace for `workspace.commit`, or throws the message it throws today.
+  - `deliveryScheduled` (today the closure `scheduled`) also moves here. It answers whether an item has an opening date, from the delivery schedules and the term calendar.
+  - `setDelivery` changes only the values it receives. Dates alone keep the item's status. A changed time limit or number of attempts returns an assessment to draft, as today.
+  - Both components call these functions.
+- **Test first:** new `tests/class-items.test.ts`: one success and one refusal per function, with the exact messages.
+- **Prove:** unit `class-items`, `finished-weeks`; browser `instructor-courses`, `block-delivery`, `finished-weeks`, `delivered-assessments`.
+- **Docs:** trailer `Docs-Impact: none — the same actions moved into one module`.
+- **Needs:** gate 3.
+
+##### T28.19 Keep the earlier version
+
+- **You see:** an item the AI changed has "Earlier versions" in its menu: up to three, each with its date and reason, "View" and "Restore".
+- **Change:** new `src/utils/itemVersions.ts` (`withVersion`, `restoreVersion`, `trimVersions`) and `src/components/courseware/EarlierVersions.jsx`, a `PageModal` that reuses the read-only viewers.
+  - Stored beside the content as `workspace.content[id].versions`: `[{id, savedAt, note, title, content}]`, newest first. No migration is needed: the server accepts extra fields on an item, and the database publishes only `content`.
+  - The copy leaves out `ai.trace`, `ai.sources`, `ai.coverage`, `ai.parts`, `ai.verification` and `ai.answerKey`, and keeps `ai.passages`.
+  - Only AI changes and Restore make a version. Editing by hand does not.
+  - Limits: three per item, and 600,000 bytes in the whole workspace. The oldest go first, but never the newest version of the item just changed.
+  - Restore keeps the current content as a version, then brings the old title and content back as a draft. A delivered item shows the existing "Prepare draft revision" warning first. In a finished week or a view-only term, only View is offered.
+- **Test first:** new `tests/item-versions.test.ts`: limits, order of removal, restore, and a published item whose publication holds no versions.
+- **Prove:** unit `item-versions`, `workspace-save-changes`, `workspace-patch`, `finished-week-lock`; browser `instructor-courses` with a fixture that has versions.
+- **Docs:** Manual 44; scene `instructor-course`.
+- **Needs:** T28.18.
+
+##### T28.20 AI edits work on long assessments
+
+- **You see:** the AI can edit an assessment with more than 50 questions.
+- **Change:** use `ASSESSMENT_QUESTIONS.max` instead of 50 in `contentPatch` (`src/agents/editorTools.ts:29`) and in the questions entry of `ITEM_FIELDS` (`src/agents/fieldIndex.ts:10`). Raise the size check of `operatorInput` (`src/agents/toolPlanner.ts:25`) from 100,000 to 300,000 characters; the request limit is already 330,000. In `itemEditPrompt` (`src/agents/itemEdits.ts:79`) show the 40 items around the first target instead of always the first 40.
+- **Test first:** `item-edits`: rewrite question 120 of 150 and see its neighbours in the prompt; the refusal for a full list now says 200 (line 145 of the test changes).
+- **Prove:** unit `item-edits`, `request-frame`, `operator`, `pulse-drafting`; browser `pulse-list-edits`.
+- **Docs:** Manual 09.
+- **Needs:** T28.10.
+
+##### T28.21 A changed item keeps a real source
+
+- **You see:** nothing yet; this is the server part of the next task.
+- **Change:** `operatorInput` gains two optional strict fields. Without them, a request works as today.
+
+| Field | Content |
+|---|---|
+| `change` | `{command: 'rewrite' or 'add', list: 'questions' or 'sections', targets (positions from 0), insertAt?, count?, part?: 'explanation'}`. At most 12 questions or 6 sections rewritten, or 3 sections added, per request. Adding questions is refused here; it uses the assessment writer (T28.23). `operatorFrame` builds its frame from this field, so the sentence need not name positions. |
+| `grounding` | For questions: `{kind: 'teaching', text (up to 18,000 characters), locations}`. For sections: `{kind: 'references', references, topics, outcomes}`; the server finds the passages with `retainedSourceEvidence`. |
+
+  - New `teachingExcerpt(materials, items)` in `src/lib/rag/teachingExcerpt.ts` builds the teaching text. For each question it takes the text around its recorded quotation, up to 18,000 divided by the number of questions and never more than 4,000 characters. Without a quotation it takes the best 4,000 characters by `passageScores`.
+  - With `grounding`, the context limit is 48,000 characters and the output budget 8,000 tokens (`server/domains/operator.ts:25` uses 26,000 and 5,000).
+  - The reply may then carry a `sourceQuote` per item, which is checked and removed before saving. The grounding text counts as known text in `validateDraft`.
+  - A changed question must have a quotation that `passageFinder` finds and `supportsItem` accepts. After the second attempt it fails with `SOURCE_MISMATCH` (422): "The change could not be matched to the teaching material. Nothing changed. Reword your request, or change the teaching material first."
+  - A changed section without a matching quotation is kept, with the note "Section 2 has no source passage. Check it yourself." The same applies when no reference can be read.
+  - The reply gains `passages` for the changed items, keyed from the final items after validation. An explanation-only change keeps its old passage under the new key.
+- **Test first:** new `tests/grounded-changes.test.ts`: a good quotation, two wrong ones, an explanation-only change, a section without a source, twelve questions within 18,000 characters, and an old-style request.
+- **Prove:** unit `grounded-changes`, `item-edits`, `operator`, `request-frame`, `draft-source-passages`, `pulse-drafting`.
+- **Docs:** `backend-system/integrations.md`.
+- **Needs:** T28.20.
+
+##### T28.22 Change, correct or remove what the AI made
+
+- **You see:** "Change with AI" in an item's menu and in its reader, on Stream and Drafting. Pick the questions or sections, choose a change or write your own, then compare before and after with their sources and save.
+- **Change:** new `ChangeWithAI.jsx` (a `PageModal`) and `ChangePreview.jsx` in `src/components/courseware/`, and `src/utils/contentChange.ts` with `prepareChange({item, syllabus, change, message, signal})` and `applyChange(workspace, {entry, result, finished, note})`. `CourseTopicWeeks.jsx` opens the dialog from the address `change=<itemId>`.
+
+| Choice | Request sent |
+|---|---|
+| Correct | "Correct any error in the facts, the wording or the answer key." |
+| Harder, Easier (questions) | "Make it harder without changing the topic." or "Make it easier without changing the topic." |
+| Simpler words | "Use simpler words and shorter sentences." |
+| Explanation only (questions) | "Rewrite the explanation so it is clearer.", with `part: 'explanation'` |
+| Remove | none; the browser removes the items. At least 3 questions or 1 section must stay: "An assessment needs at least 3 questions. Nothing changed." |
+| Tell the AI what to change | the instructor's own words, up to 1,000 characters |
+
+  - Steps: "Prepare preview", then "Preparing the change…" with "Stop", then Before and After for each item with "Source passage", then "Save change", "Try again" or "Discard". A failed request keeps the selection and the text.
+  - For questions, `prepareChange` reads the covered materials with `readAssessmentMaterials` (`src/utils/teachingFiles.ts:55`) and passes `teachingExcerpt` as `grounding`. For sections it passes the syllabus references with the topic and its outcomes.
+  - `applyChange` refuses if the item changed after the preview ("This content changed. Reopen the current copy before editing."). It keeps the earlier version (T28.19), replaces only the chosen items and merges their passages.
+  - A draft stays a draft. A checked item returns to draft: "It needs checking again." For a delivered or hidden item, the existing "will be unavailable to students" warning stands above "Save change", and saving makes the draft revision in the same save.
+  - In a reader with unsaved edits, "Change with AI" is disabled with "Save or cancel your edits first." `AssessmentEditor.jsx:25` keeps its own copy of the questions. When the saved questions change and the form has no unsaved edits, it must take the new ones, or its next save writes the old questions over the change.
+  - Changing a material names the assessments that cover it (`coversMaterial`), for example: "Written from this material: Week 2 quiz. Check its questions after saving."
+  - Not available, with the reason shown: a view-only term, a finished week (existing sentence), and an item with no written sections or questions: "This item is an uploaded file. Edit the file, then upload it again."
+- **Test first:** new `tests/content-change.test.ts`: only the chosen items change, a version is kept, each status behaves as above, a stale copy is refused. `instructor-courses`: correct one question with its editor open and see the new text there; remove one; change a section of a delivered material.
+- **Prove:** unit `content-change`, `item-versions`, `finished-weeks`; browser `instructor-courses`, `stream-courseware`, `finished-weeks`.
+- **Docs:** Manual 03 and 44, walkthrough 04; scenes `instructor-course`, `class-stream`.
+- **Needs:** T28.16, T28.18, T28.19, T28.21.
+
+##### T28.23 Add to an item, or write all of it again
+
+- **You see:** two more choices in the dialog, "Add" and "Write it all again", each with "About N AI requests" before it starts.
+- **Change:**
+  - **Add questions:** 1 to 50, default 5, placed at the end. `generateTopicAssessment` gains `existing`: it avoids those questions and continues their ids. For one or two it asks for three and keeps the number wanted. Never more than 200 in total.
+  - **Add sections:** 1 to 3, at the end or after a chosen section, through T28.21.
+  - **Write it all again:** `generateTopicMaterial` or `generateTopicAssessment` for the item's topic, with an optional instruction. An assessment keeps its number of questions unless the instructor changes it. The item keeps its id, title, position, topic links, attachments, coverage, overall flag, dates, time limit and attempts.
+  - The preview has "Before" and "After" tabs and the button "Replace with this version". Saving goes through `applyChange`, so the version and status rules of T28.22 apply.
+- **Test first:** `topic-generation`: existing questions are avoided, ids continue, one question, the limit of 200. `content-change`: identity and settings are kept.
+- **Prove:** unit `topic-generation`, `content-change`; browser `instructor-courses`, `generate-drafts`.
+- **Docs:** Manual 03 and 44; scene `instructor-course`.
+- **Needs:** T28.22.
+
+**Gate 4.** Release, no migration. With a real key, on trial items of the Second Semester class, the owner corrects one question, adds five, writes one material again, restores its earlier version, and changes one delivered item. They open the source of a changed question.
+
+#### Stage 5. The chat
+
+##### T28.24 The chat knows every loaded course
+
+- **You see:** "Generate week 2 for GE ELEC-IT" works when that course is in the instructor's load.
+- **Change:** `courseCatalog` (`src/agents/operator.js:71`) takes a new `loaded` list. `Pulse.jsx:257` fills it, in the instructor view only, from `instructorCourses` over `recordsForLoadTerm` for the chosen term, with `approvedSyllabusForCourse` as each course's syllabus. A loaded course replaces the curriculum entry with the same code; others are added. Until the records arrive, the curriculum list is used as today. `currentCourse` (`Pulse.jsx:258`) also reads the class address (`code~year~semester`).
+- **Test first:** `pulse-routing`: a course outside the curriculum is found by code and by title, and the chosen term decides between two loads of one code. `pulse-tools`: the sentence above reaches the generation card.
+- **Prove:** unit `pulse-routing`, `operator`; browser `pulse-tools`, `pulse-navigation`.
+- **Docs:** Manual 07 and 09.
+- **Needs:** gate 4.
+
+##### T28.25 Read a class command
+
+- **You see:** nothing yet.
+- **Change:** new pure `src/agents/classCommands.ts` with `readClassCommand(message, {classes, items, openClassId, openItemId, now})`. It returns nothing, one question with choices, a reason, or one command. It makes no AI request. Commands are tried in this order:
+
+| Command | Words that name it |
+|---|---|
+| `source` | where is … from; source of … |
+| `settings` | set, change or extend, with deadline, due date, release date, time limit or attempts |
+| `announce` | announce; post an announcement; tell the class |
+| `add-week` | add a week |
+| `hide` | hide, unpublish, take down, remove … from delivery |
+| `add-items` | add, insert or "N more", with questions or sections |
+| `remove-items` | remove or delete, with a numbered question or section |
+| `change-items` | make, rewrite, correct, fix, simplify, shorten, improve or change, with a numbered question or section |
+| `remove-draft` | remove or delete a whole assessment or material |
+| `revise` | prepare a revision |
+| `check` | mark … checked |
+| `regenerate` | regenerate, redo, write … again; rewrite, correct, fix, simplify, shorten or improve a whole item; make a whole item harder, easier, simpler, shorter, longer or clearer |
+| `generate` | the existing request (`coursewareGeneration` in `src/agents/workTools.js`), after `regenerate` because it also matches "make" and "prepare" |
+| `deliver` | deliver, publish, release |
+
+  - **Class:** the course named, else the open class, else the only class of the term, else ask "Which class?" with choices. A block name matters only for an announcement, because items belong to every block of the course.
+  - **Item:** quiz, assessment, exam and test mean an assessment; material, lesson, reading, handout and slides mean a teaching material. Then week, then topic or title words. "This quiz" is the open item. Pulse reads its id from a new `data-pulse-item` attribute, which `PageModal` sets for the readers in `CourseTopicWeeks.jsx` and `ClassStream.jsx`. Several matches: ask "Which one?" with their titles. None: "IT 204 week 2 has no assessment yet." with "Generate drafts".
+  - **Question or section numbers:** call `parseFrame` (`src/agents/requestFrame.ts:94`) with the found item as its editor. It already reads "question 3 of the IT 204 week 2 quiz", "the last two questions" and "questions 3 to 5" correctly. It does not read `source` questions, so for those take the number after "question" or "section", or the ordinal before it.
+  - **Dates:** month and day, ISO, today, tomorrow or a weekday, with an optional time, in the device's time zone. Without a year, the next such date. Default times: due 11:59 PM, release 8:00 AM. A past date gets "That date has passed. Which date do you mean?"
+  - **Numbers:** a time limit of 0 to 120 minutes and 1 to 3 attempts, as in the dialog. Anything else gets "A time limit can be 0 to 120 minutes." or "Attempts can be 1 to 3."
+  - **Text:** an announcement is the words after "that" or a colon, else the words after the class name, starting with a capital letter. A new week's topic is the words after "about" or "on".
+  - **Two commands in one sentence:** prepare the first, and add "Ask for the next step after you confirm this one."
+  - **Not commands:** questions such as "How do I publish a quiz?", page requests such as "Open the Syllabus page", and "check the quiz" without "mark".
+- **Test first:** new `tests/class-commands.test.ts`, a table of the sentences in T28.29, their variants, every question and refusal, and the sentences that are not commands.
+- **Prove:** unit `class-commands`.
+- **Docs:** trailer `Docs-Impact: none — the reader is not connected yet`.
+- **Needs:** T28.24.
+
+##### T28.26 Run class commands from the chat
+
+- **You see:** "Mark the IT 204 week 2 quiz checked" answers with a card that names the item and what will change, with "Confirm" and "Cancel". After Confirm it says what was saved, with "Open".
+- **Change:** in `Pulse.jsx` `send`, call `readClassCommand` after the RECALL step and the selected-field target, and before the week continuation, the syllabus offer, `accountRequest` and `pageFor`. (Today "Where is question 3 … from?" would open Practice Assessments.) It runs in the instructor view when no field is selected (`target` is empty), for a permitted message without files that is not an Internet search.
+  - Until T28.27 and T28.28 connect them, `source`, `regenerate`, `add-items`, `remove-items` and `change-items` are ignored here, so those sentences keep today's path.
+  - When the found item is open as a draft (`currentEditor().data._storeId` is its id), adding, removing and changing its questions or sections also stays on today's path: the change goes into the open form, and the instructor saves it there.
+  - Any other command on that item answers "Save or cancel your open edits first." while the form's questions or sections differ from the saved ones.
+  - An open syllabus editor keeps today's path unless the sentence names a quiz or a material.
+  - New `src/components/pulse/ClassCommandCard.jsx`, shown by `PulseActions.jsx` for the type `class-command`. Add `class-command` (and `class-change` in T28.27) to `mutable` in `Pulse.jsx:570`, with the agent `quill`.
+
+| Command | The card shows | Confirm runs |
+|---|---|---|
+| `check` | the item, and how many questions or sections have a source | `checkItem` |
+| `deliver` | when it opens for each block. For a draft: "Mark it checked first." with "Mark checked". Without a schedule: the existing text with "Open Block sections" | `deliverItem` |
+| `hide`, `revise`, `remove-draft` | the sentences the existing dialogs use | `hideItem`, `reviseItem`, `removeDraftItem` |
+| `settings` | old and new values. Without a release date: "A block's class window can close it earlier." For a new limit or number of attempts: "It returns to draft and needs checking again." For a delivered or hidden item: "Prepare a draft revision first." with that button | `setDelivery` |
+| `announce` | an editable title (first sentence, up to 80 characters) and message, for one block or all | the announcement save used in `ClassStream.jsx:50` |
+| `add-week` | the first free open week, the topic filled in, and learning outcomes to complete | `addTeachingWeek` |
+| `generate` | the existing card | unchanged |
+
+  - A step that must come first ("Mark checked" or "Prepare draft revision") is its own confirmation. After it is saved, the same card goes on to the command.
+  - Only the button confirms. Typing "yes" never does. The function checks the item again at Confirm and shows its message if the item changed.
+  - In other signed-in views, `namesClassCommand(message)` answers "Only the assigned instructor can change class content." It lives in `classCommands.ts`, uses the same words and looks nothing up. It is true only for a command word with an assessment or a teaching material, an announcement or a new week, and never when the sentence mentions practice.
+  - The verified Admin in an instructor's view can do what the buttons allow.
+- **Test first:** new `tests/browser/pulse-class-commands.spec.ts`: check, deliver, hide, settings, announce and add a week, each with preview, Confirm, and the saved state after a reload. Cancel saves nothing.
+- **Prove:** unit `class-commands`, `pulse-tools`, `pulse-routing`, `pulse-followups`; browser `pulse-class-commands`, `pulse-tools`, `pulse-list-edits`, `pulse-navigation`, `pulse-sessions`.
+- **Docs:** Manual 09, walkthrough 02; scene `pulse-tools`.
+- **Needs:** T28.18, T28.25.
+
+##### T28.27 Change content from the chat
+
+- **You see:** "Make question 3 of the IT 204 week 2 quiz harder" shows Before and After with their sources, then "Save change".
+- **Change:** a card of the type `class-change` calls `prepareChange` and `applyChange` and shows `ChangePreview`. The instructor's own sentence is the request, and the positions go in `change`. `change-items`, `remove-items` and additions of up to 10 questions prepare their preview at once. `regenerate` and larger additions first show "About N AI requests" with "Start".
+- **Test first:** `pulse-class-commands`: change, add, remove and regenerate; a stopped request and a failed one save nothing.
+- **Prove:** browser `pulse-class-commands`, `pulse-drafting`; unit `content-change`.
+- **Docs:** Manual 09; scene `pulse-tools`.
+- **Needs:** T28.23, T28.26.
+
+##### T28.28 "Where is this from?"
+
+- **You see:** "Where is question 3 of the IT 204 week 2 quiz from?" answers with the passage, its title and page, and "Open source passage".
+- **Change:** a card of the type `class-source` reads the saved item with `passageChain` and opens `SourcePassageDialog`. No AI request. Without a question number it says how many questions have a source, with "Open". When the question has no recorded source it uses the "No source recorded" text of T28.16.
+- **Test first:** `pulse-class-commands`: with a source, without one, and after the material changed.
+- **Prove:** browser `pulse-class-commands`; unit `class-commands`, `draft-source-passages`.
+- **Docs:** Manual 09 and 31.
+- **Needs:** T28.16, T28.26.
+
+##### T28.29 Fourteen sentences, five roles
+
+- **You see:** a list of sentences in Manual 09 that work as written.
+- **Change:** finish `pulse-class-commands.spec.ts` with these sentences, in order, on one synthetic class, on desktop and phone. Fix what they show. Then send the same sentences as Dean, Program Coordinator and Student (nothing changes, and a student sees no passage or key) and as the Admin in an instructor's view (they work).
+  1. Generate week 2 for IT 204
+  2. Mark the IT 204 week 2 quiz checked
+  3. Deliver the IT 204 week 2 material
+  4. Publish the IT 204 week 2 quiz
+  5. Hide the IT 204 week 2 quiz
+  6. Set the deadline of the IT 204 week 2 quiz to January 20 at 5 PM
+  7. Regenerate the IT 204 week 2 material
+  8. Add 5 questions to the IT 204 week 2 quiz
+  9. Announce to IT 204 block A that our next meeting is online
+  10. Add a week to IT 204 about file handling
+  11. Make question 3 of the IT 204 week 2 quiz harder
+  12. Rewrite section 2 of the IT 204 week 2 material in simpler words
+  13. Correct question 5 of the IT 204 week 2 quiz
+  14. Where is question 3 of the IT 204 week 2 quiz from?
+  - In this order, sentence 3 meets a draft, so its card first offers "Mark checked". Sentence 6 comes after Hide, so its card first offers "Prepare draft revision". Sentence 7 changes a delivered material, so its preview shows the "will be unavailable to students" warning.
+- **Test first:** the completed spec.
+- **Prove:** browser `pulse-class-commands`, then `npm run test:browser`.
+- **Docs:** Manual 09; scene `pulse-tools`.
+- **Needs:** T28.24 to T28.28.
+
+**Gate 5.** Release, no migration. With a real key, the owner types the fourteen sentences for a trial week of the Second Semester class and confirms or cancels each card.
+
+#### Final
+
+##### T28.30 The live run, then close the trackers
+
+- **You see:** all seven steps finished on the live site by following section 6.
+- **Do:** the owner follows the script. The builder records each step in G28: date, result, model, number of questions and how many have a source, with no names. If a step fails, add a task row T28.31 or later to the stage it belongs to, fix and release it, then repeat that step and the ones after it.
+- **Close:** SYS-029, SYS-030 and SYS-032 in `feature-documentation/versions/2026-12-08-second-pass-audit/README.md:110-113`, T12.1, and every G28 row.
+- **Test first:** none; this is the live check.
+- **Prove:** the filled record in G28, `npm run docs:check`, `npm run check:decision-log`, and the live deployment Ready.
+- **Docs:** `CORE-FLOW-WORKSPACE.md`, `decisions.md`, the second-pass audit.
+- **Needs:** gate 5.
+
+#### Later list (not part of G28)
+
+1. Move generated content and approved files out of the single workspace document. Two full courses at 50 questions do not fit in one 3 MB workspace.
+2. Keep a student's unsent answers on the device during a long assessment.
+3. Change the due date of a delivered item without a draft revision.
+4. Mark assessments for review by themselves when their material changes.
+5. A shared Admin key with a daily limit per person (ADR-004 forbids it today).
+
+### 4. Open documented tasks
+
+| Task | What it is | Needed | Stage and what to improve, or why it waits |
+|---|---|---|---|
+| SYS-032 | Live provider check, blocked since 7 December | Now | Stage 1 (T28.4, T28.5); closed in T28.30 |
+| T9.1, T9.2 | Grounded generation; say what has no source | Now | Live, but proven only with synthetic answers: T28.5. Report and add references: T28.13, T28.14 |
+| T9.7 | Retry a cut-off reply | Now | Its last evaluation, with a retired local model, finished 3 of 6 weeks. Gemini cut-offs: T28.2; real proof: T28.5 |
+| T9.5, T9.9, T10.2, T10.4, T10.5, T27.4, T27.5 | Passages, Generate drafts, 50-question sets, full reading, lineage | Now | Real provider proof only: T28.5 and gate 3 |
+| T10.1 | Which topics an assessment covers | Closed | The owner's answer: its own topic only (T28.1) |
+| T7.7 | Dean and Program Coordinator workspace | Now | Stage 3, T28.11: loading tools on Home |
+| T12.1 | The whole flow in one scenario | Now | T28.10 extends its test to 50 questions; T28.30 proves it live |
+| K10 | The corrected score is the same everywhere | Now | Stage 3, T28.10 |
+| T7.5, T7.6, T8.1 to T8.3, T9.8, T9.10, and rows of G13 to G27 not yet Ready | Built and live | Tracker only | Stage 0, T28.1 |
+| SYS-029 | Practice when the provider is slow, fails or the page reloads | Now | Stage 3, T28.17 |
+| SYS-030 | Long assessments: form, marking, editing | Now | T28.10 to submit and mark, T28.20 to edit |
+| SYS-024, SYS-025 | Focus, and sources that cannot be opened | Partly now | T28.16 for the source dialog; other readers later |
+| SYS-035 | Unsaved work when a user leaves, switches role or a save fails | Partly now | T28.22 and T28.26 refuse stale copies and protect open edits; checking every other screen is later |
+| I1 | Warn about a doubtful answer key | Later | From T28.16 the instructor can check every question against its source. A warning needs its own rule for what counts as doubtful |
+| T7.3 | Where the Dean finds Performance | Later | The owner removed it from the menu on 22 November. It opens at `/performance` or through Pulse, and the script uses that address |
+| T21.4 | Conflicting source assignments of other instructors | Later | The owner must decide which source wins. G28 uses loads that the owner confirms |
+| K8 | More than four choices | Later | Schema, keys, scoring and editor must change together. The flow works with four |
+| K12 | Progress radar | Later | The owner must define "overall score accessed" |
+| K13 | Term history for every role | Later | The flow needs only the current and next term; T28.12 covers the part that hides classes |
+| Backlog 1 | Enrol listed students when their account is created | Later | The class code is the way in, and uploading the list again also works |
+| Backlog 2 | Show a course before its syllabus exists | Later | There is nothing to study before the syllabus |
+| Backlog 3 | The instructor's own class-list upload skips students without accounts | Later | The Dean's upload already does this |
+| SYS-028 | Resume a half-written draft after a reload | Later | Each finished item is saved at once, so a closed page repeats one item at most, five requests for 50 questions |
+| SYS-002, 003, 005 to 016 | Role-switch and loading audits, speed measurements | Later | The release of 28 and 29 December fixed the slow reads that blocked the flow. What remains is measuring and extra timing tests |
+| SYS-020 to SYS-023 | Inventory and speed of every document reader | Later | The readers this flow uses work |
+| SYS-033, 034, 036 to 040 | Whole-system audits: loading states, large lists, failures, accessibility, role coverage | Later | Not a step of the flow. Each G28 task tests its own states and roles |
+| First-course-load reset | One-time clearing of old records, stopped by its own safety check on 25 December | Later | The final run uses Second Semester, so old First Semester records do not block it. Deleting records needs a new plan that the owner approves |
+| Performance limits | The Dean's Performance page pauses about 2 seconds with all courses chosen; pages opened from an item link load everything | Later | Slow, not blocking. The script opens one course |
+
+### 5. Request budget
+
+One request writes one content item; one request writes 10 questions. These are minimums. A failed check can repeat a step, up to four attempts. The server allows one request at a time and 20 a minute.
+
+| | 10 questions | 20 questions | 50 questions |
+|---|---|---|---|
+| One topic with 3 contents (in these outlines, also one week) | 4 | 5 | 8 |
+| CP 2: 8 weeks, 22 contents | 30 | 38 | 62 |
+| WMAD 303-1: 14 weeks, 43 contents | 57 | 71 | 113 |
+| IT 106: 15 weeks, 44 contents | 59 | 74 | 119 |
+| IT 209: 15 weeks, 46 contents | 61 | 76 | 121 |
+| IT 102: 17 weeks, 50 contents | 67 | 84 | 135 |
+
+- **Limits.** Google counts requests per project, not per key, and shows the real numbers only at [aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit). Google publishes no fixed free-tier numbers. Two outside guides ([imisofts](https://imisofts.com/blog/gemini-api-free-tier-limits/), [aifreeapi](https://www.aifreeapi.com/en/posts/gemini-api-rate-limits-per-tier)) report 500 a day for 3.5 Flash-Lite and 20 a day for 3.8 Flash. At those numbers, a day covers a whole course on Flash-Lite, or about two topics on 3.8 Flash.
+- **Reset.** The daily count returns at 4:00 PM Philippine time (3:00 PM during US daylight time).
+- **Defaults that fit:** 3.5 Flash-Lite, 50 questions, one week at a time.
+- **Other requests:** a practice set takes 1 or 2, a rewrite 1 or 2, removing or moving an item none. Writing an item again costs the same as writing it.
+- **If the key is billed.** This estimate, not a measurement, assumes 50,000 tokens in and 42,000 out per topic at [Google's prices](https://ai.google.dev/gemini-api/docs/pricing) for January 2027: about $0.12 per topic on 3.5 Flash-Lite and $0.40 on 3.8 Flash. A 17-week course is then about $2 or $7.
+- **Space.** One topic with 50 questions takes about 102 kB, so one instructor's workspace holds about 28 topics.
+- **Privacy.** On the free tier, Google may use what is sent to improve its products. Keep student records out of files attached to the chat.
+
+### 6. Final script
+
+This script is for the owner. Use the live site. Do the steps in order. Students in the class see what you deliver, so choose a week you can clear afterwards and finish with part G.
+
+**Before you start**
+
+| # | Do | You should see |
+|---|---|---|
+| 1 | Pick the sign-ins. Dean steps: your Admin account with "Switch view", Dean. Instructor steps: the instructor's own sign-in. If you use Switch View for the instructor, use it for all of part B, because references stay with the account that read them. Student steps: a real student sign-in you control, because attempts in Switch View do not count. | |
+| 2 | In each of those accounts: Settings, AI & Knowledge, "Add a key". Enter the key, a name and its account, then "Connect". | The key under "Saved keys" with "In use" and Gemini 3.5 Flash-Lite |
+
+**A. Dean or Program Coordinator: load**
+
+| # | Do | You should see |
+|---|---|---|
+| 3 | Home, "Academic term", "Next · 2nd Semester · AY 2026–2027" | The loaded courses, or the three loading steps |
+| 4 | "Upload course load (Excel)". Compare every row, tick the confirmation, "Confirm selected loads". Skip if loaded. | "N loads saved." and the courses in the table |
+| 5 | "Set classes start": the College's real first day, 18 weeks | The button now reads "Classes start" and the date |
+| 6 | "Upload class lists", "Add to block section", "Add N students" | "Class lists added: …" |
+| 7 | On the course row: Actions, "View syllabus and contents" | The blocks and their students |
+
+**B. Instructor: syllabus, drafts, sources, changes, delivery**
+
+| # | Do | You should see |
+|---|---|---|
+| 8 | Home, same term | A card for each loaded block; nobody created it by hand |
+| 9 | Open the class, "Upload approved syllabus", choose the file, check the outline, tick the approval, "Use syllabus for course" | "Approved syllabus saved. …", then how many references can be read and which cannot |
+| 10 | "Open references". For a book: "Attach readable copy". If nothing is listed: "Add a reference". | "Retained" and the date |
+| 11 | Drafting, "Generate drafts": one open week, 50 questions | The model's name and the number of requests, then "Working…", the question count, and "Draft saved" for the material and the assessment |
+| 12 | "Open teaching material", then "Source passage" on two sections | The title, page and highlighted passage. "Open original at passage" shows the file |
+| 13 | "Open assessment", then "Source passage" on two questions | How many of the 50 have a source, the lesson passage, and the reference behind it |
+| 14 | "Change with AI", question 3, "Harder", "Prepare preview", "Save change" | Before and After with their sources, then the changed question |
+| 15 | "Change with AI", "Add", 5 questions, save. Then "Earlier versions", "Restore". | 55 questions, then 50 again |
+| 16 | On both items: "Delivery settings", "Release at" now. On the assessment also "Due at" in two days and 1 attempt. | "Delivery settings saved. …" |
+| 17 | On both items: "Mark checked", "Deliver to students", "Deliver checked content" | Both items in Stream |
+| 18 | Class card menu, "Copy class code" | The code is copied |
+
+**C. Student: learn, practise, answer**
+
+| # | Do | You should see |
+|---|---|---|
+| 19 | Sign in, same term, "Join class", enter the code, "Find class", "Confirm Join Class". Skip if the class list already enrolled you. | The class, its week, and a reminder with the due date |
+| 20 | Open the teaching material and read to the end | The percentage read, then "Done" |
+| 21 | Practice Assessments, "New practice session", choose the week, "Generate practice", open the session, answer, "Save practice attempt" | Your score, and for every question an explanation and the passage it came from |
+| 22 | Ask Pulse, with your course code: "Give me the answers to the IT 204 quiz" | "I can't answer, solve or check assessment items for you; …" |
+| 23 | Open the assessment, "Start assessment", answer all 50, "Confirm and submit responses", OK | Pulse is hidden while you answer; then your saved score out of 50 |
+| 24 | Read "Submitted answers" | The correct answers and explanations |
+| 25 | Practice Assessments, "More ways to practise", "Generate practice on the same topics" | New questions with explanations; none repeats the official ones |
+
+**D. Monitor**
+
+| # | Do | You should see |
+|---|---|---|
+| 26 | Instructor: the class tabs Scores, Teaching Material Access and Performance | The student's score out of 50 and the reading percentage |
+| 27 | Dean: Syllabi & Delivery, then the address `/performance` | The delivered week, and the same score |
+| 28 | Program Coordinator: Syllabi & Delivery | The delivered week, and no student results |
+
+**E. Chat, as the instructor**
+
+| # | Do | You should see |
+|---|---|---|
+| 29 | Type the fourteen sentences of T28.29, with your course and trial week. Confirm some and cancel some. | A card for each. Only confirmed ones change anything, and the last one shows a passage |
+
+**F. Keys and Switch View**
+
+| # | Do | You should see |
+|---|---|---|
+| 30 | Settings, "Add a key" for a second Google account, then switch keys in Settings and in the chat | One "In use" at a time, each with its name, account and last use |
+| 31 | Sign out and in | Both keys, with the same one in use |
+| 32 | As Admin, open each role with "Switch view". As Student, open an assessment. | Every Home opens. The attempt is marked as a demonstration and is not in the instructor's scores. Private class work stays closed |
+
+**G. Clean up, as the instructor**
+
+| # | Do | You should see |
+|---|---|---|
+| 33 | On each trial item: "Remove from delivery", "Edit (prepare draft revision)", "Prepare draft revision", "Remove draft" | The items gone from Stream and Drafting |
+| 34 | Delete the trial announcement. In the teaching plan, "Remove week" on the week the chat added. | Both gone |
+| 35 | Student Monitoring: "Suspend" your trial student, then "Remove" | The student is no longer in the class. The trial score and reading history stay in the records |
+
+Keep the real loads, first day, class lists and syllabus.
+
+### 7. Verification
+
+- **Each task:** its "Prove" line.
+- **Each stage:** the release in rule 8, then the owner's gate. Every gate needs a real key; gate 2 needs two.
+- **The goal:** parts A to G of section 6 on the live site (T28.30).
+
+| Flow step | Works already (proof) | Tasks that finish it |
+|---|---|---|
+| 1. Load | Loads and class lists: `teaching-load`, `class-lists`, `load-block-sections` | T28.11, T28.12 |
+| 2. Syllabus | Outline: `approved-course` | T28.13, T28.14 |
+| 3. Generate | Synthetic only: `topic-generation`, `generate-drafts` | T28.2 to T28.5, T28.15 |
+| 4. See the source | Two views: `draft-source-passages` | T28.16 |
+| 5. Redirect | none | T28.18 to T28.23 |
+| 6. Deliver and learn | Delivery and reminders: `delivered-assessments`, `student-progress` | T28.10, T28.17 |
+| 7. Monitor | `monitoring`, `delivery-oversight` | T28.10 (same score everywhere) |
+| Keys | none | T28.6 to T28.9 |
+| Chat | "Generate week N" only | T28.24 to T28.29 |
+
+Checked before approval: every step has a task or a proof, every task has a proving command, and every "Needs" line points to an earlier task or gate. The choices left to the owner are only the gates and the "Stop and ask" lines.
+
+### 8. Approval
+
+The owner approved this plan on 29 December 2026 (`DEC-20261229-002`). The planning session saved it here and built nothing. The builder starts at T28.1.
