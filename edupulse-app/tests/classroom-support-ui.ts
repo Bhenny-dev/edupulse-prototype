@@ -32,7 +32,13 @@ export async function classroomSupportUI(page: Page, support = false) {
   // Admin support state is seeded after the instructor fixture. A hash-only
   // navigation keeps the current document and would leave the instructor
   // session active, so establish the seeded Admin view before returning.
-  if (support) await page.goto('/')
+  // The sign-in page redirects a restored account to Home; wait for Home itself,
+  // so that redirect cannot replace the class page a test opens next.
+  if (support) {
+    await page.goto('/')
+    await page.waitForURL('**/#/dashboard')
+    await expect(page.getByRole('main').getByRole('heading').first()).toBeVisible({ timeout: 20000 })
+  }
   return { ...fixture, writes }
 }
 

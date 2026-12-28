@@ -594,3 +594,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: Existing keys and history stay valid.
 - Verification: `load-handover.test.ts` checks syllabus, materials, files, submissions, history and revoked access through transfer, removal and return. `workspace-save-changes.test.ts` repeats a transfer and its return on the new save functions.
 - Affected files: `feature-documentation/backend-system/performance-audit.md`, `edupulse-app/tests/workspace-save-changes.test.ts`
+
+### DEC-20261228-019 - Wait for Home before a support test opens a class
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: Shared browser-test helper for class codes in Admin support
+- Decision: After the helper seeds an Admin support session, it waits until Home shows its heading before a test opens another page.
+- Reason: A restored account on the sign-in page is redirected to Home. When the computer was slow, that redirect arrived after the test had opened the class and replaced it. One case failed this way in the full run on `d45412d2`.
+- Egress: Tests only. No application code, data or access rule changes.
+- Compatibility: The instructor case is unchanged.
+- Verification: The Admin support case passed five consecutive runs on desktop. The full run must be repeated on the commit that contains this change.
+- Affected files: `edupulse-app/tests/classroom-support-ui.ts`
