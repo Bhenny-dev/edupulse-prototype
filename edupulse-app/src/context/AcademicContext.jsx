@@ -23,7 +23,7 @@ export function AcademicProvider({ children }) {
 function AcademicSession({ children, user,authLoading }) {
   const workspace = useWorkspace()
   const { pathname, search } = useLocation()
-  const workspaceVersion = workspace.revision
+  const workspaceVersion = workspace.recordsRevision ?? workspace.revision
   const currentWorkspaceVersion = useRef(workspaceVersion)
   currentWorkspaceVersion.current = workspaceVersion
   const role = user?.role

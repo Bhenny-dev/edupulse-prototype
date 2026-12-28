@@ -41,7 +41,8 @@ export async function aiRequest<T>(action: string, method = 'GET', body?: unknow
   if (version !== sessionVersion) throw new ApiRequestError('The account view changed. The previous response was discarded.', 409, 'SESSION_CHANGED')
   if (!response.ok) throw new ApiRequestError(data.error?.message || `Request failed (${response.status}).`, response.status, data.error?.code)
   const command = body as AcademicCommandIntent | null | undefined
-  const workspaceWrite = action === 'workspace' && method === 'PUT'
+  // A save that touched only drafts leaves every class record as it was, so nothing is read again.
+  const workspaceWrite = action === 'workspace' && method === 'PUT' && data.recordsChanged !== false
   const academicWrite = action === 'academic' && method === 'POST' && !isReadOnlyAcademicCommand(command)
   if (typeof window !== 'undefined' && requestToken === accessToken && (workspaceWrite || academicWrite)) {
     window.dispatchEvent(new CustomEvent('edupulse-records-change', { detail: { action, operation: command?.operation } }))

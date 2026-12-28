@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { planRequest } from '../src/lib/rag/plan.js'
 import { runChat } from '../server/graph.js'
 import { chatInput, type Identity } from '../server/contracts.js'
-import { accountFacts, accountQuestion, profileQuery } from '../server/domains/accountContext.js'
+import { accountFacts,summarizeAccount, accountQuestion, profileQuery } from '../server/domains/accountContext.js'
 import { academicRows, readAcademic } from '../server/domains/academic.js'
 import type { AgentDeps, Evidence } from '../src/lib/rag/types.js'
 
@@ -36,10 +36,10 @@ test('public factual chat actually calls web research while mixed-language conve
 })
 
 test('live account summaries distinguish access from completion and include only the authorized snapshot', () => {
-  const text=accountFacts({courses:[{id:'c',course_code:'IT 102',course_title:'Programming',active:true}],enrollments:[{course_id:'c',student_email:'synthetic@example.invalid',student_ref:'SYN-1',display_name:'Synthetic learner',block_section:'SYN-1A'}],publications:[],attempts:[],accesses:[{publication_id:'p'}]}, {id:'teacher',role:'instructor',local:true}, 'List my students')
+  const text=accountFacts(summarizeAccount({courses:[{id:'c',course_code:'IT 102',course_title:'Programming',active:true}],enrollments:[{course_id:'c',student_email:'synthetic@example.invalid',student_ref:'SYN-1',display_name:'Synthetic learner',block_section:'SYN-1A'}],publications:[],attempts:[],accesses:[{publication_id:'p'}]}, 'instructor', 'List my students'), {id:'teacher',role:'instructor',local:true})
   assert.match(text,/1 accessible courses and 0 accessible released items/)
   assert.match(text,/Synthetic learner/);assert.match(text,/does not prove a material was completed/)
-  const learner=accountFacts({courses:[],enrollments:[],publications:[],attempts:[],accesses:[]},guest,'List students')
+  const learner=accountFacts(summarizeAccount({courses:[],enrollments:[],publications:[],attempts:[],accesses:[]},'guest','List students'),guest)
   assert.doesNotMatch(learner,/Synthetic learner/)
 })
 

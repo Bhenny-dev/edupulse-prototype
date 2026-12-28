@@ -571,9 +571,10 @@ test('Home reads no student activity; an open class loads its own, retries a fai
   expect(reads.length).toBeGreaterThan(0)
   expect(reads.every(read => read.view === 'instructor' && !read.classes), 'Home asks for no class activity').toBe(true)
   await page.goto('/#/dashboard?course=IT%20102&tab=scores')
+  const scores = page.getByRole('region', { name: 'Block assessment scores' })
   const alert = page.getByRole('alert').filter({ hasText: 'Your class records could not be loaded completely.' })
   await expect(alert).toBeVisible()
-  await expect(page.locator('.class-result-scroll')).toHaveCount(0)
+  await expect(scores).toHaveCount(0)
   await expect.poll(() => reads.at(-1)).toEqual({ view: 'class', classes: course.id })
   answer = 200
   await alert.getByRole('button', { name: 'Retry loading student activity', exact: true }).click()
@@ -585,7 +586,7 @@ test('Home reads no student activity; an open class loads its own, retries a fai
   await expect(page.getByText('Loading student activity...')).toHaveCount(0)
   expect(reads.length, 'moving between tabs of one class reads nothing again').toBe(settled)
 
-  await expect(page.locator('.class-result-scroll')).toBeVisible()
+  await expect(scores).toBeVisible()
 
   // Access that ended after Home was read clears the records already shown.
   await page.goto('/#/dashboard')
@@ -594,7 +595,7 @@ test('Home reads no student activity; an open class loads its own, retries a fai
   answer = 403
   await page.goto('/#/dashboard?course=IT%20102&tab=scores')
   await expect.poll(() => reads.at(-1)?.view).toBe('class')
-  await expect(page.locator('.class-result-scroll')).toHaveCount(0)
+  await expect(scores).toHaveCount(0)
   await page.goto('/#/dashboard')
   await expect(page.getByRole('button', { name: /IT 102/ })).toHaveCount(0)
 })

@@ -23,7 +23,10 @@ const contentItem = z.looseObject({ syllabusId: z.string().max(120), week: z.num
 })
 const intakeRow = z.record(z.string().max(80), z.string().max(500))
 const intake = z.object({ courses: z.array(intakeRow).max(1000), loads: z.array(intakeRow).max(1000), rosters: z.array(intakeRow).max(1000), history: z.array(z.object({ id: z.string().max(80), filename: z.string().max(255), kind: z.enum(['courses', 'loads', 'rosters']), importedAt: z.string().datetime(), created: z.number().int().nonnegative(), updated: z.number().int().nonnegative(), rejected: z.number().int().nonnegative() })).max(50) })
-export const workspaceData = z.object({ syllabi: z.array(syllabus).max(50), content: z.record(z.string().max(200), contentItem), registrations: z.array(z.record(z.string(), z.unknown())).max(200).default([]), intake: intake.optional(), acknowledgments:z.array(z.string().max(500)).max(200).optional(), enrollmentOverrides: z.array(z.object({ courseCode: z.string().min(1).max(80), studentEmail: z.email().max(254).toLowerCase(), excluded: z.boolean(), suspended:z.boolean().optional(),displayName:z.string().trim().min(1).max(200).optional(),studentRef:z.string().trim().max(80).optional(),yearLevel:z.number().int().min(1).max(4).optional(), blockSection: z.string().trim().min(1).max(80).optional() })).max(5000).optional() }).superRefine((value, ctx) => {
+const registrations = z.array(z.record(z.string(), z.unknown())).max(200), acknowledgments = z.array(z.string().max(500)).max(200)
+const enrollmentOverrides = z.array(z.object({ courseCode: z.string().min(1).max(80), studentEmail: z.email().max(254).toLowerCase(), excluded: z.boolean(), suspended:z.boolean().optional(),displayName:z.string().trim().min(1).max(200).optional(),studentRef:z.string().trim().max(80).optional(),yearLevel:z.number().int().min(1).max(4).optional(), blockSection: z.string().trim().min(1).max(80).optional() })).max(5000)
+/** Rules that span several entries. A partial save applies them to the parts it carries. */
+const consistent = (value: { content: object; syllabi: z.infer<typeof syllabus>[]; enrollmentOverrides?: z.infer<typeof enrollmentOverrides> }, ctx: z.RefinementCtx) => {
   if (Object.keys(value.content).length > 1000) ctx.addIssue({ code: 'custom', message: 'Workspace is limited to 1,000 courseware items.' })
   for(const [syllabusIndex,syllabus] of value.syllabi.entries()){
    const shared=new Map<string,string>()
@@ -34,10 +37,16 @@ export const workspaceData = z.object({ syllabi: z.array(syllabus).max(50), cont
   }
   if (new Set(value.syllabi.map(s => s.id)).size !== value.syllabi.length) ctx.addIssue({ code: 'custom', message: 'Syllabus IDs must be unique.' })
   if (new Set((value.enrollmentOverrides || []).map(item => `${item.courseCode}:${item.studentEmail}`)).size !== (value.enrollmentOverrides || []).length) ctx.addIssue({ code: 'custom', message: 'Student course-membership overrides must be unique.' })
-})
+}
+export const workspaceData = z.object({ syllabi: z.array(syllabus).max(50), content: z.record(z.string().max(200), contentItem), registrations: registrations.default([]), intake: intake.optional(), acknowledgments: acknowledgments.optional(), enrollmentOverrides: enrollmentOverrides.optional() }).superRefine(consistent)
+// Lists are named without defaults: a list that is absent from a partial save must stay as it is.
+export const workspacePatchInput = z.strictObject({ revision: z.number().int().positive(), patch: z.strictObject({
+  set: z.strictObject({ syllabi: z.array(syllabus).max(50).optional(), registrations: registrations.optional(), intake: intake.optional(), acknowledgments: acknowledgments.optional(), enrollmentOverrides: enrollmentOverrides.optional() }),
+  items: z.record(z.string().max(200), contentItem), remove: z.array(z.string().max(200)).max(1000),
+}).superRefine((patch, ctx) => consistent({ content: patch.items, syllabi: patch.set.syllabi || [], enrollmentOverrides: patch.set.enrollmentOverrides }, ctx)) })
 export const workspaceInput = z.object({ revision: z.number().int().nonnegative(), data: workspaceData })
 export type WorkspaceData = z.infer<typeof workspaceData>
-export type WorkspaceSnapshot = { revision: number; data: WorkspaceData | null; updated_at: string | null; mode: 'local' | 'cloud' | 'preview'; unchanged?: true }
+export type WorkspaceSnapshot = { revision: number; data: WorkspaceData | null; updated_at: string | null; mode: 'local' | 'cloud' | 'preview'; unchanged?: true; partialSave?: true }
 type Row = Omit<WorkspaceSnapshot, 'mode'>
 const mode = () => config().database === 'local' ? 'local' as const : 'cloud' as const
 
@@ -76,7 +85,7 @@ export async function readWorkspace(identity: Identity, known?: number, signal?:
       head = data || undefined
     }
     signal?.throwIfAborted()
-    if (Number(head?.revision || 0) === known) return { revision: known, data: null, updated_at: head?.updated_at || null, mode: mode(), unchanged: true }
+    if (Number(head?.revision || 0) === known) return { revision: known, data: null, updated_at: head?.updated_at || null, mode: mode(), unchanged: true, partialSave: true }
   }
   let row: Row | undefined
   if (config().database === 'local') {
@@ -88,22 +97,16 @@ export async function readWorkspace(identity: Identity, known?: number, signal?:
   }
   signal?.throwIfAborted()
   if (row?.unchanged && known !== undefined && Number(row.revision) === known) {
-    return { revision: known, data: null, updated_at: row.updated_at, mode: mode(), unchanged: true }
+    return { revision: known, data: null, updated_at: row.updated_at, mode: mode(), unchanged: true, partialSave: true }
   }
   const parsed = row ? workspaceData.safeParse(row.data) : null
   if (parsed && !parsed.success) throw new ApiError(503, 'WORKSPACE_INVALID', 'The saved workspace needs repair. Your pending local edits are preserved; export a backup before continuing.')
-  return { revision: Number(row?.revision || 0), data: parsed?.success ? parsed.data : null, updated_at: row?.updated_at || null, mode: mode() }
+  return { revision: Number(row?.revision || 0), data: parsed?.success ? parsed.data : null, updated_at: row?.updated_at || null, mode: mode(), partialSave: true }
 }
 
-export async function saveWorkspace(identity: Identity, input: z.infer<typeof workspaceInput>): Promise<WorkspaceSnapshot> {
-  if (!['instructor', 'admin', 'dean', 'associate_dean'].includes(identity.role)) throw new ApiError(403, 'FORBIDDEN', 'An academic account is required to save an academic workspace.')
-  const validated=workspaceInput.safeParse(input)
-  if(!validated.success)throw new ApiError(400,'WORKSPACE_INVALID',validated.error.issues.slice(0,5).map(issue=>`${issue.path.join('.')}: ${issue.message}`).join('; '))
-  input=validated.data
-  if (!identity.local && input.data.syllabi.some(s => s.sample)) throw new ApiError(400, 'SAMPLE_WORKSPACE', 'Copy sample syllabi as drafts before saving them to an account workspace.')
-  const body = JSON.stringify(input.data)
-  if (Buffer.byteLength(body) > WORKSPACE_BYTES) throw new ApiError(413, 'WORKSPACE_LIMIT', 'This workspace exceeds 3 MB. Export a backup and remove unused attachments before retrying.')
-  for (const syllabus of input.data.syllabi) {
+function checkSyllabi(identity: Identity, syllabi: WorkspaceData['syllabi']) {
+  if (!identity.local && syllabi.some(s => s.sample)) throw new ApiError(400, 'SAMPLE_WORKSPACE', 'Copy sample syllabi as drafts before saving them to an account workspace.')
+  for (const syllabus of syllabi) {
     const file = syllabus.approvedFile
     if (!file) continue
     const bytes = Buffer.from(file.base64, 'base64')
@@ -111,6 +114,45 @@ export async function saveWorkspace(identity: Identity, input: z.infer<typeof wo
       : /\.docx$/i.test(file.name) && bytes[0] === 80 && bytes[1] === 75 && bytes[2] === 3 && bytes[3] === 4
     if (bytes.length !== file.size || !formatMatches || createHash('sha256').update(bytes).digest('hex') !== file.sha256) throw new ApiError(400, 'INVALID_ATTACHMENT', 'An approved attachment failed its file type, size or checksum check. Upload the original DOCX or PDF again.')
   }
+}
+const workspaceLimit = () => new ApiError(413, 'WORKSPACE_LIMIT', 'This workspace exceeds 3 MB. Export a backup and remove unused attachments before retrying.')
+const conflict = () => new ApiError(409, 'WORKSPACE_CONFLICT', 'A newer workspace exists. Export your pending edits, then load the latest server copy.')
+function saveError(error: { code?: string; message: string }) {
+  if (error.code === '40001') return conflict()
+  if (error.code === '54000') return workspaceLimit()
+  if (error.code === '22023' && error.message === 'A course block supports up to 35 students') return new ApiError(400, 'ROSTER_LIMIT', 'A course block supports up to 35 students. Select another block for the remaining students.')
+  if (error.code === '22023') return new ApiError(400, 'WORKSPACE_INVALID', error.message)
+  return new ApiError(503, 'WORKSPACE_UNAVAILABLE', 'Cloud save failed. Your edits remain on this device; retry when connected.')
+}
+
+/** Autosave: only the changed parts travel, and only the new revision comes back. `recordsChanged` is false when no class record could change. */
+export async function patchWorkspace(identity: Identity, input: z.infer<typeof workspacePatchInput>) {
+  if (!['instructor', 'admin', 'dean', 'associate_dean'].includes(identity.role)) throw new ApiError(403, 'FORBIDDEN', 'An academic account is required to save an academic workspace.')
+  const { revision, patch } = input
+  checkSyllabi(identity, patch.set.syllabi || [])
+  if (config().database === 'local') {
+    const saved = await readWorkspace(identity)
+    if (!saved.data || saved.revision !== revision) throw conflict()
+    const content = Object.fromEntries(Object.entries({ ...saved.data.content, ...patch.items }).filter(([key]) => !patch.remove.includes(key)))
+    const { data: _data, ...result } = await saveWorkspace(identity, { revision, data: { ...saved.data, ...patch.set, content } })
+    return result
+  }
+  const { data, error } = identity.supportActor ? { data: await supportAction(identity, 'workspace.patch', input), error: null }
+    : await userDb(identity).rpc('edupulse_patch_workspace', { expected_revision: revision, patch })
+  if (error) throw saveError(error)
+  const row = data?.[0]
+  if (!row) throw conflict()
+  return { revision: Number(row.revision), updated_at: row.updated_at as string, mode: mode(), recordsChanged: row.records_changed !== false }
+}
+
+export async function saveWorkspace(identity: Identity, input: z.infer<typeof workspaceInput>): Promise<WorkspaceSnapshot> {
+  if (!['instructor', 'admin', 'dean', 'associate_dean'].includes(identity.role)) throw new ApiError(403, 'FORBIDDEN', 'An academic account is required to save an academic workspace.')
+  const validated=workspaceInput.safeParse(input)
+  if(!validated.success)throw new ApiError(400,'WORKSPACE_INVALID',validated.error.issues.slice(0,5).map(issue=>`${issue.path.join('.')}: ${issue.message}`).join('; '))
+  input=validated.data
+  checkSyllabi(identity, input.data.syllabi)
+  const body = JSON.stringify(input.data)
+  if (Buffer.byteLength(body) > WORKSPACE_BYTES) throw workspaceLimit()
   let row: Row | undefined
   if (config().database === 'local') {
     const pg = await localDb()
@@ -121,13 +163,10 @@ export async function saveWorkspace(identity: Identity, input: z.infer<typeof wo
     if (!row && input.revision > 0) row = (await pg.query<Row>(`UPDATE ep_workspaces SET data=$2::jsonb, revision=revision+1, updated_at=now() WHERE owner_id=$1 AND revision=$3 RETURNING revision,data,updated_at`, [identity.id, body, input.revision])).rows[0]
   } else {
     const { data, error } = identity.supportActor ? { data: await supportAction(identity, 'workspace.save', input), error: null } : await userDb(identity).rpc('edupulse_save_workspace', { expected_revision: input.revision, snapshot: input.data })
-    if (error?.code === '40001') throw new ApiError(409, 'WORKSPACE_CONFLICT', 'A newer workspace exists. Export your pending edits, then load the latest server copy.')
-    if (error?.code === '22023' && error.message === 'A course block supports up to 35 students') throw new ApiError(400, 'ROSTER_LIMIT', 'A course block supports up to 35 students. Select another block for the remaining students.')
-    if(error?.code==='22023')throw new ApiError(400,'WORKSPACE_INVALID',error.message)
-    if (error) throw new ApiError(503, 'WORKSPACE_UNAVAILABLE', 'Cloud save failed. Your edits remain on this device; retry when connected.')
+    if (error) throw saveError(error)
     row = data?.[0]
   }
-  if (!row) throw new ApiError(409, 'WORKSPACE_CONFLICT', 'A newer workspace exists. Export your pending edits, then load the latest server copy.')
+  if (!row) throw conflict()
   return { ...row, revision: Number(row.revision), mode: mode() }
 }
 

@@ -369,3 +369,65 @@ Status: Implemented and locally verified. Not deployed.
 The sizes are uncompressed JSON from read-only SQL and exclude the instructor workspace. The expected values are estimates until the release is measured.
 
 The instructor Performance page still uses the full read. Moving between the tabs of one class makes no further request.
+
+### Workspace saves
+
+Status: Implemented and locally verified. Not deployed.
+
+Production saves averaged about 3 seconds, and the slowest took 8.4 seconds (SQL statistics, 28 December 2026). Each save rewrote every course and publication of the instructor and replaced every enrollment.
+
+| Save | Earlier | Now |
+|---|---|---|
+| Draft text, title or a new draft item | complete projection, system-wide lock, academic reload in the browser | workspace row only, plus the draft counts of the course when they change |
+| Publish, withdraw or reschedule | complete projection | changed publications; enrollment rows stay |
+| Syllabus or class list | complete projection | complete projection for this instructor |
+| Explicit sync | complete projection | unchanged |
+
+Two synthetic draft saves took 125 ms and 193 ms with the earlier functions, and 16 ms and 23 ms with the new ones. These are local database timings on small data. The 1 second p95 target is checked after release.
+
+The separate metadata read and single-item read from the plan are deferred. [DEC-20261228-016](../../decisions.md) records the reason.
+
+### Pulse account facts
+
+Status: Implemented and locally verified. Not deployed.
+
+Pulse questions about counts, classes, class lists and result totals use `edupulse_account_summary` in place of the complete academic record. The regression compares both calculations for the instructor, Dean and Program Coordinator.
+
+### Class, offering and assignment tables
+
+Decision: keep the current structure ([DEC-20261228-018](../../decisions.md)). The first diagram shows how a class is stored today. The second shows the structure to consider if one of the review conditions in the decision is met.
+
+```mermaid
+erDiagram
+    COURSE_LOAD_RECORD ||--o{ CLASS_RECORD : parent_load_key
+    INSTRUCTOR ||--o{ COURSE_LOAD_RECORD : instructor_id
+    INSTRUCTOR ||--|| WORKSPACE : owns
+    WORKSPACE ||--o{ COURSE_PROJECTION : projects
+    WORKSPACE ||--o{ REGISTRATION_STUDENTS : derived_index
+    COURSE_PROJECTION ||--o{ ENROLLMENT : block_section
+    COURSE_PROJECTION ||--o{ PUBLICATION : releases
+    PUBLICATION ||--o{ ATTEMPT : handover_origin
+    HANDOVER_BUNDLE ||--o{ LOAD_CONTINUITY : reassigns
+```
+
+```mermaid
+erDiagram
+    TERM ||--o{ OFFERING : schedules
+    CATALOG_COURSE ||--o{ OFFERING : identifies
+    OFFERING ||--o{ CLASS_BLOCK : groups
+    CLASS_BLOCK ||--o{ ASSIGNMENT : start_and_end
+    INSTRUCTOR ||--o{ ASSIGNMENT : holds
+    CLASS_BLOCK ||--o{ ENROLLMENT : admits
+    CLASS_BLOCK ||--o{ PUBLICATION : delivers
+    PUBLICATION ||--o{ ATTEMPT : records
+```
+
+### Index decisions
+
+| Index | Decision | Evidence |
+|---|---|---|
+| `edupulse_academic_events_recent_idx` on creation time | Added | Staff pages read the latest 20 events out of 12,151. |
+| Student email and owner on `workspace_registration_students` | Added | They replace unpacking ten workspaces, 318 of 356 ms in the student course read. |
+| Term fields inside institutional records | Not added | The table has about 2,600 rows, and the term plan already used the owner, course and block index. |
+| Enrollments, publications and attempts | No change | The selected-roster plan used existing indexes with 13 buffer hits. |
+| Indexes with zero recorded scans | Kept | The counters appear to have been reset on 20 December 2026, so they do not show that an index is unused. |

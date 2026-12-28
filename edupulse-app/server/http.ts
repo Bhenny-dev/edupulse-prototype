@@ -16,7 +16,7 @@ import { config } from './config.js'
 import { invokeModel, providerHealth } from './providers.js'
 import { MAX_DOCUMENTS, countLibraryDocuments, deleteDocument, ingest, listDocuments, userDb } from './database.js'
 import { runChat, runCoursewareStep, serverDeps } from './graph.js'
-import { openLocalSyllabus, readWorkspace, saveWorkspace, workspaceInput, WORKSPACE_BYTES } from './workspace.js'
+import { openLocalSyllabus, patchWorkspace, readWorkspace, saveWorkspace, workspaceInput, workspacePatchInput, WORKSPACE_BYTES } from './workspace.js'
 import { connectionCookie, connectionInput, createConnection, discoverModels, discoverWorkspaces, workspaceListInput, publicConnection, readConnection, serverConnection, type Connection } from './connections.js'
 import { extractUpload } from './ingest/prepare.js'
 import { SANDBOX_LIMITS } from './ingest/sandbox.js'
@@ -272,7 +272,8 @@ export async function handleRequest(request: Request): Promise<Response> {
         return json(await readWorkspace(effective, known !== null && /^\d{1,9}$/.test(known) ? Number(known) : undefined, request.signal))
       }
       if (!['instructor', 'admin', 'dean', 'associate_dean'].includes(effective.role)) throw new ApiError(403, 'FORBIDDEN', 'Sign in with an academic account to save a workspace.')
-      return json(await saveWorkspace(effective, workspaceInput.parse(await readJson(request, WORKSPACE_BYTES))))
+      const input = await readJson(request, WORKSPACE_BYTES)
+      return json(input && typeof input === 'object' && 'patch' in input ? await patchWorkspace(effective, workspacePatchInput.parse(input)) : await saveWorkspace(effective, workspaceInput.parse(input)))
     }
     if (action === 'providers' && request.method === 'DELETE' && new URL(request.url).searchParams.get('sessionOnly') === 'true') return json({ connection: null, models: [] }, 200, connectionCookie(null))
     const personalConnection = await resolveProvider(request, identity)

@@ -1,5 +1,7 @@
 import { studentClassPath } from '../../src/utils/studentClassPath.js'
-import type { Identity } from '../contracts.js'
+import { ApiError, type Identity } from '../contracts.js'
+import { userDb } from '../database.js'
+import { supportAction } from './support.js'
 import type { Evidence } from '../../src/lib/rag/types.js'
 import { readAcademic, readStudentCourseLabels } from './academic.js'
 import { evidence } from '../systemIndex.js'
@@ -58,35 +60,59 @@ export async function findStudentProfiles(identity: Identity, name: string, sign
 }
 
 type Academic = { courses: Record<string, any>[]; enrollments: Record<string, any>[]; publications: Record<string, any>[]; attempts: Record<string, any>[]; accesses: Record<string, any>[] }
-/** Summaries use only the already-authorized snapshot; no global directory or guessed zeroes. */
-export function accountFacts(records: Academic, identity: Identity, question: string) {
-  const courses = records.courses || [], publications = records.publications || [], attempts = records.attempts || []
-  const lines = [`The current account role is ${identity.role.replace('_', ' ')}.`, `There are ${courses.length} accessible courses and ${publications.length} accessible released items.`, `There are ${attempts.length} saved assessment attempts (including retakes and pending grading), and ${(records.accesses || []).length} saved first-open records. An open record does not prove a material was completed.`]
-  for (const course of courses.slice(0, 12)) {
-    const roster = (records.enrollments || []).filter(row => row.course_id === course.id)
-    lines.push(`${course.course_code}: ${course.course_title}. ${course.active ? 'Active' : 'Inactive'} course. Instructor: ${course.instructor_name || 'not recorded'}. ${new Set(roster.map(row => row.student_email)).size} visible enrolled students, ${publications.filter(row => row.course_id === course.id).length} accessible released items.`)
-    if (/\b(?:outline|topics?|covering|learning outcomes?)\b/i.test(question) && Array.isArray(course.outline)) lines.push(`Outline for ${course.course_code}: ${course.outline.slice(0, 18).map((week: Record<string, unknown>) => `Week ${week.week}: ${Array.isArray(week.contents) ? week.contents.join('; ') : ''}`).join(' | ')}.`)
+type AccountSummary = {
+  totals: { courses: number; publications: number; attempts: number; accesses: number }
+  courses: { course_code: string; course_title: string; active: boolean; instructor_name?: string | null; students: number; items: number; outline?: Record<string, unknown>[] }[]
+  roster: { display_name: string; student_ref?: string; block_section: string; course_code?: string | null }[]
+  results: { total: number; recent: { title: string; is_test?: boolean; grading_status?: string; score: number; max_score: number; attempt_no?: number; submitted_at: string; learner?: string | null }[] } | null
+}
+const summaryNeeds = (role: string, question: string) => ({
+  outlines: /\b(?:outline|topics?|covering|learning outcomes?)\b/i.test(question),
+  roster_question: /\b(?:who|list|names?|sino|students|estudyante|roster|class list)\b/i.test(question) && ['instructor','dean','admin'].includes(role) ? question : null,
+  results: /\b(?:scores?|grades?|statistics|stats|performance|assessment results|marka)\b/i.test(question),
+})
+/** The same facts from a loaded snapshot. Student records are small; staff facts come from edupulse_account_summary. */
+export function summarizeAccount(records: Academic, role: string, question: string): AccountSummary {
+  const courses = records.courses || [], publications = records.publications || [], attempts = records.attempts || [], enrollments = records.enrollments || [], needs = summaryNeeds(role, question)
+  const current = new Map<string, Record<string, any>>()
+  if (needs.results) for (const attempt of [...attempts].sort((a,b)=>String(b.submitted_at).localeCompare(String(a.submitted_at)))) {
+    const key = `${attempt.publication_id}:${attempt.student_id}:${attempt.source_version}`
+    if (!current.has(key)) current.set(key, attempt)
   }
-  if (/\b(?:who|list|names?|sino|students|estudyante|roster|class list)\b/i.test(question) && ['instructor','dean','admin'].includes(identity.role)) {
-    const matching = (records.enrollments || []).filter(row => !question.match(/\b[A-Z]{2,}\s?\d{2,}\b/) || courses.some(course => course.id === row.course_id && question.includes(course.course_code))).slice(0, 30)
-    for (const row of matching) lines.push(`Enrolled student: ${row.display_name}; student number ${row.student_ref || 'not recorded'}; block ${row.block_section}; course ${courses.find(course => course.id === row.course_id)?.course_code || 'not available'}.`)
-    if (matching.length === 30) lines.push('Only the first 30 matching roster entries are included here. Open Student Monitoring for the complete authorized roster.')
-  }
-  if (courses.length > 12) lines.push('Only the first 12 course descriptions are included; totals cover all accessible records.')
-  if (/\b(?:scores?|grades?|statistics|stats|performance|assessment results|marka)\b/i.test(question)) {
-    const current = new Map<string, Record<string, any>>()
-    for (const attempt of [...attempts].sort((a,b)=>String(b.submitted_at).localeCompare(String(a.submitted_at)))) {
-      const key = `${attempt.publication_id}:${attempt.student_id}:${attempt.source_version}`
-      if (!current.has(key)) current.set(key, attempt)
-    }
-    for (const attempt of [...current.values()].slice(0, 10)) {
+  return {
+    totals: { courses: courses.length, publications: publications.length, attempts: attempts.length, accesses: (records.accesses || []).length },
+    courses: courses.slice(0, 12).map(course => ({ course_code: course.course_code, course_title: course.course_title, active: course.active, instructor_name: course.instructor_name,
+      students: new Set(enrollments.filter(row => row.course_id === course.id).map(row => row.student_email)).size, items: publications.filter(row => row.course_id === course.id).length,
+      ...(needs.outlines && Array.isArray(course.outline) ? { outline: course.outline.slice(0, 18) } : {}) })),
+    roster: needs.roster_question === null ? [] : enrollments.filter(row => !question.match(/\b[A-Z]{2,}\s?\d{2,}\b/) || courses.some(course => course.id === row.course_id && question.includes(course.course_code))).slice(0, 30)
+      .map(row => ({ display_name: row.display_name, student_ref: row.student_ref, block_section: row.block_section, course_code: courses.find(course => course.id === row.course_id)?.course_code })),
+    results: needs.results ? { total: current.size, recent: [...current.values()].slice(0, 10).flatMap(attempt => {
       const publication = publications.find(row => row.id === attempt.publication_id && row.source_version === attempt.source_version)
-      if (!publication) continue
-      const learner = (records.enrollments || []).find(row => row.student_email === attempt.student_email)
-      lines.push(`Saved assessment result${attempt.is_test?' (Pipeline test)':''}: ${publication.title}; learner ${learner?.display_name || 'current authorized account'}; ${attempt.grading_status === 'pending_review' ? 'written responses awaiting instructor grading' : `raw score ${attempt.score}/${attempt.max_score}`}; attempt ${attempt.attempt_no || 1}; submitted ${attempt.submitted_at}.`)
-    }
-    if (current.size > 10) lines.push('Only the ten most recent result descriptions are included; open Performance for the complete authorized results. These are saved raw scores, not institutional course grades.')
+      return publication ? [{ title: publication.title, is_test: attempt.is_test, grading_status: attempt.grading_status, score: attempt.score, max_score: attempt.max_score, attempt_no: attempt.attempt_no, submitted_at: attempt.submitted_at,
+        learner: enrollments.find(row => row.student_email === attempt.student_email)?.display_name }] : []
+    }) } : null,
   }
+}
+async function readAccountSummary(identity: Identity, question: string, signal?: AbortSignal): Promise<AccountSummary> {
+  const input = summaryNeeds(identity.role, question)
+  const { data, error } = identity.supportActor ? { data: await supportAction(identity, 'account.summary', input, signal), error: null } : await userDb(identity, signal).rpc('edupulse_account_summary', input)
+  signal?.throwIfAborted()
+  if (error || !data?.totals || !Array.isArray(data.courses) || !Array.isArray(data.roster)) throw new ApiError(503, 'ACADEMIC_UNAVAILABLE', 'Account records could not be verified.')
+  return data
+}
+/** Wording only; every number is already authorized. No global directory or guessed zeroes. */
+export function accountFacts(summary: AccountSummary, identity: Identity) {
+  const { totals, courses, roster, results } = summary
+  const lines = [`The current account role is ${identity.role.replace('_', ' ')}.`, `There are ${totals.courses} accessible courses and ${totals.publications} accessible released items.`, `There are ${totals.attempts} saved assessment attempts (including retakes and pending grading), and ${totals.accesses} saved first-open records. An open record does not prove a material was completed.`]
+  for (const course of courses) {
+    lines.push(`${course.course_code}: ${course.course_title}. ${course.active ? 'Active' : 'Inactive'} course. Instructor: ${course.instructor_name || 'not recorded'}. ${course.students} visible enrolled students, ${course.items} accessible released items.`)
+    if (course.outline) lines.push(`Outline for ${course.course_code}: ${course.outline.map(week => `Week ${week.week}: ${Array.isArray(week.contents) ? week.contents.join('; ') : ''}`).join(' | ')}.`)
+  }
+  for (const row of roster) lines.push(`Enrolled student: ${row.display_name}; student number ${row.student_ref || 'not recorded'}; block ${row.block_section}; course ${row.course_code || 'not available'}.`)
+  if (roster.length === 30) lines.push('Only the first 30 matching roster entries are included here. Open Student Monitoring for the complete authorized roster.')
+  if (totals.courses > 12) lines.push('Only the first 12 course descriptions are included; totals cover all accessible records.')
+  for (const result of results?.recent || []) lines.push(`Saved assessment result${result.is_test?' (Pipeline test)':''}: ${result.title}; learner ${result.learner || 'current authorized account'}; ${result.grading_status === 'pending_review' ? 'written responses awaiting instructor grading' : `raw score ${result.score}/${result.max_score}`}; attempt ${result.attempt_no || 1}; submitted ${result.submitted_at}.`)
+  if ((results?.total || 0) > 10) lines.push('Only the ten most recent result descriptions are included; open Performance for the complete authorized results. These are saved raw scores, not institutional course grades.')
   return lines.join('\n')
 }
 export async function authorizedAccountContext(identity: Identity, question: string, signal?:AbortSignal): Promise<{ evidence: Evidence[]; warning?: string; correction?: string }> {
@@ -115,15 +141,13 @@ export async function authorizedAccountContext(identity: Identity, question: str
       return { evidence: [evidence(STUDENT_COURSE_CONTEXT_ID, 'My assigned courses', lines.join('\n'), 'account', { path: '/dashboard', label: 'Open my classes' })] }
     }
     let text = '', correction: string | undefined
-    let academic: ReturnType<typeof readAcademic> | undefined
-    const loadAcademic = () => academic ??= readAcademic(identity, signal)
     if (name) {
       const found = await findStudentProfiles(identity,name,signal)
       text = found.matches.map(({person}) => `Registered student: ${person.full_name}; student number ${person.student_number}; year ${person.year_level}; department ${person.department}; program ${person.program}.`).join('\n')
       if (found.truncated) text += '\nCandidate search is limited; refine the name or student number for additional matches.'
       if (found.matches.length===1 && words(name).join(' ')!==words(String(found.matches[0]!.person.full_name)).join(' ') && !/\d/.test(name)) correction=String(found.matches[0]!.person.full_name)
       if (!text) {
-        const records=await loadAcademic()
+        const records=await readAcademic(identity, signal, ['courses','faculty'])
         for (const course of records.courses) if (course.instructor_name && nameMatch(name,String(course.instructor_name),'')>=0.82) text+=`Recorded instructor: ${course.instructor_name}; course ${course.course_code}: ${course.course_title}.\n`
         for (const faculty of records.faculty||[]) {
           const fullName=String(faculty.full_name||faculty.name||faculty.faculty_name||'')
@@ -133,10 +157,10 @@ export async function authorizedAccountContext(identity: Identity, question: str
       if (!contextual && !text) return { evidence: [],warning:'No matching student or staff profile was found in the accessible records. Check the spelling or provide the exact student number.' }
     }
     if (contextual && !workspaceOnly) {
-      const records = await loadAcademic()
       const assessment = identity.role==='student' && !identity.supportActor
         ? question.match(/\bmy\s+(?:assessment\s+)?(?:scores?|results?)\s+(?:for|on|in)\s+(.+)/i)?.[1] : ''
       if (assessment) {
+        const records = await readAcademic(identity, signal)
         const titles = records.publications.filter((item: Record<string, unknown>) => item.active && item.type==='assessment')
         const matches: Evidence[] = []
         for (const item of titles) {
@@ -153,7 +177,8 @@ export async function authorizedAccountContext(identity: Identity, question: str
         if (matches.length) return {evidence:matches.slice(0,4)}
         return {evidence:[],warning:'No matching submitted result was found in your available courses.'}
       }
-      text += `\n${accountFacts(records, identity, normalized)}`
+      const summary = identity.role === 'student' ? summarizeAccount(await readAcademic(identity, signal), identity.role, normalized) : await readAccountSummary(identity, normalized, signal)
+      text += `\n${accountFacts(summary, identity)}`
     }
     if (identity.name && contextual) text = `The selected account is ${identity.name}.\n${text}`
     if (workspaceIntent && (workspaceOnly || !asksForRecordDetails(question))) {

@@ -16,6 +16,8 @@ Pulse chat uses typed messages. The composer has file attachment, text input and
 
 System Search reads only the courses and published materials your account can open. It does not load class lists, scores or attempts to answer a search.
 
+When you ask staff or teaching questions about counts, classes or results, Pulse reads a short summary of the records your account can open. Questions that name a student or an outline week read only the matching rows.
+
 Ask **Show my syllabi** for the saved count and the first 12 syllabus entries, including their status and number of outline weeks. In a verified Admin support view, these details belong to the selected person. Open the workspace to see the full list or read a document.
 
 ![Typed Pulse chat without audio controls](07-typed-chat-no-audio.png)

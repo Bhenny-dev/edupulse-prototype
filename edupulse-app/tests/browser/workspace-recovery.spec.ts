@@ -44,3 +44,23 @@ test('Settings requires a backup before resolving a workspace conflict', async (
   await page.locator('[data-content-id="baseline-quiz"]').getByRole('button', { name: 'View', exact: true }).click()
   await expect(page.getByLabel('Question 1 explanation', { exact: true })).toHaveValue('A newer saved explanation from another instructor session.')
 })
+
+test('autosave sends only the edited item and does not read the class records again', async ({ page }) => {
+  const fixture = await workspaceRecoveryUI(page, false, true)
+  fixture.allowSave()
+  const order: string[] = []
+  page.on('request', request => { if (request.method() === 'GET' && request.url().includes('action=academic')) order.push('records'); if (request.method() === 'PUT' && request.url().includes('action=workspace')) order.push('save') })
+  await causeWorkspaceSaveFailure(page)
+  await expect.poll(() => fixture.saves.length).toBe(1)
+  await expect(page.getByTestId('workspace-save-state')).toHaveText('Saved')
+  const [sent] = fixture.saves
+  expect(sent.data).toBeUndefined()
+  expect(Object.keys(sent.patch.items)).toEqual(['baseline-quiz'])
+  expect(sent.patch.set).toEqual({}); expect(sent.patch.remove).toEqual([])
+  // The page reads the records when it opens. The confirmed draft save must not read them again.
+  await page.waitForTimeout(1000)
+  expect(order).toContain('records'); expect(order.at(-1)).toBe('save')
+  await page.reload()
+  await expect(page.getByTestId('workspace-save-state')).toHaveText('Saved')
+  expect(fixture.getSavedWorkspace().content['baseline-quiz'].content.questions[0].explanation).toBe(pendingExplanation)
+})

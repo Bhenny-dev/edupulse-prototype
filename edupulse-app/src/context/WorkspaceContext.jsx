@@ -1,4 +1,5 @@
 import { jsonValue } from '../utils/jsonValue'
+import { emptyPatch, workspacePatch } from '../utils/workspacePatch'
 import { rosterOnlyChange, sameRoster, withRoster } from '../utils/workspaceRoster'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from './AuthContext'
@@ -37,7 +38,9 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
   const current = useRef(journal), mounted = useRef(true), writeLock = useRef(false)
   // The last copy confirmed by the server. A newer copy that differs from it only in the class lists (a student
   // joined with a class code, the Dean added a block) merges into pending edits instead of becoming a conflict.
-  const base = useRef(journal.dirty ? null : journal.data)
+  const base = useRef(journal.dirty ? null : journal.data), partialSave = useRef(false)
+  // The last revision that could change class records. A draft autosave advances the revision but not this one.
+  const [recordsRevision, setRecordsRevision] = useState(journal.revision)
   const viewStateKey=workspaceViewKey(owner,user?.role)
   const viewState=useMemo(()=>readWorkspaceViews(viewStateKey),[viewStateKey])
   const [refreshAvailable,setRefreshAvailable]=useState(false)
@@ -59,6 +62,8 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
       const remote = await aiRequest('workspace', 'GET', undefined, signal, background ? { query: { known: String(current.current.revision) } } : {})
       if (!mounted.current || signal?.aborted) return
       setMode(remote.mode); setRefreshAvailable(false)
+      partialSave.current = remote.partialSave === true
+      if (!remote.unchanged) setRecordsRevision(remote.revision)
       if (remote.mode === 'preview') { const next={...current.current,dirty:false};current.current=next;setConflict(false);setJournal(next);return }
       if (remote.unchanged) {
         if (remote.revision === current.current.revision) setConflict(false)
@@ -97,7 +102,11 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
       setSaving(true)
       try {
         if (new TextEncoder().encode(JSON.stringify(sent.data)).length > 2_950_000) throw new Error('Workspace is near its 3 MB limit. Export a backup and remove unused approved-file attachments.')
-        const saved = await aiRequest('workspace', 'PUT', { revision: sent.revision, data: sent.data })
+        // The last confirmed copy is known, so only what differs from it travels. An older server gets the whole document.
+        const patch = partialSave.current && sent.revision > 0 ? workspacePatch(base.current, sent.data) : null
+        if (patch && emptyPatch(patch)) { if (mounted.current) setJournal(previous => ({ ...previous, dirty: previous.data !== sent.data })); return }
+        const saved = await aiRequest('workspace', 'PUT', patch ? { revision: sent.revision, patch } : { revision: sent.revision, data: sent.data })
+        if (mounted.current && saved.recordsChanged !== false) setRecordsRevision(saved.revision)
         void recordAudit(user, 'workspace_save', 'success', `Revision ${saved.revision}`)
         base.current = sent.data
         if (mounted.current) setJournal(previous => ({ data: previous.data, revision: saved.revision, dirty: previous.data !== sent.data }))
@@ -105,7 +114,7 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
         // Only the class lists changed on the server: keep the pending edits on the newer lists and save again.
         const latest = err.status === 409 ? await aiRequest('workspace').catch(() => null) : null
         if (mounted.current && latest?.data && rosterOnlyChange(base.current, latest.data) && sameRoster(current.current.data, base.current)) {
-          base.current = latest.data
+          base.current = latest.data; setRecordsRevision(latest.revision)
           setJournal(previous => ({ data: withRoster(previous.data, latest.data), revision: latest.revision, dirty: true }))
           return
         }
@@ -151,7 +160,7 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
         else throw failure
       }
       if (!mounted.current) throw new Error('The account changed before this update completed. Reopen the account workspace to verify its status.')
-      base.current = result.data
+      base.current = result.data; setRecordsRevision(result.revision)
       const latest=current.current
       const keep = local => rebased ? withRoster(local, result.data) : local
       current.current={data:latest.data===before.data?result.data:keep(latest.data),revision:result.revision,dirty:latest.data!==before.data}
@@ -185,7 +194,7 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
       && !current.current.dirty && !conflict && !error && current.current.revision > 0
     return load(false, undefined, confirmedRevision)
   }
-  return <WorkspaceContext.Provider value={{ ...journal.data, revision: journal.revision, viewState, viewStateKey, refreshAvailable, refresh, setSyllabi, setContent, setRegistrations, updateWorkspace:update, commit, loading, saving, dirty: journal.dirty, mode, error: cacheError || error, conflict, backedUp, exportBackup, retry: () => mode ? setError('') : load(), reload: () => load(true) }}>{children}</WorkspaceContext.Provider>
+  return <WorkspaceContext.Provider value={{ ...journal.data, revision: journal.revision, recordsRevision, viewState, viewStateKey, refreshAvailable, refresh, setSyllabi, setContent, setRegistrations, updateWorkspace:update, commit, loading, saving, dirty: journal.dirty, mode, error: cacheError || error, conflict, backedUp, exportBackup, retry: () => mode ? setError('') : load(), reload: () => load(true) }}>{children}</WorkspaceContext.Provider>
 }
 export function useWorkspace() {
   const value = useContext(WorkspaceContext)

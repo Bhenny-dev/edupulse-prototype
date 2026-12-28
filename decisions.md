@@ -554,3 +554,43 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: The migrations are additive. Instructor Performance keeps the full read because it compares every class. The registration rows are rebuilt only when an instructor's class lists change.
 - Verification: `instructor-records.test.ts` compares Home plus one class with the full read. `student-registration-lookup.test.ts` compares the old and new course lists through each class-list change. `support-subject.test.ts` covers delegated and refused requests.
 - Affected files: `edupulse-app/supabase/migrations/20261228130000_instructor_class_reads.sql`, `edupulse-app/supabase/migrations/20261228140000_student_registration_lookup.sql`, `edupulse-app/server/domains/academic.ts`, `edupulse-app/server/http.ts`, `edupulse-app/src/context/AcademicContext.jsx`, `edupulse-app/src/components/classroom/ClassActivityStatus.jsx`
+
+### DEC-20261228-016 - Save only what changed in a teaching workspace
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: Instructor workspace autosave, academic projection, class reassignment, verified Admin support
+- Decision: Classify each workspace save inside the database. A save that changes only unpublished content skips the course projection and the system-wide lock. A save that leaves class lists unchanged keeps the enrollment rows. Every other save runs the complete projection, and publications are written only when they differ. Autosave sends the changed items through `edupulse_patch_workspace` under the same revision check and receives the revision and time.
+- Reason: Production saves averaged about 3 seconds and reached 8.4 seconds. Editing one draft paragraph rewrote every course and publication and replaced every enrollment, then made the browser reload the academic records.
+- Egress: A draft-only autosave no longer triggers an academic read. A save that changes released work, class lists or syllabi still does. Explicit saves, recovery, export and the first save after a load keep the full document.
+- Authorization: The new function writes only the caller's own workspace and applies the existing document checks. The support gateway records `workspace.patch` in the same way as `workspace.save`. The classification table is private, has no grants and is empty after each save.
+- Compatibility: The workspace document stays the source of truth. The server announces partial saves with `partialSave`. A browser that has not seen that announcement keeps sending full documents, so rolling back the application is safe with the migration in place. An explicit sync always rebuilds the projection.
+- Deferred: A separate metadata read and single-item read were not added. Every instructor page shares one workspace provider, and a matching revision already avoids the download. Splitting the read needs a separate change to each editor.
+- Verification: `workspace-save-changes.test.ts` runs the previous and new functions side by side through draft, publish, schedule, outline, class-list, suspension and withdrawal saves, and through a class transfer and its return, then compares the resulting records. `workspace-patch.test.ts` covers the difference calculation. `workspace-recovery.spec.ts` checks that autosave sends one item and reads no academic records.
+- Affected files: `edupulse-app/supabase/migrations/20261228150000_workspace_save_changes.sql`, `edupulse-app/server/workspace.ts`, `edupulse-app/server/http.ts`, `edupulse-app/server/domains/support.ts`, `edupulse-app/src/utils/workspacePatch.ts`, `edupulse-app/src/context/WorkspaceContext.jsx`, `edupulse-app/src/context/AcademicContext.jsx`, `edupulse-app/src/lib/aiClient.ts`
+
+### DEC-20261228-017 - Answer Pulse account questions from a summary
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: Pulse account and class questions for staff and instructors, verified Admin support
+- Decision: Read account facts for Pulse through `edupulse_account_summary`. It returns the counts and the few rows an answer uses, and adds outlines, matching class-list rows or result totals only when the question needs them. A question naming a staff member reads courses and the staff list. Student questions keep their existing small read.
+- Reason: One question could read the complete academic record, 27.6 MB for the Dean.
+- Egress: The wording and limits of the answers stay the same. Pulse receives no more than before.
+- Authorization: The function runs as the caller under row-level security. The support gateway runs it as the selected account.
+- Compatibility: The migration is additive.
+- Verification: `account-summary.test.ts` compares the summary with the previous calculation for each staff role and question type. `pulse-context.test.ts` covers the wording and refused reads.
+- Affected files: `edupulse-app/supabase/migrations/20261228160000_account_summary.sql`, `edupulse-app/server/domains/accountContext.ts`
+
+### DEC-20261228-018 - Keep class, offering and assignment in the existing records
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: Database structure for courses, class blocks, instructor assignments and reassignment
+- Decision: Do not create separate class, offering and assignment tables in this work. Keep the typed institutional records as the authority for offerings, blocks and assignments, and keep the course projection for teaching and results. Add small derived tables where a read needs an index, as with `workspace_registration_students`.
+- Reason: The measured delays came from reading and rewriting whole documents. They did not come from missing tables. Reassignment already copies the teaching record to the new instructor, moves students and scores, and leaves the former instructor's syllabus in place. New tables would need a second source of truth during a live term.
+- Review when: Two instructors must share one class at the same time, one class must keep several past instructors in a report, or a term-scoped load query exceeds one second after this release.
+- Egress: No schema change. The audit records the current and target relationships.
+- Compatibility: Existing keys and history stay valid.
+- Verification: `load-handover.test.ts` checks syllabus, materials, files, submissions, history and revoked access through transfer, removal and return. `workspace-save-changes.test.ts` repeats a transfer and its return on the new save functions.
+- Affected files: `feature-documentation/backend-system/performance-audit.md`, `edupulse-app/tests/workspace-save-changes.test.ts`

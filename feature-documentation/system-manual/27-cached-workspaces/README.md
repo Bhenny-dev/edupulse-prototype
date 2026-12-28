@@ -26,6 +26,8 @@ A full browser reload now retains the selected course, expanded weeks, selected 
 
 ![Open course presentation and slide restored after browser reload](05-reloaded-reader.png)
 
+Changes save automatically while you work. Automatic saving sends only the items you changed. Editing a draft does not reload your class records. Publishing, changing a syllabus or changing a class list still updates them.
+
 Admin-selected person views and header surfaces follow the [account restoration steps](../23-account-support-and-pulse-context/README.md#reload-the-selected-account-without-returning-to-dashboard). Restoring a view does not replay generation, delivery, submission or assessment-start actions. If view-hint storage is unavailable, those references remain in memory and may be lost on reload.
 
 These captures use controlled sample accounts, workspaces and records. Browser tests count requests, preserve reader/slide state, exercise stale-response role isolation and confirm no extra writes or student material-open event on reader return. They do not establish hosted student activity or paid inference. See [validation](../../versions/2026-11-09-cached-workspaces/validation/results.md).
