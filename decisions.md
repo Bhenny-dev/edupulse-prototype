@@ -517,3 +517,14 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No behavior beyond DEC-20261227 and DEC-20261228 entries 001 to 011. Existing captures and guides stay valid.
 - Verification: Recorded with the release gate for the merged commit.
 - Affected files: `CLAUDE.md`, `.claude/CLAUDE.md`, `decisions.md`, `feature-documentation/backend-system/README.md`, `feature-documentation/backend-system/performance-audit.md`, `feature-documentation/capture-runs/`
+
+### DEC-20261228-013 - Give the hosted OpenRouter fixture its own secret
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: Native test fixture and performance baseline record
+- Decision: Set a synthetic `AI_CONNECTION_SECRET` inside the OpenRouter key-limit test and restore the earlier value afterwards.
+- Reason: Hosted mode refuses to create a device secret. The test therefore failed with `VERCEL=1` on a machine without the production secret, on `main` as well as on the release candidate.
+- Compatibility: Application code is unchanged. The other provider tests already use the same approach.
+- Verification: On `d6c670a7`, all 135 native test files, the build and the deployment check passed. The hosted run passed 134 of 135 files, with this test as the only failure. The corrected file passes in both modes. The browser suite runs on the commit that carries this entry.
+- Affected files: `edupulse-app/tests/openrouter-free.test.ts`, `feature-documentation/backend-system/performance-audit.md`, `decisions.md`

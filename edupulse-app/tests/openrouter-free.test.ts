@@ -77,8 +77,10 @@ test('paid web research starts the scholarly index while the provider search is 
 })
 
 test('a key-wide OpenRouter limit clears the earlier provider verification while retaining the key', async t => {
-  const original = globalThis.fetch
-  t.after(() => { globalThis.fetch = original })
+  const original = globalThis.fetch, oldSecret = process.env.AI_CONNECTION_SECRET
+  // Hosted mode refuses to create a device secret, so the fixture supplies a synthetic one.
+  process.env.AI_CONNECTION_SECRET = '5a'.repeat(32)
+  t.after(() => { globalThis.fetch = original; if (oldSecret === undefined) delete process.env.AI_CONNECTION_SECRET; else process.env.AI_CONNECTION_SECRET = oldSecret })
   globalThis.fetch = async (input: string | URL | Request) => {
     const target = String(input instanceof Request ? input.url : input)
     if (target.includes('openrouter.ai/api/v1/models')) return Response.json({ data: [{ id: 'test-model' }] })

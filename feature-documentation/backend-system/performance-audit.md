@@ -318,3 +318,23 @@ Simple enrolled-course questions reuse the joined assignment labels through one 
 ### Read-only academic commands
 
 The browser previously treated any successful academic POST as a write. Reading a selected publication, answer key, feedback or a class code could therefore trigger an extra broad academic GET. The client now distinguishes these read operations before publishing an invalidation while retaining versioned publication hydration. A native transport test checks unchanged mutation notifications. The delivered-assessment browser regression counts GETs before and after a key read and confirms that a grade still refreshes the displayed results.
+
+### Signed-in production baseline before release
+
+Collected on 2026-12-28 from production commit `c02b2fdf` in one Chrome session, signed in as the verified System Admin and using Switch View. Browser resource timing supplied durations and sizes. No names or records were kept. Each sample repeats the academic GET of the open view. These figures cover Switch View only; ordinary role sign-ins have no baseline yet.
+
+| View | JSON per read | Compressed | Completed reads | Median | p95 | Failed reads |
+|---|---|---|---|---|---|---|
+| Dean | 27.6 MB | 2.05 MB | 9 | 12.9 s | not reported, slowest 38.5 s | 4 |
+| Program Coordinator | 6.78 MB | 0.58 MB | 29 | 2.45 s | 4.84 s | 0 |
+| Instructor with the largest load | 5.53 MB | 0.36 MB | 30 | 1.77 s | 7.82 s | 0 |
+| Student | 0.36 MB | 0.04 MB | 30 | 0.57 s | 0.75 s | 0 |
+
+- The instructor view also reads a 1.61 MB workspace (0.48 MB compressed).
+- Opening any of the four views requested the academic records twice in succession. The candidate removes the second request when the workspace revision has not changed.
+- A Supabase sign-in event from another tab restarted the academic read. The candidate no longer ties the read to the identity object.
+- Failed reads returned 503 `ACADEMIC_UNAVAILABLE` after 11 to 22 seconds. Two came from an ordinary view opening and its retry with no other test traffic. The `authenticated` role has an 8 second statement limit, and the slowest completed gateway call took 7.8 seconds, so a page exceeding that limit is the likely cause. It was not confirmed in the database log.
+- The Dean sample stopped below 30 because repeated reads produced errors on the live service. Reads that overlapped a second test window are excluded from the table.
+- One Program Coordinator read of 18.0 seconds ran beside a read-only diagnostic query and remains in the sample.
+
+Status: production measured. The after-release sample must use the same views and method.
