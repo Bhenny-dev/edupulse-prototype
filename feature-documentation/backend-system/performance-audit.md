@@ -366,6 +366,19 @@ Release `a92ab338` reached production on 28 December 2026 at 22:20 (Manila time)
 - **Other reads:** every other new read was timed on production records for each role. The slowest took 0.95 seconds. No other function changed.
 - **Prevention:** `management-volume.test.ts` runs Home on 90 courses, 3,000 enrollments, 1,300 students and 2,300 class-list rows. It takes 9.8 seconds without the correction and 0.1 seconds with it.
 
+#### Dean Performance froze the browser
+
+Status: Implemented and locally verified. The release status is in the closing record.
+
+The Dean's Performance page stopped responding on production on 28 December 2026. The fault is older than release `a92ab338`. The read was quick, and the browser spent its time on the page itself.
+
+- **Calculations:** each table cell searched every attempt and enrollment again. The page now prepares one lookup and reads from it.
+- **Size of the page:** thousands of rows and hundreds of columns were drawn at once. Tables now show 50 rows per page. Above 60 assessments, materials or topics, each student has one total until a course is chosen.
+- **Charts:** the chart library measures each axis label separately. Crowded charts label fewer points. A note replaces the history chart above 500 attempts and the radar above 60 assessments.
+- **Unchanged:** results, access rules, filters and the rows in the CSV downloads.
+
+`performance-volume.spec.ts` opens the page with a synthetic college on desktop and phone. `monitoring.test.ts` compares the new calculations with the earlier ones.
+
 ### Instructor and student reads
 
 Status: Implemented and locally verified. Not deployed.

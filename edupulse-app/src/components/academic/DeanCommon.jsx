@@ -51,6 +51,14 @@ export function Pager({ page, pages, onPage, total, label }) {
   return <nav className="dean-pager" aria-label={`${label} pages`}><button className="btn btn-secondary btn-sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button><span className="text-sm text-muted">Page {page} of {pages} · {total} {label}</span><button className="btn btn-secondary btn-sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</button></nav>
 }
 
+const PAGE_ROWS = 50
+/** The shared table, 50 rows at a time: a whole college of students or attempts locks the browser when drawn at once. A row may be a function, so only the visible rows are prepared. */
+export function PagedTable({ rows, label, ...table }) {
+  const [page, setPage] = useState(1)
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_ROWS)), shown = Math.min(page, pages)
+  return <><Table {...table} rows={rows.slice((shown - 1) * PAGE_ROWS, shown * PAGE_ROWS).map(row => typeof row === 'function' ? row() : row)} /><Pager page={shown} pages={pages} onPage={setPage} total={rows.length} label={label} /></>
+}
+
 export function UploadButton({ label, onFile, onFiles, disabled, accept = '.csv,.tsv,.txt,.xlsx,.xls' }) {
   return <label className={`btn btn-secondary btn-sm dean-upload${disabled ? ' disabled' : ''}`} aria-disabled={disabled || undefined}>{label}<input type="file" accept={accept} multiple={Boolean(onFiles)} disabled={disabled} onChange={event => { const files = [...(event.target.files || [])]; event.target.value = ''; if (onFiles) { if (files.length) onFiles(files) } else if (files[0]) onFile(files[0]) }} /></label>
 }

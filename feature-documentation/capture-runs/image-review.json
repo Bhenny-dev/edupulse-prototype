@@ -7810,6 +7810,14 @@
       "reviewedAt": "2026-12-28T11:26:50Z",
       "captureRun": "2026-12-28T11-25-40-996Z-2fb9b5db",
       "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-walkthrough/09-restored-role-pages/51-college-performance.png",
+      "sha256": "eeff0151b36b00cb35939dfe5c367d62f73fd3233839a9ab8b360395cc8319d1",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T15:24:02Z",
+      "captureRun": "2026-12-28T15-21-02-804Z-09c20e46",
+      "method": "Opened in a browser and checked the Dean Performance page at college size: summary cards, notes that replace crowded charts, totals per student, layout and matching guide text. This is not a human approval."
     }
   ]
 }

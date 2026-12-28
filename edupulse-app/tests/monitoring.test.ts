@@ -4,7 +4,8 @@ import {readFile} from 'node:fs/promises'
 import {PGlite} from '@electric-sql/pglite'
 import {monitoringCohorts,cohortRecords,assessmentRows,materialRows} from '../src/components/academic/monitoringModel'
 import {changeCourseMembership,updateCourseMember,courseMemberships} from '../src/utils/courseRoster'
-import type {AcademicData} from '../src/components/academic/academicData'
+import {attemptLookup,enrollmentLookup,learnerRows,studentAttempt,studentTopics,topicSummary,type AcademicData} from '../src/components/academic/academicData'
+import {monitoringStore} from './monitoring-fixture'
 
 test('independent monitoring excludes scripted attempts, opens, reading and sessions while retaining true zero and missing results',()=>{
  const data:AcademicData={courses:[{id:'course',course_code:'IT 104',course_title:'Research Methods',instructor_id:'owner',active:true}],enrollments:[{course_id:'course',student_email:'learner@example.invalid',block_section:'BSIT-1B'}],publications:[{id:'quiz',course_id:'course',type:'assessment',title:'Quiz',week:1,active:true,source_version:'current'},{id:'reading',course_id:'course',type:'material',title:'Reading',week:1,active:true,source_version:'current',content:{sections:[{}]}}],attempts:[{publication_id:'quiz',source_version:'current',student_email:'learner@example.invalid',score:0,max_score:5,submitted_at:'2026-11-13',is_test:false},{publication_id:'quiz',source_version:'current',student_email:'learner@example.invalid',score:5,max_score:5,submitted_at:'2026-11-14',is_test:true}],accesses:[{publication_id:'reading',student_email:'learner@example.invalid',first_opened_at:'2026-11-13',is_test:true}],reading:[{publication_id:'reading',student_email:'learner@example.invalid',source_version:'current',sections_read:1,total_sections:1,updated_at:'2026-11-13',is_test:true}],sessions:[{id:'s',attempt_no:1,publication_id:'quiz',student_email:'learner@example.invalid',source_version:'current',started_at:'2026-11-13',is_test:true}]}
@@ -72,4 +73,17 @@ test('monitoring persistence enforces suspend-before-remove, real versioned read
   await assert.rejects(db.query("SELECT public.edupulse_support_action($1,'academic.command',$2)",[ids[3],JSON.stringify({operation:'read-section',publication:m.id,version:m.source_version,section:0})]),{code:'42501'})
   await as(0);snapshot.enrollmentOverrides[0].excluded=true;snapshot.registrations=[];await save();assert.equal((await db.query('SELECT * FROM public.edupulse_enrollments')).rows.length,0);assert.equal((await db.query('SELECT * FROM public.edupulse_material_progress')).rows.length,1,'removal preserves reading history')
  }finally{await db.close()}
+})
+
+test('looking up many students at once gives each student the same results as asking for one', () => {
+  const data = monitoringStore().records as AcademicData
+  const topics = studentTopics(data), attemptOf = attemptLookup(data), enrolled = enrollmentLookup(data)
+  for (const { student_email: email } of learnerRows(data)) {
+    assert.deepEqual([...(topics.get(email.toLowerCase())?.values() || [])], topicSummary(data, email))
+    for (const item of data.publications.filter(row => row.active)) {
+      assert.equal(attemptOf(item.id, email.toUpperCase()), studentAttempt(data, item, email))
+      assert.equal(enrolled(item.course_id, email), data.enrollments.some(row => row.course_id === item.course_id && row.student_email === email))
+    }
+  }
+  assert.ok(topics.size, 'the sample holds mapped topic results')
 })

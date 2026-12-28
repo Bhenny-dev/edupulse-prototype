@@ -43,6 +43,7 @@ Dates constrain recorded events; student search/progress filters affect the list
 | View | Capture | Behavior |
 | --- | --- | --- |
 | **Students** | ![Blocks](19-record-blocks.png) | Student list, term and directory filters, with links to class lists and Dean Performance. |
+| Dean **Performance**, all courses | ![Performance for the whole college](51-college-performance.png) | Synthetic college with thousands of attempts. Tables show 50 rows per page. Notes replace the charts that have too many points to read, and each student has one total. Choose a course to see every assessment, material and topic. |
 | **Course records** | ![Courses](20-record-courses.png) | Course catalog, instructor assignments, class-list actions and course-load intake. |
 | CSV preview | ![Intake preview](21-course-intake-preview.png) | Expected headers, valid/rejected counts, first ten accepted rows and rejection reasons. **Confirm Import (1 records)** saves only the valid row. |
 | Saved intake | ![Saved intake](22-course-intake-saved.png) | Persistence receipt and **Shared academic records** table with CSV download. This fixture simulates the shared import command. |

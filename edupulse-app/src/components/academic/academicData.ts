@@ -25,10 +25,18 @@ export function readingPercent(row?: ReadingProgress): number {
   return Math.max(historical, row.scroll_percent ?? 0)
 }
 
+/** A crowded chart labels about twelve points and has no upright grid lines. Fitting hundreds of either measures each label in turn, which takes many seconds. */
+const CROWDED = 24
+export const axisLabels = (points: number) => points > CROWDED ? { interval: Math.ceil(points / 12) - 1 } : {}
+export const gridLines = (points: number) => points > CROWDED ? { vertical: false, verticalCoordinatesGenerator: () => [] } : {}
+/** Across every course, a student table or radar of more items than this is unreadable and slow to draw. */
+export const wideTable = (columns: number) => columns > 60
 export const percent = (score: number, total: number) => total > 0 ? Math.round(score / total * 100) : null
 export function currentAttempts(data: AcademicData) {
   const latest = new Map<string,Attempt>()
-  for(const attempt of data.attempts.filter(attempt => data.publications.some(item => item.active && item.id === attempt.publication_id && String(item.source_version) === String(attempt.source_version)))) {
+  const current = new Set(data.publications.filter(item => item.active).map(item => `${item.id}\0${item.source_version}`))
+  for(const attempt of data.attempts) {
+    if(!current.has(`${attempt.publication_id}\0${attempt.source_version}`)) continue
     const key=`${attempt.publication_id}:${attempt.student_email || attempt.student_id || ''}`
     if(!latest.has(key) || attempt.submitted_at >= latest.get(key)!.submitted_at) latest.set(key,attempt)
   }
@@ -41,7 +49,8 @@ export function filterAcademic(data: AcademicData, courseId = '', block = '', si
   const publicationIds = new Set(publications.map(item => item.id))
   const enrollments = data.enrollments.filter(item => courseIds.has(item.course_id) && (!block || item.block_section === block))
   const memberships = new Set(enrollments.map(item => `${item.course_id}:${item.student_email.toLowerCase()}`))
-  const inBlock = (item: { publication_id: string; student_email?: string }) => !block || memberships.has(`${publications.find(pub => pub.id === item.publication_id)?.course_id}:${item.student_email?.toLowerCase() || ''}`)
+  const courseOf = new Map(publications.map(item => [item.id, item.course_id]))
+  const inBlock = (item: { publication_id: string; student_email?: string }) => !block || memberships.has(`${courseOf.get(item.publication_id)}:${item.student_email?.toLowerCase() || ''}`)
   const inDates = (date: string) => (!since || date.slice(0, 10) >= since) && (!until || date.slice(0, 10) <= until)
   return { ...data, courses, publications, enrollments,
     attempts: data.attempts.filter(item => publicationIds.has(item.publication_id) && inBlock(item) && inDates(item.submitted_at)),
@@ -76,16 +85,45 @@ export function learnerRows(data: AcademicData) {
 export function studentAttempt(data: AcademicData, publication: Publication, email?: string) {
   return currentAttempts(data).find(item => item.publication_id === publication.id && String(item.source_version) === String(publication.source_version) && (!email || item.student_email?.toLowerCase() === email.toLowerCase()))
 }
+/** Every student's latest attempt on the current versions, for tables that look up many students at once. */
+export function attemptLookup(data: AcademicData) {
+  const latest = new Map<string, Attempt>()
+  for (const attempt of currentAttempts(data)) {
+    const key = `${attempt.publication_id}\0${attempt.student_email?.toLowerCase()}`
+    if (!latest.has(key)) latest.set(key, attempt)
+  }
+  return (publicationId: string, email: string) => latest.get(`${publicationId}\0${email.toLowerCase()}`)
+}
+export function enrollmentLookup(data: AcademicData) {
+  const enrolled = new Set(data.enrollments.map(entry => `${entry.course_id}\0${entry.student_email}`))
+  return (courseId: string, email: string) => enrolled.has(`${courseId}\0${email}`)
+}
 
+/** Topic results of every student in one pass, by lower-case email. */
+export function studentTopics(data: AcademicData) {
+  const groups = new Map<string, Attempt[]>()
+  for (const attempt of currentAttempts(data)) {
+    const email = attempt.student_email?.toLowerCase()
+    if (!email) continue
+    const group = groups.get(email)
+    if (group) group.push(attempt); else groups.set(email, [attempt])
+  }
+  const courseOf = new Map(data.publications.map(item => [item.id, item.course_id]))
+  return new Map([...groups].map(([email, attempts]) => [email, new Map(topicTotals(attempts, courseOf).map(item => [item.id, item]))]))
+}
 export function topicSummary(data:AcademicData, email?:string) {
+ const attempts=currentAttempts(data).filter(attempt=>!email||attempt.student_email?.toLowerCase()===email.toLowerCase())
+ return topicTotals(attempts,new Map(data.publications.map(item=>[item.id,item.course_id])))
+}
+function topicTotals(attempts:Attempt[], courseOf:Map<string,string>) {
  const topics=new Map<string,{id:string;course:string;topic:string;score:number;max_score:number}>()
- for(const attempt of currentAttempts(data)) {
-  if(attempt.grading_status==='pending_review' || (email && attempt.student_email?.toLowerCase()!==email.toLowerCase()))continue
-  const publication=data.publications.find(p=>p.id===attempt.publication_id)!
+ for(const attempt of attempts) {
+  if(attempt.grading_status==='pending_review')continue
+  const course=courseOf.get(attempt.publication_id)!
   for(const result of attempt.topic_scores || []) {
    if(!Number.isFinite(result.score)||result.max_score<=0)continue
-   const key=`${publication.course_id}:${result.topic}`
-   const entry=topics.get(key)||{id:key,course:publication.course_id,topic:result.topic,score:0,max_score:0}
+   const key=`${course}:${result.topic}`
+   const entry=topics.get(key)||{id:key,course,topic:result.topic,score:0,max_score:0}
    entry.score+=result.score;entry.max_score+=result.max_score;topics.set(key,entry)
   }
  }

@@ -678,3 +678,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: Additive migration; the application is unchanged, so no new deployment is needed. To undo it, reset the setting on the function.
 - Verification: `management-volume.test.ts` uses 90 courses, 3,000 enrollments, 1,300 students and 2,300 class-list rows: 9.8 s without the setting, 0.1 s with it, identical results for the Dean and Switch View.
 - Affected files: `edupulse-app/supabase/migrations/20261229100000_management_home_joins.sql`, `edupulse-app/tests/management-volume.test.ts`
+
+### DEC-20261228-026 - Show college-wide Performance as totals and pages
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: Dean Performance and the shared topic mastery view
+- Decision: Tables show 50 rows per page. Above 60 assessments, materials or topics the matrix shows one total per student and asks for a course. Notes replace the history chart above 500 attempts and the radar above 60 assessments. Calculations use one prepared lookup. CSV downloads keep every row.
+- Reason: The page froze the browser on production records because each cell searched every record, the whole table was drawn at once and every chart label was measured. A chart with hundreds of labels cannot be read, so fewer points lose no useful information.
+- Egress: None.
+- Compatibility: Results, filters, access rules and the instructor and student views at ordinary class size are unchanged.
+- Verification: `performance-volume.spec.ts` on desktop and phone, and the comparison with the earlier calculations in `monitoring.test.ts`.
+- Affected files: `edupulse-app/src/components/academic/academicData.ts`, `edupulse-app/src/components/academic/AcademicPerformance.jsx`, `edupulse-app/src/components/academic/TopicMastery.jsx`, `edupulse-app/src/components/academic/DeanCommon.jsx`, `edupulse-app/src/components/academic/AcademicUI.jsx`, `edupulse-app/tests/browser/performance-volume.spec.ts`, `edupulse-app/tests/college-performance-fixture.ts`, `edupulse-app/tests/monitoring.test.ts`, `edupulse-app/tests/snapshots/baseline-workflows.spec.ts`

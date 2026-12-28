@@ -2,6 +2,8 @@
 import { mkdir } from 'node:fs/promises'
 import { baselineUI,baselineWorkspace } from '../baseline-fixture'
 import { deanRecordsUI } from '../dean-records-fixture'
+import { collegeStore } from '../college-performance-fixture'
+import { monitoringUI } from '../monitoring-fixture'
 import { instructorCourseUI, openTopicAssessmentGeneration, routeTopicAssessmentBatches } from '../instructor-course-fixture'
 
 const root='../feature-documentation/system-walkthrough/09-restored-role-pages'
@@ -15,6 +17,14 @@ async function openTeachingWeek(page:Page,week:number) {
  if(!(await topic.getAttribute('open')))await topic.locator('summary').click()
  return {plan,section}
 }
+test('synthetic college performance for the Dean',async({page})=>{
+ await page.setViewportSize({width:1440,height:1500})
+ await monitoringUI(page,'dean',collegeStore())
+ await page.goto('/#/performance')
+ await expect(page.getByRole('navigation',{name:'students pages',exact:true})).toContainText('Page 1 of 26')
+ await page.mouse.move(2,400)
+ await page.screenshot({path:`${root}/51-college-performance.png`,animations:'disabled',style:'.app-topbar{position:static !important}'})
+})
 test('synthetic baseline topic mastery and reviewed-response controls',async({page})=>{
  await page.setViewportSize({width:1440,height:1400})
  await baselineUI(page);await page.goto('/#/student-monitoring?course='+ 'a'.repeat(32)+'&block=BSIT-1A&tab=assessments');await page.getByText('Topic mastery and follow-up',{exact:true}).click();await expect(page.getByRole('img',{name:/^Syllabus topic mastery radar:/})).toBeVisible();await shot(page,'36-topic-mastery-heatmap','.card:has(h2:text-matches("^Topic mastery heatmap"))')
