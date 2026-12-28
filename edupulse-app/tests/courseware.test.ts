@@ -137,7 +137,9 @@ test('the courseware graph searches every topic, revises a wrong answer key and 
   assert.ok(prompts.some(p=>/Options must be distinct/.test(p.correction)))
   assert.ok(prompts.some(p=>/Question 1 repeats a choice at positions 1 and 2; make every option different\./.test(p.correction)))
   assert.ok(prompts.some(p=>/Question 1: the explanation supports option 1 but correctIndex is 0/.test(p.correction)))
-  assert.ok(prompts.some(p=>/Too small: expected array to have >=3 items/.test(p.correction) && /Question 1: the explanation supports option 1 but correctIndex is 0/.test(p.correction)))
+  // Questions 2 and 3 were accepted on the first attempt, so later attempts only replace the first one.
+  assert.ok(prompts.some(p=>/Write 1 more question\./.test(p.correction) && /Question 1: the explanation supports option 1 but correctIndex is 0/.test(p.correction)))
+  assert.equal(result.content.assessment!.questions.length, 3)
   assert.deepEqual(result.answerKey.issues, [])
   assert.match(result.content.material.sections.at(-1)!.body, /CS50 notes - https:\/\/cs50\.harvard\.edu\/x\//)
   assert.doesNotMatch(result.warning || '', /first 12/)
@@ -377,7 +379,8 @@ test('section assessments use their teaching output, retain separate formats and
    },
  })
  assert.equal(attempts,2)
- assert.equal(grounded.passages?.length,3)
+ // The While loops section quotes a sentence about for loops: it is located, but it does not support that section.
+ assert.equal(grounded.passages?.length,2)
  assert.equal(grounded.passages?.[0]?.location,'Page 1 · Loops')
  assert.ok(grounded.content.material?.sections.every(section=>!('sourceQuote' in section)))
 })

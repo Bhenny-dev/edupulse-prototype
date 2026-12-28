@@ -1,7 +1,7 @@
 import {draftPassagesScene} from './draft-passages-scenes'
 import { test, expect, type Locator, type Page } from './fixtures'
 import { instructorCourseUI } from '../instructor-course-fixture'
-import { topicGenerationScene } from './instructor-course-generation-scenes'
+import { finishedWeeksScene, generateDraftsScene, topicGenerationScene } from './instructor-course-generation-scenes'
 const folder = '../feature-documentation/system-manual/44-instructor-course-workspace'
 
 async function shot(target: Page | Locator, name: string) {
@@ -11,6 +11,7 @@ async function shot(target: Page | Locator, name: string) {
 
 test('assigned instructor dashboard and course topics with explicit content authoring and source navigation', async ({ page }) => {
   const fixture = await instructorCourseUI(page)
+  await fixture.useTermDates('2026-11-10T11:00:00+08:00')
   await page.goto('/#/syllabus?tab=mine')
   await expect(page.getByRole('navigation', { name: 'Syllabus sections' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Refresh shared syllabi', exact: true })).toHaveCount(0)
@@ -69,6 +70,7 @@ test('assigned instructor dashboard and course topics with explicit content auth
 
 test('instructor Stream material reader offers protected document and presentation views', async ({ page }) => {
   const fixture = await instructorCourseUI(page)
+  await fixture.useTermDates('2026-11-10T11:00:00+08:00')
   fixture.records.courses[0].outline = fixture.syllabus.courseOutline
   await page.goto('/#/dashboard')
   await page.getByRole('button', { name: 'Open course IT 102 - BSIT-1A', exact: true }).click()
@@ -89,6 +91,7 @@ test('instructor Stream material reader offers protected document and presentati
 
 test('unassigned Courseware links show the current teaching-load explanation and restore after reload', async ({ page }) => {
   const fixture = await instructorCourseUI(page)
+  await fixture.useTermDates('2026-11-10T11:00:00+08:00')
   await page.goto('/#/courseware?course=UNKNOWN-COURSE')
   const unavailable = page.getByRole('dialog', { name: 'Class unavailable' })
   await expect(unavailable).toContainText('This course is not in your current teaching load.')
@@ -101,6 +104,7 @@ test('unassigned Courseware links show the current teaching-load explanation and
 
 test('teaching plan close stays clear of the Pulse dock on desktop', async ({ page }) => {
   const fixture = await instructorCourseUI(page)
+  await fixture.useTermDates('2026-11-10T11:00:00+08:00')
   await page.goto('/#/dashboard')
   const dock = page.getByRole('button', { name: 'Open Pulse assistant', exact: true })
   const dockSize = await dock.evaluate(element => ({ width: element.getBoundingClientRect().width, height: element.getBoundingClientRect().height }))
@@ -124,3 +128,6 @@ test('teaching plan close stays clear of the Pulse dock on desktop', async ({ pa
 test('source passages and direct reference URL',async({page})=>{test.setTimeout(120000);await draftPassagesScene(page,false)})
 
 test('topic assessment generation shows validated progress and the saved partial draft', async ({ page }) => topicGenerationScene(page, false))
+
+test('Generate drafts for a week', async ({ page }) => { test.setTimeout(120_000); await generateDraftsScene(page, false) })
+test('finished weeks are read-only in Drafting', async ({ page }) => finishedWeeksScene(page, false))

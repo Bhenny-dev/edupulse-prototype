@@ -50,11 +50,12 @@ export function syllabusForCourse<T extends { id: string; courseCode: string; st
   return syllabi.filter(item => (course.syllabusId?item.id===course.syllabusId:!item.handedOverFrom) && sameCourseCode(item.courseCode, course.code) && !item.suspended && item.status !== 'archived' && (!course.academicYear || !item.courseInfo?.academicYear || course.academicYear === item.courseInfo.academicYear) && (!course.semester || !item.courseInfo?.periodOffered || semesterKey(course.semester) === semesterKey(item.courseInfo.periodOffered))).sort((a, b) => Number(b.status === 'active') - Number(a.status === 'active') || String(b.lastUpdated || '').localeCompare(String(a.lastUpdated || '')))[0]
 }
 
-/** Keep week slots chronological while moving their complete teaching scopes and content together. */
-export function moveTeachingWeek<T extends { syllabusId: string; week: number; status: string }>(outline: OutlineWeek[], content: Record<string, T>, syllabusId: string, from: number, to: number) {
+/** Keep week slots chronological while moving their complete teaching scopes and content together. Weeks in between shift by one, so none of them may be finished. */
+export function moveTeachingWeek<T extends { syllabusId: string; week: number; status: string }>(outline: OutlineWeek[], content: Record<string, T>, syllabusId: string, from: number, to: number, finished?: { has: (week: number) => boolean }) {
   const ordered = [...outline].filter(row => !isOutlineExam(row)).sort((a, b) => a.week - b.week).map(row => ({ ...row, sections: weekSections(row) })), slots = ordered.map(row => row.week)
   const start = slots.indexOf(from), end = slots.indexOf(to)
   if (start < 0 || end < 0) throw new Error('The selected outline week is no longer available.')
+  if (slots.slice(Math.min(start, end), Math.max(start, end) + 1).some(week => finished?.has(week))) throw new Error('A finished week keeps its place. Move this week only among the weeks that are not finished.')
   const [moved] = ordered.splice(start, 1); ordered.splice(end, 0, moved)
   const mapping = new Map(ordered.map((row, index) => [row.week, slots[index]]))
   if (Object.values(content).some(item => item.syllabusId === syllabusId && mapping.has(item.week) && mapping.get(item.week) !== item.week && 'generationCheckpoint' in item && item.generationCheckpoint)) throw new Error('Finish or explicitly discard saved generation progress in the affected weeks before moving them. Saved parts were preserved.')

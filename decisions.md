@@ -631,6 +631,30 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Verification: `block-delivery`, `stream-courseware` and the changed `instructor-classroom` case pass on desktop and phone.
 - Affected files: `edupulse-app/tests/browser/block-delivery.spec.ts`, `edupulse-app/tests/browser/instructor-classroom.spec.ts`, `edupulse-app/tests/browser/stream-courseware.spec.ts`
 
+### DEC-20261228-022 - Keep finished teaching weeks as they were taught
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: Instructor teaching plan, workspace saves, syllabus revisions and Switch View
+- Decision: A teaching week is finished when a later week has opened for any block, or when the last week has closed. Its outline, items and order can no longer change. Reading, checking, delivery, delivery dates and removal from delivery remain. The interface explains the lock and the `a1_finished_weeks` trigger enforces it with the same rule and the same sentence.
+- Reason: The owner found that finished weeks could still be edited and switched, which changes the basis of later drafts and separates the saved plan from what the class was taught. A lock in the page alone would not cover a tab left open, Pulse or a direct request.
+- Egress: Drafting, Stream, the topic reader, the week editor, the syllabus builder, approved-file replacement and Pulse. Weeks already past in a running class become read-only as soon as this is released, so missing work for them can no longer be added. There is no reopen control; dates are managed in Block section.
+- Compatibility: Additive migration without data changes. Handover, Dean and maintenance writes are exempt. A revision or a suspension still withdraws delivered items to checked. A replaced approved file keeps the finished weeks of the existing outline.
+- Verification: `finished-weeks.test.ts` and `finished-week-lock.test.ts` cover the rule, refusals, allowed changes, revision, suspension, Switch View and agreement between browser and database. `finished-weeks.spec.ts` covers the interface.
+- Affected files: `edupulse-app/supabase/migrations/20261229090000_finished_week_lock.sql`, `edupulse-app/src/utils/finishedWeeks.ts`, `edupulse-app/src/utils/syllabusRevisions.ts`, `edupulse-app/src/utils/instructorCourses.ts`, `edupulse-app/src/pages/Syllabus.jsx`, `edupulse-app/src/components/courseware/CourseTopicWeeks.jsx`, `edupulse-app/src/components/courseware/TeachingWeekEditor.jsx`, `edupulse-app/src/components/courseware/InstructorCourses.jsx`, `edupulse-app/src/components/classroom/ClassStream.jsx`, `edupulse-app/src/components/classroom/TopicReader.jsx`
+
+### DEC-20261228-023 - Draft courseware one way, from the sources it names
+
+- Date: 2026-12-28
+- Status: Accepted
+- Scope: Topic generation in Drafting, Stream, the topic form and Pulse, and the generation pipeline
+- Decision: One module drafts a topic's teaching material from the syllabus topic and its matching reference passages, saves it, and then drafts the assessment from the saved material. **Generate drafts** is visible in Drafting and Stream and runs for one week or every unfinished week. Saved content is never replaced. Covered materials are read in full, in windows. A failed part, question or batch no longer discards what passed. A topic without a usable reference is reported and drafted only when the instructor chooses to continue.
+- Reason: The owner reported that Generate was missing from Drafting and differed from Stream, and asked whether generation is grounded in the syllabus sources and the teaching materials. The buttons were inside collapsed topics, Stream had none, Pulse saved drafts without their topic, and only the first 18,000 characters of the materials reached the model.
+- Egress: More provider requests per run, limited to one at a time and shown before starting. Pulse no longer adds a separate activity item. A request "only from the syllabus" does not ask for a reference.
+- Compatibility: Existing drafts and saved provenance stay valid. The request contract gains optional fields only. Every result remains a draft for human review.
+- Verification: `topic-generation.test.ts`, `generation-harness.test.ts`, `courseware.test.ts`, `syllabus-sources.test.ts`, `generate-drafts.spec.ts` and `pulse-research.spec.ts`. These use controlled model answers; the quality of a hosted model's writing is not covered.
+- Affected files: `edupulse-app/src/utils/topicGeneration.ts`, `edupulse-app/src/utils/teachingWindows.ts`, `edupulse-app/src/lib/rag/`, `edupulse-app/src/lib/aiClient.ts`, `edupulse-app/src/components/courseware/GenerateDrafts.jsx`, `edupulse-app/src/components/courseware/useTopicDrafts.js`, `edupulse-app/src/components/courseware/TopicContentForm.jsx`, `edupulse-app/src/components/pulse/Pulse.jsx`, `edupulse-app/src/components/pulse/PulseActions.jsx`, `edupulse-app/server/graph.ts`, `edupulse-app/server/sources/service.ts`, `edupulse-app/server/ingest/prepare.ts`
+
 ### DEC-20261228-024 - Keep hovered buttons under the pointer and linked weeks in view
 
 - Date: 2026-12-28

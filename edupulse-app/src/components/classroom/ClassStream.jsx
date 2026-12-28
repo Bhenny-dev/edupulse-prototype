@@ -1,6 +1,6 @@
 import { LoadingStatus, Spinner } from '../ui/LoadingFeedback'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ClipboardCheck, FileText, Megaphone, Pencil, Trash2, X } from 'lucide-react'
+import { ClipboardCheck, FileText, Lock, Megaphone, Pencil, Sparkles, Trash2, X } from 'lucide-react'
 import ModalLayer from '../ui/ModalLayer'
 import PageModal from '../ui/PageModal'
 import TopicReader from './TopicReader'
@@ -27,6 +27,7 @@ import { streamParticipation } from '../../utils/streamParticipation'
 import { recordsNow } from '../academic/studentProgress'
 import { LinkCard, LinkForm } from './LinkAttachments'
 import { assessmentTitle } from '../../data/assessmentFormats'
+import { finishedMessage, finishedReason, NO_FINISHED_WEEKS } from '../../utils/finishedWeeks'
 import './classroom.css'
 
 export const classAnnouncements = (data, course) => (data.announcements || []).filter(post => sameCourseCode(post.course_code, course.code) && sameTerm(post, course) && (!post.block || course.blocks.includes(post.block))).sort((a, b) => b.created_at.localeCompare(a.created_at))
@@ -87,7 +88,7 @@ function Upcoming({ course, syllabus, data }) {
 }
 
 /** Saved class publications and announcements, with the latest opened teaching week first. */
-export default function ClassStream({ course, syllabus, plan, data, readOnly = false, highlight, onOpenIntake, authoring }) {
+export default function ClassStream({ course, syllabus, plan, data, readOnly = false, highlight, onOpenIntake, authoring, finished = NO_FINISHED_WEEKS }) {
   const { user } = useAuth(), records = useAcademicRecords()
   const scope = `class:${course.id}:${course.block}`
   const posts = useMemo(() => classAnnouncements(data, course), [data, course])
@@ -196,7 +197,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
       <div className="class-stream-item-copy">{assessment
         ? <><h4>{item.content?.fileAssessment ? 'Uploaded assessment' : item.content?.submissionOnly ? 'Submission assessment' : assessmentTitle(item.content?.questions)}</h4><p className="class-stream-item-title">{title}</p></>
         : <><p className="text-sm text-muted">{itemKind(item)}</p><h4 className="class-stream-item-title">{title}</h4></>}
-        {publication && (opens || publication.delivery_mode === 'block_schedule') && <p className="text-sm text-muted">{opens ? `Opens ${deliveryTimeLabel(opens)}` : 'Awaiting this block?s schedule'}</p>}
+        {publication && (opens || publication.delivery_mode === 'block_schedule') && <p className="text-sm text-muted">{opens ? `Opens ${deliveryTimeLabel(opens)}` : 'Awaiting this block’s schedule'}</p>}
         {assessment && (item.content?.overallAssessment || coverage.length > 0) && <p className="text-sm text-muted">{item.content?.overallAssessment ? 'Overall assessment' : coverage.join(', ')}</p>}
         {!publication && draftLabel && <p className="text-sm text-muted">{draftLabel}</p>}
       </div>
@@ -228,7 +229,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
         ? <p className="text-sm">The latest delivery could not be verified. <button type="button" className="btn btn-secondary btn-sm" onClick={() => void records.load(true)} disabled={!records.online || records.loading}>Retry</button></p>
         : <LoadingStatus label="Updating delivered course content..." />)}
       {current && records.classError && <ClassActivityStatus />}
-      {authoring && <div className="class-section-tools"><button type="button" className="btn btn-secondary btn-sm" onClick={() => authoring.showPlan()}>Manage teaching plan</button></div>}
+      {authoring && <div className="class-section-tools"><button type="button" className="btn btn-secondary btn-sm" onClick={() => authoring.showPlan()}>Manage teaching plan</button>{authoring.generateDrafts && <button type="button" className="btn btn-primary btn-sm" onClick={authoring.generateDrafts}><Sparkles size={14} aria-hidden="true" />Generate drafts</button>}</div>}
       {current && !hasDeliveries && <p className="text-sm text-muted">No teaching materials or assessments have been delivered for this class yet.</p>}
       {weeks.map(week => {
         const { row, groups = [], other = [] } = plannedWeeks.find(plan => plan.week === week) || {}
@@ -244,6 +245,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
                 <h2>{groups.length === 1 ? groups[0].topic.title : row && isOutlineExam(row) ? 'Examination' : `Week ${week}`}</h2>
                 {(groups.length === 1 || (row && isOutlineExam(row))) && <p className="text-sm text-muted">Week {week}</p>}
               </div>
+              {!readOnly && finished.has(week) && <span className="class-chip" title={finishedReason(finished.get(week))}><Lock size={12} aria-hidden="true" />Finished</span>}
               {announce(row)}
             </header>
             {weekPosts.filter(post => post.placement !== 'before').map(post => renderPost(post))}
@@ -273,7 +275,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
       })}
     </div>
     {openedTopic && <TopicReader key={topicKey} scope={scope} group={openedTopic}
-      onClose={() => { setTopicKey(null); setItemMenu(null) }} authoring={readOnly ? null : authoring}
+      onClose={() => { setTopicKey(null); setItemMenu(null) }} authoring={readOnly ? null : authoring} locked={finished.has(openedTopic.week) ? `${finishedMessage([openedTopic.week])} ${finishedReason(finished.get(openedTopic.week))}` : ''}
       items={openedTopic.entries.filter(visibleEntry)} isAssessment={isAssessment} renderItem={renderItem} />}
     {readPublication && <PageModal title={readPublication.type==='assessment'&&!readPublication.content.fileAssessment?assessmentTitle(readPublication.content.questions):readPublication.title}
       label={readPublication.title} subtitle={`Week ${readPublication.week} · ${readPublication.type==='assessment'?readPublication.title:itemKind(readPublication)}`}

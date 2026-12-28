@@ -18,7 +18,13 @@ for (const restriction of ['without web research', 'only from the syllabus']) te
   await pulse.getByRole('button', { name: 'Send', exact: true }).click()
   const card = pulse.getByRole('region', { name: 'Generate courseware', exact: true })
   await card.getByRole('button', { name: 'Generate Week 1 drafts', exact: true }).click()
+  // This syllabus lists no reference. A request for the outline alone goes ahead; any other asks first.
+  if (restriction === 'without web research') {
+    await expect(card.getByRole('alert')).toContainText('Add and retain a readable reference')
+    expect(received).toBeUndefined()
+    await card.getByRole('button', { name: 'Generate from what is available', exact: true }).click()
+  }
   await expect(card.getByRole('alert')).toContainText('Synthetic transport assertion complete.')
   expect(received?.research).toBe('sources')
-  expect(received?.request).toBe(instruction)
+  expect(received?.request).toContain(instruction)
 })

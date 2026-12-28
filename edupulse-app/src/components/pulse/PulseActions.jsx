@@ -10,6 +10,8 @@ import { useAcademicRecords } from '../../context/AcademicContext'
 import { useWorkspace } from '../../context/WorkspaceContext'
 import { instructorCourses, sameCourseCode } from '../../utils/instructorCourses'
 import { isWritableLoadTerm, loadTerm } from '../../utils/loadTerms'
+import { finishedMessage, syllabusFinishedWeeks } from '../../utils/finishedWeeks'
+import { DEFAULT_QUESTIONS, draftTasks } from '../../utils/topicGeneration'
 
 // Action cards for the Operator's proposals (src/agents/operator.js). A card that
 // changes data shows exactly what will happen and runs only when the user presses
@@ -134,49 +136,59 @@ function FileCard({ proposal, ctx }) {
 function GenerateCard({ proposal, ctx }) {
   const course = ctx.catalog.find(c => c.code === proposal.courseCode)
   const syllabus = course?.syllabus
-  const weeks = (syllabus?.courseOutline || []).filter(row => !isExam(row))
+  const academic = useAcademicRecords()
+  const finished = useMemo(() => syllabusFinishedWeeks(academic.data, ctx.userId, syllabus), [academic.data, ctx.userId, syllabus])
+  const teaching = (syllabus?.courseOutline || []).filter(row => !isExam(row)), weeks = teaching.filter(row => !finished.has(row.week))
   const itemsFor = week => Object.values(ctx.content).filter(item => item.syllabusId === syllabus?.id && item.week === week)
   const [week, setWeek] = useState(() => weeks.some(r => r.week === proposal.week) ? proposal.week : (weeks.find(r => !itemsFor(r.week).length) || weeks[0])?.week)
   const [state, setState] = useState({ status: 'pending' })
+  const [types, setTypes] = useState({ material: true, assessment: true })
   const controller = useRef(null)
   useEffect(() => () => controller.current?.abort(), [])
-  if (!syllabus || syllabus.status !== 'active' || !weeks.length) return <section className="pulse-action" aria-label="Generate courseware">
+  if (!syllabus || syllabus.status !== 'active' || !teaching.length) return <section className="pulse-action" aria-label="Generate courseware">
     <header><Info size={15} aria-hidden="true" /><strong>{proposal.courseCode} cannot be generated yet</strong></header>
     <p className="pulse-action-note">{syllabus ? `The ${proposal.courseCode} syllabus in your workspace is ${syllabus.status.replace(/_/g, ' ')}.` : `There is no ${proposal.courseCode} syllabus in your workspace.`} Courseware is generated from the course outline of an active syllabus.</p>
     <div className="ai-actions"><button type="button" className="btn btn-secondary btn-sm" onClick={() => ctx.navigate(syllabus ? '/syllabus?tab=mine' : '/syllabus?tab=builder')}><ExternalLink size={13} /> {syllabus ? 'Open My Syllabus' : 'Open Syllabus Builder'}</button>
       <button type="button" className="btn btn-ghost btn-sm" onClick={() => ctx.chat(proposal.request)}>Draft in chat instead</button></div>
   </section>
   const row = weeks.find(r => r.week === week)
-  const existing = week ? itemsFor(week) : []
-  const kept = existing.filter(item => ['checked', 'published'].includes(item.status)).length
-  async function confirm() {
+  const missing = row ? draftTasks({ syllabi: [syllabus], content: ctx.content }, syllabus, [week], finished) : []
+  const tasks = missing.map(task => ({ ...task, material: task.material && types.material, assessment: task.assessment && types.assessment })).filter(task => task.material || task.assessment)
+  const count = type => { const total = missing.filter(task => task[type]).length; return `${total} ${type === 'material' ? 'teaching material' : 'assessment'}${total === 1 ? '' : 's'}` }
+  async function confirm(limited = false) {
     controller.current = new AbortController()
+    const { signal } = controller.current
     setState({ status: 'running' }); ctx.finishTicket?.(proposal.ticketId, 'working')
-    try { setState({ status: 'done', result: await ctx.runGenerate({ syllabus, week, request: proposal.request }, controller.current.signal) }); ctx.finishTicket?.(proposal.ticketId) }
-    catch (error) { setState(controller.current?.signal.aborted ? { status: 'pending', message: 'Generation stopped. Nothing was saved.' } : { status: 'error', message: error.message }) }
+    const onStatus = message => { if (!signal.aborted) setState({ status: 'running', message }) }
+    try { setState({ status: 'done', result: await ctx.runGenerate({ syllabus, week, tasks, finished, limited, request: proposal.request, onStatus }, signal) }); ctx.finishTicket?.(proposal.ticketId) }
+    catch (error) { setState(signal.aborted ? { status: 'pending', message: 'Generation stopped. Nothing was saved.' } : { status: 'error', message: error.message, needsSource: error.needsSource }) }
   }
   if (state.status === 'cancelled') return <p className="pulse-action-note">Generation cancelled. Nothing was changed.</p>
   if (state.status === 'done') {
     const r = state.result
     return <Done actions={<button type="button" className="btn btn-secondary btn-sm" onClick={() => ctx.navigate(r.path)}><ExternalLink size={13} /> Review in Course</button>}>
-      <strong>{r.saved} draft{r.saved === 1 ? '' : 's'} saved for your review</strong> in {syllabus.courseCode}, Week {week}{r.titles.length ? `: ${r.titles.join('; ')}` : ''}.{r.sources ? ` They cite ${r.sources} source passage${r.sources === 1 ? '' : 's'} besides the syllabus outline.` : ' They follow the selected outline and request; no supporting reference passages were used.'}{r.kept ? ` ${r.kept} checked or published item${r.kept === 1 ? ' was' : 's were'} kept.` : ''}
+      <strong>{r.saved} draft{r.saved === 1 ? '' : 's'} saved for your review</strong> in {syllabus.courseCode}, Week {week}: {r.titles.join('; ')}.{r.problem && ` ${r.problem}`}
     </Done>
   }
+  if (!weeks.length) return <p className="pulse-action-note">Every teaching week of {syllabus.courseCode} is finished, so there is nothing left to draft.</p>
   return <section className="pulse-action" aria-label="Generate courseware">
     <header><Sparkles size={15} aria-hidden="true" /><strong>Generate courseware drafts for {syllabus.courseCode}</strong></header>
-    <label className="form-label">Week<select className="form-input" aria-label="Week to generate" value={week ?? ''} onChange={e => setWeek(Number(e.target.value))}>{weeks.map(r => <option key={r.week} value={r.week}>Week {r.week}{itemsFor(r.week).length ? ' (has drafts)' : ''}</option>)}</select></label>
+    <label className="form-label">Week<select className="form-input" aria-label="Week to generate" disabled={state.status === 'running'} value={week ?? ''} onChange={e => setWeek(Number(e.target.value))}>{weeks.map(r => <option key={r.week} value={r.week}>Week {r.week}{itemsFor(r.week).length ? ' (has content)' : ''}</option>)}</select></label>
     {row && <blockquote className="pulse-action-source"><small>Source: {syllabus.courseCode} syllabus{syllabus.version ? ` v${syllabus.version}` : ''} · Active{syllabus.sample ? ' · sample record' : ''} · Course Outline, Week {row.week}</small>
       <p><strong>Topics:</strong> {(row.contents || []).filter(Boolean).join('; ') || 'not set'}</p>
       {row.ilos && <p><strong>Learning outcomes:</strong> {row.ilos}</p>}
       {row.activities && <p><strong>Activities:</strong> {row.activities}</p>}
       {row.assessments && <p><strong>Assessments:</strong> {row.assessments}</p>}</blockquote>}
-    <p className="pulse-action-note">Pulse drafts a learning material, an activity and a short assessment for this week, following the selected outline and your request. They are saved as drafts for your review; nothing is published.{existing.length ? ` This week already has ${existing.length} item${existing.length === 1 ? '' : 's'}: ${kept ? `${kept} checked or published will be kept, ` : ''}drafts are replaced.` : ''}</p>
-    {state.message && <p role="status" className="pulse-action-note">{state.message}</p>}
+    {finished.has(proposal.week) && <p className="pulse-action-note" role="note">{finishedMessage([proposal.week])} Choose another week.</p>}
+    <div className="pulse-action-choices">{[['material', 'Teaching materials'], ['assessment', 'Assessments']].map(([type, label]) => <label key={type}><input type="checkbox" checked={types[type]} disabled={state.status === 'running'} onChange={event => setTypes(previous => ({ ...previous, [type]: event.target.checked }))} /> {label}</label>)}</div>
+    <p className="pulse-action-note">{missing.some(task => task.material || task.assessment) ? `This week still lacks ${count('material')} and ${count('assessment')}. Pulse writes each teaching material from the syllabus topic and its readable references, then up to ${DEFAULT_QUESTIONS} questions from that material. Everything is saved as a draft for your review, and nothing you already saved is replaced.` : 'Every topic of this week already has a teaching material and an assessment.'}</p>
+    {state.status === 'pending' && state.message && <p role="status" className="pulse-action-note">{state.message}</p>}
     {state.status === 'error' && <p role="alert" className="connected-pulse-warning">{state.message}</p>}
     <div className="ai-actions">
+      {state.status === 'error' && state.needsSource && <button type="button" className="btn btn-primary btn-sm" onClick={() => void confirm(true)}>Generate from what is available</button>}
       {state.status === 'running'
-        ? <><span role="status"><Loader2 size={13} className="spin" /> Generating Week {week} with the connected provider…</span><button type="button" className="btn btn-secondary btn-sm" onClick={() => controller.current?.abort()}>Stop</button></>
-        : <><button type="button" className="btn btn-primary btn-sm" disabled={!week} onClick={confirm}><Check size={13} /> Generate Week {week} drafts</button>
+        ? <><span role="status"><Loader2 size={13} className="spin" /> {state.message || `Generating Week ${week} with the connected provider…`}</span><button type="button" className="btn btn-secondary btn-sm" onClick={() => controller.current?.abort()}>Stop</button></>
+        : <><button type="button" className="btn btn-primary btn-sm" disabled={!tasks.length} onClick={() => void confirm()}><Check size={13} /> Generate Week {week} drafts</button>
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => ctx.chat(proposal.request)}>Draft in chat instead</button>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setState({ status: 'cancelled' }); ctx.finishTicket?.(proposal.ticketId, 'stopped') }}>Cancel</button></>}
     </div>

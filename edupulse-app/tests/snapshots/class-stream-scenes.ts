@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { instructorCourseUI } from '../instructor-course-fixture'
 import { baselineUI } from '../baseline-fixture'
 import { deliveredAssessmentUI } from '../delivered-assessment-fixture'
+import { belowClassSections } from './instructor-course-generation-scenes'
 
 const folder = '../feature-documentation/system-manual/44-instructor-course-workspace'
 async function instructorStreamShot(target: Page | ReturnType<Page['locator']>, name: string) {
@@ -10,9 +11,9 @@ async function instructorStreamShot(target: Page | ReturnType<Page['locator']>, 
 }
 
 export async function classStreamScene(page: Page, mobile = false) {
-  await page.clock.setFixedTime(new Date('2026-11-18T11:00:00+08:00'))
   if (!mobile) await page.setViewportSize({ width: 1440, height: 1100 })
   const fixture = await instructorCourseUI(page)
+  await fixture.useTermDates('2026-11-18T11:00:00+08:00')
   const course = fixture.records.courses[0]
   course.outline = [{ week: 1, contents: ['Earlier projected topic'] }]
   const material = fixture.records.publications[0]
@@ -37,7 +38,7 @@ export async function classStreamScene(page: Page, mobile = false) {
   await page.goto(`/#/courseware?course=${fixture.syllabus.id}&tab=stream`)
   const latest = page.getByRole('region', { name: 'Week 2', exact: true })
   await expect(latest.getByRole('heading', { name: 'Functions and parameters' })).toBeVisible()
-  if (mobile) await latest.scrollIntoViewIfNeeded()
+  if (mobile) await belowClassSections(latest)
   await instructorStreamShot(page, mobile ? '17-stream-phone' : '16-stream')
   const week = page.getByRole('region', { name: 'Week 1', exact: true })
   const summary = week.getByRole('region', { name: 'Variables and named values' })
@@ -45,9 +46,12 @@ export async function classStreamScene(page: Page, mobile = false) {
   await expect(summary.getByRole('progressbar', { name: 'Assessments submitted' })).toHaveAttribute('value', '2')
   await expect(week.getByRole('article', { name: 'Worked example reminder' })).toBeVisible()
   if (mobile) {
-    await summary.scrollIntoViewIfNeeded()
+    await belowClassSections(summary)
     await instructorStreamShot(page, '34-stream-progress-phone')
   }
+  // Adding to Week 1 needs the days before Week 2 opened.
+  await page.clock.setFixedTime(new Date('2026-11-10T11:00:00+08:00'))
+  await page.reload()
   if (!mobile) {
     await week.getByRole('button', { name: /Announce for Variables and named values/ }).click()
     const composer = page.getByRole('region', { name: 'New announcement', exact: true })

@@ -39,7 +39,7 @@
 .instructor-course-form label.instructor-check input { flex:none; width:auto; margin:0; }
 .instructor-course-form textarea { min-height:100px; resize:vertical; }
 .instructor-source-section { margin-top:24px; }
-@media(max-width:600px) { .instructor-course-card { padding:16px; }.instructor-week > header { padding:12px; }.instructor-topic { margin:8px; padding:12px; }.instructor-topic > summary { align-items:flex-start; }.instructor-course-form { padding:12px; } }
+@media(max-width:600px) { .instructor-course-card { padding:16px; }.instructor-week > header { padding:12px; }.instructor-week > header h2 { flex:1 0 auto; }.instructor-topic { margin:8px; padding:12px; }.instructor-topic > summary { align-items:flex-start; }.instructor-course-form { padding:12px; } }
 
 .instructor-topic-chevron{transition:transform .15s}.instructor-topic:not([open])>.instructor-topic-chevron,.instructor-topic:not([open])>summary>.instructor-topic-chevron{transform:rotate(-90deg)}
 .block-schedule-dialog { padding: 0; display: flex; flex-direction: column; }
@@ -60,3 +60,16 @@
 
 /* Keep the legacy course selector class for existing course-navigation clients. */
 .instructor-course-card.instructor-course-table-link{display:inline-flex;min-height:44px;padding:6px 10px;border:0;box-shadow:none;background:transparent;gap:0}.instructor-course-card.instructor-course-table-link:hover{transform:none;box-shadow:none;background:var(--sky-50,#eff9ff)}
+
+/* Finished weeks are read-only; the generate dialog lists each topic with its state. */
+.instructor-week-finished { flex:none; }
+.instructor-week-reason { margin:0; padding:6px 16px; }
+.instructor-finished-note { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.instructor-finished-note > span { flex:1 1 260px; }
+.instructor-finished-note > svg { flex:none; }
+.generate-drafts-topics { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
+.generate-drafts-topics li { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 12px; border:1px solid var(--gray-200); border-radius:var(--radius-md); }
+.generate-drafts-topics li > div { display:grid; gap:2px; flex:1 1 220px; min-width:0; }
+.generate-drafts-status { flex:1 1 240px; align-self:center; min-width:0; }
+.generate-drafts-status p { margin:0; }
+[aria-label="Generate drafts"].instructor-course-form > p:first-child { margin-bottom:12px; }

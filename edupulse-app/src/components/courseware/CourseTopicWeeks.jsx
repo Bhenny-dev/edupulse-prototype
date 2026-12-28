@@ -1,7 +1,7 @@
 import { Spinner, LoadingStatus } from '../ui/LoadingFeedback'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { GripVertical, ArrowUp, ArrowDown, Plus, Eye, Check, ClipboardCheck, Files, ChevronDown, ChevronsDownUp, ChevronsUpDown, Megaphone, Pencil, Sparkles, Trash2 } from 'lucide-react'
+import { GripVertical, ArrowUp, ArrowDown, Plus, Eye, Check, ClipboardCheck, Files, ChevronDown, Lock, ChevronsDownUp, ChevronsUpDown, Megaphone, Pencil, Sparkles, Trash2 } from 'lucide-react'
 import { useWorkspace, useWorkspaceViewState } from '../../context/WorkspaceContext'
 import { useAcademicRecords } from '../../context/AcademicContext'
 import { jsonValue } from '../../utils/jsonValue'
@@ -21,6 +21,9 @@ import SyllabusSources from './SyllabusSources'
 import DeliverySettings from './DeliverySettings'
 import TopicContentForm from './TopicContentForm'
 import TeachingWeekEditor from './TeachingWeekEditor'
+import GenerateDrafts from './GenerateDrafts'
+import { assertOpenWeeks, finishedMessage, finishedReason, NO_FINISHED_WEEKS } from '../../utils/finishedWeeks'
+import { topicGaps } from '../../utils/topicGeneration'
 import ReadOnlyAssessment from './ReadOnlyAssessment'
 import PresentationViewer from './PresentationViewer'
 import { termCalendar, weekMeetings, weekDeliveries, deliveryLine } from '../../utils/blockCalendar'
@@ -36,7 +39,7 @@ function ProgressPills({ data, entries }) {
   return <>{entries.some(item => item.type !== 'assessment' && !item.content.submissionOnly) && <span className="instructor-stat-pill">Materials accessed: {stats.access === null ? 'Not delivered' : `${stats.access}%`}{stats.access !== null && <progress aria-label="Teaching material access" value={stats.access} max="100" />}</span>}{entries.some(item => item.type === 'assessment') && <span className="instructor-stat-pill">Assessment average: {stats.average === null ? 'No scores yet' : `${stats.average}%`}{stats.average !== null && <progress aria-label="Average assessment score" value={stats.average} max="100" />}</span>}</>
 }
 
-export default function CourseTopicWeeks({ syllabus, plan, data, course, onSchedule, readOnly=false, announcements = [], onOpenAnnouncement, renderStream, planDisplay = 'modal' }) {
+export default function CourseTopicWeeks({ syllabus, plan, data, course, onSchedule, readOnly=false, announcements = [], onOpenAnnouncement, renderStream, planDisplay = 'modal', finished = NO_FINISHED_WEEKS }) {
   const { user } = useAuth()
   const workspace = useWorkspace(), academic = useAcademicRecords(), [params, setParams] = useSearchParams()
   const [expanded, setExpanded] = useWorkspaceViewState(`course:${syllabus.id}:${course?.block || ''}:topic-expanded`, () => new Set())
@@ -48,8 +51,9 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
   const [settingsId, setSettingsId] = useWorkspaceViewState(`course:${syllabus.id}:${course?.block || ''}:delivery-settings`, null)
   const [hideId, setHideId] = useWorkspaceViewState(`course:${syllabus.id}:${course?.block || ''}:hide-delivery`, null)
   const [removeId, setRemoveId] = useWorkspaceViewState(`course:${syllabus.id}:${course?.block || ''}:remove-draft`, null)
-  // Weeks open by default; Collapse all keeps only their headings and counts.
-  const [collapsedWeeks, setCollapsedWeeks] = useWorkspaceViewState(`course:${syllabus.id}:${course?.block || ''}:weeks-collapsed`, () => new Set())
+  // Weeks open by default, except the finished ones, so the current week comes first. Collapse all keeps only headings and counts.
+  const [collapsedWeeks, setCollapsedWeeks] = useWorkspaceViewState(`course:${syllabus.id}:${course?.block || ''}:weeks-collapsed`, () => new Set(finished.keys()))
+  const [generateWeek, setGenerateWeek] = useWorkspaceViewState(`course:${syllabus.id}:${course?.block || ''}:generate`, null)
   const [weekEdit, setWeekEdit] = useWorkspaceViewState(`course:${syllabus.id}:${course?.block || ''}:week-editor`, null)
   const lock = useRef(false), uploadedFiles = useRef(new WeakMap())
   const { rows, saved: entries, weeks } = plan
@@ -80,19 +84,37 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     setExpanded(previous => previous.has(`${linkedWeek}:${focusTopic}`) ? previous : new Set(previous).add(`${linkedWeek}:${focusTopic}`))
   }, [focusTopic, linkedTopic, linkedWeek, setExpanded])
   useEffect(() => { if (linkedWeek && collapsedWeeks.has(linkedWeek)) setCollapsedWeeks(previous => { const next = new Set(previous); next.delete(linkedWeek); return next }) }, [linkedWeek, collapsedWeeks, setCollapsedWeeks])
+  // Opened from a link: the class header can fill a phone screen, so bring the linked week into view once.
+  const arrivedAt = useRef(params.has('add') ? null : linkedWeek)
+  useEffect(() => {
+    if (!arrivedAt.current) return undefined
+    const frame = requestAnimationFrame(() => {
+      const section = document.querySelector(`.instructor-week[data-week="${arrivedAt.current}"]`), top = section?.getBoundingClientRect().top
+      arrivedAt.current = null
+      if (section && (top < 0 || top > window.innerHeight - 80)) section.scrollIntoView({ block: 'start' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
   const toggleWeek = week => setCollapsedWeeks(previous => { const next = new Set(previous); if (next.has(week)) next.delete(week); else next.add(week); return next })
   const expandAll = () => { setCollapsedWeeks(new Set()); setExpanded(new Set(rows.flatMap(row => isOutlineExam(row) ? [] : weekTopics(row).map(topic => `${row.week}:${topic.id}`)))) }
   const collapseAll = () => { setCollapsedWeeks(new Set(rows.map(row => row.week))); setExpanded(new Set()) }
-  const editing = Boolean(selectedTopic && addType)
+  const adding = Boolean(selectedTopic && addType), addingFinished = adding && finished.has(week.week)
+  const editing = adding && !addingFinished
   const blocked = readOnly || busy || workspace.loading || workspace.saving || editing
   const [weekMode, weekTarget] = (weekEdit || '').split(':')
-  const editedWeek = teachingWeeks.find(row => row.week === Number(weekTarget))
+  const editedWeek = teachingWeeks.find(row => row.week === Number(weekTarget) && !finished.has(row.week))
   const run = async task => {
     if (readOnly || lock.current) return
     lock.current = true; setBusy(true); setError('')
     try { await task(); void academic.load(true); return true } catch (failure) { setError(failure.message); return false } finally { lock.current = false; setBusy(false) }
   }
   const clearEditor = () => { const query = new URLSearchParams(params); ['add', 'topic', 'after', 'overall', 'generate'].forEach(key => query.delete(key)); setParams(query) }
+  const openSources = () => {
+    const query = new URLSearchParams(params)
+    for (const key of ['add', 'topic', 'after', 'overall', 'generate']) query.delete(key)
+    query.set('plan', '1'); setParams(query)
+    requestAnimationFrame(() => document.querySelector('.instructor-source-section')?.scrollIntoView({ block: 'start' }))
+  }
   const add = (row, topic, type, afterId, overall = false, generate = false) => {
     const query = new URLSearchParams(params); query.set('week', String(row.week)); query.set('topic', topic.id); query.set('add', type)
     if (afterId) query.set('after', afterId); else query.delete('after')
@@ -100,10 +122,11 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     if (generate) query.set('generate', '1'); else query.delete('generate')
     setParams(query)
   }
-  const removal = entries.find(entry => entry.id === removeId && ['draft', 'checked'].includes(entry.status))
+  const removal = entries.find(entry => entry.id === removeId && ['draft', 'checked'].includes(entry.status) && !finished.has(entry.week))
   const removeDraft = async () => {
     if (!removal) return
     const removed = await run(() => workspace.commit(value => {
+      assertOpenWeeks(finished, [removal.week])
       const current = value.content[removal.id]
       if (!current || current.status !== removal.status || current.week !== removal.week || jsonValue(current.content) !== jsonValue(removal.content)) throw new Error('This draft changed. Reopen it before removing it.')
       const content = { ...value.content }
@@ -124,12 +147,16 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     void academic.load(true)
   }
   const saveWeek = async (week, sections) => {
+    assertOpenWeeks(finished, [week])
     await updateOutline(outline => {
       if (weekMode === 'add') {
         if (outline.some(row => row.week === week) || !sections[0].contents.length || !sections[0].ilos) throw new Error('Choose an unused week and enter its topic and learning outcomes.')
         return [...outline, aggregateSections({ week }, sections)].sort((a, b) => a.week - b.week)
       }
-      const edited = new Map(sections.map(section => [section.id, section]))
+      const original = new Map(weekSections(outline.find(row => row.week === week) || { week }).map(section => [section.id, { ...section, contents: section.contents.map(text => text.trim()).filter(Boolean), ilos: section.ilos.trim() }]))
+      const edited = new Map(sections.filter(section => jsonValue(section) !== jsonValue(original.get(section.id))).map(section => [section.id, section]))
+      // A topic taught over several weeks is one topic: changing it here would also change a week that is finished.
+      assertOpenWeeks(finished, outline.filter(row => !isOutlineExam(row) && weekSections(row).some(section => edited.has(section.id))).map(row => row.week))
       return outline.map(row => isOutlineExam(row) || !weekSections(row).some(section => edited.has(section.id)) ? row
         : aggregateSections(row, weekSections(row).map(section => edited.get(section.id) || section)))
     })
@@ -137,6 +164,7 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
   }
   const hasSavedContent = (content, week) => Object.values(content).some(item => item.syllabusId === syllabus.id && item.week === week)
   const removeWeek = async week => {
+    assertOpenWeeks(finished, [week])
     await updateOutline((outline, content) => {
       if (hasSavedContent(content, week)) throw new Error('This week contains saved teaching content and cannot be removed.')
       return outline.filter(row => row.week !== week)
@@ -148,7 +176,7 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     await workspace.commit(value => {
       const current = value.syllabi.find(item => item.id === syllabus.id)
       if (!current || jsonValue(current.courseOutline) !== jsonValue(syllabus.courseOutline)) throw new Error('The outline changed. Reopen the course before moving a week.')
-      const moved = moveTeachingWeek(current.courseOutline, value.content, syllabus.id, from, to)
+      const moved = moveTeachingWeek(current.courseOutline, value.content, syllabus.id, from, to, finished)
       return { ...value, content: moved.content, syllabi: value.syllabi.map(item => item.id === syllabus.id ? { ...item, extractedCourseOutline: item.extractedCourseOutline || item.courseOutline, courseOutline: moved.outline, lastUpdated: new Date().toISOString() } : item) }
     })
     const query = new URLSearchParams(params); query.delete('moveFrom'); query.delete('moveTo'); setParams(query)
@@ -157,7 +185,7 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
   const requestMove = (from, to) => {
     if (blocked || from === to || !teachingWeeks.some(row => row.week === from) || !teachingWeeks.some(row => row.week === to)) return
     let moved
-    try { moved = moveTeachingWeek(rows, workspace.content, syllabus.id, from, to) } catch (failure) { setError(failure.message); return }
+    try { moved = moveTeachingWeek(rows, workspace.content, syllabus.id, from, to, finished) } catch (failure) { setError(failure.message); return }
     const published = entries.some(item => ['published', 'hidden'].includes(item.status) && moved.content[item.id]?.week !== item.week)
     if (published) { const query = new URLSearchParams(params); query.set('moveFrom', String(from)); query.set('moveTo', String(to)); setParams(query) }
     else void applyMove(from, to)
@@ -179,6 +207,7 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
   const scheduled = entry => Boolean(entry.releaseAt) || (data.deliverySchedules || []).some(schedule => schedule.syllabus_id === syllabus.id && (!course || course.blocks.includes(schedule.block_section)) && schedule.windows.some(window => window.week === entry.week))
     || Boolean(calendar && course.blocks.some(name => !savedBlock(name) && weekMeetings(course.slots?.[name] || [], calendar, entry.week).length))
   const revise = entry => run(async () => {
+    assertOpenWeeks(finished, [entry.week])
     await workspace.commit(value => {
       const current = value.content[entry.id]
       if (!current || !['published','hidden'].includes(current.status) || jsonValue(current.content) !== jsonValue(entry.content)) throw new Error('This delivered version changed. Reopen the current copy.')
@@ -193,7 +222,9 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
       return {...value,content:{...value.content,[entry.id]:{...current,status:'hidden'}}}
     })
   })
-  const revision = entries.find(entry => entry.id === revisionId && ['published','hidden'].includes(entry.status))
+  const revision = entries.find(entry => entry.id === revisionId && ['published','hidden'].includes(entry.status) && !finished.has(entry.week))
+  // Delivered work is protected until a revision is prepared; the work of a finished week stays as it was taught.
+  const readerFinished = reader && finished.get(reader.week), readerProtected = Boolean(reader && (readerFinished || ['published', 'hidden'].includes(reader.status)))
   const check = entry => run(async () => {
     if (entry.type === 'assessment' && !entry.content.fileAssessment && (!entry.content.questions?.length || entry.content.questions.some(question => !question.text?.trim()))) throw new Error('Complete the assessment questions before marking it checked.')
     await workspace.commit(value => {
@@ -204,12 +235,14 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     pulseBus.progress('courseware-checked', entry.id)
   })
   const saveReader = content => workspace.commit(value => {
+    assertOpenWeeks(finished, [reader.week])
     const fresh = value.content[reader.id]
     if (!fresh || ['published','hidden'].includes(fresh.status) || fresh.week !== reader.week || jsonValue(fresh.content) !== jsonValue(reader.content)) throw new Error('This content changed. Reopen the current copy before editing.')
     return { ...value, content: { ...value.content, [reader.id]: { ...fresh, content, status: 'draft' } } }
   })
   const attachFile = async (entry,files) => {
     const saved=await run(async()=>{
+      assertOpenWeeks(finished,[entry.week])
       if(workspace.loading||workspace.saving)throw new Error('Wait for the current workspace save, then save the selected attachment again.')
       if(workspace.conflict||workspace.error)throw new Error(workspace.error||'Resolve the workspace conflict in Settings before saving the attachment.')
       const attachments=[]
@@ -236,6 +269,7 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
   // Links attach to drafts like files, without an upload; the resource stays with its provider.
   const attachLink = async (entry, link) => {
     const saved = await run(async () => {
+      assertOpenWeeks(finished, [entry.week])
       if (workspace.loading || workspace.saving) throw new Error('Wait for the current workspace save, then add the link again.')
       if (workspace.conflict || workspace.error) throw new Error(workspace.error || 'Resolve the workspace conflict in Settings before adding the link.')
       await workspace.commit(value => {
@@ -265,18 +299,20 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
   const rowFor = week => rows.find(row => row.week === week)
   const itemActions = (entry, topic) => {
     const saved = entry.saved
-    const row = rowFor(entry.week)
+    const row = rowFor(entry.week), locked = finished.has(entry.week)
     const actions = []
     if (saved && ['draft', 'checked'].includes(saved.status)) {
       actions.push({ label: 'Delivery settings', disabled: blocked, onSelect: () => setSettingsId(saved.id) })
-      actions.push({ label: 'Edit draft', icon: Pencil, onSelect: () => openReader(saved.id) })
-      actions.push({ label: 'Remove draft', icon: Trash2, disabled: blocked, onSelect: () => setRemoveId(saved.id) })
+      if (!locked) {
+        actions.push({ label: 'Edit draft', icon: Pencil, onSelect: () => openReader(saved.id) })
+        actions.push({ label: 'Remove draft', icon: Trash2, disabled: blocked, onSelect: () => setRemoveId(saved.id) })
+      }
     }
     if (saved?.status === 'draft') actions.push({ label: 'Mark checked', icon: Check, disabled: blocked, onSelect: () => void check(saved) })
     if (saved?.status === 'checked') actions.push({ label: 'Deliver to students', icon: ClipboardCheck, disabled: blocked, onSelect: () => setDeliveryId(saved.id) })
-    if (saved && ['published', 'hidden'].includes(saved.status)) actions.push({ label: 'Edit (prepare draft revision)', icon: Pencil, disabled: blocked, onSelect: () => setRevisionId(saved.id) })
+    if (!locked && saved && ['published', 'hidden'].includes(saved.status)) actions.push({ label: 'Edit (prepare draft revision)', icon: Pencil, disabled: blocked, onSelect: () => setRevisionId(saved.id) })
     if (saved?.status === 'published') actions.push({ label: 'Remove from delivery', icon: Trash2, disabled: blocked, onSelect: () => setHideId(saved.id) })
-    if (row && topic && entry.type !== 'assessment' && !entry.content.submissionOnly) {
+    if (!locked && row && topic && entry.type !== 'assessment' && !entry.content.submissionOnly) {
       actions.push({ label: 'Add teaching material', icon: Plus, disabled: blocked, onSelect: () => add(row, topic, 'material') })
       if (saved && isTeachingMaterial(saved)) {
         const items = topicEntries(entries.filter(item => item.week === row.week), topic.id, weekTopics(row).length === 1)
@@ -293,18 +329,19 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
   const renderEntry = (entry, topicItems, row, topic, index, overall = false) => {
     const covered = entry.content.coverage?.materialIds
     const expected = entry.type !== 'assessment' ? [] : entry.content.afterMaterialId ? [entry.content.afterMaterialId] : assessmentCoverage(topicItems, entry.id, overall || Boolean(entry.content.overallAssessment))
-    const stale = covered && (covered.some(id => !topicItems.some(item => item.id === id && isTeachingMaterial(item))) || !entry.content.customCoverage && expected.some(id => !covered.includes(id)))
+    const locked = finished.has(entry.week)
+    const stale = !locked && covered && (covered.some(id => !topicItems.some(item => item.id === id && isTeachingMaterial(item))) || !entry.content.customCoverage && expected.some(id => !covered.includes(id)))
     return <div className="instructor-sequence-item" key={entry.id}><div className="instructor-sequence-heading"><span className="badge badge-draft">{entry.type === 'assessment' ? 'Assessment' : entry.content.submissionOnly ? 'Submission bin' : 'Teaching material'}</span><strong>{entry.content.title || entry.title}</strong><span className="text-sm text-muted">{entry.status === 'published' ? 'Delivered' : entry.status === 'checked' ? 'Checked' : entry.status === 'hidden' ? 'Hidden' : 'Draft'}</span><ProgressPills data={data} entries={[entry]} /></div>
       {['checked', 'published'].includes(entry.status) && blockDelivery(entry) && <p className="text-sm text-muted instructor-block-delivery" aria-label={`Delivery of ${entry.content.title || entry.title} by block`}>{entry.status === 'published' ? 'Delivery: ' : 'Opens when delivered: '}{blockDelivery(entry)}</p>}
       {entry.type === 'assessment' && <p className="text-sm text-muted">{overall || entry.content.overallAssessment ? 'Covers all topic teaching materials.' : `Covers ${plural((covered || expected).length, 'teaching material')}.`}{stale && ' Teaching materials changed. Review this assessment’s coverage.'}</p>}
       <div className="instructor-topic-actions">
         <button className="btn btn-secondary btn-sm" onClick={() => openReader(entry.id)}><Eye size={14} />Open</button>
-        {!readOnly && ['draft', 'checked'].includes(entry.status) && <><button className="btn btn-ghost btn-sm" onClick={() => openReader(entry.id)}><Pencil size={14} />Edit draft</button><button className="btn btn-ghost btn-sm" disabled={blocked} onClick={() => setRemoveId(entry.id)}><Trash2 size={14} />Remove draft</button></>}
+        {!readOnly && !locked && ['draft', 'checked'].includes(entry.status) && <><button className="btn btn-ghost btn-sm" onClick={() => openReader(entry.id)}><Pencil size={14} />Edit draft</button><button className="btn btn-ghost btn-sm" disabled={blocked} onClick={() => setRemoveId(entry.id)}><Trash2 size={14} />Remove draft</button></>}
         {!readOnly && entry.status === 'draft' && <button className="btn btn-secondary btn-sm" disabled={blocked} onClick={() => void check(entry)}><Check size={14} />Mark checked</button>}
         {!readOnly && entry.status === 'checked' && <button className="btn btn-primary btn-sm" disabled={blocked} onClick={() => setDeliveryId(entry.id)}>Deliver to students</button>}
-        {!readOnly && ['published','hidden'].includes(entry.status) && <button aria-busy={Boolean(busy)} className="btn btn-secondary btn-sm" disabled={blocked} onClick={() => setRevisionId(entry.id)}>{busy && <Spinner />}Prepare draft revision</button>}
-        {!readOnly && entry.status === 'published' && <button className="btn btn-ghost btn-sm" disabled={blocked} onClick={() => void hide(entry)}>Hide</button>}
-        {!readOnly && isTeachingMaterial(entry) && <div className="instructor-topic-actions course-material-followup" aria-label={`Work after ${entry.content.title || entry.title}`}>
+        {!readOnly && !locked && ['published','hidden'].includes(entry.status) && <button aria-busy={Boolean(busy)} className="btn btn-secondary btn-sm" disabled={blocked} onClick={() => setRevisionId(entry.id)}>{busy && <Spinner />}Prepare draft revision</button>}
+        {!readOnly && entry.status === 'published' && <button className="btn btn-ghost btn-sm" disabled={blocked} onClick={() => setHideId(entry.id)}>Remove from delivery</button>}
+        {!readOnly && !locked && isTeachingMaterial(entry) && <div className="instructor-topic-actions course-material-followup" aria-label={`Work after ${entry.content.title || entry.title}`}>
           {!topicItems.slice(index + 1).some(item => item.type === 'assessment' && (!item.content.overallAssessment && (item.content.afterMaterialId === entry.id || item.content.coverage?.materialIds?.includes(entry.id) || item === topicItems[index + 1]))) && <><button className="btn btn-secondary btn-sm" disabled={blocked} onClick={() => add(row, topic, 'assessment', entry.id)}><ClipboardCheck size={14} />Add assessment after this material</button>
           <button className="btn btn-secondary btn-sm" disabled={blocked} onClick={() => add(row, topic, 'assessment', entry.id, false, true)}><Sparkles size={14} />Generate assessment with AI</button></>}
         </div>}
@@ -318,14 +355,19 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
   const planContent = <>
     <div className="instructor-week-tools" role="group" aria-label="Show or hide weeks"><button type="button" className="btn btn-ghost btn-sm" onClick={expandAll}><ChevronsUpDown size={14} aria-hidden="true" />Expand all</button><button type="button" className="btn btn-ghost btn-sm" onClick={collapseAll}><ChevronsDownUp size={14} aria-hidden="true" />Collapse all</button>
       <label className="instructor-week-filter">Show<select className="form-input" aria-label="Show week" value={weekFilter} onChange={event => selectFilter(event.target.value)}><option value="">All weeks</option>{weeks.map(row => <option key={row.week} value={String(row.week)}>Week {row.week}</option>)}</select></label>
-      {!readOnly && <button type="button" className="btn btn-primary btn-sm" disabled={blocked || rows.length >= 52} onClick={() => setWeekEdit('add')}><Plus size={14} aria-hidden="true" />Add teaching week</button>}
+      {!readOnly && <button type="button" className="btn btn-secondary btn-sm" disabled={blocked || rows.length >= 52} onClick={() => setWeekEdit('add')}><Plus size={14} aria-hidden="true" />Add teaching week</button>}
     </div>
+    {!readOnly && finished.size > 0 && <p className="reader-notice instructor-finished-note"><Lock size={14} aria-hidden="true" /><span>Finished weeks are read-only: their topics, materials and assessments stay as they were taught. A week finishes when the next one opens for a block. Opening dates are in Block section.</span>{onSchedule && <button type="button" className="btn btn-ghost btn-sm" onClick={onSchedule}>Open Block section</button>}</p>}
     {weeks.filter(row => !weekFilter || String(row.week) === weekFilter).map(({ week: number, row: outline, groups, entries: weekEntries, other }) => {
       const row = outline || { week: number }, index = teachingWeeks.findIndex(item => item.week === row.week), exam = isOutlineExam(row)
+      const locked = finished.get(row.week), movable = !readOnly && index >= 0 && !locked
+      const lacking = movable && !exam && groups.some(group => { const gaps = topicGaps(group.entries.map(item => item.saved || item)); return gaps.material || gaps.assessment })
       const weekPosts = announcements.filter(post => post.week === row.week), collapsed = collapsedWeeks.has(row.week), panel = `week-panel-${syllabus.id}-${row.week}`
-      return <section key={row.week} className={`instructor-week ${target === row.week ? 'is-drop-target' : ''}`} data-week={row.week} onDragOver={event => { if (index >= 0 && dragging !== null && !blocked) { event.preventDefault(); setTarget(row.week) } }} onDragLeave={() => setTarget(null)} onDrop={event => { event.preventDefault(); const from = Number(event.dataTransfer.getData('text/edupulse-week')); setTarget(null); setDragging(null); if (index >= 0 && from === dragging) requestMove(from, row.week) }}>
-        <header>{!readOnly && index >= 0 && <><button className="btn btn-ghost btn-sm" draggable={!blocked} aria-label={`Drag week ${row.week}`} disabled={blocked} onDragStart={event => { setDragging(row.week); event.dataTransfer.setData('text/edupulse-week', String(row.week)) }} onDragEnd={() => { setDragging(null); setTarget(null) }}><GripVertical size={16} /></button><button className="btn btn-ghost btn-sm" aria-label={`Move week ${row.week} up`} disabled={blocked || index === 0} onClick={() => requestMove(row.week, teachingWeeks[index - 1].week)}><ArrowUp size={15} /></button><button className="btn btn-ghost btn-sm" aria-label={`Move week ${row.week} down`} disabled={blocked || index === teachingWeeks.length - 1} onClick={() => requestMove(row.week, teachingWeeks[index + 1].week)}><ArrowDown size={15} /></button></>}<h2 className="instructor-week-title"><button type="button" className="instructor-week-toggle" aria-expanded={!collapsed} aria-controls={panel} onClick={() => toggleWeek(row.week)}><ChevronDown size={16} aria-hidden="true" />Week {row.week}{exam ? ' — Examination' : ''}</button></h2><span className="instructor-week-counts">{weekCounts(weekEntries, weekPosts)}</span><ProgressPills data={data} entries={weekEntries} /></header>
-        {!readOnly && index >= 0 && <div className="instructor-week-edit-actions">
+      return <section key={row.week} className={`instructor-week ${target === row.week ? 'is-drop-target' : ''}`} data-week={row.week} onDragOver={event => { if (movable && dragging !== null && !blocked) { event.preventDefault(); setTarget(row.week) } }} onDragLeave={() => setTarget(null)} onDrop={event => { event.preventDefault(); const from = Number(event.dataTransfer.getData('text/edupulse-week')); setTarget(null); setDragging(null); if (movable && from === dragging) requestMove(from, row.week) }}>
+        <header>{movable && <><button className="btn btn-ghost btn-sm" draggable={!blocked} aria-label={`Drag week ${row.week}`} disabled={blocked} onDragStart={event => { setDragging(row.week); event.dataTransfer.setData('text/edupulse-week', String(row.week)) }} onDragEnd={() => { setDragging(null); setTarget(null) }}><GripVertical size={16} /></button><button className="btn btn-ghost btn-sm" aria-label={`Move week ${row.week} up`} disabled={blocked || index === 0 || finished.has(teachingWeeks[index - 1].week)} onClick={() => requestMove(row.week, teachingWeeks[index - 1].week)}><ArrowUp size={15} /></button><button className="btn btn-ghost btn-sm" aria-label={`Move week ${row.week} down`} disabled={blocked || index === teachingWeeks.length - 1} onClick={() => requestMove(row.week, teachingWeeks[index + 1].week)}><ArrowDown size={15} /></button></>}<h2 className="instructor-week-title"><button type="button" className="instructor-week-toggle" aria-expanded={!collapsed} aria-controls={panel} onClick={() => toggleWeek(row.week)}><ChevronDown size={16} aria-hidden="true" />Week {row.week}{exam ? ' — Examination' : ''}</button></h2>{locked && <span className="class-chip instructor-week-finished" title={finishedReason(locked)}><Lock size={12} aria-hidden="true" />Finished</span>}<span className="instructor-week-counts">{weekCounts(weekEntries, weekPosts)}</span><ProgressPills data={data} entries={weekEntries} /></header>
+        {locked && <p className="text-sm text-muted instructor-week-reason">{finishedReason(locked)}</p>}
+        {movable && <div className="instructor-week-edit-actions">
+          {lacking && <button type="button" className="btn btn-secondary btn-sm" disabled={blocked} onClick={() => setGenerateWeek(String(row.week))} aria-label={`Generate drafts for Week ${row.week}`}><Sparkles size={14} aria-hidden="true" />Generate drafts</button>}
           <button type="button" className="btn btn-ghost btn-sm" disabled={blocked} onClick={() => setWeekEdit(`edit:${row.week}`)} aria-label={`Edit Week ${row.week}`}><Pencil size={14} aria-hidden="true" />Edit week</button>
           <button type="button" className="btn btn-ghost btn-sm" disabled={blocked || teachingWeeks.length <= 1 || hasSavedContent(workspace.content, row.week)} onClick={() => setWeekEdit(`remove:${row.week}`)} aria-label={`Remove Week ${row.week}`}><Trash2 size={14} aria-hidden="true" />Remove week</button>
         </div>}
@@ -344,15 +386,15 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
               const render = entry => entry.saved ? renderEntry(entry.saved, authorRegular, row, topic, authorRegular.indexOf(entry.saved)) : renderLegacy(entry)
               return <div key={item.id}>{render(item)}{followUp.length > 0 && <div className="class-material-work" aria-label={`Work after ${item.content.title || item.title}`}>{followUp.map(render)}</div>}</div>
             })}
-            {!readOnly && <div className="instructor-topic-actions">
+            {!readOnly && !locked && <div className="instructor-topic-actions">
               <button className="btn btn-primary btn-sm" disabled={blocked} onClick={() => add(row, topic, 'material')}><Plus size={14} />Add teaching material</button>
               <button className="btn btn-secondary btn-sm" disabled={blocked} onClick={() => add(row, topic, 'material', undefined, false, true)}><Sparkles size={14} />Generate teaching material with AI</button>
               {materials.length > 0 && authorRegular.at(-1)?.type !== 'assessment' && <button className="btn btn-secondary btn-sm" disabled={blocked} onClick={() => add(row, topic, 'assessment')}><ClipboardCheck size={14} />Add assessment</button>}
             </div>}
-            {(!readOnly || overall || overallBins.length > 0) && <section className="instructor-course-form" aria-label={`Overall work for ${topic.title}`}>
+            {(!readOnly && !locked || overall || overallBins.length > 0) && <section className="instructor-course-form" aria-label={`Overall work for ${topic.title}`}>
               <h3>Overall topic work</h3>
               {overallBins.map(entry => entry.saved ? renderEntry(entry.saved, authorItems, row, topic, authorItems.indexOf(entry.saved), true) : renderLegacy(entry))}
-              {overall ? (overall.saved ? renderEntry(overall.saved, authorItems, row, topic, authorItems.indexOf(overall.saved), true) : renderLegacy(overall)) : !readOnly && <div className="instructor-topic-actions">
+              {overall ? (overall.saved ? renderEntry(overall.saved, authorItems, row, topic, authorItems.indexOf(overall.saved), true) : renderLegacy(overall)) : !readOnly && !locked && <div className="instructor-topic-actions">
                 <button className="btn btn-secondary btn-sm" disabled={blocked || !materials.length} onClick={() => add(row, topic, 'assessment', undefined, true)}><Plus size={14} />Add overall assessment</button>
                 <button className="btn btn-secondary btn-sm" disabled={blocked || !materials.length} onClick={() => add(row, topic, 'assessment', undefined, true, true)}><Sparkles size={14} />Generate overall assessment with AI</button>
               </div>}
@@ -366,7 +408,10 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     <section className="instructor-source-section"><SyllabusSources syllabus={syllabus} defaultOpen readOnly={readOnly}/></section>
   </>
   return <>
-    {renderStream?.({ showPlan, itemActions, openDraft: openReader, addMaterial: (week, topic) => add(rowFor(week), topic, 'material'), addAssessment: (week, topic, afterId, overall = false) => add(rowFor(week), topic, 'assessment', afterId, overall) })}
+    {renderStream?.({ showPlan, itemActions, openDraft: openReader, generateDrafts: readOnly ? null : () => setGenerateWeek('next'),
+      addMaterial: (week, topic, generate = false) => add(rowFor(week), topic, 'material', undefined, false, generate),
+      addAssessment: (week, topic, afterId, overall = false, generate = false) => add(rowFor(week), topic, 'assessment', afterId, overall, generate) })}
+    {!readOnly && addingFinished && <p role="alert">{finishedMessage([week.week])}</p>}
     {sourceReading && !reader && <p role="alert">The referenced teaching content is no longer available in this course.</p>}
     {busy && <LoadingStatus label="Updating teaching content..." />}{error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     {!readOnly && removal && <ModalLayer onDismiss={() => { if (!busy) setRemoveId(null) }}>
@@ -382,7 +427,8 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     </ModalLayer>}
     {planOpen && (planDisplay === 'inline'
       ? <section className="instructor-drafting-plan" aria-labelledby={`drafting-plan-${syllabus.id}`}>
-          <header className="class-section-heading"><div><h2 id={`drafting-plan-${syllabus.id}`}>Drafting</h2><p>Prepare teaching materials and assessments from this class’s approved syllabus. Drafts stay private until you check and deliver them.</p></div></header>
+          <header className="class-section-heading"><div><h2 id={`drafting-plan-${syllabus.id}`}>Drafting</h2><p>Prepare teaching materials and assessments from this class’s approved syllabus. Drafts stay private until you check and deliver them.</p></div>
+            {!readOnly && <div className="class-section-tools"><button type="button" className="btn btn-primary" disabled={blocked} onClick={() => setGenerateWeek('next')}><Sparkles size={16} aria-hidden="true" />Generate drafts</button></div>}</header>
           {planContent}
         </section>
       : <PageModal title="Manage teaching plan" closeLabel="Close teaching plan" onClose={closePlan} bodyClassName="classroom">{planContent}</PageModal>)}
@@ -400,20 +446,22 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     {legacyPublication?.content && <PageModal title={legacyPublication.title} closeLabel="Close course content" onClose={closeReader} bodyClassName="reader-page-body">
       {legacyPublication.type === 'assessment' && !legacyPublication.content.fileAssessment ? <DeliveredAssessment key={legacyPublication.id + ":" + legacyPublication.source_version} publication={legacyPublication} course={course} data={data} readOnly={readOnly} /> : <DocumentViewer content={{ ...legacyPublication.content, title: legacyPublication.title }} embedded readOnly />}
     </PageModal>}
-    {!readOnly && !editing && (weekMode === 'add' && rows.length < 52 || ['edit', 'remove'].includes(weekMode) && editedWeek) && <TeachingWeekEditor key={weekEdit} mode={weekMode} row={editedWeek} rows={rows} onClose={() => setWeekEdit(null)} onSave={saveWeek} onRemove={removeWeek} />}
-    {!readOnly && editing && <TopicContentForm key={`${week.week}:${selectedTopic.id}:${addType}:${params.get('after')}:${params.get('overall')}`} syllabus={syllabus} week={week.week} topic={selectedTopic} entries={topicEntries(entries.filter(item => item.week === week.week), selectedTopic.id, weekTopics(week).length === 1)} type={addType} generate={params.get('generate') === '1'} afterId={params.get('after')} overall={params.get('overall') === '1'} onClose={clearEditor} onAttachSources={() => { const query = new URLSearchParams(params); ['add', 'topic', 'after', 'overall', 'generate'].forEach(key => query.delete(key)); query.set('plan', '1'); setParams(query); requestAnimationFrame(() => document.querySelector('.instructor-source-section')?.scrollIntoView({ block: 'start' })) }} onSaved={id => { if (params.get('generate') === '1') pulseBus.progress('courseware-generated', `${syllabus.courseCode}, week ${week.week}`); clearEditor(); openReader(id); void academic.load(true) }} />}
+    {!readOnly && !editing && (weekMode === 'add' && rows.length < 52 || ['edit', 'remove'].includes(weekMode) && editedWeek) && <TeachingWeekEditor key={weekEdit} mode={weekMode} row={editedWeek} rows={rows} finished={finished} onClose={() => setWeekEdit(null)} onSave={saveWeek} onRemove={removeWeek} />}
+    {!readOnly && !editing && generateWeek && <GenerateDrafts syllabus={syllabus} finished={finished} startWeek={generateWeek === 'next' ? linkedWeek : Number(generateWeek)} onClose={() => setGenerateWeek(null)}
+      onOpenSources={() => { setGenerateWeek(null); openSources() }} onOpen={id => { setGenerateWeek(null); openReader(id) }} onSaved={() => void academic.load(true)} />}
+    {!readOnly && editing && <TopicContentForm key={`${week.week}:${selectedTopic.id}:${addType}:${params.get('after')}:${params.get('overall')}`} syllabus={syllabus} week={week.week} topic={selectedTopic} entries={topicEntries(entries.filter(item => item.week === week.week), selectedTopic.id, weekTopics(week).length === 1)} type={addType} generate={params.get('generate') === '1'} afterId={params.get('after')} overall={params.get('overall') === '1'} onClose={clearEditor} onAttachSources={openSources} onSaved={id => { if (params.get('generate') === '1') pulseBus.progress('courseware-generated', `${syllabus.courseCode}, week ${week.week}`); clearEditor(); openReader(id); void academic.load(true) }} />}
     {reader && (
       <PageModal title={reader.content.title} subtitle={`Week ${reader.week} · ${reader.type === 'assessment' ? 'Assessment' : 'Teaching material'}`} closeLabel="Close course content" onClose={closeReader} bodyClassName="reader-page-body">
         {readerPublication && !sourceReading && user?.authenticated && !user.supportSubject && <TopicWorkPanel key={readerPublication.id} publication={readerPublication} teacher readOnly={readOnly} />}
         {error && <p role="alert" className="reader-notice">{error}</p>}
-        {['published', 'hidden'].includes(reader.status) && <div className="reader-notice"><p className="text-muted">This delivered version is protected. Prepare a draft revision before editing or attaching files.</p>{!readOnly && !sourceReading && <button aria-busy={Boolean(busy)} className="btn btn-secondary" onClick={() => { setReaderId(null); setReaderMode('document'); setReaderEditing(false); setRevisionId(reader.id) }}>{busy && <Spinner />}Prepare draft revision</button>}</div>}
+        {readerFinished ? <div className="reader-notice"><p className="text-muted">{finishedMessage([reader.week])} {finishedReason(readerFinished)}</p></div> : readerProtected && <div className="reader-notice"><p className="text-muted">This delivered version is protected. Prepare a draft revision before editing or attaching files.</p>{!readOnly && !sourceReading && <button aria-busy={Boolean(busy)} className="btn btn-secondary" onClick={() => { setReaderId(null); setReaderMode('document'); setReaderEditing(false); setRevisionId(reader.id) }}>{busy && <Spinner />}Prepare draft revision</button>}</div>}
         {reader.type === 'assessment' && !reader.content.fileAssessment && !readerPublication && !sourceReading && trialId !== reader.id && <div className="reader-notice"><button className="btn btn-secondary btn-sm" onClick={() => setTrialId(reader.id)}>Test attempt</button><span className="text-muted"> Answer this assessment as a student would. It is marked with your answer key and never saved.</span></div>}
         {reader.type === 'assessment' && !reader.content.fileAssessment ? (
           readerPublication && !sourceReading
             ? <DeliveredAssessment key={readerPublication.id + ':' + readerPublication.source_version} publication={readerPublication} course={course} data={data} readOnly={readOnly} />
             : trialId === reader.id
               ? <AssessmentTrial key={reader.id} content={reader.content} onClose={() => setTrialId(null)} />
-              : readOnly || sourceReading || ['published', 'hidden'].includes(reader.status)
+              : readOnly || sourceReading || readerProtected
                 ? <ReadOnlyAssessment content={reader.content} />
                 : <AssessmentEditor onAttachFile={files => attachFile(reader, files)} onSubmissionBinChange={enabled => saveReader({ ...reader.content, submissionBin: enabled })} onAttachLink={link => attachLink(reader, link)} attachBlocked={attachBlocked} key={reader.id} content={{ ...reader.content, _storeId: reader.id }} topics={rows.find(row => row.week === reader.week)?.contents || []} onBack={closeReader} onSave={async questions => { if (!await run(() => saveReader({ ...reader.content, questions, totalPoints: questions.length }))) throw new Error('The current draft could not be saved.'); }} />
         ) : (
@@ -426,11 +474,11 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
               </div>
             </div>}
             {readerMode === 'presentation' && isTeachingMaterial(reader) && !sourceReading ? (
-              <PresentationViewer key={reader.id} content={{ ...reader.content, _storeId: reader.id }} cacheKey={reader.id} readOnly={readOnly || ['published', 'hidden'].includes(reader.status)} onEditingChange={setReaderEditing} onBack={() => setReaderMode('document')} onSave={async sections => { if (!await run(() => saveReader({ ...reader.content, sections, readableTeaching: sections.some(section => section.body?.trim()) }))) throw new Error('The current draft could not be saved.'); }} />
+              <PresentationViewer key={reader.id} content={{ ...reader.content, _storeId: reader.id }} cacheKey={reader.id} readOnly={readOnly || readerProtected} onEditingChange={setReaderEditing} onBack={() => setReaderMode('document')} onSave={async sections => { if (!await run(() => saveReader({ ...reader.content, sections, readableTeaching: sections.some(section => section.body?.trim()) }))) throw new Error('The current draft could not be saved.'); }} />
             ) : (
               <>
-                {!readOnly && !sourceReading && isTeachingMaterial(reader) && <AdvancedReadingToggle key={`advanced:${reader.id}`} checked={Boolean(reader.content.advancedReading)} protectedVersion={['published', 'hidden'].includes(reader.status)} disabled={Boolean(attachBlocked)} save={async enabled => { if (!await run(() => saveReader({ ...reader.content, advancedReading: enabled }))) throw new Error('The advanced reading marker could not be saved.'); }} />}
-                <DocumentViewer embedded onAttachFile={!readOnly && !sourceReading && !['published', 'hidden'].includes(reader.status) ? files => attachFile(reader, files) : undefined} onAttachLink={!readOnly && !sourceReading && !['published', 'hidden'].includes(reader.status) ? link => attachLink(reader, link) : undefined} attachBlocked={attachBlocked} key={reader.id} content={{ ...reader.content, _storeId: reader.id }} readOnly={readOnly || sourceReading || ['published', 'hidden'].includes(reader.status)} onEditingChange={setReaderEditing} onBack={closeReader} onSave={async sections => { if (!await run(() => saveReader({ ...reader.content, sections, readableTeaching: sections.some(section => section.body?.trim()) }))) throw new Error('The current draft could not be saved.'); }} />
+                {!readOnly && !sourceReading && !readerFinished && isTeachingMaterial(reader) && <AdvancedReadingToggle key={`advanced:${reader.id}`} checked={Boolean(reader.content.advancedReading)} protectedVersion={['published', 'hidden'].includes(reader.status)} disabled={Boolean(attachBlocked)} save={async enabled => { if (!await run(() => saveReader({ ...reader.content, advancedReading: enabled }))) throw new Error('The advanced reading marker could not be saved.'); }} />}
+                <DocumentViewer embedded onAttachFile={!readOnly && !sourceReading && !readerProtected ? files => attachFile(reader, files) : undefined} onAttachLink={!readOnly && !sourceReading && !readerProtected ? link => attachLink(reader, link) : undefined} attachBlocked={attachBlocked} key={reader.id} content={{ ...reader.content, _storeId: reader.id }} readOnly={readOnly || sourceReading || readerProtected} onEditingChange={setReaderEditing} onBack={closeReader} onSave={async sections => { if (!await run(() => saveReader({ ...reader.content, sections, readableTeaching: sections.some(section => section.body?.trim()) }))) throw new Error('The current draft could not be saved.'); }} />
               </>
             )}
           </>

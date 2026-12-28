@@ -36,11 +36,15 @@ export type Reference = { title: string; authors: string[]; year: number | null;
 export type AgentStep = { agent: AgentName; node: string; action: string; detail: string; ms: number; status: 'done' | 'skipped' | 'fallback' | 'revised' | 'declined'; metrics?: Record<string, number> }
 
 export type Generate = (system: string, prompt: string, signal: AbortSignal, json?: boolean) => Promise<string>
+/** What a passage must be about: the topics being taught and, less strongly, their learning outcomes. */
+export type SourceFocus = { topics: string[]; outcomes: string }
 export type AgentDeps = {
+  /** Time this run may take. Work already accepted is returned instead of starting a revision that cannot finish. */
+  timeBudgetMs?: number
   search: (query: string, options: { focus: string; documentIds?: string[] }, signal: AbortSignal) => Promise<{ evidence: Evidence[]; warning?: string }>
   references?: (topic: string, signal: AbortSignal) => Promise<{ references: Reference[]; warning?: string }>
   webSearch?: WebSearch
-  sourceEvidence?: (references:import('./syllabusReferences').SyllabusReference[],focus:string,signal:AbortSignal)=>Promise<{evidence:Evidence[];warning?:string}>
+  sourceEvidence?: (references:import('./syllabusReferences').SyllabusReference[],focus:SourceFocus,signal:AbortSignal)=>Promise<{evidence:Evidence[];warning?:string}>
   generate?: Generate
   provider: string
   model?: string | null

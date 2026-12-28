@@ -43,6 +43,23 @@ test('source fetching rejects private DNS, encoded IPs, mixed answers, redirect 
  await assert.rejects(downloadSource(reference.url,new AbortController().signal,{resolve,request:async()=>({status:200,headers:{type:'text/html'},bytes:Buffer.from('<title>Sign in</title><input type="password">')})}),{code:'SOURCE_ACCESS_REQUIRED'})
 })
 
+test('every passage of a long reference can support a lesson, and one unreadable reference does not cost the others',async()=>{
+ const hosted=process.env.VERCEL;delete process.env.VERCEL;process.env.AI_VECTOR_STORE='local';process.env.AI_DATA_DIR=join(await mkdtemp(join(tmpdir(),'edupulse-long-reference-')),'db')
+ const identity:Identity={id:'long-source-owner',role:'instructor',local:true},signal=new AbortController().signal
+ const attach=async(title:string,text:string)=>{const reference={...book,title};await executeSources(identity,{operation:'attach',reference,name:title+'.txt',base64:Buffer.from(text).toString('base64')},signal);return reference}
+ try{
+  const pages=Array.from({length:300},(_,i)=>`[[Page ${i+1}]]\n${i===280?'A router reads the destination address of each packet and chooses the next network from its routing table.':`Section ${i+1} records office procedures for enrolment windows, room keys and visitor cards at the front desk.`}`).join('\n')
+  const long=await attach('Three hundred pages',pages),short=await attach('Short notes','A routing table lists networks, and a router compares each packet with it before forwarding the packet to the next network on the way.')
+  const focus={topics:['Routers and packets'],outcomes:'Design a small office network, justify each device and present the finished plan to the client for approval.'}
+  const whole=await retainedSourceEvidence(identity,[long,short],focus)
+  assert.equal(whole.evidence.find(item=>item.title==='Three hundred pages')?.page,281,'the only relevant page is far beyond the 250 passages the library index accepts')
+  assert.equal(whole.warning,undefined);assert(whole.evidence.every(item=>/router/i.test(item.text)),'office procedures are not evidence for this topic')
+  const broken=(await sourceManifest(identity,[long]))[0]!.snapshot!.id
+  const partial=await retainedSourceEvidence(identity,[long,short],focus,async(owner,id,original)=>{if(id===broken)throw Error('storage');return readSnapshot(owner,id,original)})
+  assert.deepEqual(partial.evidence.map(item=>item.title),['Short notes']);assert.match(partial.warning!,/Not read for this draft: Three hundred pages/)
+ }finally{await closeLocalDb();if(hosted!==undefined)process.env.VERCEL=hosted}
+})
+
 test('real PDF snapshots persist privately, reuse cached text, preserve refreshed versions and feed checked passage citations into generation',async()=>{
  const hosted=process.env.VERCEL;delete process.env.VERCEL;process.env.AI_VECTOR_STORE='local';process.env.AI_DATA_DIR=join(await mkdtemp(join(tmpdir(),'edupulse-retained-')),'db')
  const identity:Identity={id:'source-owner',role:'instructor',local:true},other:Identity={...identity,id:'other-owner'},signal=new AbortController().signal

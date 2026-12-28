@@ -14,8 +14,8 @@ export default defineAgent({
     {
       key: 'generate', label: 'Generate courseware from my outline', roles: ['instructor'],
       steps: [
-        { title: 'Open the assigned class', body: 'Choose a Dean-assigned class from Home, then select Manage teaching plan on its Stream. The plan follows the active syllabus weeks and topics.' },
-        { title: 'Choose a topic and draft', body: 'Expand the week and topic. Add or generate a teaching material first. An AI assessment must be based on readable text from the teaching materials it covers, including readable attached files.', event: 'courseware-generated', hint: 'Save a teaching-material draft from the current topic to continue.' },
+        { title: 'Open the assigned class', body: 'Choose a Dean-assigned class from Home, then open Drafting, or Manage teaching plan on its Stream. The plan follows the active syllabus weeks and topics.' },
+        { title: 'Generate drafts', body: 'Select Generate drafts for a week, or open a topic to add or generate one item. Finished weeks are read-only. The teaching material comes first. An AI assessment must be based on readable text from the teaching materials it covers, including readable attached files.', event: 'courseware-generated', hint: 'Save a teaching-material draft from the current topic to continue.' },
         { title: 'Review evidence and answers', body: 'Open the topic, review each material and assessment, and follow source references to the cited passage or original resource. Confirm the assessment covers the teaching materials and check its answer explanations.', event: 'courseware-checked', hint: 'Mark the reviewed teaching-material draft checked to continue.' },
         { title: 'Check and deliver', body: 'Mark the reviewed draft checked, then choose Deliver to students. Use Delivery settings to review release times, deadlines, duration and attempt rules before delivery.' },
       ],

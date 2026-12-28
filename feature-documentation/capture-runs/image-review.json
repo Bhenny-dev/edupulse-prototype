@@ -331,11 +331,11 @@
     },
     {
       "path": "feature-documentation/system-manual/09-pulse-actions/07-generate-week-source.png",
-      "sha256": "4c0812c469b15ddc398f68365de547360f77ef04198da7d1945e3e2cf282aa98",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-23T04:29:18.777Z",
-      "captureRun": "2026-12-23T04-23-45-978Z-61e1047b",
-      "method": "Opened with view_image and checked visible text, controls, layout, role boundaries and sample provenance. This is an agent review, not human approval."
+      "sha256": "127202f9b64d22c2f6d1b4b44cbf6ad7f13e9052b9c6f1016a3f9ef73d72c078",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-12-11-917Z-b3bfa9cd",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/16-student-directory/04-student-profile.png",
@@ -2767,11 +2767,11 @@
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/06-saved-parts.png",
-      "sha256": "b22833c0bf6046db484a8ec0af902814105162c1a0dbcb0a6467430bbe9b4c31",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-23T04:29:42.714Z",
-      "captureRun": "2026-12-23T04-23-45-978Z-61e1047b",
-      "method": "Opened with view_image and checked visible text, controls, layout, role boundaries and sample provenance. This is an agent review, not human approval."
+      "sha256": "ccf8683d049ff506122b6f9490d532ccaebffcb218749f3f206e87d2f58e27ec",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/07-resume-after-reload.png",
@@ -2791,11 +2791,11 @@
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/10-incremental-progress.png",
-      "sha256": "ca9740f2ea09b30c2c0baa8a16175ad71256bb3d756d13ae1adb4e406e3641ca",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-23T04:30:05.284Z",
-      "captureRun": "2026-12-23T04-23-45-978Z-61e1047b",
-      "method": "Opened with view_image and checked visible text, controls, layout, role boundaries and sample provenance. This is an agent review, not human approval."
+      "sha256": "25529ff0ca5773567db2bf9b39bf150f957ff8519a07c504b82a9f487e93637f",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/11-dark-resume.png",
@@ -2823,11 +2823,11 @@
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/09-mobile-resume.png",
-      "sha256": "f7e0579beb35497464061e5881d38153afe5968c341b35b50293fec095ca3e4c",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:31:36.2643881Z",
-      "method": "Opened with view_image; verified the selector, lesson source context, teaching and assessment drafts, save and recovery state, and mobile progress against the guide."
+      "sha256": "7b17fb75dd8b0552ed648460b13d3513e25024adfa68c75cb58dd3d8b1942460",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/28-outline-selectors/desktop-dark-outline.png",
@@ -3852,11 +3852,11 @@
     },
     {
       "path": "feature-documentation/system-manual/40-teaching-sets/05-approval-boundary.png",
-      "sha256": "1161d482572f64ee53c30e5101977bd018f4371a7adc6d983ec0c4c5e916e43b",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T09:54:57.6603109Z",
-      "method": "Opened with view_image and checked visible labels, role boundaries, layout, sample provenance and guide accuracy; this is not a human approval.",
-      "captureRun": "2026-12-15T09-52-57-711Z-4473f021"
+      "sha256": "621eb8c2730dd2bc64fe73dac41ab41f5f9ac990ba700c6b19ec8c819fce2917",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/40-teaching-sets/06-true-false.png",
@@ -4715,11 +4715,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/17-stream-phone.png",
-      "sha256": "cba34e42a81ed15dd4a605f2a36fcc211510c9bf7884b0818bc0976d9a4ac4fb",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:59:01.842Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "4444a41e860cae6a4385c4537d8e53fa1dc9e60784a598c7e7fa3acd6baf2f66",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/18-announcement-placement.png",
@@ -4745,35 +4745,35 @@
     },
     {
       "path": "feature-documentation/system-manual/54-management-loaded-classes/02-empty-course-upload.png",
-      "sha256": "0350bbb5e7b35c6788acce2b847f48902e8996f06b0cd0fb70e1a532ccb603d0",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:05:15.305Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "480421dc7ac0159ec0cdeb5f6ffbab388f22e6b8642405c41a0373092ab2ba9b",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/54-management-loaded-classes/03-approved-outline.png",
-      "sha256": "e98cc7807d10beeaa640b2bd3559b194599aaefe7b5624f46f3f11356c5514c0",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:05:15.305Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "e47cb613b593f62adfad81b722675180b6309a96353acca71f1c3acacb120083",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/54-management-loaded-classes/04-original-syllabus.png",
-      "sha256": "c5f5ed2911be20b9ccaf8d7e538215c91b7d0879b32e8477560a302ece6dde69",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:05:15.306Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "06da1c5861a1d218c3689a4b158bbb7da3c22574e8187e0b0ca561b370a6f5d4",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/54-management-loaded-classes/05-existing-class-list.png",
-      "sha256": "5c686ba08029eb248051a2a8279c13581f52ac827de0df4a39387e215f0130a6",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:05:40.804Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "9d17fa51da70d826d5539c2637c23257556937bc8e05bc589a777ba63edcab8d",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/54-management-loaded-classes/07-invitation-sign-in.png",
@@ -4791,11 +4791,11 @@
     },
     {
       "path": "feature-documentation/system-manual/54-management-loaded-classes/09-phone-class-list.png",
-      "sha256": "a3ae45361c1f51d9b9049fc756eda7a0fc081541afa42ffb4ea06320fb8b5016",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:05:40.808Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "507ee6f07362440f3773324cb7e6579db7c00f8e4d83abff21c9dd3156903659",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/55-class-code-invitations/admin-popover.png",
@@ -4879,11 +4879,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/03-weeks-topics.png",
-      "sha256": "17bb2c3a9c8796610790e92adbce427ec3419d2a411a4259e79a28724b290b2f",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:57:52.577Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "bab32f16c9f6db6e90d716cfcecb7939337e44abf575aeb367dae5e0cbd34b46",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/20-ai-assessment-sources.png",
@@ -4903,19 +4903,19 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/16-stream.png",
-      "sha256": "1c502a46608fe6361f8c03eb0120214ff67ba6d3704997bbcae21ff0ecc78dff",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:59:01.841Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "21762f7406e9b4fbb7c26fd9a40046f61148034a7ad745174c0518564b4fd048",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/21-shared-teaching-plan.png",
-      "sha256": "04a31102ac71d9131349abd4ca79eca0ba0b354e4555e7e6503be2f9b203f5f7",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:59:24.043Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "ed13775e2b1fb90bc21e209cf2a0f1726b826a6716689a8838d7ac9a66ea85c3",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/41-student-learning/11-assessments-tab.png",
@@ -5601,27 +5601,27 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/30-class-score-matrix.png",
-      "sha256": "cb6c254af15aee695ec568e89da46e17d3e97800a11f981c31a02934ecc579e9",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:59:47.607Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "ec07573019650f9a0771186a738c7e7aca0b0e4318810d8d7f07414884dcdee7",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/31-class-access-matrix.png",
-      "sha256": "e35bdad0b4c011d5d8c836f0f8cc6c1140d81a239dc196c7bf639e1806119930",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:59:47.607Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "df6a4544cb8c6f3f1b4b36897362ec069c0270843a0c7da405578c3493ff948c",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/32-class-performance.png",
-      "sha256": "abc09e8db4d3b8205a7d6ec837f78a73e1500caff84c1b09a2baadba25c7b3a2",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:00:10.654Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "efe95dc4ca4d4b7c4d1fed9983a3f67f3f1f66f1db7377740247454ab496a86f",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/24-system-first-search/14-course-loading-guidance.png",
@@ -5697,19 +5697,19 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/33-stream-item-actions.png",
-      "sha256": "5917bc7ff4d8d93b7d036babe8f00e01e2157a81815857af39ff1c5749da76b6",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:00:10.656Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "f57af8bf343145c6593374fdc9aebec57d37aba3e989b997bad51aceee469c23",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/34-stream-progress-phone.png",
-      "sha256": "70bfbfc6c052ecf2f2dc51191a556b0fa0292c6cd59a6c75269aaad186d25b21",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:00:10.657Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "58af994c936fc3e5c3bed79b1e190fcf34c6a84fa9b241352b4001507b6dede0",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/47-teaching-load-documents/07-save-receipt.png",
@@ -6517,27 +6517,27 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/50-mobile-plan-close-control.png",
-      "sha256": "d7dd113155e791bf4e763a69e52b0a4c9dbfa60471100ad9e4d638e9ec3b8a97",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-26T13:13:16.891Z",
-      "captureRun": "2026-12-26T13-10-57-317Z-8e2d4168",
-      "method": "Opened with view_image after integrated capture; checked launcher size, bottom-right placement, modal close control clearance, and consistency with Manual 44."
+      "sha256": "7700794b6fc181844f4c02ddcf2c7ef3abe5ff8021e565a034616c0d7ea0227d",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-25-40-996Z-2fb9b5db",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/51-landscape-plan-close-control.png",
-      "sha256": "bb68b221e5684bc6c3f4c3bf10ad9a006d807c0df094a837ff26d72642d8486a",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-22T04:38:39+00:00",
-      "captureRun": "2026-12-22T04-36-58-721Z-4e4c12b2",
-      "method": "Opened with view_image and checked the visible text, close control, Pulse position, desktop or phone layout, and synthetic sample content."
+      "sha256": "e1810cca6cee0e5eb41d2864cb72cdaa2ee7b0723b38a9b7f481affe0e43d9c9",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-25-40-996Z-2fb9b5db",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/53-desktop-plan-close-control.png",
-      "sha256": "d1b7351c6db96085db902863a510470ed2aa716ca01634a4ec6ec8a782cb5213",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-26T13:13:16.891Z",
-      "captureRun": "2026-12-26T13-10-57-317Z-8e2d4168",
-      "method": "Opened with view_image after integrated capture; checked launcher size, bottom-right placement, modal close control clearance, and consistency with Manual 44."
+      "sha256": "26bb93ef613e672b2e0359fe1a1389e9af72440f84f451a92a28231d76e106ac",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/10-model-access-recovery.png",
@@ -7765,11 +7765,51 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/06-class-workspace.png",
-      "sha256": "13af5bb560e7068e8612b8f0ff722af0f6518f72c707353c2d3450da43504ad8",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-28T07:34:45Z",
-      "captureRun": "2026-12-28T07-31-48-296Z-159498d0",
-      "method": "Opened with view_image and checked the rendered course identity, centered section bar, active indicator, Syllabus availability, responsive layout and matching guide text. This is not a human approval."
+      "sha256": "0d79fa6af13c248b5e63f59b190fb54d2a9c2c1c34ca88df459aad0ebca131cd",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/54-generate-drafts.png",
+      "sha256": "2995aa3fe49712c4e028175b8416ab3a343a5c3f1067112d61333a764935c14b",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/55-generate-drafts-phone.png",
+      "sha256": "874863fb9ecd885269960601f49ca2f4806378a8ab1bcc654b62691da624f431",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-25-40-996Z-2fb9b5db",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/56-generate-drafts-saved.png",
+      "sha256": "7d5b777865451372039f24cab84c1ad7c35eea4d4db34c2f06ff1913e60a4cb9",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/57-finished-weeks.png",
+      "sha256": "f7e9374f655c8c7b5132665aaa2e09aeaf5acb52a9b2762c08eaf8f82b920497",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/58-finished-weeks-phone.png",
+      "sha256": "ac8fe9570de6c6f9117abe74d4c3ea8ffdd16c7fd7aa01fe4a386ba8ff68e1b5",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-28T11:26:50Z",
+      "captureRun": "2026-12-28T11-25-40-996Z-2fb9b5db",
+      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
     }
   ]
 }

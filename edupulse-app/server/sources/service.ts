@@ -8,8 +8,8 @@ import {sniff} from '../ingest/formats.mjs'
 import type {Extracted} from '../ingest/sandbox.js'
 import {ingest,listDocuments,deleteDocument} from '../database.js'
 import {chunkDocument,cleanText,evaluateQuality} from '../ingest/prepare.js'
-import {lexicalRelevance} from '../../src/lib/rag/rank.js'
-import type {Evidence} from '../../src/lib/rag/types.js'
+import {lexicalRelevance,passageScores,sourceRelevance,TEACHING_EVIDENCE} from '../../src/lib/rag/rank.js'
+import type {Evidence,SourceFocus} from '../../src/lib/rag/types.js'
 import {sourceCommand,SOURCE_BYTES,SOURCE_TEXT,type SourceReference,type SourceSnapshot,type SourceStatus} from './contracts.js'
 import {latestSnapshotForUrl,listSnapshots,readSnapshot,removeSnapshot,saveSnapshot,sourceKey} from './store.js'
 import {catalogSourceUrl,downloadSource,sourceUrl} from './fetch.js'
@@ -103,7 +103,7 @@ export async function executeSources(identity:Identity,body:unknown,signal:Abort
   for(const id of [...new Set(command.ids)]){
    const snapshot=await readSnapshot(identity,id)
    if(catalogSnapshot(snapshot))continue
-   for(const chunk of await chunkDocument(snapshot.text)){
+   for(const chunk of await wholeReference(snapshot.text)){
     const exactIndex=chunk.text.toLowerCase().indexOf(command.text.toLowerCase()),exact=exactIndex>=0
     const score=exact?1:lexicalRelevance(command.text,chunk.text)
     const sentences=[...chunk.text.matchAll(/[^.!?\n]+(?:[.!?]+|$)/g)].map(match=>({start:match.index,end:match.index!+match[0].length,score:lexicalRelevance(command.text,match[0])})).sort((a,b)=>b.score-a.score)
@@ -156,14 +156,24 @@ export async function executeSources(identity:Identity,body:unknown,signal:Abort
  return {sources}
 }
 
+/** Every passage of a retained reference, however long it is: nothing here is stored or indexed. */
+const wholeReference=(text:string)=>chunkDocument(text,900,120,Infinity)
 /** Deterministic passage selection from immutable private snapshots; no embeddings or paid model. */
-export async function retainedSourceEvidence(identity:Identity,refs:SourceReference[],focus:string){
- const manifest=await sourceManifest(identity,refs),evidence:Evidence[]=[]
- for(const source of manifest){
-  if(!source.snapshot||source.metadataOnly)continue
-  const snapshot=await readSnapshot(identity,source.snapshot.id)
-  const chunks=(await chunkDocument(snapshot.text)).map(chunk=>({chunk,score:lexicalRelevance(focus,chunk.text)})).filter(row=>row.score>=0.12).sort((a,b)=>b.score-a.score).slice(0,3)
-  for(const {chunk,score} of chunks)evidence.push({id:`retained:${snapshot.id}:${chunk.index}`,documentId:snapshot.id,title:snapshot.reference.title,text:chunk.text,page:chunk.page,section:chunk.section,flagged:chunk.flagged,origin:'private',method:'provided',url:snapshot.url||undefined,rrf:score,relevance:null,query:focus,retained:{id:snapshot.id,sha256:snapshot.sha256,readAt:snapshot.created_at,reference:snapshot.reference,truncated:snapshot.truncated}})
+export async function retainedSourceEvidence(identity:Identity,refs:SourceReference[],focus:SourceFocus|string,open=readSnapshot){
+ const {topics,outcomes}=typeof focus==='string'?{topics:[focus],outcomes:''}:focus
+ const manifest=await sourceManifest(identity,refs),usable=manifest.filter(source=>source.snapshot&&!source.metadataOnly),failed:string[]=[]
+ // One reference that cannot be read must not cost the lesson its other references.
+ const read=async(source:SourceStatus)=>{
+  try{const snapshot=await open(identity,source.snapshot!.id);return (await wholeReference(snapshot.text)).map(chunk=>({snapshot,chunk}))}
+  catch(failure){if(failure instanceof ApiError&&[401,403].includes(failure.status))throw failure;failed.push(source.reference.title);return []}
  }
- return {evidence:evidence.sort((a,b)=>b.rrf-a.rrf).slice(0,12),warning:manifest.some(source=>!source.snapshot||source.metadataOnly)?'Some syllabus references have no retained teaching text or are catalog/search listings. Those entries are listed separately and were not used as evidence.':undefined}
+ const passages:Awaited<ReturnType<typeof read>>=[]
+ for(let i=0;i<usable.length;i+=4)passages.push(...(await Promise.all(usable.slice(i,i+4).map(read))).flat())
+ const scores=passageScores(topics,outcomes,passages.map(({chunk})=>chunk.text)),perSource=new Map<string,number>()
+ const evidence:Evidence[]=passages.map((passage,index)=>({...passage,score:scores[index]!}))
+  .filter(({chunk})=>sourceRelevance(topics,outcomes,chunk.text)>=TEACHING_EVIDENCE.relevance).sort((a,b)=>b.score-a.score)
+  .filter(({snapshot})=>{const taken=perSource.get(snapshot.id)||0;perSource.set(snapshot.id,taken+1);return taken<TEACHING_EVIDENCE.passages}).slice(0,12)
+  .map(({snapshot,chunk,score})=>({id:`retained:${snapshot.id}:${chunk.index}`,documentId:snapshot.id,title:snapshot.reference.title,text:chunk.text,page:chunk.page,section:chunk.section,flagged:chunk.flagged,origin:'private',method:'provided',url:snapshot.url||undefined,rrf:score,relevance:score,query:topics.join('; '),retained:{id:snapshot.id,sha256:snapshot.sha256,readAt:snapshot.created_at,reference:snapshot.reference,truncated:snapshot.truncated}}))
+ const warning=[usable.length<manifest.length&&'Some syllabus references have no retained teaching text or are catalog/search listings. Those entries are listed separately and were not used as evidence.',failed.length&&`Not read for this draft: ${failed.join('; ').slice(0,300)}. Open the reference and attach a readable copy.`].filter(Boolean).join(' ')
+ return {evidence,warning:warning||undefined}
 }

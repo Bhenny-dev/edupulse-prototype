@@ -875,3 +875,22 @@ Migration `20261201090000_staff_delivery_progress.sql` adds publication/block pa
 The [performance audit and implementation ledger](performance-audit.md) records hosted schema evidence, current data loading dependencies and the first cancellation and browser processing changes.
 
 Settings manual refresh uses `GET /api/ai?action=workspace&known=<revision>` when an ordinary owner has a clean, confirmed cloud snapshot in memory. A matching revision returns `unchanged: true` and `data: null`. A changed revision returns the current snapshot. Entry, hard reload and Admin support continue to request a fresh full workspace.
+
+## 28 December 2026: finished teaching weeks and drafting from sources
+
+Migration `20261229090000_finished_week_lock.sql` adds the `a1_finished_weeks` trigger on `edupulse_workspaces`. It runs after the save is classified and before anything is projected. A teaching week is finished when a later week has opened for any block of the course, or when its closing time has passed and no later week follows. `edupulse_private.finished_teaching_weeks` decides this from the saved block windows. A block without saved windows uses its class schedule and the term calendar (`default_block_window`). `src/utils/finishedWeeks.ts` applies the same rule in the browser, and `tests/finished-week-lock.test.ts` compares the two.
+
+For a finished week the trigger refuses, with `22023` and a sentence naming the weeks:
+
+- adding, removing, moving, reordering or rewriting an item;
+- returning a delivered item to draft, or to checked while its syllabus is active;
+- changing the outcomes, contents, activities or assessments of the outline week. Stored shape and spacing do not count.
+
+Marking checked, delivery, opening dates, attempt limits on undelivered items, removal from delivery and references stay possible. The rule covers an instructor saving their own workspace and a verified System Admin saving through Switch View. It also covers a syllabus that was approved and is now a draft revision or suspended. Handover and Dean operations are not affected. The functions are private and not callable by application roles.
+
+Drafting (`src/utils/topicGeneration.ts`) is shared by the topic form, **Generate drafts** and Pulse:
+
+1. A teaching material is requested per topic with the topic's outcomes, contents and activities, and the passages of the retained references that match them. The web is read only on an explicit request.
+2. The assessment is requested after the material is saved. Its source is the full readable text of the covered materials, divided into windows. Questions are asked for in batches of up to 10 and spread over the windows; a cut-off answer is retried with a smaller batch.
+3. Every answer passes the server's checks before it is saved: structure, answer key, item format, exact quotations and duplicates. A failed part or question is repaired or dropped without discarding the rest.
+4. Drafts keep the quotation and the name of the source they came from. A draft made without a usable reference is marked as having limited sources.

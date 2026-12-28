@@ -16,6 +16,7 @@ import TeachingLoadFacts from '../academic/TeachingLoadFacts'
 import { classOf, classStudents, classTone, studentCount } from '../../utils/classroom'
 import ClassStream, { classAnnouncements } from '../classroom/ClassStream'
 import { classTeachingPlan } from '../../utils/classTeachingPlan'
+import { courseFinishedWeeks, NO_FINISHED_WEEKS } from '../../utils/finishedWeeks'
 import ClassPeople, { ClassScores } from '../classroom/ClassPeople'
 import ClassActivityStatus from '../classroom/ClassActivityStatus'
 import ClassSyllabus from '../classroom/ClassSyllabus'
@@ -51,6 +52,8 @@ export default function InstructorCourses({ onClose }) {
   const go = next => { setError(''); setNotice(''); setParams({ ...own, term, ...(next === 'blocks' || next === 'class-syllabus' ? { view: next } : { tab: next }) }) }
   const scoped = useMemo(() => instructorRecords(termData, course ? [classOf(course, block)] : courses), [termData, course, block, courses])
   const plan = selected && classTeachingPlan(syllabus, workspace.content, records.projectionCurrent ? scoped : { ...scoped, publications: [] })
+  // Every block of the course shares one teaching plan, so all of its blocks decide which weeks are finished.
+  const finished = course ? courseFinishedWeeks(termData, course, syllabus?.id) : NO_FINISHED_WEEKS
   const useApproved = async candidate => {
     if (!writable || !selected || !sameCourseCode(candidate.courseCode, selected.code)) throw new Error('Choose the approved syllabus for this editable assigned course.')
     const teaching = { ...candidate, status: 'active', sample: false, courseInfo: { ...candidate.courseInfo, academicYear: candidate.courseInfo?.academicYear || selected.academicYear, periodOffered: candidate.courseInfo?.periodOffered || selected.semester } }
@@ -103,7 +106,7 @@ export default function InstructorCourses({ onClose }) {
   const termFacts = selected ? [selected.semester, selected.academicYear && `AY ${selected.academicYear}`, selected.units && `${selected.units} units`].filter(Boolean).join(' · ') : ''
   const openAnnouncement = id => setParams({ ...own, term, tab: 'stream', announcement: id })
   const openIntake = () => setParams({ ...own, term, tab: 'stream', intake: '1' })
-  const renderStream = authoring => <ClassStream key={selected.id + ':' + selected.block} course={selected} syllabus={syllabus} plan={plan} data={scoped} readOnly={!writable} highlight={params.get('announcement')} onOpenIntake={openIntake} authoring={authoring} />
+  const renderStream = authoring => <ClassStream key={selected.id + ':' + selected.block} course={selected} syllabus={syllabus} plan={plan} data={scoped} readOnly={!writable} highlight={params.get('announcement')} onOpenIntake={openIntake} authoring={authoring} finished={finished} />
   return <PageModal title={selected ? 'Class workspace' : title} label={selected ? `Class ${selected.code}${selected.block ? ` block ${selected.block}` : ''}` : title} closeLabel="Close class and return to Home" onClose={onClose} className="class-modal" bodyClassName="classroom">
     <div data-pulse-zone="courseware" data-pulse-target={selected ? `${selected.code} course` : 'Loaded courses'}>
     {!records.loaded ? <LoadingStatus label="Loading your class..." /> : !selected ? <section className="class-empty" aria-label="Class unavailable">
@@ -118,12 +121,12 @@ export default function InstructorCourses({ onClose }) {
         syllabusStatus={syllabus ? SYLLABUS_STATUS_META[syllabus.status]?.label || syllabus.status : undefined}
         showSyllabus={Boolean(syllabus?.approvedFile)} tabs={TABS} activeTab={section} onSelect={go} />
       {section === 'stream' && (workspace.loading && !workspace.mode ? <LoadingStatus label="Loading the teaching plan..." /> : ready && syllabus.courseOutline?.length > 0
-        ? <CourseTopicWeeks key={selected.id + ':' + selected.block} readOnly={!writable} syllabus={syllabus} plan={plan} data={scoped} course={selected} announcements={classAnnouncements(scoped, selected)} onOpenAnnouncement={openAnnouncement} onSchedule={() => go('blocks')} renderStream={renderStream} />
+        ? <CourseTopicWeeks key={selected.id + ':' + selected.block} readOnly={!writable} syllabus={syllabus} plan={plan} data={scoped} course={selected} finished={finished} announcements={classAnnouncements(scoped, selected)} onOpenAnnouncement={openAnnouncement} onSchedule={() => go('blocks')} renderStream={renderStream} />
         : <>{renderStream(null)}{!ready && writable && params.get('intake') === '1' && <PageModal title="Upload approved syllabus" onClose={() => go('stream')}>
           <ApprovedSyllabusIntake key={selected.id} courseCode={selected.code} onUse={useApproved} />
         </PageModal>}</>)}
       {section === 'drafting' && (workspace.loading && !workspace.mode ? <LoadingStatus label="Loading the approved teaching plan..." /> : ready && syllabus.courseOutline?.length > 0
-        ? <CourseTopicWeeks key={selected.id + ':' + selected.block + ':drafting'} planDisplay="inline" readOnly={!writable} syllabus={syllabus} plan={plan} data={scoped} course={selected} announcements={classAnnouncements(scoped, selected)} onOpenAnnouncement={openAnnouncement} onSchedule={() => go('blocks')} />
+        ? <CourseTopicWeeks key={selected.id + ':' + selected.block + ':drafting'} planDisplay="inline" readOnly={!writable} syllabus={syllabus} plan={plan} data={scoped} course={selected} finished={finished} announcements={classAnnouncements(scoped, selected)} onOpenAnnouncement={openAnnouncement} onSchedule={() => go('blocks')} />
         : <section className="class-empty" aria-label="Approved syllabus needed for drafting">
           <h2>Drafting needs an approved syllabus</h2>
           <p>Upload the approved syllabus for this assigned course first. Its saved weeks and topics will guide teaching materials and assessments.</p>

@@ -95,9 +95,10 @@ export function evaluateQuality(text: string, pageLengths: number[] = []): Quali
  * Structure-aware chunking: segments follow headings and page/slide markers,
  * then LangChain's recursive splitter bounds each chunk. Every chunk keeps its
  * page and section for citations, and each chunk carries a contextual
- * "title › section" header.
+ * "title › section" header. The limit protects the library index; reading a
+ * retained reference for evidence stores nothing, so it passes `Infinity`.
  */
-export async function chunkDocument(text: string, chunkSize = 900, chunkOverlap = 120): Promise<Chunk[]> {
+export async function chunkDocument(text: string, chunkSize = 900, chunkOverlap = 120, limit = MAX_CHUNKS): Promise<Chunk[]> {
   type Segment = { page: number | null; section: string | null; lines: string[] }
   const segments: Segment[] = []
   let page: number | null = null, section: string | null = null
@@ -121,7 +122,7 @@ export async function chunkDocument(text: string, chunkSize = 900, chunkOverlap 
       chunks.push({ index: chunks.length, text: piece, page: segment.page, section: segment.section, flagged: injectionMatches(piece, 1).length > 0 })
     }
   }
-  if (chunks.length > MAX_CHUNKS) throw new ApiError(413, 'DOCUMENT_TOO_LONG', `This document produces ${chunks.length} passages; the limit is ${MAX_CHUNKS}. Split it into smaller documents.`)
+  if (chunks.length > limit) throw new ApiError(413, 'DOCUMENT_TOO_LONG', `This document produces ${chunks.length} passages; the limit is ${limit}. Split it into smaller documents.`)
   return chunks
 }
 

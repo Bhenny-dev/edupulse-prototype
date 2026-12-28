@@ -8,6 +8,7 @@ import {normalizeOutlineSections,addOutlineSection,weekSections,editOutlineSecti
 import OutlineWeekTable from '../components/syllabus/OutlineWeekTable'
 import '../components/syllabus/outline-editor.css'
 import { revisedWorkspace } from '../utils/syllabusRevisions'
+import { keepFinishedRows, syllabusFinishedWeeks } from '../utils/finishedWeeks'
 import ModalLayer from '../components/ui/ModalLayer'
 import AutoTextarea from '../components/ui/AutoTextarea'
 import { Spinner,LoadingStatus } from '../components/ui/LoadingFeedback'
@@ -1050,7 +1051,7 @@ export default function Syllabus({ courseContext }) {
   const saveBuilder = async (form, status) => {
     if (courseContext && (form.courseCode !== courseContext.code || form.courseInfo?.courseCode !== courseContext.code)) throw new Error('The syllabus belongs to another course. Reopen the assigned course before saving.')
     const next = record({ ...form, id: editingSyllabus?.id || form.id || crypto.randomUUID(), instructorId: user?.id, version: (editingSyllabus?.version || 0) + 1, sample: false, approvedFile: undefined, extractedAt: undefined }, status)
-    const change = data => revisedWorkspace(data,next)
+    const change = data => revisedWorkspace(data,next,syllabusFinishedWeeks(academic.data,user?.id,data.syllabi.find(item=>item.id===next.id)))
     const saved = await commit(change)
     if(status==='drafted'){setTab('builder');setSearchParams({tab:'builder',edit:next.id})}
     else {setTab('mine');setSearchParams({tab:'mine',status:'all'})}
@@ -1095,7 +1096,7 @@ export default function Syllabus({ courseContext }) {
     if (references.length) try { const sources = await prepareSyllabusSources(references); for (const source of sources) if (source.snapshot && !source.metadataOnly) await indexSyllabusReference(source.snapshot.id, candidate.courseCode); window.dispatchEvent(new CustomEvent('edupulse-sources-updated', { detail: { sources, sessionVersion: aiSessionVersion() } })) } catch { addToast('Syllabus saved. Open its sources to check any unread references.', 'info') }
   }
   const saveApproved = syl => {
-    setSyllabi(previous => previous.map(item => item.id === syl.id ? record(syl, 'approved_uploaded') : item))
+    setSyllabi(previous => previous.map(item => item.id === syl.id ? record({ ...syl, courseOutline: keepFinishedRows(item.courseOutline, syl.courseOutline, syllabusFinishedWeeks(academic.data, user?.id, item)) }, 'approved_uploaded') : item))
     setUploadingSyllabus(null)
     pulseBus.progress('syllabus-approved-uploaded', syl.courseCode)
     addToast('Approved file retained. Review the extracted outline before activation.', 'success')

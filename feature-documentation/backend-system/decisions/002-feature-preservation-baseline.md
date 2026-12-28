@@ -560,3 +560,13 @@ Preserve authentication identities and passwords, the student account directory,
 The reset is a one-time production operation, never a migration or startup/CI cleanup. It must stop if any target row count or per-table row digest differs from the reviewed snapshot. Create a private recovery copy before truncation, exercise the same operation in a rollback-only rehearsal, verify all targeted rows are empty and assert preserved account/provider/chat/audit snapshots are unchanged. Keep the protected recovery copy unavailable to normal app/API roles until the owner has verified the fresh pipeline; the local teaching-file backup stays under ignored `.data/`. The separate file-storage removal must compare the exact backed-up object set and bytes before deletion. Never repeat after an actual course load has been accepted, and never repopulate synthetic academic records after this reset.
 
 Preserve the normal course-load workbook validation, explicit review and confirmation, term scoping, current role and verified Admin delegation, idempotent receipts, reload-safe view restoration, and the instructor-to-student teaching sequence. A zero-row Home state is evidence of no confirmed load; it does not create an enrollment or teaching workspace.
+
+## 28 December 2026 - Finished weeks stay as taught, and one way to draft
+
+The owner asks that finished weeks can no longer be edited or switched, because later generated work is grounded on what was taught, and that **Generate** is easy to find in **Drafting** and works the same as in **Stream**.
+
+- A week finishes when a later week opens for any block. Blocks share one teaching plan, so the first block to move on decides. There is no reopen control; the opening dates belong to **Block section**.
+- The browser explains the lock and the database enforces it, for the instructor and for a verified Admin in Switch View.
+- Reading, checking, delivering and removing from delivery remain available. This supersedes the earlier rule that a delivered item of any week can be returned to draft.
+- **Generate drafts** in Drafting and Stream, the topic form and Pulse use the same drafting steps. Pulse no longer writes a separate activity item or replaces earlier drafts of the week.
+- Withdrawing delivered work is called **Remove from delivery** in both tabs and asks for confirmation.

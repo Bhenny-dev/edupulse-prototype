@@ -89,7 +89,40 @@ The weekly controls retain **Expand all**, **Collapse all**, **Show**, move acti
 
 The **Drafting** tab shows the approved outline and its saved teaching plan for the selected class. It uses the same weeks, topics and order as **Manage teaching plan** on Stream. Stream contains the confirmed delivered subset; Drafting contains the private and checked work instructors prepare. The selected tab and authorized class restore after reload.
 
-Open a topic in **Drafting** to add or edit its teaching material. **Generate teaching material with AI** opens the generation form for that topic. Use **Edit draft** or **Remove draft** on saved drafts and checked items. To remove delivered work from student view, select **Hide**. To edit it, select **Prepare draft revision**.
+Open a topic in **Drafting** to add or edit its teaching material. **Generate teaching material with AI** opens the generation form for that topic. Use **Edit draft** or **Remove draft** on saved drafts and checked items. To remove delivered work from student view, select **Remove from delivery** and confirm. To edit it, select **Prepare draft revision**.
+
+### Generate drafts for a week
+
+**Generate drafts** is at the top of **Drafting**, beside **Manage teaching plan** on **Stream**, and on each unfinished week that still lacks a teaching material or an assessment. All three open the same dialog.
+
+1. Choose a **Week**, or **All weeks that are not finished**.
+2. Keep **Teaching materials**, **Assessments** or both. Set **Questions per assessment** (3 to 200, 50 by default) and, if needed, one **Assessment type** for every topic. The usual choice follows the type the syllabus states for each topic.
+3. Add **Instructions** if you want a particular emphasis, then read **Topics to draft**. It lists what each topic still needs.
+4. Select **Generate drafts**. The button stays at the bottom of the dialog, beside an estimate of how many requests your AI provider will receive.
+
+![Generate drafts with the chosen week, the topics that need content and the number of provider requests](54-generate-drafts.png)
+
+![The same dialog on a phone](55-generate-drafts-phone.png)
+
+EduPulse works through the topics in order. It writes a topic's teaching material from the syllabus topic and the readable references, saves it, and then writes the assessment from the teaching materials the assessment covers. Each draft is saved as soon as it passes the checks. Content you already have is never replaced, and nothing is checked or delivered for you.
+
+![Two saved drafts with buttons to open the teaching material and the assessment](56-generate-drafts-saved.png)
+
+- **Stop generation** ends the run. Drafts already saved stay.
+- **Try again** asks only for what is still missing after an error.
+- A topic without a usable reference shows **Needs a reference**. Choose **Attach more sources**, or **Generate from what is available** to draft it from the outline and the context at hand. That draft is marked as having limited sources.
+
+### Finished weeks
+
+A week is finished when a later week has opened for any of the class's blocks. The last week finishes at its closing time, if one is set. The opening dates are in **Block section**.
+
+Finished weeks carry a **Finished** label and start collapsed in **Drafting**. You can still open and read their topics, mark a saved item as checked, deliver it or remove it from delivery. You can no longer edit the week, move it, add to it, generate for it or revise its content. Other weeks cannot be moved into its place. This keeps later drafts consistent with what the class was taught.
+
+![Week 1 marked Finished beside the running week in Drafting](57-finished-weeks.png)
+
+![A finished week on a phone](58-finished-weeks-phone.png)
+
+A topic shared by a finished week and a later one is also locked, because editing it would change both. When you revise the whole syllabus, the finished weeks must stay the same; EduPulse refuses the save and names the weeks that changed.
 
 **Drafting** starts from the approved outline and lists the current teaching plan chronologically. Open a topic to see its **Contents**, **Learning outcomes**, **Teaching-learning activities**, teaching materials and assessments. A topic corresponds to the outline's saved section. A week may have several sections, and a section can cover multiple weeks. **Manage teaching plan** from Stream opens the same plan as a focused view. When the plan modal opens, Pulse moves to the reserved bottom-right edge area so the close control remains clear on desktop and phone, including landscape. Its launcher keeps the same size when the modal opens; collision avoidance repositions it only when an active modal control would be covered.
 
@@ -164,7 +197,7 @@ Choose **Upload assessment files** to add original instructions or questions as 
 
 An extracted assessment type preselects **Assessment type**. When generating without a specified type, leave **Choose automatically from the teaching content** or explicitly select Multiple choice, True or false, Enumeration, Identification, Essay, Matching type, or the single combined **Follow-along / Step-by-step documentation guide or criteria**. Manual authoring uses **Multiple choice (default)** when no type is selected. **Write assessment questions** opens the question editor; complete the question text and required choices, then **Save Assessment**. An incomplete assessment remains unsaved. Written formats retain instructor marking; they do not acquire automatic official grades.
 
-To use AI, choose **Generate content with AI** from **Add as**. Review the topic and covered material names, choose the assessment type, enter 3 to 200 questions and select **Generate draft**. The assessment uses readable text from those materials, including supported uploads attached to a material. To use a link, add readable teaching text or upload a readable copy. If the covered materials have no readable text, the form asks you to add a readable source before generation.
+To use AI, choose **Generate content with AI** from **Add as**. Review the topic and covered material names, choose the assessment type, enter 3 to 200 questions and select **Generate draft**. The assessment uses readable text from the whole of those materials, including supported uploads attached to a material. A long material is read in parts, and the questions are spread across the parts. To use a link, add readable teaching text or upload a readable copy. If the covered materials have no readable text, the form asks you to add a readable source before generation.
 
 ![Overall assessment form listing the covered lesson and AI source guidance](20-ai-assessment-sources.png)
 
@@ -189,7 +222,7 @@ Choose **Block section** from the class header to manage its calendar. Former re
 
 Open and review an item, then **Mark checked**. **Deliver to students** opens a separate dialog. For assessments, **Assessment settings** retains allowed attempts and the time limit; changing these rules returns the item to Draft for checking again. **Set delivery** lets you specify an opening and optional closing. With no manual opening, delivery uses the topic week in the class calendar and its block schedule. **Deliver checked content** requires an active approved syllabus. The server rechecks the current load, schedule and checked-before-publication rules. A block without a matching saved schedule cannot access a new scheduled publication.
 
-Delivered or hidden content keeps its published questions and teaching text protected. **Prepare draft revision** explains withdrawal and requires confirmation; it returns the item to Draft for editing/checking/redelivery while retaining recorded assessment scores and reading history. **Hide** withdraws the delivered item without deleting that history. Week moves retain the same protections below.
+Delivered or hidden content keeps its published questions and teaching text protected. **Prepare draft revision** explains withdrawal and requires confirmation; it returns the item to Draft for editing/checking/redelivery while retaining recorded assessment scores and reading history. **Remove from delivery** withdraws the delivered item without deleting that history. Week moves retain the same protections below.
 
 ### Open a delivered assessment and review scores
 

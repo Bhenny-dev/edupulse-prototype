@@ -2,6 +2,8 @@ import { expect, type Page } from '@playwright/test'
 import { baselineUI, baselineWorkspace } from './baseline-fixture'
 import type { Evidence } from '../src/lib/rag/types'
 
+const weekDates = (laterYears: number) => [1, 2, 3, 9].map(week => ({ week, opens_at: new Date(Date.UTC(2026 + (week > 1 ? laterYears : 0), 10, 6 + (week - 1) * 7, 23, 30)).toISOString(), closes_at: null }))
+
 // UI transport fixtures only. No real accounts, inference, or learner achievement is claimed.
 export async function instructorCourseUI(page: Page, options: { demo?: boolean } = {}) {
   const fixture = await baselineUI(page, 'instructor', Boolean(options.demo))
@@ -16,7 +18,7 @@ export async function instructorCourseUI(page: Page, options: { demo?: boolean }
   fixture.setWorkspace({ syllabi: [syllabus], content: { lesson: material, quiz }, registrations: [] })
   fixture.records.courses[0].syllabus_id = syllabus.id
   fixture.records.publications.splice(1)
-  fixture.records.deliverySchedules = [{ course_id:fixture.records.courses[0].id,instructor_id:fixture.records.courses[0].instructor_id!,syllabus_id:syllabus.id,block_section:'BSIT-1A',revision:1,updated_at:'2026-11-01T00:00:00Z',windows:[1,2,3,9].map(week=>({week,opens_at:new Date(Date.UTC(2026,10,6+(week-1)*7,23,30)).toISOString(),closes_at:null})) }]
+  fixture.records.deliverySchedules = [{ course_id:fixture.records.courses[0].id,instructor_id:fixture.records.courses[0].instructor_id!,syllabus_id:syllabus.id,block_section:'BSIT-1A',revision:1,updated_at:'2026-11-01T00:00:00Z',windows:weekDates(10) }]
   fixture.records.publications[0].content = material.content
   fixture.records.accesses = [{ publication_id: fixture.records.publications[0].id, student_email: 'ui.fixture@example.invalid', first_opened_at: '2026-11-01T00:00:00Z' }]
   fixture.records.institutional!.push({ kind: 'courses', record_key: 'IT 201', data: { CourseCode: 'IT 201', CourseTitle: 'Algorithms', Units: '3', YearLevel: '2', Semester: '1' } }, { kind: 'loads', record_key: 'IT 201|BSIT-2A|1', data: { CourseCode: 'IT 201', InstructorID: fixture.records.courses[0].instructor_id!, Block: 'BSIT-2A', Semester: '1',AcademicYear:'2026-2027' } })
@@ -62,7 +64,9 @@ export async function instructorCourseUI(page: Page, options: { demo?: boolean }
     fixture.records.deliverySchedules=[...fixture.records.deliverySchedules!.filter(row=>row!==current),saved]
     return route.fulfill({json:saved})
   })
-  return { ...fixture, syllabus, commands, forbidden, threads, failSave: (value: boolean) => { failSave = value }, denySource: () => { denySource = true }, setProviderReady: (value: boolean) => { providerReady = value } }
+  // Week 1 stays the running week unless a test asks for the term's real dates and sets the clock with them.
+  const useTermDates = async (now: string) => { await page.clock.setFixedTime(new Date(now)); fixture.records.deliverySchedules![0].windows = weekDates(0) }
+  return { ...fixture, useTermDates, syllabus, commands, forbidden, threads, failSave: (value: boolean) => { failSave = value }, denySource: () => { denySource = true }, setProviderReady: (value: boolean) => { providerReady = value } }
 }
 
 export async function openTopicAssessmentGeneration(page: Page, syllabusId: string, total: string) {
@@ -101,4 +105,28 @@ export async function routeTopicAssessmentBatches(page: Page, beforeBatch = asyn
     await route.fulfill({ json: result })
   })
   return counts
+}
+
+const lesson = Array.from({ length: 12 }, (_, n) => `Functions and parameters keep a task in one place; call ${n + 1} passes a value to the parameter, runs the body and returns the result.`).join(' ')
+export const draftQuote = 'Functions and parameters keep a task in one place'
+
+/** Answers each part with the real pipeline checks behind a controlled model. */
+export async function routeTopicDrafts(page: Page, before: (request: any, count: number) => Promise<{ status: number; code: string; message: string } | void> = async () => {}) {
+  const requests: any[] = []
+  await page.route('**/api/ai?action=syllabus-sources', route => route.fulfill({ json: { sources: (route.request().postDataJSON().references || []).map((reference: any, index: number) => ({ key: `read-${index}`, reference, status: 'retained', snapshot: { id: `99999999-0000-4000-8000-00000000000${index}`, reference, versions: 1, status: 'retained', name: 'programming.txt', mime: 'text/plain', sha256: 'a'.repeat(64), readAt: '2026-11-01T00:00:00.000Z', truncated: false } })) } }))
+  await page.route('**/api/ai?action=courseware', async route => {
+    const request = route.request().postDataJSON(), count = requests.push(request)
+    const refusal = await before(request, count)
+    if (refusal) return route.fulfill({ status: refusal.status, json: { error: { code: refusal.code, message: refusal.message } } })
+    const { draftCoursewareStep } = await import('../src/lib/rag/courseware')
+    const evidence = [{ id: 'reference-1', documentId: null, title: 'Programming source', text: lesson, page: null, section: 'Functions', flagged: false, origin: 'reference', method: 'keyword', relevance: null, rrf: 1, query: '' }] as any
+    const result = await draftCoursewareStep(request, AbortSignal.timeout(20_000), {
+      provider: 'controlled drafting fixture', search: async () => ({ evidence }), sourceEvidence: async () => ({ evidence }),
+      generate: async () => JSON.stringify(request.questionCount
+        ? { assessment: { title: 'Functions check', questions: Array.from({ length: request.questionCount }, (_, index) => ({ sourceQuote: draftQuote, text: `Request ${count} item ${index + 1}: a function keeps a task in one place for its callers.`, type: 'true_false', topic: 'Functions and parameters', options: ['True', 'False'], correctIndex: 0, explanation: 'A function keeps a task in one place.' })) } }
+        : { material: { title: 'Functions and parameters', sections: [{ sourceQuote: draftQuote, heading: 'Functions and parameters', body: lesson }, { heading: 'Practice', body: lesson }] } }),
+    })
+    await route.fulfill({ json: result })
+  })
+  return requests
 }

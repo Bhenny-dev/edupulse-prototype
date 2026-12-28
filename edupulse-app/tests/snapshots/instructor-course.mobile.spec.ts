@@ -1,11 +1,12 @@
 import {draftPassagesScene} from './draft-passages-scenes'
 import { test, expect } from './fixtures'
 import { instructorCourseUI } from '../instructor-course-fixture'
-import { topicGenerationScene } from './instructor-course-generation-scenes'
+import { finishedWeeksScene, generateDraftsScene, topicGenerationScene } from './instructor-course-generation-scenes'
 import { originalPreviewFallbackScene } from './original-preview-fallback-scene'
 import { setAppearanceTheme } from '../appearance-ui'
 test('assigned instructor course topics on a phone', async ({ page }) => {
   const fixture = await instructorCourseUI(page)
+  await fixture.useTermDates('2026-11-10T11:00:00+08:00')
   await page.goto('/#/syllabus?tab=mine')
   await expect(page.getByRole('navigation', { name: 'Syllabus sections' })).toBeVisible()
   await page.getByRole('button', { name: 'Open menu', exact: true }).click()
@@ -37,6 +38,7 @@ test('assigned instructor course topics on a phone', async ({ page }) => {
 
 test('instructor Stream presentation reader fits a phone', async ({ page }) => {
   const fixture = await instructorCourseUI(page)
+  await fixture.useTermDates('2026-11-10T11:00:00+08:00')
   fixture.records.courses[0].outline = fixture.syllabus.courseOutline
   await page.goto('/#/dashboard')
   await page.getByRole('button', { name: 'Open course IT 102 - BSIT-1A', exact: true }).click()
@@ -55,6 +57,7 @@ test('instructor Stream presentation reader fits a phone', async ({ page }) => {
 
 test('unassigned Courseware links show the current teaching-load explanation on a phone and restore after reload', async ({ page }) => {
   const fixture = await instructorCourseUI(page)
+  await fixture.useTermDates('2026-11-10T11:00:00+08:00')
   await page.goto('/#/courseware?course=UNKNOWN-COURSE')
   const unavailable = page.getByRole('dialog', { name: 'Class unavailable' })
   await expect(unavailable).toContainText('This course is not in your current teaching load.')
@@ -75,6 +78,7 @@ test('instructor original-file preview failure keeps readable teaching text avai
 test('teaching plan close stays clear in portrait and landscape on a phone', async ({ page }) => {
   test.setTimeout(120_000)
   const fixture = await instructorCourseUI(page)
+  await fixture.useTermDates('2026-11-10T11:00:00+08:00')
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/#/dashboard')
   const dock = page.getByRole('button', { name: 'Open Pulse assistant', exact: true })
@@ -116,3 +120,6 @@ test('teaching plan close stays clear in portrait and landscape on a phone', asy
   await expect(plan).toHaveCount(0)
   expect(fixture.forbidden).toEqual([])
 })
+
+test('Generate drafts for a week on a phone', async ({ page }) => { test.setTimeout(120_000); await generateDraftsScene(page, true) })
+test('finished weeks are read-only in Drafting on a phone', async ({ page }) => finishedWeeksScene(page, true))

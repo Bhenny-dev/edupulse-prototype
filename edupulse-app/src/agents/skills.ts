@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { MAX_CHAT_SOURCES } from '../lib/chatSources.js'
 import { terms } from '../lib/rag/text.js'
 import { contextualFollowUp, respondsToClarification } from '../lib/rag/conversation.js'
 export const DRAFT_REQUEST = /\b(?:generate|create|draft|write|compose|make|prepare|build|fill|populate|complete)\b/i
@@ -22,7 +23,7 @@ export const toolPlan = z.object({
   page: z.enum(pageIds).nullable(),
   section: z.enum(syllabusSections).nullable(),
   targetId: z.string().max(200).nullable(),
-  attachmentIndex: z.number().int().min(0).max(2).nullable(),
+  attachmentIndex: z.number().int().min(0).max(MAX_CHAT_SOURCES - 1).nullable(),
   operation: z.enum(['merge', 'replace', 'append', 'remove']).nullable(),
   selector: z.string().max(200).nullable(),
   courseCode: z.string().max(80).nullable(),

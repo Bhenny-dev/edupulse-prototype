@@ -48,7 +48,7 @@ These screenshots use synthetic class records and controlled transports. They do
 
 ## Generate a whole planned week with Pulse
 
-In an assigned class, ask Pulse to prepare a named week and review the proposed course, week and outline before selecting **Generate Week**. The connected hosted provider follows the outline's planned teaching sequence. It prepares teaching content before the assessment, then saves private drafts and opens the selected class week in **Drafting**. Review the generated material, citations, assessment sources and answer key there before checking or delivering anything. The request is explicit; reloading the class never repeats generation.
+In an assigned class, ask Pulse to prepare a named week and review the proposed course, week and outline before selecting **Generate Week**. The connected hosted provider follows the outline's topics. For each topic that lacks content it writes the teaching material first and the assessment from that material, saves both as private drafts and opens the selected class week in **Drafting**. Finished weeks are not offered. **Generate drafts** in the class follows the same steps ([Manual 44](../44-instructor-course-workspace/README.md#generate-drafts-for-a-week)). Review the generated material, citations, assessment sources and answer key there before checking or delivering anything. The request is explicit; reloading the class never repeats generation.
 
 ## Synthetic Instructor preview
 

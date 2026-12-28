@@ -1,5 +1,6 @@
-import { aiRequest, aiSessionVersion, readReferenceFile } from '../lib/aiClient'
+import { aiRequest, aiSessionVersion, extractDocument } from '../lib/aiClient'
 import { supabase } from '../lib/supabaseClient'
+import type { TeachingPart, TeachingText } from './teachingWindows'
 export type TeachingAttachment = { name: string; path: string; size: number; mime: string }
 export async function uploadTeachingFile(syllabusId: string, file: File): Promise<TeachingAttachment> {
   return uploadCourseFile('teaching-files', { operation: 'upload', syllabusId }, file)
@@ -39,49 +40,49 @@ export function canReadTeachingFile(name: string) {
 }
 
 type AssessmentMaterial = { title?: string; content: { title?: string; readableTeaching?: boolean; sections?: { heading?: string; body?: string }[]; attachments?: Partial<TeachingAttachment>[] } }
+/** About 80 printed pages: enough for a whole topic, and bounded so a shelf of books cannot start hundreds of requests. */
+const READING_LIMIT = 240_000
 
-/** Resolve file text only for the authorized materials covered by an explicit assessment generation. */
+/** Pages or slides of a file that hold no text of their own (a scan or a picture). */
+export function pagesWithoutText(text: string) {
+  return text.split(/^(?=\[\[(?:Page|Slide) \d+\]\])/m).flatMap(page => {
+    const marker = /^\[\[(?:Page|Slide) (\d+)\]\]/.exec(page)
+    return marker && page.slice(marker[0].length).trim().length < 3 ? [Number(marker[1])] : []
+  })
+}
+
+/** Reads all the text of the authorized materials an explicit assessment generation covers: their files first, then what was written here. */
 export async function readAssessmentMaterials(materials: AssessmentMaterial[], signal: AbortSignal) {
-  const context: string[] = [], unavailable: string[] = []
-  const locations: {start:number;end:number;title:string;section:string;attachment?:Pick<TeachingAttachment,'path'|'name'>}[]=[]
-  const budget = 18000
-  for (const [index, { content, title }] of materials.entries()) {
+  const read: TeachingText[] = [], unavailable: string[] = [], notes: string[] = []
+  let left = READING_LIMIT
+  const keep = (text: string) => { const kept = text.slice(0, left); left -= kept.length; return kept }
+  for (const { content, title } of materials) {
     signal.throwIfAborted()
-    const heading = content.title || title || 'Teaching material'
-    const limit = Math.floor((budget - context.join('\n\n').length) / (materials.length - index))
-    const body = content.readableTeaching === false ? [] : (content.sections || []).flatMap(section => {
-      const text = section.body?.replace(/^\s*\[[^\]]*\]\(https?:\/\/[^)]+\)\s*$/gim, '').trim()
-      return text && text !== 'Open the attached files.' && !/^(?:references|sources|bibliography)(?: \(continued\))?$/i.test(section.heading || '') ? [{label:section.heading||'',text}] : []
-    })
-    const files: {label:string;text:string;attachment?:Pick<TeachingAttachment,'path'|'name'>}[] = []
+    const parts: TeachingPart[] = []
     for (const file of content.attachments || []) {
       if (!file.path || !file.name || !canReadTeachingFile(file.name)) continue
-      if (files.reduce((sum,file)=>sum+file.text.length,0) >= limit) break
+      if (left <= 0) { notes.push(`${file.name} was not read: the covered materials are longer than one assessment can use.`); continue }
       try {
         const bytes = await teachingFileBytes(file.path, signal)
-        const text = (await readReferenceFile(new File([new Uint8Array(bytes)], file.name, { type: file.mime }), undefined, signal)).text.trim()
-        if (text) files.push({label:file.name,text:text.slice(0,limit),attachment:{path:file.path,name:file.name}})
-        else unavailable.push(file.name)
+        const text = (await extractDocument(new File([new Uint8Array(bytes)], file.name, { type: file.mime }), signal)).text.trim()
+        if (!text) { unavailable.push(file.name); continue }
+        const empty = pagesWithoutText(text)
+        if (empty.length) notes.push(`${file.name}: ${empty.length === 1 ? `page ${empty[0]} has` : `pages ${empty.slice(0, 12).join(', ')}${empty.length > 12 ? ' and others' : ''} have`} no readable text and could not be used.`)
+        if (text.length > left) notes.push(`Only the first part of ${file.name} was read: the covered materials are longer than one assessment can use.`)
+        parts.push({ label: file.name, text: keep(text), attachment: { path: file.path, name: file.name } })
       } catch (error) {
         signal.throwIfAborted()
         if ([401, 403].includes((error as { status?: number }).status || 0)) throw error
         unavailable.push(file.name)
       }
     }
-    signal.throwIfAborted()
-    if (body.length || files.length) {
-      const offset=context.length ? context.join('\n\n').length+2 : 0
-      let block=heading
-      for(const part of [...files,...body.map(section=>({...section,attachment:undefined}))]) {
-        const prefix='\n\n'+(part.label?part.label+'\n':'')
-        const text=part.text.slice(0,Math.max(0,limit-2-block.length-prefix.length))
-        if(!text)break
-        const start=offset+block.length+prefix.length
-        block+=prefix+text
-        locations.push({start,end:start+text.length,title:heading.slice(0,500),section:part.label.slice(0,500),...(part.attachment?{attachment:part.attachment}:{})})
-      }
-      if(locations.at(-1) && locations.at(-1)!.end>offset)context.push(block)
+    if (content.readableTeaching !== false) for (const section of content.sections || []) {
+      const text = section.body?.replace(/^\s*\[[^\]]*\]\(https?:\/\/[^)]+\)\s*$/gim, '').trim()
+      if (!text || text === 'Open the attached files.' || /^(?:references|sources|bibliography)(?: \(continued\))?$/i.test(section.heading || '')) continue
+      const kept = keep(text)
+      if (kept) parts.push({ label: section.heading || '', text: kept })
     }
+    if (parts.length) read.push({ title: content.title || title || 'Teaching material', parts })
   }
-  return { text: context.join('\n\n'), unavailable, locations }
+  return { materials: read, unavailable, notes }
 }

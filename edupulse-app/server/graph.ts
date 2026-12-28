@@ -1,5 +1,6 @@
 import { retainedSourceEvidence } from './sources/service.js'
 import { ApiError, type ChatInput, type CourseInput, type Identity } from './contracts.js'
+import { config } from './config.js'
 import { invokeModel } from './providers.js'
 import type { Connection } from './connections.js'
 import { searchSources } from './rag/search.js'
@@ -63,16 +64,21 @@ export async function runChat(input: ChatInput, identity: Identity, signal: Abor
   return { ...result, warning: [...new Set([result.warning, ...warnings].filter(Boolean))].join(' ') || null }
 }
 
+/** Room for the answer itself: a lesson with its quotations, or one entry for every requested question. */
+const coursewareBudget = (input: CourseInput) => /^assessment/.test(input.stepKey || '') ? Math.min(5000, 1200 + 380 * (input.questionCount || 5)) : 3200
+/** Leaves the request time to answer after the last model reply. */
+const coursewareTime = () => config().timeoutMs - 12000
+
 export async function runCourseware(input: CourseInput, identity: Identity, signal: AbortSignal, generate?: Generate, connection?: Connection, personal = false, deps?: Partial<AgentDeps>) {
   if (!canGenerateCourseware(identity.role) && !(identity.role === 'guest' && personal)) throw new ApiError(403, 'FORBIDDEN', 'Courseware generation requires an instructor account or your own preview connection.')
-  const base = { ...serverDeps(identity, connection, generate || (connection ? (system, prompt, abort, json) => invokeModel(system, prompt, abort, json, connection, 2400) : undefined)), ...deps }
+  const base = { ...serverDeps(identity, connection, generate || (connection ? (system, prompt, abort, json) => invokeModel(system, prompt, abort, json, connection, coursewareBudget(input)) : undefined)), ...deps }
   if (!base.generate) throw new ApiError(503, 'MODEL_UNAVAILABLE', 'Connect a hosted provider in AI settings before generating content.')
   return draftCoursewareAgents(input, signal, { ...base, generate: base.generate, sourceEvidence:base.sourceEvidence||((refs,focus)=>retainedSourceEvidence(identity,refs,focus)) })
 }
 
 export async function runCoursewareStep(input:CourseInput,identity:Identity,signal:AbortSignal,connection?:Connection,personal=false,owner=identity) {
   if(!canGenerateCourseware(identity.role)&&!(identity.role==='guest'&&personal))throw new ApiError(403,'FORBIDDEN','Courseware generation requires an instructor account or your own preview connection.')
-  const base=serverDeps(owner,connection,connection?(system,prompt,abort,json)=>invokeModel(system,prompt,abort,json,connection,2400):undefined)
+  const base=serverDeps(owner,connection,connection?(system,prompt,abort,json)=>invokeModel(system,prompt,abort,json,connection,coursewareBudget(input)):undefined)
   if(!base.generate)throw new ApiError(503,'MODEL_UNAVAILABLE','Connect a hosted provider in AI settings before generating content.')
-  return draftCoursewareStep(input,signal,{...base,generate:base.generate,sourceEvidence:(refs,focus)=>retainedSourceEvidence(owner,refs,focus)})
+  return draftCoursewareStep(input,signal,{...base,generate:base.generate,timeBudgetMs:coursewareTime(),sourceEvidence:(refs,focus)=>retainedSourceEvidence(owner,refs,focus)})
 }

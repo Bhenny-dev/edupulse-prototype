@@ -1,5 +1,4 @@
 import { Spinner } from '../ui/LoadingFeedback'
-import { mergeGeneratedWeek } from '../../utils/contentUpdates'
 import { downloadMaterialPdf } from '../../utils/pdfExport'
 import { jsonValue } from '../../utils/jsonValue'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -47,7 +46,7 @@ import { applyRegistration, parseRoster, undoRegistration } from '../../utils/ro
 import { registrarRoster } from '../../utils/classListReport'
 import PulseClassListImport from '../academic/PulseClassListImport'
 import { useToast } from '../../context/ToastContext'
-import { generateWeekDraft } from '../../utils/aiCourseware'
+import useTopicDrafts from '../courseware/useTopicDrafts'
 import usePulseInteraction, { DwellHelp, FocusSpotlight } from './usePulseInteraction'
 import usePulseFileDrop from './usePulseFileDrop'
 import { activePulseZoneElement, briefText, componentTour, describeTarget, liveStepBody } from './targets'
@@ -343,37 +342,27 @@ export default function Pulse() {
   }, [user?.role,user?.canSwitchRoles])
   const generationRole = user?.role
   const generationAuthenticated = Boolean(user?.authenticated)
-  const runGenerate = useCallback(async ({ syllabus, week, request }, signal) => {
+  const runDrafts = useTopicDrafts()
+  // The same drafting as the class page: each topic's missing teaching material, then its assessment from that material.
+  const runGenerate = useCallback(async ({ syllabus, week, tasks, finished, request, limited, onStatus }, signal) => {
     if (generationRole !== 'instructor') throw new Error('Only an authorized instructor view can generate courseware.')
     setExpression('thinking')
     try {
-      const skipTypes=[...new Set(Object.values(content).filter(item=>item.syllabusId===syllabus.id&&item.week===week&&['checked','published'].includes(item.status)).map(item=>item.type))]
-      const draft = await generateWeekDraft(syllabus, week, signal, request,{skipTypes})
-      signal.throwIfAborted()
-      const updates = {}
-      let kept = 0
-      for (const item of draft.items) {
-        // Reviewed or published work is never overwritten.
-        if (['checked', 'published'].includes(content[item.id]?.status)) { kept++; continue }
-        updates[item.id] = { content: item.content, status: 'draft', type: item.type, week, syllabusId: syllabus.id, title: item.content.title, generatedAt: new Date().toISOString() }
+      const { results, halted } = await runDrafts({ tasks, syllabusId: syllabus.id, signal, finished: () => finished, limited, instruction: (request || '').slice(0, 3500), onStatus })
+      const ids = results.flatMap(result => result.ids), needSource = results.filter(result => result.state === 'source'), unfinished = results.find(result => result.state === 'failed')
+      if (!ids.length) {
+        signal.throwIfAborted()
+        throw Object.assign(new Error(halted || (needSource[0] || unfinished)?.message || 'Every topic already has its content. Nothing was changed.'), { needsSource: !halted && needSource.length > 0 })
       }
-      const receipt = await commit(data => {
-        const latest = data.syllabi.find(item => item.id === syllabus.id)
-        if (!latest || jsonValue(latest) !== jsonValue(syllabus)) throw new Error('The syllabus changed during generation. Prepare drafts from its current approved outline.')
-        for (const id of Object.keys(updates)) {
-          if (['checked', 'published'].includes(data.content[id]?.status)) { delete updates[id]; kept++; continue }
-          if (jsonValue(data.content[id]) !== jsonValue(content[id])) throw new Error('A draft changed during generation. Your newer work was preserved; generate again.')
-        }
-        return { ...data, content: mergeGeneratedWeek(data.content,updates,content,{syllabusId:syllabus.id,week,types:draft.plannedTypes}) }
-      })
-      setMessages(previous => [...previous, { id: crypto.randomUUID(), from: 'pulse', mode: 'receipt', text: `${syllabus.courseCode}, week ${week}: ${Object.keys(updates).length} drafts. ${receiptText(receipt)} Review before checking or publishing.` }])
-      if (Object.keys(updates).length) pulseBus.progress('courseware-generated', `${syllabus.courseCode}, week ${week}`)
+      const problem = signal.aborted ? 'Generation stopped before the rest.' : halted || unfinished?.message || (needSource.length ? `${needSource.length} topic${needSource.length === 1 ? '' : 's'} had no reference that could be used.` : '')
+      setMessages(previous => [...previous, { id: crypto.randomUUID(), from: 'pulse', mode: 'receipt', text: `${syllabus.courseCode}, week ${week}: ${ids.length} draft${ids.length === 1 ? '' : 's'} saved.${problem ? ` ${problem}` : ''} Review before checking or publishing.` }])
+      pulseBus.progress('courseware-generated', `${syllabus.courseCode}, week ${week}`)
       const path = coursewareReviewPath({ authenticated: generationAuthenticated, role: generationRole }, syllabus.id, week)
       navigate(path)
       setExpression('cheerful')
-      return { saved: Object.keys(updates).length, persisted: receipt.persisted, kept, titles: Object.values(updates).map(u => u.title), sources: draft.items[0]?.content.ai?.sources?.length || 0, path }
+      return { saved: ids.length, titles: results.filter(result => result.ids.length).map(result => tasks.find(task => task.key === result.key).topic.title), problem, path }
     } catch (error) { setExpression('concern'); throw error }
-  }, [content, commit, navigate, generationAuthenticated, generationRole])
+  }, [runDrafts, navigate, generationAuthenticated, generationRole])
   // The reply a view switch carries into the remounted panel, since this one unmounts before it can show it.
   const opened = (path, label) => ({ id: crypto.randomUUID(), from: 'pulse', mode: 'actions', text: '', proposals: [{ type: 'navigate', path, label }] })
   const switchingView = async (reply, change) => {

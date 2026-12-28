@@ -1,5 +1,7 @@
 import type { CourseInput } from '../../../server/contracts.js'
 import type { Evidence } from './types.js'
+import { TEACHING_EVIDENCE } from './rank.js'
+import { jaccard, numbers, terms } from './text.js'
 
 type Item = { heading?:string; body?:string; text?:string; explanation?:string; options?: readonly (string | {text:string})[]; correctIndex?:number; sourceQuote?:string }
 export type DraftPassage = { key:string; title:string; location:string; quote:string; before:string; after:string; page?:number; retained?:Evidence['retained']; attachment?:{path:string;name:string} }
@@ -14,18 +16,76 @@ export function passageKey(item:Item) {
   return (hash >>> 0).toString(16)
 }
 
-export function draftPassage(item:Item, sources:Evidence[], teaching?:string, locations:CourseInput['teachingLocations'] = []): DraftPassage | undefined {
-  const quote=item.sourceQuote?.trim()
-  if (!quote || quote.length < 12) return
+const LETTERS: Record<string,string> = { 'ﬀ':'ff','ﬁ':'fi','ﬂ':'fl','ﬃ':'ffi','ﬄ':'ffl','…':'...','‹':'<','›':'>' }
+/** One character as the comparison sees it: files and models use different quotation marks, dashes and ligatures. */
+const plain = (char:string) => LETTERS[char] ?? (/[“”„‟″«»]/.test(char) ? '"' : /[‘’‚‛′`´]/.test(char) ? "'" : /[‐‑‒–—―−]/.test(char) ? '-' : /[\u00ad\u200b-\u200f\u2060\ufeff]/.test(char) ? '' : char.toLowerCase())
+/** The text with even spacing, and the position each character had in the original. */
+function comparable(value:string) {
+  let text = ''
+  const at:number[] = []
+  for (let i=0;i<value.length;i++) {
+    if (/\s/.test(value[i]!)) { if (text && !text.endsWith(' ')) { text += ' '; at.push(i) } continue }
+    for (const char of plain(value[i]!)) { text += char; at.push(i) }
+  }
+  return { text, at }
+}
+
+const NEGATION = /\b(?:not|no|never|none|cannot|without)\b|n['’]t\b/gi
+/** The source sentence (or two together) that a quotation with a slip or two was copied from. */
+function nearestSentence(quote:string, text:string) {
+  const wanted = new Set(terms(quote)).size
+  if (wanted < 5) return
+  const sentences = [...text.matchAll(/[^.!?\n]+(?:[.!?]+|\n|$)/g)].filter(match => match[0].trim()).map(match => ({ start: match.index!, end: match.index! + match[0].trimEnd().length }))
+  const facts = (value:string) => numbers(value).join() + '|' + (value.match(NEGATION) || []).length
+  let best: {start:number;end:number;score:number} | undefined
+  for (const [index, sentence] of sentences.entries()) for (const last of [sentence, sentences[index+1]]) {
+    if (!last || last.end - sentence.start > 400) continue
+    const passage = text.slice(sentence.start,last.end), score = jaccard(quote,passage)
+    if (score >= 0.8 && score > (best?.score || 0) && facts(passage) === facts(quote)) best = { start: sentence.start + passage.length - passage.trimStart().length, end: last.end, score }
+  }
+  return best
+}
+
+/**
+ * Finds the passage an item quotes. Spacing, line breaks, quotation marks, dashes and letter case may
+ * differ from the source; the wording may not. What is returned is always the source's own text.
+ */
+function locate(quote:string, source:string, prepared=comparable(source)) {
+  const bare = quote.replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g,'').replace(/^(?:\.{3}|…)\s*|\s*(?:\.{3}|…)$/g,'')
+  // The Writer sees footnote markers as "(note 12)"; the source still says "[12]".
+  for (const candidate of [quote, bare, bare.replace(/\(note (\d{1,3})\)/g,'[$1]')]) {
+    const wanted = comparable(candidate).text.trim()
+    const index = wanted.length < 12 ? -1 : prepared.text.indexOf(wanted)
+    if (index >= 0) return { start: prepared.at[index]!, end: prepared.at[index+wanted.length-1]!+1 }
+  }
+  return nearestSentence(bare, source)
+}
+
+/** A real passage can still be beside the point: it must share wording with the item it is meant to support. */
+export function supportsItem(item:Item, quote:string) {
+  const option = item.options?.[item.correctIndex ?? -1]
+  const said = new Set(terms([item.heading,item.body,item.text,item.explanation,typeof option === 'string' ? option : option?.text].filter(Boolean).join(' ')))
+  const quoted = new Set(terms(quote)), shared = [...quoted].filter(term => said.has(term)).length
+  return shared >= 2 || shared > 0 && shared / Math.min(quoted.size,said.size) >= 0.25
+}
+
+/** Prepares the evidence once, then finds the passage each item of a draft quotes. */
+export function passageFinder(sources:Evidence[], teaching?:string, locations:CourseInput['teachingLocations'] = []) {
   const candidates: {text:string;title:string;location:string;page?:number;retained?:Evidence['retained'];attachment?:DraftPassage['attachment']}[]=teaching ? (locations.length ? locations.map(loc=>({text:teaching.slice(loc.start,loc.end),title:loc.title,location:loc.section,attachment:loc.attachment})) :
     [{text:teaching,title:'Preceding teaching material',location:''}]) :
-    sources.slice(0,3).map(source=>({text:source.text.slice(0,1200),title:source.title,location:[source.page ? 'Page '+source.page : '',source.section].filter(Boolean).join(' · '),page:source.page||undefined,retained:source.retained}))
-  for (const source of candidates) {
-    const index=source.text.indexOf(quote)
-    if (index < 0) continue
-    const marker=teaching && [...source.text.slice(0,index).matchAll(/^\[\[(Page|Slide) (\d+)\]\]/gm)].at(-1)
-    const location=[source.location,marker && marker[1]+' '+marker[2]].filter(Boolean).join(' · ')
-    const page=marker?Number(marker[2]):source.page
-    return {key:passageKey(item),title:source.title,location,quote,before:source.text.slice(Math.max(0,index-85),index),after:source.text.slice(index+quote.length,index+quote.length+85),...(page?{page}:{}),...(source.retained?{retained:source.retained}:{}),...(source.attachment?{attachment:source.attachment}:{})}
+    sources.slice(0,TEACHING_EVIDENCE.passages).map(source=>({text:source.text.slice(0,1200),title:source.title,location:[source.page ? 'Page '+source.page : '',source.section].filter(Boolean).join(' · '),page:source.page||undefined,retained:source.retained}))
+  const prepared = candidates.map(source=>comparable(source.text))
+  return (item:Item): DraftPassage | undefined => {
+    const wanted=item.sourceQuote?.trim()
+    if (!wanted || wanted.length < 12) return
+    for (const [position,source] of candidates.entries()) {
+      const hit=locate(wanted,source.text,prepared[position])
+      if (!hit) continue
+      const marker=teaching && [...source.text.slice(0,hit.start).matchAll(/^\[\[(Page|Slide) (\d+)\]\]/gm)].at(-1)
+      const location=[source.location,marker && marker[1]+' '+marker[2]].filter(Boolean).join(' · ')
+      const page=marker?Number(marker[2]):source.page
+      return {key:passageKey(item),title:source.title,location,quote:source.text.slice(hit.start,hit.end),before:source.text.slice(Math.max(0,hit.start-85),hit.start),after:source.text.slice(hit.end,hit.end+85),...(page?{page}:{}),...(source.retained?{retained:source.retained}:{}),...(source.attachment?{attachment:source.attachment}:{})}
+    }
   }
 }
+export const draftPassage = (item:Item, sources:Evidence[], teaching?:string, locations?:CourseInput['teachingLocations']) => passageFinder(sources,teaching,locations)(item)

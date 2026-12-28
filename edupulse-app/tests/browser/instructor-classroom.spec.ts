@@ -403,7 +403,11 @@ test('Stream and its teaching plan share topic and delivery order through publis
   await materials.click()
   await expect(editRows).toHaveText(['Variables lesson', 'Second worked example', 'Variable check'])
   unavailable = true
-  await assessment.getByRole('button', { name: 'Hide', exact: true }).click()
+  await assessment.getByRole('button', { name: 'Remove from delivery', exact: true }).click()
+  const removal = page.getByRole('dialog', { name: 'Remove from delivery', exact: true })
+  await expect(removal).toContainText('Recorded scores and reading history stay saved.')
+  await removal.getByRole('button', { name: 'Remove from delivery', exact: true }).click()
+  await expect(removal).toHaveCount(0)
   await expect(assessment).toContainText('Hidden')
   await stream.click()
   await page.getByText('The latest delivery could not be verified.', { exact: false }).waitFor()
@@ -524,8 +528,8 @@ test('a teaching draft saves a provider link and opens the YouTube embed on requ
 })
 
 test('Stream opens on the latest teaching week for the selected block after reload', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2026-11-18T11:00:00+08:00'))
   const fixture = await classroomUI(page)
+  await fixture.useTermDates('2026-11-18T11:00:00+08:00')
   const { records } = fixture
   const material = records.publications[0]
   records.publications.push({ ...material, id: 'week-two-reading', workspace_item_id: 'functions-reading', week: 2, title: 'Tracing a function call', content: { ...material.content, courseItemId: 'functions-reading', courseTopicId: undefined, title: 'Tracing a function call' } })

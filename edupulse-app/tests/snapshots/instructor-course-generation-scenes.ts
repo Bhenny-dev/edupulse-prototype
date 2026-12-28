@@ -1,9 +1,9 @@
 import { expect, type Locator, type Page } from './fixtures'
-import { holdTopicRequest, instructorCourseUI, openTopicAssessmentGeneration, routeTopicAssessmentBatches } from '../instructor-course-fixture'
+import { holdTopicRequest, instructorCourseUI, openTopicAssessmentGeneration, routeTopicAssessmentBatches, routeTopicDrafts } from '../instructor-course-fixture'
 
-async function capture(dialog: Locator, name: string) {
+async function capture(target: Page | Locator, name: string) {
   if (process.env.SNAPSHOT_SCENES && !new RegExp(process.env.SNAPSHOT_SCENES).test(name)) return
-  await dialog.screenshot({ path: `../feature-documentation/system-manual/44-instructor-course-workspace/${name}.png`, animations: 'disabled' })
+  await target.screenshot({ path: `../feature-documentation/system-manual/44-instructor-course-workspace/${name}.png`, animations: 'disabled' })
 }
 
 export async function topicGenerationScene(page: Page, mobile: boolean) {
@@ -31,4 +31,36 @@ export async function topicGenerationScene(page: Page, mobile: boolean) {
   await capture(reader, mobile ? '42-partial-assessment-phone' : '41-partial-assessment')
   expect(fixture.commands.filter(command => command.action === 'workspace')).toHaveLength(1)
   expect(fixture.forbidden).toEqual([])
+}
+
+/** Scrolls to a part of the class without leaving it behind the section bar that stays on top. */
+export const belowClassSections = (target: Locator) => target.evaluate(element => {
+  const bar = document.querySelector<HTMLElement>('[aria-label="Class sections"]')!
+  element.scrollIntoView({ block: 'start' })
+  element.closest('.page-modal-body')!.scrollTop -= bar.offsetHeight + 24
+})
+
+export async function generateDraftsScene(page: Page, mobile: boolean) {
+  const fixture = await instructorCourseUI(page)
+  await routeTopicDrafts(page)
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await page.getByRole('button', { name: 'Generate drafts for Week 2', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Generate drafts', exact: true })
+  await dialog.getByLabel('Assessment type', { exact: true }).selectOption({ label: 'True or false' })
+  await dialog.getByLabel('Questions per assessment').fill('10')
+  await expect(dialog.getByRole('list', { name: 'Topics to draft' })).toContainText('Needs teaching material and assessment')
+  await capture(dialog, mobile ? '55-generate-drafts-phone' : '54-generate-drafts')
+  if (mobile) return
+  await dialog.getByRole('button', { name: 'Generate drafts', exact: true }).click()
+  await expect(dialog.getByRole('status').filter({ hasText: '2 drafts saved.' })).toBeVisible({ timeout: 60_000 })
+  await capture(dialog, '56-generate-drafts-saved')
+}
+
+export async function finishedWeeksScene(page: Page, mobile: boolean) {
+  const fixture = await instructorCourseUI(page)
+  await fixture.useTermDates('2026-11-18T11:00:00+08:00')
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await expect(page.locator('[data-week="1"]').getByText('Finished', { exact: true })).toBeVisible({ timeout: 20_000 })
+  await belowClassSections(page.locator('.instructor-finished-note'))
+  await capture(page, mobile ? '58-finished-weeks-phone' : '57-finished-weeks')
 }

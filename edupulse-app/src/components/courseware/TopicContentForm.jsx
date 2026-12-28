@@ -2,15 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Sparkles, Paperclip, Link as LinkIcon } from 'lucide-react'
 import { useAI } from '../../context/AIContext'
 import { useWorkspace } from '../../context/WorkspaceContext'
-import { readAssessmentMaterials, uploadTeachingFile } from '../../utils/teachingFiles'
-import { generateWeekDraft } from '../../utils/aiCourseware'
-import { aggregateSections } from '../../utils/outlineSections'
+import { uploadTeachingFile } from '../../utils/teachingFiles'
+import { generateTopicAssessment, generateTopicMaterial, needsSource, topicContext, topicDraftEntry, DEFAULT_QUESTIONS, MAX_QUESTIONS, MIN_QUESTIONS } from '../../utils/topicGeneration'
 import { jsonValue } from '../../utils/jsonValue'
 import { linkAttachment, linkProvider } from '../../utils/classroom'
 import { ASSESSMENT_FORMATS, requestedAssessmentFormat, writtenFormat } from '../../data/assessmentFormats'
 import { assessmentCoverage, topicEntries, weekTopics, teachingOrder, topicOverall } from '../../utils/instructorCourses'
 import AssessmentEditor from './AssessmentEditor'
-import { passageKey } from '../../lib/rag/draftPassages'
 import { LoadingProgress, LoadingStatus, Spinner } from '../ui/LoadingFeedback'
 import ModalLayer from '../ui/ModalLayer'
 import PageModal from '../ui/PageModal'
@@ -30,7 +28,9 @@ export default function TopicContentForm({ syllabus, week, topic, entries, type,
   const [dismiss, setDismiss] = useState(null)
   // R-I6: insufficient source context is a choice for the instructor, never a dead end.
   const [limited, setLimited] = useState(''), allowLimited = useRef(false)
-  const [questionTotal, setQuestionTotal] = useState('50'), [batchProgress, setBatchProgress] = useState(null)
+  const [questionTotal, setQuestionTotal] = useState(String(DEFAULT_QUESTIONS)), [batchProgress, setBatchProgress] = useState(null)
+  // Lesson parts that already passed. Trying again with the same instructions writes only what is missing.
+  const finishedParts = useRef({ key: '', results: [] })
   const controller = useRef(null), mounted = useRef(true), locked = useRef(false)
   const busy = Boolean(status)
   const inputsLocked = busy || Boolean(pendingDraft)
@@ -44,9 +44,9 @@ export default function TopicContentForm({ syllabus, week, topic, entries, type,
   const materials = regular.filter(item => item.type !== 'assessment' && !item.content.submissionOnly && !['hidden'].includes(item.status))
   const [selectedIds, setSelectedIds] = useState(() => new Set(covered.map(item => item.id)))
   const assessmentMaterials = coverageMode === 'selected' ? materials.filter(item => selectedIds.has(item.id)) : coverageMode === 'overall' ? materials : covered
-  const context = type === 'assessment' ? [topic.assessments, topic.assessmentTypes.join(', ')].filter(Boolean).join('\n') : topic.activities || topic.contents.join('\n')
+  const context = topicContext(topic, type)
   const hasEdits = Boolean(pendingDraft || manual || title.trim() || body.trim() || url.trim() || files.length || submissionBin || advancedReading ||
-    format !== (requestedAssessmentFormat(topic.assessmentTypes.join('; ')) || '') || questionTotal !== '50' ||
+    format !== (requestedAssessmentFormat(topic.assessmentTypes.join('; ')) || '') || questionTotal !== String(DEFAULT_QUESTIONS) ||
     coverageMode !== (afterId ? 'material' : overall ? 'overall' : 'selected') ||
     covered.some(item => !selectedIds.has(item.id)) || selectedIds.size !== covered.length)
   const canStop = mode === 'generate' && busy && status !== SAVING_DRAFT && status !== STOPPING_GENERATION
@@ -72,8 +72,8 @@ export default function TopicContentForm({ syllabus, week, topic, entries, type,
     const position = type === 'assessment' && coverageMode === 'overall' ? 1_000_000_000 : (before + next) / 2
     const expected = jsonValue(entries.map(item => ({ id: item.id, content: item.content, position: item.position })))
     const placement = type === 'assessment' ? { overallAssessment: coverageMode === 'overall', coverage: { materialIds: assessmentMaterials.map(item => item.id) }, ...(coverageMode === 'selected' ? { customCoverage: true } : {}) } : {}
-    const draft = { ...content, ...placement, ...(afterId && coverageMode === 'material' ? { afterMaterialId: afterId } : {}), ...(type === 'assessment' && (submissionBin || content.attachments?.some(file => file.path)) ? { submissionBin: true } : {}), ...(advancedReading && type === 'material' ? { advancedReading: true } : {}), courseItemId: id, courseTopicId: topic.id, outlineSectionId: topic.id, teachingOrder: position }
-    const entry = { syllabusId: syllabus.id, week, position, type, status: 'draft', title: content.title, content: draft, createdAt: new Date().toISOString() }
+    const draft = { ...content, ...placement, ...(afterId && coverageMode === 'material' ? { afterMaterialId: afterId } : {}), ...(type === 'assessment' && (submissionBin || content.attachments?.some(file => file.path)) ? { submissionBin: true } : {}), ...(advancedReading && type === 'material' ? { advancedReading: true } : {}) }
+    const entry = topicDraftEntry({ id, syllabusId: syllabus.id, week, topicId: topic.id, type, position, content: draft })
     const update = data => {
       const current = data.syllabi.find(item => item.id === syllabus.id)
       if (!current || current.suspended || current.status === 'archived' || jsonValue(current.courseOutline) !== jsonValue(syllabus.courseOutline) || jsonValue([current.books,current.onlineReferences]) !== jsonValue([syllabus.books,syllabus.onlineReferences])) throw new Error('The outline changed. Reopen the current topic before saving.')
@@ -122,63 +122,16 @@ export default function TopicContentForm({ syllabus, week, topic, entries, type,
       if (generating) {
         await checkProvider(signal)
         signal.throwIfAborted()
-        const row = syllabus.courseOutline.find(item => item.week === week)
-        const scopedTopic = { ...topic, ...(type === 'assessment' && format ? { assessmentTypes: [ASSESSMENT_FORMATS.find(item => item.id === format).label] } : {}) }
-        const scopedSyllabus = { ...syllabus, courseOutline: syllabus.courseOutline.map(item => item.week === week ? aggregateSections(item, [scopedTopic]) : item) }
-        if (type === 'assessment') setStatus('Reading covered teaching materials…')
-        const source = type === 'assessment' ? await readAssessmentMaterials(assessmentMaterials, signal) : null
-        signal.throwIfAborted()
-        if (source && !source.text.trim()) throw new Error('Add readable teaching text or a readable teaching file before generating this assessment.')
-        const instruction = `${body.trim() || context}\n${source ? 'Write questions whose answers can be supported by the supplied teaching materials.' : 'Generate the teaching material from this topic and its teaching-learning activities.'}`
-        const options = { ...(allowLimited.current ? { allowLimitedSources: true } : {}), skipTypes: source ? ['material', 'activity'] : ['assessment', 'activity'], ...(source ? { topicAssessment: true, generatedTeaching: source.text, teachingLocations: source.locations } : {}) }
-        const unread = source?.unavailable.length ? 'Some teaching attachments could not be read. Check that the draft can be answered from the readable materials.' : ''
+        const common = { syllabus, week, topic, instruction: body, signal, onStatus: setStatus }
         if (type !== 'assessment') {
-          setStatus('Preparing teaching material…')
-          const result = await generateWeekDraft(scopedSyllabus, row.week, signal, instruction, {
-            ...options,
-            onProgress: (_done, _total, step) => setStatus(step === 'sources' ? 'Reading syllabus sources…' : 'Generating teaching material…'),
-          })
-          signal.throwIfAborted()
-          const created = result.items.find(item => item.type === type)
-          if (!created) throw new Error('The requested draft was not completed. Existing content was preserved.')
-          const ai = unread ? { ...created.content.ai, warning: [created.content.ai?.warning, unread].filter(Boolean).join(' ') } : created.content.ai
-          await saveGenerated({ ...created.content, title: heading, ai }); return
+          const key = jsonValue([topic, body.trim()])
+          if (finishedParts.current.key !== key) finishedParts.current = { key, results: [] }
+          const content = await generateTopicMaterial({ ...common, allowLimited: allowLimited.current, resume: finishedParts.current })
+          await saveGenerated({ ...content, title: heading }); return
         }
-        // R-I7 (G10): build the requested number of items in validated batches of up to 10. Each batch is told the
-        // existing stems, duplicates are dropped, and the items already checked are kept if a later batch fails.
-        const target = Math.min(200, Math.max(3, Number(questionTotal) || 50)), seen = new Set(), questions = [], passages = []
-        const stem = text => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-        let first = null, failure = null, stalled = 0, batchNumber = 0, duplicates = 0
-        while (questions.length < target && stalled < 2) {
-          const batch = Math.min(10, Math.max(3, target - questions.length))
-          const avoid = questions.slice(-25).map(question => `- ${String(question.text).slice(0, 90)}`).join('\n')
-          batchNumber++
-          setStatus(`Generating and checking batch ${batchNumber}…`)
-          setBatchProgress({ accepted: questions.length, target, duplicates })
-          let created
-          try {
-            const result = await generateWeekDraft(scopedSyllabus, row.week, signal, `${instruction}\nWrite ${batch} new questions.${avoid ? `\nDo not repeat or reword these existing questions:\n${avoid}` : ''}`.slice(0, 3900), { ...options, questionCount: batch })
-            created = result.items.find(item => item.type === 'assessment')
-          } catch (error) { if (signal.aborted) throw error; failure = error; break }
-          signal.throwIfAborted()
-          if (!created) { failure = new Error('A batch of questions was not completed.'); break }
-          first ||= created
-          passages.push(...created.content.ai?.passages || [])
-          const before = questions.length
-          for (const question of created.content.questions || []) {
-            const key = stem(question.text)
-            if (!key) continue
-            if (seen.has(key)) { duplicates++; continue }
-            seen.add(key); questions.push(question)
-          }
-          stalled = questions.length === before ? stalled + 1 : 0
-        }
-        const kept = questions.slice(0, target).map((question, index) => ({ ...question, id: `q${index + 1}` }))
-        if (kept.length < 3) throw failure || new Error('The requested draft was not completed. Existing content was preserved.')
-        const short = kept.length < target ? `Generated ${kept.length} of ${target} questions${failure ? ` before an error: ${failure.message}` : ' before the model began repeating questions'}. Review these, then add more if needed.` : ''
-        const warning = [first.content.ai?.warning, unread, short].filter(Boolean).join(' ')
-        setBatchProgress({ accepted: kept.length, target, duplicates })
-        await saveGenerated({ ...first.content, questions: kept, totalPoints: kept.length, title: heading, ai: { ...first.content.ai, ...(short ? { requestedQuestionCount: target } : {}), passages: passages.filter(entry => kept.some(question => passageKey(question) === entry.key)), ...(warning ? { warning } : {}) } }); return
+        // R-I7: the requested number of items comes from every covered material, and accepted items are kept if a later batch fails.
+        const content = await generateTopicAssessment({ ...common, materials: assessmentMaterials, format, target: Number(questionTotal), onProgress: setBatchProgress })
+        await saveGenerated({ ...content, title: heading }); return
       }
       const attachments = []
       if (mode === 'file' && !files.length) throw new Error('Choose at least one original file before saving.')
@@ -207,7 +160,7 @@ export default function TopicContentForm({ syllabus, week, topic, entries, type,
       }
     } catch (failure) {
       if (!mounted.current) return
-      if (generating && !allowLimited.current && !signal.aborted && ['SOURCE_REQUIRED', 'SOURCE_NOT_READY'].includes(failure?.code)) setLimited(failure.message)
+      if (generating && !allowLimited.current && !signal.aborted && needsSource(failure)) setLimited(failure.message)
       else setError(signal?.aborted ? 'Generation stopped before saving. Your form is ready to try again.' : failure.message)
     }
     finally {
@@ -247,7 +200,7 @@ export default function TopicContentForm({ syllabus, week, topic, entries, type,
       </label>) : <p>{assessmentMaterials.map(item => item.content.title || item.title).join(', ') || 'No teaching materials yet'}</p>}
     </fieldset>}
     {type === 'assessment' && mode === 'generate' && <p className="text-sm text-muted">AI uses readable text and uploaded files from these teaching materials to draft the questions and answers.</p>}
-    {type === 'assessment' && mode === 'generate' && <label>Number of questions<input className="form-input" type="number" min={3} max={200} step={1} required value={questionTotal} disabled={inputsLocked} onChange={event => setQuestionTotal(event.target.value)} /><small className="text-muted">Questions are checked in batches of up to 10. If a later batch fails, an eligible partial set is saved as a draft for review.</small></label>}
+    {type === 'assessment' && mode === 'generate' && <label>Number of questions<input className="form-input" type="number" min={MIN_QUESTIONS} max={MAX_QUESTIONS} step={1} required value={questionTotal} disabled={inputsLocked} onChange={event => setQuestionTotal(event.target.value)} /><small className="text-muted">Questions are checked in batches of up to 10. If a later batch fails, an eligible partial set is saved as a draft for review.</small></label>}
     <label>Title<input className="form-input" maxLength={240} value={title} disabled={inputsLocked} placeholder={topic.title} onChange={event => setTitle(event.target.value)} /></label>
     {<label>Add as<select aria-label="Add as" className="form-input" value={mode} disabled={inputsLocked} onChange={event => setMode(event.target.value)}>{type === 'assessment' ? <><option value="manual">Write assessment questions</option><option value="file">Upload assessment files</option></> : <><option value="document">Write teaching content</option><option value="file">Upload files</option><option value="link">Add a link</option></>}<option value="generate">Generate content with AI</option></select></label>}
     {type === 'assessment' && mode !== 'file' && <label>Assessment type<select aria-label="Assessment type" className="form-input" value={format} disabled={inputsLocked} onChange={event => setFormat(event.target.value)}><option value="">{mode === 'generate' ? 'Choose automatically from the teaching content' : 'Multiple choice (default)'}</option>{ASSESSMENT_FORMATS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>}

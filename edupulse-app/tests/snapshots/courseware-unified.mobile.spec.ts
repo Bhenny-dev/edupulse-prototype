@@ -4,7 +4,7 @@ import { unifiedCoursewareUI } from '../courseware-unified-fixture'
 const dir = '../feature-documentation/system-manual/03-courseware-generation-and-review'
 
 test('synthetic assigned class and teaching item actions fit mobile', async ({ page }) => {
-  await unifiedCoursewareUI(page)
+  await unifiedCoursewareUI(page, false, 'active')
   await page.goto('/#/dashboard')
   const home = page.getByRole('region', { name: 'Your classes', exact: true })
   await expect(home).toContainText('IT 102')
@@ -19,6 +19,4 @@ test('synthetic assigned class and teaching item actions fit mobile', async ({ p
   await topic.getByRole('button', { name: 'Actions for Variables lesson', exact: true }).click()
   await expect(page.getByRole('menuitem', { name: 'Edit draft', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
-  await page.mouse.move(2, 400)
-  await page.screenshot({ path: `${dir}/16-mobile-item-actions.png`, animations: 'disabled' })
 })

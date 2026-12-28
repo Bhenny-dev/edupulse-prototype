@@ -9,7 +9,7 @@ export function setAiSubject(id?: string) { if (id !== supportSubject) sessionVe
 export function setAiAccessToken(token?: string) { if (token !== accessToken) sessionVersion++; accessToken = token }
 export const aiSessionVersion = () => sessionVersion
 export class ApiRequestError extends Error {
-  constructor(message: string, public status: number, public code?: string) { super(message) }
+  constructor(message: string, public status: number, public code?: string, public retryAfterSeconds?: number) { super(message) }
 }
 
 type AcademicCommandIntent = { operation?: string; action?: string }
@@ -39,7 +39,7 @@ export async function aiRequest<T>(action: string, method = 'GET', body?: unknow
   const data = await response.json().catch(error => { if (error instanceof SyntaxError) throw new ApiRequestError('The AI API returned an unreadable response. Check the deployment and retry.', 502, 'INVALID_RESPONSE'); return transportError(error) })
   if (typeof window !== 'undefined' && requestToken === accessToken && ['chat', 'courseware', 'operator'].includes(action) && ((!data.pending && response.ok) || ['MODEL_NOT_AVAILABLE', 'MODEL_INCOMPATIBLE', 'PROVIDER_AUTH', 'PROVIDER_CREDITS', 'PROVIDER_QUOTA', 'PROVIDER_PLAN_REQUIRED', 'PROVIDER_WORKSPACE_REQUIRED', 'EMPTY_RESPONSE'].includes(data.error?.code))) window.dispatchEvent(new Event('edupulse-ai-change'))
   if (version !== sessionVersion) throw new ApiRequestError('The account view changed. The previous response was discarded.', 409, 'SESSION_CHANGED')
-  if (!response.ok) throw new ApiRequestError(data.error?.message || `Request failed (${response.status}).`, response.status, data.error?.code)
+  if (!response.ok) throw new ApiRequestError(data.error?.message || `Request failed (${response.status}).`, response.status, data.error?.code, Number(data.error?.retryAfterSeconds) || undefined)
   const command = body as AcademicCommandIntent | null | undefined
   // A save that touched only drafts leaves every class record as it was, so nothing is read again.
   const workspaceWrite = action === 'workspace' && method === 'PUT' && data.recordsChanged !== false
@@ -144,14 +144,20 @@ export async function syllabusSources<T={sources:import('../../server/sources/co
 export type ImportedReference={reference:import('../../server/sources/contracts').SourceReference;snapshot:import('../../server/sources/contracts').SourceSummary|null;missing:string[];message?:string;titleOrigin?:string;reused?:boolean}
 export const importSyllabusReference=(operation:Record<string,unknown>,signal?:AbortSignal)=>syllabusSources<ImportedReference>(operation,signal)
 export const indexSyllabusReference=(id:string,course?:string,signal?:AbortSignal)=>syllabusSources<{indexed:true;documentId:string;duplicate:boolean;chunks:number;searchMode:'keyword'}>({operation:'index',id,...(course?{course}:{})},signal)
-export async function prepareSyllabusSources(references:import('./rag/syllabusReferences').SyllabusReference[],signal?:AbortSignal,refresh=false,readLinks=true) {
+/** Links that gave no text a moment ago. Drafting several topics in a row must not wait for the same dead page each time; an explicit read always tries again. */
+const unreadLinks=new Map<string,{until:number;source:import('../../server/sources/contracts').SourceStatus}>()
+const UNREAD_FOR=15*60_000
+export async function prepareSyllabusSources(references:import('./rag/syllabusReferences').SyllabusReference[],signal?:AbortSignal,refresh=false,readLinks=true,skipRecent=false) {
   if(!references.length)return []
   let sources=(await syllabusSources({operation:'list',references},signal)).sources
-  const pending=sources.filter(source=>refresh||!source.snapshot)
+  const linkKey=(key:string)=>sessionVersion+':'+key
+  if(skipRecent)sources=sources.map(source=>{const recent=unreadLinks.get(linkKey(source.key));return !source.snapshot&&recent&&recent.until>Date.now()?recent.source:source})
+  const pending=sources.filter(source=>refresh||!source.snapshot&&!(skipRecent&&unreadLinks.get(linkKey(source.key))?.source===source))
   if(readLinks)for(let i=0;i<pending.length;i++){
     signal?.throwIfAborted()
     const result=await syllabusSources({operation:'read',references:pending.slice(i,i+1).map(source=>source.reference),refresh},signal)
     const byKey=new Map(result.sources.map(source=>[source.key,source]));sources=sources.map(source=>byKey.get(source.key)||source)
+    for(const source of result.sources)if(source.snapshot)unreadLinks.delete(linkKey(source.key));else unreadLinks.set(linkKey(source.key),{until:Date.now()+UNREAD_FOR,source})
   }
   return sources
 }
@@ -161,17 +167,18 @@ export async function downloadRetainedSource(id:string) {
  const sha=await crypto.subtle.digest('SHA-256',bytes);if([...new Uint8Array(sha)].map(byte=>byte.toString(16).padStart(2,'0')).join('')!==result.sha256)throw new Error('The retained file checksum did not match. Download was stopped.')
  const {downloadBlob}=await import('../utils/syllabusFiles');downloadBlob(new Blob([bytes],{type:result.mime}),result.name)
 }
-export async function generateCoursewareParts(input:CourseInput,signal?:AbortSignal,types?:('material'|'activity'|'assessment')[],options:{completed?:import('./rag/courseware').StepResult[];onPart?:(results:import('./rag/courseware').StepResult[])=>Promise<void>;onProgress?:(completed:number,total:number,key:string)=>void}={}) {
-  const [{coursewarePlan,COURSEWARE_PLAN_VERSION},{draftCoursewareStep,assembleCourseware}]=await Promise.all([import('./rag/coursewarePlan'),import('./rag/courseware')])
+export async function generateCoursewareParts(input:CourseInput,signal?:AbortSignal,types?:('material'|'activity'|'assessment')[],options:{completed?:import('./rag/courseware').StepResult[];onPart?:(results:import('./rag/courseware').StepResult[])=>Promise<void>;onProgress?:(completed:number,total:number,key:string)=>void;keepPartial?:boolean}={}) {
+  const [{coursewarePlan,COURSEWARE_PLAN_VERSION},{draftCoursewareStep,assembleCourseware,outlineOnly}]=await Promise.all([import('./rag/coursewarePlan'),import('./rag/courseware')])
   const results:Awaited<ReturnType<typeof draftCoursewareStep>>[]=[...(options.completed||[])]
   const plan=coursewarePlan(input).filter(part=>!types||types.includes(part.type))
-  if(!input.topicAssessment&&input.sections?.length&&!input.syllabusReferences?.length&&!input.allowLimitedSources)throw new ApiRequestError('Add and retain a readable reference before generating this outline.',422,'SOURCE_REQUIRED')
+  const needsReference=Boolean(input.sections?.length)&&!input.allowLimitedSources&&!outlineOnly(input.request)
+  if(!input.topicAssessment&&needsReference&&!input.syllabusReferences?.length)throw new ApiRequestError('Add and retain a readable reference before generating this outline.',422,'SOURCE_REQUIRED')
   let failed:unknown
   let sourceWarning=''
   if(!input.topicAssessment&&input.syllabusReferences?.length&&plan.some(part=>!results.some(result=>result.step.key===part.key))){
     options.onProgress?.(results.length,plan.length,'sources')
-    try{const sources=await prepareSyllabusSources(input.syllabusReferences.map(ref=>({url:'',authors:'',year:'',publisher:'',...ref})),signal,false,true);if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('edupulse-sources-updated',{detail:{sources,sessionVersion:aiSessionVersion()}}));if(input.sections?.length&&!input.allowLimitedSources&&!sources.some(source=>source.snapshot&&!source.metadataOnly))throw new ApiRequestError('Read or attach a usable reference before generating this outline. No reference contents were available.',422,'SOURCE_NOT_READY');if(sources.some(source=>!source.snapshot||source.metadataOnly))sourceWarning='Some syllabus references could not be read. Only actual retrieved passages can support citations.'}
-    catch(error){signal?.throwIfAborted();if(input.sections?.length&&!input.allowLimitedSources)throw error;sourceWarning='Syllabus source retention was unavailable. No unread book or linked-page contents are claimed.'}
+    try{const sources=await prepareSyllabusSources(input.syllabusReferences.map(ref=>({url:'',authors:'',year:'',publisher:'',...ref})),signal,false,true,true);if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('edupulse-sources-updated',{detail:{sources,sessionVersion:aiSessionVersion()}}));if(needsReference&&!sources.some(source=>source.snapshot&&!source.metadataOnly))throw new ApiRequestError('Read or attach a usable reference before generating this outline. No reference contents were available.',422,'SOURCE_NOT_READY');if(sources.some(source=>!source.snapshot||source.metadataOnly))sourceWarning='Some syllabus references could not be read. Only actual retrieved passages can support citations.'}
+    catch(error){signal?.throwIfAborted();if(needsReference)throw error;sourceWarning='Syllabus source retention was unavailable. No unread book or linked-page contents are claimed.'}
   }
   for(const part of plan) {
     signal?.throwIfAborted()
@@ -185,15 +192,18 @@ export async function generateCoursewareParts(input:CourseInput,signal?:AbortSig
       signal?.throwIfAborted()
       // Only model-content failures can move on to another independently planned part.
       // Auth, quota, network, timeout and save failures stop further spending immediately.
-      if(!options.onPart||!['INVALID_GENERATION','MODEL_TOKEN_LIMIT','INCOMPLETE_COURSEWARE'].includes((error as {code?:string}).code||''))throw error
+      if(!options.onPart&&!options.keepPartial||!['INVALID_GENERATION','MODEL_TOKEN_LIMIT','INCOMPLETE_COURSEWARE'].includes((error as {code?:string}).code||''))throw error
       failed=error;continue
     }
     // Wait for durable acknowledgement before spending inference on the next part.
     signal?.throwIfAborted()
     await options.onPart?.([...results])
   }
-  if(failed)throw failed
-  const assembled=assembleCourseware(input,results,types)
+  // Most of a lesson is worth reviewing; what could not be written is named, never hidden.
+  const unwritten=plan.filter(part=>!results.some(result=>result.step.key===part.key))
+  if(failed&&!(options.keepPartial&&results.length>=unwritten.length))throw failed
+  const assembled=assembleCourseware(input,results,types,Boolean(failed))
+  if(failed)sourceWarning=['Not written yet: '+unwritten.flatMap(part=>part.topics).join('; ').slice(0,600)+'. Generate again or add this part yourself before checking the draft.',sourceWarning].filter(Boolean).join(' ')
   if(sourceWarning){assembled.warning=[assembled.warning,sourceWarning].filter(Boolean).join(' ');for(const review of Object.values(assembled.reviews))if(review)review.warning=[review.warning,sourceWarning].filter(Boolean).join(' ')}
   return assembled
 }
