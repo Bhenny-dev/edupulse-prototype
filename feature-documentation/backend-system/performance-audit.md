@@ -2,6 +2,129 @@
 
 Baseline sampled on 26 December 2026 against the linked EduPulse project `xyziepdkdvvuhgkymooo`. SQL inspection used counts and catalog metadata. Application and authorization tests use synthetic fixtures.
 
+## Closing record
+
+This section records the state after the releases of 28 and 29 December 2026. The sections below it keep the evidence in the order it was collected. Statuses mean: **Production verified**, checked on the live site or on production records; **Production deployed**, live but checked only by tests; **Locally verified**, tested but not live; **Deferred**, left out by decision; **Blocked**, needs something the project does not have.
+
+### Results on production
+
+The figures come from one Chrome session, signed in as the verified System Admin and using Switch View. Each row repeats the academic read of the opened page. Every read after the release returned 200. The Dean rows were repeated on 29 December on commit `49cfd636`; the others are from 28 December on `a92ab338`.
+
+| View | Median before → after | p95 before → after | JSON before → after | Compressed after | Loads after |
+|---|---|---|---|---|---|
+| Dean Home | 12.9 s → 0.82 s | slowest 38.5 s, 4 failed → 1.02 s | 27.6 MB → 2.86 MB | 0.26 MB | 30 |
+| Program Coordinator Home | 2.45 s → 0.60 s | 4.84 s → 1.00 s | 6.78 MB → 2.86 MB | 0.26 MB | 30 |
+| Instructor Home, largest load | 1.77 s → 0.34 s | 7.82 s → 0.50 s | 5.53 MB → 0.79 MB | 0.064 MB | 30 |
+| Student Home | 0.57 s → 0.50 s | 0.75 s → 0.72 s | 0.36 MB → 0.36 MB | 0.036 MB | 30 |
+
+| Target | Result | Status |
+|---|---|---|
+| p95 at least 30% lower on slow pages | Met for Program Coordinator (79%) and Instructor (94%). The Dean had too few completed loads before the release for a p95; the median fell 94%. Student Home was not slow and changed 4%. | Production verified, Switch View only |
+| First load at least 50% smaller where a broad read was replaced | Met: Dean 90%, Program Coordinator 58%, Instructor 86% | Production verified |
+| Staff pages under 3 MB | Home 2.86 MB. Instructors and Settings are just over, at 3,033 KB | Production verified, two pages miss by about 1% |
+| At most 8 gateway calls for a staff page | Met in the gateway tests; the Dean's earlier load used about 112 | Production deployed |
+| Instructor Home under 0.7 MB without the workspace | 0.79 MB | Production verified, missed |
+| Draft-only save p95 under 1 s | 30 saves on real workspaces, each rolled back: median 313 ms, p95 548 ms, slowest 735 ms | Production verified in the database; time in the browser is extra |
+| No lost records or weaker access | Record counts and hashes match before and after the release and the save test; access tests pass for ordinary, Switch View and refused accounts | Production verified for records; access by tests |
+
+### Switch View matrix
+
+| Check | Result | Status |
+|---|---|---|
+| Four roles open with their own records | One academic read each | Production verified |
+| Fast switch from Dean to Program Coordinator | The first request was cancelled and the page showed the Program Coordinator's records | Production verified |
+| Reload | Restores the chosen account with one academic read | Production verified |
+| Back and Forward | Keep the account and the page | Production verified |
+| Stale save | Five tries, each refused with 409 in 0.37 to 1.55 s; nothing changed. The planned `40001` to `PT409` migration is not needed | Production verified |
+| Revoked or changed access | Covered by `support-subject.test.ts` and `admin-reload.spec.ts`. Not tried on production because it would change a real account | Locally verified |
+| Ordinary sign-ins | No production timings. They need the owners of those accounts to sign in | Blocked |
+
+### Deliverables
+
+| # | Deliverable | Where | Status |
+|---|---|---|---|
+| 1 | Current entity relationship diagram | [Current relationships](#current-relationships) | Complete |
+| 2 | Improved relationship diagram | [Class, offering and assignment tables](#class-offering-and-assignment-tables) | Complete as a proposal; the change is Deferred |
+| 3 | Current loading pipeline | [Request pipeline](#request-pipeline) describes the state before this work | Complete |
+| 4 | Demand-driven pipeline | [Pipeline after the release](#pipeline-after-the-release) | Production verified |
+| 5 | Schema and integrity audit | [Current relationships](#current-relationships), [Baseline](#baseline-and-measurement-limits) | Complete |
+| 6 | Query and index audit | [Index decisions](#index-decisions), [Home read](#home-failed-on-production-after-the-first-release) | Complete |
+| 7 | Loading by role | [Loading by role](#loading-by-role) | Production verified |
+| 8 | Request and response contracts | [Loading by role](#loading-by-role), [Request pipeline](#request-pipeline) | Complete |
+| 9 | Migration and compatibility plan | [Migrations](#migrations) | Production deployed |
+| 10 | Before and after benchmark | [Results on production](#results-on-production) | Production verified, Switch View only |
+| 11 | Access regression results | [Switch View matrix](#switch-view-matrix) and the release gate | Locally verified, except where the matrix says production |
+| 12 | Remaining limits | [Remaining limits](#remaining-limits) | Complete |
+
+### Pipeline after the release
+
+```mermaid
+flowchart LR
+    A[Verified account or selected subject] --> B{Page}
+    B -->|Staff Home, Schedule, Delivery| C[Read for one term]
+    B -->|Other staff pages| D[People, rosters or performance read]
+    B -->|Instructor Home| E[Assigned classes with counts]
+    B -->|Open class| F[Records of that class]
+    B -->|Student| G[Own courses and released work]
+    A --> H[Workspace with known revision]
+    H -->|Same revision| I[Unchanged, about 100 bytes]
+    J[Draft save] --> K[Workspace row and draft counts]
+    L[Publish or syllabus save] --> M[Changed course and publication rows]
+    N[Pulse question] --> O[Summary or named collections]
+```
+
+### Loading by role
+
+An ordinary account calls the database function under its own access rules. Switch View calls the matching operation of `edupulse_support_action`, which checks the Admin and the selected account first. Both return the same fields.
+
+| Page | Database function | Switch View operation |
+|---|---|---|
+| Dean and Program Coordinator Home | `edupulse_management_home(term, compact)` | `academic.management.home` |
+| Schedule | `edupulse_management_schedule(term)` | `academic.management.schedule` |
+| Syllabi & Delivery | `edupulse_management_delivery(term)` | `academic.management.delivery` |
+| Instructors, Students, Course loads, Settings | `edupulse_management_records('people')` | `academic.management.records` |
+| Program Coordinator Records | `edupulse_management_records('rosters')` | `academic.management.records` |
+| Dean Performance | `edupulse_management_records('performance')` and `edupulse_management_participation` | `academic.management.records` and its participation operation |
+| Students page, rows on screen | `edupulse_management_student_records(emails)` | its matching operation |
+| Instructor Home | `edupulse_instructor_records()` | `academic.instructor.records` |
+| Open class | `edupulse_instructor_class(courses)` | `academic.instructor.class` |
+| Student | `edupulse_student_course_loads()` and the released publications | the same student operations |
+
+Moving between the sections of an open class makes no request. Opening a class on production read 2,096 KB (110 KB compressed) in 1.1 s.
+
+### Findings register
+
+| ID | Problem and severity | Cause | Solution | Evidence | Status and remaining risk |
+|---|---|---|---|---|---|
+| P-01 | High. Staff pages loaded the whole college record | One shared read served every page | A small read per page group, DEC-20261228-014 | Results table | Production verified. Instructors and Settings are just over 3 MB |
+| P-02 | High. The Dean's read failed with 503 | The read passed the 8 s database limit | P-01 | 4 failures before, none in the repeat | Production verified |
+| P-03 | High. Home failed after release `a92ab338` | Access policies hide row counts, so the planner compared every pair of rows | `20261229100000_management_home_joins.sql`, DEC-20261228-025 | 11.7 s to 0.14–0.18 s in the database | Production verified. New reads must be timed at production volume |
+| P-04 | High. Dean Performance froze the browser | Work repeated for every table cell, very large tables and chart labels measured one by one | Paged tables, totals and notes, DEC-20261228-026 | `performance-volume.spec.ts` | Production verified on 29 December 2026 on commit `49cfd636`. The page opened in 2.5 s with 1,274 page elements and no pause above 0.3 s. Two views still pause for about 2 s when all courses are chosen, see [Remaining limits](#remaining-limits). |
+| P-05 | High. Instructor Home loaded every class's results | Shared broad read | Counts first, class records on opening, DEC-20261228-015 | Results table | Production verified. 0.79 MB against a 0.7 MB target |
+| P-06 | High. Saves took about 3 s, 8.4 s at worst | Each save rewrote all courses, publications and enrollments under one lock | Save only what changed, DEC-20261228-016 | p95 548 ms | Production verified. A syllabus or class-list save still rebuilds that instructor's records |
+| P-07 | Medium. Slow student course read | Ten workspaces were unpacked for each call | Indexed registration rows | 318 of 356 ms removed from that step | Production deployed |
+| P-08 | Medium. Pulse read all records for a count | Broad snapshot for each question | Account summary and named collections, DEC-20261228-017 | Comparison with the earlier calculation | Production deployed |
+| P-09 | Medium. Each page requested its records twice | A workspace confirmation cleared the read | Reuse when the revision is the same, DEC-20261228-002 | One request on production | Production verified |
+| P-10 | Medium. Cancelled pages kept reading | The request signal was not passed on | Cancellation in every page of a read | Cancelled request seen when switching quickly | Production verified |
+| P-11 | Low. The API ran far from the database | Default region | Singapore region | Region headers | Production verified |
+| P-12 | Medium. Class, offering and assignment live in typed records | Existing design | Keep it for now, DEC-20261228-018 | Handover tests | Deferred until a review condition in the decision is met |
+| P-13 | Low. Separate reads for one workspace item | The workspace is one document | Not built | Unchanged workspace answers take 78 to 126 bytes | Deferred, DEC-20261228-016 |
+
+### Migrations
+
+Thirteen migrations, `20261227064700` to `20261229100000`, went to production on 28 December 2026. They add read functions, two private lookup tables and indexes, and replace function and trigger bodies. One of them, `20261229090000_finished_week_lock.sql`, belongs to the instructor work. None removes or rewrites academic records. The definitions of the replaced functions and triggers were saved with a copy of the records before the push.
+
+To undo the release, redeploy the previous commit and restore the saved definitions. The database functions are called by the server only, so an open browser tab does not depend on their names.
+
+### Remaining limits
+
+- Ordinary sign-ins, slow networks and first visits after a quiet period were not timed on production.
+- The Instructors and Settings pages and Instructor Home miss their size targets by a small amount. Their compressed size is far below 1 MB.
+- Pages opened from a link to one assessment or material still use the full read.
+- With all courses chosen, opening **Learning Materials** on the Dean's Performance page holds the browser for about 2.4 s and **By Topic** for about 1.9 s. With one course chosen the longest pause was 0.6 s.
+- Tests of generated courseware use a controlled model. They do not measure the quality of real writing.
+- The first-course-load reset stays halted. This work did not touch it.
+
 ## Current relationships
 
 The diagrams show the hosted application catalog, grouped by workflow. Public table names omit the `edupulse_` prefix. Some tables have several account foreign keys. The diagrams show the primary relationship and label additional account references where relevant. Institutional rows represent typed records with term, course, and block links encoded in keys or JSON. The dashed workspace projection edge represents processing rather than a foreign key.
@@ -199,6 +322,8 @@ The isolated fixture with 2,286 unrelated termless roster rows reduced the seria
 
 ## Findings and checkpoints
 
+This table is the working list of 26 and 27 December. The [findings register](#findings-register) holds the final state.
+
 | Finding | Evidence and severity | Implemented or next | Verification and remaining risk |
 | --- | --- | --- | --- |
 | Obsolete requests continue paging | High. `AcademicContext` cancels the browser fetch, but `readAcademic` and `readWorkspace` previously lacked the request signal. | Thread cancellation through ordinary and delegated reads and stop pagination between pages. | Synthetic regression aborts first-page fetches and asserts zero subsequent pages/RPCs for both management paths. Upstream SQL cancellation timing depends on the proxy. |
@@ -337,11 +462,11 @@ Collected on 2026-12-28 from production commit `c02b2fdf` in one Chrome session,
 - The Dean sample stopped below 30 because repeated reads produced errors on the live service. Reads that overlapped a second test window are excluded from the table.
 - One Program Coordinator read of 18.0 seconds ran beside a read-only diagnostic query and remains in the sample.
 
-Status: production measured. The after-release sample must use the same views and method.
+Status: production measured. The repeat with the same views and method is in [Results on production](#results-on-production).
 
 ### Compact staff reads
 
-Status: Implemented and locally verified. Not deployed.
+Status: Production verified on 28 December 2026, see [Results on production](#results-on-production).
 
 | Page group | Read | Data on production records, 28 December 2026 | Earlier full read |
 |---|---|---:|---:|
@@ -368,7 +493,7 @@ Release `a92ab338` reached production on 28 December 2026 at 22:20 (Manila time)
 
 #### Dean Performance froze the browser
 
-Status: Implemented and locally verified. The release status is in the closing record.
+Status: Production verified on 29 December 2026 on commit `49cfd636`. The page opened in 2.5 s with 1,274 page elements and no pause above 0.3 s. Two views still pause for about 2 s when all courses are chosen, see [Remaining limits](#remaining-limits).
 
 The Dean's Performance page stopped responding on production on 28 December 2026. The fault is older than release `a92ab338`. The read was quick, and the browser spent its time on the page itself.
 
@@ -381,7 +506,7 @@ The Dean's Performance page stopped responding on production on 28 December 2026
 
 ### Instructor and student reads
 
-Status: Implemented and locally verified. Not deployed.
+Status: Production verified on 28 December 2026, see [Results on production](#results-on-production).
 
 | Read | Measured on production records, 28 December 2026 | Expected after release |
 |---|---|---|
@@ -395,7 +520,7 @@ The instructor Performance page still uses the full read. Moving between the tab
 
 ### Workspace saves
 
-Status: Implemented and locally verified. Not deployed.
+Status: Production verified on 28 December 2026: 30 draft saves, p95 548 ms.
 
 Production saves averaged about 3 seconds, and the slowest took 8.4 seconds (SQL statistics, 28 December 2026). Each save rewrote every course and publication of the instructor and replaced every enrollment.
 
@@ -412,7 +537,7 @@ The separate metadata read and single-item read from the plan are deferred. [DEC
 
 ### Pulse account facts
 
-Status: Implemented and locally verified. Not deployed.
+Status: Production deployed on 28 December 2026. Live answers were not timed.
 
 Pulse questions about counts, classes, class lists and result totals use `edupulse_account_summary` in place of the complete academic record. The regression compares both calculations for the instructor, Dean and Program Coordinator.
 

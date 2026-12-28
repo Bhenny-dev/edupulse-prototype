@@ -28,3 +28,13 @@ The [performance audit](../../../backend-system/performance-audit.md) describes 
 - The linked read-only catalog summary identified term fields on load and course-term records, with roster and catalog relationships still required for accurate Home totals. No schema or hosted records were changed by this continuation.
 - Native verification passed. The first full 1,010-case run reported 994 passed, 15 configured skips and one failure in the mobile fullscreen retained-source perch scenario. The test now waits for the launcher and course control to be actionable before sampling gesture coordinates. A clean complete browser result is still required before production release. The initial logs are `.data/demand-history-full-browser.log` and `.data/demand-history-verify.log` in `edupulse-app`.
 - The corrected retained-source regression passed three times each on desktop and phone. Documentation, decision memory and type checks passed after the test-only stabilization. The next complete browser log is `.data/demand-history-release-browser.log`.
+
+## 28 and 29 December release
+
+- Commit `a92ab338` passed the full gate (native, hosted and 1,025 browser tests, 15 configured skips). Twelve migrations were applied and deployment `dpl_6VrVKgDL9YP8cbMXbeazjkqnZ1KR` was Ready on 28 December at 22:23 Manila time.
+- Home then answered 503 for the Dean and Program Coordinator for about 15 minutes. Commit `7c513e75` added migration `20261229100000_management_home_joins.sql`, which corrected it without a new deployment. That commit had targeted tests only: Home, compact reads, deployment control and the volume test.
+- Commit `49cfd636` keeps the Dean's Performance page responsive. It passed `npm run verify`, the hosted tests and the full browser suite in one run: 1,027 passed, 15 configured skips, 0 failed. Deployment `dpl_2DCdb44y3A2oRfqsQ6e22zdLNabZ` is Ready in `sin1`, and Home and the health endpoint returned 200.
+- The Dean's Home and Performance pages were then opened on production in Switch View. Thirty Home reads returned 200.
+- Record counts and hashes matched before and after the release of 28 December.
+
+The [closing record](../../../backend-system/performance-audit.md#closing-record) holds the timings, the Switch View matrix, the findings and the remaining limits.

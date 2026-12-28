@@ -690,3 +690,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: Results, filters, access rules and the instructor and student views at ordinary class size are unchanged.
 - Verification: `performance-volume.spec.ts` on desktop and phone, and the comparison with the earlier calculations in `monitoring.test.ts`.
 - Affected files: `edupulse-app/src/components/academic/academicData.ts`, `edupulse-app/src/components/academic/AcademicPerformance.jsx`, `edupulse-app/src/components/academic/TopicMastery.jsx`, `edupulse-app/src/components/academic/DeanCommon.jsx`, `edupulse-app/src/components/academic/AcademicUI.jsx`, `edupulse-app/tests/browser/performance-volume.spec.ts`, `edupulse-app/tests/college-performance-fixture.ts`, `edupulse-app/tests/monitoring.test.ts`, `edupulse-app/tests/snapshots/baseline-workflows.spec.ts`
+
+### DEC-20261229-001 - Close the backend performance work with its limits recorded
+
+- Date: 2026-12-29
+- Status: Accepted
+- Scope: Backend performance plan of 28 December 2026
+- Decision: The plan is closed and new features can resume. Three size targets that miss by a small amount, two Performance views that pause for about 2 seconds with all courses chosen, and timings for ordinary sign-ins stay open as recorded limits.
+- Reason: The slow pages now load in about one second or less at the 95th percentile in Switch View, and draft saves meet their target. The remaining gaps do not justify another change to the live database.
+- Egress: None.
+- Compatibility: Documentation only.
+- Verification: Closing record in `feature-documentation/backend-system/performance-audit.md`.
+- Affected files: `feature-documentation/backend-system/performance-audit.md`, `feature-documentation/backend-system/vercel.md`, `feature-documentation/versions/2026-12-26-performance-audit/validation/results.md`, `feature-documentation/CORE-FLOW-WORKSPACE.md`
