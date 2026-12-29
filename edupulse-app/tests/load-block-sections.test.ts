@@ -85,10 +85,10 @@ test('the Dean adds a block section with home-block and irregular students as th
   } finally { await db.close() }
 })
 
-test('a course load, syllabus, released teaching and scored student work reach instructor and Dean monitoring', async () => {
+test('a course load, syllabus, released teaching and a marked 50-question assessment give one score in every view', async () => {
   const { db, ids, email, as, command, records, maintenance } = await blockDatabase()
   try {
-    for (const name of ['20261127090000_practice_from_finished_quiz', '20261127090001_delivered_assessment_instructor_key', '20261127100000_advanced_reading_mock_quiz', '20261128000000_automatic_material_reading_progress']) {
+    for (const name of ['20261127090000_practice_from_finished_quiz', '20261127090001_delivered_assessment_instructor_key', '20261127100000_advanced_reading_mock_quiz', '20261127120000_assessment_question_capacity', '20261128000000_automatic_material_reading_progress']) {
       await maintenance()
       await db.exec(await readFile(`supabase/migrations/${name}.sql`, 'utf8'))
     }
@@ -129,6 +129,9 @@ test('a course load, syllabus, released teaching and scored student work reach i
           { text: 'What does a variable give to a stored value?', options: ['A name', 'A loop', 'A file', 'A room'], correctIndex: 0, topic: 'Variables', explanation: 'The teaching material describes a variable as a name for a stored value.' },
           { text: 'Changing an assignment can change the value associated with a variable.', type: 'true_false', options: ['True', 'False'], correctIndex: 0, topic: 'Variables' },
           { text: 'A variable trace follows a name and its current value.', type: 'true_false', options: ['True', 'False'], correctIndex: 0, topic: 'Variables' },
+          ...Array.from({ length: 45 }, (_, index) => ({ text: `After "total = ${index}", what does total hold?`, options: [String(index), String(index + 1), String(index + 2), String(index + 3)], correctIndex: 0, topic: 'Variables' })),
+          { text: 'Explain why a trace names the current value.', type: 'short_answer', responseFormat: 'essay', options: [], correctIndex: null, topic: 'Variables', explanation: 'The value changes at each assignment.' },
+          { text: 'Identify the name given to a stored value.', type: 'short_answer', responseFormat: 'identification', options: [], correctIndex: null, topic: 'Variables', explanation: 'Accept variable.' },
         ],
       } },
     }
@@ -165,14 +168,22 @@ test('a course load, syllabus, released teaching and scored student work reach i
     assert.equal(progress.scroll_percent, 100)
     assert.ok(progress.completed_at, 'completed reading is recorded against the released material')
     const session = (await db.query<{ value: { id: string } }>('SELECT public.edupulse_assessment_command($1) AS value', [JSON.stringify({ operation: 'start', publication: check.id, version: check.source_version })])).rows[0].value
-    const score = (await db.query<{ value: { score: number; max_score: number } }>('SELECT public.edupulse_assessment_command($1) AS value', [JSON.stringify({ operation: 'submit', publication: check.id, version: check.source_version, session: session.id, responses: [0, 0, 0] })])).rows[0].value
-    assert.equal(score.score, 3)
+    const responses = Array.from({ length: 50 }, (_, index): number | string => index === 48 ? 'It shows what is stored now.' : index === 49 ? 'Variable' : index === 10 || index === 20 ? 1 : 0)
+    const score = (await db.query<{ value: { id: string; score: number; max_score: number; grading_status: string } }>('SELECT public.edupulse_assessment_command($1) AS value', [JSON.stringify({ operation: 'submit', publication: check.id, version: check.source_version, session: session.id, responses })])).rows[0].value
+    assert.deepEqual([score.score, score.max_score, score.grading_status], [46, 50, 'pending_review'], 'two wrong choices, and two written answers that wait for the instructor')
 
-    for (const [label, roleIndex] of [['instructor', 0], ['Dean', 2]] as const) {
+    // The instructor reads the written answers and accepts one of them.
+    await as(0)
+    const points = responses.map((answer, index) => index === 49 ? 1 : answer === 0 ? 1 : 0)
+    const graded = (await db.query<{ value: { score: number } }>('SELECT public.edupulse_assessment_command($1) AS value', [JSON.stringify({ operation: 'grade', attempt: score.id, points, reason: 'The identification is right. The explanation does not name a value.' })])).rows[0].value
+    assert.equal(graded.score, 47)
+    await assert.rejects(db.query('SELECT public.edupulse_assessment_command($1)', [JSON.stringify({ operation: 'grade', attempt: score.id, points: points.slice(0, 5), reason: 'Only five marks' })]), { code: '22023' }, 'every question needs a mark')
+
+    for (const [label, roleIndex] of [['instructor', 0], ['student', 3], ['Dean', 2]] as const) {
       await as(roleIndex)
       const marks = (await db.query<{ score: number; max_score: number }>('SELECT score,max_score FROM public.edupulse_attempts WHERE publication_id=$1 AND student_id=$2', [check.id, ids[3]])).rows
       const reads = (await db.query<{ scroll_percent: number; completed_at: string | null }>('SELECT scroll_percent,completed_at FROM public.edupulse_material_progress WHERE publication_id=$1 AND student_id=$2', [lesson.id, ids[3]])).rows
-      assert.deepEqual(marks, [{ score: 3, max_score: 3 }], `${label} monitoring reads the student's official score`)
+      assert.deepEqual(marks, [{ score: 47, max_score: 50 }], `the ${label} reads the same corrected score`)
       assert.equal(reads[0]?.scroll_percent, 100, `${label} monitoring reads the student's completed material progress`)
     }
 

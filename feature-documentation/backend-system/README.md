@@ -203,6 +203,8 @@ All requests go to `/api/ai?action=<name>`. Every request is checked for origin 
 
 Request intake (`server/node-adapter.ts`, shared by the local server and the Vercel function) is bounded before authentication or model work starts: a body that stops arriving receives `408 REQUEST_TIMEOUT` after 30 seconds, a declared or streamed oversize body `413 BODY_TOO_LARGE`, a method the action does not accept `405` with an `Allow` header, and an unknown action (including inherited object-property names) `404`. Node and Fetch handlers read the same action/method table. A client that disconnects aborts the signal passed to downstream work, and an unexpected transport or handler failure returns structured JSON with a request ID and `Cache-Control: no-store`, never the exception text. The intake deadline does not extend the hosted function's duration limit or the model budget.
 
+Academic commands have smaller limits of their own (`academicRequestLimit` in `server/domains/academic.ts`): a submitted assessment may take 600,000 bytes, a marking, an announcement or a student-record change 32,000, and every other single command 5,000. Submitting and marking accept 3 to 200 questions, the range in `src/lib/assessmentLimits.ts` that drafting and the editor use too.
+
 | Action | Methods | Who | Purpose |
 | --- | --- | --- | --- |
 | `health` | GET | anyone | Version, hosted provider status, PostgreSQL full-text/keyword retrieval, deterministic extraction, limits and agent registry |

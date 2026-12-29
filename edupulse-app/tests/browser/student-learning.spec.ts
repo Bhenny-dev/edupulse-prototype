@@ -29,6 +29,7 @@ test('Admin student actions keep attribution without the removed header controls
 })
 
 test('Admin student assessment demonstrations save the response and reveal the score and answer review',async({page})=>{await adminAssessmentDemoScene(page)})
+test('an Admin demonstration of a 12-question assessment is saved with every response',async({page})=>{await adminAssessmentDemoScene(page,undefined,9)})
 
 test('course tabs and separate readers restore without replay and every question shares one view',async({page})=>{await courseContentDialogScene(page)})
 test('practice from a finished quiz lists only submitted quizzes, sends the quiz as its source and explains when none exist',async({page})=>{

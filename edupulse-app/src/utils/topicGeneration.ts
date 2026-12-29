@@ -1,4 +1,5 @@
 import { ASSESSMENT_FORMATS } from '../data/assessmentFormats'
+import { ASSESSMENT_QUESTIONS } from '../lib/assessmentLimits'
 import { passageKey } from '../lib/rag/draftPassages'
 import { sameQuestion } from '../lib/rag/questions'
 import type { StepResult } from '../lib/rag/courseware'
@@ -10,7 +11,7 @@ import { readAssessmentMaterials } from './teachingFiles'
 import { spread, teachingWindows, type TeachingText, type TeachingWindow } from './teachingWindows'
 
 /** One way to generate a topic's courseware: the topic form, "Generate drafts" and Pulse all use this module. */
-export const DEFAULT_QUESTIONS = 50, MIN_QUESTIONS = 3, MAX_QUESTIONS = 200
+export const DEFAULT_QUESTIONS = 50, MIN_QUESTIONS = ASSESSMENT_QUESTIONS.min, MAX_QUESTIONS = ASSESSMENT_QUESTIONS.max
 const BATCH = 10
 
 export type Topic = ReturnType<typeof weekTopics>[number]

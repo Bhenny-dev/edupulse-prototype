@@ -1,7 +1,8 @@
 import { z } from 'zod'
+import { ASSESSMENT_QUESTIONS } from '../src/lib/assessmentLimits.js'
 import { MAX_CHAT_SOURCES } from '../src/lib/chatSources.js'
 
-export { MAX_CHAT_SOURCES }
+export { ASSESSMENT_QUESTIONS, MAX_CHAT_SOURCES }
 /** Courseware draft/correction attempts per part (transport compact retry is handled inside the writer). */
 export const COURSEWARE_MAX_ATTEMPTS = 4
 export const tasks = ['auto','answer', 'summarize', 'compare', 'draft', 'references', 'general'] as const

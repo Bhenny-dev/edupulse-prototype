@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ApiError, type Identity } from '../contracts.js'
+import { ApiError, ASSESSMENT_QUESTIONS, type Identity } from '../contracts.js'
 import { userDb } from '../database.js'
 import { supportAction } from './support.js'
 
@@ -111,13 +111,13 @@ export const academicCommand = z.discriminatedUnion('operation', [
   z.object({ operation: z.literal('open'), publication: identifier, version: identifier, adminTest: z.boolean().optional() }),
   z.object({operation:z.literal('reading-progress'),publication:identifier,version:identifier,adminTest:z.boolean().optional(),percent:z.number().int().min(1).max(100)}),
   z.object({operation:z.literal('read-section'),publication:identifier,version:identifier,adminTest:z.boolean().optional(),section:z.number().int().min(0).max(999)}),
-  z.object({ operation: z.literal('submit'), publication: identifier, version: identifier, adminTest: z.boolean().optional(), responses: z.array(z.number().int().min(0).max(3)).min(3).max(5) }),
+  z.object({ operation: z.literal('submit'), publication: identifier, version: identifier, adminTest: z.boolean().optional(), responses: z.array(z.number().int().min(0).max(3)).min(ASSESSMENT_QUESTIONS.min).max(ASSESSMENT_QUESTIONS.max) }),
   z.object({ operation: z.literal('import'), kind: z.enum(['courses','loads','rosters']), rows: z.array(z.record(z.string().max(80),z.string().max(500))).min(1).max(1000), filename: z.string().min(1).max(255) }),
   z.object({ operation: z.literal('read'), ids: z.array(z.string().uuid()).max(1000) }),
   z.object({ operation: z.literal('remind'), publication: identifier }),
   z.object({ operation: z.literal('start'), publication: identifier, version: identifier, adminTest: z.boolean().optional(), retake: z.boolean().optional() }),
-  z.object({ operation: z.literal('respond'), publication: identifier, version: identifier, adminTest: z.boolean().optional(), session: z.string().uuid(), responses: z.array(z.union([z.number().int().min(0).max(3),z.string().trim().min(1).max(4000)])).min(3).max(5) }),
-  z.object({ operation: z.literal('grade'), attempt: z.string().uuid(), points: z.array(z.number().int().min(0).max(1)).min(3).max(5), reason: z.string().trim().min(1).max(2000) }),
+  z.object({ operation: z.literal('respond'), publication: identifier, version: identifier, adminTest: z.boolean().optional(), session: z.string().uuid(), responses: z.array(z.union([z.number().int().min(0).max(3),z.string().trim().min(1).max(4000)])).min(ASSESSMENT_QUESTIONS.min).max(ASSESSMENT_QUESTIONS.max) }),
+  z.object({ operation: z.literal('grade'), attempt: z.string().uuid(), points: z.array(z.number().int().min(0).max(1)).min(ASSESSMENT_QUESTIONS.min).max(ASSESSMENT_QUESTIONS.max), reason: z.string().trim().min(1).max(2000) }),
   z.object({ operation: z.literal('appeal'), attempt: z.string().uuid(), reason: z.string().trim().min(1).max(2000) }),
   z.object({ operation: z.literal('feedback'), attempt: z.string().uuid(), adminTest: z.boolean().optional() }),
   z.object({ operation: z.literal('instructor-assessment-key'), publication: identifier, version: identifier }),
@@ -125,6 +125,8 @@ export const academicCommand = z.discriminatedUnion('operation', [
   z.object({operation:z.literal('class-list'),assignment:field(200).min(1),block:field(40).min(1),revision:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),mode:z.enum(['append','replace']),filename:field(255).optional(),students:z.array(z.object({StudentID:field(80).optional(),Email:field(254).optional()}).refine(row=>Boolean(row.StudentID||row.Email),'A registered student number or email is required.')).min(1).max(35)}),
   z.object({ operation: z.literal('dean'), command: deanCommand }),
 ])
+/** The largest request, in bytes. Written answers of a whole assessment need far more room than other commands. */
+export const academicRequestLimit = (operation: string) => operation === 'respond' ? 600_000 : ['announcement', 'student-records', 'grade'].includes(operation) ? 32_000 : 5000
 const managementViews = ['home', 'schedule', 'delivery', 'people', 'rosters', 'performance'] as const
 type ManagementView = typeof managementViews[number]
 export const managementViewFrom = (value: string | null): ManagementView => managementViews.find(view => view === value) || 'home'

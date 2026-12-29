@@ -4,6 +4,7 @@ import TeachingAttachments from './TeachingAttachments'
 import DraftSourceNote from './DraftSourceNote'
 import SourcePassageInspector from './SourcePassageInspector'
 import {ASSESSMENT_FORMATS,writtenFormat,assessmentLabel} from '../../data/assessmentFormats'
+import { ASSESSMENT_QUESTIONS } from '../../lib/assessmentLimits'
 import { useState } from 'react'
 import { ArrowLeft, Plus, Trash2, Check, Save, RotateCcw } from 'lucide-react'
 import { useToast } from '../../context/ToastContext'
@@ -13,12 +14,12 @@ import AutoTextarea from '../ui/AutoTextarea'
 import { useContentEditorTool } from '../../agents/useContentEditorTool'
 
 /* ─── Assessment Editor / Viewer ───
- * Assessment with 3-5 objective or instructor-marked questions.
+ * Assessment with 3 to 200 objective or instructor-marked questions.
  * Instructors see editable fields; students see a clean take view.
  */
 
 /** Matches the publishing bound (3 to 200 questions, migration 20261127120000; R-I7 asks for 50 or more generated items). */
-const MAX_QUESTIONS = 200
+const MAX_QUESTIONS = ASSESSMENT_QUESTIONS.max
 
 export default function AssessmentEditor({ content, onBack, isStudent = false, onSave, topics=[], onAttachFile, onAttachLink, attachBlocked, onSubmissionBinChange }) {
   const { addToast } = useToast()

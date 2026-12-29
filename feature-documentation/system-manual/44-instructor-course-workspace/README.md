@@ -241,7 +241,7 @@ Select **Answer key** for the published version's correct choices and any saved 
 
 ![Published answer key with correct choices and an identification marking guide](23-delivered-answer-key.png)
 
-Select **Student scores** to see the selected block's latest submitted attempt for this version. **Raw score** and **Percentage** show marked results, including a genuine zero. **Awaiting marking**, **Started** and **No submission** identify students without a final score. Scripted demonstrations are excluded from this roster view. Choose **Review responses** for one student, read the submitted answers, set points and enter a **Review reason**. **Confirm reviewed marks** saves the change and updates the student's score.
+Select **Student scores** to see the selected block's latest submitted attempt for this version. **Raw score** and **Percentage** show marked results, including a genuine zero. **Awaiting marking**, **Started** and **No submission** identify students without a final score. Scripted demonstrations are excluded from this roster view. Choose **Review responses** for one student, read the submitted answers, set the points of every question, up to 200, and enter a **Review reason**. **Confirm reviewed marks** saves the change and updates the student's score.
 
 ![The selected block with a recorded zero, a pending submission and students without a submitted result](24-delivered-assessment-scores.png)
 

@@ -846,3 +846,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No application code changed.
 - Verification: The full browser suite on `ca2505b6` gave 1,053 passed, 15 skipped and 2 failed. This test then failed two of three times alone; its trace shows the drop at 33 and 51 pixels from the top, on the top bar. With the change it passed 12 of 12 times on desktop and phone. The second failure, the practice session in `student-learning.spec.ts`, was a slow reload: it passed three of three times without a change.
 - Affected files: `edupulse-app/tests/browser/retained-sources.spec.ts`, `decisions.md`
+
+### DEC-20261229-014 - One length for every assessment (T28.10)
+
+- Date: 2026-12-29
+- Status: Accepted; goes live with the stage 3 release
+- Scope: Submitting, answering and marking an assessment
+- Decision: An assessment has 3 to 200 questions everywhere. Drafting, the editor and the server read this range from `src/lib/assessmentLimits.ts`. A submission may take up to 600,000 bytes and a marking up to 32,000; every other academic command keeps its limit.
+- Reason: The server accepted at most five answers and five marks, and 5,000 bytes for one answer sheet, while a draft has 50 questions by default. Such an assessment could be delivered but neither submitted nor marked.
+- Egress: None.
+- Compatibility: No migration, because the database had no such limit. Assessments with three to five questions work as before.
+- Verification: The new tests failed first: the server refused 12 answers and 12 marks. Then `assessment-length` (also with the hosted settings), `load-block-sections`, `assessment-answer-review`, `monitoring` and `topic-generation` passed, and the browser files `delivered-assessments`, `assessment-attempts` and `student-learning` gave 34 passed and 0 failed on desktop and phone. Type check and lint passed. No picture changed.
+- Affected files: `edupulse-app/src/lib/assessmentLimits.ts`, `edupulse-app/server/contracts.ts`, `edupulse-app/server/domains/academic.ts`, `edupulse-app/server/http.ts`, `edupulse-app/src/utils/topicGeneration.ts`, `edupulse-app/src/components/courseware/AssessmentEditor.jsx`, `edupulse-app/tests/`, `feature-documentation/`

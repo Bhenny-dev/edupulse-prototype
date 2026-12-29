@@ -1,10 +1,11 @@
 import type { Page } from '@playwright/test'
+import { academicCommand } from '../server/domains/academic'
 import { baselineUI } from './baseline-fixture'
 import { instructorCourseUI } from './instructor-course-fixture'
 
 const written = (responseFormat: string, text: string, explanation: string) => ({ type: 'short_answer', responseFormat, text, explanation, options: [], correctIndex: null })
 
-const check = {
+const shortCheck = {
   id: '1'.repeat(32), title: 'Variables and functions check', questions: [
     { type: 'multiple_choice', text: 'Which name describes a value that stores a total?', options: [{ label: 'A', text: 'total' }, { label: 'B', text: 'x' }, { label: 'C', text: 'thing' }, { label: 'D', text: 'it' }], correctIndex: 0, explanation: 'The name describes what the value represents.' },
     { type: 'true_false', text: 'A variable can only be assigned once.', options: ['True', 'False'], correctIndex: 1, explanation: 'Assignment can update a variable.' },
@@ -20,7 +21,6 @@ const application = {
     written('essay', 'Explain how you would check the result.', 'Accept a comparison with an independent calculation.'),
   ],
 }
-const assessments = [check, application]
 const block = 'BSIT-1A', version = 'a'.repeat(32)
 const sessionId = 'aaaaaaaa-1111-4111-8111-111111111111'
 const roster = [
@@ -30,10 +30,14 @@ const roster = [
   { display_name: 'Drew Tan', student_email: 'drew@example.invalid' },
   { display_name: 'Evie Cruz', student_email: 'evie@example.invalid', block_section: 'BSIT-1B' },
 ]
-const answers = [0, 1, 'Parameter', 'Clear meaning\nEasier maintenance', 'One function can calculate the same total in different parts of the program.']
-const noKey = ({ correctIndex: _correct, explanation: _guide, ...question }: (typeof check.questions)[number]) => question
+const shortAnswers = [0, 1, 'Parameter', 'Clear meaning\nEasier maintenance', 'One function can calculate the same total in different parts of the program.']
+const noKey = ({ correctIndex: _correct, explanation: _guide, ...question }: (typeof shortCheck.questions)[number]) => question
 
-export async function deliveredAssessmentUI(page: Page, role: 'instructor' | 'student') {
+/** The first assessment has five questions; `more` adds true or false questions to it. */
+export async function deliveredAssessmentUI(page: Page, role: 'instructor' | 'student', more = 0) {
+  const extra = Array.from({ length: more }, (_, index) => ({ type: 'true_false', text: `Assignment ${index + 1} replaces the stored value.`, options: ['True', 'False'], correctIndex: 0, explanation: 'An assignment replaces the value.' }))
+  const check = { ...shortCheck, questions: [...shortCheck.questions, ...extra] }, answers = [...shortAnswers, ...extra.map(() => 0)]
+  const assessments = [check, application]
   const instructor = role === 'instructor' ? await instructorCourseUI(page) : undefined
   const fixture = instructor || await baselineUI(page, role)
   const records = fixture.records, course = records.courses[0]!
@@ -53,10 +57,10 @@ export async function deliveredAssessmentUI(page: Page, role: 'instructor' | 'st
   const attempt = (id: string, email: string, score: number, attempt_no: number, grading_status = 'graded') => ({
     id, student_email: email, publication_id: check.id, source_version: version,
     answers, score, max_score: answers.length, attempt_no, grading_status,
-    question_scores: grading_status === 'pending_review' ? [1, 1, 0, 0, 0] : Array.from({ length: 5 }, (_, i) => i < score ? 1 : 0),
+    question_scores: grading_status === 'pending_review' ? [1, 1, 0, 0, 0, ...extra.map(() => 1)] : Array.from({ length: answers.length }, (_, i) => i < score ? 1 : 0),
     submitted_at: '2026-11-26T02:00:0' + attempt_no + 'Z',
   })
-  const bea = attempt('aaaaaaaa-0000-4000-8000-000000000003', roster[1]!.student_email, 2, 1, 'pending_review')
+  const bea = attempt('aaaaaaaa-0000-4000-8000-000000000003', roster[1]!.student_email, 2 + more, 1, 'pending_review')
   if (role === 'instructor') {
     records.enrollments = roster.map(student => ({ course_id: course.id, block_section: block, ...student }))
     records.attempts = [
@@ -76,6 +80,8 @@ export async function deliveredAssessmentUI(page: Page, role: 'instructor' | 'st
     if (route.request().method() !== 'POST') return route.fallback()
     const command = route.request().postDataJSON(), assessment = assessments.find(item => item.id === command.publication)
     commands.push(command)
+    // The page may only send what the server accepts.
+    if (!academicCommand.safeParse(command).success) return route.fulfill({ status: 400, json: { error: { code: 'INVALID_INPUT', message: 'The server refuses this request.' } } })
     if (command.operation === 'instructor-assessment-key' && role === 'instructor' && assessment && command.version === version) {
       if (failKey) return route.fulfill({ status: 503, json: { error: { message: 'The published answer key could not be verified.' } } })
       return route.fulfill({ json: { questions: assessment.questions.map(q => ({ correctIndex: q.correctIndex, explanation: q.explanation })) } })
@@ -91,7 +97,7 @@ export async function deliveredAssessmentUI(page: Page, role: 'instructor' | 'st
       return route.fulfill({ json: session })
     }
     if (command.operation === 'respond' && role === 'student' && assessment) {
-      const saved = { ...bea, id: assessment.id === check.id ? bea.id : 'aaaaaaaa-0000-4000-8000-000000000006', publication_id: assessment.id, student_email: 'ui.fixture@example.invalid', score: assessment.id === check.id ? 2 : 0, answers: command.responses, max_score: assessment.questions.length }
+      const saved = { ...bea, id: assessment.id === check.id ? bea.id : 'aaaaaaaa-0000-4000-8000-000000000006', publication_id: assessment.id, student_email: 'ui.fixture@example.invalid', score: assessment.id === check.id ? 2 + more : 0, answers: command.responses, max_score: assessment.questions.length }
       records.attempts = [...records.attempts, saved]
       return route.fulfill({ json: saved })
     }

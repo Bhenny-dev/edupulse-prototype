@@ -1,4 +1,5 @@
 import {expect,type Page} from '@playwright/test'
+import {academicCommand} from '../server/domains/academic'
 import {monitoringUI,monitoringStore} from './monitoring-fixture'
 import {adminReloadUI} from './admin-reload-fixture'
 export async function studentLearningUI(page:Page,support=false){
@@ -100,17 +101,19 @@ export async function practiceTopicScopeScene(page: Page, capture = async () => 
  expect(generates()).toHaveLength(1)
 }
 
-export async function adminAssessmentDemoScene(page:Page,shot:()=>Promise<unknown>=async()=>{}){
+export async function adminAssessmentDemoScene(page:Page,shot:()=>Promise<unknown>=async()=>{},more=0){
  const fixture=await studentLearningUI(page,true),records=fixture.store.records
  records.attempts=[];records.sessions=[]
  const publication=records.publications.find((item:any)=>item.type==='assessment')!
  const questions=(publication.content as any).questions
  questions[2]={...questions[2],type:'short_answer',responseFormat:'matching',text:'Match terms to their roles.\n\n1. Criterion\n2. Observation\n3. Limitation\n\nA. A factor that restricts the conclusion\nB. The standard used to evaluate a result\nC. What actually happened during the application',options:[],explanation:'Expected pairs are 1-B, 2-C and 3-A.'}
+ for(let index=0;index<more;index++)questions.push({text:`Statement ${index+1} follows the reading.`,type:'true_false',options:['True','False'],topic:questions[0].topic})
  const studentId='22222222-2222-4222-8222-222222222222',studentEmail='sample1@example.invalid'
  const commands:any[]=[]
  await page.route('**/api/ai?action=academic',async route=>{
   if(route.request().method()==='GET')return route.fulfill({json:records})
   const command=route.request().postDataJSON();commands.push(command)
+  if(!academicCommand.safeParse(command).success)return route.fulfill({status:400,json:{error:{code:'INVALID_INPUT',message:'The server refuses this request.'}}})
   if(command.operation==='start'){
    const session={id:'88888888-1111-4111-8111-111111111111',publication_id:publication.id,source_version:String(publication.source_version),attempt_no:1,started_at:new Date().toISOString()}
    records.sessions!.push({...session,student_id:studentId,student_email:studentEmail})
@@ -141,6 +144,7 @@ export async function adminAssessmentDemoScene(page:Page,shot:()=>Promise<unknow
   await dialog.getByRole('button',{name:new RegExp(`^Question ${question}:`)}).click()
   await dialog.getByRole('button',{name:new RegExp(`^Answer ${answer}:`)}).click()
  }
+ for(let index=0;index<more;index++)await dialog.getByLabel(`Question ${index+4}: True`,{exact:true}).check()
  await dialog.getByRole('button',{name:'Confirm and submit responses',exact:true}).click()
  await expect(dialog.locator('.academic-result')).toContainText('Score pending review')
  const review=dialog.getByRole('group',{name:'Answer review for attempt 1',exact:true})
@@ -149,7 +153,7 @@ export async function adminAssessmentDemoScene(page:Page,shot:()=>Promise<unknow
  await expect(review.getByRole('listitem').nth(2)).toContainText('Your answer: 1-B 2-C 3-A')
  await expect(review.getByRole('listitem').nth(2)).toContainText('Expected answer and instructor marking guide: Expected pairs are 1-B, 2-C and 3-A.')
  expect(commands.filter(command=>['start','respond','feedback'].includes(command.operation)).every(command=>command.adminTest===true)).toBe(true)
- expect(commands.find(command=>command.operation==='respond').responses).toEqual([0,1,'1-B\n2-C\n3-A'])
+ expect(commands.find(command=>command.operation==='respond').responses).toEqual([0,1,'1-B\n2-C\n3-A',...Array(more).fill(0)])
  expect(records.attempts).toHaveLength(1)
  await dialog.locator('.page-modal-body').evaluate((element:any)=>{element.scrollTop=0})
  await shot()

@@ -100,7 +100,7 @@ The routine **Records up to date** indicator and page-header **Export authorized
 
 ## Enter assessment responses
 
-Select **Start assessment** to enable the answer controls. **Multiple choice** and **True or false** offer one selection per question. **Identification** uses a single-line answer. **Enumeration** takes one entry per line. **Essay** and **Follow-along / Step-by-step documentation guide or criteria** provide space for a written response.
+Select **Start assessment** to enable the answer controls. **Multiple choice** and **True or false** offer one selection per question. **Identification** uses a single-line answer. **Enumeration** takes one entry per line. **Essay** and **Follow-along / Step-by-step documentation guide or criteria** provide space for a written response. An assessment has 3 to 200 questions on one continuous page. A written answer can have up to 4,000 characters, and all answers are sent together when you confirm.
 
 For **Matching type**, select a numbered item under **Questions**, then a lettered item under **Answers**. A line joins their nodes. To change a match, select the question again and choose a different answer. Select the same pair again to remove its line. Use touch, a mouse, or Tab and Enter or Space. Link each question before submitting. Some older prompts use a response box where you enter one labelled pair per line.
 

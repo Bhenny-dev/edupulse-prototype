@@ -27,7 +27,7 @@ import { researchCourse, searchWeb } from './external/web.js'
 import { agentRunRow, failedRunRow, recordAgentRun } from './agentRuns.js'
 import { AGENT_ORDER, agentReport } from '../src/lib/rag/registry.js'
 import { canGenerateCourseware } from '../src/lib/access.js'
-import { academicCommand, executeAcademic, classCoursesFrom, managementViewFrom, readAcademic, readInstructorRecords, readManagementProjection } from './domains/academic.js'
+import { academicCommand, academicRequestLimit, executeAcademic, classCoursesFrom, managementViewFrom, readAcademic, readInstructorRecords, readManagementProjection } from './domains/academic.js'
 import { readStudents } from './domains/students.js'
 import { changeLease } from './requestLimits.js'
 import { providerOAuth, providerOAuthInput } from './domains/providerOAuth.js'
@@ -258,10 +258,9 @@ export async function handleRequest(request: Request): Promise<Response> {
           ? await readAcademic(effective, request.signal)
           : await readManagementProjection(effective, managementViewFrom(managementView), managementTerm, request.signal))
       }
-      // Dean intake batches (accounts, loads, lists) are larger; an announcement (5,000 characters and up to ten
-      // links) gets 32 KB; every other command keeps the 5 KB cap.
+      // Dean intake batches (accounts, loads, lists) are larger and have their own limits.
       const body = await readJson(request, 600_000) as { operation?: unknown }
-      const cap = ['announcement', 'student-records'].includes(String(body?.operation)) ? 32_000 : 5000
+      const cap = academicRequestLimit(String(body?.operation))
       if (!['dean', 'import'].includes(String(body?.operation)) && Buffer.byteLength(JSON.stringify(body)) > cap) throw new ApiError(413, 'BODY_TOO_LARGE', `The request exceeds ${cap / 1000} KB. Use a smaller document.`)
       return json(await executeAcademic(effective, academicCommand.parse(body)))
     }
