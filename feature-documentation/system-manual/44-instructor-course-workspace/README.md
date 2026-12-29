@@ -266,7 +266,7 @@ Delivered or hidden content keeps its published questions and teaching text prot
 Use **Change with AI** to correct or reword what the AI wrote, or what you wrote yourself. It stands in the actions menu of a material or assessment, beside it in **Drafting**, and in its reader.
 
 1. Choose the change: **Correct**, **Harder**, **Easier**, **Simpler words**, **Explanation only**, **Remove**, or **Tell the AI what to change** in your own words. Sections have no **Harder**, **Easier** or **Explanation only**.
-2. Tick the questions or sections. One change takes up to 12 questions or 6 sections.
+2. Tick the questions or sections. One change takes up to 12 questions or 6 sections. The line at the bottom says about how many AI requests it needs; **Remove** needs none.
 3. Choose **Prepare preview**. **Stop** ends the request, and your choices stay.
 4. Compare **Before** and **After**. Press **Source passage** below each to see where it comes from. A changed question always has a passage from the teaching material it covers. A section without one is named, so you can check it yourself.
 5. Choose **Save change**. The item is a draft again and needs checking. The text it had stays under **Earlier versions**. **Try again** asks for another answer, and **Discard** keeps the item as it is.
@@ -278,6 +278,23 @@ Use **Change with AI** to correct or reword what the AI wrote, or what you wrote
 ![The choices on a phone](69-change-with-ai-phone.png)
 
 ![Before and after on a phone](71-change-before-and-after-phone.png)
+
+Two more choices write new text instead of changing single items:
+
+- **Add** writes 1 to 50 new questions after the saved ones, or 1 to 3 new sections at the end or after a section you choose. New questions never repeat the saved ones. An assessment holds up to 200 questions.
+- **Write it all again** replaces the whole text. An assessment is written from the teaching materials it covers, a lesson from the references of the syllabus. Compare the two with **Before** and **After**, then choose **Replace with this version**. Title, files, dates and limits stay.
+
+Both take optional instructions, such as *Use an example from a small store*, and name the number of AI requests first.
+
+![Five questions to add, with an instruction](72-add-questions.png)
+
+![A lesson written again, with the saved text one click away](73-write-it-all-again.png)
+
+![A lesson written again on a phone](74-write-it-all-again-phone.png)
+
+If no matching reference is found for a lesson, the dialog offers **Generate from what is available**.
+
+Keep in mind:
 
 - A delivered item will be unavailable to students until you check and deliver it again. The dialog says so above **Save change**.
 - After a change to a teaching material, the dialog names the assessments that were written from it. Check their questions.

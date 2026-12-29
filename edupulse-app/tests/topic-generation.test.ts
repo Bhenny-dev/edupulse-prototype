@@ -258,3 +258,26 @@ test('a draft is never added over content that arrived meanwhile or a topic that
   assert.throws(() => appendDraft({ ...data, content: {} }, { ...draft, topic: { ...topic, ilos: 'Changed.' } }), /The outline changed/)
   assert.ok(appendDraft({ ...data, content: {} }, draft).content.new)
 })
+
+test('added questions avoid the saved ones, continue their numbers and stop at two hundred', async () => {
+  const course = syllabus(), topic = weekTopics(course.courseOutline[0])[0]!, asked: any[] = []
+  const written = (count: number) => Array.from({ length: count }, (_, index) => ({ ...fresh(), id: `q${index + 1}` }))
+  const add = (existing: any[], target: number, answer?: () => any[]) => generateTopicAssessment({ syllabus: course, week: 1, topic, materials: [], existing, target, signal, read, pause: async () => {},
+    generate: (async (_syllabus: any, _week: number, _signal: AbortSignal, _request: string, options: any) => { asked.push(options); return { items: [reply(answer?.() || Array.from({ length: options.questionCount }, fresh))] } }) as any })
+  const saved = written(4), repeated = saved[1]!
+  const more = await add(saved.filter(question => question.id !== 'q2'), 5)
+  assert.deepEqual(more.questions.map((question: any) => question.id), ['q5', 'q6', 'q7', 'q8', 'q9'])
+  assert.deepEqual(asked[0].avoidQuestions, saved.filter(question => question.id !== 'q2').map(question => question.text))
+  assert.doesNotMatch(more.ai.warning, /No question was drawn from/)
+  // A writer needs at least three questions for a request; only the wanted one is kept.
+  const progress: any[] = []; asked.length = 0
+  const one = await generateTopicAssessment({ syllabus: course, week: 1, topic, materials: [], existing: saved, target: 1, signal, read, pause: async () => {}, onProgress: (value: any) => progress.push([value.accepted, value.target]),
+    generate: (async (_syllabus: any, _week: number, _signal: AbortSignal, _request: string, options: any) => { asked.push(options); return { items: [reply([{ ...repeated }, fresh(), fresh()])] } }) as any })
+  assert.equal(asked[0].questionCount, 3); assert.deepEqual(one.questions.map((question: any) => question.id), ['q5']); assert.notEqual(one.questions[0].text, repeated.text)
+  assert.deepEqual(progress.at(-1), [1, 1])
+  asked.length = 0
+  assert.equal((await add(written(198), 50)).questions.length, 2)
+  assert.ok(asked.every(options => options.avoidQuestions.length <= 200))
+  await assert.rejects(add(written(200), 1), { message: 'An assessment can have at most 200 questions. Nothing changed.' })
+  await assert.rejects(add(saved, 5, () => [{ ...repeated }]), { code: 'INCOMPLETE_COURSEWARE' })
+})

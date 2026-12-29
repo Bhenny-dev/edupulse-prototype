@@ -8011,11 +8011,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/68-change-with-ai.png",
-      "sha256": "952c483e5e7aa68394bae21935d88354c70f1e75fb4ca2beb37f062594539862",
+      "sha256": "dc2a8c6098fc9f2b889333ec00db06a4704320e20197e072d42e392e3ec83833",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T22:05:59Z",
-      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
-      "method": "Opened the two desktop pictures on one page and read them: the choices with Harder selected and question 2 ticked, then question 2 before and after with its answer key, explanation and source buttons. This is not a human approval."
+      "reviewedAt": "2026-12-29T22:17:45Z",
+      "captureRun": "2026-12-29T22-16-50-237Z-cd7445bd",
+      "method": "Opened the desktop pictures on one page and read them: the choices with Add and Write it all again and the number of AI requests, the form for five new questions, and the rewritten lesson with Before and After. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/70-change-before-and-after.png",
@@ -8027,19 +8027,43 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/69-change-with-ai-phone.png",
-      "sha256": "4a0c6dd09d45610d10888fe671aa0132c9f7327ac9b81ca96e91cbacbabcd4a1",
+      "sha256": "172b0f707319101a534d7cf4266bfdd558e6e1225a498093beef6e3c85b8e923",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T22:05:59Z",
-      "captureRun": "2026-12-29T22-00-05-857Z-de969b2c",
-      "method": "Opened the two phone pictures on one page and read them: the choices in three rows with the questions below, and question 2 before the change with the start of the changed one. This is not a human approval."
+      "reviewedAt": "2026-12-29T22:17:45Z",
+      "captureRun": "2026-12-29T22-17-10-590Z-f73b16f6",
+      "method": "Opened the phone pictures on one page and read them: the choices in four rows with the number of AI requests, one question before the change, and the rewritten lesson with Before, After and Replace with this version. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/71-change-before-and-after-phone.png",
-      "sha256": "2db037845f672b840e6cd34f183fdc20ac8834100691fee11ea56325c7dd9144",
+      "sha256": "5987a5d9b90d0c50503cdd67082b88cc234d7c03da6c908706e0baa9b97751d4",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T22:05:59Z",
-      "captureRun": "2026-12-29T22-00-05-857Z-de969b2c",
-      "method": "Opened the two phone pictures on one page and read them: the choices in three rows with the questions below, and question 2 before the change with the start of the changed one. This is not a human approval."
+      "reviewedAt": "2026-12-29T22:17:45Z",
+      "captureRun": "2026-12-29T22-17-10-590Z-f73b16f6",
+      "method": "Opened the phone pictures on one page and read them: the choices in four rows with the number of AI requests, one question before the change, and the rewritten lesson with Before, After and Replace with this version. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/72-add-questions.png",
+      "sha256": "ccc6ca1f087a4e5279990e80d12f408ef91ce9dae9b5e83552cf1bb196e73de5",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:17:45Z",
+      "captureRun": "2026-12-29T22-16-50-237Z-cd7445bd",
+      "method": "Opened the desktop pictures on one page and read them: the choices with Add and Write it all again and the number of AI requests, the form for five new questions, and the rewritten lesson with Before and After. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/73-write-it-all-again.png",
+      "sha256": "3c077b7557859bf5eab148a4e0d774760cf23842cdae5b0bf36734d17e528f35",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:17:45Z",
+      "captureRun": "2026-12-29T22-16-50-237Z-cd7445bd",
+      "method": "Opened the desktop pictures on one page and read them: the choices with Add and Write it all again and the number of AI requests, the form for five new questions, and the rewritten lesson with Before and After. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/74-write-it-all-again-phone.png",
+      "sha256": "9843fb20faacb41c5e9b46316ab1a06c86c5329159e4f29377683519c99f560b",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:17:45Z",
+      "captureRun": "2026-12-29T22-17-10-590Z-f73b16f6",
+      "method": "Opened the phone pictures on one page and read them: the choices in four rows with the number of AI requests, one question before the change, and the rewritten lesson with Before, After and Replace with this version. This is not a human approval."
     }
   ]
 }

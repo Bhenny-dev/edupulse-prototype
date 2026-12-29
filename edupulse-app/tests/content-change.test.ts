@@ -6,7 +6,7 @@ import { deliverableWeeks } from './content-change-fixture.js'
 
 // The browser's sign-in client reads build settings that do not exist here; no test below signs in.
 const browserOnly = registerHooks({ load: (url, context, next) => /\/supabaseClient\.js(?:\?|$)/.test(url) ? { format: 'module', source: 'export const supabase = null', shortCircuit: true } : next(url, context) })
-const { applyChange, assessmentsOf, changedContent, changeList, changeNote, CHANGES, positionNames, prepareChange } = await import(new URL('../src/utils/contentChange.js', import.meta.url).href)
+const { applyChange, assessmentsOf, changedContent, changeList, changeNote, changeRequests, CHANGES, positionNames, prepareAgain, prepareChange } = await import(new URL('../src/utils/contentChange.js', import.meta.url).href)
 browserOnly.deregister()
 
 const { workspace, syllabus, entry, QUOTE, REFERENCE, finished } = deliverableWeeks
@@ -98,5 +98,43 @@ test('an uploaded file has nothing to change here, and a changed material names 
   assert.deepEqual([assessmentsOf(value, entry(value, 'lesson')), assessmentsOf(value, entry(value, 'quiz'))], [['Loops quiz'], []])
   assert.deepEqual([positionNames('questions', [2]), positionNames('questions', [6, 2, 3]), positionNames('sections', [0, 1])], ['question 3', 'questions 3, 4 and 7', 'sections 1 and 2'])
   assert.deepEqual([changeNote('harder', 'questions', [2]), changeNote('remove', 'questions', [1, 2]), changeNote('custom', 'sections', [0])], ['Before “Harder” on question 3', 'Before removing questions 2 and 3', 'Before your change to section 1'])
-  assert.deepEqual(CHANGES.filter((change: Any) => change.only !== 'questions').map((change: Any) => change.label), ['Correct', 'Simpler words', 'Remove', 'Tell the AI what to change'])
+  assert.deepEqual(CHANGES.filter((change: Any) => change.only !== 'questions').map((change: Any) => change.label), ['Correct', 'Simpler words', 'Remove', 'Add', 'Write it all again', 'Tell the AI what to change'])
+})
+
+test('new questions are written from the covered lesson and go after the saved ones', async () => {
+  const value = workspace(), item = entry(value, 'quiz'), asked: Any[] = []
+  const written = { text: 'What does a while loop check first?', type: 'multiple_choice', options: [], correctIndex: 0, id: 'q5' }, passage = { key: passageKey(written), title: 'Loops', location: 'While', quote: QUOTE, before: '', after: '' }
+  const result = await prepareChange({ item, syllabus, content: value.content, change: { command: 'add', targets: [], count: 2 }, message: '', signal,
+    writeAssessment: async (input: Any) => { asked.push(input); return { title: 'Other title', questions: [written], ai: { passages: [passage], warning: 'Generated 1 of 2 questions.' } } } } as never)
+  assert.deepEqual([asked[0]!.target, asked[0]!.format, asked[0]!.existing.length, asked[0]!.topic.id, asked[0]!.materials.map((material: Any) => material.id)], [2, 'multiple_choice', 4, 't1', ['lesson']])
+  assert.deepEqual([result.items.length, result.changed, result.notes], [5, [{ before: null, after: 4 }], ['Generated 1 of 2 questions.']])
+  const next = applyChange(value, { entry: item, result, note: 'Before adding 1 question', now }).content.quiz
+  assert.deepEqual([next.content.title, next.content.totalPoints, itemPassage(next.content.questions[4], next.content)!.quote], ['Loops quiz', 5, QUOTE])
+})
+
+test('an item written again keeps its name, place, files, coverage, dates and limits, and the old text as a version', async () => {
+  const value = workspace(), quiz = entry(value, 'quiz'), asked: Any[] = []
+  value.content.lesson.content.attachments = [{ id: 'f1', name: 'handout.pdf' }]; value.content.lesson.position = 1024
+  const lesson = entry(value, 'lesson')
+  const questions = [1, 2, 3, 4].map(n => ({ id: `q${n}`, text: `New question ${n}?`, type: 'true_false', options: ['True', 'False'], correctIndex: 0 }))
+  const writers = { writeAssessment: async (input: Any) => { asked.push(input); return { title: 'Generated', questions, totalPoints: 4, coverage: { materialIds: ['other'] }, ai: { requestId: 'r9', passages: [] } } },
+    writeMaterial: async (input: Any) => { asked.push(input); return { title: 'Generated', sections: [{ heading: 'New', body: 'New text.' }], ai: { requestId: 'r8', passages: [] } } } }
+  const again = (item: Any, more: Any = {}) => prepareAgain({ item, syllabus, content: value.content, message: 'Use shop examples.', signal, ...writers, ...more } as never)
+  const written = await again(quiz)
+  assert.deepEqual([asked[0]!.target, asked[0]!.existing, asked[0]!.instruction, asked[0]!.format], [4, undefined, 'Use shop examples.', 'multiple_choice'])
+  assert.equal((await again(quiz, { count: 20 }), asked[1]!.target), 20)
+  const next = applyChange(value, { entry: quiz, result: written, note: 'Before writing it all again', now }).content.quiz
+  assert.deepEqual([next.title, next.content.title, next.content.courseTopicId, next.content.coverage, next.content.assessmentPolicy, next.releaseAt, next.status], ['Loops quiz', 'Loops quiz', 't1', quiz.content.coverage, quiz.content.assessmentPolicy, value.content.quiz.releaseAt, 'draft'])
+  assert.deepEqual([next.content.questions, next.versions[0].content.questions.length, next.content.ai.requestId], [questions, 4, 'r9'])
+  const material = applyChange(value, { entry: lesson, result: await again(lesson, { limited: true }), note: 'Before writing it all again', now }).content.lesson
+  assert.equal(asked[2]!.allowLimited, true)
+  assert.deepEqual([material.content.title, material.content.sections[0].heading, material.content.attachments, material.position], ['Loops', 'New', [{ id: 'f1', name: 'handout.pdf' }], 1024])
+  const moved = structuredClone(syllabus) as Any; moved.courseOutline[0].sections = [{ id: 't7', title: 'Other', contents: [] }, { id: 't8', title: 'More', contents: [] }]
+  await assert.rejects(prepareAgain({ item: quiz, syllabus: moved, content: value.content, message: '', signal, ...writers } as never), { message: 'The topic of this item is no longer in the outline. Nothing changed.' })
+})
+
+test('the number of AI requests is known before anything starts', () => {
+  const value = workspace(), count = (id: string, item: string, more?: number) => changeRequests(id as never, { item: entry(value, item) as never, syllabus: syllabus as never, count: more })
+  assert.deepEqual([count('harder', 'quiz'), count('remove', 'quiz'), count('add', 'quiz', 1), count('add', 'quiz', 25), count('add', 'lesson', 3), count('again', 'quiz', 50), count('again', 'lesson')], [1, 0, 1, 3, 1, 5, 2])
+  assert.deepEqual([changeNote('add', 'questions', [], 5), changeNote('add', 'sections', [], 1), changeNote('again', 'questions', [])], ['Before adding 5 questions', 'Before adding 1 section', 'Before writing it all again'])
 })

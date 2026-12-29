@@ -1014,3 +1014,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. Uploaded files show why they cannot be changed here.
 - Verification: `content-change` failed first because the module did not exist. Then it, `item-versions` and `finished-weeks` passed, and so did `instructor-courses`, `stream-courseware` and `finished-weeks` in the browser on desktop and phone. Capture runs `2026-12-29T21-58-44-120Z-08ea7c7c` and `2026-12-29T22-00-05-857Z-de969b2c` passed; 4 pictures were added, and the pictures of the item menus and readers that show the new button were replaced. Answers were synthetic.
 - Affected files: `edupulse-app/src/components/courseware/`, `edupulse-app/src/utils/contentChange.ts`, `edupulse-app/src/components/ai/useAIStatus.js`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20261230-012 - Add to an item, or write all of it again (T28.23)
+
+- Date: 2026-12-30
+- Status: Accepted; goes live with the stage 4 release
+- Scope: The "Add" and "Write it all again" choices of Change with AI
+- Decision: Added questions come from the assessment writer, which avoids the saved ones, continues their ids and stops at 200. For one or two questions it asks for three and keeps the number wanted. Added sections go at the end or after a chosen section. A whole rewrite uses the same writers as Generate drafts for the item's topic, with an optional instruction. An assessment keeps its number of questions unless the instructor changes it. The item keeps its id, title, place, topic links, files, coverage, dates and limits. The preview shows the whole new text and the saved one, and "Replace with this version" saves with the rules of DEC-20261230-011.
+- Reason: Instructors also ask for more questions or a new version, and creating a second item would lose dates, coverage and order.
+- Egress: The same as Generate drafts for one topic, after "Prepare preview".
+- Compatibility: No migration.
+- Verification: The new tests in `topic-generation` and `content-change` failed first and then passed, and so did `instructor-courses` and `generate-drafts` in the browser on desktop and phone. Capture runs `2026-12-29T22-16-50-237Z-cd7445bd` and `2026-12-29T22-17-10-590Z-f73b16f6` passed; 3 pictures were added and 3 replaced. Answers were synthetic.
+- Affected files: `edupulse-app/src/utils/topicGeneration.ts`, `edupulse-app/src/utils/contentChange.ts`, `edupulse-app/src/components/courseware/`, `edupulse-app/tests/`, `feature-documentation/`

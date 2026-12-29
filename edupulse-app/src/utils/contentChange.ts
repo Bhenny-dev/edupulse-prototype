@@ -1,13 +1,15 @@
+import { ASSESSMENT_FORMATS } from '../data/assessmentFormats'
 import { requestOperator } from '../lib/operatorClient'
 import { itemPassage, passageKey, type DraftPassage } from '../lib/rag/draftPassages'
 import { collectSyllabusReferences } from '../lib/rag/syllabusReferences'
 import { teachingExcerpt } from '../lib/rag/teachingExcerpt'
 import { assertOpenWeeks, type FinishedWeeks } from './finishedWeeks'
 import { coversMaterial, isTeachingMaterial, weekTopics } from './instructorCourses'
-import { withVersion } from './itemVersions'
+import { keepSettings, withVersion } from './itemVersions'
 import { jsonValue } from './jsonValue'
 import type { OutlineWeek } from './outlineSections'
 import { readAssessmentMaterials } from './teachingFiles'
+import { generateTopicAssessment, generateTopicMaterial, MIN_QUESTIONS } from './topicGeneration'
 import type { Entry, Item, Workspace } from './classItems'
 
 /** What an instructor can ask for on chosen questions or sections. The class page and the chat use the same requests. */
@@ -18,6 +20,8 @@ export const CHANGES = [
   { id: 'simpler', label: 'Simpler words', message: 'Use simpler words and shorter sentences.' },
   { id: 'explanation', label: 'Explanation only', message: 'Rewrite the explanation so it is clearer.', only: 'questions', part: 'explanation' },
   { id: 'remove', label: 'Remove', message: '' },
+  { id: 'add', label: 'Add', message: '' },
+  { id: 'again', label: 'Write it all again', message: '' },
   { id: 'custom', label: 'Tell the AI what to change', message: '' },
 ] as const
 export type ChangeId = typeof CHANGES[number]['id']
@@ -26,9 +30,13 @@ export type ItemList = 'questions' | 'sections'
 export type Change = { command: 'rewrite' | 'add' | 'remove'; targets: number[]; insertAt?: number; count?: number; part?: 'explanation' }
 type Written = Record<string, any>
 /** The whole next list, and which position held each changed item before and holds it after. `null` is a removed or a new item. */
-export type ChangeResult = { list: ItemList; items: Written[]; changed: { before: number | null; after: number | null }[]; passages: DraftPassage[]; notes: string[] }
+export type ChangeResult = { list: ItemList; items: Written[]; changed: { before: number | null; after: number | null }[]; passages: DraftPassage[]; notes: string[]
+  /** Set when the whole item was written again: its complete next content. */
+  whole?: Item['content'] }
 
 export const CHANGE_LIMIT = { questions: 12, sections: 6 } as const
+/** How many new questions or sections one request of the instructor can add, and the number offered first. */
+export const ADD_LIMIT = { questions: 50, sections: 3 } as const, ADD_USUAL = { questions: 5, sections: 1 } as const
 const KEEP = { questions: 3, sections: 1 } as const
 export const CONTENT_CHANGED = 'This content changed. Reopen the current copy before editing.'
 
@@ -45,7 +53,9 @@ export function positionNames(list: ItemList, targets: number[]) {
   return numbers.length === 1 ? `${noun} ${numbers[0]}` : `${noun}s ${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}`
 }
 /** The reason shown beside the earlier version that a saved change keeps. */
-export function changeNote(id: ChangeId, list: ItemList, targets: number[]) {
+export function changeNote(id: ChangeId, list: ItemList, targets: number[], added = 0) {
+  if (id === 'again') return 'Before writing it all again'
+  if (id === 'add') return `Before adding ${added} ${list.slice(0, added === 1 ? -1 : undefined)}`
   const where = positionNames(list, targets)
   return id === 'remove' ? `Before removing ${where}` : id === 'custom' ? `Before your change to ${where}` : `Before “${CHANGES.find(change => change.id === id)!.label}” on ${where}`
 }
@@ -61,12 +71,32 @@ function coveredMaterials(content: Workspace['content'], entry: Entry) {
   return covered.length ? covered : items.filter(item => item.week === entry.week && item.status !== 'hidden' && item.content.courseTopicId === entry.content.courseTopicId)
 }
 
+/** The topic an item was written for. A week with one topic needs no recorded one. */
+function topicOf(syllabus: { courseOutline: OutlineWeek[] }, item: Entry) {
+  const row = syllabus.courseOutline.find(entry => entry.week === item.week), topics = row ? weekTopics(row) : []
+  return topics.find(topic => topic.id === item.content.courseTopicId) || (topics.length === 1 ? topics[0] : undefined)
+}
+/** The one format all questions share, so new ones match them. A mixed assessment follows the syllabus. */
+function sharedFormat(questions: Written[]) {
+  const formats = new Set(questions.map(question => question.responseFormat || (question.type === 'short_answer' ? 'essay' : question.type) || 'multiple_choice')), [format] = formats
+  return formats.size === 1 && ASSESSMENT_FORMATS.some(known => known.id === format) ? String(format) : ''
+}
+/** About how many AI requests a choice takes; a repeated request adds to it. */
+export function changeRequests(id: ChangeId, { item, syllabus, count = 0 }: { item: Entry; syllabus: { courseOutline: OutlineWeek[] }; count?: number }) {
+  const questions = changeList(item.content) === 'questions'
+  if (id === 'remove') return 0
+  if (questions && (id === 'add' || id === 'again')) return Math.ceil(Math.max(MIN_QUESTIONS, count) / 10)
+  return id === 'again' ? Math.max(1, topicOf(syllabus, item)?.contents.length || 1) : 1
+}
+const TOPIC_GONE = 'The topic of this item is no longer in the outline. Nothing changed.'
+
 type Prepare = {
   item: Entry; syllabus: Record<string, any> & { courseOutline: OutlineWeek[] }; content: Workspace['content']; change: Change; message: string; signal: AbortSignal
-  read?: typeof readAssessmentMaterials; request?: typeof requestOperator
+  read?: typeof readAssessmentMaterials; request?: typeof requestOperator; writeAssessment?: typeof generateTopicAssessment
+  onStatus?: (status: string) => void; onProgress?: (progress: { accepted: number; target: number; duplicates: number }) => void
 }
 /** Prepares a change to the chosen items and returns it for review. Nothing is saved here. */
-export async function prepareChange({ item, syllabus, content, change, message, signal, read = readAssessmentMaterials, request = requestOperator }: Prepare): Promise<ChangeResult> {
+export async function prepareChange({ item, syllabus, content, change, message, signal, read = readAssessmentMaterials, request = requestOperator, writeAssessment = generateTopicAssessment, onStatus, onProgress }: Prepare): Promise<ChangeResult> {
   const list = changeList(item.content)
   if (!list) throw new Error(NOTHING_WRITTEN)
   const written: Written[] = item.content[list], targets = [...new Set(change.targets)].sort((a, b) => a - b)
@@ -74,6 +104,14 @@ export async function prepareChange({ item, syllabus, content, change, message, 
   if (change.command === 'remove') {
     if (written.length - targets.length < KEEP[list]) throw new Error(list === 'questions' ? 'An assessment needs at least 3 questions. Nothing changed.' : 'A teaching material needs at least 1 section. Nothing changed.')
     return { list, items: written.filter((_, position) => !targets.includes(position)), changed: targets.map(before => ({ before, after: null })), passages: [], notes: [] }
+  }
+  if (change.command === 'add' && list === 'questions') {
+    // New questions come from the writer that made the assessment, so they are checked, quoted and never repeat a saved one.
+    const topic = topicOf(syllabus, item)
+    if (!topic) throw new Error(TOPIC_GONE)
+    const draft = await writeAssessment({ syllabus: syllabus as never, week: item.week, topic, materials: coveredMaterials(content, item) as never, existing: written as never, format: sharedFormat(written), target: change.count ?? ADD_USUAL.questions, instruction: message, signal, onStatus, onProgress })
+    signal.throwIfAborted()
+    return { list, items: [...written, ...draft.questions], changed: draft.questions.map((_: unknown, offset: number) => ({ before: null, after: written.length + offset })), passages: (draft.ai?.passages || []) as DraftPassage[], notes: draft.ai?.warning ? [draft.ai.warning] : [] }
   }
   const notes: string[] = []
   let grounding: Record<string, unknown> | undefined
@@ -109,8 +147,22 @@ export async function prepareChange({ item, syllabus, content, change, message, 
   return { list, items, changed: targets.map(position => ({ before: position, after: position })), passages, notes: [...notes, ...said] }
 }
 
+/** Writes a whole item again for its topic and returns it for review. Its name, place, files, coverage, dates and limits stay. */
+export async function prepareAgain({ item, syllabus, content, message, count, limited = false, signal, onStatus, onProgress, writeMaterial = generateTopicMaterial, writeAssessment = generateTopicAssessment }: Omit<Prepare, 'change' | 'read' | 'request'> & { count?: number; limited?: boolean; writeMaterial?: typeof generateTopicMaterial }): Promise<ChangeResult> {
+  const list = changeList(item.content), topic = topicOf(syllabus, item)
+  if (!list) throw new Error(NOTHING_WRITTEN)
+  if (!topic) throw new Error(TOPIC_GONE)
+  const common = { syllabus: syllabus as never, week: item.week, topic, instruction: message, signal, onStatus }
+  const draft: Item['content'] = list === 'sections' ? await writeMaterial({ ...common, allowLimited: limited })
+    : await writeAssessment({ ...common, materials: coveredMaterials(content, item) as never, format: sharedFormat(item.content.questions), target: count ?? item.content.questions.length, onProgress })
+  signal.throwIfAborted()
+  const whole = keepSettings(item.content, { ...draft, title: item.content.title || item.title })
+  return { list, items: whole[list], changed: [], passages: whole.ai?.passages || [], notes: whole.ai?.warning ? [whole.ai.warning] : [], whole }
+}
+
 /** The content an item will have once a change is saved. The review and the save show and keep the same passages. */
 export function changedContent(content: Item['content'], result: ChangeResult): Item['content'] {
+  if (result.whole) return result.whole
   const keys = new Set(result.items.map(item => passageKey(item))), known = new Set<string>()
   const passages = [...result.passages, ...(content.ai?.passages || [])].filter((passage: DraftPassage) => keys.has(passage.key) && !known.has(passage.key) && known.add(passage.key))
   // The answer-key check names questions by their old text and number, so it no longer applies.

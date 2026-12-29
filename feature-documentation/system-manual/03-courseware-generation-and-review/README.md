@@ -73,7 +73,7 @@ Student document and presentation views format emphasis without showing instruct
 ![Teaching item actions on a phone](16-mobile-item-actions.png)
 ## Correct or reword a draft
 
-**Change with AI** changes only the questions or sections you choose and shows them before and after, with their sources, before anything is saved. Follow [Change an item with AI](../44-instructor-course-workspace/README.md#change-an-item-with-ai).
+**Change with AI** changes only the questions or sections you choose and shows them before and after, with their sources, before anything is saved. **Add** writes more questions or sections, and **Write it all again** replaces the whole text of an item. Follow [Change an item with AI](../44-instructor-course-workspace/README.md#change-an-item-with-ai).
 
 ## Revise through Pulse
 

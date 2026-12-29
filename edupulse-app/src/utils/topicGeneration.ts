@@ -91,10 +91,10 @@ export async function generateTopicMaterial({ syllabus, week, topic, instruction
 /**
  * Collects the requested number of different questions. Every piece of the covered materials gets its share of the
  * batches; a piece that gives nothing new is dropped, an answer that was cut off is asked for in smaller batches,
- * and whatever already passed is kept when a later request fails.
+ * and whatever already passed is kept when a later request fails. Questions in `saved` are never repeated and keep their numbers.
  */
-export async function collectQuestions({ windows, target, ask, signal, onProgress = () => {} }: {
-  windows: TeachingWindow[]; target: number; signal: AbortSignal
+export async function collectQuestions({ windows, target, ask, signal, saved = [], onProgress = () => {} }: {
+  windows: TeachingWindow[]; target: number; signal: AbortSignal; saved?: Question[]
   ask: (window: TeachingWindow, count: number, existing: Question[], batch: number) => Promise<Draft>
   onProgress?: (progress: { accepted: number; target: number; duplicates: number }) => void
 }) {
@@ -109,12 +109,12 @@ export async function collectQuestions({ windows, target, ask, signal, onProgres
       batch++
       onProgress({ accepted: questions.length, target, duplicates })
       try {
-        const created = await ask(piece.window, count, questions, batch), before = questions.length
+        const created = await ask(piece.window, count, [...saved, ...questions], batch), before = questions.length
         first ||= created; failure = null
         passages.push(...created.content.ai?.passages || [])
         for (const question of (created.content.questions || []) as Question[]) {
           if (!question.text?.trim()) continue
-          if (questions.some(existing => sameQuestion(existing, question))) duplicates++
+          if (saved.some(existing => sameQuestion(existing, question)) || questions.some(existing => sameQuestion(existing, question))) duplicates++
           else questions.push(question)
         }
         piece.misses = questions.length === before ? piece.misses + 1 : 0
@@ -128,31 +128,35 @@ export async function collectQuestions({ windows, target, ask, signal, onProgres
       if (piece.misses >= patience) open = open.filter(other => other !== piece)
     }
   }
-  const kept = questions.slice(0, target).map((question, index) => ({ ...question, id: `q${index + 1}` }))
+  const last = saved.reduce((highest, question) => Math.max(highest, Number(/^q(\d+)$/.exec(String(question.id))?.[1]) || 0), saved.length)
+  const kept = questions.slice(0, target).map((question, index) => ({ ...question, id: `q${last + index + 1}` }))
   onProgress({ accepted: kept.length, target, duplicates })
   return { first, failure, duplicates, questions: kept, passages: passages.filter(entry => kept.some(question => passageKey(question) === entry.key)) }
 }
 
-/** An assessment whose questions and answers come from the readable text of the materials it covers. */
-export async function generateTopicAssessment({ syllabus, week, topic, materials, format = '', target = DEFAULT_QUESTIONS, instruction = '', signal, onStatus = () => {}, onProgress, read = readAssessmentMaterials, generate = generateWeekDraft, pause = pauseFor }: Common & {
-  materials: TopicItem[]; format?: string; target?: number; read?: (materials: TopicItem[], signal: AbortSignal) => Promise<{ materials: TeachingText[]; unavailable: string[]; notes: string[] }>
+/** An assessment whose questions and answers come from the readable text of the materials it covers. With `existing`, only questions to add to those. */
+export async function generateTopicAssessment({ syllabus, week, topic, materials, existing: saved = [], format = '', target = DEFAULT_QUESTIONS, instruction = '', signal, onStatus = () => {}, onProgress = () => {}, read = readAssessmentMaterials, generate = generateWeekDraft, pause = pauseFor }: Common & {
+  materials: TopicItem[]; existing?: Question[]; format?: string; target?: number; read?: (materials: TopicItem[], signal: AbortSignal) => Promise<{ materials: TeachingText[]; unavailable: string[]; notes: string[] }>
   onProgress?: (progress: { accepted: number; target: number; duplicates: number }) => void
 }) {
-  const wanted = Math.min(MAX_QUESTIONS, Math.max(MIN_QUESTIONS, Math.round(target) || DEFAULT_QUESTIONS))
+  if (saved.length >= MAX_QUESTIONS) throw new Error(`An assessment can have at most ${MAX_QUESTIONS} questions. Nothing changed.`)
+  const least = saved.length ? 1 : MIN_QUESTIONS, wanted = Math.min(MAX_QUESTIONS - saved.length, Math.max(least, Math.round(target) || DEFAULT_QUESTIONS))
   onStatus('Reading covered teaching materials…')
   const source = await read(materials, signal)
   signal.throwIfAborted()
   if (!source.materials.length) throw Object.assign(new Error('Add readable teaching text or a readable teaching file before generating this assessment.'), { code: 'NO_READABLE_MATERIAL' })
   const scope = topicScope(syllabus, week, topic, format)
   const request = `${instruction.trim() || topicContext(topic, 'assessment')}\nWrite questions whose answers can be supported by the supplied teaching materials.`.slice(0, 3800)
-  const { first, failure, questions, passages } = await collectQuestions({
-    windows: teachingWindows(source.materials, Math.ceil(wanted / BATCH)), target: wanted, signal, onProgress,
+  // One request writes at least three questions, also when only one or two are wanted.
+  const { first, failure, questions: found, passages: quotes } = await collectQuestions({
+    windows: teachingWindows(source.materials, Math.ceil(wanted / BATCH)), target: Math.max(MIN_QUESTIONS, wanted), saved, signal,
+    onProgress: progress => onProgress({ ...progress, accepted: Math.min(progress.accepted, wanted), target: wanted }),
     ask: async (window, count, existing, batch) => {
       const status = `Generating and checking batch ${batch}…`
       onStatus(status)
       const result = await patiently(() => generate(scope, week, signal, `${request}\nWrite ${count} new questions.`, {
         skipTypes: ['material', 'activity'], topicAssessment: true, questionCount: count, generatedTeaching: window.text, teachingLocations: window.locations,
-        avoidQuestions: existing.map(question => question.text.trim().slice(0, 300)),
+        avoidQuestions: existing.map(question => question.text.trim().slice(0, 300)).filter(Boolean).slice(-MAX_QUESTIONS),
       }), signal, seconds => onStatus(`Waiting ${seconds} seconds for the provider…`), pause)
       signal.throwIfAborted()
       const created = (result.items as Draft[]).find(item => item.type === 'assessment')
@@ -160,9 +164,10 @@ export async function generateTopicAssessment({ syllabus, week, topic, materials
       return created
     },
   })
-  if (!first || questions.length < MIN_QUESTIONS) throw failure || Object.assign(new Error('The requested draft was not completed. Existing content was preserved.'), { code: 'INCOMPLETE_COURSEWARE' })
+  const questions = found.slice(0, wanted), passages = quotes.filter(entry => questions.some(question => passageKey(question) === entry.key))
+  if (!first || questions.length < least) throw failure || Object.assign(new Error('The requested draft was not completed. Existing content was preserved.'), { code: 'INCOMPLETE_COURSEWARE' })
   const short = questions.length < wanted ? `Generated ${questions.length} of ${wanted} questions${failure ? ` before an error: ${failure.message}` : ' before the model began repeating questions'}. Review these, then add more if needed.` : ''
-  const quoted = new Set(passages.map(entry => entry.title)), silent = quoted.size && questions.length >= source.materials.length ? source.materials.filter(item => !quoted.has(item.title.slice(0, 500))) : []
+  const quoted = new Set(passages.map(entry => entry.title)), silent = !saved.length && quoted.size && questions.length >= source.materials.length ? source.materials.filter(item => !quoted.has(item.title.slice(0, 500))) : []
   const warning = [first.content.ai?.warning,
     source.unavailable.length ? `Some teaching attachments could not be read: ${source.unavailable.join(', ')}. Check that the draft can be answered from the readable materials.` : '',
     ...source.notes, silent.length ? `No question was drawn from: ${silent.map(item => item.title).join(', ')}.` : '', short].filter(Boolean).join(' ')

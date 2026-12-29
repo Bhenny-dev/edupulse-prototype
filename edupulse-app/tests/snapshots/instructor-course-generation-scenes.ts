@@ -158,3 +158,24 @@ export async function changeWithAIScene(page: Page, mobile: boolean) {
   await expect(dialog.getByRole('group', { name: 'Question 2 after the change' })).toContainText('total now holds both values')
   await capture(dialog, mobile ? '71-change-before-and-after-phone' : '70-change-before-and-after')
 }
+
+/** Questions added to a quiz, then the lesson of week 2 written again and compared as a whole. */
+export async function addAndRewriteScene(page: Page, mobile: boolean) {
+  const fixture = await sourcedQuiz(page), dialog = page.getByRole('dialog', { name: 'Change with AI', exact: true })
+  if (!mobile) {
+    await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting&change=quiz`)
+    await dialog.getByRole('radio', { name: 'Add' }).check({ timeout: 20_000 })
+    await dialog.getByRole('textbox', { name: 'Instructions (optional)' }).fill('Use an example from a small store.')
+    await capture(dialog, '72-add-questions')
+  }
+  const workspace = fixture.getWorkspace() as any
+  workspace.content.functions = { syllabusId: fixture.syllabus.id, week: 2, type: 'material', status: 'draft', position: 1024, content: { title: 'Functions lesson', courseItemId: 'functions', sections: [{ heading: 'Functions', body: 'A function is a named block of code. A parameter receives a value.' }] } }
+  fixture.setWorkspace(workspace)
+  await routeTopicDrafts(page)
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting&change=functions`)
+  await page.reload()
+  await dialog.getByRole('radio', { name: 'Write it all again' }).check({ timeout: 20_000 })
+  await dialog.getByRole('button', { name: 'Prepare preview', exact: true }).click()
+  await expect(dialog.getByRole('group', { name: 'Version shown' })).toBeVisible({ timeout: 30_000 })
+  await capture(dialog, mobile ? '74-write-it-all-again-phone' : '73-write-it-all-again')
+}

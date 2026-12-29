@@ -119,6 +119,9 @@ export async function routeTopicAssessmentBatches(page: Page, beforeBatch = asyn
 
 const lesson = Array.from({ length: 12 }, (_, n) => `Functions and parameters keep a task in one place; call ${n + 1} passes a value to the parameter, runs the body and returns the result.`).join(' ')
 export const draftQuote = 'Functions and parameters keep a task in one place'
+/** What the controlled model writes: week 1 is about variables, every other week about functions. */
+const variables = Array.from({ length: 12 }, (_, n) => `Variables and named values keep a result for later steps; step ${n + 1} assigns a value to a name, reads it again and prints the result.`).join(' ')
+const written = (week: number) => week === 1 ? { title: 'Variables and named values', quote: 'Variables and named values keep a result for later steps', text: variables } : { title: 'Functions and parameters', quote: draftQuote, text: lesson }
 
 /** Answers each part with the real pipeline checks behind a controlled model. */
 export async function routeTopicDrafts(page: Page, before: (request: any, count: number) => Promise<{ status: number; code: string; message: string } | void> = async () => {}) {
@@ -129,12 +132,13 @@ export async function routeTopicDrafts(page: Page, before: (request: any, count:
     const refusal = await before(request, count)
     if (refusal) return route.fulfill({ status: refusal.status, json: { error: { code: refusal.code, message: refusal.message } } })
     const { draftCoursewareStep } = await import('../src/lib/rag/courseware')
-    const evidence = [{ id: 'reference-1', documentId: null, title: 'Programming source', text: lesson, page: null, section: 'Functions', flagged: false, origin: 'reference', method: 'keyword', relevance: null, rrf: 1, query: '' }] as any
+    const { title, quote, text } = written(request.week)
+    const evidence = [{ id: 'reference-1', documentId: null, title: 'Programming source', text, page: null, section: 'Functions', flagged: false, origin: 'reference', method: 'keyword', relevance: null, rrf: 1, query: '' }] as any
     const result = await draftCoursewareStep(request, AbortSignal.timeout(20_000), {
       provider: 'controlled drafting fixture', search: async () => ({ evidence }), sourceEvidence: async () => ({ evidence }),
       generate: async () => JSON.stringify(request.questionCount
         ? { assessment: { title: 'Functions check', questions: Array.from({ length: request.questionCount }, (_, index) => ({ sourceQuote: draftQuote, text: `Request ${count} item ${index + 1}: a function keeps a task in one place for its callers.`, type: 'true_false', topic: 'Functions and parameters', options: ['True', 'False'], correctIndex: 0, explanation: 'A function keeps a task in one place.' })) } }
-        : { material: { title: 'Functions and parameters', sections: [{ sourceQuote: draftQuote, heading: 'Functions and parameters', body: lesson }, { heading: 'Practice', body: lesson }] } }),
+        : { material: { title, sections: [{ sourceQuote: quote, heading: title, body: text }, { heading: 'Practice', body: text }] } }),
     })
     await route.fulfill({ json: result })
   })

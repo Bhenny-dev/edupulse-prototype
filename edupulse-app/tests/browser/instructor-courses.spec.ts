@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from '../snapshots/fixtures'
-import { holdTopicRequest, instructorCourseUI, openTopicAssessmentGeneration, routeContentChanges, routeTopicAssessmentBatches, SPEND_LIMIT } from '../instructor-course-fixture'
+import { holdTopicRequest, instructorCourseUI, openTopicAssessmentGeneration, routeContentChanges, routeTopicAssessmentBatches, routeTopicDrafts, SPEND_LIMIT } from '../instructor-course-fixture'
 import { teachingSetsUI } from '../teaching-sets-fixture'
 
 test.setTimeout(60_000)
@@ -753,4 +753,58 @@ test('a refused or stopped change keeps the chosen questions and the words, and 
   expect(requests[2].message).toBe('Use an example from a small store.')
   expect(saved().versions).toBeUndefined()
   expect(fixture.commands.filter(row => row.action === 'workspace')).toEqual([])
+})
+
+test('Change with AI adds questions after the saved ones, written from the covered lesson', async ({ page }) => {
+  const { topic, saved } = await changeableQuiz(page), counts = await routeTopicAssessmentBatches(page), dialog = page.getByRole('dialog', { name: 'Change with AI', exact: true })
+  await topic.locator('.instructor-sequence-item').filter({ hasText: 'Variable check' }).getByRole('button', { name: 'Change with AI', exact: true }).click()
+  await dialog.getByRole('radio', { name: 'Add', exact: true }).check()
+  const count = dialog.getByRole('spinbutton', { name: 'New questions' }), prepare = dialog.getByRole('button', { name: 'Prepare preview' })
+  await expect(count).toHaveValue('5')
+  await expect(dialog.getByRole('checkbox')).toHaveCount(0)
+  await count.fill('51')
+  await expect(prepare).toBeDisabled()
+  await expect(dialog.getByText('Choose 1 to 50 questions.')).toBeVisible()
+  await count.fill('25')
+  await expect(dialog.getByText(/^About 3 AI requests\./)).toBeVisible()
+  await count.fill('2')
+  await expect(dialog.getByText(/^About 1 AI request\./)).toBeVisible()
+  await prepare.click()
+  await expect(dialog.getByRole('group', { name: 'Question 5 after the change' })).toContainText('Batch 1 item 1')
+  await expect(dialog.getByRole('group', { name: 'Question 6 after the change' })).toContainText('Batch 1 item 2')
+  await expect(dialog.getByRole('group', { name: /before the change$/ })).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Save change' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(saved()).toMatchObject({ status: 'draft', versions: [{ note: 'Before adding 2 questions' }], content: { title: 'Variable check', totalPoints: 6 } })
+  expect(saved().content.questions.map((question: any) => question.id)).toEqual(['q1', 'q2', 'q3', 'q4', 'q5', 'q6'])
+  expect(saved().content.ai.passages).toHaveLength(2)
+  // One request writes at least three questions; only the wanted two are kept.
+  expect(counts).toEqual([3])
+})
+
+test('a delivered material is written again as a whole, compared, and saved under its own title', async ({ page }) => {
+  const fixture = await instructorCourseUI(page), lesson = () => (fixture.getWorkspace() as any).content.lesson, old = structuredClone(lesson())
+  const requests = await routeTopicDrafts(page, async request => request.allowLimitedSources ? undefined : { status: 422, code: 'SOURCE_NOT_READY', message: 'No matching retained reference passage was available for this section.' })
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting&change=lesson`)
+  const dialog = page.getByRole('dialog', { name: 'Change with AI', exact: true })
+  await dialog.getByRole('radio', { name: 'Write it all again' }).check({ timeout: 20_000 })
+  await expect(dialog.getByRole('spinbutton')).toHaveCount(0)
+  await dialog.getByRole('textbox', { name: 'Instructions (optional)' }).fill('Use an example from a small store.')
+  await dialog.getByRole('button', { name: 'Prepare preview' }).click()
+  await expect(dialog.getByRole('alert')).toContainText('No matching retained reference passage')
+  await expect(dialog.getByRole('textbox', { name: 'Instructions (optional)' })).toHaveValue('Use an example from a small store.')
+  await dialog.getByRole('button', { name: 'Generate from what is available' }).click()
+  const versions = dialog.getByRole('group', { name: 'Version shown' })
+  await expect(versions.getByRole('button', { name: 'After' })).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 })
+  await expect(dialog.getByRole('heading', { name: 'Variables and named values' }).first()).toBeVisible()
+  await versions.getByRole('button', { name: 'Before' }).click()
+  await expect(dialog.getByText(old.content.sections[0].body).first()).toBeVisible()
+  await expect(dialog.getByRole('heading', { name: 'Variables and named values' })).toHaveCount(0)
+  await expect(dialog.getByText('Variables lesson will be unavailable to students while you revise and check it.')).toBeVisible()
+  expect(fixture.commands.filter(row => row.action === 'workspace')).toEqual([])
+  await dialog.getByRole('button', { name: 'Replace with this version' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(lesson()).toMatchObject({ status: 'draft', week: old.week, position: old.position, content: { title: old.content.title, courseItemId: 'lesson', courseTopicId: 'variables' }, versions: [{ note: 'Before writing it all again', content: { sections: old.content.sections } }] })
+  expect(lesson().content.sections[0].heading).toBe('Variables and named values')
+  expect(JSON.stringify(requests.at(-1))).toContain('Use an example from a small store.')
 })
