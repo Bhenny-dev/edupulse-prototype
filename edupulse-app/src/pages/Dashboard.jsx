@@ -3,6 +3,9 @@ import { useAuth } from '../context/AuthContext'
 import { useAcademicRecords } from '../context/AcademicContext'
 import useAcademicTerm from '../components/academic/useAcademicTerm'
 import LoadTermFilter from '../components/academic/LoadTermFilter'
+import OtherTermNotice from '../components/academic/OtherTermNotice'
+import { useWorkspace } from '../context/WorkspaceContext'
+import { instructorCourses } from '../utils/instructorCourses'
 import {recordsForLoadTerm} from '../utils/loadTerms'
 import AcademicSyncStatus from '../components/academic/AcademicSyncStatus'
 import SystemAdminDashboard from './SystemAdminDashboard'
@@ -304,7 +307,7 @@ function StudentDashboard({ model, actions, status }) {
 // Missing records stay empty; they never fall back to the preview samples.
 function AccountDashboard() {
   const { user } = useAuth()
-  const records = useAcademicRecords()
+  const records = useAcademicRecords(), { syllabi } = useWorkspace()
   const role = user?.role
   // A Dean or Program Coordinator preview persona reads the sample Dean records, like its other pages.
   const preview = !user?.authenticated
@@ -321,6 +324,7 @@ function AccountDashboard() {
   const status = <>
     {error && <div role="alert" className="connected-pulse-warning">{error}</div>}
     {loading && !loaded && <section className="academic-loading" aria-label="Loading academic records"><p role="status" className="text-sm text-muted mb-16">Loading authorized academic records…</p><div aria-hidden="true"><div className="kpi-grid mb-24">{Array.from({ length: 4 }, (_, index) => <SkeletonKPI key={index} />)}</div><SkeletonTable rows={4} cols={4} /></div></section>}
+    {loaded && !error && role === 'instructor' && <OtherTermNotice data={allData} count={termData => instructorCourses(termData, user.id, syllabi).reduce((total, course) => total + (course.blocks.length || 1), 0)} />}
     {loaded && !error && role === 'student' && !data.courses.length && <div className="empty-state mb-24" role="status"><h2>No authorized academic records yet</h2><p>Instructors register confirmed class lists, activate an approved syllabus, review courseware and publish it. Students need a matching account email in the registered class list. Saved workspaces synchronize automatically.</p></div>}
   </>
   if (role === 'dean' || role === 'associate_dean') return <StaffDashboard data={data} loaded={loaded} actions={actions} status={status} term={term} />

@@ -7864,6 +7864,30 @@
       "reviewedAt": "2026-12-29T12:03:57Z",
       "captureRun": "2026-12-29T10-32-16-308Z-7fd3e55f",
       "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/60-other-semester.png",
+      "sha256": "6b2198f9b3b9be52219175f4af9d7b2f666946c93550160714146fcc4d3dd8a5",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:47:07Z",
+      "captureRun": "2026-12-29T15-45-42-710Z-0c4dbeaf",
+      "method": "Agent review on a localhost contact sheet of these new pictures: checked the line about the other semester, its button, the layout and that no other content is hidden. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/36-other-semester.png",
+      "sha256": "1e0618237f21e85376f8bc44a83c2a3a71b80332d6712a5a5e82eda58abd94a0",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:47:07Z",
+      "captureRun": "2026-12-29T15-45-42-710Z-0c4dbeaf",
+      "method": "Agent review on a localhost contact sheet of these new pictures: checked the line about the other semester, its button, the layout and that no other content is hidden. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/37-other-semester-phone.png",
+      "sha256": "c297534c824e1a388109c2d01ea6b7d492c23901e0c36b6e814395f90ccce371",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:47:07Z",
+      "captureRun": "2026-12-29T15-45-42-710Z-0c4dbeaf",
+      "method": "Agent review on a localhost contact sheet of these new pictures: checked the line about the other semester, its button, the layout and that no other content is hidden. This is not a human approval."
     }
   ]
 }

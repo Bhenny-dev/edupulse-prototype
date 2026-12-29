@@ -2,6 +2,9 @@
 .academic-portal .card-header { gap: 12px; flex-wrap: wrap; }
 .academic-portal .card-header h2 { font-size: 1.05rem; }
 .academic-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.other-term-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 16px; }
+.other-term-notice svg { flex: none; }
+.other-term-notice span { max-width: calc(100% - 28px); }
 .academic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .academic-grid > * { min-width: 0; }
 .academic-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; }

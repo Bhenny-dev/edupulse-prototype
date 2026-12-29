@@ -2,6 +2,12 @@
 
 **Who:** a verified instructor, including a verified System Admin instructor support view. **Where:** **Home** and **Pulse**.
 
+## Find a class in the other semester
+
+**Home** lists the classes of the chosen **Academic term**. When the other open semester also has classes, Home says how many, for example **You also have 2 classes in 2nd Semester · AY 2026–2027.** Choose **Show them** to switch the term. Each block counts as one class, as on the cards.
+
+![Instructor Home names two classes of the other semester](60-other-semester.png)
+
 ## Class codes and announcements in an Admin support view
 
 Open a loaded class from the cards on **Home**. Its centered course title and description appear in the highlighted course panel, with the selected block and term details underneath. The centered section bar uses a clear active indicator; **Syllabus** appears there when an approved file is available. Home has no floating **To review** or **Upcoming** shortcuts. A saved link to either panel still opens the panel and shows its list. **Stream** shows **Class Code** and **Upcoming** beside the delivered work and announcements on desktop. On a phone, the sidebar follows the feed. The class sections include **Stream**, **Drafting**, **Scores**, **Teaching Material Access**, **Class List**, **Performance** and, when available, **Syllabus**.

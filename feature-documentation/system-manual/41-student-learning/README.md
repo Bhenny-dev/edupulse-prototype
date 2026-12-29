@@ -8,6 +8,12 @@ These screenshots use fictional student records, controlled provider/API respons
 
 **Home** shows **Enrolled courses**, **Delivered materials**, **Delivered assessments** and **Materials opened** for the selected term. Use **Find a class** to search by course, instructor or section. Course cards show the instructor, recorded meeting details when available, and your progress. Open a course to find its announcements and assessments in **Stream**, or use the **Assessments** alert button on Home to find unanswered work.
 
+Home lists the classes of one semester. When the other open semester also has classes, Home says how many, for example **You also have 1 class in 2nd Semester · AY 2026–2027.** Choose **Show it** to switch **Academic term**. Classes you joined by code are counted too.
+
+![Student Home names the class of the other semester](36-other-semester.png)
+
+![The same line on a phone](37-other-semester-phone.png)
+
 ![Weekly topic cards in a selected course](02-delivered-course.png)
 
 Select a course card. In **Stream**, **Upcoming** sits to the left of the announcements and weekly topic feed on desktop, and below the feed on phones. It shows up to four dates, soonest first: scheduled teaching week openings and upcoming deadlines for unfinished assessments available in this class. Dates use Philippine time. Use **Week** and **Show resources** to narrow the feed. Topic cards show your teaching material and assessment progress. Select **Open** to see the delivered content. Assessments appear after the materials they cover have been delivered to your class. An older assessment without linked materials needs a delivered teaching material in the same topic.

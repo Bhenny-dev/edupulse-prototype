@@ -17,6 +17,7 @@ import {courseProgress,isDelivered,pendingReminders,recordsNow} from './studentP
 import { StudentAlertPanel, StudentAlertRail } from './StudentAlertPanels'
 import useAcademicTerm from './useAcademicTerm'
 import LoadTermFilter from './LoadTermFilter'
+import OtherTermNotice from './OtherTermNotice'
 import { deliveryState } from '../../utils/blockDelivery'
 import './student-classroom.css'
 
@@ -73,11 +74,13 @@ export default function StudentHome() {
   const data = recordsForLoadTerm(records.data,term)
   const courses = enrolledCourses(data)
   const supportView = Boolean(user.supportSubject)
-  const block = course => course.block_section || data.enrollments.find(row => row.course_id === course.id)?.block_section
-  const waiting = data.classJoins.filter(join =>
-    (term === 'all' || loadTerm(join.academic_year,join.semester) === term) &&
-    !courses.some(course => course.course_code === join.course_code && block(course) === join.block)
+  const block = course => course.block_section || records.data.enrollments.find(row => row.course_id === course.id)?.block_section
+  // Classes joined by code that the instructor has not opened yet.
+  const waitingIn = (openCourses, inTerm) => data.classJoins.filter(join =>
+    (inTerm === 'all' || loadTerm(join.academic_year,join.semester) === inTerm) &&
+    !openCourses.some(course => course.course_code === join.course_code && block(course) === join.block)
   )
+  const waiting = waitingIn(courses,term)
 
   const terms = searchWords(search).split(' ').filter(Boolean)
   const matches = (course, section) => {
@@ -135,6 +138,7 @@ export default function StudentHome() {
       {records.error || data.classroomError} <button className="btn btn-secondary" onClick={() => records.load(true)}>Retry loading classes</button>
     </div>}
     {notice && <p role="status">{notice}</p>}
+    {records.loaded && !records.error && <OtherTermNotice data={records.data} count={(termData,other) => { const listed = enrolledCourses(termData); return listed.length + waitingIn(listed,other).length }}/>}
     {data.homeBlock && <section className="card mb-24"><div className="card-body">
       <h2>My Block</h2>
       <p>{[

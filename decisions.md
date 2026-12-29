@@ -870,3 +870,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration and no new read. The same dialogs and the same server checks are used. For the Program Coordinator the link opens the Courses tab of Records, because that page starts on File Import.
 - Verification: Seven new checks failed first. Then `dean-records`, `class-lists`, `term-calendar` and `teaching-load` passed on desktop and phone for both roles, also from the catalog page. Capture run `2026-12-29T15-23-27-431Z-d1e006d8` passed; 16 pictures were replaced and looked at.
 - Affected files: `edupulse-app/src/components/academic/DeanCourses.jsx`, `edupulse-app/tests/browser/`, `edupulse-app/tests/snapshots/card-actions.spec.ts`, `feature-documentation/`
+
+### DEC-20261229-016 - Home names the classes of the other semester (T28.12)
+
+- Date: 2026-12-29
+- Status: Accepted; goes live with the stage 3 release
+- Scope: Instructor Home and student Home
+- Decision: When the other open semester (1st or 2nd Semester, AY 2026-2027) also has classes, Home shows one line with their number and a button that switches to it. The line counts classes the way Home lists them: one per block for the instructor, and for the student the enrolled classes plus the ones joined by code that are not open yet.
+- Reason: Home lists one semester. A class loaded for the other one looked missing, although only the term filter hid it.
+- Egress: None.
+- Compatibility: No migration and no new read, because both Homes already hold the records of every semester. The line does not show for "All terms" or when the other semester has no class.
+- Verification: The two new tests failed first, because the line was missing. Then `course-semesters`, `instructor-classroom` and `student-classroom` passed on desktop and phone (one test was skipped by its own condition). Capture run `2026-12-29T15-45-42-710Z-0c4dbeaf` passed with three new pictures.
+- Affected files: `edupulse-app/src/components/academic/OtherTermNotice.jsx`, `edupulse-app/src/components/academic/StudentHome.jsx`, `edupulse-app/src/components/academic/academic.css`, `edupulse-app/src/pages/Dashboard.jsx`, `edupulse-app/tests/`, `feature-documentation/`

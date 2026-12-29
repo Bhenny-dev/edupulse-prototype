@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test'
 import {deanManagementUI} from '../dean-management-fixture'
 import {instructorCourseUI} from '../instructor-course-fixture'
+import {baselineUI} from '../baseline-fixture'
 
 for(const role of ['dean','associate_dean'])test(`${role} uses one semester across pages and hides completed-semester actions`,async({page},info)=>{
  const fixture=await deanManagementUI(page,role)
@@ -46,6 +47,39 @@ for(const role of ['dean','associate_dean'])test(`${role} uses one semester acro
  await expect(page.getByRole('button',{name:'Upload course load',exact:true})).toHaveCount(0)
  await expect(page.getByRole('button',{name:/Course actions for/})).toHaveCount(0)
  expect(fixture.commands).toHaveLength(1)
+})
+
+test('instructor Home names the classes of the other semester and opens that list',async({page})=>{
+ const fixture=await instructorCourseUI(page),id=fixture.records.courses[0]!.instructor_id!
+ for(const block of ['BSIT-3A','BSIT-3B'])fixture.records.institutional!.push({kind:'loads',record_key:`IT 305|${block}|2`,data:{CourseCode:'IT 305',CourseTitle:'Data mining',InstructorID:id,Block:block,Semester:'2nd Semester',AcademicYear:'2026-2027'}})
+ await page.goto('/#/dashboard')
+ const cards=page.locator('.instructor-course-card')
+ await expect(cards.filter({hasText:'IT 102'})).toHaveCount(2)
+ const first=await cards.count(),notice=page.getByRole('status').filter({hasText:'You also have'})
+ await expect(notice).toContainText('You also have 2 classes in 2nd Semester · AY 2026–2027.')
+ await expect(cards.filter({hasText:'IT 305'})).toHaveCount(0)
+ await notice.getByRole('button',{name:'Show them',exact:true}).click()
+ await expect(cards).toHaveCount(2)
+ await expect(page.getByLabel('Academic term',{exact:true})).toHaveValue('2026-2027|2nd Semester')
+ await expect(notice).toContainText(`You also have ${first} classes in 1st Semester · AY 2026–2027.`)
+ // The chosen semester stays after a reload, and so does the notice about the other one.
+ await page.reload()
+ await expect(cards).toHaveCount(2)
+ await expect(notice).toContainText('1st Semester · AY 2026–2027.')
+})
+
+test('student Home names the classes of the other semester, joined ones included',async({page})=>{
+ const fixture=await baselineUI(page,'student'),first=fixture.records.courses.length
+ const open={...fixture.records.courses[0]!,id:'next-term-course',course_code:'IT 305',course_title:'Data mining',semester:'2nd Semester',academic_year:'2026-2027'}
+ fixture.records.courses.push(open)
+ await page.goto('/#/dashboard')
+ const list=page.getByRole('region',{name:'Your classes',exact:true}),notice=page.getByRole('status').filter({hasText:'You also have'})
+ await expect(notice).toContainText('You also have 1 class in 2nd Semester · AY 2026–2027.')
+ await expect(list).not.toContainText('IT 305')
+ await notice.getByRole('button',{name:'Show it',exact:true}).click()
+ await expect(list).toContainText('IT 305')
+ await expect(page.getByLabel('Academic term',{exact:true})).toHaveValue('2026-2027|2nd Semester')
+ await expect(notice).toContainText(`You also have ${first} ${first===1?'class':'classes'} in 1st Semester · AY 2026–2027.`)
 })
 
 test('an assigned instructor confirms individual directory students in an existing block before a syllabus is uploaded',async({page},info)=>{
