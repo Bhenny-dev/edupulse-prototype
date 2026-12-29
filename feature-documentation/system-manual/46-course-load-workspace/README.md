@@ -9,18 +9,24 @@ The sample Dean menu shows **Add instructor**, **View syllabus and contents**, l
 ![Dean course-row Actions menu for a sample loaded course](dean-course-actions.png)
 ![Program Coordinator Records course view with import and directory shortcuts](associate_dean-records-course-view.png)
 
-On **Home**, **Course loading** shows **Upload course load (Excel)** above the summary cards, search and loaded-course table. The summary counts confirmed courses, instructor loads, block sections and rostered students. Before the first confirmed import, the table is empty. The reviewed Excel upload can add a course from its printed code and title when the course is not already recorded, then save the course and instructor assignment together. The table shows it after the server confirms the import. For catalog filters and other catalog controls, open **Course**.
+On **Home**, **Course loading** holds every step for a new term:
+
+1. **Upload course load (Excel)** reads the College schedule and saves the loads you confirm.
+2. **Set classes start** sets the first day of classes and the number of weeks. Once set, the button shows the date.
+3. **Upload class lists** places the students in their blocks. It stays off until a course load is confirmed, because class lists go into its blocks.
+
+**All courses** opens the full catalog of the chosen term. The cards above count confirmed courses, instructor loads, block sections and rostered students. Before the first confirmed import, the table is empty and lists the three steps. The reviewed Excel upload can add a course from its printed code and title when the course is not already recorded, then save the course and instructor assignment together. The table shows it after the server confirms the import. For catalog filters and other catalog controls, choose **All courses**.
 
 Switch **Academic term** to load that term's course assignments and linked class lists. The loading state stays visible until the selected term is ready. The same scoped read applies when a System Admin opens a verified Dean or Program Coordinator view.
 
 For a Program Coordinator, opening **Course loading** goes to the shared **Records** workspace. Use the header's **File Import** and **Student directory** links to open the supported import and directory pages.
 
-![Dean Home course loading with Excel upload](dean-home-course-loading.png)
-![Program Coordinator Home course loading with Excel upload](associate_dean-home-course-loading.png)
+![Dean Home with the three loading steps and All courses](dean-home-course-loading.png)
+![Program Coordinator Home with the three loading steps and All courses](associate_dean-home-course-loading.png)
 
 On **Course**, **Add Course** takes **Course code**, **Course title** and **Units**. **Academic term** supplies the semester and academic year. Editing updates title and units. The code stays fixed. The menu offers **Reactivate** and **Remove** after suspension.
 
-In a Course row, choose **Actions → Add instructor** and complete the instructor and schedule fields. To start with the instructor selected, use **Dashboard → Instructor course loads → Assign course**. Existing loads can be edited from either page. The assignment becomes the instructor's course load. Use **Upload class lists** on Course or **Add block section** in the relevant load to manage class membership. The manual load and new block forms accept up to three meeting days, Monday through Saturday.
+In a Course row, choose **Actions → Add instructor** and complete the instructor and schedule fields. To start with the instructor selected, use **Dashboard → Instructor course loads → Assign course**. Existing loads can be edited from either page. The assignment becomes the instructor's course load. Use **Upload class lists** on Home or Course, or **Add block section** in the relevant load to manage class membership. The manual load and new block forms accept up to three meeting days, Monday through Saturday.
 
 Pulse answers course-loading help with the current **Course** controls and a direct link in the active management view. [Course-loading help in Pulse](../24-system-first-search/README.md#course-loading-help).
 **Academic term** supplies the semester and academic year automatically. No course year level or default-semester input is required. Year levels come from the registered students in instructor-confirmed class lists. Edit can rename the title or change units; the code stays fixed. Course cards retain their three-dot Edit/Suspend menu and offer Reactivate/Remove after suspension. Removal preserves the identity, original teaching files, assignments and learner history.

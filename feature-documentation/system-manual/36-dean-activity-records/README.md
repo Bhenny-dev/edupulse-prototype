@@ -8,8 +8,8 @@ From **Role coverage**, find **Dean** or **Program Coordinator**, choose **Open 
 
 | Screen | Desktop | Phone |
 | --- | --- | --- |
-| Admin in a Dean view | ![Admin Dean instructor loads](admin-dean-dashboard.png) | ![Admin Dean instructor loads on a phone](mobile-admin-dean-dashboard.png) |
-| Admin in a Program Coordinator view | ![Admin Program Coordinator instructor loads](admin-coordinator-dashboard.png) | ![Admin Program Coordinator instructor loads on a phone](mobile-admin-coordinator-dashboard.png) |
+| Admin in a Dean view | ![Dean Home opened by the System Admin](admin-dean-dashboard.png) | ![Dean Home opened by the System Admin, on a phone](mobile-admin-dean-dashboard.png) |
+| Admin in a Program Coordinator view | ![Program Coordinator Home opened by the System Admin](admin-coordinator-dashboard.png) | ![Program Coordinator Home opened by the System Admin, on a phone](mobile-admin-coordinator-dashboard.png) |
 
 ## Assign and review courses from Dashboard
 
@@ -22,8 +22,8 @@ The list and detail use the same release and block-window rules. The list groups
 
 | Screen | Desktop | Phone |
 | --- | --- | --- |
-| Dean Dashboard | ![Dean instructor course loads](01-dashboard.png) | ![Dean instructor course loads on a phone](mobile-01-dashboard.png) |
-| Program Coordinator Dashboard | ![Program Coordinator instructor course loads](coordinator-dashboard.png) | ![Program Coordinator instructor course loads on a phone](mobile-coordinator-dashboard.png) |
+| Dean Dashboard | ![Dean Home with the loading steps and the loaded course](01-dashboard.png) | ![Dean Home on a phone](mobile-01-dashboard.png) |
+| Program Coordinator Dashboard | ![Program Coordinator Home with the loading steps and the loaded course](coordinator-dashboard.png) | ![Program Coordinator Home on a phone](mobile-coordinator-dashboard.png) |
 | Program Coordinator instructor course loads | ![Program Coordinator course-load workspace](coordinator-course-delivery.png) | ![Program Coordinator course-load workspace on a phone](mobile-coordinator-course-delivery.png) |
 | Program Coordinator Records shortcuts | ![Program Coordinator Records links to file import and the student directory](coordinator-records-tools.png) | ![Program Coordinator Records shortcuts on a phone](mobile-coordinator-records-tools.png) |
 | Assign a course to the selected instructor | ![Course assignment](assign-course.png) | ![Course assignment on a phone](mobile-assign-course.png) |

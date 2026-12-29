@@ -12,11 +12,12 @@ const classList = (section: string, meetings: [string, string, string][], studen
 })
 const upload = (page: Page) => page.locator('label.dean-upload', { hasText: 'Upload class lists' }).locator('input[type=file]')
 
-test('the Dean uploads the registrar class lists and each one lands on its teaching-load block', async ({ page }, info) => {
-  const fixture = await deanManagementUI(page)
+// Home has every loading step, for the Dean and the Program Coordinator. All courses keeps the same tools.
+for (const [role, start] of [['dean', 'dashboard'], ['associate_dean', 'dashboard'], ['dean', 'records']] as const) test(`${role} uploads the registrar class lists from ${start === 'dashboard' ? 'Home' : 'All courses'} and each one lands on its teaching-load block`, async ({ page }, info) => {
+  const fixture = await deanManagementUI(page, role)
   fixture.records.institutional!.push({ kind: 'loads', record_key: 'course:IT 202:teacher-b', data: { CourseCode: 'IT 202', CourseTitle: 'Network foundations', InstructorID: 'teacher-b', InstructorName: 'Morgan Sample Instructor', Block: '', LoadType: 'course', AcademicYear: '2026-2027', Semester: '1st Semester',
     SourceRows: [{ subject_code: 'IT 202 A', days: 'TTH', time: '7:30 - 10:00', room: 'A310', units: 3 }, { subject_code: 'IT 202 B', days: 'MW', time: '1:00 - 2:30', room: 'A311', units: 3 }] as unknown as string } })
-  await page.goto('/#/records')
+  await page.goto(`/#/${start}`)
   await upload(page).setInputFiles([
     classList('7', [['Tue', '07:30 am', 'A310'], ['Thu', '07:30 am', 'A310']], [['EXAMPLE, CASEY', 'F', 'SYN-002'], ['EXAMPLE, RILEY', 'M', 'SYN-001'], ['NEWCOMER, PAT', 'M', 'SYN-404'], ['LEAVER, DREW', 'F', 'SYN-009', 'Dropped']]),
     classList('8', [['Mon', '01:00 pm', 'A311'], ['Wed', '01:00 pm', 'A311']], [['EXAMPLE, TAYLOR', 'M', 'SYN-003']]),

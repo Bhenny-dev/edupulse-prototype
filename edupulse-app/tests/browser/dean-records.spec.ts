@@ -23,7 +23,24 @@ test('Dean Home shows course loading and exposes the five staff pages',async({pa
  await expect(page.getByRole('region',{name:'Loaded courses and instructor loads',exact:true})).toContainText('No course loads have been confirmed for 1st Semester · AY 2026-2027.')
  await expect(page.getByRole('region',{name:'Loaded courses and instructor loads',exact:true}).getByRole('row')).toHaveCount(0)
  await expect(page.locator('label.dean-upload',{hasText:'Upload course load'}).locator('input[type=file]')).toHaveCount(1)
- await expect(page.locator('label.dean-upload',{hasText:'Upload class lists'})).toHaveCount(0)
+})
+
+for(const role of ['dean','associate_dean'])test(`${role} Home starts every loading step, in order, before the first load`,async({page})=>{
+ const {deanManagementUI}=await import('../dean-management-fixture'),fixture=await deanManagementUI(page,role)
+ fixture.records.institutional=fixture.records.institutional!.filter(record=>record.kind!=='loads')
+ await page.goto('/#/dashboard')
+ const panel=page.locator('section.card').filter({has:page.getByRole('heading',{name:'Course loading',exact:true})})
+ await expect(panel.getByRole('button',{name:'Set classes start for 1st Semester 2026-2027',exact:true})).toBeEnabled()
+ await expect(panel.locator('label.dean-upload',{hasText:'Upload course load (Excel)'}).locator('input[type=file]')).toBeEnabled()
+ // Class lists wait for a load, because they go into its blocks.
+ await expect(panel.locator('label.dean-upload',{hasText:'Upload class lists'}).locator('input[type=file]')).toBeDisabled()
+ await expect(panel.getByText('Confirm a course load first. Class lists go into its blocks.',{exact:true})).toBeVisible()
+ await expect(panel.getByRole('region',{name:'Loaded courses and instructor loads',exact:true})).toContainText('To start: 1. Upload the course load. 2. Set when classes start. 3. Upload the class lists.')
+ await panel.getByRole('link',{name:'All courses',exact:true}).click()
+ await expect(page).toHaveURL(/#\/records\?term=2026-2027%7C1st\+Semester&tab=courses$/)
+ // The Program Coordinator's Records page has tabs; the link opens the one with the courses.
+ if(role==='dean')await expect(page.getByRole('region',{name:'Course catalog and instructor loads',exact:true})).toBeVisible()
+ else await expect(page.getByRole('heading',{name:'Course records',exact:true})).toBeVisible()
 })
 
 for(const role of ['dean','associate_dean'])test(`${role} Home lists confirmed course loads and hides unassigned catalog courses`,async({page})=>{
@@ -39,6 +56,8 @@ for(const role of ['dean','associate_dean'])test(`${role} Home lists confirmed c
  for(const code of ['IT 202','IT 301','IT 401'])await expect(table.getByRole('row').filter({hasText:code})).toHaveCount(0)
  await expect(page.getByText(/Not yet loaded/)).toHaveCount(0)
  await expect(page.locator('.kpi-card .glass-icon')).toHaveCount(4)
+ await expect(page.locator('label.dean-upload',{hasText:'Upload class lists'}).locator('input[type=file]')).toBeEnabled()
+ await expect(page.getByText('Confirm a course load first.',{exact:false})).toHaveCount(0)
  expect(requestedTerms.length).toBeGreaterThan(0)
  expect(new Set(requestedTerms)).toEqual(new Set(['2026-2027|1st Semester']))
  await page.getByRole('combobox',{name:'Academic term',exact:true}).selectOption('2026-2027|2nd Semester')

@@ -2,9 +2,9 @@ import { test, expect } from '@playwright/test'
 import { deanManagementUI } from '../dean-management-fixture'
 import { instructorCourseUI } from '../instructor-course-fixture'
 
-test('the Dean records when classes start, which every block schedule counts from', async ({ page }) => {
-  const fixture = await deanManagementUI(page)
-  await page.goto('/#/records')
+for (const [role, start] of [['dean', 'dashboard'], ['associate_dean', 'dashboard'], ['dean', 'records']] as const) test(`${role} records on ${start === 'dashboard' ? 'Home' : 'All courses'} when classes start, which every block schedule counts from`, async ({ page }) => {
+  const fixture = await deanManagementUI(page, role)
+  await page.goto(`/#/${start}`)
   await page.getByRole('button', { name: 'Set classes start for 1st Semester 2026-2027' }).click()
   const dialog = page.getByRole('dialog', { name: 'Classes start' })
   await dialog.getByLabel('Teaching weeks').fill('40')

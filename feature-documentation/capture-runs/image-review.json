@@ -3,35 +3,35 @@
   "images": [
     {
       "path": "feature-documentation/system-manual/46-course-load-workspace/dean-home-course-loading.png",
-      "sha256": "bdf7c6d0a3cb7e8b7416e5b03a72dd37d3cb2318c9a78b8659265f532de389d3",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T03:22:48.000Z",
-      "captureRun": "2026-12-25T03-20-51-955Z-19d78f8b",
-      "method": "Opened with view_image; confirmed the empty loaded-course state, zero summary metrics, upload action, role layout, and matching guide text."
+      "sha256": "90cdc4ecc13c072d4437cd140183fe4b66413eed69a77037bcdb59cc71258d61",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/46-course-load-workspace/associate_dean-home-course-loading.png",
-      "sha256": "bdf7c6d0a3cb7e8b7416e5b03a72dd37d3cb2318c9a78b8659265f532de389d3",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T03:22:48.000Z",
-      "captureRun": "2026-12-25T03-20-51-955Z-19d78f8b",
-      "method": "Opened with view_image; confirmed the empty loaded-course state, zero summary metrics, upload action, role layout, and matching guide text."
+      "sha256": "90cdc4ecc13c072d4437cd140183fe4b66413eed69a77037bcdb59cc71258d61",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-walkthrough/09-restored-role-pages/39-loading-proposals.png",
-      "sha256": "62889dcda19dabfcaf5ccc66650e68db4e0a68d8920aacf4a2df05a598d0e98a",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T03:22:48.000Z",
-      "captureRun": "2026-12-25T03-20-51-955Z-19d78f8b",
-      "method": "Opened with view_image; confirmed the empty loaded-course state, zero summary metrics, upload action, role layout, and matching guide text."
+      "sha256": "a07160f8a2f0b9f3e5929911f737f4a5ae435e7fe75c424cc55f21fc710fe1a3",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-walkthrough/09-restored-role-pages/49-mobile-loading-proposal.png",
-      "sha256": "fca5f942391db6e38bdbec23988079ca5a4afa4e8bd2e19cc8df4fa5e39ddda5",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T03:22:48.000Z",
-      "captureRun": "2026-12-25T03-20-51-955Z-19d78f8b",
-      "method": "Opened with view_image; confirmed the empty loaded-course state, zero summary metrics, upload action, role layout, and matching guide text."
+      "sha256": "612b60118e02dd0f2c1995dbbb09ad8b2f3f310124ee59efd443a72cb4011dcd",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/02-syllabus-lifecycle/03-save-as-drafted-button.png",
@@ -515,11 +515,11 @@
     },
     {
       "path": "feature-documentation/system-walkthrough/09-restored-role-pages/04-associate_dean-dashboard.png",
-      "sha256": "c5bdf1586568550de5acee0796d270afd0fa65bcb38f42057754a290207e2474",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:13:55.065Z",
-      "method": "Opened with view_image as a labeled contact sheet; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "b5e236ce924a89e9debaf2d82deca359b1b6a17af9cf50b03b5748d678fa235c",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-walkthrough/09-restored-role-pages/46-assessment-topic-mapping.png",
@@ -2253,11 +2253,11 @@
     },
     {
       "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/01-dashboard.png",
-      "sha256": "ac1cf810b469982c738834770c308011b3761b31f218d7d85ad5616c03522392",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:11:29.774Z",
-      "method": "Opened with view_image as a labeled contact sheet; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "c54f17592ef3918a0f261694498abebaae6d81d21d17d05bb07826b86afb98f7",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/02-course-loading-loaded-courses.png",
@@ -2309,11 +2309,11 @@
     },
     {
       "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/12-associate-dean-dashboard.png",
-      "sha256": "c5bdf1586568550de5acee0796d270afd0fa65bcb38f42057754a290207e2474",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:12:00.766Z",
-      "method": "Opened with view_image as a labeled contact sheet; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "b5e236ce924a89e9debaf2d82deca359b1b6a17af9cf50b03b5748d678fa235c",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-walkthrough/08-authenticated-records/01-instructor-records.png",
@@ -2355,11 +2355,11 @@
     },
     {
       "path": "feature-documentation/system-walkthrough/09-restored-role-pages/03-dean-dashboard.png",
-      "sha256": "ac1cf810b469982c738834770c308011b3761b31f218d7d85ad5616c03522392",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:13:55.064Z",
-      "method": "Opened with view_image as a labeled contact sheet; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "c54f17592ef3918a0f261694498abebaae6d81d21d17d05bb07826b86afb98f7",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-walkthrough/09-restored-role-pages/18-instructor-delivery.png",
@@ -3470,11 +3470,11 @@
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/01-dashboard.png",
-      "sha256": "ac1cf810b469982c738834770c308011b3761b31f218d7d85ad5616c03522392",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:47:34.522Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "c54f17592ef3918a0f261694498abebaae6d81d21d17d05bb07826b86afb98f7",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/02-course-records.png",
@@ -5015,11 +5015,11 @@
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/coordinator-dashboard.png",
-      "sha256": "c5bdf1586568550de5acee0796d270afd0fa65bcb38f42057754a290207e2474",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-13T11:23:34.8891411Z",
-      "method": "Codex agent opened the exact captured image and checked visible controls, layout, role scope, fixture labels and documentation alignment. This is an agent review, not human approval.",
-      "captureRun": "2026-12-13T11-19-29-815Z-23452507"
+      "sha256": "b5e236ce924a89e9debaf2d82deca359b1b6a17af9cf50b03b5748d678fa235c",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/course-delivery.png",
@@ -5031,19 +5031,19 @@
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-01-dashboard.png",
-      "sha256": "e81f51d15b0a73a74a02b36a4ddcf3aee059667f47212b772d6670722cac6585",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:48:08.160Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "2b2e685eeeb551f2d192d07343473b5157de5f2a7220d89f8197e357546bf75d",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-coordinator-dashboard.png",
-      "sha256": "e81f51d15b0a73a74a02b36a4ddcf3aee059667f47212b772d6670722cac6585",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:50:22.364Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "d8024ad3b915ca4e29e1fe1c1e98cc67c91cde78dea982828b85e3bf086016e5",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-course-delivery.png",
@@ -5149,35 +5149,35 @@
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/admin-dean-dashboard.png",
-      "sha256": "1b19adcd449fb33effe161e8a2201b87f8c1b6e8fa6952494e18ee37b70244c7",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T07:01:10.574Z",
-      "captureRun": "2026-12-27T06-57-45-559Z-c69e2e07",
-      "method": "Opened with view_image and confirmed selected term, assignment counts, sample course and Excel upload. Checked selected account indicators and the desktop and mobile layouts."
+      "sha256": "3f224a89d0eaf3eacfc2b763b18f2d159186d9851d6c1e87003b706d2d0ade26",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/admin-coordinator-dashboard.png",
-      "sha256": "024e4d885c1c8684aca94eeb9b33ae3b11eb3ccee58d760cb5ee9c0357225fd5",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T07:01:10.572Z",
-      "captureRun": "2026-12-27T06-57-45-559Z-c69e2e07",
-      "method": "Opened with view_image and confirmed selected term, assignment counts, sample course and Excel upload. Checked selected account indicators and the desktop and mobile layouts."
+      "sha256": "a562aba2d392db786bb3050584b3bc7a5faedce7a69d824a89620b1d0a87dd55",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-admin-dean-dashboard.png",
-      "sha256": "f6878353779cca77ce7d8092d0a5721bcc9e88cc8c575a56f0b8b3c1c9bae2ae",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T11:45:25.242Z",
-      "captureRun": "2026-12-27T11-43-33-255Z-35ee71f3",
-      "method": "Opened the integrated image with view_image. Checked the visible Pulse controls, confirmed management Home and its term filter, or workspace refresh and account layout as applicable."
+      "sha256": "a17d5fd7119ef1507692d53a484c7a0d766eaa4d7b3bbc85468df25ac73990b4",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-admin-coordinator-dashboard.png",
-      "sha256": "e4424cfe64abbcd30b3e865869fef0c66913566cb485e831bc87ee480264c9ce",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T12:14:06.292Z",
-      "captureRun": "2026-12-27T12-12-33-780Z-6d1aaa6c",
-      "method": "Opened with view_image. Checked the selected term and visible role, readable meeting lanes and course filter, and lower-right mascot without obscuring controls."
+      "sha256": "52dd044e74db104ba5eef31ba1ee75c39544294479d5bbf986c17719e41aeb87",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T15:30:26Z",
+      "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
+      "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/20-student-join-guidance.png",

@@ -2,11 +2,11 @@
 
 Both roles open **Dashboard** to assign courses and monitor instructors in the selected academic term. **Course** manages the catalog, schedules and class lists. **Instructors** manages accounts and qualifications. A Program Coordinator's **Course loading** route opens the shared **Records** workspace, whose header links to **File Import** and **Student directory**. The Dean opens the directory from **Course**. Screenshots use synthetic account records or bundled preview samples. [Step-by-step guide](../../system-manual/36-dean-activity-records/README.md)
 
-## 1. Dean dashboard
+## 1. Dean Home
 
-![Dean instructor course loads](01-dashboard.png)
+![Dean Home with the loading steps and the loaded course](01-dashboard.png)
 
-**Instructor course loads** lists the instructors and their saved assignments. Each assigned course shows its blocks, syllabus status, outline weeks, released items and opened or scheduled block weeks. Use **Assign course** beside an active instructor, **Edit load** beside a course, or **View course** to inspect its syllabus and delivery.
+The four cards count the loaded courses, instructor loads, block sections and listed students of the **Academic term**. **Course loading** holds the steps for a new term: **Upload course load (Excel)**, **Set classes start** and **Upload class lists**. **All courses** opens the full catalog. The table lists each loaded course with its instructor, blocks and students; its **Actions** menu opens the course or changes the load. [Load a term step by step](../../system-manual/46-course-load-workspace/README.md)
 
 ## 2. Course loads
 
@@ -50,11 +50,11 @@ Selecting **Guide this page** in the Pulse options uses the open **Home** page a
 
 When you attach a registrar `.xls`, Pulse offers **Review block matches** for the selected term. Confirm the list in **Class lists** after checking the assigned block. [Pulse official uploads](../../system-manual/09-pulse-actions/README.md#review-an-official-upload)
 
-## 12. Program Coordinator dashboard
+## 12. Program Coordinator Home
 
-![Program Coordinator instructor course loads](12-associate-dean-dashboard.png)
+![Program Coordinator Home with the loading steps and the loaded course](12-associate-dean-dashboard.png)
 
-The Program Coordinator follows the same assignment and course delivery workflow within their authorized records.
+The Program Coordinator has the same loading steps, table and course actions. **All courses** opens the **Courses** tab of **Records**.
 
 The sample load card shows one active syllabus, three released items, and the selected block's opened and scheduled weeks.
 

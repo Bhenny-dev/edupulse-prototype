@@ -858,3 +858,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration, because the database had no such limit. Assessments with three to five questions work as before.
 - Verification: The new tests failed first: the server refused 12 answers and 12 marks. Then `assessment-length` (also with the hosted settings), `load-block-sections`, `assessment-answer-review`, `monitoring` and `topic-generation` passed, and the browser files `delivered-assessments`, `assessment-attempts` and `student-learning` gave 34 passed and 0 failed on desktop and phone. Type check and lint passed. No picture changed.
 - Affected files: `edupulse-app/src/lib/assessmentLimits.ts`, `edupulse-app/server/contracts.ts`, `edupulse-app/server/domains/academic.ts`, `edupulse-app/server/http.ts`, `edupulse-app/src/utils/topicGeneration.ts`, `edupulse-app/src/components/courseware/AssessmentEditor.jsx`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20261229-015 - Every loading step starts on Home (T28.11)
+
+- Date: 2026-12-29
+- Status: Accepted; goes live with the stage 3 release
+- Scope: Home of the Dean and the Program Coordinator
+- Decision: The Course loading panel on Home holds "Set classes start", "Upload course load (Excel)", "Upload class lists" and a link "All courses" to the catalog of the chosen term. Until a course load is confirmed for the term, "Upload class lists" is disabled and a line says why. The empty table names the three steps in order.
+- Reason: Class lists and the first day of classes could be set only on the course catalog page, which no menu opens. A Dean who followed the menu could load courses but not finish the setup.
+- Egress: None.
+- Compatibility: No migration and no new read. The same dialogs and the same server checks are used. For the Program Coordinator the link opens the Courses tab of Records, because that page starts on File Import.
+- Verification: Seven new checks failed first. Then `dean-records`, `class-lists`, `term-calendar` and `teaching-load` passed on desktop and phone for both roles, also from the catalog page. Capture run `2026-12-29T15-23-27-431Z-d1e006d8` passed; 16 pictures were replaced and looked at.
+- Affected files: `edupulse-app/src/components/academic/DeanCourses.jsx`, `edupulse-app/tests/browser/`, `edupulse-app/tests/snapshots/card-actions.spec.ts`, `feature-documentation/`

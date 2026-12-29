@@ -10,8 +10,8 @@ Accounts see the same role dashboards as the preview personas: the [instructor](
 | --- | --- | --- |
 | Instructor | ![Instructor Dashboard](01-instructor-dashboard.png) | **Getting Started with EduPulse**; summary cards from the owner workspace (all zero in this fixture); **Quick actions**; **My Block Sections** BSIT-1A and BSIT-1B with one student each; **Score Snapshot** with 2 students, a 67% average and one learner below 75 (only the learner with marked attempts is averaged) and topic averages for IT 102; **Recent Activity**, the course syllabus stations and **Courseware Review Queue** showing their empty-state lines. |
 | Student | ![Student Home](02-student-dashboard.png) | **Join Class** and the term selector appear above class search and course cards, including IT 104 awaiting instructor release. Open a course to find its announcements and assessments. |
-| Dean | ![Dean Dashboard](03-dean-dashboard.png) | Instructors and their assigned courses, with syllabus status and block delivery. |
-| Program Coordinator | ![Program Coordinator Dashboard](04-associate_dean-dashboard.png) | Instructor load assignment and per-course delivery oversight within the role's academic scope. |
+| Dean | ![Dean Home](03-dean-dashboard.png) | The loaded courses of the term, with the steps to load courses, set the first day of classes and add class lists. |
+| Program Coordinator | ![Program Coordinator Home](04-associate_dean-dashboard.png) | The same loaded courses and loading steps as the Dean. |
 
 ## Combined instructor monitoring
 
@@ -84,7 +84,7 @@ The following scenes use the additional synthetic baseline fixture. SQL integrat
 | Topic mastery | ![Topic radar and heatmap](36-topic-mastery-heatmap.png) | The selected course/block heatmap shows mapped topic results. The other graphs and mastery counts remain in Topic mastery and follow-up; an unassessed result is never invented. |
 | Instructor marking | ![Review responses](37-instructor-response-marking.png) | Select a saved attempt, review each response and 0/1 mark, enter a reason and confirm. |
 | In-app reminder | ![Saved reminder](38-confirmed-in-app-reminder.png) | One saved reminder receipt is visible; duplicate/day and completed-work exclusions are stated. |
-| Program Coordinator Home and course loading | ![Course loading](39-loading-proposals.png) | Home has no course rows before a course load is confirmed. The empty state directs the coordinator to the Excel upload action. |
+| Program Coordinator Home and course loading | ![Course loading](39-loading-proposals.png) | Home has no course rows before a course load is confirmed. The empty table names the three loading steps in order. The upload buttons are off in this sample because no account directory is connected. |
 | Program Coordinator course records | ![Course records](40-course-records.png) | **Records → Courses** lists the current authorized course records; the header keeps **File Import** and **Student directory** available. |
 | Timed written assessment | ![Timed response](42-timed-written-assessment.png) | Server-started session, remaining time, topic names, all questions together in a separate scrollable dialog, without Previous/Next question controls. |
 | Saved result and appeal | ![Submitted answers and appeal form](43-assessment-pending-review-and-appeal.png) | The submitted answers and appeal form are visible beneath the saved result. |
@@ -92,7 +92,7 @@ The following scenes use the additional synthetic baseline fixture. SQL integrat
 | Question topic mapping | ![Assessment mapping](46-assessment-topic-mapping.png) | Each question maps to an approved outline topic and selects multiple choice, True/False or instructor-marked response type. |
 | Delivery settings | ![Delivery settings](47-publication-delivery-settings.png) | Opened from the teaching-plan item menu. The panel shows release/deadline, duration, allowed attempts, **Save delivery settings** and **Close delivery settings**. |
 | Mobile topics | ![Mobile topic mastery](48-mobile-topic-mastery.png) | Stacked topic charts/status and scrollable matrices. |
-| Program Coordinator mobile course loading | ![Mobile course loading](49-mobile-loading-proposal.png) | On mobile, Home shows the empty course-load state before the first confirmed Excel import and keeps the upload action available. |
+| Program Coordinator mobile course loading | ![Mobile course loading](49-mobile-loading-proposal.png) | On a phone, Home shows the same empty table with the three loading steps. The upload buttons are off in this sample because no account directory is connected. |
 
 See [Manual 13](../../system-manual/13-restored-account-sections/README.md), [ADR-002](../../backend-system/decisions/002-feature-preservation-baseline.md) and the [baseline release record](../../versions/2026-10-28-baseline-workflows/README.md). The four new migrations were applied to EduPulse System on 28 October 2026; other installations must apply them before serving this version.
 
