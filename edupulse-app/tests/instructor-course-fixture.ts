@@ -140,3 +140,19 @@ export async function routeTopicDrafts(page: Page, before: (request: any, count:
   })
   return requests
 }
+
+/** Answers "Change with AI" with the real checks behind a controlled model. `reply` returns the model's edits, or a refusal of the server. */
+export async function routeContentChanges(page: Page, reply: (request: any, count: number) => Promise<object[] | { status: number; code: string; message: string }>) {
+  const requests: any[] = []
+  await page.route('**/api/ai?action=operator', async route => {
+    const request = route.request().postDataJSON(), values = await reply(request, requests.push(request))
+    if (!Array.isArray(values)) return route.fulfill({ status: values.status, json: { error: { code: values.code, message: values.message } } })
+    const { operatorInput, planValidatedTool } = await import('../src/agents/toolPlanner')
+    const evidence = [{ id: 'reference-1', documentId: null, title: 'Programming source', text: lesson, page: null, section: 'Functions', flagged: false, origin: 'reference', method: 'keyword', relevance: null, rrf: 1, query: '' }] as any
+    try {
+      const result = await planValidatedTool(operatorInput.parse(request), { id: 'fixture', role: 'instructor', local: true }, AbortSignal.timeout(20_000), async () => JSON.stringify({ edits: values.map((value, index) => ({ target: index + 1, value })) }), 48_000, undefined, undefined, async () => ({ evidence }))
+      return route.fulfill({ json: result })
+    } catch (error: any) { return route.fulfill({ status: error.status || 500, json: { error: { code: error.code || 'FAILED', message: error.message } } }) }
+  })
+  return requests
+}

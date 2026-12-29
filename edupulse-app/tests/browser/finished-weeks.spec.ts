@@ -44,6 +44,14 @@ test('a finished week is read-only in Drafting, Stream and its topics, and the r
   // An address kept from before the week finished opens no form.
   await page.goto(`${drafting}&week=1&topic=variables&add=material`)
   await expect(page.getByRole('form', { name: 'Add teaching material' })).toHaveCount(0)
+  // "Change with AI" is not offered there, and its address says why nothing can be changed.
+  await page.goto(`${drafting}&change=lesson`)
+  const change = page.getByRole('dialog', { name: 'Change with AI', exact: true })
+  await expect(change).toContainText(message)
+  await expect(change.getByRole('button', { name: 'Prepare preview' })).toHaveCount(0)
+  await change.getByRole('button', { name: 'Close change with AI' }).click()
+  await expect(change).toHaveCount(0)
+  await expect(topic.getByRole('button', { name: 'Change with AI', exact: true })).toHaveCount(0)
   expect(fixture.commands.filter(row => row.action === 'workspace')).toEqual([])
   expect(fixture.forbidden).toEqual([])
 })

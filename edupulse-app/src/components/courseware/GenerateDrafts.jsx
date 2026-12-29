@@ -1,6 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Check, Sparkles } from 'lucide-react'
-import { useAI } from '../../context/AIContext'
 import { useWorkspace } from '../../context/WorkspaceContext'
 import { ASSESSMENT_FORMATS } from '../../data/assessmentFormats'
 import { AI_PROVIDER_RECOVERY_ERRORS } from '../../lib/aiProviderRecovery'
@@ -11,6 +10,7 @@ import { draftingReason, draftingRoom, workspaceSize } from '../../utils/draftin
 import { isOutlineExam } from '../../utils/outlineSections'
 import { DEFAULT_QUESTIONS, MAX_QUESTIONS, MIN_QUESTIONS, draftTasks } from '../../utils/topicGeneration'
 import { SwitchKey } from '../ai/SavedKeyMenu'
+import useAIStatus from '../ai/useAIStatus'
 import { LoadingProgress, LoadingStatus, Spinner } from '../ui/LoadingFeedback'
 import PageModal from '../ui/PageModal'
 import { pulse as pulseBus } from '../pulse/pulseBus'
@@ -24,7 +24,7 @@ const STATES = { waiting: 'Waiting', working: 'Working…', saved: 'Draft saved'
 
 /** Drafts everything the chosen weeks still lack, topic by topic: materials from the references, then assessments from those materials. */
 export default function GenerateDrafts({ syllabus, finished, startWeek, onClose, onOpenSources, onOpen, onSaved }) {
-  const workspace = useWorkspace(), ai = useAI(), runDrafts = useTopicDrafts()
+  const workspace = useWorkspace(), ai = useAIStatus(), runDrafts = useTopicDrafts()
   const open = useMemo(() => syllabus.courseOutline.filter(row => !isOutlineExam(row) && !finished.has(row.week)).map(row => row.week).sort((a, b) => a - b), [syllabus, finished])
   const missing = weeks => draftTasks(workspace, syllabus, weeks, finished)
   const [choice, setChoice] = useState(() => open.includes(startWeek) ? String(startWeek) : String(open.find(week => missing([week]).some(task => wanted(task).length)) ?? open[0] ?? ''))
@@ -34,24 +34,16 @@ export default function GenerateDrafts({ syllabus, finished, startWeek, onClose,
   const formId = useId(), next = useRef(null), controller = useRef(null), mounted = useRef(true), latestFinished = useRef(finished)
   latestFinished.current = finished
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; controller.current?.abort() } }, [])
-  // Home does not read the AI status, so the dialog reads it to name the model.
-  const { health, refresh: refreshAI } = ai, unknown = !health
-  useEffect(() => {
-    if (!unknown) return undefined
-    const reading = new AbortController()
-    void refreshAI(reading.signal).catch(() => {})
-    return () => reading.abort()
-  }, [unknown, refreshAI])
   const busy = Boolean(status)
   const select = weeks => missing(weeks).map(task => ({ ...task, material: task.material && types.material, assessment: task.assessment && types.assessment }))
   const chosen = choice === 'all' ? open : [Number(choice)], planned = select(chosen)
   const tasks = run ? run.tasks : planned, pending = planned.filter(task => wanted(task).length)
   const target = Math.min(MAX_QUESTIONS, Math.max(MIN_QUESTIONS, Number(total) || DEFAULT_QUESTIONS))
   const requests = pending.reduce((sum, task) => sum + (task.material ? Math.max(1, task.topic.contents.length) : 0) + (task.assessment ? Math.ceil(target / 10) : 0), 0)
-  const model = health?.model, cost = model && estimateCost(model, requests)
+  const model = ai.health?.model, cost = model && estimateCost(model, requests)
   const references = useMemo(() => { try { return collectSyllabusReferences(syllabus).length } catch { return 80 } }, [syllabus])
   // What stands in the way is said before anything starts. An unknown AI status blocks nothing; the run checks it.
-  const connected = health ? Boolean(health.ready || health.connection) : undefined, { syllabi, content, registrations } = workspace
+  const { connected } = ai, { syllabi, content, registrations } = workspace
   const size = useMemo(() => workspaceSize({ syllabi, content, registrations }), [syllabi, content, registrations])
   const reason = draftingReason({ syllabus, finished, connected, week: choice === 'all' ? undefined : Number(choice), missing: missing(chosen).some(task => wanted(task).length) })
     || draftingRoom(size, { topics: pending.length, contents: pending.reduce((sum, task) => sum + (task.material ? Math.max(1, task.topic.contents.length) : 0), 0), assessments: pending.filter(task => task.assessment).length }, target)
@@ -70,10 +62,7 @@ export default function GenerateDrafts({ syllabus, finished, startWeek, onClose,
     setRun(previous => ({ tasks: previous?.tasks || chosen, results: { ...previous?.results, ...Object.fromEntries(chosen.map(task => [task.key, { key: task.key, state: 'waiting', saved: [], ids: previous?.results[task.key]?.ids || [] }])) } }))
     let checked = false
     try {
-      if (!ai.ready) {
-        const health = await ai.refresh(active.signal)
-        if (!health.ready) throw Object.assign(new Error(health.message || 'Connect a hosted provider in AI settings, then retry.'), { code: 'MODEL_UNAVAILABLE' })
-      }
+      await ai.check(active.signal)
       checked = true
       const { results, halted, haltedCode } = await runDrafts({
         tasks: chosen, syllabusId: syllabus.id, signal: active.signal, finished: () => latestFinished.current, limited, format, target, instruction,

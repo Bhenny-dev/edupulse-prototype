@@ -539,11 +539,11 @@
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/02-weekly-outline-ready-to-generate.png",
-      "sha256": "4d810ac98082b210e539d74fc096dede8b0ac8c3f82cd5e2375f27eead14b966",
+      "sha256": "248f10b7900e9dda0451d284a4946c08974ec0937d20a18ce1ddb3898af4d1a2",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T16:53:25Z",
-      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
-      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/03-generating-with-pulse-thinking.png",
@@ -1361,11 +1361,11 @@
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/14-item-actions-menu.png",
-      "sha256": "897c302172b8b6be909e7a848b7764967c3d7664dead9e29f35cc63191bc7a89",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T11:42:05.909Z",
-      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
-      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
+      "sha256": "4b9972efc5f468a35cc85e558330a920a19d4a5553a69b1125c94e78ca21b0d4",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/15-backend-content-delivery/04-persisted-courseware-drafts.png",
@@ -3155,11 +3155,11 @@
     },
     {
       "path": "feature-documentation/system-manual/18-it-course-seed/03-authored-subnetting-lesson.png",
-      "sha256": "0d8cdf18ddaca44e3e0974e5f029c984a9db1af42344064b9a95bbea0549d8e5",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:21:24.0121377Z",
-      "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
+      "sha256": "c6c403c81518aa613df4bde6928b9ff268ba1814a138fe6a65bcd2d1a0ed33c7",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/18-it-course-seed/04-no-student-attempts.png",
@@ -3686,35 +3686,35 @@
     },
     {
       "path": "feature-documentation/system-manual/39-authored-weeks/02-java-lesson.png",
-      "sha256": "a8b87cecfe7c1afd922dbb723371cbf31a76d1c17bb7796ce20c78412b62cecd",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:54:07.237Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "3cfe0ab14cbf4f3a0e0eb4d65b0b8d5e113afff353ffa2205fb35e8aa7907fd3",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/39-authored-weeks/03-review-disclosure.png",
-      "sha256": "af2665422ff8c0510d3e5efed1693fd2fa0459ebcc7426b1276b439214505bd8",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:54:28.392Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "9c22e282ab0bf3409f96478e8b41e9800cfcaa5ccf7fcfc1a2d3953de70a8b9c",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/39-authored-weeks/04-written-assessment.png",
-      "sha256": "052f3206c578091e50f5b496b05a9d5aa6d3efce89ce10431eaa5706ebadfc0e",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:54:28.395Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "aa0ce167fd9927a15e84125d9c44ab04a935df368856bcb615b3389d1646d7db",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/39-authored-weeks/05-phone-lesson.png",
-      "sha256": "eb47c807c5b47252fd2cf2b66f8904a17f32eb05b19086dc9938590927057d9a",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:54:28.395Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "4592ae24c9a3b2490a6c5e7fcd2053d545984cc5ad7ad35a5a2b5cffcae8fa67",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/02-syllabus-lifecycle/40-without-course-load-summary.png",
@@ -4669,35 +4669,35 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/11-page-reader.png",
-      "sha256": "530f5845af965c8949d7f7d480220e3d4d4743aa5fdc41dc36c0eb82b416aec9",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:58:40.781Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "12dea4b45bf21ecd219e4a1fce284097e7d1b34e948a6f7024c7e3bf24985670",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/12-admin-class-codes.png",
-      "sha256": "bb9c4490f11e05ee7f2300893a77a4b29a8e6fac7fceeb3980afaadba61081b7",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:58:40.784Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "8cf2515c52e742244bab6df1dd475985e70e18044092ba7d4d37f1782ae1dc87",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/12-mobile-page-reader.png",
-      "sha256": "0d81bc88ab2014feffa3b9e92c9f35d1ce572e9641628cabfa006283b40bd57d",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:58:40.784Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "8edbb04e863448054c1722c61406b11d07490594da2bbb8bfc021842b193f344",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T22-00-05-857Z-de969b2c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/13-admin-class-codes-phone.png",
-      "sha256": "219ea55efdd3dc6f5e3170a40fff2b261e550b9c5862cf576bca3100e8275082",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:58:40.785Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "be4aecb40dc8d2b32f619b381833602c0c770bc8adedd98a9c9dbb0cfd8d184a",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T22-00-05-857Z-de969b2c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/14-approved-course-outline.png",
@@ -4953,27 +4953,27 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/22-delivered-assessment-form.png",
-      "sha256": "ff72219b05e69d66244a288d74c7910fe21fbc46d4f2a537dc36f5f3a26b9078",
+      "sha256": "3d2d76be593abd775f648d8ff54f3bde953fa8091fcbbc494df81db69d99ab1b",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T17:38:40Z",
-      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
-      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/23-delivered-answer-key.png",
-      "sha256": "ddebacf99be6502a7537f93f8d9f0d65fae6e383c66dbc5079071a92ac03ad3e",
+      "sha256": "314f73089003f2d79682d5c9061f46e7335cc6d1a434606e2062913a55b2fece",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T17:38:40Z",
-      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
-      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/24-delivered-assessment-scores.png",
-      "sha256": "6f7e717adc9e196ba7c143f821e1fa2d877828fb6bb548541264d61dc876f3f3",
+      "sha256": "5b007d0b6f238204b35b49af3362e2282684ac1653d119c54fd68d5884d36ebf",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T17:38:40Z",
-      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
-      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-walkthrough/09-restored-role-pages/30-student-assessment-result.png",
@@ -5355,11 +5355,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/28-delivered-matching-form.png",
-      "sha256": "673cb2b90fb3ab5209f689dc9192b0b9656ef99b6e2a0c822a449067c8989e71",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:59:47.606Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "1630a36e17d1e4cbf20140d18ad736bea1ecdf1dc452f195d64c193d9782cd4a",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/assign-course.png",
@@ -5699,11 +5699,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/33-stream-item-actions.png",
-      "sha256": "f57af8bf343145c6593374fdc9aebec57d37aba3e989b997bad51aceee469c23",
+      "sha256": "1f291920f324884b4ebd778e6ef68e5724ba553b01ff111cd6e7d9ebf20b344f",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-28T11:26:50Z",
-      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
-      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/34-stream-progress-phone.png",
@@ -5905,19 +5905,19 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/41-partial-assessment.png",
-      "sha256": "13c2dfffacde9c0944948fcce8776115bc606e770de9163748667760b636ce39",
+      "sha256": "e7a8b8b743318dc632641705fee73ac41beb3bf1dedaf6e112d6be36831d35d1",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T17:38:40Z",
-      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
-      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/42-partial-assessment-phone.png",
-      "sha256": "d3bcfc4394f0c2bf4ed6b7391c9c8ff99c7abfd43a373d2224907ef031674e53",
+      "sha256": "d8618a1ad77697e83667a6fe7fcc397f85adbc446cb7453e9b6d6339c9eedf80",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T17:38:40Z",
-      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
-      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T22-00-05-857Z-de969b2c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/05-ask-pulse/07-typed-chat-no-audio.png",
@@ -6129,11 +6129,11 @@
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/05-reloaded-generated-lesson.png",
-      "sha256": "cfd49d469e8198649018a09017fd59c81cdfd9520369a1b792961e987900479d",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T11:42:05.903Z",
-      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
-      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
+      "sha256": "adc8b95475a75298b41c597837b68e9e56b2f61ab368376e5a980bd758c6dece",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/01-assigned-class-home.png",
@@ -6153,19 +6153,19 @@
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/04-topic-reader-teaching-materials.png",
-      "sha256": "8fc7e22f83b50b8c1be5719bb014d1e472b884c4af311c6afc69cd85b1a654b6",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T11:42:05.901Z",
-      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
-      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
+      "sha256": "5e76f068118fb010bf5521eeb1628d3642e98c409b9db44e650c155929e4ffae",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/13-teaching-material-actions-menu.png",
-      "sha256": "6edd8822a996ff94c33b22887d11b640743f61a868442dd55a1376e7ae1ce9aa",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T11:42:05.907Z",
-      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
-      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
+      "sha256": "35cc2c1a1332249cf9cbe852ee7ef22998e2b2e1e3b1c198ed50ac14c71a599d",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/15-mobile-assigned-class-home.png",
@@ -6249,27 +6249,27 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/43-stream-reader-document.png",
-      "sha256": "580128332ce9514508525bbeac4fa55b5e5ed90aa9a228d22ef62bcd0d9aa4c7",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:02:22.461Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "c253c34de5896af63202bcc4771f260669eeb5a97d93c5b31be729391fd5fb17",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/44-stream-reader-presentation.png",
-      "sha256": "b4c271748de82643abd422569f5ae8771d4ebae7c62128f0434e7d32a9638ac3",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:02:22.464Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "e20e035b7e1760dde2a71d0e60cab5b7ae75f0eca0be668d75124a868ff6a128",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/45-stream-presentation-phone.png",
-      "sha256": "181662805a6ad9e16defb1995fbcaf9feacc78a4ffc72c74a64df846842ad03e",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:02:22.465Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "e74d5d6167d4a7fe8c83bc74f556754329d62146f188d0f7cb6b894569244508",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T22-00-05-857Z-de969b2c",
+      "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/46-course-load-workspace/empty-instructor-loads.png",
@@ -8008,6 +8008,38 @@
       "reviewedAt": "2026-12-29T21:38:25Z",
       "captureRun": "2026-12-29T21-34-37-255Z-a2da8005",
       "method": "Opened the phone picture and read it: the title, the two dated versions with their reasons, and the View and Restore buttons within the screen width. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/68-change-with-ai.png",
+      "sha256": "952c483e5e7aa68394bae21935d88354c70f1e75fb4ca2beb37f062594539862",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Opened the two desktop pictures on one page and read them: the choices with Harder selected and question 2 ticked, then question 2 before and after with its answer key, explanation and source buttons. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/70-change-before-and-after.png",
+      "sha256": "0ca37ceae74cb1e916b98e413a6e5c130245e956c2c383abb2fbb2110988efbd",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T21-58-44-120Z-08ea7c7c",
+      "method": "Opened the two desktop pictures on one page and read them: the choices with Harder selected and question 2 ticked, then question 2 before and after with its answer key, explanation and source buttons. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/69-change-with-ai-phone.png",
+      "sha256": "4a0c6dd09d45610d10888fe671aa0132c9f7327ac9b81ca96e91cbacbabcd4a1",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T22-00-05-857Z-de969b2c",
+      "method": "Opened the two phone pictures on one page and read them: the choices in three rows with the questions below, and question 2 before the change with the start of the changed one. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/71-change-before-and-after-phone.png",
+      "sha256": "2db037845f672b840e6cd34f183fdc20ac8834100691fee11ea56325c7dd9144",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T22:05:59Z",
+      "captureRun": "2026-12-29T22-00-05-857Z-de969b2c",
+      "method": "Opened the two phone pictures on one page and read them: the choices in three rows with the questions below, and question 2 before the change with the start of the changed one. This is not a human approval."
     }
   ]
 }

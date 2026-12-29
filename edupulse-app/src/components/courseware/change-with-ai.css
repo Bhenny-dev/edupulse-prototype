@@ -1,0 +1,27 @@
+/* "Change with AI": the list to choose from, and each changed question or section before and after. */
+[aria-label="Change with AI"].instructor-course-form { margin:0; padding:0; border:0; display:grid; gap:12px; }
+.change-choices { display:flex; flex-wrap:wrap; gap:4px 20px; }
+.instructor-course-form .change-choices label.instructor-check { margin:0; }
+.change-items ul { display:grid; gap:2px; max-height:300px; margin:0; padding:0; overflow-y:auto; list-style:none; }
+.instructor-course-form .change-items label.instructor-check { align-items:flex-start; min-height:44px; margin:0; padding:8px; border-radius:var(--radius-md); }
+.instructor-course-form .change-items label.instructor-check:hover { background:var(--gray-50); }
+/* The whole row is the touch target, so the box itself stays small and level with the first line. */
+.instructor-course-form .change-items label.instructor-check > input { min-height:0; margin-top:3px; }
+.instructor-course-form .change-choices label.instructor-check { min-height:32px; }
+.instructor-course-form .change-choices label.instructor-check > input { min-height:0; }
+@media(max-width:768px) { .instructor-course-form .change-choices label.instructor-check { min-height:44px; } }
+.change-items label > span { display:grid; gap:2px; min-width:0; font-weight:400; overflow-wrap:anywhere; }
+.change-items-count { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-height:32px; margin:0; }
+.change-preview { display:grid; gap:16px; overflow-wrap:anywhere; }
+.change-preview h3, .change-preview h4, .change-preview h5 { margin:0; }
+.change-preview h3 { font-size:1rem; }
+.change-preview h4 { color:var(--gray-600); font-size:.8125rem; }
+.change-preview h5 { font-size:.9375rem; }
+.change-preview-notes { margin:0; padding:12px 14px 12px 32px; border:1px solid var(--gray-200); border-radius:var(--radius-md); background:var(--gray-50); }
+.change-preview-item { display:grid; gap:10px; }
+/* Side by side where there is room; one above the other on a phone and in the chat. */
+.change-preview-sides { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:12px; }
+.change-preview-side { display:grid; gap:8px; align-content:start; min-width:0; padding:14px; border:1px solid var(--gray-200); border-radius:var(--radius-md); }
+.change-preview-side[aria-label$="after the change"] { border-color:var(--sky-400); }
+.change-preview-side ul { margin:0; padding-left:20px; }
+.change-preview-side p { margin:0; }

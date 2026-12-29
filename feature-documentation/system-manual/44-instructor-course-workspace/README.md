@@ -261,6 +261,29 @@ Open and review an item, then **Mark checked**. **Deliver to students** opens a 
 
 Delivered or hidden content keeps its published questions and teaching text protected. **Prepare draft revision** explains withdrawal and requires confirmation; it returns the item to Draft for editing/checking/redelivery while retaining recorded assessment scores and reading history. **Remove from delivery** withdraws the delivered item without deleting that history. Week moves retain the same protections below.
 
+### Change an item with AI
+
+Use **Change with AI** to correct or reword what the AI wrote, or what you wrote yourself. It stands in the actions menu of a material or assessment, beside it in **Drafting**, and in its reader.
+
+1. Choose the change: **Correct**, **Harder**, **Easier**, **Simpler words**, **Explanation only**, **Remove**, or **Tell the AI what to change** in your own words. Sections have no **Harder**, **Easier** or **Explanation only**.
+2. Tick the questions or sections. One change takes up to 12 questions or 6 sections.
+3. Choose **Prepare preview**. **Stop** ends the request, and your choices stay.
+4. Compare **Before** and **After**. Press **Source passage** below each to see where it comes from. A changed question always has a passage from the teaching material it covers. A section without one is named, so you can check it yourself.
+5. Choose **Save change**. The item is a draft again and needs checking. The text it had stays under **Earlier versions**. **Try again** asks for another answer, and **Discard** keeps the item as it is.
+
+![Question 2 chosen to be made harder](68-change-with-ai.png)
+
+![Question 2 before and after the change, each with its source](70-change-before-and-after.png)
+
+![The choices on a phone](69-change-with-ai-phone.png)
+
+![Before and after on a phone](71-change-before-and-after-phone.png)
+
+- A delivered item will be unavailable to students until you check and deliver it again. The dialog says so above **Save change**.
+- After a change to a teaching material, the dialog names the assessments that were written from it. Check their questions.
+- Save or cancel open edits in the editor first. **Cancel edits** brings back the saved text.
+- An uploaded file cannot be changed here. Edit the file and upload it again. A finished week does not offer the change.
+
 ### Read or restore an earlier version
 
 When the AI changes a teaching material or an assessment, EduPulse keeps the text it had. Up to three versions stay with each item.

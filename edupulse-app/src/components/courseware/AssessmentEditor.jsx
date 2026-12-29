@@ -5,13 +5,14 @@ import DraftSourceNote from './DraftSourceNote'
 import SourcePassageInspector from './SourcePassageInspector'
 import {ASSESSMENT_FORMATS,writtenFormat,assessmentLabel} from '../../data/assessmentFormats'
 import { ASSESSMENT_QUESTIONS } from '../../lib/assessmentLimits'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowLeft, Plus, Trash2, Check, Save, RotateCcw } from 'lucide-react'
 import { useToast } from '../../context/ToastContext'
 import DraftEvidence from '../ai/DraftEvidence'
 import CoursewareText from './CoursewareText'
 import AutoTextarea from '../ui/AutoTextarea'
 import { useContentEditorTool } from '../../agents/useContentEditorTool'
+import { jsonValue } from '../../utils/jsonValue'
 
 /* ─── Assessment Editor / Viewer ───
  * Assessment with 3 to 200 objective or instructor-marked questions.
@@ -21,9 +22,16 @@ import { useContentEditorTool } from '../../agents/useContentEditorTool'
 /** Matches the publishing bound (3 to 200 questions, migration 20261127120000; R-I7 asks for 50 or more generated items). */
 const MAX_QUESTIONS = ASSESSMENT_QUESTIONS.max
 
-export default function AssessmentEditor({ content, onBack, isStudent = false, onSave, topics=[], onAttachFile, onAttachLink, attachBlocked, onSubmissionBinChange }) {
+export default function AssessmentEditor({ content, onBack, isStudent = false, onSave, topics=[], onAttachFile, onAttachLink, attachBlocked, onSubmissionBinChange, onEditingChange }) {
   const { addToast } = useToast()
-  const [questions, setQuestions] = useState(content?.questions || [])
+  const current = content?.questions, [questions, setQuestions] = useState(current || []), [saved, setSaved] = useState(current)
+  const edited = !isStudent && jsonValue(questions) !== jsonValue(saved || [])
+  // The saved questions can change while the editor is open, for example through "Change with AI". Without unsaved edits it shows the new ones.
+  if (current !== saved) {
+    setSaved(current)
+    if (!edited) setQuestions(current || [])
+  }
+  useEffect(() => { onEditingChange?.(edited); return () => onEditingChange?.(false) }, [edited, onEditingChange])
   const [answers, setAnswers] = useState({})
   const [saving, setSaving] = useState(false), [saveError, setSaveError] = useState('')
   const [submitted, setSubmitted] = useState(false)
@@ -120,6 +128,7 @@ export default function AssessmentEditor({ content, onBack, isStudent = false, o
           <ArrowLeft size={14} /> Back
         </button>
         <div style={{ flex: 1 }} />
+        {onEditingChange && edited && <button className="btn btn-ghost btn-sm" disabled={saving} onClick={() => setQuestions(saved || [])}><RotateCcw size={14} /> Cancel edits</button>}
         {!isStudent && (
           <button aria-busy={Boolean(saving)} className="btn btn-primary btn-sm" disabled={saving} onClick={saveEdits}>
             {saving ? <Spinner size={14} /> : <Save size={14} />} Save Assessment

@@ -6,16 +6,17 @@ import { CitedSourceFileDialog } from '../documents/CitedSourceFile'
 import SourcePassageDialog from './SourcePassageDialog'
 import './draft-source-note.css'
 
-/** "Source passage" for one AI-made section or question. `content` is the saved item, which alone keeps the passages. Never shown to students. */
-export default function DraftSourceNote({ item, content, index }) {
+/** "Source passage" for one AI-made section or question. `content` is the saved item, which alone keeps the passages. Never shown to students.
+ * A preview of unsaved text is gone after a reload, so it passes `remember={false}` and its own `label`. */
+export default function DraftSourceNote({ item, content, index, label = `${item.body === undefined ? 'Question' : 'Section'} ${index + 1}`, remember = true }) {
   if (!recordsPassages(content)) return null
-  return <SourceNote item={item} content={content} label={`${item.body === undefined ? 'Question' : 'Section'} ${index + 1}`} />
+  return <SourceNote item={item} content={content} label={label} remember={remember} />
 }
 
-function SourceNote({ item, content, label }) {
+function SourceNote({ item, content, label, remember }) {
   const { content: saved } = useWorkspace()
-  const view = `draft-passage:${content._storeId || content.ai.requestId || content.courseItemId}:${passageKey(item)}`
-  const [open, setOpen] = useWorkspaceViewState(view, false), [original, setOriginal] = useWorkspaceViewState(`${view}:original`, false), [lesson, setLesson] = useWorkspaceViewState(`${view}:lesson`, false)
+  const view = remember ? `draft-passage:${content._storeId || content.ai.requestId || content.courseItemId}:${passageKey(item)}` : null
+  const [open, setOpen] = useWorkspaceViewState(view, false), [original, setOriginal] = useWorkspaceViewState(view && `${view}:original`, false), [lesson, setLesson] = useWorkspaceViewState(view && `${view}:lesson`, false)
   const passage = useMemo(() => itemPassage(item, content), [item, content])
   const chain = useMemo(() => open && item.body === undefined && passage ? passageChain(passage, content, saved) : null, [open, item, passage, content, saved])
   const shown = original ? passage : lesson ? chain?.passage : null, closeOriginal = () => { setOriginal(false); setLesson(false) }

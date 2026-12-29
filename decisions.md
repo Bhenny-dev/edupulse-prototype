@@ -1002,3 +1002,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. Without the two fields a request works as before, so older tabs and the chat's edits of an open form are unchanged.
 - Verification: `tests/grounded-changes.test.ts` failed first. Then it, `item-edits`, `operator`, `request-frame`, `draft-source-passages` and `pulse-drafting` passed. No real provider has made such a change yet; gate 4 does that.
 - Affected files: `edupulse-app/src/agents/`, `edupulse-app/src/lib/rag/teachingExcerpt.ts`, `edupulse-app/server/domains/operator.ts`, `edupulse-app/tests/`, `feature-documentation/backend-system/integrations.md`
+
+### DEC-20261230-011 - Change with AI compares before it saves (T28.22)
+
+- Date: 2026-12-30
+- Status: Accepted; goes live with the stage 4 release
+- Scope: Written teaching materials and question assessments in Stream, Drafting and their readers
+- Decision: One dialog changes chosen questions or sections: correct, harder, easier, simpler words, explanation only, remove, or the instructor's own words. It shows before and after with the source of each, and only its button saves. Saving keeps the earlier text as a version, replaces only the chosen items, and leaves the item a draft that must be checked again. A delivered item names the consequence first and becomes a draft revision in the same save. A copy that changed meanwhile is refused. An open editor with unsaved edits comes first; without them it takes over the new text. Removing needs no AI request and never leaves fewer than 3 questions or 1 section.
+- Reason: After generating, an instructor could only rewrite by hand on the class page. Correcting an AI draft is part of the core flow.
+- Egress: The chosen items with the covered teaching text or the retained reference passages go to the connected provider after "Prepare preview". Student data is never part of it.
+- Compatibility: No migration. Uploaded files show why they cannot be changed here.
+- Verification: `content-change` failed first because the module did not exist. Then it, `item-versions` and `finished-weeks` passed, and so did `instructor-courses`, `stream-courseware` and `finished-weeks` in the browser on desktop and phone. Capture runs `2026-12-29T21-58-44-120Z-08ea7c7c` and `2026-12-29T22-00-05-857Z-de969b2c` passed; 4 pictures were added, and the pictures of the item menus and readers that show the new button were replaced. Answers were synthetic.
+- Affected files: `edupulse-app/src/components/courseware/`, `edupulse-app/src/utils/contentChange.ts`, `edupulse-app/src/components/ai/useAIStatus.js`, `edupulse-app/tests/`, `feature-documentation/`

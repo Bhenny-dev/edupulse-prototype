@@ -1,7 +1,7 @@
 import {draftPassagesScene} from './draft-passages-scenes'
 import { test, expect, type Locator, type Page } from './fixtures'
 import { instructorCourseUI } from '../instructor-course-fixture'
-import { draftingReasonScene, earlierVersionsScene, finishedWeeksScene, generateDraftsScene, switchKeyScene, topicGenerationScene } from './instructor-course-generation-scenes'
+import { changeWithAIScene, draftingReasonScene, earlierVersionsScene, finishedWeeksScene, generateDraftsScene, switchKeyScene, topicGenerationScene } from './instructor-course-generation-scenes'
 const folder = '../feature-documentation/system-manual/44-instructor-course-workspace'
 
 async function shot(target: Page | Locator, name: string) {
@@ -134,3 +134,4 @@ test('Generate drafts offers another saved key', async ({ page }) => { test.setT
 test('finished weeks are read-only in Drafting', async ({ page }) => finishedWeeksScene(page, false))
 test('Drafting says why nothing can be drafted', async ({ page }) => { test.setTimeout(120_000); await draftingReasonScene(page, false) })
 test('Earlier versions of a changed assessment', async ({ page }) => earlierVersionsScene(page, false))
+test('Change with AI compares one question before and after', async ({ page }) => changeWithAIScene(page, false))

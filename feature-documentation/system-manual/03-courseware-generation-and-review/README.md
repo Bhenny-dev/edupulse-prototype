@@ -71,6 +71,10 @@ Student document and presentation views format emphasis without showing instruct
 ![Assigned class list on a phone](15-mobile-assigned-class-home.png)
 
 ![Teaching item actions on a phone](16-mobile-item-actions.png)
+## Correct or reword a draft
+
+**Change with AI** changes only the questions or sections you choose and shows them before and after, with their sources, before anything is saved. Follow [Change an item with AI](../44-instructor-course-workspace/README.md#change-an-item-with-ai).
+
 ## Revise through Pulse
 
 **Guide this page** detects the foreground class dialog even when Home remains mounted underneath. Choose **Generate courseware from my outline** for a class-specific guide through the teaching plan, readable source context, instructor review and delivery.

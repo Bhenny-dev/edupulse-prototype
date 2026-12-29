@@ -1,0 +1,928 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-29T21-58-44-120Z-08ea7c7c",
+  "startedAt": "2026-12-29T21:58:44.120Z",
+  "finishedAt": "2026-12-29T22:00:02.962Z",
+  "commitSha": "bf76cb03d2b234a7cd9d3ed680f665378cc33d1b",
+  "sourceDigest": "de0081af06ae4be3633ecac78eb59e9a2b8d46f444e887b9e0292c1638d89d96",
+  "sourceDirty": true,
+  "captureBuildMode": "capture",
+  "builtAt": "2026-12-29T21:58:41.311Z",
+  "sourceUnchangedDuringRun": true,
+  "status": "passed",
+  "counts": {
+    "passed": 25,
+    "failed": 0,
+    "timedOut": 0,
+    "skipped": 0,
+    "interrupted": 0
+  },
+  "selection": {
+    "sceneFilter": null
+  },
+  "selectedSuites": [
+    "edupulse-app/tests/snapshots/authored-weeks.spec.ts",
+    "edupulse-app/tests/snapshots/class-stream.spec.ts",
+    "edupulse-app/tests/snapshots/classroom-support.spec.ts",
+    "edupulse-app/tests/snapshots/course-seed.spec.ts",
+    "edupulse-app/tests/snapshots/courseware-unified.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+    "edupulse-app/tests/snapshots/teaching-sets.spec.ts"
+  ],
+  "notSelectedSuites": [
+    "edupulse-app/tests/snapshots/academic-population.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/academic-population.spec.ts",
+    "edupulse-app/tests/snapshots/account-support-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/account-support-reload-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/account-support-reload.spec.ts",
+    "edupulse-app/tests/snapshots/account-support.spec.ts",
+    "edupulse-app/tests/snapshots/approved-course.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/approved-course.spec.ts",
+    "edupulse-app/tests/snapshots/approved-syllabus-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/approved-syllabus.spec.ts",
+    "edupulse-app/tests/snapshots/authenticated.spec.ts",
+    "edupulse-app/tests/snapshots/automatic-records.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/automatic-records.spec.ts",
+    "edupulse-app/tests/snapshots/baseline-workflows-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/baseline-workflows.spec.ts",
+    "edupulse-app/tests/snapshots/bounded-loads-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/bounded-loads.spec.ts",
+    "edupulse-app/tests/snapshots/capture.spec.ts",
+    "edupulse-app/tests/snapshots/card-actions.spec.ts",
+    "edupulse-app/tests/snapshots/cit-week-demo.spec.ts",
+    "edupulse-app/tests/snapshots/citation-repair.spec.ts",
+    "edupulse-app/tests/snapshots/class-code-popover.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/class-code-popover.spec.ts",
+    "edupulse-app/tests/snapshots/class-stream.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/classroom-support.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/component-actions.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/component-actions.spec.ts",
+    "edupulse-app/tests/snapshots/courseware-formatting.spec.ts",
+    "edupulse-app/tests/snapshots/courseware-unified.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/dashboard-navigation.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/dashboard-navigation.spec.ts",
+    "edupulse-app/tests/snapshots/dashboard-readonly.spec.ts",
+    "edupulse-app/tests/snapshots/dean-records-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/dean-records.spec.ts",
+    "edupulse-app/tests/snapshots/editable-syllabus-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/editable-syllabus.spec.ts",
+    "edupulse-app/tests/snapshots/editor-layout.spec.ts",
+    "edupulse-app/tests/snapshots/flat-icons.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/flat-icons.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-course.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-handover.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-updates-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/instructor-updates.spec.ts",
+    "edupulse-app/tests/snapshots/interface-feedback.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/interface-feedback.spec.ts",
+    "edupulse-app/tests/snapshots/load-field-edit-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/load-field-edit.spec.ts",
+    "edupulse-app/tests/snapshots/loading-audit.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/loading-audit.spec.ts",
+    "edupulse-app/tests/snapshots/loading-feedback.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/loading-feedback.spec.ts",
+    "edupulse-app/tests/snapshots/login-icons-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/login-icons.spec.ts",
+    "edupulse-app/tests/snapshots/managed-classes.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/managed-classes.spec.ts",
+    "edupulse-app/tests/snapshots/manual.spec.ts",
+    "edupulse-app/tests/snapshots/monitoring-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/monitoring.spec.ts",
+    "edupulse-app/tests/snapshots/operator-steps.spec.ts",
+    "edupulse-app/tests/snapshots/original-file-downloads.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/original-file-downloads.spec.ts",
+    "edupulse-app/tests/snapshots/other-term.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/other-term.spec.ts",
+    "edupulse-app/tests/snapshots/outline-courseware.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/outline-courseware.spec.ts",
+    "edupulse-app/tests/snapshots/outline-progress-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/outline-progress.spec.ts",
+    "edupulse-app/tests/snapshots/outline-selector.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/outline-selector.spec.ts",
+    "edupulse-app/tests/snapshots/outline-sources-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/outline-sources.spec.ts",
+    "edupulse-app/tests/snapshots/oversight.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/oversight.spec.ts",
+    "edupulse-app/tests/snapshots/pipeline-progress-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pipeline-progress.spec.ts",
+    "edupulse-app/tests/snapshots/provider-connection.spec.ts",
+    "edupulse-app/tests/snapshots/provider-status.spec.ts",
+    "edupulse-app/tests/snapshots/public-pulse-search-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/public-pulse-search.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-conversation.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-drafting.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-navigation.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-navigation.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-no-audio.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-no-audio.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-official-documents-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-official-documents.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-source-context.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-source-context.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-source.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/pulse-tools.spec.ts",
+    "edupulse-app/tests/snapshots/radar-progress-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/radar-progress.spec.ts",
+    "edupulse-app/tests/snapshots/reference-intake-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/reference-intake.spec.ts",
+    "edupulse-app/tests/snapshots/retained-catalog.spec.ts",
+    "edupulse-app/tests/snapshots/retained-sources-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/retained-sources.spec.ts",
+    "edupulse-app/tests/snapshots/role-monitoring.spec.ts",
+    "edupulse-app/tests/snapshots/role-restoration-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/role-restoration.spec.ts",
+    "edupulse-app/tests/snapshots/second-admin-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/second-admin.spec.ts",
+    "edupulse-app/tests/snapshots/staff-registration-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/staff-registration.spec.ts",
+    "edupulse-app/tests/snapshots/student-directory.spec.ts",
+    "edupulse-app/tests/snapshots/student-learning-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/student-learning.spec.ts",
+    "edupulse-app/tests/snapshots/syllabus-no-loads.spec.ts",
+    "edupulse-app/tests/snapshots/syllabus-upload.spec.ts",
+    "edupulse-app/tests/snapshots/system-search-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/system-search.spec.ts",
+    "edupulse-app/tests/snapshots/targeted-outline-mobile.spec.ts",
+    "edupulse-app/tests/snapshots/targeted-outline.spec.ts",
+    "edupulse-app/tests/snapshots/teaching-load.spec.ts",
+    "edupulse-app/tests/snapshots/walkthrough.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/walkthrough.spec.ts",
+    "edupulse-app/tests/snapshots/workspace-cache.spec.ts",
+    "edupulse-app/tests/snapshots/workspace-office.mobile.spec.ts",
+    "edupulse-app/tests/snapshots/workspace-office.spec.ts",
+    "edupulse-app/tests/snapshots/workspace-recovery.spec.ts"
+  ],
+  "fixtureCategory": "documentation-preview; task suites may use real local input (see individual guides)",
+  "deploymentOrigin": null,
+  "deploymentSha": null,
+  "productionCheckStatus": "not-run",
+  "tests": [
+    {
+      "suite": "edupulse-app/tests/snapshots/authored-weeks.spec.ts",
+      "title": "authored Java packs remain drafts and disclose direct authoring and instructor marking",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "original-authored-content; synthetic-academic-ui-transport; no-hosted-approval-or-activity",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 3956,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/authored-weeks.spec.ts",
+      "title": "authored material fits a phone and retains its reader after reload",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "original-authored-content; synthetic-academic-ui-transport; no-hosted-approval-or-activity",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2555,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/class-stream.spec.ts",
+      "title": "instructor class Stream and announcement placement",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 5130,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/class-stream.spec.ts",
+      "title": "student sees posted announcements before weeks and inside topics",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2453,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/class-stream.spec.ts",
+      "title": "delivered assessment form, answer key and student scores",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2145,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/class-stream.spec.ts",
+      "title": "instructor connects pairs in the delivered matching form",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1983,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/classroom-support.spec.ts",
+      "title": "Admin instructor support class codes beside the announcements feed",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1859,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/course-seed.spec.ts",
+      "title": "synthetic identities show seeded blocks, syllabus draft and authored lesson without student results",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 4309,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/courseware-unified.spec.ts",
+      "title": "assigned class teaching plan preserves sequence, drafts, and item actions",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 3767,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/courseware-unified.spec.ts",
+      "title": "Pulse guidance opens from the assigned class and explains teaching-plan entry",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1625,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+      "title": "assigned instructor dashboard and course topics with explicit content authoring and source navigation",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 4104,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+      "title": "instructor Stream material reader offers protected document and presentation views",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2182,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+      "title": "unassigned Courseware links show the current teaching-load explanation and restore after reload",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1999,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+      "title": "teaching plan close stays clear of the Pulse dock on desktop",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2153,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+      "title": "source passages and direct reference URL",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 9008,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+      "title": "topic assessment generation shows validated progress and the saved partial draft",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2620,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+      "title": "Generate drafts for a week",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1552,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+      "title": "Generate drafts offers another saved key",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1497,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+      "title": "finished weeks are read-only in Drafting",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1017,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+      "title": "Drafting says why nothing can be drafted",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2935,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+      "title": "Earlier versions of a changed assessment",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1325,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/instructor-course.spec.ts",
+      "title": "Change with AI compares one question before and after",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "synthetic-academic-ui-transport-and-preview; no-hosted-authorization-proof",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1768,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/teaching-sets.spec.ts",
+      "title": "owned and received syllabi stay distinct after reload",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "original-authored-content; synthetic-academic-ui-transport; no-hosted-approval-or-activity",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2315,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/teaching-sets.spec.ts",
+      "title": "prepared unapproved courses can be reviewed while Publish remains disabled",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "original-authored-content; synthetic-academic-ui-transport; no-hosted-approval-or-activity",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1276,
+      "problems": []
+    },
+    {
+      "suite": "edupulse-app/tests/snapshots/teaching-sets.spec.ts",
+      "title": "the released practice assessment preserves fixed True and False choices",
+      "project": "desktop",
+      "browser": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fixtureCategory": "original-authored-content; synthetic-academic-ui-transport; no-hosted-approval-or-activity",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2907,
+      "problems": []
+    }
+  ],
+  "images": [
+    {
+      "path": "feature-documentation/system-manual/03-courseware-generation-and-review/01-assigned-class-home.png",
+      "sha256": "32fba819684445210840ff54f7540d4a9947e9ffa6650910651bb68cf661d4ed",
+      "bytes": 277617
+    },
+    {
+      "path": "feature-documentation/system-manual/03-courseware-generation-and-review/02-weekly-outline-ready-to-generate.png",
+      "sha256": "248f10b7900e9dda0451d284a4946c08974ec0937d20a18ce1ddb3898af4d1a2",
+      "bytes": 173502
+    },
+    {
+      "path": "feature-documentation/system-manual/03-courseware-generation-and-review/03-generation-scope-review.png",
+      "sha256": "dda3687fc4eba9c82436b0a07becae4d709ac49275a3850ca0bc24df4261a3de",
+      "bytes": 88888
+    },
+    {
+      "path": "feature-documentation/system-manual/03-courseware-generation-and-review/04-topic-reader-teaching-materials.png",
+      "sha256": "5e76f068118fb010bf5521eeb1628d3642e98c409b9db44e650c155929e4ffae",
+      "bytes": 86918
+    },
+    {
+      "path": "feature-documentation/system-manual/03-courseware-generation-and-review/05-reloaded-generated-lesson.png",
+      "sha256": "adc8b95475a75298b41c597837b68e9e56b2f61ab368376e5a980bd758c6dece",
+      "bytes": 115175
+    },
+    {
+      "path": "feature-documentation/system-manual/03-courseware-generation-and-review/12-course-actions-menu.png",
+      "sha256": "7d3d4c286c8751e7b6dc2e9a0a762fe192af2f5d06ee7c0977ca21b730825166",
+      "bytes": 278163
+    },
+    {
+      "path": "feature-documentation/system-manual/03-courseware-generation-and-review/13-teaching-material-actions-menu.png",
+      "sha256": "35cc2c1a1332249cf9cbe852ee7ef22998e2b2e1e3b1c198ed50ac14c71a599d",
+      "bytes": 104923
+    },
+    {
+      "path": "feature-documentation/system-manual/03-courseware-generation-and-review/14-item-actions-menu.png",
+      "sha256": "4b9972efc5f468a35cc85e558330a920a19d4a5553a69b1125c94e78ca21b0d4",
+      "bytes": 107141
+    },
+    {
+      "path": "feature-documentation/system-manual/03-courseware-generation-and-review/17-pulse-courseware-guidance.png",
+      "sha256": "67cc18ce192de5d506899009a24fb2b35e6903d19fb948b32eb315be37b90ab0",
+      "bytes": 44961
+    },
+    {
+      "path": "feature-documentation/system-manual/18-it-course-seed/01-seeded-course-students.png",
+      "sha256": "b4bf0c3a93bb1098c456320c6f0cd8cff5068b5d257b66530b4dcf58a3f9c5a5",
+      "bytes": 142290
+    },
+    {
+      "path": "feature-documentation/system-manual/18-it-course-seed/02-programming-draft.png",
+      "sha256": "4ecd0287a9b280b21283cda187c81b42f0bfd6844d1fac1109be4a8f9f3612a0",
+      "bytes": 269571
+    },
+    {
+      "path": "feature-documentation/system-manual/18-it-course-seed/03-authored-subnetting-lesson.png",
+      "sha256": "c6c403c81518aa613df4bde6928b9ff268ba1814a138fe6a65bcd2d1a0ed33c7",
+      "bytes": 129528
+    },
+    {
+      "path": "feature-documentation/system-manual/18-it-course-seed/04-no-student-attempts.png",
+      "sha256": "94427c11403db33228687e5ddde8bc81b942ee2ce90cb7c8e00a92cec57b5aea",
+      "bytes": 23002
+    },
+    {
+      "path": "feature-documentation/system-manual/39-authored-weeks/01-weekly-drafts.png",
+      "sha256": "74fadc8f7805fa0be0968e25e98fe10f17693e7a73d2b3369bb0c5d0cc0e7481",
+      "bytes": 154020
+    },
+    {
+      "path": "feature-documentation/system-manual/39-authored-weeks/02-java-lesson.png",
+      "sha256": "3cfe0ab14cbf4f3a0e0eb4d65b0b8d5e113afff353ffa2205fb35e8aa7907fd3",
+      "bytes": 134249
+    },
+    {
+      "path": "feature-documentation/system-manual/39-authored-weeks/03-review-disclosure.png",
+      "sha256": "9c22e282ab0bf3409f96478e8b41e9800cfcaa5ccf7fcfc1a2d3953de70a8b9c",
+      "bytes": 150008
+    },
+    {
+      "path": "feature-documentation/system-manual/39-authored-weeks/04-written-assessment.png",
+      "sha256": "aa0ce167fd9927a15e84125d9c44ab04a935df368856bcb615b3389d1646d7db",
+      "bytes": 138566
+    },
+    {
+      "path": "feature-documentation/system-manual/39-authored-weeks/05-phone-lesson.png",
+      "sha256": "4592ae24c9a3b2490a6c5e7fcd2053d545984cc5ad7ad35a5a2b5cffcae8fa67",
+      "bytes": 75279
+    },
+    {
+      "path": "feature-documentation/system-manual/40-teaching-sets/01-primary-eight.png",
+      "sha256": "795badadc56b0b994f53c86175c164cdb83747406d5bf6a9aee9ed3c1f0f71b3",
+      "bytes": 538404
+    },
+    {
+      "path": "feature-documentation/system-manual/40-teaching-sets/02-complete-draft.png",
+      "sha256": "966bdbd986e706be6494d6b34ccf0b1c910387945cff5644ac9ecb4ba7af6f1a",
+      "bytes": 135323
+    },
+    {
+      "path": "feature-documentation/system-manual/40-teaching-sets/03-two-received-syllabi.png",
+      "sha256": "e132c852ce60e8d0997e1c02b079cf8121626ef97db8e80db96a6c7faa657755",
+      "bytes": 52946
+    },
+    {
+      "path": "feature-documentation/system-manual/40-teaching-sets/04-owned-courseware.png",
+      "sha256": "e7b910b1faa0d5ac4965cad93488f8ee805ad201c92999574d0616a1c4798abb",
+      "bytes": 383317
+    },
+    {
+      "path": "feature-documentation/system-manual/40-teaching-sets/05-approval-boundary.png",
+      "sha256": "621eb8c2730dd2bc64fe73dac41ab41f5f9ac990ba700c6b19ec8c819fce2917",
+      "bytes": 264892
+    },
+    {
+      "path": "feature-documentation/system-manual/40-teaching-sets/06-true-false.png",
+      "sha256": "5bda072ed500abb8a7a8d7d66dfa26d654efce306b109bfb8ecda3a95f392da2",
+      "bytes": 170217
+    },
+    {
+      "path": "feature-documentation/system-manual/40-teaching-sets/07-phone-teaching-set.png",
+      "sha256": "9b702d6988af6a544707df4fe6ddd2b80cf499d0a3d56b4d36e46f15e48b580c",
+      "bytes": 93618
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/10-teaching-materials-tab.png",
+      "sha256": "004d5302ecc4948cacbf224562ee0b44dca194d8226b3f5ccc85a46d3f25c502",
+      "bytes": 138228
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/11-assessments-tab.png",
+      "sha256": "af23b820a3d4ada705f56eb272da662944fe50499b012c0ffadcc2b576ec5d94",
+      "bytes": 87843
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/12-placed-announcements.png",
+      "sha256": "004d5302ecc4948cacbf224562ee0b44dca194d8226b3f5ccc85a46d3f25c502",
+      "bytes": 138228
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/16-course-material-access.png",
+      "sha256": "4b9d633e1bbd081a7ef978065a7bf394cdc48377cbecf0fc1f9a0d74b1ee04da",
+      "bytes": 85920
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/17-course-performance.png",
+      "sha256": "73aae35cb34e96c5e8022b6ce61ec6b0fa3f7754cb7bdfea2c3ed9746674def8",
+      "bytes": 81019
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/18-topic-teaching-materials.png",
+      "sha256": "42580ee1b8e7f859d2d2c2c5711d9a442061eaa25aa3d9473cbdff53d1f942a8",
+      "bytes": 67359
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/19-topic-assessments.png",
+      "sha256": "d91ae61588b750f9d4b0c71851c7971b154aa46918070f9cd6a1e5b0aac83845",
+      "bytes": 73595
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/03-weeks-topics.png",
+      "sha256": "f6636dc7e907d4343c122ef19df1ce88c476ecd2cabe943c124dca87830903b5",
+      "bytes": 212389
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/04-material-form.png",
+      "sha256": "3c9c561b91d65082a5144f36698b186b3bc314baf16af6093e587d9f5628bd80",
+      "bytes": 72475
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/05-sources.png",
+      "sha256": "ce7c61d8c4743583b078e06ec1fa13f28899145f5c104bb9ee00aef44ffa8f46",
+      "bytes": 36628
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/06-class-workspace.png",
+      "sha256": "ee0070af3945600719b56e995f193be0497f38c6776adce0cfdfc8056b9049f2",
+      "bytes": 182769
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/08-block-sections.png",
+      "sha256": "5ae566528f1a2bce5ea98ca3dc9ad7b84b76b72787cd1127606bdc211ad33c21",
+      "bytes": 191034
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/09-block-schedule.png",
+      "sha256": "b025c9297e588678848151dafc5f3ff67dae163ce9266d76ef8c981205fa26f7",
+      "bytes": 164237
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/11-page-reader.png",
+      "sha256": "12dea4b45bf21ecd219e4a1fce284097e7d1b34e948a6f7024c7e3bf24985670",
+      "bytes": 73894
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/12-admin-class-codes.png",
+      "sha256": "8cf2515c52e742244bab6df1dd475985e70e18044092ba7d4d37f1782ae1dc87",
+      "bytes": 176505
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/16-stream.png",
+      "sha256": "21762f7406e9b4fbb7c26fd9a40046f61148034a7ad745174c0518564b4fd048",
+      "bytes": 257614
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/18-announcement-placement.png",
+      "sha256": "dc610a4bdccd13c0197bab5b2961a51b6c3d94b3ff792c331fbaef648314e792",
+      "bytes": 61984
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/19-add-teaching-week.png",
+      "sha256": "beb6f811d015368eac424b3373744afcc4a2ed4a0c1ede0d9aa9e3bf0b99d084",
+      "bytes": 32540
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/20-ai-assessment-sources.png",
+      "sha256": "88d793539ea504428d14d056a27caa17149d1ed7513066fa823fe8e2785b55e6",
+      "bytes": 84213
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/21-shared-teaching-plan.png",
+      "sha256": "ed13775e2b1fb90bc21e209cf2a0f1726b826a6716689a8838d7ac9a66ea85c3",
+      "bytes": 117338
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/22-delivered-assessment-form.png",
+      "sha256": "3d2d76be593abd775f648d8ff54f3bde953fa8091fcbbc494df81db69d99ab1b",
+      "bytes": 104180
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/23-delivered-answer-key.png",
+      "sha256": "314f73089003f2d79682d5c9061f46e7335cc6d1a434606e2062913a55b2fece",
+      "bytes": 128066
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/24-delivered-assessment-scores.png",
+      "sha256": "5b007d0b6f238204b35b49af3362e2282684ac1653d119c54fd68d5884d36ebf",
+      "bytes": 106856
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/28-delivered-matching-form.png",
+      "sha256": "1630a36e17d1e4cbf20140d18ad736bea1ecdf1dc452f195d64c193d9782cd4a",
+      "bytes": 125165
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/30-class-score-matrix.png",
+      "sha256": "ec07573019650f9a0771186a738c7e7aca0b0e4318810d8d7f07414884dcdee7",
+      "bytes": 135153
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/31-class-access-matrix.png",
+      "sha256": "df6a4544cb8c6f3f1b4b36897362ec069c0270843a0c7da405578c3493ff948c",
+      "bytes": 161479
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/32-class-performance.png",
+      "sha256": "efe95dc4ca4d4b7c4d1fed9983a3f67f3f1f66f1db7377740247454ab496a86f",
+      "bytes": 143185
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/33-stream-item-actions.png",
+      "sha256": "1f291920f324884b4ebd778e6ef68e5724ba553b01ff111cd6e7d9ebf20b344f",
+      "bytes": 97361
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/35-upload-assessment.png",
+      "sha256": "4ba05a23087e0da9cce54c2210f02de0f5aed46a24b5b5d0e2e9387bbc7c7271",
+      "bytes": 80848
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/36-original-teaching-file.png",
+      "sha256": "d4cfc346ba87ea8c46ba8e4ae28224b47d246bd5d1d661ea644d67f92ce86b5e",
+      "bytes": 76711
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/37-ai-assessment-progress.png",
+      "sha256": "f7de9fef143b85ef4852832208cc4b310fd1b432c108ea32fea3124d9f4addf4",
+      "bytes": 83615
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/39-ai-assessment-stop.png",
+      "sha256": "4224af4cc1c6769fca9eba6422095a86511a406297d2a4fca1f041090c4a437d",
+      "bytes": 26533
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/41-partial-assessment.png",
+      "sha256": "e7a8b8b743318dc632641705fee73ac41beb3bf1dedaf6e112d6be36831d35d1",
+      "bytes": 98451
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/43-stream-reader-document.png",
+      "sha256": "c253c34de5896af63202bcc4771f260669eeb5a97d93c5b31be729391fd5fb17",
+      "bytes": 66254
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/44-stream-reader-presentation.png",
+      "sha256": "e20e035b7e1760dde2a71d0e60cab5b7ae75f0eca0be668d75124a868ff6a128",
+      "bytes": 224490
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/47-class-unavailable.png",
+      "sha256": "d8afdd44c8d666dbe956f38ac8afbc09741edaeb1176bcf27df9db41a24067a7",
+      "bytes": 58988
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/53-desktop-plan-close-control.png",
+      "sha256": "fc707f0676e53696ad37c5fbd096b325c0d42aafc8a69abe12c7b228164a7e75",
+      "bytes": 131509
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/54-generate-drafts.png",
+      "sha256": "d35ea1a38d001f8ba8aec0bf28e1558488504d49b19bed1dc943fc4b00d4265e",
+      "bytes": 99956
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/56-generate-drafts-saved.png",
+      "sha256": "229eaffc647fa748360476776faccfe4bcb31fc2bd1b8f57f57e34c3816351a3",
+      "bytes": 54357
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/57-finished-weeks.png",
+      "sha256": "f7e9374f655c8c7b5132665aaa2e09aeaf5acb52a9b2762c08eaf8f82b920497",
+      "bytes": 129514
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/59-generate-drafts-switch-key.png",
+      "sha256": "295c7adaafbc9aa87a93ab05c1d6c07ac2bbc375a6e278e9c629f17a0e3e255f",
+      "bytes": 100192
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/61-nothing-left-to-draft.png",
+      "sha256": "366e85c9d38117eb8d574000117d355d25f3c8b33d963af878362141b07e0194",
+      "bytes": 140171
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/63-connect-an-ai-key.png",
+      "sha256": "1496b00d05b4af16a019376b15ec9147a72d45d7befd3ef6cbc6bae095354945",
+      "bytes": 82614
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/64-syllabus-not-active.png",
+      "sha256": "ba3569676d59aef777cc5013153c9699a10c8b501054619b5f838e85bb29113e",
+      "bytes": 71921
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/65-earlier-versions.png",
+      "sha256": "d8ce26431cd9518b2d11d87fccfef4203a6e70352271eb5532680415fefa7d68",
+      "bytes": 51572
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/67-earlier-version-open.png",
+      "sha256": "3f519a684bdbe6469521b83c6e59b46bb955aa40729a7c7de90dda58a9fff79f",
+      "bytes": 46749
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/68-change-with-ai.png",
+      "sha256": "952c483e5e7aa68394bae21935d88354c70f1e75fb4ca2beb37f062594539862",
+      "bytes": 71106
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/70-change-before-and-after.png",
+      "sha256": "0ca37ceae74cb1e916b98e413a6e5c130245e956c2c383abb2fbb2110988efbd",
+      "bytes": 74856
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/assessment-original-source.png",
+      "sha256": "d62da75a7a36b5cb0430e5e2ed4492705c96222f272c640007d41f56bbc79796",
+      "bytes": 40864
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/assessment-source-passage.png",
+      "sha256": "aaaa0da57c6a2edb0ff4b9dc96e90830d5ca10ba275ec5f09c54dfeac78e3a2d",
+      "bytes": 247114
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/attach-source-url.png",
+      "sha256": "2fe00e55397d253a7247e9a4802d7f0e7ec45699dd9c76b40332099b521ca43f",
+      "bytes": 115470
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/slide-source-passage.png",
+      "sha256": "56870edd835d3294f6d1bf2e15691c3be1ca157c5a6d34070dcda6ca82465239",
+      "bytes": 68860
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/teaching-source-passage.png",
+      "sha256": "27f7fc982697c94e629726d0cb586f584cd33ac50964814fa332c0d7cdc7a5eb",
+      "bytes": 248796
+    }
+  ]
+}

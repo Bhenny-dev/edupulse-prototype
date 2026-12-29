@@ -1,5 +1,6 @@
+import type { Page } from '@playwright/test'
 import { test, expect } from '../snapshots/fixtures'
-import { holdTopicRequest, instructorCourseUI, openTopicAssessmentGeneration, routeTopicAssessmentBatches } from '../instructor-course-fixture'
+import { holdTopicRequest, instructorCourseUI, openTopicAssessmentGeneration, routeContentChanges, routeTopicAssessmentBatches, SPEND_LIMIT } from '../instructor-course-fixture'
 import { teachingSetsUI } from '../teaching-sets-fixture'
 
 test.setTimeout(60_000)
@@ -635,4 +636,121 @@ test('an earlier version of a delivered item is read, confirmed and brought back
   expect([saved().status, saved().title, saved().content.sections[0].body]).toEqual(['draft', 'Variables, first wording', 'The first wording of this lesson.'])
   expect(saved().versions.map((version: any) => [version.note, version.content.sections[0].body])).toEqual([['Replaced by an earlier version', delivered.sections[0].body]])
   expect(fixture.forbidden).toEqual([])
+})
+
+/** The class with a fourth question, sources for the quiz, and the topic open in Drafting. */
+async function changeableQuiz(page: Page) {
+  const fixture = await instructorCourseUI(page), workspace = fixture.getWorkspace() as any, quiz = workspace.content.quiz.content
+  quiz.questions = [1, 2, 3, 4].map(n => ({ ...quiz.questions[0], id: `q${n}`, text: `Variable statement ${n}`, explanation: `Statement ${n} is true.` })); quiz.totalPoints = 4
+  fixture.setWorkspace(workspace)
+  await page.goto(`/#/courseware?course=${fixture.syllabus.id}&tab=materials`)
+  const topic = page.locator('[data-topic="variables"]')
+  await expect(topic).toBeVisible({ timeout: 20_000 })
+  if (await topic.getAttribute('open') === null) await topic.locator('summary').click()
+  return { fixture, topic, saved: () => (fixture.getWorkspace() as any).content.quiz }
+}
+const corrected = { sourceQuote: 'Assignment updates the stored value.', text: 'Assignment updates the value a variable stores.', explanation: 'Assignment replaces the stored value with a new one.' }
+
+test('Change with AI corrects one question while its editor is open, and the editor shows the new text', async ({ page }) => {
+  const { fixture, topic, saved } = await changeableQuiz(page), requests = await routeContentChanges(page, async () => [corrected])
+  await topic.locator('.instructor-sequence-item').filter({ hasText: 'Variable check' }).getByRole('button', { name: 'Open', exact: true }).click()
+  const reader = page.getByRole('dialog', { name: 'Variable check', exact: true }), change = reader.getByRole('button', { name: 'Change with AI', exact: true }), dialog = page.getByRole('dialog', { name: 'Change with AI', exact: true })
+  const text = (number: number) => page.getByRole('textbox', { name: `Question ${number} text`, exact: true })
+  // Unsaved edits come first: they are saved or cancelled before the AI writes anything.
+  await text(1).fill('My own wording')
+  await expect(change).toBeDisabled()
+  await expect(reader.getByText('Save or cancel your edits first.')).toBeVisible()
+  await reader.getByRole('button', { name: 'Cancel edits' }).click()
+  await expect(text(1)).toHaveValue('Variable statement 1')
+  await change.click()
+  await expect(dialog.getByRole('button', { name: 'Prepare preview' })).toBeDisabled()
+  await page.reload()
+  await expect(dialog.getByRole('status').filter({ hasText: '0 of 4 chosen' })).toBeVisible({ timeout: 20_000 })
+  await dialog.getByRole('checkbox', { name: /^Question 2/ }).check()
+  await dialog.getByRole('button', { name: 'Prepare preview' }).click()
+  const before = dialog.getByRole('group', { name: 'Question 2 before the change' }), after = dialog.getByRole('group', { name: 'Question 2 after the change' })
+  await expect(before).toContainText('Variable statement 2')
+  await expect(after).toContainText(corrected.text)
+  await expect(dialog.getByRole('heading', { name: 'Before and after' })).toBeFocused()
+  await after.getByRole('button', { name: 'Source passage of question 2 after the change' }).click()
+  const source = page.getByRole('dialog', { name: 'Source of question 2 after the change' })
+  await expect(source.locator('mark')).toHaveText(corrected.sourceQuote)
+  await expect(source).toContainText('Variables lesson')
+  await page.keyboard.press('Escape')
+  await expect(source).toHaveCount(0)
+  expect(fixture.commands.filter(row => row.action === 'workspace')).toEqual([])
+  await dialog.getByRole('button', { name: 'Save change' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(text(2)).toHaveValue(corrected.text)
+  await expect(text(1)).toHaveValue('Variable statement 1')
+  await expect(reader.getByText('1 of 4 questions has a source passage')).toBeVisible()
+  expect(saved()).toMatchObject({ status: 'draft', content: { questions: [{ text: 'Variable statement 1' }, { id: 'q2', text: corrected.text }, { text: 'Variable statement 3' }, {}] }, versions: [{ note: 'Before “Correct” on question 2' }] })
+  expect(saved().content.questions[1].sourceQuote).toBeUndefined()
+  // The next save of the editor keeps the change instead of writing the old questions over it.
+  await text(1).fill('My own wording')
+  await reader.getByRole('button', { name: 'Save Assessment' }).click()
+  await expect.poll(() => saved().content.questions.map((question: any) => question.text)).toEqual(['My own wording', corrected.text, 'Variable statement 3', 'Variable statement 4'])
+  expect(requests).toHaveLength(1)
+  expect(requests[0]).toMatchObject({ operation: 'revise', change: { command: 'rewrite', list: 'questions', targets: [1] }, grounding: { kind: 'teaching' } })
+})
+
+test('Change with AI removes questions without a request, never below three, and an earlier version brings them back', async ({ page }) => {
+  const { fixture, topic, saved } = await changeableQuiz(page), dialog = page.getByRole('dialog', { name: 'Change with AI', exact: true })
+  await topic.locator('.instructor-sequence-item').filter({ hasText: 'Variable check' }).getByRole('button', { name: 'Change with AI', exact: true }).click()
+  for (const number of [1, 2]) await dialog.getByRole('checkbox', { name: new RegExp(`^Question ${number}`) }).check()
+  await dialog.getByRole('radio', { name: 'Remove' }).check()
+  await dialog.getByRole('button', { name: 'Prepare preview' }).click()
+  await expect(dialog.getByRole('alert')).toHaveText('An assessment needs at least 3 questions. Nothing changed.')
+  await expect(dialog.getByRole('checkbox', { name: /^Question 1/ })).toBeChecked()
+  await dialog.getByRole('checkbox', { name: /^Question 1/ }).uncheck()
+  await dialog.getByRole('button', { name: 'Prepare preview' }).click()
+  await expect(dialog.getByRole('region', { name: 'Question 2' })).toContainText('will be removed')
+  await expect(dialog.getByRole('button', { name: 'Try again' })).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Save change' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(saved().content.questions.map((question: any) => question.id)).toEqual(['q1', 'q3', 'q4'])
+  expect(saved().content.totalPoints).toBe(3)
+  await topic.getByRole('button', { name: 'Earlier versions' }).click()
+  const versions = page.getByRole('dialog', { name: 'Earlier versions', exact: true })
+  await expect(versions).toContainText('Before removing question 2')
+  await versions.getByRole('button', { name: /^Restore the version of/ }).click()
+  await expect.poll(() => saved().content.questions.length).toBe(4)
+  expect(fixture.forbidden).toEqual([])
+})
+
+test('a refused or stopped change keeps the chosen questions and the words, and another key can be used right there', async ({ page }) => {
+  const { fixture, topic, saved } = await changeableQuiz(page), held = holdTopicRequest(), dialog = page.getByRole('dialog', { name: 'Change with AI', exact: true })
+  const requests = await routeContentChanges(page, async (_request, count) => {
+    if (count === 1) return { status: 422, code: 'SOURCE_MISMATCH', message: 'The change could not be matched to the teaching material. Nothing changed. Reword your request, or change the teaching material first.' }
+    if (count === 2) return { status: 429, code: 'PROVIDER_QUOTA', message: 'The key “Claude key 1”: ' + SPEND_LIMIT }
+    await held.pending
+    return [corrected]
+  })
+  await topic.locator('.instructor-sequence-item').filter({ hasText: 'Variable check' }).getByRole('button', { name: 'Change with AI', exact: true }).click()
+  await dialog.getByRole('checkbox', { name: /^Question 3/ }).check()
+  await dialog.getByRole('radio', { name: 'Tell the AI what to change' }).check()
+  await expect(dialog.getByRole('button', { name: 'Prepare preview' })).toBeDisabled()
+  await dialog.getByRole('textbox', { name: 'What should change?' }).fill('Use an example from a small store.')
+  const prepare = dialog.getByRole('button', { name: 'Prepare preview' }), kept = async () => {
+    await expect(dialog.getByRole('checkbox', { name: /^Question 3/ })).toBeChecked()
+    await expect(dialog.getByRole('textbox', { name: 'What should change?' })).toHaveValue('Use an example from a small store.')
+  }
+  await prepare.click()
+  await expect(dialog.getByRole('alert')).toContainText('The change could not be matched to the teaching material.')
+  await expect(prepare).toBeFocused()
+  await kept()
+  await prepare.click()
+  await expect(dialog.getByRole('alert')).toContainText('has reached its spend limit')
+  await expect(dialog.getByRole('button', { name: /^(?:Switch key|Choose a saved key)$/ })).toBeVisible()
+  await kept()
+  await prepare.click()
+  await expect(dialog.getByText('Preparing the change…')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Stop', exact: true }).click()
+  await expect(dialog.getByRole('alert')).toHaveText('Stopped. Nothing changed.')
+  await kept()
+  held.release()
+  expect(requests).toHaveLength(3)
+  expect(requests[2].message).toBe('Use an example from a small store.')
+  expect(saved().versions).toBeUndefined()
+  expect(fixture.commands.filter(row => row.action === 'workspace')).toEqual([])
 })

@@ -26,7 +26,9 @@ import TeachingWeekEditor from './TeachingWeekEditor'
 import GenerateDrafts from './GenerateDrafts'
 import DraftingReason from './DraftingReason'
 import EarlierVersions from './EarlierVersions'
+import ChangeWithAI from './ChangeWithAI'
 import { sourceCount } from '../../lib/rag/draftPassages'
+import { changeList } from '../../utils/contentChange'
 import { draftingReason, NEEDS_MATERIAL } from '../../utils/draftingReason'
 import { addTeachingWeek, changeOutline, checkItem, deliverItem, deliveryScheduled, hideItem, removeDraftItem, reviseItem, saveItemContent } from '../../utils/classItems'
 import { restoreVersion } from '../../utils/itemVersions'
@@ -206,6 +208,8 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
   const revision = entries.find(entry => entry.id === revisionId && ['published','hidden'].includes(entry.status) && !finished.has(entry.week))
   // Delivered work is protected until a revision is prepared; the work of a finished week stays as it was taught.
   const readerFinished = reader && finished.get(reader.week), readerProtected = Boolean(reader && (readerFinished || ['published', 'hidden'].includes(reader.status)))
+  const changeable = Boolean(reader) && !readOnly && !sourceReading && !readerFinished && trialId !== reader.id && Boolean(changeList(reader.content))
+  const changeButton = changeable && <><button type="button" className="btn btn-secondary btn-sm" data-focus-return={`change-with-ai:${reader.id}`} disabled={blocked || readerEditing} onClick={() => setChanging(reader.id)}><Sparkles size={14} aria-hidden="true" />Change with AI</button>{readerEditing && <span className="text-sm text-muted">Save or cancel your edits first.</span>}</>
   const check = entry => run(async () => {
     await workspace.commit(value => checkItem(value, { entry }))
     pulseBus.progress('courseware-checked', entry.id)
@@ -269,6 +273,10 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
   }
   const openVersions = id => { setVersionView(null); setVersionsId(id) }
   const versioned = entries.find(entry => entry.id === versionsId)
+  // The address holds the item that is being changed, so the dialog returns after a reload and other pages can link to it.
+  const changing = entries.find(entry => entry.id === params.get('change') && !entry.content.submissionOnly)
+  const setChanging = id => { const query = new URLSearchParams(params); if (id) query.set('change', id); else query.delete('change'); setParams(query) }
+  const lockedReason = entry => readOnly ? drafting?.text || 'This semester is view-only.' : finished.has(entry.week) ? `${finishedMessage([entry.week])} ${finishedReason(finished.get(entry.week))}` : ''
   const rowFor = week => rows.find(row => row.week === week)
   const itemActions = (entry, topic) => {
     const saved = entry.saved
@@ -280,12 +288,16 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
       actions.push({ label: 'Delivery settings', disabled: blocked, onSelect: () => setSettingsId(saved.id) })
       if (!locked) {
         actions.push({ label: 'Edit draft', icon: Pencil, onSelect: () => openReader(saved.id) })
+        if (!saved.content.submissionOnly) actions.push({ label: 'Change with AI', icon: Sparkles, disabled: blocked, onSelect: () => setChanging(saved.id) })
         actions.push({ label: 'Remove draft', icon: Trash2, disabled: blocked, onSelect: () => setRemoveId(saved.id) })
       }
     }
     if (saved?.status === 'draft') actions.push({ label: 'Mark checked', icon: Check, disabled: blocked, onSelect: () => void check(saved) })
     if (saved?.status === 'checked') actions.push({ label: 'Deliver to students', icon: ClipboardCheck, disabled: blocked, onSelect: () => setDeliveryId(saved.id) })
-    if (!locked && saved && ['published', 'hidden'].includes(saved.status)) actions.push({ label: 'Edit (prepare draft revision)', icon: Pencil, disabled: blocked, onSelect: () => setRevisionId(saved.id) })
+    if (!locked && saved && ['published', 'hidden'].includes(saved.status)) {
+      actions.push({ label: 'Edit (prepare draft revision)', icon: Pencil, disabled: blocked, onSelect: () => setRevisionId(saved.id) })
+      if (!saved.content.submissionOnly) actions.push({ label: 'Change with AI', icon: Sparkles, disabled: blocked, onSelect: () => setChanging(saved.id) })
+    }
     if (saved?.status === 'published') actions.push({ label: 'Remove from delivery', icon: Trash2, disabled: blocked, onSelect: () => setHideId(saved.id) })
     if (!locked && row && topic && entry.type !== 'assessment' && !entry.content.submissionOnly) {
       actions.push({ label: 'Add teaching material', icon: Plus, disabled: blocked, onSelect: () => add(row, topic, 'material') })
@@ -312,6 +324,7 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
       <div className="instructor-topic-actions">
         <button className="btn btn-secondary btn-sm" onClick={() => openReader(entry.id)}><Eye size={14} />Open</button>
         {!readOnly && !locked && ['draft', 'checked'].includes(entry.status) && <><button className="btn btn-ghost btn-sm" onClick={() => openReader(entry.id)}><Pencil size={14} />Edit draft</button><button className="btn btn-ghost btn-sm" disabled={blocked} onClick={() => setRemoveId(entry.id)}><Trash2 size={14} />Remove draft</button></>}
+        {!readOnly && !locked && !entry.content.submissionOnly && <button className="btn btn-ghost btn-sm" data-focus-return={`change-with-ai:${entry.id}`} disabled={blocked} onClick={() => setChanging(entry.id)}><Sparkles size={14} />Change with AI</button>}
         {!readOnly && entry.status === 'draft' && <button className="btn btn-secondary btn-sm" disabled={blocked} onClick={() => void check(entry)}><Check size={14} />Mark checked</button>}
         {!readOnly && entry.status === 'checked' && <button className="btn btn-primary btn-sm" disabled={blocked} onClick={() => setDeliveryId(entry.id)}>Deliver to students</button>}
         {!readOnly && !locked && ['published','hidden'].includes(entry.status) && <button aria-busy={Boolean(busy)} className="btn btn-secondary btn-sm" disabled={blocked} onClick={() => setRevisionId(entry.id)}>{busy && <Spinner />}Prepare draft revision</button>}
@@ -388,7 +401,7 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     <section className="instructor-source-section"><SyllabusSources syllabus={syllabus} defaultOpen readOnly={readOnly}/></section>
   </>
   return <>
-    {renderStream?.({ showPlan, itemActions, openDraft: openReader, drafting, generateDrafts: () => setGenerateWeek('next'),
+    {renderStream?.({ showPlan, itemActions, openDraft: openReader, changeWithAI: setChanging, drafting, generateDrafts: () => setGenerateWeek('next'),
       addMaterial: (week, topic, generate = false) => add(rowFor(week), topic, 'material', undefined, false, generate),
       addAssessment: (week, topic, afterId, overall = false, generate = false) => add(rowFor(week), topic, 'assessment', afterId, overall, generate) })}
     {!readOnly && addingFinished && <p role="alert">{finishedMessage([week.week])}</p>}
@@ -435,6 +448,7 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
         {readerPublication && !sourceReading && user?.authenticated && !user.supportSubject && <TopicWorkPanel key={readerPublication.id} publication={readerPublication} teacher readOnly={readOnly} />}
         {error && <p role="alert" className="reader-notice">{error}</p>}
         {readerFinished ? <div className="reader-notice"><p className="text-muted">{finishedMessage([reader.week])} {finishedReason(readerFinished)}</p></div> : readerProtected && <div className="reader-notice"><p className="text-muted">This delivered version is protected. Prepare a draft revision before editing or attaching files.</p>{!readOnly && !sourceReading && <button aria-busy={Boolean(busy)} className="btn btn-secondary" onClick={() => { setReaderId(null); setReaderMode('document'); setReaderEditing(false); setRevisionId(reader.id) }}>{busy && <Spinner />}Prepare draft revision</button>}</div>}
+        {changeable && reader.type === 'assessment' && <div className="reader-actions">{changeButton}</div>}
         {reader.type === 'assessment' && !reader.content.fileAssessment && !readerPublication && !sourceReading && trialId !== reader.id && <div className="reader-notice"><button className="btn btn-secondary btn-sm" onClick={() => setTrialId(reader.id)}>Test attempt</button><span className="text-muted"> Answer this assessment as a student would. It is marked with your answer key and never saved.</span></div>}
         {reader.type === 'assessment' && !reader.content.fileAssessment ? (
           readerPublication && !sourceReading
@@ -443,14 +457,14 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
               ? <AssessmentTrial key={reader.id} content={reader.content} onClose={() => setTrialId(null)} />
               : readOnly || sourceReading || readerProtected
                 ? <ReadOnlyAssessment content={reader.content} />
-                : <AssessmentEditor onAttachFile={files => attachFile(reader, files)} onSubmissionBinChange={enabled => saveReader({ ...reader.content, submissionBin: enabled })} onAttachLink={link => attachLink(reader, link)} attachBlocked={attachBlocked} key={reader.id} content={{ ...reader.content, _storeId: reader.id }} topics={rows.find(row => row.week === reader.week)?.contents || []} onBack={closeReader} onSave={async questions => { if (!await run(() => saveReader({ ...reader.content, questions, totalPoints: questions.length }))) throw new Error('The current draft could not be saved.'); }} />
+                : <AssessmentEditor onEditingChange={setReaderEditing} onAttachFile={files => attachFile(reader, files)} onSubmissionBinChange={enabled => saveReader({ ...reader.content, submissionBin: enabled })} onAttachLink={link => attachLink(reader, link)} attachBlocked={attachBlocked} key={reader.id} content={{ ...reader.content, _storeId: reader.id }} topics={rows.find(row => row.week === reader.week)?.contents || []} onBack={closeReader} onSave={async questions => { if (!await run(() => saveReader({ ...reader.content, questions, totalPoints: questions.length }))) throw new Error('The current draft could not be saved.'); }} />
         ) : (
           <>
             {isTeachingMaterial(reader) && !sourceReading && <div className="reader-notice course-reader-mode">
               <div className="instructor-topic-actions" role="group" aria-label="Teaching material view">
                 <button type="button" className={readerMode === 'document' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'} aria-pressed={readerMode === 'document'} disabled={readerEditing} onClick={() => setReaderMode('document')}>Document</button>
                 <button type="button" className={readerMode === 'presentation' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'} aria-pressed={readerMode === 'presentation'} disabled={readerEditing} onClick={() => setReaderMode('presentation')}>Presentation</button>
-                {readerEditing && <span className="text-sm text-muted">Save or cancel edits before changing views.</span>}
+                {changeable ? changeButton : readerEditing && <span className="text-sm text-muted">Save or cancel edits before changing views.</span>}
               </div>
             </div>}
             {readerMode === 'presentation' && isTeachingMaterial(reader) && !sourceReading ? (
@@ -466,8 +480,9 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
       </PageModal>
     )}
     {versioned && <EarlierVersions key={versioned.id} item={versioned} view={versionView} onView={setVersionView} disabled={blocked} onClose={() => { setVersionsId(null); setVersionView(null) }}
-      locked={readOnly ? drafting?.text || 'This semester is view-only.' : finished.has(versioned.week) ? `${finishedMessage([versioned.week])} ${finishedReason(finished.get(versioned.week))}` : ''}
+      locked={lockedReason(versioned)}
       onRestore={async versionId => { await workspace.commit(value => restoreVersion(value, { entry: versioned, versionId, finished })); void academic.load(true) }} />}
+    {changing && <ChangeWithAI key={changing.id} item={changing} syllabus={syllabus} finished={finished} locked={lockedReason(changing)} disabled={blocked} onClose={() => setChanging(null)} onSaved={() => { setChanging(null); void academic.load(true) }} />}
     {!readOnly && delivery && <ModalLayer onDismiss={() => setDeliveryId(null)}><section className="modal-content" role="dialog" aria-modal="true" aria-label="Deliver course content"><h2>Deliver {delivery.content.title}</h2><p className="text-sm text-muted">{delivery.releaseAt ? 'This item opens at the date and time you set.' : 'This week opens for each block at its scheduled class start.'}</p>{!scheduled(delivery) && <p>Set an opening date and class start for this week in Block sections, or ask the Dean to record when classes start.</p>}{syllabus.status !== 'active' && <p>The syllabus of this class is not active, so nothing can be delivered. Activate it on the Syllabus page.</p>}<div className="instructor-topic-actions">{syllabus.status !== 'active' && <button type="button" className="btn btn-secondary" onClick={() => navigate('/syllabus?tab=mine')}>Open Syllabus</button>}<button className="btn btn-secondary" onClick={() => {setDeliveryId(null);onSchedule?.()}}>Open Block sections</button><button type="button" className="btn btn-secondary" onClick={() => { setDeliveryId(null); setSettingsId(delivery.id) }}>Set delivery</button><button className="btn btn-primary" disabled={blocked || delivery.status !== 'checked' || !scheduled(delivery) || syllabus.status !== 'active'} onClick={() => void deliver(delivery)}>Deliver checked content</button></div>{delivery.type === 'assessment' && !delivery.content.fileAssessment && <DeliverySettings id={delivery.id} item={delivery} blockScheduling initiallyOpen onClose={() => { setDeliveryId(null); void academic.load(true) }} />}</section></ModalLayer>}
     {!readOnly && revisionId && <ModalLayer onDismiss={() => setRevisionId(null)}><section className="modal-content" role="dialog" aria-modal="true" aria-label="Prepare draft revision"><h2>Prepare draft revision</h2>{revision ? <><p>{revision.content.title} will be unavailable to students while you revise and check it. Recorded scores and reading history stay saved.</p><button aria-busy={Boolean(busy)} className="btn btn-primary" disabled={blocked} onClick={() => void revise(revision)}>{busy && <Spinner />}Prepare draft revision</button></> : <p>This delivered content is no longer available for revision.</p>}<button className="btn btn-secondary" disabled={busy} onClick={() => setRevisionId(null)}>Cancel</button></section></ModalLayer>}
     {!readOnly && moveFrom && moveTo && <ModalLayer onDismiss={() => { const query = new URLSearchParams(params); query.delete('moveFrom'); query.delete('moveTo'); setParams(query) }}><section className="modal-content" role="dialog" aria-modal="true" aria-label="Move delivered teaching week"><h2>Move week {moveFrom.week} to week {moveTo.week}?</h2><p>Some affected materials are already delivered. The moved materials will return to drafts for review and will be unavailable to students until delivered again. Recorded scores and history are retained.</p><button aria-busy={Boolean(busy)} className="btn btn-primary" disabled={busy} onClick={() => void applyMove(moveFrom.week, moveTo.week)}>{busy && <Spinner />}Move weeks and prepare drafts</button><button className="btn btn-secondary" disabled={busy} onClick={() => { const query = new URLSearchParams(params); query.delete('moveFrom'); query.delete('moveTo'); setParams(query) }}>Cancel</button></section></ModalLayer>}

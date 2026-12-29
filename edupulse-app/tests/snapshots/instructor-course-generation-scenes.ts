@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from './fixtures'
-import { holdTopicRequest, instructorCourseUI, openTopicAssessmentGeneration, routeTopicAssessmentBatches, routeTopicDrafts, SPEND_LIMIT, twoClaudeKeys } from '../instructor-course-fixture'
+import { holdTopicRequest, instructorCourseUI, openTopicAssessmentGeneration, routeContentChanges, routeTopicAssessmentBatches, routeTopicDrafts, SPEND_LIMIT, twoClaudeKeys } from '../instructor-course-fixture'
+import { passageKey } from '../../src/lib/rag/draftPassages'
 
 async function capture(target: Page | Locator, name: string) {
   if (process.env.SNAPSHOT_SCENES && !new RegExp(process.env.SNAPSHOT_SCENES).test(name)) return
@@ -131,4 +132,29 @@ export async function earlierVersionsScene(page: Page, mobile: boolean) {
   await dialog.getByRole('button', { name: /^View the version of/ }).first().click()
   await expect(dialog.getByRole('button', { name: 'Back to earlier versions', exact: true })).toBeVisible()
   await capture(dialog, '67-earlier-version-open')
+}
+
+/** The quiz of week 1 with real sentences and the lesson passage behind the first two questions. */
+async function sourcedQuiz(page: Page) {
+  const fixture = await instructorCourseUI(page), workspace = fixture.getWorkspace() as any, quiz = workspace.content.quiz.content
+  const texts = [['A variable stores a value.', 'The lesson defines a variable as a name that stores a value.'], ['Assignment updates the stored value.', 'Assignment replaces the value a variable holds.'], ['A descriptive name says what the value means.', 'Descriptive names make a program easier to read.'], ['A variable can only be read once.', 'A stored value can be read as often as needed.']]
+  quiz.questions = texts.map(([text, explanation], index) => ({ ...quiz.questions[0], id: `q${index + 1}`, text, explanation, correctIndex: index === 3 ? 1 : 0 })); quiz.totalPoints = 4
+  quiz.ai = { ...quiz.ai, passages: ['A variable stores a value.', 'Assignment updates the stored value.'].map((quote, index) => ({ key: passageKey(quiz.questions[index]), title: 'Variables lesson', location: 'Named values', quote, before: '', after: '' })) }
+  fixture.setWorkspace(workspace)
+  await fixture.useTermDates('2026-11-10T11:00:00+08:00')
+  return fixture
+}
+
+/** One question made harder: the choices of the dialog, then before and after with their sources. */
+export async function changeWithAIScene(page: Page, mobile: boolean) {
+  const fixture = await sourcedQuiz(page)
+  await routeContentChanges(page, async () => [{ sourceQuote: 'Assignment updates the stored value.', text: 'A program runs total = 5 and then total = 8. The variable total now holds both values.', correctIndex: 1, explanation: 'The second assignment replaces 5 with 8, so total holds only 8.' }])
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting&change=quiz`)
+  const dialog = page.getByRole('dialog', { name: 'Change with AI', exact: true })
+  await dialog.getByRole('checkbox', { name: /^Question 2/ }).check({ timeout: 20_000 })
+  await dialog.getByRole('radio', { name: 'Harder' }).check()
+  await capture(dialog, mobile ? '69-change-with-ai-phone' : '68-change-with-ai')
+  await dialog.getByRole('button', { name: 'Prepare preview', exact: true }).click()
+  await expect(dialog.getByRole('group', { name: 'Question 2 after the change' })).toContainText('total now holds both values')
+  await capture(dialog, mobile ? '71-change-before-and-after-phone' : '70-change-before-and-after')
 }

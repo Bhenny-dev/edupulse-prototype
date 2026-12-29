@@ -6,6 +6,7 @@ import PageModal from '../ui/PageModal'
 import TopicReader from './TopicReader'
 import CoursewareActions from '../courseware/CoursewareActions'
 import { sourceCount } from '../../lib/rag/draftPassages'
+import { changeList } from '../../utils/contentChange'
 import DraftingReason from '../courseware/DraftingReason'
 import DocumentViewer from '../courseware/DocumentViewer'
 import PresentationViewer from '../courseware/PresentationViewer'
@@ -124,6 +125,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
   const readEntry = current && plannedWeeks.flatMap(week => week.entries).find(item => item.publication?.id === readerId && item.publication.content)
   const readPublication = readEntry?.publication, readOrigin = readEntry?.saved?.content
+  const changeButton = !readOnly && authoring && changeList(readOrigin) && !finished.has(readEntry.week) && <button type="button" className="btn btn-secondary btn-sm" data-focus-return={`change-with-ai:${readEntry.id}`} onClick={() => authoring.changeWithAI(readEntry.saved.id)}><Sparkles size={14} aria-hidden="true" />Change with AI</button>
   const removing = !readOnly && posts.find(post => post.id === removeId)
   const draftForTarget = useCallback(target => {
     if (target === 'new') return { ...blank, block: course.block || '' }
@@ -286,11 +288,13 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
       label={readPublication.title} subtitle={[`Week ${readPublication.week}`, readPublication.type==='assessment'?readPublication.title:itemKind(readPublication), sourceCount(readOrigin)].filter(Boolean).join(' · ')}
       closeLabel="Close delivered content" onClose={() => { setReaderId(null); setReaderMode('document') }} bodyClassName="reader-page-body" className={readPublication.type==='assessment'?'student-assessment-reader':''}>
       {user?.authenticated && !user.supportSubject && <TopicWorkPanel publication={readPublication} teacher readOnly={readOnly}/>}
+      {changeButton && readPublication.type === 'assessment' && <div className="reader-actions">{changeButton}</div>}
       {readPublication.type === 'assessment' && !readPublication.content.fileAssessment ? <DeliveredAssessment key={readPublication.id + ":" + readPublication.source_version} publication={readPublication} course={course} data={data} readOnly={readOnly} origin={readOrigin} /> : <>
         {!readPublication.content?.submissionOnly && <div className="reader-notice course-reader-mode">
           <div className="instructor-topic-actions" role="group" aria-label="Teaching material view">
             <button type="button" className={readerMode === 'document' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'} aria-pressed={readerMode === 'document'} onClick={() => setReaderMode('document')}>Document</button>
             <button type="button" className={readerMode === 'presentation' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'} aria-pressed={readerMode === 'presentation'} onClick={() => setReaderMode('presentation')}>Presentation</button>
+            {changeButton}
           </div>
         </div>}
         {readerMode === 'presentation' && !readPublication.content?.submissionOnly

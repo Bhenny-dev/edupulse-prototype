@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { instructorCourseUI } from '../instructor-course-fixture'
+import { draftQuote, instructorCourseUI, routeContentChanges } from '../instructor-course-fixture'
 import { passageKey } from '../../src/lib/rag/draftPassages'
 
 test.setTimeout(90_000)
@@ -165,4 +165,33 @@ test('a delivered material shows the sources of its saved draft in Stream', asyn
   await reader.getByRole('button', { name: 'Next slide' }).click()
   await reader.getByRole('button', { name: 'Source passage of section 1' }).click()
   await expect(source.locator('mark')).toHaveText(quote)
+})
+
+test('a delivered material is changed from its reader in Stream and becomes a draft again', async ({ page }) => {
+  const fixture = await instructorCourseUI(page), saved = () => (fixture.getWorkspace() as any).content.lesson
+  const requests = await routeContentChanges(page, async () => [{ sourceQuote: draftQuote, heading: 'Named values', body: 'Functions and parameters keep a task in one place. A variable is a name for a value.' }])
+  fixture.records.publications[0].content = structuredClone(saved().content)
+  await page.goto('/#/dashboard?course=IT%20102&tab=stream')
+  await page.getByRole('region', { name: 'Week 1', exact: true }).getByRole('button', { name: /Open topic Variables and named values/ }).click({ timeout: 20_000 })
+  const topic = page.getByRole('dialog', { name: 'Variables and named values', exact: true }), dialog = page.getByRole('dialog', { name: 'Change with AI', exact: true })
+  // The same dialog opens from the item's menu.
+  await topic.getByRole('button', { name: 'Actions for Variables lesson' }).click()
+  await page.getByRole('menuitem', { name: 'Change with AI', exact: true }).click()
+  await expect(dialog.getByRole('checkbox')).toHaveCount(1)
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await topic.getByRole('button', { name: 'Open Variables lesson', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Variables lesson', exact: true }).getByRole('button', { name: 'Change with AI', exact: true }).click()
+  await expect(dialog.getByRole('radio', { name: 'Harder' })).toHaveCount(0)
+  await dialog.getByRole('checkbox', { name: /^Section 1 Named values/ }).check()
+  await dialog.getByRole('radio', { name: 'Simpler words' }).check()
+  await dialog.getByRole('button', { name: 'Prepare preview' }).click()
+  await expect(dialog.getByRole('group', { name: 'Section 1 after the change' })).toContainText('A variable is a name for a value.')
+  await expect(dialog.getByText('Variables lesson will be unavailable to students while you revise and check it. Recorded scores and reading history stay saved.')).toBeVisible()
+  await expect(dialog.getByText('Written from this material: Variable check. Check its questions after saving.')).toBeVisible()
+  expect(saved().status).toBe('published')
+  await dialog.getByRole('button', { name: 'Save change' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(saved()).toMatchObject({ status: 'draft', content: { sections: [{ body: 'Functions and parameters keep a task in one place. A variable is a name for a value.' }], ai: { passages: [{ quote: draftQuote, title: 'Programming source' }] } }, versions: [{ note: 'Before “Simpler words” on section 1' }] })
+  expect(requests[0]).toMatchObject({ change: { command: 'rewrite', list: 'sections', targets: [0] }, grounding: { kind: 'references' } })
+  expect(fixture.forbidden).toEqual([])
 })
