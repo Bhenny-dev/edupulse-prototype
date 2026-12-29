@@ -1026,3 +1026,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration.
 - Verification: The new tests in `topic-generation` and `content-change` failed first and then passed, and so did `instructor-courses` and `generate-drafts` in the browser on desktop and phone. Capture runs `2026-12-29T22-16-50-237Z-cd7445bd` and `2026-12-29T22-17-10-590Z-f73b16f6` passed; 3 pictures were added and 3 replaced. Answers were synthetic.
 - Affected files: `edupulse-app/src/utils/topicGeneration.ts`, `edupulse-app/src/utils/contentChange.ts`, `edupulse-app/src/components/courseware/`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20261230-019 - A short outage does not end a draft, and a part says so (T28.32)
+
+- Date: 2026-12-30
+- Status: Accepted; goes live with the stage 4 release
+- Scope: Drafting from Generate drafts, the topic form and Pulse; server errors of every provider
+- Decision: A server error (5xx) or a lost connection between EduPulse and a provider now carries `retryAfterSeconds`: the time the provider names, else 15 seconds. The existing wait in `patiently` then applies. It waits twice, and twice as long the second time, because an overload that is still there needs more time. `generateTopicAssessment` reports a short result, and `draftTopics` marks that topic `short` with the number of questions and the way to add the rest. When the provider was the cause, the topics after it are not started, as before.
+- Reason: On the live site one server error of Google ended an assessment at 10 of 50 questions, and the dialog called it saved like any other.
+- Egress: The same requests; at most two more for a batch that met a server error.
+- Compatibility: No migration. Saved drafts keep their notice "Partial assessment draft".
+- Verification: The new cases in `topic-generation`, `gemini` and `anthropic` failed first and then passed with `connections`, `provider-store`, `providers` and `ai`. `generate-drafts` shows the part and its message on desktop and phone.
+- Affected files: `edupulse-app/server/`, `edupulse-app/src/utils/topicGeneration.ts`, `edupulse-app/src/components/`, `edupulse-app/tests/`, `feature-documentation/`

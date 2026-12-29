@@ -8,6 +8,7 @@ import { rememberReasoning } from './reasoning.js'
 import { anthropicRequestError } from './anthropic.js'
 import { openaiRequestError } from './openaiErrors.js'
 import { currentModels, preferredModel } from './modelLifecycle.js'
+import { OUTAGE_SECONDS } from './transport.js'
 
 export const providerNames = ['gemini', 'openai', 'groq', 'anthropic', 'openrouter', 'huggingface', 'deepseek', 'hermes', 'sambanova', 'cloudflare', 'cohere', 'cerebras', 'publicai', 'nvidia'] as const
 export type ProviderName = typeof providerNames[number]
@@ -140,7 +141,7 @@ export function providerError(status: number): ApiError {
   if (status === 402) return new ApiError(402, 'PROVIDER_CREDITS', 'This provider account needs API credits. Check provider billing or choose another connection.')
   if (status === 401 || status === 403) return new ApiError(400, 'PROVIDER_AUTH', 'The provider rejected this key or model permission. Check your key and account access.')
   if (status === 429) return new ApiError(429, 'PROVIDER_QUOTA', 'This provider has reached its quota or rate limit. Try later or select another connection.')
-  return new ApiError(502, 'PROVIDER_UNAVAILABLE', `The provider could not complete the request (${status}). Check its model availability and try again.`)
+  return new ApiError(502, 'PROVIDER_UNAVAILABLE', `The provider could not complete the request (${status}). Check its model availability and try again.`, status >= 500 ? OUTAGE_SECONDS : undefined)
 }
 
 export async function discoverModels(provider: ProviderName, apiKey?: string, signal = AbortSignal.timeout(12000), transport: typeof fetch = fetch, workspaceId?: string, accountId?: string): Promise<ModelPreset[]> {

@@ -87,6 +87,13 @@ test('the daily limit returns at midnight in California, shown as Philippine tim
   assert.equal(dailyReset(new Date('2026-07-01T05:00:00Z')), '3:00 PM')
 })
 
+test('a short outage says when to try again, so a long draft waits instead of stopping', async t => {
+  for (const [reply, seconds] of [[() => refused(503), 15], [() => refused(503, 'overloaded', [{ retryDelay: '8s' }]), 8], [() => new Response('PRIVATE PAGE', { status: 500 }), 15], [() => { throw new TypeError('fetch failed') }, 15]] as const) await t.test(String(seconds), async t => {
+    const error = await failure(t, reply as any)
+    assert.deepEqual([error.code, error.status, error.retryAfterSeconds], ['PROVIDER_UNAVAILABLE', 502, seconds])
+  })
+})
+
 test('other refusals keep their safe reasons', async t => {
   for (const [reply, code] of [
     [() => refused(400, 'API key not valid. PRIVATE'), 'PROVIDER_AUTH'], [() => refused(403), 'PROVIDER_AUTH'], [() => refused(402), 'PROVIDER_CREDITS'], [() => refused(404), 'MODEL_NOT_AVAILABLE'],

@@ -117,6 +117,8 @@ EduPulse works through the topics in order. It writes a topic's teaching materia
 
 ![Two saved drafts with buttons to open the teaching material and the assessment](56-generate-drafts-saved.png)
 
+**Saved in part** means that the assessment ended before it had all its questions. The line below the topic says how many it has, for example 10 of 50. Open it and choose **Change with AI**, then **Add**, to write the rest.
+
 - **Stop generation** ends the run. Drafts already saved stay.
 - **Try again** asks only for what is still missing after an error.
 - If the AI key fails, the run stops, and the message names the key and the cause. Press **Switch key**, choose another saved key, then **Try again**. **AI settings** opens your saved keys in Settings instead.

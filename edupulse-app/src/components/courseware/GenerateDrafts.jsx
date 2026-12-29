@@ -20,7 +20,7 @@ import useTopicDrafts from './useTopicDrafts'
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 const NAMES = { material: 'teaching material', assessment: 'assessment' }
 const wanted = task => ['material', 'assessment'].filter(type => task[type])
-const STATES = { waiting: 'Waiting', working: 'Working…', saved: 'Draft saved', kept: 'Already complete', source: 'Needs a reference', failed: 'Not finished', stopped: 'Not started' }
+const STATES = { waiting: 'Waiting', working: 'Working…', saved: 'Draft saved', short: 'Saved in part', kept: 'Already complete', source: 'Needs a reference', failed: 'Not finished', stopped: 'Not started' }
 
 /** Drafts everything the chosen weeks still lack, topic by topic: materials from the references, then assessments from those materials. */
 export default function GenerateDrafts({ syllabus, finished, startWeek, onClose, onOpenSources, onOpen, onSaved }) {
@@ -139,7 +139,7 @@ export default function GenerateDrafts({ syllabus, finished, startWeek, onClose,
         const result = run?.results[task.key], needs = wanted(task).map(type => NAMES[type]).join(' and ')
         return <li key={task.key} data-state={result?.state || 'planned'}>
           <div><strong>{task.topic.title}</strong><span className="text-sm text-muted">Week {task.week}</span>
-            {result?.message && ['source', 'failed'].includes(result.state) && <p className="text-sm">{result.message}</p>}</div>
+            {result?.message && ['source', 'failed', 'short'].includes(result.state) && <p className="text-sm">{result.message}</p>}</div>
           <span className="class-chip">{result?.state === 'working' ? <Spinner size={12} /> : ['saved', 'kept'].includes(result?.state) && <Check size={12} aria-hidden="true" />}{result ? STATES[result.state] : needs ? `Needs ${needs}` : 'Nothing to draft'}</span>
           {!busy && result?.ids.map(id => workspace.content[id] && <button type="button" key={id} className="btn btn-ghost btn-sm" onClick={() => onOpen(id)}>Open {NAMES[workspace.content[id].type]}</button>)}
         </li>

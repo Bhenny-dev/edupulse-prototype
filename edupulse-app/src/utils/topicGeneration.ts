@@ -31,6 +31,9 @@ export const contentFailure = (error: unknown) => declined(error) || ['INVALID_G
 /** The answer was cut off or came too late: fewer questions at a time can still succeed. */
 const tooMuchAtOnce = (error: unknown) => ['TIMEOUT', 'INCOMPLETE_RESPONSE', 'EMPTY_RESPONSE', 'MODEL_TOKEN_LIMIT'].includes((error as Failure)?.code || '') || (error as Failure)?.status === 504
 
+/** The provider, the connection or the workspace is the problem, so the next topic would meet it too. */
+const stopsTheRun = (error: unknown) => !contentFailure(error) && !tooMuchAtOnce(error) && !['NO_READABLE_MATERIAL', 'ALREADY_DRAFTED', 'WEEK_FINISHED'].includes((error as Failure).code || '')
+
 export const topicItems = (data: Pick<TeachingWorkspace, 'content'>, syllabus: TeachingSyllabus, week: number, topicId: string): TopicItem[] => {
   const row = syllabus.courseOutline.find(row => row.week === week)
   if (!row) return []
@@ -58,7 +61,9 @@ async function patiently<T>(task: () => Promise<T>, signal: AbortSignal, onWait:
     try { return await task() }
     catch (error) {
       if (signal.aborted || waits >= 2 || !passesSoon(error as Failure)) throw error
-      const seconds = Math.min(60, Math.max(5, (error as Failure).retryAfterSeconds || 15 * (waits + 1)))
+      // An overload that is still there after the first wait gets longer the second time.
+      const { code, retryAfterSeconds = 0 } = error as Failure, asked = code === 'PROVIDER_UNAVAILABLE' ? retryAfterSeconds * (waits + 1) : retryAfterSeconds
+      const seconds = Math.min(60, Math.max(5, asked || 15 * (waits + 1)))
       onWait(seconds)
       await pause(seconds * 1000, signal)
     }
@@ -135,9 +140,11 @@ export async function collectQuestions({ windows, target, ask, signal, saved = [
 }
 
 /** An assessment whose questions and answers come from the readable text of the materials it covers. With `existing`, only questions to add to those. */
-export async function generateTopicAssessment({ syllabus, week, topic, materials, existing: saved = [], format = '', target = DEFAULT_QUESTIONS, instruction = '', signal, onStatus = () => {}, onProgress = () => {}, read = readAssessmentMaterials, generate = generateWeekDraft, pause = pauseFor }: Common & {
+export async function generateTopicAssessment({ syllabus, week, topic, materials, existing: saved = [], format = '', target = DEFAULT_QUESTIONS, instruction = '', signal, onStatus = () => {}, onProgress = () => {}, onShort = () => {}, read = readAssessmentMaterials, generate = generateWeekDraft, pause = pauseFor }: Common & {
   materials: TopicItem[]; existing?: Question[]; format?: string; target?: number; read?: (materials: TopicItem[], signal: AbortSignal) => Promise<{ materials: TeachingText[]; unavailable: string[]; notes: string[] }>
   onProgress?: (progress: { accepted: number; target: number; duplicates: number }) => void
+  /** Called when fewer questions were written than wanted, with the error that ended it. */
+  onShort?: (short: { written: number; wanted: number; failure: Error | null }) => void
 }) {
   if (saved.length >= MAX_QUESTIONS) throw new Error(`An assessment can have at most ${MAX_QUESTIONS} questions. Nothing changed.`)
   const least = saved.length ? 1 : MIN_QUESTIONS, wanted = Math.min(MAX_QUESTIONS - saved.length, Math.max(least, Math.round(target) || DEFAULT_QUESTIONS))
@@ -166,7 +173,8 @@ export async function generateTopicAssessment({ syllabus, week, topic, materials
   })
   const questions = found.slice(0, wanted), passages = quotes.filter(entry => questions.some(question => passageKey(question) === entry.key))
   if (!first || questions.length < least) throw failure || Object.assign(new Error('The requested draft was not completed. Existing content was preserved.'), { code: 'INCOMPLETE_COURSEWARE' })
-  const short = questions.length < wanted ? `Generated ${questions.length} of ${wanted} questions${failure ? ` before an error: ${failure.message}` : ' before the model began repeating questions'}. Review these, then add more if needed.` : ''
+  const short = questions.length < wanted ? `Generated ${questions.length} of ${wanted} questions${failure ? ` before an error: ${failure.message.replace(/\.+$/, '')}` : ' before the model began repeating questions'}. Review these, then add more if needed.` : ''
+  if (short) onShort({ written: questions.length, wanted, failure })
   const quoted = new Set(passages.map(entry => entry.title)), silent = !saved.length && quoted.size && questions.length >= source.materials.length ? source.materials.filter(item => !quoted.has(item.title.slice(0, 500))) : []
   const warning = [first.content.ai?.warning,
     source.unavailable.length ? `Some teaching attachments could not be read: ${source.unavailable.join(', ')}. Check that the draft can be answered from the readable materials.` : '',
@@ -196,7 +204,7 @@ export function appendDraft<T extends TeachingWorkspace>(data: T, { id, syllabus
 }
 
 export type DraftTask = { key: string; week: number; topic: Topic; material: boolean; assessment: boolean }
-export type DraftState = 'waiting' | 'working' | 'saved' | 'kept' | 'source' | 'failed' | 'stopped'
+export type DraftState = 'waiting' | 'working' | 'saved' | 'short' | 'kept' | 'source' | 'failed' | 'stopped'
 export type DraftResult = { key: string; state: DraftState; saved: ('material' | 'assessment')[]; ids: string[]; message?: string }
 
 /** The topics of the chosen weeks that still lack something, in teaching order. Finished weeks and examinations are left out. */
@@ -246,9 +254,16 @@ export async function draftTopics({ tasks, syllabusId, current, save, signal, fi
       if (assessment && topicGaps(topicNow.items).assessment) {
         const covered = assessmentCoverage(topicNow.regular), materials = topicNow.regular.filter(item => covered.includes(item.id) && item.status !== 'hidden')
         if (!materials.length) throw Object.assign(new Error('Add a teaching material first. An assessment is written only from the materials it covers.'), { code: 'NO_READABLE_MATERIAL' })
-        const content = await writeAssessment({ syllabus: topicNow.syllabus, week, topic, materials, format, target, instruction, signal, onStatus, onProgress })
+        const ended: { short?: { written: number; wanted: number; failure: Error | null } } = {}
+        const content = await writeAssessment({ syllabus: topicNow.syllabus, week, topic, materials, format, target, instruction, signal, onStatus, onProgress, onShort: short => { ended.short = short } })
         onProgress(null)
         await add('assessment', { ...content, title: name('assessment') }, materials.map(item => item.id))
+        if (ended.short) {
+          const { written, wanted, failure } = ended.short, stops = Boolean(failure) && stopsTheRun(failure)
+          report('short', [`The assessment has ${written} of ${wanted} questions.`, stops ? '' : failure ? failure.message : 'The model began repeating questions.', 'Open it and use “Change with AI” to add the rest.'].filter(Boolean).join(' '))
+          if (stops) { halted = failure!.message; haltedCode = (failure as Failure).code || '' }
+          continue
+        }
       }
       report(result.saved.length ? 'saved' : 'kept')
     } catch (error) {
@@ -259,7 +274,7 @@ export async function draftTopics({ tasks, syllabusId, current, save, signal, fi
       else {
         report('failed', message)
         // A topic that could not be written says nothing about the next one. A connection, quota or save problem does.
-        if (!contentFailure(error) && !tooMuchAtOnce(error) && !['NO_READABLE_MATERIAL', 'ALREADY_DRAFTED', 'WEEK_FINISHED'].includes((error as Failure).code || '')) { halted = message; haltedCode = (error as Failure).code || '' }
+        if (stopsTheRun(error)) { halted = message; haltedCode = (error as Failure).code || '' }
       }
     }
   }

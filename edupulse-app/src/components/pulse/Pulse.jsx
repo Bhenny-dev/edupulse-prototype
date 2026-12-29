@@ -354,12 +354,12 @@ export default function Pulse() {
     setExpression('thinking')
     try {
       const { results, halted, haltedCode } = await runDrafts({ tasks, syllabusId: syllabus.id, signal, finished: () => finished, limited, instruction: (request || '').slice(0, 3500), onStatus })
-      const ids = results.flatMap(result => result.ids), needSource = results.filter(result => result.state === 'source'), unfinished = results.find(result => result.state === 'failed')
+      const ids = results.flatMap(result => result.ids), needSource = results.filter(result => result.state === 'source'), unfinished = results.find(result => result.state === 'failed'), short = results.find(result => result.state === 'short')
       if (!ids.length) {
         signal.throwIfAborted()
         throw Object.assign(new Error(halted || (needSource[0] || unfinished)?.message || 'Every topic already has its content. Nothing was changed.'), { needsSource: !halted && needSource.length > 0, code: haltedCode })
       }
-      const problem = signal.aborted ? 'Generation stopped before the rest.' : halted || unfinished?.message || (needSource.length ? `${needSource.length} topic${needSource.length === 1 ? '' : 's'} had no reference that could be used.` : '')
+      const problem = signal.aborted ? 'Generation stopped before the rest.' : [short?.message, halted || unfinished?.message].filter(Boolean).join(' ') || (needSource.length ? `${needSource.length} topic${needSource.length === 1 ? '' : 's'} had no reference that could be used.` : '')
       setMessages(previous => [...previous, { id: crypto.randomUUID(), from: 'pulse', mode: 'receipt', text: `${syllabus.courseCode}, week ${week}: ${ids.length} draft${ids.length === 1 ? '' : 's'} saved.${problem ? ` ${problem}` : ''} Review before checking or publishing.` }])
       pulseBus.progress('courseware-generated', `${syllabus.courseCode}, week ${week}`)
       const path = coursewareReviewPath({ authenticated: generationAuthenticated, role: generationRole }, syllabus.id, week)

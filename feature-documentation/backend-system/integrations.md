@@ -100,6 +100,10 @@ A run passes when all of these are true:
 
 The key and the raw answers are never printed. The code is `scripts/lib/prove-generation.ts`, and `tests/prove-generation.test.ts` checks it with a stand-in for Claude, which needs no key and costs nothing.
 
+## Short outages of a provider - 30 December 2026
+
+A server error (5xx) of a provider, or a connection to it that fails, returns `PROVIDER_UNAVAILABLE` with `retryAfterSeconds`: the time the provider names, else 15 (`OUTAGE_SECONDS` in `server/transport.ts`). A drafting run waits that long, and twice as long the second time. After that it keeps what is ready, marks the topic **Saved in part** and does not start the next one.
+
 ## Gemini requests - 30 December 2026
 
 `server/gemini.ts` sends every request to a Gemini key with `fetch` and follows no redirect. The key travels in the `x-goog-api-key` header.

@@ -1,5 +1,5 @@
 import { ApiError } from './contracts.js'
-import { transportFailure } from './transport.js'
+import { OUTAGE_SECONDS, transportFailure } from './transport.js'
 
 type Refusal = { status: number; message?: string; details?: { reason?: string; retryDelay?: string; violations?: { quotaId?: string }[] }[] }
 type Reply = { promptFeedback?: { blockReason?: string }; candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[] }
@@ -25,14 +25,14 @@ function geminiResponseError({ status, message = '', details = [] }: Refusal, mo
   if (status === 401 || status === 403) return new ApiError(400, 'PROVIDER_AUTH', 'Google rejected this key or its permission to use the selected model. Check Google AI Studio access and reconnect if needed.')
   if (status === 402) return new ApiError(402, 'PROVIDER_CREDITS', 'The Google AI Studio project needs billing or has no available API credits for this request. Check its provider account and model tier.')
   if (status === 404) return new ApiError(400, 'MODEL_NOT_AVAILABLE', `The selected Gemini model (${model}) is unavailable for this project or API route. Choose another one with “Change model” in AI settings, then use “Check now”.`)
+  const seconds = Math.min(60, Math.max(5, Math.ceil(parseFloat(details.find(detail => detail.retryDelay)?.retryDelay || '')) || (status === 429 ? 30 : OUTAGE_SECONDS)))
   if (status === 429) {
     if (/\blimit: 0\b/.test(message)) return new ApiError(400, 'MODEL_NOT_AVAILABLE', `This Google project has no allowance for ${model}. Choose another model with “Change model” in AI settings, for example Gemini 3.5 Flash-Lite, or check billing in Google AI Studio.`)
     if (details.some(detail => detail.violations?.some(violation => violation.quotaId?.includes('PerDay')))) return new ApiError(429, 'PROVIDER_DAILY_LIMIT', `Today’s requests for ${model} are used up for this Google project. They return at ${dailyReset()} Philippine time. Saved drafts are kept. Wait, use another saved key, or choose another model.`)
-    const seconds = Math.min(60, Math.max(5, Math.ceil(parseFloat(details.find(detail => detail.retryDelay)?.retryDelay || '')) || 30))
     return new ApiError(429, 'PROVIDER_QUOTA', `Google temporarily rate-limited this request. Wait at least ${seconds} seconds before retrying. Your saved connection is retained.`, seconds)
   }
   if (status === 413) return new ApiError(413, 'PROMPT_TOO_LONG', 'This request is larger than the selected Gemini model can read. Use fewer attachments or ask for one section at a time.')
-  if (status >= 500) return new ApiError(502, 'PROVIDER_UNAVAILABLE', 'Google Gemini could not complete this request. Check the connection, then try again.')
+  if (status >= 500) return new ApiError(502, 'PROVIDER_UNAVAILABLE', 'Google Gemini is overloaded or could not complete this request. Wait a moment, then try again. Your saved connection is retained.', seconds)
   return new ApiError(400, 'MODEL_INCOMPATIBLE', 'Google could not accept this request for the selected Gemini model. Try again, or choose another model with “Change model” in AI settings.')
 }
 

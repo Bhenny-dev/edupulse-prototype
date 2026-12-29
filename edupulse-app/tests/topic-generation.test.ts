@@ -138,7 +138,7 @@ test('an assessment is refused without readable materials and says how many ques
   const partial = await generateTopicAssessment({ ...common, target: 20, read, generate: (async () => { if (++calls > 1) throw failure('MODEL_UNAVAILABLE', 503); return { items: [reply(Array.from({ length: 10 }, fresh))] } }) as any })
   assert.equal(partial.questions.length, 10)
   assert.equal(partial.ai.requestedQuestionCount, 20)
-  assert.match(partial.ai.warning, /Generated 10 of 20 questions before an error/)
+  assert.match(partial.ai.warning, /Generated 10 of 20 questions before an error: MODEL_UNAVAILABLE happened\. Review these/)
 })
 
 test('finished parts of a lesson are handed back when the instructor tries again', async () => {
@@ -167,6 +167,10 @@ test('a busy or overloaded minute waits; used-up credit, a spend limit and other
   assert.deepEqual(await run(failure('REQUEST_IN_PROGRESS', 429)), ['Loops', 2, [15]])
   assert.deepEqual(await run(failure('PROVIDER_UNAVAILABLE', 503, { retryAfterSeconds: 30 })), ['Loops', 2, [30]])
   assert.deepEqual(await run(failure('PROVIDER_UNAVAILABLE', 502)), ['PROVIDER_UNAVAILABLE', 1, []])
+  // A provider that stays overloaded gets more time before the second try, and then the run stops.
+  const waits: number[] = []
+  await assert.rejects(generateTopicMaterial({ syllabus: course, week: 1, topic, signal, pause: async (ms: number) => { waits.push(ms / 1000) }, generate: (async () => { throw failure('PROVIDER_UNAVAILABLE', 502, { retryAfterSeconds: 15 }) }) as any }), /PROVIDER_UNAVAILABLE/)
+  assert.deepEqual(waits, [15, 30])
   // Waiting does not bring credit back. Some providers report used-up credit as 429, a spend limit is 402.
   assert.deepEqual(await run(failure('PROVIDER_CREDITS', 429)), ['PROVIDER_CREDITS', 1, []])
   assert.deepEqual(await run(failure('PROVIDER_CREDITS', 402)), ['PROVIDER_CREDITS', 1, []])
@@ -230,6 +234,29 @@ test('a topic without a reference or with a weak answer is reported and the rest
   const { results, halted } = await draftTopics(run.options)
   assert.deepEqual(results.map((result: any) => result.state), ['saved', 'source', 'failed'])
   assert.equal(halted, '')
+})
+
+test('an assessment that ends early is saved and says how many questions it has and why', async () => {
+  const cut = (problem: Error) => async (options: any) => {
+    let calls = 0
+    return generateTopicAssessment({ ...options, target: 20, read, pause: async () => {}, generate: (async () => { if (++calls > 1) throw problem; return { items: [reply(Array.from({ length: 10 }, fresh))] } }) as any })
+  }
+  // The provider went away: what is ready is kept, and the run does not try the next topics.
+  const away = runner(workspace(), { target: 20, writeAssessment: cut(failure('PROVIDER_UNAVAILABLE', 502, { retryAfterSeconds: 15 })) })
+  const stopped = await draftTopics(away.options)
+  assert.deepEqual(stopped.results.map((result: any) => [result.state, result.saved]), [['short', ['assessment']], ['stopped', []], ['stopped', []]])
+  assert.equal(stopped.results[0]!.message, 'The assessment has 10 of 20 questions. Open it and use “Change with AI” to add the rest.')
+  assert.deepEqual([stopped.halted, stopped.haltedCode], ['PROVIDER_UNAVAILABLE happened.', 'PROVIDER_UNAVAILABLE'])
+  const [saved] = Object.values(away.state().content).filter((item: any) => item.type === 'assessment') as any[]
+  assert.deepEqual([saved.content.questions.length, saved.content.ai.requestedQuestionCount], [10, 20])
+  // A weak answer says nothing about the next topic, so the run goes on and the reason stays with the topic.
+  const weak = await draftTopics(runner(workspace(), { target: 20, writeAssessment: cut(failure('INVALID_GENERATION')) }).options)
+  assert.deepEqual(weak.results.map((result: any) => result.state), ['short', 'short', 'short'])
+  assert.equal(weak.results[1]!.message, 'The assessment has 10 of 20 questions. INVALID_GENERATION happened. Open it and use “Change with AI” to add the rest.')
+  assert.equal(weak.halted, '')
+  // Without an error the model had nothing new to ask.
+  const repeating = await draftTopics(runner(workspace(), { target: 20, writeAssessment: async (options: any) => { const same = Array.from({ length: 10 }, fresh); return generateTopicAssessment({ ...options, target: 20, read, generate: (async () => ({ items: [reply(same)] })) as any }) } }).options)
+  assert.equal(repeating.results[0]!.message, 'The assessment has 10 of 20 questions. The model began repeating questions. Open it and use “Change with AI” to add the rest.')
 })
 
 test('a quota or save problem stops the run, stopping keeps saved drafts, and finished weeks are never drafted', async () => {

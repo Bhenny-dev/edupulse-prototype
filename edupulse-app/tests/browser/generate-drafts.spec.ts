@@ -160,6 +160,25 @@ test('stopping or a provider error keeps the saved draft and Try again writes on
   expect(requests.filter(request => !request.questionCount)).toHaveLength(written)
 })
 
+test('a provider that stops halfway leaves a part that says how many questions are missing', async ({ page }) => {
+  const fixture = await instructorCourseUI(page)
+  let batches = 0
+  await routeTopicDrafts(page, async request => request.questionCount && ++batches > 1 ? { status: 502, code: 'MODEL_UNAVAILABLE', message: 'The model did not answer.' } : undefined)
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await page.getByRole('button', { name: 'Generate drafts for Week 2', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Generate drafts', exact: true })
+  await dialog.getByLabel('Assessment type', { exact: true }).selectOption({ label: 'True or false' })
+  await dialog.getByLabel('Questions per assessment').fill('20')
+  await dialog.getByRole('button', { name: 'Generate drafts', exact: true }).click()
+  const topic = dialog.getByRole('listitem').filter({ hasText: 'Week 2' })
+  await expect(topic).toContainText('Saved in part', { timeout: 60_000 })
+  await expect(topic).toContainText('The assessment has 10 of 20 questions. Open it and use “Change with AI” to add the rest.')
+  await expect(dialog.getByRole('status')).toContainText('Generation stopped: The model did not answer.')
+  await expect(dialog.getByRole('button', { name: 'Try again', exact: true })).toHaveCount(0)
+  await topic.getByRole('button', { name: 'Open assessment', exact: true }).click()
+  await expect(page.getByText(/10 of 20 requested questions/)).toBeVisible()
+})
+
 test('the drafting card in Pulse offers another key when the one in use fails', async ({ page }) => {
   const { fixture, first, second } = await twoClaudeKeys(page)
   await routeTopicDrafts(page, async () => first.active ? { status: 402, code: 'PROVIDER_CREDITS', message: spent } : undefined)

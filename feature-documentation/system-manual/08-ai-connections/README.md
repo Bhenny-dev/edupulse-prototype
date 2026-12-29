@@ -145,6 +145,7 @@ Google limits how many requests a project may send in a minute and in a day. All
 | Message | What it means | What to do |
 |---|---|---|
 | Waiting for the provider | A busy minute | Nothing. The run continues by itself. |
+| Google Gemini is overloaded | A short outage on Google's side | Nothing during a draft: the run waits twice, up to 30 seconds. In the chat, try again after a moment. |
 | Today's requests are used up | The daily limit of this model | Wait until the time in the message, use a key of another Google project, or choose another model. Finished drafts stay saved, and the same button continues with what is missing. |
 | This Google project has no allowance for the model | Your project may not use this model | Choose another one with **Change model**, for example Gemini 3.5 Flash-Lite. |
 | Google's filter blocked this answer | Google refused to finish the reply | Try again, or reword the topic or instruction. |

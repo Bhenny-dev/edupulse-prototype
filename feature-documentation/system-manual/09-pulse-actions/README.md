@@ -77,6 +77,8 @@ When the request names courseware, materials, a lesson, activity or assessment, 
 
    ![Generate a week from the outline](07-generate-week-source.png)
 
+If the AI provider stops before the assessment has all its questions, Pulse keeps the questions that are ready and says how many there are, for example 10 of 50. Open the assessment and choose **Change with AI**, then **Add**, to write the rest.
+
 ## Use the class-list uploader directly
 
 In **Student Monitoring**, open the relevant course block, expand **Add students to this block**, then expand **Import an EduSuite class list**. The uploader reads CSV, Excel `.xls` and `.xlsx`, PDF, Word `.docx` and text class lists. Review the students, course and block before **Register Course**. If a replacement file is refused, click **Try Again** and select the corrected file. The same filename can be selected again.
