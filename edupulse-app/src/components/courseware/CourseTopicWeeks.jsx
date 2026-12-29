@@ -27,11 +27,12 @@ import GenerateDrafts from './GenerateDrafts'
 import DraftingReason from './DraftingReason'
 import { sourceCount } from '../../lib/rag/draftPassages'
 import { draftingReason, NEEDS_MATERIAL } from '../../utils/draftingReason'
+import { addTeachingWeek, changeOutline, checkItem, deliverItem, deliveryScheduled, hideItem, removeDraftItem, reviseItem, saveItemContent } from '../../utils/classItems'
 import { assertOpenWeeks, finishedMessage, finishedReason, NO_FINISHED_WEEKS } from '../../utils/finishedWeeks'
 import { topicGaps } from '../../utils/topicGeneration'
 import ReadOnlyAssessment from './ReadOnlyAssessment'
 import PresentationViewer from './PresentationViewer'
-import { termCalendar, weekMeetings, weekDeliveries, deliveryLine } from '../../utils/blockCalendar'
+import { termCalendar, weekDeliveries, deliveryLine } from '../../utils/blockCalendar'
 import { pulse as pulseBus } from '../pulse/pulseBus'
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
@@ -135,50 +136,34 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
   const removal = entries.find(entry => entry.id === removeId && ['draft', 'checked'].includes(entry.status) && !finished.has(entry.week))
   const removeDraft = async () => {
     if (!removal) return
-    const removed = await run(() => workspace.commit(value => {
-      assertOpenWeeks(finished, [removal.week])
-      const current = value.content[removal.id]
-      if (!current || current.status !== removal.status || current.week !== removal.week || jsonValue(current.content) !== jsonValue(removal.content)) throw new Error('This draft changed. Reopen it before removing it.')
-      const content = { ...value.content }
-      delete content[removal.id]
-      return { ...value, content }
-    }))
+    const removed = await run(() => workspace.commit(value => removeDraftItem(value, { entry: removal, finished })))
     if (removed) { setRemoveId(null); setNotice('Draft removed.') }
   }
   const updateOutline = async change => {
     if (readOnly) throw new Error('This semester is view-only.')
-    await workspace.commit(value => {
-      const current = value.syllabi.find(item => item.id === syllabus.id)
-      if (!current || current.suspended || jsonValue(current.courseOutline) !== jsonValue(syllabus.courseOutline)) throw new Error('The outline changed. Reopen the course before editing the week.')
-      const courseOutline = change(current.courseOutline, value.content)
-      if (!courseOutline.some(row => !isOutlineExam(row) && row.ilos?.trim() && row.contents?.some(text => text.trim()))) throw new Error('Keep at least one teaching week with a topic and learning outcomes.')
-      return { ...value, syllabi: value.syllabi.map(item => item === current ? { ...current, extractedCourseOutline: current.extractedCourseOutline || current.courseOutline, courseOutline } : item) }
-    })
+    await workspace.commit(change)
     void academic.load(true)
   }
   const saveWeek = async (week, sections) => {
     assertOpenWeeks(finished, [week])
-    await updateOutline(outline => {
-      if (weekMode === 'add') {
-        if (outline.some(row => row.week === week) || !sections[0].contents.length || !sections[0].ilos) throw new Error('Choose an unused week and enter its topic and learning outcomes.')
-        return [...outline, aggregateSections({ week }, sections)].sort((a, b) => a.week - b.week)
-      }
+    if (weekMode === 'add') await updateOutline(value => addTeachingWeek(value, { syllabus, finished, week, sections }))
+    else await updateOutline(value => changeOutline(value, syllabus, outline => {
       const original = new Map(weekSections(outline.find(row => row.week === week) || { week }).map(section => [section.id, { ...section, contents: section.contents.map(text => text.trim()).filter(Boolean), ilos: section.ilos.trim() }]))
       const edited = new Map(sections.filter(section => jsonValue(section) !== jsonValue(original.get(section.id))).map(section => [section.id, section]))
       // A topic taught over several weeks is one topic: changing it here would also change a week that is finished.
       assertOpenWeeks(finished, outline.filter(row => !isOutlineExam(row) && weekSections(row).some(section => edited.has(section.id))).map(row => row.week))
       return outline.map(row => isOutlineExam(row) || !weekSections(row).some(section => edited.has(section.id)) ? row
         : aggregateSections(row, weekSections(row).map(section => edited.get(section.id) || section)))
-    })
+    }))
     setNotice(`Week ${week} saved.`)
   }
   const hasSavedContent = (content, week) => Object.values(content).some(item => item.syllabusId === syllabus.id && item.week === week)
   const removeWeek = async week => {
     assertOpenWeeks(finished, [week])
-    await updateOutline((outline, content) => {
+    await updateOutline(value => changeOutline(value, syllabus, (outline, content) => {
       if (hasSavedContent(content, week)) throw new Error('This week contains saved teaching content and cannot be removed.')
       return outline.filter(row => row.week !== week)
-    })
+    }))
     if (weekFilter === String(week)) selectFilter('')
     setNotice(`Week ${week} removed.`)
   }
@@ -202,54 +187,26 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
   }
   const moveFrom = teachingWeeks.find(row => row.week === Number(params.get('moveFrom'))), moveTo = teachingWeeks.find(row => row.week === Number(params.get('moveTo')))
   const deliver = entry => run(async () => {
-    await workspace.commit(value => {
-      const fresh = value.content[entry.id], current = value.syllabi.find(item => item.id === syllabus.id)
-      if (!current || current.status !== 'active' || current.suspended || !fresh || fresh.status !== 'checked' || jsonValue(fresh.content) !== jsonValue(entry.content)) throw new Error('Review and check the current draft before delivery.')
-      return { ...value, content: { ...value.content, [entry.id]: { ...fresh, status: 'published', deliveryMode: fresh.releaseAt ? 'manual' : 'block_schedule' } } }
-    })
+    await workspace.commit(value => deliverItem(value, { entry, syllabusId: syllabus.id }))
     await academic.load(true); setDeliveryId(null); setNotice('Checked course content delivered using the block-section schedules.')
   })
-  // A week is scheduled by a saved block schedule, or by the class schedule of a block without saved dates.
   const calendar = course ? termCalendar(data.institutional, course.semester, course.academicYear) : null
-  const savedBlock = name => (data.deliverySchedules || []).some(schedule => schedule.syllabus_id === syllabus.id && schedule.block_section === name)
   // When a checked or delivered item opens for each block: the block's saved window, otherwise its class schedule.
   const blockDelivery = entry => course ? deliveryLine(weekDeliveries(entry.week, course.blocks, course.slots || {}, (data.deliverySchedules || []).filter(schedule => schedule.syllabus_id === syllabus.id), calendar)) : ''
-  const scheduled = entry => Boolean(entry.releaseAt) || (data.deliverySchedules || []).some(schedule => schedule.syllabus_id === syllabus.id && (!course || course.blocks.includes(schedule.block_section)) && schedule.windows.some(window => window.week === entry.week))
-    || Boolean(calendar && course.blocks.some(name => !savedBlock(name) && weekMeetings(course.slots?.[name] || [], calendar, entry.week).length))
+  const scheduled = entry => deliveryScheduled(entry, { syllabusId: syllabus.id, course, schedules: data.deliverySchedules, calendar })
   const revise = entry => run(async () => {
-    assertOpenWeeks(finished, [entry.week])
-    await workspace.commit(value => {
-      const current = value.content[entry.id]
-      if (!current || !['published','hidden'].includes(current.status) || jsonValue(current.content) !== jsonValue(entry.content)) throw new Error('This delivered version changed. Reopen the current copy.')
-      return {...value,content:{...value.content,[entry.id]:{...current,status:'draft'}}}
-    })
+    await workspace.commit(value => reviseItem(value, { entry, finished }))
     setRevisionId(null); openReader(entry.id)
   })
-  const hide = entry => run(async () => {
-    await workspace.commit(value => {
-      const current = value.content[entry.id]
-      if (!current || current.status !== 'published' || jsonValue(current.content) !== jsonValue(entry.content)) throw new Error('This item changed. Reopen the current copy.')
-      return {...value,content:{...value.content,[entry.id]:{...current,status:'hidden'}}}
-    })
-  })
+  const hide = entry => run(() => workspace.commit(value => hideItem(value, { entry })))
   const revision = entries.find(entry => entry.id === revisionId && ['published','hidden'].includes(entry.status) && !finished.has(entry.week))
   // Delivered work is protected until a revision is prepared; the work of a finished week stays as it was taught.
   const readerFinished = reader && finished.get(reader.week), readerProtected = Boolean(reader && (readerFinished || ['published', 'hidden'].includes(reader.status)))
   const check = entry => run(async () => {
-    if (entry.type === 'assessment' && !entry.content.fileAssessment && (!entry.content.questions?.length || entry.content.questions.some(question => !question.text?.trim()))) throw new Error('Complete the assessment questions before marking it checked.')
-    await workspace.commit(value => {
-      const fresh = value.content[entry.id]
-      if (!fresh || jsonValue(fresh.content) !== jsonValue(entry.content) || fresh.status !== 'draft') throw new Error('This draft changed. Open the current copy before checking it.')
-      return { ...value, content: { ...value.content, [entry.id]: { ...fresh, status: 'checked', outOfAlignment: false } } }
-    })
+    await workspace.commit(value => checkItem(value, { entry }))
     pulseBus.progress('courseware-checked', entry.id)
   })
-  const saveReader = content => workspace.commit(value => {
-    assertOpenWeeks(finished, [reader.week])
-    const fresh = value.content[reader.id]
-    if (!fresh || ['published','hidden'].includes(fresh.status) || fresh.week !== reader.week || jsonValue(fresh.content) !== jsonValue(reader.content)) throw new Error('This content changed. Reopen the current copy before editing.')
-    return { ...value, content: { ...value.content, [reader.id]: { ...fresh, content, status: 'draft' } } }
-  })
+  const saveReader = content => workspace.commit(value => saveItemContent(value, { entry: reader, finished, content }))
   const attachFile = async (entry,files) => {
     const saved=await run(async()=>{
       assertOpenWeeks(finished,[entry.week])

@@ -954,3 +954,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. Saved keys and models stay as they are.
 - Verification: The new tests in `gemini` failed first. They cover the request, the settings per model, the second request, hidden thinking, every finish reason, the three kinds of limit and the reset time. They replace two tests of the old package. `gemini`, `providers`, `connections`, `provider-store`, `provider-status`, `topic-generation`, `courseware`, `ai` and `prove-generation` then passed. On the live site the lesson that had failed was then written, and another assessment got all of its 50 questions.
 - Affected files: `edupulse-app/server/`, `edupulse-app/src/lib/`, `edupulse-app/tests/`, `edupulse-app/package.json`, `feature-documentation/`
+
+### DEC-20261230-007 - One module for the actions on a class item (T28.18)
+
+- Date: 2026-12-30
+- Status: Accepted; goes live with the stage 4 release
+- Scope: Checking, delivering, hiding, revising, removing, saving and scheduling an item, and adding a teaching week
+- Decision: `src/utils/classItems.ts` holds these updates as pure functions. Each takes the workspace and the item as the person saw it, checks the week lock, the status and a stale copy, and returns the next workspace or throws the message shown today. `CourseTopicWeeks.jsx` and `DeliverySettings.jsx` call them inside `workspace.commit`. `setDelivery` changes only the values it receives; dates alone keep the status, and a changed time limit or number of attempts returns an assessment to draft.
+- Reason: The rules sat inside two components, so the chat could not follow the same ones without copying them.
+- Egress: None.
+- Compatibility: No migration and no new wording. Dates saved on a checked assessment that never had limits no longer return it to draft.
+- Verification: `tests/class-items.test.ts` failed first because the module did not exist. Then it and `finished-weeks` passed, and so did `instructor-courses`, `block-delivery`, `finished-weeks` and `delivered-assessments` in the browser on desktop and phone.
+- Affected files: `edupulse-app/src/utils/classItems.ts`, `edupulse-app/src/components/courseware/`, `edupulse-app/tests/`
