@@ -203,7 +203,7 @@ Migration `20261230090000_multiple_provider_connections.sql` makes each row one 
 
 All functions run as the caller, share the account lock and refuse signed-out callers. Encryption, row-level security, table grants, the provider list, `edupulse_import_provider` and `AI_CONNECTION_SECRET` are unchanged. Keys saved before the migration stay as they were and have no connection date.
 
-Apply the migration first and deploy the application right after it. The earlier application still works in between, but each model change there saves one more key. `tests/provider-migration.test.ts` checks the limits, account isolation, disconnecting and a second run.
+The migration was applied to production on 29 December 2026, directly before deployment `dpl_C7PFWU2zS1Y1DHDdqrWNWbCrp9uo`. In another environment, apply the migration first and deploy the application right after it. The earlier application still works in between, but each model change there saves one more key. `tests/provider-migration.test.ts` checks the limits, account isolation, disconnecting and a second run.
 
 ## 24 December 2026 Cerebras, Public AI and NVIDIA NIM provider connections
 

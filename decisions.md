@@ -778,7 +778,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261229-008 - Store several keys of one provider (T28.6)
 
 - Date: 2026-12-29
-- Status: Accepted; the migration goes out with the stage 2 release
+- Status: Accepted; live since the stage 2 release (`fdee6811`)
 - Scope: `edupulse_provider_connections` and its functions, the local table, `server/providerStore.ts` and the provider routes
 - Decision: Each row is one saved key with its own ID, name and history columns. An account can keep up to 10 keys of one provider and has one in use. A record can hold 500,000 characters. A record that cannot be read affects only its own key: requests that need it are refused with `KEY_UNREADABLE`, while the saved list, the private library and uploads keep working. An AI request reads only the key in use. Until keys can be added (T28.7), a new key still takes the place of the provider's earlier one.
 - Reason: The owner wants to keep and switch several keys. The model list of a Claude key was close to the old limit of 6,000 characters, and one damaged record made every saved key unavailable.
@@ -790,7 +790,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261229-009 - Name, switch and follow each saved key on the server (T28.7)
 
 - Date: 2026-12-29
-- Status: Accepted; goes live with the stage 2 release
+- Status: Accepted; live since the stage 2 release (`fdee6811`)
 - Scope: The `providers`, `provider-workspaces` and `health` requests, and how the use of a key is noted
 - Decision: Every saved key has its own ID. The server puts one key in use, renames it, replaces its secret, changes its model or disconnects it, without touching the others. An added key gets a default name such as "Claude key 2", and a key that is entered again is the saved one. The last success and the last problem are noted on the key's own row, a success at most once a minute. A failing key stays in use and its error starts with its name; nothing switches by itself. The browser gets the last four characters of a key, never more. A signed-in account's key is no longer copied into a device cookie.
 - Reason: The owner wants keys to be remembered and switched at any time, and wants to see which key failed and why. Rewriting the encrypted record after each answer would send up to 500,000 characters every time and could undo a change made in the meantime.
@@ -802,7 +802,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261229-010 - Saved keys in Settings (T28.8)
 
 - Date: 2026-12-29
-- Status: Accepted; goes live with the stage 2 release
+- Status: Accepted; live since the stage 2 release (`fdee6811`)
 - Scope: The AI connection card in Settings, AI & Knowledge, and the messages that name its controls
 - Decision: The card lists every saved key with its name, provider, model, account, last four characters, date and way of connecting, last success and last problem. One button puts a key in use. A menu renames it, changes its model, replaces, checks or disconnects it. A new key has its own form and is sent only with Connect; choosing a provider only fills that form. Disconnecting asks first and never puts another key in use. A reload brings back an open form, panel or menu, never what was typed.
 - Reason: The owner wants to see which keys exist, whose they are and when they last worked, and to switch without entering a key again. Until now a pasted key was sent at once, and choosing a provider switched to it.
@@ -814,7 +814,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261229-011 - Switch keys where a request fails (T28.9)
 
 - Date: 2026-12-29
-- Status: Accepted; goes live with the stage 2 release
+- Status: Accepted; live since the stage 2 release (`fdee6811`)
 - Scope: The chat's model button and error line, Pulse's drafting card and the Generate drafts dialog
 - Decision: These four places share one list of saved keys, and one click puts another key in use. A failed request names its key and offers Switch key and AI settings inside the error. The typed question and the drafts already saved stay, so the same button then continues with what is missing. Without a key in use the button says Choose a saved key. The model button and the dialog name the key in use. Nothing switches by itself.
 - Reason: Until now a person had to leave the chat or the dialog, switch in Settings and start again. The list stands inside the error because the chat hides its model button on a small screen while a dialog is open.
