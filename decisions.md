@@ -726,3 +726,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: This entry changes documentation only. ADR-004, the saved connections and `AI_CONNECTION_SECRET` are unchanged. A Claude subscription login is still never used.
 - Verification: The code for Claude requests, errors and waiting was read at `dc9a7dbd`. Prices, limits and error codes were checked on Anthropic's pages on 29 December 2026. An offline measurement with a made-up key showed that Claude's present model list fits the saved connection record. `npm run docs:check` and `npm run check:decision-log` pass. No build, migration, deployment or AI request was run.
 - Affected files: `feature-documentation/CORE-FLOW-WORKSPACE.md`
+
+### DEC-20261229-004 - Correct the project instructions and the tracker (T28.1)
+
+- Date: 2026-12-29
+- Status: Accepted
+- Scope: `.claude/CLAUDE.md`, `edupulse-app/.claude/CLAUDE.md` and the task rows of `feature-documentation/CORE-FLOW-WORKSPACE.md`
+- Decision: The project fields hold real values instead of pasted task output. Both files say to use the model and effort that the owner chose for the session. The lists of known failing browser tests are replaced by the last complete result, so any failure counts as new. A tracker row says Ready only when the test or migration it names is in the live commit `49cfd636`; rows that name neither keep their stage. Ten rows that depend on AI also say that a real provider is not proven. T10.1 closes with the owner's decision that an assessment covers its own topic only.
+- Reason: New sessions started from stray text, a model rule the owner no longer wants and failures that were fixed long ago, and released work still looked unfinished.
+- Egress: None.
+- Compatibility: Documentation only. Four small corrections belong to the same purpose: the role name Program Coordinator in the root file, the goal range G1 to G28, the note that a push does not deploy, and three blank lines that had cut rows off from their tables.
+- Verification: `Select-String` for `task-notification|Haiku` found eight lines before the change and none after. Every file name and migration in the changed rows was compared with `git ls-tree -r --name-only 49cfd636`. `npm run docs:check` and `npm run check:decision-log` pass. No workflow changed, so the workflow register is unchanged.
+- Affected files: `.claude/CLAUDE.md`, `edupulse-app/.claude/CLAUDE.md`, `feature-documentation/CORE-FLOW-WORKSPACE.md`
