@@ -143,6 +143,16 @@ test('block delivery persists with revision guards and enforces RLS, files, read
     responses:Array.from({length:6},(_,i)=>'Term '+i)})
   assert.equal(citedGrade.score,6)
   assert.deepEqual(citedGrade.feedback[0].citation,citation)
+  // The sets EduPulse writes for a reading, an advanced reading and a finished quiz carry the same explanations and passages.
+  const preset={operation:'create',...ref,title:'Practice for a finished quiz',context:{format:'multiple_choice',materials:[ref],itemCount:5},
+   questions:Array.from({length:5},(_,i)=>({text:'Choose the cited concept '+i,topic:'Teaching concept',explanation:'The passage explains the concept.',options:['A','B','C','D'],correctIndex:i%4,citation}))}
+  const presetSet=await rpc('edupulse_practice_action',preset)
+  assert.equal(presetSet.source_kind,'reading');assert.equal(JSON.stringify(presetSet).includes('explains the concept'),false,'the explanation stays private until the attempt is saved')
+  const presetGrade=await rpc('edupulse_practice_action',{operation:'submit',set:presetSet.id,submission:crypto.randomUUID(),responses:[0,1,2,3,1]})
+  assert.equal(presetGrade.score,4);assert.deepEqual(presetGrade.feedback.map((item:any)=>[item.explanation,item.citation.quote]),Array(5).fill(['The passage explains the concept.',citation.quote]))
+  await db.exec('RESET ROLE');await db.query(`UPDATE public.edupulse_publications SET content=content||'{"advancedReading":true}' WHERE id=$1`,[material.id]);await as(3)
+  assert.equal((await rpc('edupulse_practice_action',{...preset,sourceKind:'advanced'})).source_kind,'advanced')
+  await db.exec('RESET ROLE');await db.query(`UPDATE public.edupulse_publications SET content=content-'advancedReading' WHERE id=$1`,[material.id]);await as(3)
   await db.exec('RESET ROLE')
   await db.exec(await readFile('supabase/migrations/20261203143123_label_seeded_practice.sql','utf8'))
   await db.query('UPDATE public.edupulse_practice_sets SET seeded_from_assessment=$1 WHERE id=$2',[quiz.id,citedSet.id])

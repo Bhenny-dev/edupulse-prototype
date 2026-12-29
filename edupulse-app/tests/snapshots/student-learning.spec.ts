@@ -1,5 +1,5 @@
 import {test,expect} from './fixtures'
-import {studentLearningScene,courseContentDialogScene,adminAssessmentDemoScene,practiceSessionScene,practiceTopicScopeScene,seededPracticeScene,studentMaterialReaderBackScene} from '../student-learning-ui'
+import {studentLearningScene,courseContentDialogScene,adminAssessmentDemoScene,practiceSessionScene,practiceTopicScopeScene,seededPracticeScene,finishedQuizPracticeScene,studentMaterialReaderBackScene} from '../student-learning-ui'
 test('seeded practice sample stays outside personal progress', async ({page})=>seededPracticeScene(page,async name=>{
  await page.screenshot({path:`../feature-documentation/system-manual/41-student-learning/${name}.png`,animations:'disabled'})
 }))
@@ -27,6 +27,14 @@ test('practice topic selection in a week with several topics', async ({ page }) 
 })
 
 import {studentLearningUI} from '../student-learning-ui'
+
+test('practice from a finished quiz explains and cites every answer',async({page})=>{
+ const fixture=await studentLearningUI(page),quiz=fixture.store.records.publications.find((item:any)=>item.id===fixture.store.records.attempts[0].publication_id)!
+ await page.goto('/#/assessment');await page.getByRole('button',{name:/^Open practice for IT 102/}).click()
+ await page.getByText('More ways to practise',{exact:true}).click()
+ await page.getByRole('combobox',{name:'Finished quiz',exact:true}).selectOption(quiz.id)
+ await finishedQuizPracticeScene(page,fixture,quiz,async name=>{await page.screenshot({path:`../feature-documentation/system-manual/41-student-learning/${name}.png`,animations:'disabled',style:'.app-topbar{position:static !important}'})})
+})
 
 test('student Home course cards', async ({page}) => {
  await studentLearningUI(page)

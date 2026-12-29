@@ -1,5 +1,5 @@
 ﻿import {test,expect} from '@playwright/test'
-import {studentLearningScene,studentLearningUI,courseContentDialogScene,adminAssessmentDemoScene,practiceSessionScene,practiceTopicScopeScene,seededPracticeScene} from '../student-learning-ui'
+import {studentLearningScene,studentLearningUI,courseContentDialogScene,adminAssessmentDemoScene,practiceSessionScene,practiceTopicScopeScene,seededPracticeScene,finishedQuizPracticeScene} from '../student-learning-ui'
 import {passageKey} from '../../src/lib/rag/draftPassages'
 test('seeded practice restores sample charts and citations without counting toward personal progress',async({page})=>seededPracticeScene(page))
 test('student enrolled course cards, reading, generated practice and repeat progress',async({page})=>{test.setTimeout(60000);await studentLearningScene(page)})
@@ -42,9 +42,8 @@ test('practice from a finished quiz lists only submitted quizzes, sends the quiz
  const picker=page.getByRole('combobox',{name:'Finished quiz',exact:true}),generate=page.getByRole('button',{name:'Generate practice on the same topics',exact:true})
  await expect(generate).toBeDisabled()
  await expect(picker.locator('option')).toHaveCount(2)
- await picker.selectOption(quiz.id);await generate.click()
- await expect(page.getByRole('button',{name:'Save practice attempt',exact:true})).toBeVisible()
- expect(fixture.commands.find((c:any)=>c.operation==='generate')).toEqual({operation:'generate',source:'assessment',publication:quiz.id,version:quiz.source_version})
+ await picker.selectOption(quiz.id)
+ await finishedQuizPracticeScene(page,fixture,quiz)
  fixture.store.records.attempts.length=0
  await page.reload({waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Close practice',exact:true}).click()
  await page.getByText('More ways to practise',{exact:true}).click()

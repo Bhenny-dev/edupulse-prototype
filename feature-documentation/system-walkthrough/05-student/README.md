@@ -33,7 +33,7 @@ In the enrolled class, **Stream** shows **Upcoming** beside the announcements an
 
 ![Saved practice session and scores for two attempts](../../system-manual/41-student-learning/05-practice-improvement.png)
 
-**Practice Assessments** starts with course cards. Open a course and choose a week. Filter to one topic or keep all topics for that week, then choose the materials, format and question count. Course and session views show score charts and topic progress from completed practice. The answer review opens the exact teaching passage, and the course compares practice with Stream assessments that cover the same material. [Manual 41](../../system-manual/41-student-learning/README.md#practice-assessments) shows generation, references and progress.
+**Practice Assessments** starts with course cards. Open a course and choose a week. Filter to one topic or keep all topics for that week, then choose the materials, format and question count. Course and session views show score charts and topic progress from completed practice. Practice from a finished quiz or an advanced reading works the same way with five questions. The answer review explains each answer and opens the exact teaching passage, and the course compares practice with Stream assessments that cover the same material. [Manual 41](../../system-manual/41-student-learning/README.md#practice-assessments) shows generation, references and progress.
 
 Where available, a **Seeded sample** demonstrates the saved session, score trend and citation review. The course labels example progress separately from personal results.
 

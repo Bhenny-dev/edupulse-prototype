@@ -3980,11 +3980,11 @@
     },
     {
       "path": "feature-documentation/system-manual/41-student-learning/06-phone-courses.png",
-      "sha256": "e4938f92ea87b2aa89fb8206270b4e47964b395c0d8cd2a3151504c607731d4a",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:55:12.883Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "3ebd5cdd0a137afd96d3410b5d96758d59d615a2c8ac302d4caa80f912202e7a",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:49:04Z",
+      "captureRun": "2026-12-29T17-47-36-440Z-12365a72",
+      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the phone top bar and round buttons now match the current interface, and only synthetic sample data is shown. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/41-student-learning/07-student-dashboard.png",
@@ -7976,6 +7976,14 @@
       "reviewedAt": "2026-12-29T17:38:40Z",
       "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
       "method": "Viewed the new picture on a local contact sheet: the slide, its Source passage button and the header count are readable, and only synthetic sample data is shown. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/41-student-learning/38-finished-quiz-practice.png",
+      "sha256": "79608b57a398a16fe82ad557dbe5242f6fb749c5a2a27b2395e3ba6c0f272aaf",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:49:04Z",
+      "captureRun": "2026-12-29T17-47-36-440Z-12365a72",
+      "method": "Viewed the new picture on a local contact sheet: the score, answers, explanations and source buttons are readable, and only synthetic sample data is shown. This is not a human approval."
     }
   ]
 }

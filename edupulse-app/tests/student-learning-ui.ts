@@ -23,7 +23,14 @@ export async function studentLearningUI(page:Page,support=false){
     questions:variants.slice(0,context.itemCount||3).map(text=>({text,options:context.format==='true_false'?['True','False']:['Option A','Option B','Option C','Option D']}))}
    sets.push(set);return route.fulfill({json:set})
   }
-  if(input.operation==='generate'){const set={id:'99999999-1111-4111-8111-111111111111',course_id:'a'.repeat(32),publication_id:store.records.publications[0].id,title:'Sample advanced practice',questions:[1,2,3].map(i=>({text:`Apply the sample concept in scenario ${i}`,options:['Option A','Option B','Option C','Option D']}))};sets.push(set);return route.fulfill({json:set})}
+  if(input.operation==='generate'){
+   // Like the server: five cited questions; a finished quiz is saved under the teaching material it covers.
+   const from=store.records.publications.find((item:any)=>item.id===input.publication)!,material=input.source==='assessment'?store.records.publications.find((item:any)=>item.type!=='assessment'&&item.content)!:from
+   const id=crypto.randomUUID(),ref={publication:material.id,version:material.source_version}
+   const set={id,session_id:id,course_id:store.records.courses[0].id,publication_id:material.id,context:{format:'multiple_choice',itemCount:5,materials:[{...ref,week:material.week,title:material.title}]},is_test:support,
+    title:input.source==='assessment'?`Practice for ${from.title}`:'Sample advanced practice',questions:[1,2,3,4,5].map(i=>({text:`Apply the sample concept in scenario ${i}`,options:['Option A','Option B','Option C','Option D']}))}
+   sets.push(set);return route.fulfill({json:set})
+  }
   if(input.operation==='submit'){
    const set=sets.find(set=>set.id===input.set), material=set.context?.materials[0]
    const result={id:crypto.randomUUID(),set_id:input.set,score:input.responses.filter((x:number)=>x===0).length,max_score:set.questions.length,submitted_at:new Date().toISOString(),is_test:support,feedback:input.responses.map((answer:number,index:number)=>({correct:answer===0,answer:set.questions[index].options[answer],expected:[set.questions[index].options[0]],topic:index===0?'Control flow':'Variables',explanation:'This choice follows the example in the reading.',
@@ -320,4 +327,38 @@ export async function courseContentDialogScene(page:Page,shot:((name:string)=>Pr
  const rect=await dialog.boundingBox();expect(rect!.y).toBeGreaterThanOrEqual(0);expect(rect!.y+rect!.height).toBeLessThanOrEqual((await page.evaluate(()=>innerHeight))+1);expect(rect!.x).toBeGreaterThanOrEqual(0);expect(rect!.width).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth))
  await shot('12-all-assessment-questions');const count=commands.length;await page.reload({waitUntil:'domcontentloaded',timeout:20000});await expect(dialog).toBeVisible();await expect(dialog.getByRole('button',{name:'Confirm and submit responses',exact:true})).toBeDisabled();expect(commands.length).toBe(count)
  await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(tabs.getByRole('button',{name:'Scores',exact:true})).toHaveAttribute('aria-pressed','true')
+}
+
+/** SYS-029: a failed request keeps the choice, a slow one says so, and a reload opens the saved set without asking the provider again. */
+export async function finishedQuizPracticeScene(page:Page,fixture:Awaited<ReturnType<typeof studentLearningUI>>,quiz:any,shot:((name:string)=>Promise<void>)=async()=>{}){
+ const picker=page.getByRole('combobox',{name:'Finished quiz',exact:true}),generate=page.getByRole('button',{name:'Generate practice on the same topics',exact:true})
+ const asked=()=>fixture.commands.filter(command=>command.operation==='generate')
+ const message='The AI could not write a complete practice set this time. Nothing was saved. Try again.'
+ let finish=()=>{}
+ const waiting=new Promise<void>(resolve=>{finish=resolve})
+ let failed=false
+ await page.route('**/api/ai?action=practice',async route=>{
+  if(route.request().postDataJSON().operation!=='generate')return route.fallback()
+  if(!failed){failed=true;return route.fulfill({status:502,json:{error:{code:'PRACTICE_INVALID',message}}})}
+  await waiting;return route.fallback()
+ })
+ await generate.click()
+ await expect(page.getByRole('alert').filter({hasText:message})).toBeVisible()
+ await expect(picker).toHaveValue(quiz.id);expect(fixture.sets).toHaveLength(0)
+ await generate.click()
+ await expect(page.getByRole('button',{name:/^Preparing practice/})).toBeDisabled()
+ finish()
+ const dialog=page.getByRole('dialog',{name:`Practice for ${quiz.title}`,exact:true}),save=dialog.getByRole('button',{name:'Save practice attempt',exact:true})
+ await expect(save).toBeVisible()
+ await expect(page.getByRole('alert').filter({hasText:message})).toHaveCount(0)
+ expect(asked()).toEqual([{operation:'generate',source:'assessment',publication:quiz.id,version:quiz.source_version}])
+ await page.reload({waitUntil:'domcontentloaded'})
+ await expect(save).toBeVisible();await expect(dialog.locator('.academic-question')).toHaveCount(5)
+ expect(asked()).toHaveLength(1)
+ for(let i=0;i<5;i++)await dialog.locator(`input[name="practice-${i}"]`).nth(i===3?1:0).check()
+ await save.click()
+ await expect(dialog.getByText('Practice score 4/5')).toBeVisible()
+ await expect(dialog.getByText('This choice follows the example in the reading.')).toHaveCount(5)
+ await expect(dialog.getByRole('button',{name:/^View source for question/})).toHaveCount(5)
+ await shot('38-finished-quiz-practice')
 }

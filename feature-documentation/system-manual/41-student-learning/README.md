@@ -72,7 +72,16 @@ Select **Open session** to see its progress chart and prior attempts. Choose **R
 ![Progress across the selected course](27-practice-course-progress.png)
 ![Related Stream assessments and study recommendations](29-practice-recommendations.png)
 
-Find **Practice from a finished quiz** and **Mock quiz from advanced reading** under **More ways to practise** for the selected course. Older scores remain in history. Reload restores an authorized course, session, result or reference without regenerating or submitting. Unsubmitted answers clear on reload. Official assessments and grades stay in **Stream** and **Scores**.
+Find two more ways under **More ways to practise** for the selected course:
+
+- **Practice from a finished quiz** writes five new questions on the topics of a quiz you already submitted. It uses the teaching materials that quiz covers and never repeats an official question.
+- **Mock quiz from advanced reading** writes five questions from a reading your instructor marked as advanced.
+
+Both explain every answer and offer **View source for question**, like the practice you build yourself. If the AI cannot write a complete set, EduPulse says so, saves nothing and keeps your choice, so you can try again.
+
+![Practice from a finished quiz: every answer has an explanation and a source](38-finished-quiz-practice.png)
+
+Older scores remain in history. Reload restores an authorized course, session, result or reference without regenerating or submitting. Unsubmitted answers clear on reload. Official assessments and grades stay in **Stream** and **Scores**.
 
 An eligible course can show **Sample session available**. Open the course and choose **Open session** beside a **Seeded sample** to see two scored examples, its progress line, and the highlighted passages in **Review result**. When you have no personal results, **Sample course progress** shows the example trend separately. Use **Generate your first practice assessment** or **New practice session** to record your own progress.
 
