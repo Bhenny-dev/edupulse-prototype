@@ -136,6 +136,8 @@ test('a course load, syllabus, released teaching and a marked 50-question assess
       } },
     }
     Object.assign(workspace, { ...current.data, content: generated })
+    // An earlier wording is kept beside each item. It must never leave the instructor's workspace.
+    for (const item of Object.values(workspace.content) as Record<string, any>[]) item.versions = [{ id: 'first', savedAt: '2026-12-29T02:00:00.000Z', note: 'Before a change by AI', title: item.title, content: { title: 'EARLIER WORDING' } }]
     await db.query('SELECT public.edupulse_save_workspace($1,$2)', [Number(current.revision), JSON.stringify(workspace)])
 
     const today = (await db.query<{ date: string }>("SELECT to_char(now() AT TIME ZONE 'Asia/Manila','YYYY-MM-DD') AS date")).rows[0].date
@@ -157,8 +159,11 @@ test('a course load, syllabus, released teaching and a marked 50-question assess
     const lesson = publications.find(row => row.type === 'material')!
     const check = publications.find(row => row.type === 'assessment')!
     assert.ok(lesson && check, 'the reviewed weekly teaching and its assessment are both published')
+    const kept = (await db.query<{ workspaces: string; publications: string }>('SELECT (SELECT string_agg(to_jsonb(w)::text,\'\') FROM public.edupulse_workspaces w) AS workspaces,(SELECT string_agg(to_jsonb(p)::text,\'\') FROM public.edupulse_publications p) AS publications')).rows[0]
+    assert.deepEqual([kept.workspaces.includes('EARLIER WORDING'), /EARLIER WORDING|"versions"/.test(kept.publications)], [true, false], 'a publication holds no earlier version')
     await as(3)
     const studentPublications = (await db.query<{ value: Record<string, any>[] }>('SELECT public.edupulse_student_publications() AS value')).rows[0].value
+    assert.equal(JSON.stringify(studentPublications).includes('EARLIER WORDING'), false, 'a student never receives an earlier version')
     assert.equal(studentPublications.find(row => row.id === lesson.id)?.delivery_state, 'open')
     assert.equal(studentPublications.find(row => row.id === lesson.id)?.content.sections[0].body, generated['a-material'].content.sections[0].body)
     assert.equal(studentPublications.find(row => row.id === check.id)?.content.questions[0].correctIndex, undefined, 'the learner receives the material-based assessment without its answer key')

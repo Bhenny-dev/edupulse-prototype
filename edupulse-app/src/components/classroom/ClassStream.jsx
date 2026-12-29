@@ -193,7 +193,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
     const opens = publication && openingFor(publication)
     const stats = publication && progress(publication, opens)
     const rate = stats ? percent(stats.completed, stats.expected) : null
-    const actions = !readOnly && authoring ? authoring.itemActions(entry, topic) : []
+    const actions = authoring ? authoring.itemActions(entry, topic) : []
     const coverage = (item.content?.coverage?.materialIds || []).map(id => topicItems.find(candidate => candidate.id === id)?.content?.title).filter(Boolean)
     const draftLabel = { draft: 'Draft', checked: 'Checked', hidden: 'Hidden' }[item.status]
     return <article key={entry.id} className="class-stream-item" data-kind={assessment ? 'assessment' : 'material'}>

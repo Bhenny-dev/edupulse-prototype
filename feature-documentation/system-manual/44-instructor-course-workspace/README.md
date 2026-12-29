@@ -261,6 +261,23 @@ Open and review an item, then **Mark checked**. **Deliver to students** opens a 
 
 Delivered or hidden content keeps its published questions and teaching text protected. **Prepare draft revision** explains withdrawal and requires confirmation; it returns the item to Draft for editing/checking/redelivery while retaining recorded assessment scores and reading history. **Remove from delivery** withdraws the delivered item without deleting that history. Week moves retain the same protections below.
 
+### Read or restore an earlier version
+
+When the AI changes a teaching material or an assessment, EduPulse keeps the text it had. Up to three versions stay with each item.
+
+1. Open the item's actions menu, or its topic in **Drafting**, and choose **Earlier versions**. The entry appears only when a version exists.
+2. Each version shows its date and the change that followed it. Choose **View** to read it with its sources.
+3. Choose **Restore** to bring it back as a draft. The text it replaces becomes a version itself, so you can go back again. Dates, time limit, attempts and attached files stay as they are now.
+4. A delivered item asks first, because it will be unavailable to students until you check and deliver it again.
+
+![Two earlier versions of an assessment, each with View and Restore](65-earlier-versions.png)
+
+![An earlier version open for reading](67-earlier-version-open.png)
+
+![Earlier versions on a phone](66-earlier-versions-phone.png)
+
+Editing by hand keeps no version. In a finished week and in a view-only semester you can read versions but not restore them. Students never receive them.
+
 ### Open a delivered assessment and review scores
 
 From a **Stream** topic, select **Assessments** and choose **Open** on a delivered question assessment. **Assessment form** lets you try the same controls students use. In a **Matching type** question with numbered questions and lettered answers, select one node from each column to draw a link. Select the question again to choose a new answer or select the same pair again to remove the link. Select **Check my answers** to check objective responses locally. Matching responses require instructor marking. Test responses, links and test scores stay in the form for that session and clear when you reload.

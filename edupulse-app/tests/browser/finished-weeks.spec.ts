@@ -76,3 +76,21 @@ test('when every teaching week is finished, Drafting and Stream say why nothing 
   }
   expect(fixture.forbidden).toEqual([])
 })
+
+test('an earlier version of a finished week can be read and not restored', async ({ page }) => {
+  const fixture = await instructorCourseUI(page), workspace = fixture.getWorkspace() as any, lesson = workspace.content.lesson
+  lesson.versions = [{ id: 'first', savedAt: '2026-11-10T02:00:00.000Z', note: 'Before a change by AI', title: 'Variables lesson', content: { ...lesson.content, sections: [{ heading: 'Named values', body: 'The first wording of this lesson.' }] } }]
+  fixture.setWorkspace(workspace)
+  await fixture.useTermDates('2026-11-18T11:00:00+08:00')
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await page.getByRole('button', { name: 'Expand all', exact: true }).click({ timeout: 20_000 })
+  const topic = page.locator('[data-week="1"] [data-topic="variables"]')
+  if (await topic.getAttribute('open') === null) await topic.locator('summary').click()
+  await topic.getByRole('button', { name: 'Earlier versions', exact: true }).click()
+  const versions = page.getByRole('dialog', { name: 'Earlier versions', exact: true })
+  await expect(versions).toContainText(message)
+  await expect(versions.getByRole('button', { name: /^Restore/ })).toHaveCount(0)
+  await versions.getByRole('button', { name: /^View the version of/ }).click()
+  await expect(versions).toContainText('The first wording of this lesson.')
+  await expect(versions.getByRole('button', { name: /^Restore/ })).toHaveCount(0)
+})

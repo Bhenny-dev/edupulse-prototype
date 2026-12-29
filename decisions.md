@@ -966,3 +966,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration and no new wording. Dates saved on a checked assessment that never had limits no longer return it to draft.
 - Verification: `tests/class-items.test.ts` failed first because the module did not exist. Then it and `finished-weeks` passed, and so did `instructor-courses`, `block-delivery`, `finished-weeks` and `delivered-assessments` in the browser on desktop and phone.
 - Affected files: `edupulse-app/src/utils/classItems.ts`, `edupulse-app/src/components/courseware/`, `edupulse-app/tests/`
+
+### DEC-20261230-008 - Earlier versions beside each class item (T28.19)
+
+- Date: 2026-12-30
+- Status: Accepted; goes live with the stage 4 release
+- Scope: Teaching materials and assessments in an instructor's workspace
+- Decision: `workspace.content[id].versions` holds up to three earlier texts with date, reason, title and content, newest first, and at most 600,000 bytes in the whole workspace. The oldest go first, but never the newest one of the item just changed. A version leaves out the writer's notes and keeps the source passages. Only a change by AI and a restore create one. Restoring makes the old text a draft, keeps the replaced text as a version, and leaves the place, dates, limits and files of the item alone. A delivered item asks first; a finished week and a view-only semester offer **View** only.
+- Reason: A change by AI must be reversible without a copy made by hand.
+- Egress: None. Versions stay in the instructor's workspace; a publication holds only the content.
+- Compatibility: No migration. The server accepts the extra field, and older items simply have none.
+- Verification: `item-versions` failed first because the module did not exist. Then it, `load-block-sections` (no version in a publication or a student's read), `workspace-save-changes`, `workspace-patch` and `finished-week-lock` passed, and so did the new tests in `instructor-courses` and `finished-weeks` on desktop and phone. Capture runs `2026-12-29T21-34-25-484Z-03a3351d` and `2026-12-29T21-34-37-255Z-a2da8005` passed; 3 pictures were added.
+- Affected files: `edupulse-app/src/utils/itemVersions.ts`, `edupulse-app/src/components/courseware/`, `edupulse-app/src/components/classroom/ClassStream.jsx`, `edupulse-app/tests/`, `feature-documentation/`

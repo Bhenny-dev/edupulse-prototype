@@ -1,7 +1,7 @@
 import {draftPassagesScene} from './draft-passages-scenes'
 import { test, expect } from './fixtures'
 import { instructorCourseUI } from '../instructor-course-fixture'
-import { draftingReasonScene, finishedWeeksScene, generateDraftsScene, topicGenerationScene } from './instructor-course-generation-scenes'
+import { draftingReasonScene, earlierVersionsScene, finishedWeeksScene, generateDraftsScene, topicGenerationScene } from './instructor-course-generation-scenes'
 import { originalPreviewFallbackScene } from './original-preview-fallback-scene'
 import { setAppearanceTheme } from '../appearance-ui'
 test('assigned instructor course topics on a phone', async ({ page }) => {
@@ -124,3 +124,4 @@ test('teaching plan close stays clear in portrait and landscape on a phone', asy
 test('Generate drafts for a week on a phone', async ({ page }) => { test.setTimeout(120_000); await generateDraftsScene(page, true) })
 test('finished weeks are read-only in Drafting on a phone', async ({ page }) => finishedWeeksScene(page, true))
 test('Drafting says why nothing can be drafted on a phone', async ({ page }) => draftingReasonScene(page, true))
+test('Earlier versions of a changed assessment on a phone', async ({ page }) => earlierVersionsScene(page, true))

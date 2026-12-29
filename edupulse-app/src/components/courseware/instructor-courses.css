@@ -29,6 +29,8 @@
 .instructor-topic-actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
 .topic-generate-button { min-inline-size:min(14rem, 100%); max-inline-size:100%; white-space:normal; }
 .instructor-sequence-item { padding:16px 0; border-bottom:1px solid var(--gray-200); }
+.earlier-versions { margin:0; padding:0; list-style:none; }
+.reader-page-body > .card-body { padding:0 24px 24px; }
 .instructor-sequence-heading { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .instructor-sequence-heading strong { flex:1; min-width:160px; }
 .instructor-stat-pill { display:inline-flex; flex-direction:column; gap:3px; padding:6px 10px; border-radius:12px; background:var(--sky-50); color:var(--sky-800); font-size:.75rem; min-width:110px; }

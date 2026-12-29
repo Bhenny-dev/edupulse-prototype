@@ -110,3 +110,25 @@ export async function finishedWeeksScene(page: Page, mobile: boolean) {
   await belowClassSections(page.locator('.instructor-finished-note'))
   await capture(page, mobile ? '58-finished-weeks-phone' : '57-finished-weeks')
 }
+
+/** The texts an item had before the AI changed it, as a list and with one of them open. */
+export async function earlierVersionsScene(page: Page, mobile: boolean) {
+  const fixture = await instructorCourseUI(page), workspace = fixture.getWorkspace() as any, quiz = workspace.content.quiz
+  const version = (id: string, savedAt: string, note: string, questions: any[]) => ({ id, savedAt, note, title: 'Variable check', content: { ...quiz.content, questions, totalPoints: questions.length } })
+  quiz.versions = [
+    version('second', '2026-11-10T02:40:00.000Z', 'Before “Harder” on question 2', quiz.content.questions),
+    version('first', '2026-11-10T01:15:00.000Z', 'Before adding 2 questions', quiz.content.questions.slice(0, 3)),
+  ]
+  fixture.setWorkspace(workspace)
+  await fixture.useTermDates('2026-11-10T11:00:00+08:00')
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await page.locator('[data-topic="variables"] > summary').click()
+  await page.locator('[data-topic="variables"]').getByRole('button', { name: 'Earlier versions', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Earlier versions', exact: true })
+  await expect(dialog.getByRole('listitem')).toHaveCount(2)
+  await capture(dialog, mobile ? '66-earlier-versions-phone' : '65-earlier-versions')
+  if (mobile) return
+  await dialog.getByRole('button', { name: /^View the version of/ }).first().click()
+  await expect(dialog.getByRole('button', { name: 'Back to earlier versions', exact: true })).toBeVisible()
+  await capture(dialog, '67-earlier-version-open')
+}

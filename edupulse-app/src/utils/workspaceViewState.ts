@@ -71,7 +71,7 @@ function valid(key:unknown,value:unknown):value is ViewValue {
   if(key==='dean-instructor-action')return value===null||value==='add'||typeof value==='string'&&id(value)&&/^(?:edit|suspended|active|removed):.+$/.test(value)
   if(key==='dean-course-edit')return value===null||id(value)
   if(key==='layout-overlay')return value===null||['search','account','notifications','roles','language','mobile'].includes(value as string)
-  if(key==='course-location'||/^course:.+:(?:reader|delivery|revision|delivery-settings|hide-delivery|remove-draft|schedule-block|class-list|block-menu)$/.test(key)||/^academic-reader:.+$/.test(key))return value===null||id(value)
+  if(key==='course-location'||/^course:.+:(?:reader|delivery|revision|delivery-settings|hide-delivery|remove-draft|versions|version|schedule-block|class-list|block-menu)$/.test(key)||/^academic-reader:.+$/.test(key))return value===null||id(value)
   if(/^course:.+:class-list-tab$/.test(key))return value==='upload'||value==='directory'
   // Classroom-style class space: the class last opened (the Course station reopens it), collapsed weeks, the Scores block.
   if(key==='class-location'||/^class:.+:scores-block$/.test(key))return value===null||id(value)

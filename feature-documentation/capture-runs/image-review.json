@@ -7984,6 +7984,30 @@
       "reviewedAt": "2026-12-29T17:49:04Z",
       "captureRun": "2026-12-29T17-47-36-440Z-12365a72",
       "method": "Viewed the new picture on a local contact sheet: the score, answers, explanations and source buttons are readable, and only synthetic sample data is shown. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/65-earlier-versions.png",
+      "sha256": "d8ce26431cd9518b2d11d87fccfef4203a6e70352271eb5532680415fefa7d68",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T21:38:25Z",
+      "captureRun": "2026-12-29T21-34-25-484Z-03a3351d",
+      "method": "Opened the two desktop pictures on one page and read them: the title, the two dated versions with their reasons, the View and Restore buttons, and an opened version with its notice and three questions. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/67-earlier-version-open.png",
+      "sha256": "3f519a684bdbe6469521b83c6e59b46bb955aa40729a7c7de90dda58a9fff79f",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T21:38:25Z",
+      "captureRun": "2026-12-29T21-34-25-484Z-03a3351d",
+      "method": "Opened the two desktop pictures on one page and read them: the title, the two dated versions with their reasons, the View and Restore buttons, and an opened version with its notice and three questions. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/66-earlier-versions-phone.png",
+      "sha256": "d74f22af4f070a79f7010534620485a98fcf11014689fa175e6e2271ae587df8",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T21:38:25Z",
+      "captureRun": "2026-12-29T21-34-37-255Z-a2da8005",
+      "method": "Opened the phone picture and read it: the title, the two dated versions with their reasons, and the View and Restore buttons within the screen width. This is not a human approval."
     }
   ]
 }
