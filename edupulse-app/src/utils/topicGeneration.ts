@@ -211,7 +211,7 @@ export async function draftTopics({ tasks, syllabusId, current, save, signal, fi
   writeMaterial?: typeof generateTopicMaterial; writeAssessment?: typeof generateTopicAssessment
 }) {
   const results: DraftResult[] = []
-  let halted = ''
+  let halted = '', haltedCode = ''
   for (const { key, week, topic, material, assessment } of tasks) {
     const result: DraftResult = { key, state: 'working', saved: [], ids: [] }
     const report = (state: DraftState, message?: string) => { Object.assign(result, { state, message }); onUpdate({ ...result, saved: [...result.saved] }) }
@@ -253,9 +253,9 @@ export async function draftTopics({ tasks, syllabusId, current, save, signal, fi
       else {
         report('failed', message)
         // A topic that could not be written says nothing about the next one. A connection, quota or save problem does.
-        if (!contentFailure(error) && !tooMuchAtOnce(error) && !['NO_READABLE_MATERIAL', 'ALREADY_DRAFTED', 'WEEK_FINISHED'].includes((error as Failure).code || '')) halted = message
+        if (!contentFailure(error) && !tooMuchAtOnce(error) && !['NO_READABLE_MATERIAL', 'ALREADY_DRAFTED', 'WEEK_FINISHED'].includes((error as Failure).code || '')) { halted = message; haltedCode = (error as Failure).code || '' }
       }
     }
   }
-  return { results, halted }
+  return { results, halted, haltedCode }
 }

@@ -7,7 +7,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useWorkspaceViewState } from '../../context/WorkspaceContext'
 import { recordAudit } from '../../lib/audit'
 import { rememberProviderAuthorization } from '../../lib/providerOAuth'
-import { isKeyReady, keyInput, keyName, keyProvider, keyRef, nextKeyLabel } from '../../lib/savedKeys'
+import { inOrder, isKeyReady, keyInput, keyName, keyRef, listedKeys, nextKeyLabel } from '../../lib/savedKeys'
 import SavedKeys, { KeyDetails, KeyFields, KeyForm } from './SavedKeys'
 import openaiLogo from '../../assets/providers/openai.svg'
 import claudeLogo from '../../assets/providers/claude-color.svg'
@@ -91,8 +91,6 @@ function AddKey({ provider, keys, user, busy, onProvider, onSignIn, onClose, con
   </KeyForm>
 }
 
-// The key in use, then the others by provider and name.
-const inOrder = (a, b) => Number(b.active) - Number(a.active) || keyProvider(a.provider).localeCompare(keyProvider(b.provider)) || keyName(a).localeCompare(keyName(b), undefined, { numeric: true })
 const statusOf = key => key.unreadable ? 'Key cannot be read' : !key.model ? 'No model chosen' : key.provider === 'hermes' && !key.testedAt ? 'Catalog loaded · key unverified' : 'Connected · model listed'
 
 export default function ProviderConnection() {
@@ -105,11 +103,7 @@ export default function ProviderConnection() {
   latest.current = saved
   const keys = useMemo(() => [...saved?.keys || []].sort(inOrder), [saved]), used = keys.find(key => key.active)
 
-  const keep = ({ connection = null, connections = [], models = [] }) => setSaved({
-    // A guest's only key and this server's own key are in use without a place in the account's list.
-    keys: connection && !connections.some(key => key.active) ? [{ ...connection, active: true }, ...connections] : connections,
-    models, modelsOf: connection ? keyRef(connection) : null,
-  })
+  const keep = result => setSaved({ keys: listedKeys(result), models: result.models || [], modelsOf: result.connection ? keyRef(result.connection) : null })
   useEffect(() => {
     const controller = new AbortController()
     life.current = controller

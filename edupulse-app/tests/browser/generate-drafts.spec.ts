@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { draftQuote, holdTopicRequest, instructorCourseUI, routeTopicDrafts } from '../instructor-course-fixture'
+import { draftQuote, holdTopicRequest, instructorCourseUI, routeTopicDrafts, SPEND_LIMIT, twoClaudeKeys } from '../instructor-course-fixture'
 
 test.setTimeout(120_000)
 const made = (fixture: { getWorkspace: () => unknown }) => Object.entries((fixture.getWorkspace() as any).content).filter(([, item]: [string, any]) => item.week === 2).map(([id, item]: [string, any]) => ({ id, ...item }))
@@ -86,6 +86,54 @@ test('a model without a known price is named without an estimate, and an unknown
   await expect(dialog).toContainText('using at least 6 requests to your connected AI provider.')
 })
 
+const spent = `Claude key 1: ${SPEND_LIMIT}`
+
+test('a spend limit names the key, and switching keys and Try again finishes the run', async ({ page }) => {
+  const { fixture, provider, first, second } = await twoClaudeKeys(page)
+  const requests = await routeTopicDrafts(page, async request => request.questionCount && first.active ? { status: 402, code: 'PROVIDER_CREDITS', message: spent } : undefined)
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await page.getByRole('button', { name: 'Generate drafts for Week 2', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Generate drafts', exact: true })
+  await expect(dialog).toContainText('using at least 6 requests to Claude Sonnet 5.6 with “Claude key 1”, about $0.39.')
+  await dialog.getByLabel('Assessment type', { exact: true }).selectOption({ label: 'True or false' })
+  await dialog.getByLabel('Questions per assessment').fill('10')
+  await dialog.getByRole('button', { name: 'Generate drafts', exact: true }).click()
+  await expect(dialog.getByRole('status').filter({ hasText: `1 draft saved. Review each one, mark it checked, then deliver it. Generation stopped: ${spent}` })).toBeVisible({ timeout: 60_000 })
+  await expect(dialog.getByRole('button', { name: 'AI settings', exact: true })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Switch key', exact: true }).click()
+  const keys = dialog.getByRole('list', { name: 'Saved keys', exact: true })
+  await expect(keys.getByRole('button', { name: /^Claude key 1 Claude · Claude Sonnet 5\.6 In use/ })).toHaveAttribute('aria-pressed', 'true')
+  await keys.getByRole('button', { name: /^Claude key 2 Claude · Claude Sonnet 5\.6 · Synthetic College Console/ }).click()
+  await expect(dialog.getByRole('status').filter({ hasText: '“Claude key 2” is now in use. “Try again” continues with what is still missing.' })).toBeVisible()
+  expect(provider.commands).toEqual([{ operation: 'use', connectionId: second.id }])
+  const again = dialog.getByRole('button', { name: 'Try again', exact: true })
+  await expect(again).toBeFocused()
+  await expect(dialog.getByRole('button', { name: 'Switch key', exact: true })).toHaveCount(0)
+  const written = requests.filter(request => !request.questionCount).length
+  await again.click()
+  await expect.poll(() => made(fixture).map(item => item.type).sort(), { timeout: 60_000 }).toEqual(['assessment', 'material'])
+  expect(requests.filter(request => !request.questionCount)).toHaveLength(written)
+})
+
+test('without a key in use the dialog offers the saved ones, then drafts with the chosen key', async ({ page }) => {
+  const { fixture, first, second } = await twoClaudeKeys(page), requests = await routeTopicDrafts(page)
+  first.active = false
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await page.getByRole('button', { name: 'Generate drafts for Week 2', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Generate drafts', exact: true })
+  await dialog.getByLabel('Assessments', { exact: true }).uncheck()
+  await dialog.getByRole('button', { name: 'Generate drafts', exact: true }).click()
+  await expect(dialog.getByRole('status').filter({ hasText: 'Connect a provider to use generation.' })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Choose a saved key', exact: true }).click()
+  await dialog.getByRole('list', { name: 'Saved keys', exact: true }).getByRole('button', { name: /^Claude key 2/ }).click()
+  await expect(dialog).toContainText('with “Claude key 2”')
+  expect(second.active).toBe(true)
+  expect(requests).toEqual([])
+  await expect(dialog.getByRole('button', { name: 'Generate drafts', exact: true })).toBeFocused()
+  await dialog.getByRole('button', { name: 'Generate drafts', exact: true }).click()
+  await expect(dialog.getByRole('status').filter({ hasText: '1 draft saved.' })).toBeVisible({ timeout: 60_000 })
+})
+
 test('stopping or a provider error keeps the saved draft and Try again writes only what is missing', async ({ page }) => {
   const fixture = await instructorCourseUI(page), held = holdTopicRequest()
   let fail = true
@@ -109,6 +157,48 @@ test('stopping or a provider error keeps the saved draft and Try again writes on
   await dialog.getByRole('button', { name: 'Try again', exact: true }).click()
   await expect.poll(() => made(fixture).map(item => item.type).sort(), { timeout: 60_000 }).toEqual(['assessment', 'material'])
   expect(requests.filter(request => !request.questionCount)).toHaveLength(written)
+})
+
+test('the drafting card in Pulse offers another key when the one in use fails', async ({ page }) => {
+  const { fixture, first, second } = await twoClaudeKeys(page)
+  await routeTopicDrafts(page, async () => first.active ? { status: 402, code: 'PROVIDER_CREDITS', message: spent } : undefined)
+  await page.goto('/#/dashboard')
+  await page.getByRole('button', { name: 'Open Pulse assistant' }).click()
+  const pulse = page.getByRole('dialog', { name: 'Pulse', exact: true })
+  await pulse.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill('Generate week 2 materials for IT 102')
+  await pulse.getByRole('button', { name: 'Send', exact: true }).click()
+  const card = pulse.getByRole('region', { name: 'Generate courseware', exact: true })
+  await card.getByLabel('Assessments', { exact: true }).uncheck()
+  await card.getByRole('button', { name: 'Generate Week 2 drafts', exact: true }).click()
+  await expect(card.getByRole('alert')).toHaveText(spent, { timeout: 30_000 })
+  await card.getByRole('button', { name: 'Switch key', exact: true }).click()
+  await card.getByRole('list', { name: 'Saved keys', exact: true }).getByRole('button', { name: /^Claude key 2/ }).click()
+  await expect(card.getByRole('status')).toHaveText('“Claude key 2” is now in use. Generate the drafts that are still missing.')
+  expect(second.active).toBe(true)
+  await expect(card.getByRole('button', { name: 'Generate Week 2 drafts', exact: true })).toBeFocused()
+  await card.getByRole('button', { name: 'Generate Week 2 drafts', exact: true }).click()
+  await expect(pulse.getByText('1 draft saved for your review')).toBeVisible({ timeout: 60_000 })
+  expect(made(fixture).map(item => item.type)).toEqual(['material'])
+})
+
+test('a drafting card that stopped halfway offers another key for the rest', async ({ page }) => {
+  const { fixture, first } = await twoClaudeKeys(page)
+  await routeTopicDrafts(page, async request => request.questionCount && first.active ? { status: 402, code: 'PROVIDER_CREDITS', message: spent } : undefined)
+  await page.goto('/#/dashboard')
+  await page.getByRole('button', { name: 'Open Pulse assistant' }).click()
+  const pulse = page.getByRole('dialog', { name: 'Pulse', exact: true })
+  await pulse.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill('Generate week 2 materials and true or false assessments for IT 102')
+  await pulse.getByRole('button', { name: 'Send', exact: true }).click()
+  const card = pulse.getByRole('region', { name: 'Generate courseware', exact: true })
+  await card.getByRole('button', { name: 'Generate Week 2 drafts', exact: true }).click()
+  await expect(pulse.getByRole('status').filter({ hasText: '1 draft saved for your review' })).toContainText(spent, { timeout: 60_000 })
+  await pulse.getByRole('button', { name: 'Switch key', exact: true }).click()
+  await pulse.getByRole('list', { name: 'Saved keys', exact: true }).getByRole('button', { name: /^Claude key 2/ }).click()
+  await expect(card.getByRole('status')).toHaveText('“Claude key 2” is now in use. Generate the drafts that are still missing.')
+  await expect(card).toContainText('This week still lacks 0 teaching materials and 1 assessment.')
+  await expect(card.getByRole('button', { name: 'Generate Week 2 drafts', exact: true })).toBeFocused()
+  await card.getByRole('button', { name: 'Generate Week 2 drafts', exact: true }).click()
+  await expect.poll(() => made(fixture).map(item => item.type).sort(), { timeout: 60_000 }).toEqual(['assessment', 'material'])
 })
 
 test('Pulse drafts a week the same way and leaves finished weeks alone', async ({ page }) => {

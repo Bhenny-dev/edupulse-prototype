@@ -19,6 +19,14 @@ export const keyName = (key: { provider: string; label?: string | null; keyHint?
 /** Names one saved key on the page. A guest's only key and this server's own key have no id. */
 export const keyRef = (key: { id?: string }) => key.id || 'session'
 
+type ListedKey = { id?: string; provider: string; active?: boolean; label?: string | null; keyHint?: string | null }
+/** The keys of one `providers` reply. A guest's only key and this server's own key are in use without a place in the account's list. */
+export const listedKeys = <Key extends ListedKey>({ connection, connections = [] }: { connection?: Key | null; connections?: Key[] }): Key[] =>
+  connection && !connections.some(key => key.active) ? [{ ...connection, active: true }, ...connections] : [...connections]
+/** The key in use, then the others by provider and name. */
+export const inOrder = (a: ListedKey, b: ListedKey) =>
+  Number(Boolean(b.active)) - Number(Boolean(a.active)) || keyProvider(a.provider).localeCompare(keyProvider(b.provider)) || keyName(a).localeCompare(keyName(b), undefined, { numeric: true })
+
 type KeyFields = { apiKey: string; workspaceId: string; cloudflareAccountId: string }
 export const isCloudflareAccount = (value: string) => /^[a-f0-9]{32}$/i.test(value.trim())
 /** Whether a typed key can be sent: Cloudflare also needs its account ID. */

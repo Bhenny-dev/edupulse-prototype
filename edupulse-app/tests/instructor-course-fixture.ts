@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { baselineUI, baselineWorkspace } from './baseline-fixture'
+import { providerFixture } from './browser/provider-fixture'
 import type { Evidence } from '../src/lib/rag/types'
 
 const weekDates = (laterYears: number) => [1, 2, 3, 9].map(week => ({ week, opens_at: new Date(Date.UTC(2026 + (week > 1 ? laterYears : 0), 10, 6 + (week - 1) * 7, 23, 30)).toISOString(), closes_at: null }))
@@ -67,6 +68,15 @@ export async function instructorCourseUI(page: Page, options: { demo?: boolean; 
   // Week 1 stays the running week unless a test asks for the term's real dates and sets the clock with them.
   const useTermDates = async (now: string) => { await page.clock.setFixedTime(new Date(now)); fixture.records.deliverySchedules![0].windows = weekDates(0) }
   return { ...fixture, useTermDates, syllabus, commands, forbidden, threads, failSave: (value: boolean) => { failSave = value }, denySource: () => { denySource = true }, setProviderReady: (value: boolean) => { providerReady = value } }
+}
+
+export const SPEND_LIMIT = 'Your Claude account has reached its spend limit. Saved drafts are kept. Raise the limit in Claude Console, wait until it resets, or use another key.'
+/** The same class for an account with two saved Claude keys. The first one is in use. */
+export async function twoClaudeKeys(page: Page) {
+  const fixture = await instructorCourseUI(page)
+  const provider = await providerFixture(page, { version: 'synthetic-ui', identity: { mode: 'account', role: 'instructor' }, database: { ready: true, kind: 'synthetic' } }, { models: { anthropic: [{ id: 'claude-sonnet-5-6', name: 'Claude Sonnet 5.6', pricing: { kind: 'paid', label: 'API pricing', detail: 'Synthetic provider pricing hint.' } }] } })
+  const first = provider.save('anthropic'), second = provider.save('anthropic', { accountName: 'Synthetic College Console', active: false })
+  return { fixture, provider, first, second }
 }
 
 export async function openTopicAssessmentGeneration(page: Page, syllabusId: string, total: string) {

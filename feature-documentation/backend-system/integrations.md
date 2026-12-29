@@ -107,6 +107,7 @@ An account can keep up to 10 keys of each provider and has one key in use. `serv
 | Request to `/api/ai?action=providers` | What it does |
 | --- | --- |
 | `GET` | Asks the provider for the models of the key in use, then lists every saved key |
+| `GET` with `&saved=true` | Lists every saved key and the saved models of the key in use, without asking the provider. The key lists in the chat and in **Generate drafts** open with it |
 | `GET` with `&connection=<id>` | Gives the saved model list of one key, also when it is not in use |
 | `POST {operation:'use', connectionId}` | Puts that key in use |
 | `POST {operation:'describe', connectionId, label, accountName}` | Renames it |
@@ -122,7 +123,7 @@ Each saved key is listed with its ID, provider, model, name, account, how and wh
 
 - **Use.** After a chat answer, a draft, a Pulse action, a practice set or a generation check, `recordUse` notes the success or the problem on the key's own row. It writes a success at most once a minute and never rewrites the encrypted record.
 - **Verified.** A key counts as verified from its last success. That ends when its secret, model or workspace changes, when a problem with the key is noted, or when a newer model list no longer holds the model. A limit (`PROVIDER_QUOTA`) or an outage (`PROVIDER_UNAVAILABLE`) does not end it.
-- **Failure.** A failing key stays in use, and its error starts with its name: "Claude key 2: …". EduPulse never switches to another key or model by itself.
+- **Failure.** A failing key stays in use, and its error starts with its name: "Claude key 2: …". EduPulse never switches to another key or model by itself. The chat, its drafting card and **Generate drafts** offer **Switch key**, which sends `{operation:'use'}` for the key that the person picks.
 - **Slow requests.** A request that was still running cannot overwrite a later change or bring back a disconnected key.
 - **Guests.** A guest's only key stays in its protected cookie, without a name or history. A signed-in account's key is not put in a cookie.
 

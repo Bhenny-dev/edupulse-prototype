@@ -98,10 +98,10 @@ Open a topic in **Drafting** to add or edit its teaching material. **Generate te
 1. Choose a **Week**, or **All weeks that are not finished**.
 2. Keep **Teaching materials**, **Assessments** or both. Set **Questions per assessment** (3 to 200, 50 by default) and, if needed, one **Assessment type** for every topic. The usual choice follows the type the syllabus states for each topic.
 3. Add **Instructions** if you want a particular emphasis, then read **Topics to draft**. It lists what each topic still needs.
-4. Read the lines at the bottom of the dialog. They say how many drafts will be written, with which model, and the smallest number of requests that takes. For the current Claude models they also show about what the run costs. This is an estimate, and retries add to it. **Your real costs in Claude Console** opens your actual spending in a new tab. Above 200 requests the dialog says that this is a long run.
+4. Read the lines at the bottom of the dialog. They say how many drafts will be written, with which model and saved key, and the smallest number of requests that takes. For the current Claude models they also show about what the run costs. This is an estimate, and retries add to it. **Your real costs in Claude Console** opens your actual spending in a new tab. Above 200 requests the dialog says that this is a long run.
 5. Select **Generate drafts**.
 
-![Generate drafts with the chosen week, the model, the number of requests and the estimated cost](54-generate-drafts.png)
+![Generate drafts with the chosen week, the model, the saved key, the number of requests and the estimated cost](54-generate-drafts.png)
 
 ![The same dialog on a phone](55-generate-drafts-phone.png)
 
@@ -111,7 +111,10 @@ EduPulse works through the topics in order. It writes a topic's teaching materia
 
 - **Stop generation** ends the run. Drafts already saved stay.
 - **Try again** asks only for what is still missing after an error.
+- If the AI key fails, the run stops, and the message names the key and the cause. Press **Switch key**, choose another saved key, then **Try again**. **AI settings** opens your saved keys in Settings instead.
 - A topic without a usable reference shows **Needs a reference**. Choose **Attach more sources**, or **Generate from what is available** to draft it from the outline and the context at hand. That draft is marked as having limited sources.
+
+![A run that stopped at a spend limit: the message names the key, and Switch key lists the saved keys](59-generate-drafts-switch-key.png)
 
 ### Finished weeks
 

@@ -20,6 +20,7 @@ test('synthetic owner opens named role dashboards and corrects a role in the sam
     await page.getByRole('button', { name: 'View ' + account, exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Account menu', exact: true })).toHaveAttribute('title', account)
+    await expect(page.locator('.academic-sync-status')).toHaveAttribute('data-records-state', 'ready')
     await page.screenshot({ path: folder + '/' + image, animations: 'disabled' })
   }
   expect(fixture.modelCalls()).toBe(0)

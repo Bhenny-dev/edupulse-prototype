@@ -42,7 +42,7 @@ Every key you connect stays in your account, up to 10 for each provider. Each ro
 
 One key is **In use** at a time, and it stands first. Every request goes through that key. EduPulse never moves to another key, model or provider by itself.
 
-- **Use this key** puts another saved key in use with one click.
+- **Use this key** puts another saved key in use with one click. You can also switch [in the chat](../17-pulse-navigation-and-provider-recovery/README.md#switch-keys-and-models-in-pulse), with the button below the message box or with **Switch key** under a failed request.
 - The **⋯** menu beside a key has **Rename** (name and account), **Change model**, **Replace key** and **Disconnect**. The key in use also has **Check now**. A Claude key has **Change workspace**, and a Cloudflare key has **Change account ID**.
 
 ![The menu of a saved Claude key](25-key-menu.png)
@@ -118,17 +118,17 @@ Provider pricing and limits can change. Check [Google AI Studio pricing](https:/
 
 **Change model** lists the text models that the provider offers for that key, each with its price or plan. **Synchronize model list** asks the provider for a fresh list. Changing the model of a key that is not in use does not put it in use. The list and the price hints do not prove access or quota; the pipeline status keeps generation untested until a real generation succeeds.
 
-Ask Pulse a direct question such as **Are you connected with Gemini?** It checks the saved connection for the signed-in account and reports whether Gemini is saved, active and generation-tested. If the model has not been tested, Pulse points to **Check now** in the key's menu. The reply uses System Search and does not make a Gemini request or use provider quota. In a System Admin support view, this connection check still reads the signed-in Admin's own provider account.
+Ask Pulse a direct question such as **Are you connected with Gemini?** It checks the saved connection for the signed-in account, names the key and its model, and reports whether Gemini is saved, active and generation-tested. If the model has not been tested, Pulse points to **Check now** in the key's menu. The reply uses System Search and does not make a Gemini request or use provider quota. In a System Admin support view, this connection check still reads the signed-in Admin's own provider account.
 
 This illustration uses synthetic account and connection status; it does not verify live Gemini access.
 
-![Pulse reports a saved active Gemini connection that has not been generation-tested](14-pulse-connection-status.png)
+![Pulse names the saved Gemini key in use and says that it has not been generation-tested](14-pulse-connection-status.png)
 
 Choose **Check now** in the menu of the key in use only when you want a live check. It sends one short request and uses provider quota or credits. When the model answers, the row shows **Last worked** with the time, and the pipeline badge changes to **Generation verified**. This confirms that the model answered for this key at that time; it cannot guarantee later availability or remaining quota. A new model, workspace or key needs a new check.
 
 ![Successful selected-model test](06-generation-verified.png)
 
-If the provider refuses the selected model, the message says so and points to **Change model** and **Check now**. It starts with the name of the key that failed, for example **Claude key 2:**, or with the provider and the key's last four characters when it has no name. The key stays saved and in use, and its row keeps the reason under **Last problem** until a request succeeds. Used-up credit, a spend limit and a rate limit have separate messages. A rate limit or a short overload keeps the mark, because it says nothing about the key. [Manual 17](../17-pulse-navigation-and-provider-recovery/README.md#understand-a-claude-connection-failure) lists what each Claude message means. These errors are also reported from explicit Pulse educational generation, including drafts using readable sources. EduPulse does not automatically switch to another provider or paid model after a request fails.
+If the provider refuses the selected model, the message says so and points to **Change model** and **Check now**. It starts with the name of the key that failed, for example **Claude key 2:**, or with the provider and the key's last four characters when it has no name. In the chat and in **Generate drafts**, **Switch key** under the message lists your saved keys. Until you switch, the key stays in use, and its row keeps the reason under **Last problem** until a request succeeds. Used-up credit, a spend limit and a rate limit have separate messages. A rate limit or a short overload keeps the mark, because it says nothing about the key. [Manual 17](../17-pulse-navigation-and-provider-recovery/README.md#understand-a-claude-connection-failure) lists what each Claude message means. These errors are also reported from explicit Pulse educational generation, including drafts using readable sources. EduPulse does not automatically switch to another provider or paid model after a request fails.
 
 ![A failed model check: the reason stands under the key, which stays saved and in use](07-model-access-error.png)
 

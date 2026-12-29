@@ -3,9 +3,12 @@ import { Check, Sparkles } from 'lucide-react'
 import { useAI } from '../../context/AIContext'
 import { useWorkspace } from '../../context/WorkspaceContext'
 import { ASSESSMENT_FORMATS } from '../../data/assessmentFormats'
+import { AI_PROVIDER_RECOVERY_ERRORS } from '../../lib/aiProviderRecovery'
+import { keyName } from '../../lib/savedKeys'
 import { dollars, estimateCost, modelName } from '../../utils/generationCost'
 import { isOutlineExam } from '../../utils/outlineSections'
 import { DEFAULT_QUESTIONS, MAX_QUESTIONS, MIN_QUESTIONS, draftTasks } from '../../utils/topicGeneration'
+import { SwitchKey } from '../ai/SavedKeyMenu'
 import { LoadingProgress, LoadingStatus, Spinner } from '../ui/LoadingFeedback'
 import PageModal from '../ui/PageModal'
 import { pulse as pulseBus } from '../pulse/pulseBus'
@@ -24,8 +27,8 @@ export default function GenerateDrafts({ syllabus, finished, startWeek, onClose,
   const [choice, setChoice] = useState(() => open.includes(startWeek) ? String(startWeek) : String(open.find(week => missing([week]).some(task => wanted(task).length)) ?? open[0] ?? ''))
   const [types, setTypes] = useState({ material: true, assessment: true }), [total, setTotal] = useState(String(DEFAULT_QUESTIONS))
   const [format, setFormat] = useState(''), [instruction, setInstruction] = useState('')
-  const [run, setRun] = useState(null), [status, setStatus] = useState(''), [progress, setProgress] = useState(null), [message, setMessage] = useState('')
-  const formId = useId(), controller = useRef(null), mounted = useRef(true), latestFinished = useRef(finished)
+  const [run, setRun] = useState(null), [status, setStatus] = useState(''), [progress, setProgress] = useState(null), [message, setMessage] = useState(''), [keyProblem, setKeyProblem] = useState(false)
+  const formId = useId(), next = useRef(null), controller = useRef(null), mounted = useRef(true), latestFinished = useRef(finished)
   latestFinished.current = finished
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; controller.current?.abort() } }, [])
   // Home does not read the AI status, so the dialog reads it to name the model.
@@ -49,16 +52,16 @@ export default function GenerateDrafts({ syllabus, finished, startWeek, onClose,
     const active = new AbortController(), first = !run
     controller.current = active
     const show = update => { if (mounted.current) update() }
-    setMessage(''); setStatus('Checking AI availability…')
+    setMessage(''); setKeyProblem(false); setStatus('Checking AI availability…')
     setRun(previous => ({ tasks: previous?.tasks || chosen, results: { ...previous?.results, ...Object.fromEntries(chosen.map(task => [task.key, { key: task.key, state: 'waiting', saved: [], ids: previous?.results[task.key]?.ids || [] }])) } }))
     let checked = false
     try {
       if (!ai.ready) {
         const health = await ai.refresh(active.signal)
-        if (!health.ready) throw new Error(health.message || 'Connect a hosted provider in AI settings, then retry.')
+        if (!health.ready) throw Object.assign(new Error(health.message || 'Connect a hosted provider in AI settings, then retry.'), { code: 'MODEL_UNAVAILABLE' })
       }
       checked = true
-      const { results, halted } = await runDrafts({
+      const { results, halted, haltedCode } = await runDrafts({
         tasks: chosen, syllabusId: syllabus.id, signal: active.signal, finished: () => latestFinished.current, limited, format, target, instruction,
         onStatus: value => show(() => { if (!active.signal.aborted) setStatus(value) }), onProgress: value => show(() => setProgress(value)),
         onUpdate: result => show(() => setRun(previous => {
@@ -68,9 +71,13 @@ export default function GenerateDrafts({ syllabus, finished, startWeek, onClose,
       })
       const saved = results.reduce((sum, result) => sum + result.saved.length, 0)
       if (saved) { pulseBus.progress('courseware-generated', syllabus.courseCode); onSaved?.() }
-      show(() => setMessage(`${saved ? `${plural(saved, 'draft')} saved. Review each one, mark it checked, then deliver it.` : 'No draft was saved.'}${active.signal.aborted ? ' Generation stopped.' : halted ? ` Generation stopped: ${halted}` : ''}`))
+      show(() => {
+        setKeyProblem(!active.signal.aborted && AI_PROVIDER_RECOVERY_ERRORS.has(haltedCode))
+        setMessage(`${saved ? `${plural(saved, 'draft')} saved. Review each one, mark it checked, then deliver it.` : 'No draft was saved.'}${active.signal.aborted ? ' Generation stopped.' : halted ? ` Generation stopped: ${halted}` : ''}`)
+      })
     } catch (error) {
       show(() => {
+        setKeyProblem(!active.signal.aborted && AI_PROVIDER_RECOVERY_ERRORS.has(error.code))
         setMessage(active.signal.aborted ? 'Generation stopped before a new draft was saved.' : error.message)
         // Nothing started: return to the choices, or mark the retried topics so they can be tried again.
         if (first && !checked) setRun(null)
@@ -87,19 +94,24 @@ export default function GenerateDrafts({ syllabus, finished, startWeek, onClose,
     return busy || !keys.length ? [] : select([...new Set(tasks.filter(task => keys.includes(task.key)).map(task => task.week))]).filter(task => keys.includes(task.key) && wanted(task).length)
   }
   const needSource = again(['source']), unfinished = again(['failed', 'stopped'])
+  const keySwitched = key => {
+    setKeyProblem(false)
+    setMessage(`“${keyName(key)}” is now in use.${unfinished.length ? ' “Try again” continues with what is still missing.' : ''}`)
+    next.current?.focus()
+  }
   // The buttons and the live status stay in view while the choices and the topic list scroll.
   const footer = open.length > 0 && <>
     <div className="generate-drafts-status">
-      {!run && <p className="text-sm">{pending.length ? `${plural(pending.reduce((sum, task) => sum + wanted(task).length, 0), 'draft')} for ${plural(pending.length, 'topic')}, using at least ${plural(requests, 'request')} to ${model ? modelName(model) : 'your connected AI provider'}${cost ? `, about ${dollars(cost)}` : ''}. You can stop at any time; saved drafts stay.` : 'The chosen week already has what you selected.'}</p>}
+      {!run && <p className="text-sm">{pending.length ? `${plural(pending.reduce((sum, task) => sum + wanted(task).length, 0), 'draft')} for ${plural(pending.length, 'topic')}, using at least ${plural(requests, 'request')} to ${model ? modelName(model) : 'your connected AI provider'}${ai.keyLabel ? ` with “${ai.keyLabel}”` : ''}${cost ? `, about ${dollars(cost)}` : ''}. You can stop at any time; saved drafts stay.` : 'The chosen week already has what you selected.'}</p>}
       {!run && cost > 0 && <p className="text-sm text-muted">This is an estimate at Anthropic's list prices. Retries add to it. <a href="https://platform.claude.com/spending/cost" target="_blank" rel="noreferrer">Your real costs in Claude Console</a></p>}
       {!run && requests > 200 && <p className="text-sm">This is a long run. If it stops, finished drafts stay saved and the same button continues later.</p>}
       {busy && <LoadingStatus label={status} />}
       {progress && <LoadingProgress label={`${progress.accepted} of ${progress.target} questions validated`} value={progress.accepted} max={progress.target} />}
     </div>
     {busy ? <button type="button" className="btn btn-secondary" onClick={() => { controller.current?.abort(); setStatus('Stopping generation…') }}>Stop generation</button> : <button type="button" className="btn btn-secondary" onClick={onClose}>{run ? 'Close' : 'Cancel'}</button>}
-    {run && !busy && <button type="button" className="btn btn-ghost" onClick={() => { setRun(null); setMessage('') }}>Draft more</button>}
-    {run && unfinished.length > 0 && <button type="button" className="btn btn-primary" onClick={() => void start(unfinished)}>Try again</button>}
-    {!run && <button type="submit" form={formId} className="btn btn-primary" disabled={!pending.length}><Sparkles size={15} aria-hidden="true" />Generate drafts</button>}
+    {run && !busy && <button type="button" className="btn btn-ghost" onClick={() => { setRun(null); setMessage(''); setKeyProblem(false) }}>Draft more</button>}
+    {run && unfinished.length > 0 && <button ref={next} type="button" className="btn btn-primary" onClick={() => void start(unfinished)}>Try again</button>}
+    {!run && <button ref={next} type="submit" form={formId} className="btn btn-primary" disabled={!pending.length}><Sparkles size={15} aria-hidden="true" />Generate drafts</button>}
   </>
   return <PageModal title="Generate drafts" subtitle={`${syllabus.courseCode} · from the approved syllabus`} closeLabel="Close generate drafts" closeDisabled={busy} onClose={onClose} footer={footer}>
     {!open.length ? <p>Every teaching week is finished, so there is nothing left to draft.</p> : <form id={formId} className="instructor-course-form" aria-label="Generate drafts" onSubmit={event => { event.preventDefault(); if (!run) void start(pending) }}>
@@ -129,7 +141,7 @@ export default function GenerateDrafts({ syllabus, finished, startWeek, onClose,
           {!busy && result?.ids.map(id => workspace.content[id] && <button type="button" key={id} className="btn btn-ghost btn-sm" onClick={() => onOpen(id)}>Open {NAMES[workspace.content[id].type]}</button>)}
         </li>
       })}</ul>
-      {message && <p role="status" className="reader-notice">{message}</p>}
+      {message && <div className="reader-notice"><p role="status">{message}</p>{keyProblem && <SwitchKey onSwitched={keySwitched} />}</div>}
       {needSource.length > 0 && <div className="reader-notice" role="alert" aria-label="Not enough source context">
         <p><strong>{plural(needSource.length, 'topic')} had no reference that could be used.</strong> Attach one that covers the topic, or draft from the syllabus outline and the context available. That draft is marked as having limited sources.</p>
         <div className="instructor-topic-actions"><button type="button" className="btn btn-secondary" onClick={onOpenSources}>Attach more sources</button><button type="button" className="btn btn-primary" onClick={() => void start(needSource, true)}>Generate from what is available</button></div>

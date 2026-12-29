@@ -305,13 +305,14 @@ export async function handleRequest(request: Request): Promise<Response> {
       return json(keepsKeys(identity) ? await providerState(identity) : { connection: null, models: [] }, 200, connectionCookie(null))
     }
     if (action === 'providers' && request.method === 'GET') {
-      const wanted = new URL(request.url).searchParams.get('connection')
+      const query = new URL(request.url).searchParams, wanted = query.get('connection')
       if (wanted !== null) return json({ models: await keyModels(identity, wanted) })
       let models = connection?.catalog || []
       let active = connection
       let warning: string | undefined
       const own = keepsKeys(identity) ? savedKey : undefined
-      if (connection) {
+      // Switching keys outside Settings needs only what is saved, and must also work while the provider is down.
+      if (connection && query.get('saved') !== 'true') {
         try {
           models = await discoverModels(connection.provider, connection.apiKey, undefined, undefined, connection.workspaceId, connection.cloudflareAccountId)
           const selected = models.some(model => model.id === connection.model) ? connection.model : connection.model || preferredModel(connection.provider, models) || models[0]!.id

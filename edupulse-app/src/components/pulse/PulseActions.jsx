@@ -4,7 +4,10 @@ import { mergeStudents } from '../../utils/rosterParser'
 import { rankCourses } from '../../agents/operator'
 import PulseToolAction from './PulseToolActions'
 import SyllabusFollowups from './SyllabusFollowups'
+import { SwitchKey } from '../ai/SavedKeyMenu'
+import { AI_PROVIDER_RECOVERY_ERRORS } from '../../lib/aiProviderRecovery'
 import { ROLE_TITLES } from '../../lib/authRoles'
+import { keyName } from '../../lib/savedKeys'
 import { approvedUploadScope, handOffUpload } from '../../lib/uploadHandoff'
 import { useAcademicRecords } from '../../context/AcademicContext'
 import { useWorkspace } from '../../context/WorkspaceContext'
@@ -143,8 +146,11 @@ function GenerateCard({ proposal, ctx }) {
   const [week, setWeek] = useState(() => weeks.some(r => r.week === proposal.week) ? proposal.week : (weeks.find(r => !itemsFor(r.week).length) || weeks[0])?.week)
   const [state, setState] = useState({ status: 'pending' })
   const [types, setTypes] = useState({ material: true, assessment: true })
-  const controller = useRef(null)
+  const controller = useRef(null), generate = useRef(null)
   useEffect(() => () => controller.current?.abort(), [])
+  useEffect(() => { if (state.switched) generate.current?.focus() }, [state])
+  // After a switch the card shows what is still missing, also when a part was saved before the key failed.
+  const keySwitched = key => setState({ status: 'pending', message: `“${keyName(key)}” is now in use. Generate the drafts that are still missing.`, switched: true })
   if (!syllabus || syllabus.status !== 'active' || !teaching.length) return <section className="pulse-action" aria-label="Generate courseware">
     <header><Info size={15} aria-hidden="true" /><strong>{proposal.courseCode} cannot be generated yet</strong></header>
     <p className="pulse-action-note">{syllabus ? `The ${proposal.courseCode} syllabus in your workspace is ${syllabus.status.replace(/_/g, ' ')}.` : `There is no ${proposal.courseCode} syllabus in your workspace.`} Courseware is generated from the course outline of an active syllabus.</p>
@@ -161,14 +167,17 @@ function GenerateCard({ proposal, ctx }) {
     setState({ status: 'running' }); ctx.finishTicket?.(proposal.ticketId, 'working')
     const onStatus = message => { if (!signal.aborted) setState({ status: 'running', message }) }
     try { setState({ status: 'done', result: await ctx.runGenerate({ syllabus, week, tasks, finished, limited, request: proposal.request, onStatus }, signal) }); ctx.finishTicket?.(proposal.ticketId) }
-    catch (error) { setState(signal.aborted ? { status: 'pending', message: 'Generation stopped. Nothing was saved.' } : { status: 'error', message: error.message, needsSource: error.needsSource }) }
+    catch (error) { setState(signal.aborted ? { status: 'pending', message: 'Generation stopped. Nothing was saved.' } : { status: 'error', message: error.message, needsSource: error.needsSource, code: error.code }) }
   }
   if (state.status === 'cancelled') return <p className="pulse-action-note">Generation cancelled. Nothing was changed.</p>
   if (state.status === 'done') {
     const r = state.result
-    return <Done actions={<button type="button" className="btn btn-secondary btn-sm" onClick={() => ctx.navigate(r.path)}><ExternalLink size={13} /> Review in Course</button>}>
-      <strong>{r.saved} draft{r.saved === 1 ? '' : 's'} saved for your review</strong> in {syllabus.courseCode}, Week {week}: {r.titles.join('; ')}.{r.problem && ` ${r.problem}`}
-    </Done>
+    return <>
+      <Done actions={<button type="button" className="btn btn-secondary btn-sm" onClick={() => ctx.navigate(r.path)}><ExternalLink size={13} /> Review in Course</button>}>
+        <strong>{r.saved} draft{r.saved === 1 ? '' : 's'} saved for your review</strong> in {syllabus.courseCode}, Week {week}: {r.titles.join('; ')}.{r.problem && ` ${r.problem}`}
+      </Done>
+      {AI_PROVIDER_RECOVERY_ERRORS.has(r.code) && <SwitchKey onSwitched={keySwitched} />}
+    </>
   }
   if (!weeks.length) return <p className="pulse-action-note">Every teaching week of {syllabus.courseCode} is finished, so there is nothing left to draft.</p>
   return <section className="pulse-action" aria-label="Generate courseware">
@@ -184,11 +193,12 @@ function GenerateCard({ proposal, ctx }) {
     <p className="pulse-action-note">{missing.some(task => task.material || task.assessment) ? `This week still lacks ${count('material')} and ${count('assessment')}. Pulse writes each teaching material from the syllabus topic and its readable references, then up to ${DEFAULT_QUESTIONS} questions from that material. Everything is saved as a draft for your review, and nothing you already saved is replaced.` : 'Every topic of this week already has a teaching material and an assessment.'}</p>
     {state.status === 'pending' && state.message && <p role="status" className="pulse-action-note">{state.message}</p>}
     {state.status === 'error' && <p role="alert" className="connected-pulse-warning">{state.message}</p>}
+    {state.status === 'error' && AI_PROVIDER_RECOVERY_ERRORS.has(state.code) && <SwitchKey onSwitched={keySwitched} />}
     <div className="ai-actions">
       {state.status === 'error' && state.needsSource && <button type="button" className="btn btn-primary btn-sm" onClick={() => void confirm(true)}>Generate from what is available</button>}
       {state.status === 'running'
         ? <><span role="status"><Loader2 size={13} className="spin" /> {state.message || `Generating Week ${week} with the connected provider…`}</span><button type="button" className="btn btn-secondary btn-sm" onClick={() => controller.current?.abort()}>Stop</button></>
-        : <><button type="button" className="btn btn-primary btn-sm" disabled={!tasks.length} onClick={() => void confirm()}><Check size={13} /> Generate Week {week} drafts</button>
+        : <><button ref={generate} type="button" className="btn btn-primary btn-sm" disabled={!tasks.length} onClick={() => void confirm()}><Check size={13} /> Generate Week {week} drafts</button>
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => ctx.chat(proposal.request)}>Draft in chat instead</button>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setState({ status: 'cancelled' }); ctx.finishTicket?.(proposal.ticketId, 'stopped') }}>Cancel</button></>}
     </div>

@@ -2,6 +2,7 @@ import { test, expect } from './fixtures.js'
 import type { Page } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 import { connectKey, keyAction, openKeyForm, providerFixture, savedKey } from '../browser/provider-fixture.js'
+import { SPEND_LIMIT } from '../instructor-course-fixture.js'
 
 const manual = '../feature-documentation/system-manual'
 const connection = (page: Page) => page.locator('[data-pulse-target="AI connection"]')
@@ -99,17 +100,34 @@ test('checking a key: a working model, a model that fails and a refused replacem
 
 test('Pulse model picker shows cost guidance separately from account test status', async ({ page }) => {
   const fixture = await providerFixture(page)
-  fixture.authorize('gemini')
+  fixture.save('anthropic', { accountName: 'Synthetic College Console' })
+  fixture.save('gemini', { accountName: 'Synthetic teaching account' })
   await signIn(page)
   await page.getByRole('button', { name: 'Open Pulse assistant', exact: true }).click()
   const panel = page.getByRole('dialog', { name: 'Pulse', exact: true })
   await panel.getByRole('button', { name: /^AI provider and model:/ }).click()
   const menu = panel.getByRole('dialog', { name: 'AI provider and model', exact: true })
   const models = menu.getByRole('region', { name: 'Models for Google Gemini', exact: true })
+  await expect(menu.getByRole('list', { name: 'Saved keys', exact: true }).getByRole('button', { name: /^Claude key 1/ })).toBeVisible()
   await expect(models).toContainText('Not tested')
   await expect(models.getByRole('button', { name: /Gemini 3\.8 Flash.*Free tier/ })).toBeVisible()
   await mkdir(`${manual}/17-pulse-navigation-and-provider-recovery`, { recursive: true })
   await panel.screenshot({ path: `${manual}/17-pulse-navigation-and-provider-recovery/05-provider-model-picker.png`, animations: 'disabled' })
+})
+
+test('a key that fails in the chat is named, and the saved keys open below the message', async ({ page }) => {
+  const fixture = await providerFixture(page)
+  fixture.save('anthropic', { accountName: 'Synthetic teaching account', lastError: { code: 'PROVIDER_CREDITS', message: SPEND_LIMIT, at: '2026-12-29T02:40:00.000Z' } })
+  fixture.save('anthropic', { accountName: 'Synthetic College Console', active: false })
+  await page.route('**/api/ai?action=chat', route => route.fulfill({ status: 402, json: { error: { code: 'PROVIDER_CREDITS', message: `Claude key 1: ${SPEND_LIMIT}` } } }))
+  await signIn(page)
+  await page.getByRole('button', { name: 'Open Pulse assistant', exact: true }).click()
+  const panel = page.getByRole('dialog', { name: 'Pulse', exact: true })
+  await panel.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill('Write a short summary about loops in Python')
+  await panel.getByRole('button', { name: 'Send', exact: true }).click()
+  await panel.getByRole('button', { name: 'Switch key', exact: true }).click()
+  await expect(panel.getByRole('list', { name: 'Saved keys', exact: true })).toContainText('Claude key 2')
+  await panel.screenshot({ path: `${manual}/17-pulse-navigation-and-provider-recovery/06-switch-key-in-chat.png`, animations: 'disabled' })
 })
 
 test('Hermes Portal model prices distinguish free variants from zero-priced routes', async ({ page }) => {

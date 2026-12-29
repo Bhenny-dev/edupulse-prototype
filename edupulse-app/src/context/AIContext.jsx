@@ -4,6 +4,7 @@ import { clearLegacyLocalModelDataOnce } from '../lib/legacyLocalModelCleanup'
 import { visibleForOwner } from '../lib/agentRunScope.js'
 import { useAuth } from './AuthContext'
 import { clearProviderAuthorization, providerAuthorizationReturn, PROVIDER_CALLBACK_PATH } from '../lib/providerOAuth'
+import { keyName } from '../lib/savedKeys'
 
 const AIContext = createContext(null)
 export function AIProvider({ children }) {
@@ -63,7 +64,9 @@ export function AIProvider({ children }) {
     return () => { alive = false }
   }, [callback, userId, authLoading, refresh])
   const ready = Boolean(health?.ready)
-  const label = checking && !health ? 'Checking saved AI connection…' : healthError ? 'AI connection unavailable' : ready ? `${health.provider} · ${health.model}${health.connection?.source === 'personal' && !health.connection.testedAt ? ' · not tested' : ''}` : 'Set up Pulse AI'
-  return <AIContext.Provider value={{ health, refresh, checking, healthError, ready, label, connectionNotice, connectionFailed, authorizationProvider: callback ? 'openrouter' : null, clearConnectionNotice, connectionRevision }}>{callback && !userId && connectionNotice && <div role="alert" className="ai-return-notice"><span>{connectionNotice}</span><button type="button" onClick={clearConnectionNotice}>Dismiss</button></div>}{children}</AIContext.Provider>
+  // Only an account's own saved key has a name. A guest's key and this server's own key are called by their provider.
+  const keyLabel = health?.connection?.id ? keyName(health.connection) : ''
+  const label = checking && !health ? 'Checking saved AI connection…' : healthError ? 'AI connection unavailable' : ready ? `${keyLabel || health.provider} · ${health.connection?.modelName || health.model}${health.connection?.source === 'personal' && !health.connection.testedAt ? ' · not tested' : ''}` : 'Set up Pulse AI'
+  return <AIContext.Provider value={{ health, refresh, checking, healthError, ready, label, keyLabel, connectionNotice, connectionFailed, authorizationProvider: callback ? 'openrouter' : null, clearConnectionNotice, connectionRevision }}>{callback && !userId && connectionNotice && <div role="alert" className="ai-return-notice"><span>{connectionNotice}</span><button type="button" onClick={clearConnectionNotice}>Dismiss</button></div>}{children}</AIContext.Provider>
 }
 export const useAI = () => useContext(AIContext)

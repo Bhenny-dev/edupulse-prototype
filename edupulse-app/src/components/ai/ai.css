@@ -83,6 +83,22 @@
 .ai-key-panel .ai-provider-browse { justify-self: stretch; }
 .ai-key-panel .btn { min-height: 44px; }
 .ai-key-panel .ai-actions { margin-top: 6px; }
+/* The same keys as one-click choices: in the chat's model menu, and below an error that another key may solve. */
+.ai-key-choices { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+/* The home page styles the lists in ".pulse-actions", and Pulse's cards use that class too. */
+ul.ai-key-choices > li { display: block; padding: 0; background: none; font: inherit; }
+.ai-key-choices .ai-key-choice { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0; padding: 8px 10px; border-radius: 8px; background: transparent; color: var(--sky-700); font: inherit; text-align: left; }
+.ai-key-choices .ai-key-choice:hover:not(:disabled), .ai-key-choices .ai-key-choice[aria-pressed="true"] { background: var(--gray-100); }
+.ai-key-choices .ai-key-choice:disabled { opacity: 1; }
+.ai-key-choice > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ai-key-choice > span > strong { display: block; color: var(--gray-900); font-size: .82rem; font-weight: 600; }
+.ai-key-choice > span > small { display: block; color: var(--gray-600); font-size: .74rem; line-height: 1.5; }
+.ai-key-choice .ai-key-problem { color: var(--red-700); }
+.ai-key-choice > :last-child:not(:first-child) { flex: none; }
+.ai-key-note { margin: 6px 10px; color: var(--gray-600); font-size: .78rem; line-height: 1.5; }
+.ai-key-note[role="alert"] { color: var(--red-700); }
+.ai-switch-key { margin-top: 8px; }
+.ai-switch-key-list { margin-top: 8px; padding: 4px; border: 1px solid var(--gray-200); border-radius: var(--radius-md); background: var(--white); }
 /* On a phone the menu stays beside the name, and "Use this key" gets its own line. */
 @media (max-width: 640px) {
   .ai-key > .ai-key-actions { display: contents; }

@@ -4,13 +4,13 @@ import { chatInput } from '../../server/contracts.js'
 import { mkdir } from 'node:fs/promises'
 
 test('Pulse answers the saved Gemini status and explains the generation test', async ({ page }) => {
-  const connection={provider:'gemini',model:'gemini-flash-latest',source:'personal',expiresAt:null}
+  const connection={id:'000000000000000000000001',provider:'gemini',model:'gemini-flash-latest',modelName:'Gemini Flash Latest',label:'Gemini key 1',keyHint:'1a2b',source:'personal',expiresAt:null}
   await page.route('**/api/ai?action=health',route=>route.fulfill({json:{ready:true,provider:'gemini',model:'gemini-flash-latest',connection,message:'Credential saved and model listed. Generation has not been tested.'}}))
   await page.route('**/api/ai?action=providers*',route=>route.fulfill({json:{connection,connections:[{...connection,active:true}],models:[{id:'gemini-flash-latest',name:'Gemini Flash Latest'}]}}))
   await page.route('**/api/ai?action=system-chat',async route=>{
     const input=chatInput.parse(route.request().postDataJSON())
     const answer=await providerStatusAnswer(input,'gemini',{
-      records:[{provider:'gemini',model:'gemini-flash-latest',active:true}],
+      records:[{provider:'gemini',model:'gemini-flash-latest',label:'Gemini key 1',active:true}],
       selected:{provider:'gemini',model:'gemini-flash-latest'},
     },AbortSignal.timeout(5000))
     return route.fulfill({json:answer})
@@ -24,7 +24,7 @@ test('Pulse answers the saved Gemini status and explains the generation test', a
   await panel.getByRole('button',{name:'Send',exact:true}).click()
   const data=await (await response).json()
   expect(data.provider).toBe('system-search')
-  await expect(panel.locator('.aa-text').last()).toContainText('The selected model is gemini-flash-latest')
+  await expect(panel.locator('.aa-text').last()).toContainText('with the key “Gemini key 1”. The selected model is gemini-flash-latest')
   await expect(panel.locator('.aa-text').last()).toContainText('generation request has not been tested yet')
   await expect(panel.locator('.aa-text').last()).toContainText('use “Check now” in the key’s menu')
   await expect(panel.locator('.aa-text').last()).toContainText('did not call Google Gemini')

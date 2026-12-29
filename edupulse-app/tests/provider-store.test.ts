@@ -229,6 +229,10 @@ test('the saved model list of any key opens without the provider, and the status
   const asked = claude.lists
   const models = async (id: string) => (await api('GET', undefined, `providers&connection=${id}`)).models.map(model => model.id)
   assert.deepEqual([await models(main!.id), claude.lists], [['claude-synthetic', 'claude-synthetic-2'], asked], 'the list was saved with the key')
+  claude.models = ['claude-synthetic-3']
+  const saved = await api('GET', undefined, 'providers&saved=true')
+  assert.deepEqual([names(saved), saved.models.map(model => model.id), saved.warning, claude.lists], [['Claude key 1 in use', 'Main'], ['claude-synthetic', 'claude-synthetic-2'], undefined, asked], 'the saved keys open for a switch without asking the provider')
+  claude.models = ['claude-synthetic', 'claude-synthetic-2']
   const health = await api('GET', undefined, 'health')
   assert.deepEqual([health.connection?.label, health.connection?.keyHint, health.connection?.active], ['Claude key 1', '-two', true])
   const workspaces = (connectionId: string) => api('POST', { connectionId }, 'provider-workspaces')

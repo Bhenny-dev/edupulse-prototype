@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from './fixtures'
-import { holdTopicRequest, instructorCourseUI, openTopicAssessmentGeneration, routeTopicAssessmentBatches, routeTopicDrafts } from '../instructor-course-fixture'
+import { holdTopicRequest, instructorCourseUI, openTopicAssessmentGeneration, routeTopicAssessmentBatches, routeTopicDrafts, SPEND_LIMIT, twoClaudeKeys } from '../instructor-course-fixture'
 
 async function capture(target: Page | Locator, name: string) {
   if (process.env.SNAPSHOT_SCENES && !new RegExp(process.env.SNAPSHOT_SCENES).test(name)) return
@@ -41,7 +41,7 @@ export const belowClassSections = (target: Locator) => target.evaluate(element =
 })
 
 export async function generateDraftsScene(page: Page, mobile: boolean) {
-  const fixture = await instructorCourseUI(page, { model: 'claude-sonnet-5-6' })
+  const { fixture } = await twoClaudeKeys(page)
   await routeTopicDrafts(page)
   await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
   await page.getByRole('button', { name: 'Generate drafts for Week 2', exact: true }).click()
@@ -54,6 +54,24 @@ export async function generateDraftsScene(page: Page, mobile: boolean) {
   await dialog.getByRole('button', { name: 'Generate drafts', exact: true }).click()
   await expect(dialog.getByRole('status').filter({ hasText: '2 drafts saved.' })).toBeVisible({ timeout: 60_000 })
   await capture(dialog, '56-generate-drafts-saved')
+}
+
+/** The key in use reaches its spend limit after the teaching material, so the dialog offers the other saved key. */
+export async function switchKeyScene(page: Page) {
+  const { fixture, first } = await twoClaudeKeys(page)
+  await routeTopicDrafts(page, async request => {
+    if (!request.questionCount) return
+    first.lastError = { code: 'PROVIDER_CREDITS', message: SPEND_LIMIT, at: '2026-12-29T02:40:00.000Z' }
+    return { status: 402, code: 'PROVIDER_CREDITS', message: `Claude key 1: ${SPEND_LIMIT}` }
+  })
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await page.getByRole('button', { name: 'Generate drafts for Week 2', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Generate drafts', exact: true })
+  await dialog.getByLabel('Questions per assessment').fill('10')
+  await dialog.getByRole('button', { name: 'Generate drafts', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Switch key', exact: true }).click({ timeout: 60_000 })
+  await expect(dialog.getByRole('list', { name: 'Saved keys', exact: true })).toContainText('Claude key 2')
+  await capture(dialog, '59-generate-drafts-switch-key')
 }
 
 export async function finishedWeeksScene(page: Page, mobile: boolean) {

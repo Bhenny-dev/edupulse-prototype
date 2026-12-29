@@ -24,7 +24,9 @@ import { clearParkedConversation, parkConversation, resumeConversation } from '.
 import { loadSummary } from '../../utils/teachingLoad'
 import PulseSessions from './PulseSessions'
 import PulseModelPicker from './PulseModelPicker'
+import { SwitchKey } from '../ai/SavedKeyMenu'
 import { AI_PROVIDER_RECOVERY_ERRORS } from '../../lib/aiProviderRecovery'
+import { keyName } from '../../lib/savedKeys'
 import { findAccounts, findRegisteredStudents } from '../../lib/accountSearch'
 import { ROLE_TITLES } from '../../lib/authRoles'
 import { conversationWindow } from '../../agents/skills'
@@ -66,6 +68,9 @@ const WorkspaceOffice = lazy(() => import('./office/WorkspaceOffice'))
 const CHAT_REFERENCE = 18000
 const chatReference = a => ({ title: a.text.length > CHAT_REFERENCE ? `${a.title} (first ${CHAT_REFERENCE.toLocaleString()} characters)` : a.title, text: a.text.slice(0, CHAT_REFERENCE) })
 
+/** The text of an error that another key or model may solve. */
+const keyProblemOf = error => AI_PROVIDER_RECOVERY_ERRORS.has(error.code) ? error.message : ''
+
 export default function Pulse() {
   const { user, switchRole, openAccount } = useAuth()
   const { syllabi, registrations, commit } = useWorkspace()
@@ -102,7 +107,7 @@ export default function Pulse() {
   const [draftProgress,setDraftProgress]=useState('')
   const [expression, setExpression] = useState('idle')
   const [error, setError] = useState(''), [guide, setGuide] = useState(null)
-  const [errorCode, setErrorCode] = useState('')
+  const [keyProblem, setKeyProblem] = useState('')
   const [stepIndex, setStepIndex] = useState(0), [agent, setAgent] = useState(null)
   const [focus, setFocus] = useState(null), [events, setEvents] = useState(new Set()), [ready, setReady] = useState(true), [completed, setCompleted] = useState(false)
   const [missingTarget, setMissingTarget] = useState(false), [side, setSide] = useState('right')
@@ -161,7 +166,7 @@ export default function Pulse() {
   useEffect(() => {
     if (!open) return
     const controller = new AbortController()
-    refreshAI(controller.signal).catch(err => { if (!controller.signal.aborted) setError(err.message) })
+    refreshAI(controller.signal).catch(err => { if (!controller.signal.aborted) { setError(err.message); setKeyProblem(keyProblemOf(err)) } })
     inputRef.current?.focus()
     return () => controller.abort()
   }, [open, user?.id, refreshAI])
@@ -348,11 +353,11 @@ export default function Pulse() {
     if (generationRole !== 'instructor') throw new Error('Only an authorized instructor view can generate courseware.')
     setExpression('thinking')
     try {
-      const { results, halted } = await runDrafts({ tasks, syllabusId: syllabus.id, signal, finished: () => finished, limited, instruction: (request || '').slice(0, 3500), onStatus })
+      const { results, halted, haltedCode } = await runDrafts({ tasks, syllabusId: syllabus.id, signal, finished: () => finished, limited, instruction: (request || '').slice(0, 3500), onStatus })
       const ids = results.flatMap(result => result.ids), needSource = results.filter(result => result.state === 'source'), unfinished = results.find(result => result.state === 'failed')
       if (!ids.length) {
         signal.throwIfAborted()
-        throw Object.assign(new Error(halted || (needSource[0] || unfinished)?.message || 'Every topic already has its content. Nothing was changed.'), { needsSource: !halted && needSource.length > 0 })
+        throw Object.assign(new Error(halted || (needSource[0] || unfinished)?.message || 'Every topic already has its content. Nothing was changed.'), { needsSource: !halted && needSource.length > 0, code: haltedCode })
       }
       const problem = signal.aborted ? 'Generation stopped before the rest.' : halted || unfinished?.message || (needSource.length ? `${needSource.length} topic${needSource.length === 1 ? '' : 's'} had no reference that could be used.` : '')
       setMessages(previous => [...previous, { id: crypto.randomUUID(), from: 'pulse', mode: 'receipt', text: `${syllabus.courseCode}, week ${week}: ${ids.length} draft${ids.length === 1 ? '' : 's'} saved.${problem ? ` ${problem}` : ''} Review before checking or publishing.` }])
@@ -360,7 +365,7 @@ export default function Pulse() {
       const path = coursewareReviewPath({ authenticated: generationAuthenticated, role: generationRole }, syllabus.id, week)
       navigate(path)
       setExpression('cheerful')
-      return { saved: ids.length, titles: results.filter(result => result.ids.length).map(result => tasks.find(task => task.key === result.key).topic.title), problem, path }
+      return { saved: ids.length, titles: results.filter(result => result.ids.length).map(result => tasks.find(task => task.key === result.key).topic.title), problem, code: haltedCode, path }
     } catch (error) { setExpression('concern'); throw error }
   }, [runDrafts, navigate, generationAuthenticated, generationRole])
   // The reply a view switch carries into the remounted panel, since this one unmounts before it can show it.
@@ -514,7 +519,7 @@ export default function Pulse() {
     const webSearch = goal.kind === 'web-search' && !pending.length && !options.skipOperator
     const progress = options.skipOperator && goal.route === 'app' ? contentGenerationRequest(instruction, options.task, Boolean(editor)) ? 'Preparing educational content' : 'Searching EduPulse' : goal.label
     setBusy(true); setDraftProgress(`${progress}...`);setExpression('thinking')
-    setError(''); setErrorCode(''); if (text === undefined) setInput('')
+    setError(''); setKeyProblem(''); if (text === undefined) setInput('')
     if (!options.attachments && attachments.length) { lastFiles.current = attachments; setAttachments([]) }
     const named = item => item.fileName || item.title
     setMessages(previous => [...previous, { id: crypto.randomUUID(), from: 'user', text: typed || `Attached ${pending.map(named).join(', ')}`, fileNames: earlier.length ? [] : pending.map(named), ...(earlier.length ? { usedNames: earlier.map(named) } : {}), scope: options.scope }])
@@ -613,7 +618,7 @@ export default function Pulse() {
     } catch (err) {
       mutationTickets.forEach(id=>office.finish(id,controller.signal.aborted?'stopped':'error','Proposal preparation did not finish.'))
       office.finish(ticket,controller.signal.aborted?'stopped':'error',controller.signal.aborted?'Request stopped.':'Request failed; inspect the error in Pulse.')
-      if (requestRef.current === controller) { setError(controller.signal.aborted ? editor?.kind==='syllabus'?'Request stopped. Any completed draft weeks remain in the form; review and save them before continuing.':'Request stopped. You can edit and resend your question.' : err.message); setErrorCode(err.code || ''); if (text === undefined) setInput(typed); if (!options.attachments) setAttachments(pending); setExpression('concern') }
+      if (requestRef.current === controller) { setError(controller.signal.aborted ? editor?.kind==='syllabus'?'Request stopped. Any completed draft weeks remain in the form; review and save them before continuing.':'Request stopped. You can edit and resend your question.' : err.message); setKeyProblem(keyProblemOf(err)); if (text === undefined) setInput(typed); if (!options.attachments) setAttachments(pending); setExpression('concern') }
       return false
     } finally { office.finish(ticket,controller.signal.aborted?'stopped':'done','Request handling ended. See Pulse for the result.',true); if (requestRef.current === controller) { setBusy(false); requestRef.current = null } }
   }
@@ -632,6 +637,7 @@ export default function Pulse() {
     setSourceReference(reference)
   }
   const review = classLists?.scope === syllabusScope ? classLists : null
+  const clearKeyProblem = () => { if (error === keyProblem) setError(''); setKeyProblem('') }
   return <>
     {classListReview && ['dean', 'associate_dean', 'admin'].includes(user?.role) && <PulseClassListImport key={viewKey}
       files={review?.files || []} onFiles={files => reviewClassLists(null, files)}
@@ -710,7 +716,7 @@ export default function Pulse() {
         </article>)}
         {busy && <PulseLoading label={draftProgress} buddy={office.tasks.findLast(task=>task.status==='working')?.buddy || 'quill'} startedAt={office.tasks.findLast(task=>task.status==='working')?.at}/>}
       </div>
-      {error && <div role="alert" className="connected-pulse-error">{error}{AI_PROVIDER_RECOVERY_ERRORS.has(errorCode) && <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/settings?tab=ai-provider')}>AI settings · test model</button>}</div>}
+      {error && <div className="connected-pulse-error"><p role="alert">{error}</p>{error === keyProblem && <SwitchKey onSwitched={key => { clearKeyProblem(); setInfo(`“${keyName(key)}” is now in use.${input.trim() ? ' Send your question again.' : ''}`); inputRef.current?.focus() }} />}</div>}
       {info && <div role="status" className="connected-pulse-info">{info}</div>}
       {archive.error && archive.unsaved && messages.length > 0 && !historyOpen && <div role="status" className="connected-pulse-warning">Chat not saved. <button className="btn btn-ghost btn-sm" onClick={archive.retry}>Retry history save</button></div>}
       <span className="sr-only pulse-context-status" role="status">{archive.error && archive.unsaved ? 'Conversation not saved' : archive.saving || archive.unsaved ? 'Saving conversation' : archive.threadId ? 'Conversation saved' : ''}</span>
@@ -727,7 +733,7 @@ export default function Pulse() {
         {busy ? <button type="button" onClick={() => requestRef.current?.abort()} aria-label="Stop response"><Square size={17} /></button> : <button type="submit" disabled={(!input.trim() && !attachments.length) || fileBusy} aria-label="Send"><Send size={18} /></button>}
       </form>
       <div className="connected-pulse-footer">
-        <PulseModelPicker open={popover === 'model'} disabled={busy || fileBusy} user={user} onToggle={() => togglePopover('model')} onClose={() => setPopover(null)} onManage={() => { close(); navigate('/settings?tab=ai-provider') }} />
+        <PulseModelPicker open={popover === 'model'} disabled={busy || fileBusy} onToggle={() => togglePopover('model')} onClose={() => setPopover(null)} onChanged={clearKeyProblem} onManage={() => { close(); navigate('/settings?tab=ai-provider') }} />
         {fileBusy && <small className="connected-pulse-footnote" role="status">{fileNotice || 'Reading files…'}</small>}
       </div>
     </section>}

@@ -99,6 +99,7 @@ test('dark Pulse keeps a refused file attachment readable', async ({ page }) => 
   const transfer = await fileTransfer(page, [{ name: 'unsupported.exe', text: 'Synthetic invalid file for attachment validation.' }])
   await pulse.dispatchEvent('drop', { dataTransfer: transfer })
   await expect(pulse.getByRole('alert')).toBeVisible()
+  await expect(page.locator('.toast')).toHaveCount(0, { timeout: 10000 })
   await page.waitForTimeout(400)
   await pulse.screenshot({ path: `${root}/16-dark-file-error.png`, animations: 'disabled' })
 })

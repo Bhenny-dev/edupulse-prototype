@@ -5,9 +5,10 @@ import { providerFixture } from './provider-fixture'
 type Thread = { id: string; title: string; archived: boolean; updated_at: string }
 const WEEK3 = '11111111-1111-4111-8111-111111111111', NETWORKS = '22222222-2222-4222-8222-222222222222'
 
-async function sessionUI(page: Page) {
+type Provider = Awaited<ReturnType<typeof providerFixture>>
+async function sessionUI(page: Page, saveKeys = (provider: Provider) => { provider.authorize('gemini'); provider.authorize('openai') }) {
   const provider = await providerFixture(page, { identity: { mode: 'authenticated', role: 'instructor' }, database: { ready: false, kind: 'supabase', message: 'Synthetic UI fixture' } })
-  provider.authorize('gemini'); provider.authorize('openai')
+  saveKeys(provider)
   await academicUI(page, async () => ({ json: {} }))
   const now = Date.now()
   let threads: Thread[] = [
@@ -50,7 +51,7 @@ async function sessionUI(page: Page) {
   await page.getByRole('button', { name: 'Open Pulse assistant', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Pulse', exact: true })
   await expect(dialog.getByRole('button', { name: 'Conversation history', exact: true })).toBeVisible()
-  return { dialog, commands, chats, historyReads, hold: () => { holdChat = true }, release: () => { holdChat = false; releaseChat?.() } }
+  return { dialog, provider, commands, chats, historyReads, hold: () => { holdChat = true }, release: () => { holdChat = false; releaseChat?.() } }
 }
 
 test('the session dropdown searches and opens chats, and the options rename, archive and delete the open one', async ({ page }) => {
@@ -101,38 +102,110 @@ test('the session dropdown searches and opens chats, and the options rename, arc
   await expect(dialog).not.toContainText('Here is a week 3 quiz plan.')
 })
 
-test('the provider and model chip switches the saved model and provider from the panel', async ({ page }) => {
-  const { dialog } = await sessionUI(page)
-  const chip = dialog.getByRole('button', { name: /^AI provider and model: openai · gpt-6\.1-terra/ })
-  await chip.click()
+test('the model button lists the saved keys, and one click switches the key or its model', async ({ page }) => {
+  const { dialog, provider } = await sessionUI(page)
+  await dialog.getByRole('button', { name: 'AI provider and model: OpenAI key 1 · gpt-6.1-terra · not tested', exact: true }).click()
   const menu = dialog.getByRole('dialog', { name: 'AI provider and model', exact: true })
-  await expect(menu.getByRole('button', { name: /^OpenAI/ })).toHaveAttribute('aria-pressed', 'true')
+  const keys = menu.getByRole('list', { name: 'Saved keys', exact: true })
+  await expect(keys.getByRole('button')).toHaveCount(2)
+  await expect(keys.getByRole('button', { name: /^OpenAI key 1 OpenAI · gpt-6\.1-terra In use · Not tested/ })).toHaveAttribute('aria-pressed', 'true')
   await expect(menu.getByRole('region', { name: 'Models for OpenAI', exact: true })).toContainText('Not tested')
   await expect(menu.getByRole('region', { name: 'Models for OpenAI', exact: true }).getByRole('button', { name: /gpt-6\.1-terra.*API pricing/ })).toBeVisible()
   await expect(menu.getByRole('region', { name: 'Models for OpenAI', exact: true }).getByRole('button', { name: /gpt-6\.1-terra/ })).toHaveAttribute('aria-pressed', 'true')
   const posted = page.waitForRequest(request => request.url().includes('action=providers') && request.method() === 'POST')
   await menu.getByRole('button', { name: /gpt-6-luna/ }).click()
-  expect((await posted).postDataJSON()).toEqual({ provider: 'openai', model: 'gpt-6-luna' })
+  expect((await posted).postDataJSON()).toEqual({ provider: 'openai', connectionId: provider.keys[1]!.id, model: 'gpt-6-luna' })
   await expect(menu).toHaveCount(0)
-  await expect(dialog.getByRole('button', { name: /^AI provider and model: openai · gpt-6-luna/ })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: /^AI provider and model: OpenAI key 1 · gpt-6-luna/ })).toBeFocused()
   await dialog.getByRole('button', { name: /^AI provider and model:/ }).click()
-  await menu.getByRole('button', { name: /^Google Gemini/ }).click()
-  await expect(dialog.getByRole('button', { name: /^AI provider and model: gemini/ })).toBeVisible()
+  await keys.getByRole('button', { name: /^Gemini key 1/ }).click()
+  await expect(menu).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: /^AI provider and model: Gemini key 1/ })).toBeFocused()
+  expect(provider.commands.at(-1)).toEqual({ operation: 'use', connectionId: provider.keys[0]!.id })
   await dialog.getByRole('button', { name: /^AI provider and model:/ }).click()
   await expect(menu.getByRole('region', { name: 'Models for Google Gemini', exact: true })).toContainText('Not tested')
   await expect(menu.getByRole('region', { name: 'Models for Google Gemini', exact: true }).getByRole('button', { name: /Gemini 3\.8 Flash.*Free tier/ })).toBeVisible()
-  await menu.getByRole('button', { name: 'Test access or manage providers', exact: true }).click()
+  await menu.getByRole('button', { name: 'Add or manage keys', exact: true }).click()
   await expect(page).toHaveURL(/settings\?tab=ai-provider/)
 })
 
-test('a model-access failure in Pulse links to the selected-model test settings', async ({ page }) => {
+test('the saved keys open and switch at once, also while the provider in use does not answer', async ({ page }) => {
+  const { dialog, provider } = await sessionUI(page, keys => { keys.save('anthropic', { active: false }); keys.save('anthropic', { active: false, unreadable: true }); keys.authorize('openai') })
+  let answer = () => {}, lists = 0
+  const silent = new Promise<void>(resolve => { answer = resolve })
+  await page.route(url => url.searchParams.get('action') === 'providers' && !url.searchParams.has('saved'), async route => {
+    if (route.request().method() !== 'GET') return route.fallback()
+    const connections = provider.keys.map(key => ({ ...key })), name = `Current model ${++lists}`
+    await silent
+    return route.fulfill({ json: { connection: connections.find(key => key.active), connections, models: [{ id: name, name }] } }).catch(() => {})
+  })
+  const chip = dialog.getByRole('button', { name: /^AI provider and model:/ })
+  await chip.click()
+  const keys = dialog.getByRole('list', { name: 'Saved keys', exact: true })
+  await expect(keys.getByRole('button', { name: /^Claude key 2 .*This key can no longer be read/ })).toBeDisabled()
+  await keys.getByRole('button', { name: /^Claude key 1/ }).click()
+  await expect(chip).toHaveAccessibleName(/^AI provider and model: Claude key 1 · /)
+  expect(provider.commands).toEqual([{ operation: 'use', connectionId: provider.keys[0]!.id }])
+  await chip.click()
+  await expect(keys.getByRole('button', { name: /^Claude key 1/ })).toHaveAttribute('aria-pressed', 'true')
+  // Both providers answer now. The first answer is about the former key and changes nothing.
+  answer()
+  await expect(dialog.getByRole('region', { name: /^Models for Claude/ })).toContainText('Current model 2')
+  await expect(keys.getByRole('button', { name: /^Claude key 1/ })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('a key that fails is named in the chat, and "Switch key" puts another one in use', async ({ page }) => {
+  const limit = 'Your Claude account has reached its spend limit. Saved drafts are kept. Raise the limit in Claude Console, wait until it resets, or use another key.'
+  const { dialog, provider, chats } = await sessionUI(page, keys => { keys.save('anthropic', { lastError: { code: 'PROVIDER_CREDITS', message: limit, at: '2026-12-29T02:40:00.000Z' } }); keys.save('anthropic', { accountName: 'Second account', active: false }) })
+  await page.route('**/api/ai?action=chat', route => provider.keys[0]!.active ? route.fulfill({ status: 402, json: { error: { code: 'PROVIDER_CREDITS', message: `Claude key 1: ${limit}` } } }) : route.fallback())
+  const composer = dialog.getByRole('textbox', { name: 'Ask Pulse', exact: true }), question = 'Write a short summary about loops in Python'
+  await composer.fill(question)
+  await dialog.getByRole('button', { name: 'Send', exact: true }).click()
+  await expect(dialog.getByRole('alert')).toHaveText(`Claude key 1: ${limit}`)
+  await dialog.getByRole('button', { name: 'Switch key', exact: true }).click()
+  const keys = dialog.getByRole('list', { name: 'Saved keys', exact: true })
+  await expect(keys.getByRole('button', { name: /^Claude key 1 .*In use · Last request failed/ })).toHaveAttribute('aria-pressed', 'true')
+  const second = keys.getByRole('button', { name: /^Claude key 2 .* · Second account Not tested/ })
+  await expect(second).toHaveAttribute('aria-pressed', 'false')
+  // The second click of a double-click on "Switch key" can land on a key.
+  await second.dispatchEvent('click', { detail: 2 })
+  expect(provider.commands).toEqual([])
+  await second.click()
+  await expect(dialog.getByRole('status').filter({ hasText: '“Claude key 2” is now in use. Send your question again.' })).toBeVisible()
+  await expect(dialog.getByRole('alert')).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: /^AI provider and model: Claude key 2 · / })).toBeVisible()
+  expect(provider.commands).toEqual([{ operation: 'use', connectionId: provider.keys[1]!.id }])
+  await expect(composer).toBeFocused()
+  await expect(composer).toHaveValue(question)
+  expect(chats).toEqual([])
+  await composer.press('Enter')
+  await expect.poll(() => chats.map(chat => chat.message)).toEqual([question])
+  await expect(dialog.getByRole('button', { name: 'Switch key', exact: true })).toHaveCount(0)
+})
+
+test('without a key in use the chat offers the saved ones, and an unrelated error does not', async ({ page }) => {
+  const { dialog, provider } = await sessionUI(page, keys => { keys.save('anthropic', { active: false }) })
+  let failure = { code: 'MODEL_UNAVAILABLE', message: 'Connect a hosted provider in AI settings before generating content.' }
+  await page.route('**/api/ai?action=chat', route => route.fulfill({ status: 503, json: { error: failure } }))
+  const send = async () => { await dialog.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill('Write a short summary about loops in Python'); await dialog.getByRole('button', { name: 'Send', exact: true }).click() }
+  await send()
+  await dialog.getByRole('button', { name: 'Choose a saved key', exact: true }).click()
+  await dialog.getByRole('list', { name: 'Saved keys', exact: true }).getByRole('button', { name: /^Claude key 1/ }).click()
+  await expect(dialog.getByRole('button', { name: /^AI provider and model: Claude key 1 · / })).toBeVisible()
+  expect(provider.commands).toEqual([{ operation: 'use', connectionId: provider.keys[0]!.id }])
+  failure = { code: 'RATE_LIMIT', message: 'Please wait for the current request to finish, then retry.' }
+  await send()
+  await expect(dialog.getByRole('alert')).toHaveText(failure.message)
+  await expect(dialog.getByRole('button', { name: 'Switch key', exact: true })).toHaveCount(0)
+})
+
+test('a model-access failure in Pulse opens the AI settings', async ({ page }) => {
   const { dialog } = await sessionUI(page)
   await page.route('**/api/ai?action=system-chat', route => route.fulfill({ status: 400, json: { error: { code: 'MODEL_NOT_AVAILABLE', message: 'The selected model (synthetic-model) is unavailable for this account or API route. Choose another one with “Change model” in AI settings, then use “Check now”.' } } }))
   await dialog.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill('Search the internet for Donald Trump')
   await dialog.getByRole('button', { name: 'Send', exact: true }).click()
-  const error = dialog.getByRole('alert').filter({ hasText: 'is unavailable for this account or API route' })
-  await expect(error.getByRole('button', { name: 'AI settings · test model', exact: true })).toBeVisible()
-  await error.getByRole('button', { name: 'AI settings · test model', exact: true }).click()
+  await expect(dialog.getByRole('alert').filter({ hasText: 'is unavailable for this account or API route' })).toBeVisible()
+  await dialog.getByRole('button', { name: 'AI settings', exact: true }).click()
   await expect(page).toHaveURL(/settings\?tab=ai-provider/)
 })
 

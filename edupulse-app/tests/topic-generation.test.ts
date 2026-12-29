@@ -202,8 +202,8 @@ const runner = (data: any, overrides: Record<string, unknown> = {}) => {
 test('a run writes only what each topic lacks, saves every draft at once and keeps the examination week out', async () => {
   const run = runner(workspace())
   assert.deepEqual(run.options.tasks.map((task: any) => [task.week, task.topic.title, task.material, task.assessment]), [[1, 'Loops', false, true], [2, 'Arrays', true, true], [2, 'Records', true, true]])
-  const { results, halted } = await draftTopics(run.options)
-  assert.equal(halted, '')
+  const { results, halted, haltedCode } = await draftTopics(run.options)
+  assert.deepEqual([halted, haltedCode], ['', ''])
   assert.deepEqual(run.written, ['assessment Loops from 1', 'material Arrays', 'assessment Arrays from 1', 'material Records', 'assessment Records from 1'])
   assert.deepEqual(results.map((result: any) => [result.state, result.saved]), [['saved', ['assessment']], ['saved', ['material', 'assessment']], ['saved', ['material', 'assessment']]])
   const items = topicItems(run.state(), run.state().syllabi[0], 2, 'arrays')
@@ -236,6 +236,9 @@ test('a quota or save problem stops the run, stopping keeps saved drafts, and fi
   const stopped = await draftTopics(quota.options)
   assert.deepEqual(stopped.results.map((result: any) => result.state), ['saved', 'failed', 'stopped'])
   assert.match(stopped.halted, /PROVIDER_QUOTA/)
+  assert.equal(stopped.haltedCode, 'PROVIDER_QUOTA', 'the screen can offer another key')
+  const unsaved = await draftTopics(runner(workspace(), { save: async () => { throw failure('WORKSPACE_CONFLICT', 409) } }).options)
+  assert.deepEqual([unsaved.haltedCode, unsaved.results.map((result: any) => result.state)], ['WORKSPACE_CONFLICT', ['failed', 'stopped', 'stopped']])
 
   const controller = new AbortController()
   const aborted = runner(workspace(), { signal: controller.signal, writeMaterial: async () => { controller.abort(new Error('stop')); throw new Error('stop') } })
