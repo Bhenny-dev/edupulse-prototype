@@ -1,5 +1,6 @@
 ﻿import {test,expect} from '@playwright/test'
 import {studentLearningScene,studentLearningUI,courseContentDialogScene,adminAssessmentDemoScene,practiceSessionScene,practiceTopicScopeScene,seededPracticeScene} from '../student-learning-ui'
+import {passageKey} from '../../src/lib/rag/draftPassages'
 test('seeded practice restores sample charts and citations without counting toward personal progress',async({page})=>seededPracticeScene(page))
 test('student enrolled course cards, reading, generated practice and repeat progress',async({page})=>{test.setTimeout(60000);await studentLearningScene(page)})
 test('practice-only page generates, grades and regenerates a saved session',async({page})=>{test.setTimeout(150000);await practiceSessionScene(page)})
@@ -66,4 +67,15 @@ test('mock quizzes list only reading marked as advanced, send that source and ex
  await picker.selectOption(marked.id);await generate.click()
  await expect(page.getByRole('button',{name:'Save practice attempt',exact:true})).toBeVisible()
  expect(fixture.commands.find((c:any)=>c.operation==='generate')).toEqual({operation:'generate',source:'advanced',publication:marked.id,version:marked.source_version})
+})
+
+test('a student never sees the source passages of a delivered item',async({page})=>{
+ const fixture=await studentLearningUI(page)
+ for(const publication of fixture.store.records.publications as any[])publication.content.ai={passages:(publication.content.sections||[]).map((item:any)=>({key:passageKey(item),title:'Instructor reference',location:'Page 2',quote:'Private quotation.',before:'',after:''}))}
+ await page.goto('/#/courseware');await page.getByRole('region',{name:'Your classes'}).getByRole('button',{name:/^Open IT 102 /}).click()
+ await page.getByRole('region',{name:'Week 1',exact:true}).getByRole('button',{name:/^Open topic/}).click()
+ await page.getByRole('button',{name:'Open material',exact:true}).first().click();await expect(page.getByRole('region',{name:'Opened courseware'})).toBeVisible()
+ await expect(page.locator('.doc-viewer-section').first()).toBeVisible()
+ await expect(page.getByRole('button',{name:/Source passage/})).toHaveCount(0)
+ await expect(page.getByText(/has a source passage|have a source passage/)).toHaveCount(0)
 })

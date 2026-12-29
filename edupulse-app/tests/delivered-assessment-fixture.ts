@@ -112,5 +112,5 @@ export async function deliveredAssessmentUI(page: Page, role: 'instructor' | 'st
     }
     return route.fallback()
   })
-  return { course, check, application, commands, answers, block, failKey: (value: boolean) => { failKey = value } }
+  return { course, check, application, commands, getWorkspace: fixture.getWorkspace, setWorkspace: fixture.setWorkspace, answers, block, failKey: (value: boolean) => { failKey = value } }
 }

@@ -13,6 +13,7 @@ import { AttemptMarking } from '../academic/AttemptReview'
 import StudentResourceLinks from '../academic/StudentResourceLinks'
 import AssessmentTrial from '../courseware/AssessmentTrial'
 import CoursewareText from '../courseware/CoursewareText'
+import DraftSourceNote from '../courseware/DraftSourceNote'
 import DocumentViewer from '../courseware/DocumentViewer'
 import TeachingAttachments from '../courseware/TeachingAttachments'
 import './delivered-assessment.css'
@@ -20,7 +21,8 @@ import './delivered-assessment.css'
 const views = [['form', 'Assessment form'], ['key', 'Answer key'], ['scores', 'Student scores']]
 const studentName = student => student.display_name || student.student_email
 
-function AnswerKey({ questions }) {
+/** `origin` is the saved assessment behind the delivered copy; only that keeps the source passages. The key returns no choice for a written question. */
+function AnswerKey({ questions, origin }) {
   return <section aria-label="Answer key">
     <ol className="delivered-answer-key">
       {questions.map((question, index) => {
@@ -31,6 +33,7 @@ function AnswerKey({ questions }) {
           {written ? <p>Instructor marked</p> : <p><strong>Correct answer:</strong> {questionOptionText(question, question.correctIndex) || 'Unavailable for this version'}</p>}
           {question.explanation ? <><h4>{written ? 'Marking guide' : 'Answer explanation'}</h4><CoursewareText>{question.explanation}</CoursewareText></> :
             written && <p className="text-sm text-muted">No marking guide was added.</p>}
+          {origin && <DraftSourceNote item={written ? { ...question, correctIndex: origin.questions?.[index]?.correctIndex } : question} content={origin} index={index} />}
         </li>
       })}
     </ol>
@@ -72,7 +75,7 @@ function AssessmentScores({ publication, course, data, scope, readOnly, question
 }
 
 /** An instructor works with the authorized published version and the selected block's existing records. */
-export default function DeliveredAssessment({ publication, course, data, readOnly = false }) {
+export default function DeliveredAssessment({ publication, course, data, readOnly = false, origin }) {
   const { id, source_version: version, content } = publication
   const { activityCurrent } = useAcademicRecords()
   const questionCount = content.questions?.length || 0
@@ -110,7 +113,7 @@ export default function DeliveredAssessment({ publication, course, data, readOnl
       {questions.length > 0 && !verified && (error ?
         <p role="alert" className="reader-notice">{error} <button type="button" className="btn btn-secondary btn-sm" onClick={() => void loadKey()}>Retry answer key</button></p> :
         <LoadingStatus label="Loading the published answer key..." />)}
-      {view === 'key' ? (verified && <AnswerKey questions={questions} />) : <>
+      {view === 'key' ? (verified && <AnswerKey questions={questions} origin={origin} />) : <>
         {(content.instructions || content.description) && <CoursewareText>{content.instructions || content.description}</CoursewareText>}
         <StudentResourceLinks links={content.links || []} />
         {content.attachments?.some(file => file.path)

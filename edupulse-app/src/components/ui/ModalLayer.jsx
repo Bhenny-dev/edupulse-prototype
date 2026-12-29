@@ -64,13 +64,25 @@ export default function ModalLayer({ children, onClick, onDismiss = onClick, cla
     document.addEventListener('keydown', escape, true)
     return () => {
       document.removeEventListener('keydown', escape, true)
+      const returnTarget = () => {
+        const key = requestedReturnKeyRef.current || returnKey
+        return key ? [...document.querySelectorAll('[data-focus-return]')].find(element => element.getAttribute('data-focus-return') === key) : null
+      }
       setTimeout(() => {
-        const top = [...document.querySelectorAll('.overlay-backdrop')].at(-1)
-        const surface = top?.querySelector('.modal-content') || top
-        const controls = surface ? [...surface.querySelectorAll(focusableSelector)] : []
-        const latestReturnKey=requestedReturnKeyRef.current || returnKey
-        const returnTarget=latestReturnKey?[...document.querySelectorAll('[data-focus-return]')].find(element=>element.getAttribute('data-focus-return')===latestReturnKey):null
-        focusFirst([returnTarget,previous,...controls])
+        if (focusFirst([returnTarget() || previous])) return
+        // The dialog below was hidden until now, and its buttons stay hidden for the first frames of their own transition.
+        // Wait for the button that opened this dialog; another control gets the focus only when that button is gone.
+        const deadline = performance.now() + 500
+        const restore = () => {
+          if (document.activeElement && document.activeElement !== document.body) return
+          const opener = returnTarget() || (previous !== document.body && previous?.isConnected ? previous : null)
+          if (focusFirst([opener])) return
+          if (opener && performance.now() < deadline) { requestAnimationFrame(restore); return }
+          const top = [...document.querySelectorAll('.overlay-backdrop')].at(-1)
+          const surface = top?.querySelector('.modal-content') || top
+          if (!focusFirst(surface ? surface.querySelectorAll(focusableSelector) : []) && performance.now() < deadline) requestAnimationFrame(restore)
+        }
+        requestAnimationFrame(restore)
       }, 0)
     }
   }, [])

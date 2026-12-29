@@ -3910,11 +3910,11 @@
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/14-repaired-citation.png",
-      "sha256": "b12d9100e186ade7a16fb11074d1873d02ab4b5f2b9e40abd18f43660eb08b6a",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:43:52.700Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "36958a32e23d3208baa0a462ea6ba3edd4aaa765b8c29dcf089cea42c4b5b0fd",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:38:40Z",
+      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
+      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/15-catalog-metadata-review.png",
@@ -4953,27 +4953,27 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/22-delivered-assessment-form.png",
-      "sha256": "00a758fb8dc252af9e0ce958b3eed1be127c4b6efd8f69b0e37cd427b99dd054",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:59:24.044Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "ff72219b05e69d66244a288d74c7910fe21fbc46d4f2a537dc36f5f3a26b9078",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:38:40Z",
+      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
+      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/23-delivered-answer-key.png",
-      "sha256": "4fb548ee4b1958b0396a3826a0e67fbd361925a5f856fa977567d9243a6f471d",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:59:24.044Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "ddebacf99be6502a7537f93f8d9f0d65fae6e383c66dbc5079071a92ac03ad3e",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:38:40Z",
+      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
+      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/24-delivered-assessment-scores.png",
-      "sha256": "4650d4c19ec7b23816b06106f298dc2f86ceaafb8ac72fc49060d8eb4979a371",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:59:47.604Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "6f7e717adc9e196ba7c143f821e1fa2d877828fb6bb548541264d61dc876f3f3",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:38:40Z",
+      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
+      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-walkthrough/09-restored-role-pages/30-student-assessment-result.png",
@@ -5411,11 +5411,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/assessment-source-passage.png",
-      "sha256": "2260cafd0e2a33a6b76eb44d117784d06f7659d02edf8bc706fb594b534dcfec",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-08T09:03:46.584Z",
-      "method": "Codex agent opened the exact image hash and checked visible controls, layout, role scope and sample provenance against its guide. This is an agent review, not human approval.",
-      "captureRun": "2026-12-08T08-53-33-317Z-3550e255"
+      "sha256": "aaaa0da57c6a2edb0ff4b9dc96e90830d5ca10ba275ec5f09c54dfeac78e3a2d",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:38:40Z",
+      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
+      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/attach-source-url.png",
@@ -5427,11 +5427,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-assessment-source-passage.png",
-      "sha256": "9509237431eb919fb49436ecae4b1e4b0d868cada11e606a215777e439b3b5f2",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:03:07.087Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "3fdab1756cd40428a9ccdde6b58ac2f89959f96be686992b77bce5854179d10a",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:38:40Z",
+      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
+      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-attach-source-url.png",
@@ -5443,19 +5443,19 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-teaching-source-passage.png",
-      "sha256": "506dfe7c7d54c3ea01d363e1d7946c7781f325ba31966063cfaa31a957ec9306",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:03:07.091Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "0155d9f00816ab6b607abfd4572f1edcfd231a8ce616419965a5784f1a322c2c",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:38:40Z",
+      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
+      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/teaching-source-passage.png",
-      "sha256": "d4c11b68775d4dd17dd06d6d0ce4bfbe01b0a579bc0768f59b265821b281d523",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-08T09:03:46.584Z",
-      "method": "Codex agent opened the exact image hash and checked visible controls, layout, role scope and sample provenance against its guide. This is an agent review, not human approval.",
-      "captureRun": "2026-12-08T08-53-33-317Z-3550e255"
+      "sha256": "27f7fc982697c94e629726d0cb586f584cd33ac50964814fa332c0d7cdc7a5eb",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:38:40Z",
+      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
+      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/14-pulse-connection-status.png",
@@ -5643,19 +5643,19 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/assessment-original-source.png",
-      "sha256": "9a9a2d2bd56cef2e44904b71fc7e8c02327710222f10f9f493c3429c12eababd",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-08T09:03:46.584Z",
-      "method": "Codex agent opened the exact image hash and checked visible controls, layout, role scope and sample provenance against its guide. This is an agent review, not human approval.",
-      "captureRun": "2026-12-08T08-53-33-317Z-3550e255"
+      "sha256": "d62da75a7a36b5cb0430e5e2ed4492705c96222f272c640007d41f56bbc79796",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:38:40Z",
+      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
+      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-assessment-original-source.png",
-      "sha256": "49e7323c5bfedb78acfd06caa5bab4827dadb92b7e898bb2ecf8511f5dd80384",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-08T09:03:46.584Z",
-      "method": "Codex agent opened the exact image hash and checked visible controls, layout, role scope and sample provenance against its guide. This is an agent review, not human approval.",
-      "captureRun": "2026-12-08T08-53-33-317Z-3550e255"
+      "sha256": "c39fd2bed7df2a3ca905e8cc47d3514b6c72865b4066208251b9bab64aa669d5",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:38:40Z",
+      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
+      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/46-course-load-workspace/wide-week-calendar.png",
@@ -5905,19 +5905,19 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/41-partial-assessment.png",
-      "sha256": "dfeb26bd4650ae2eb3602c63bbbf308d63d64141dbd258be3a91b99156b74b9c",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:02:00.722Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "13c2dfffacde9c0944948fcce8776115bc606e770de9163748667760b636ce39",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:38:40Z",
+      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
+      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/42-partial-assessment-phone.png",
-      "sha256": "47b31a82494eb5c2eb4d65fadbe0fef59de67fade49fd470a91b9d640c0f9a4e",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:02:00.723Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "d3bcfc4394f0c2bf4ed6b7391c9c8ff99c7abfd43a373d2224907ef031674e53",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:38:40Z",
+      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
+      "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the source passage button, dialog and header count are readable, and only synthetic sample data is shown. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/05-ask-pulse/07-typed-chat-no-audio.png",
@@ -7968,6 +7968,14 @@
       "reviewedAt": "2026-12-29T16:53:25Z",
       "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
       "method": "New picture viewed on a contact sheet: the reason text and its buttons are readable. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/slide-source-passage.png",
+      "sha256": "56870edd835d3294f6d1bf2e15691c3be1ca157c5a6d34070dcda6ca82465239",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T17:38:40Z",
+      "captureRun": "2026-12-29T17-36-17-811Z-219787e4",
+      "method": "Viewed the new picture on a local contact sheet: the slide, its Source passage button and the header count are readable, and only synthetic sample data is shown. This is not a human approval."
     }
   ]
 }

@@ -89,3 +89,35 @@ export function passageFinder(sources:Evidence[], teaching?:string, locations:Co
   }
 }
 export const draftPassage = (item:Item, sources:Evidence[], teaching?:string, locations?:CourseInput['teachingLocations']) => passageFinder(sources,teaching,locations)(item)
+
+type Recorded = { questions?: Item[]; sections?: Item[]; coverage?: { materialIds?: string[] }; ai?: { requestId?: string; manualAttachment?: boolean; passages?: DraftPassage[]; sources?: Evidence[] } }
+/** Whether an item was written by the AI, so its sections or questions can have a recorded source. */
+export const recordsPassages = (content: Recorded | null | undefined) => Boolean(content?.ai && !content.ai.manualAttachment && (content.ai.passages || content.ai.requestId))
+/** The passage saved with a section or question. An edited item no longer matches its key, so it has none. */
+export function itemPassage(item: Item, content: Recorded): DraftPassage | undefined {
+  const key = passageKey(item), saved = content.ai?.passages?.find(entry => entry.key === key)
+  if (!saved || saved.retained || saved.attachment) return saved
+  const sources = (content.ai?.sources || []).filter(source => source.title === saved.title && source.retained && source.text?.includes(saved.quote))
+  return sources.length === 1 ? { ...saved, retained: sources[0]!.retained, ...(sources[0]!.page ? { page: sources[0]!.page } : {}) } : saved
+}
+/** "47 of 50 questions have a source passage", or nothing for an item the AI did not write. */
+export function sourceCount(content: Recorded | null | undefined) {
+  const questions = Boolean(content?.questions?.length), items = (questions ? content!.questions : content?.sections) || []
+  if (!content || !recordsPassages(content) || !items.length) return ''
+  const sourced = items.filter(item => itemPassage(item, content)).length
+  return `${sourced} of ${items.length} ${questions ? 'question' : 'section'}${items.length === 1 ? '' : 's'} ${sourced === 1 || items.length === 1 ? 'has' : 'have'} a source passage`
+}
+
+/** Citation numbers can change after a quotation was kept, so they do not count here. */
+const wording = (value: string) => comparable(value.replace(/\s*\[\d+\]/g, '')).text.trim()
+/** Where the lesson behind a question comes from: the section of the covered materials that holds the quoted sentence, and that section's own
+ * reference. `changed` means no covered section holds the sentence any more. A passage from a file is its own source. */
+export function passageChain(passage: DraftPassage, question: Recorded, saved: Record<string, { content?: Recorded & { title?: string } } | undefined>): { section?: string; passage?: DraftPassage; changed?: boolean } | null {
+  if (passage.attachment || passage.retained) return null
+  const materials = (question.coverage?.materialIds || []).flatMap(id => saved[id]?.content || [])
+  if (!materials.length) return null
+  const wanted = wording(passage.quote)
+  for (const material of materials) for (const section of material.sections || [])
+    if (wording(`${section.heading || ''}\n${section.body || ''}`).includes(wanted)) return { section: [material.title, section.heading].filter(Boolean).join(' · '), passage: itemPassage(section, material) }
+  return { changed: true }
+}

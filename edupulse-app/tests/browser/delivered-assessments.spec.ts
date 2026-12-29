@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { deliveredAssessmentUI } from '../delivered-assessment-fixture'
+import { passageKey } from '../../src/lib/rag/draftPassages'
 
 // These journeys include multiple page loads and explicit writes.
 test.setTimeout(60_000)
@@ -221,4 +222,30 @@ test('student Stream submits choice and written formats and shows pending review
   expect(fixture.commands.filter(command => command.operation === 'respond')).toHaveLength(2)
   expect(fixture.commands.filter(command => command.operation === 'start')).toHaveLength(2)
   expect(fixture.commands.some(command => command.operation === 'instructor-assessment-key')).toBe(false)
+})
+
+test('the answer key opens the source of each question, also of a written one', async ({ page }) => {
+  const fixture = await deliveredAssessmentUI(page, 'instructor')
+  const workspace = fixture.getWorkspace() as any, saved = workspace.content[fixture.check.id].content
+  // The saved draft keeps a choice for a written question; the published key does not.
+  saved.questions = structuredClone(saved.questions)
+  saved.questions[2].correctIndex = 0
+  saved.ai = { passages: [0, 2].map(index => ({ key: passageKey(saved.questions[index]), title: 'Variables lesson', location: 'Named values', quote: 'Lesson sentence ' + (index + 1) + '.', before: '', after: '' })) }
+  fixture.setWorkspace(workspace)
+  await page.goto(`/#/dashboard?course=${fixture.course.id}&tab=stream`)
+  await page.getByRole('region', { name: 'Week 1', exact: true }).getByRole('button', { name: /^Open topic Variables and named values/ }).click()
+  await page.getByRole('dialog', { name: 'Variables and named values', exact: true }).getByRole('button', { name: 'Assessments', exact: true }).click()
+  await page.getByRole('button', { name: 'Open ' + fixture.check.title, exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: fixture.check.title, exact: true })
+  await expect(dialog.getByText('2 of 5 questions have a source passage')).toBeVisible()
+  await expect(dialog.getByRole('button', { name: /^Source passage of/ })).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Answer key', exact: true }).click()
+  for (const [number, text] of [[1, 'Lesson sentence 1.'], [3, 'Lesson sentence 3.'], [2, 'No source recorded']] as const) {
+    await dialog.getByRole('button', { name: 'Source passage of question ' + number, exact: true }).click()
+    const source = page.getByRole('dialog', { name: 'Source of question ' + number, exact: true })
+    await expect(source.getByText(text, { exact: true })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(source).toHaveCount(0)
+    await expect(dialog).toBeVisible()
+  }
 })

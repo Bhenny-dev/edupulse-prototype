@@ -337,7 +337,7 @@ After you upload the approved syllabus, EduPulse reads its references and says w
 
 Ordinary greetings, application questions, record searches and navigation use system rules and currently authorized EduPulse content. Keyword and bounded spelling matching do not rewrite IDs or authorize a record change. A miss offers clearer keywords or a target; it does not silently invoke a connected text model or search the Internet. A suggested navigation correction offers a button for confirmation. Explicit educational drafting or revision uses the connected hosted provider; web research requires an explicit request outside those authoring workflows.
 
-Click a system-answer citation to open **Source reference**. Indexed citations check the saved passage against current access and open the retained original when available. Other record citations recheck the saved question and show an authorized page link. A built-in **EduPulse product guide** citation identifies general help. For generated items, **Source passage** shows words matched to a syllabus reference or preceding teaching file. Teaching-material links open a read-only reader. Citation navigation makes no learner or assessment record changes.
+Click a system-answer citation to open **Source reference**. Indexed citations check the saved passage against current access and open the retained original when available. Other record citations recheck the saved question and show an authorized page link. A built-in **EduPulse product guide** citation identifies general help. For generated items, **Source passage** opens the words matched to a syllabus reference or to the teaching material. Teaching-material links open a read-only reader. Citation navigation makes no learner or assessment record changes.
 
 ![Current authorized source in a separate dialog with confirmed navigation](06-source-popover.png)
 
@@ -368,10 +368,14 @@ Open a saved draft assessment in **Manage teaching plan** to ask Pulse to elabor
 ## Verify the sources of a generated draft
 
 1. Open **Manage teaching plan** and expand **Syllabus sources**. Open the actions for a reference. Use **Attach readable copy** for a local file or **Attach source link** to paste a public URL. Choose **Read and attach link** to save the readable text under the original citation. **Search and read sources** checks the listed citations. **Find other pages** lets you review a suggested alternative for an unreadable reference.
-2. Open the generated teaching material. Hover over **Source passage**, focus it with the keyboard, or tap it on a phone. The source note highlights the exact words that passed source-text matching, with the actual reference title and its page or section when available. A general description without a matching excerpt is not shown as source evidence. Click to keep a passage open through a reload.
-3. Open a generated assessment draft. Each item with an exact verified quotation offers **Source passage** beside its question number. The note identifies the preceding lesson or uploaded filename and its section or page when recorded. A topic assessment covers the materials since the previous assessment. An overall assessment covers the topic. A revised question or section needs fresh review when its wording changes.
-4. Choose **Open original at passage** when the note identifies a saved reference or original teaching file. The original PDF opens at the matching words. Use **Download original** to inspect the retained file outside EduPulse. The dialog can reopen at the cited location after a reload.
-4. To change a question format, select the question for Pulse and ask for the desired format. Review the proposed edit, then apply or save it. A selected field shows a working outline while its edit is generated. The instructor reviews the draft before delivery.
+2. Open the generated teaching material. The line under its title says how many sections have a source passage. Press **Source passage** below a section. The dialog highlights the exact words that passed source-text matching, inside their surrounding text, with the title of the reference and its page or section when available. It stays open through a reload; **Escape** closes only this dialog.
+3. Open a generated assessment draft and press **Source passage** beside a question number. The dialog names the lesson or uploaded file the question was written from. **This lesson section comes from** below it shows the reference behind that lesson section. A topic assessment covers the materials since the previous assessment. An overall assessment covers the topic.
+4. Read what the dialog says when there is no passage:
+   - **No source recorded**: the AI may have written its own example, or the text was edited after it was generated. Check it against your references before you mark it checked.
+   - **The teaching material has changed since this question was written**: the quoted sentence is no longer in the lesson. Check the question again.
+5. Choose **Open original at passage** when the dialog names a saved reference or an original teaching file. The original PDF opens at the matching words. Use **Download original** to inspect the retained file outside EduPulse. The dialog can reopen at the cited location after a reload.
+6. Find the same button on each slide in **Presentation**, in the read-only view of an assessment, in the **Answer key** of a delivered assessment and in delivered teaching materials. Students never see it.
+7. To change a question format, select the question for Pulse and ask for the desired format. Review the proposed edit, then apply or save it. A selected field shows a working outline while its edit is generated. The instructor reviews the draft before delivery.
 
 ![Attach a public source URL to a citation](attach-source-url.png)
 
@@ -381,7 +385,9 @@ Open a saved draft assessment in **Manage teaching plan** to ask Pulse to elabor
 
 ![Teaching source on a phone](phone-teaching-source-passage.png)
 
-![Highlighted lesson text for a sample assessment item](assessment-source-passage.png)
+![The source button on a slide](slide-source-passage.png)
+
+![The lesson text behind a sample question, and the reference behind that lesson section](assessment-source-passage.png)
 
 ![Assessment source on a phone](phone-assessment-source-passage.png)
 

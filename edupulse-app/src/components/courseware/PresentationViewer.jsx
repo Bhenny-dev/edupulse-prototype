@@ -5,6 +5,7 @@ import { useWorkspaceViewState } from '../../context/WorkspaceContext'
 import { useState, useRef, useEffect } from 'react'
 import { useContentEditorTool } from '../../agents/useContentEditorTool'
 import CoursewareText from './CoursewareText'
+import DraftSourceNote from './DraftSourceNote'
 import {
   ArrowLeft, ChevronLeft, ChevronRight, Maximize2, Minimize2,
   Pencil, Save, X, Plus, Trash2,
@@ -15,6 +16,7 @@ import {
  * Horizontal scrolling with prev/next navigation.
  * Instructors can toggle edit mode to modify slide headings and key points.
  * Students see read-only view.
+ * `origin` is the saved item behind a delivered copy; only that keeps the source passages.
  */
 
 function extractKeyPoints(body) {
@@ -30,7 +32,7 @@ function keyPointsToBody(points) {
   return points.map(p => `• ${p}`).join('\n')
 }
 
-export default function PresentationViewer({ content, onBack, isStudent = false, readOnly = false, onSave, onEditingChange, cacheKey = null }) {
+export default function PresentationViewer({ content, onBack, isStudent = false, readOnly = false, onSave, onEditingChange, cacheKey = null, origin }) {
   const locked = isStudent || readOnly
   const [currentSlide, setCurrentSlide] = useWorkspaceViewState(cacheKey?`slide:${cacheKey}`:null,0)
   useEffect(()=>{if(currentSlide>(content?.sections?.length||0))setCurrentSlide(0)},[currentSlide,content?.sections?.length,setCurrentSlide])
@@ -231,6 +233,7 @@ export default function PresentationViewer({ content, onBack, isStudent = false,
             <p className="pres-slide-empty">No key points in this section.</p>
           )}
         </div>
+        {!isEdit && !isStudent && !fullscreen && <DraftSourceNote item={section} content={origin || content} index={idx - 1} />}
       </div>
     )
   }
@@ -241,7 +244,8 @@ export default function PresentationViewer({ content, onBack, isStudent = false,
       className={`pres-container ${editing ? 'cw-slide-editor' : ''} ${fullscreen ? 'pres-fullscreen' : ''}`}
       tabIndex={0}
       onKeyDown={e => {
-        if (editing) return
+        // A dialog opened from here handles its own keys, and Space still presses the focused button.
+        if (editing || !e.currentTarget.contains(e.target) || e.key === ' ' && e.target.closest('button')) return
         if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide() }
         if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide() }
         if (e.key === 'Escape') { if (fullscreen) toggleFullscreen(); else onBack() }

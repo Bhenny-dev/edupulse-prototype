@@ -25,6 +25,7 @@ import TopicContentForm from './TopicContentForm'
 import TeachingWeekEditor from './TeachingWeekEditor'
 import GenerateDrafts from './GenerateDrafts'
 import DraftingReason from './DraftingReason'
+import { sourceCount } from '../../lib/rag/draftPassages'
 import { draftingReason, NEEDS_MATERIAL } from '../../utils/draftingReason'
 import { assertOpenWeeks, finishedMessage, finishedReason, NO_FINISHED_WEEKS } from '../../utils/finishedWeeks'
 import { topicGaps } from '../../utils/topicGeneration'
@@ -464,14 +465,14 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
       onOpenSources={() => { setGenerateWeek(null); openSources() }} onOpen={id => { setGenerateWeek(null); openReader(id) }} onSaved={() => void academic.load(true)} />}
     {!readOnly && editing && <TopicContentForm key={`${week.week}:${selectedTopic.id}:${addType}:${params.get('after')}:${params.get('overall')}`} syllabus={syllabus} week={week.week} topic={selectedTopic} entries={topicEntries(entries.filter(item => item.week === week.week), selectedTopic.id, weekTopics(week).length === 1)} type={addType} generate={params.get('generate') === '1'} afterId={params.get('after')} overall={params.get('overall') === '1'} onClose={clearEditor} onAttachSources={openSources} onSaved={id => { if (params.get('generate') === '1') pulseBus.progress('courseware-generated', `${syllabus.courseCode}, week ${week.week}`); clearEditor(); openReader(id); void academic.load(true) }} />}
     {reader && (
-      <PageModal title={reader.content.title} subtitle={`Week ${reader.week} · ${reader.type === 'assessment' ? 'Assessment' : 'Teaching material'}`} closeLabel="Close course content" onClose={closeReader} bodyClassName="reader-page-body">
+      <PageModal title={reader.content.title} subtitle={[`Week ${reader.week}`, reader.type === 'assessment' ? 'Assessment' : 'Teaching material', sourceCount(reader.content)].filter(Boolean).join(' · ')} closeLabel="Close course content" onClose={closeReader} bodyClassName="reader-page-body">
         {readerPublication && !sourceReading && user?.authenticated && !user.supportSubject && <TopicWorkPanel key={readerPublication.id} publication={readerPublication} teacher readOnly={readOnly} />}
         {error && <p role="alert" className="reader-notice">{error}</p>}
         {readerFinished ? <div className="reader-notice"><p className="text-muted">{finishedMessage([reader.week])} {finishedReason(readerFinished)}</p></div> : readerProtected && <div className="reader-notice"><p className="text-muted">This delivered version is protected. Prepare a draft revision before editing or attaching files.</p>{!readOnly && !sourceReading && <button aria-busy={Boolean(busy)} className="btn btn-secondary" onClick={() => { setReaderId(null); setReaderMode('document'); setReaderEditing(false); setRevisionId(reader.id) }}>{busy && <Spinner />}Prepare draft revision</button>}</div>}
         {reader.type === 'assessment' && !reader.content.fileAssessment && !readerPublication && !sourceReading && trialId !== reader.id && <div className="reader-notice"><button className="btn btn-secondary btn-sm" onClick={() => setTrialId(reader.id)}>Test attempt</button><span className="text-muted"> Answer this assessment as a student would. It is marked with your answer key and never saved.</span></div>}
         {reader.type === 'assessment' && !reader.content.fileAssessment ? (
           readerPublication && !sourceReading
-            ? <DeliveredAssessment key={readerPublication.id + ':' + readerPublication.source_version} publication={readerPublication} course={course} data={data} readOnly={readOnly} />
+            ? <DeliveredAssessment key={readerPublication.id + ':' + readerPublication.source_version} publication={readerPublication} course={course} data={data} readOnly={readOnly} origin={reader.content} />
             : trialId === reader.id
               ? <AssessmentTrial key={reader.id} content={reader.content} onClose={() => setTrialId(null)} />
               : readOnly || sourceReading || readerProtected

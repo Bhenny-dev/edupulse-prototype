@@ -3,6 +3,7 @@ import { instructorCourseUI } from '../instructor-course-fixture'
 import { baselineUI } from '../baseline-fixture'
 import { deliveredAssessmentUI } from '../delivered-assessment-fixture'
 import { belowClassSections } from './instructor-course-generation-scenes'
+import { passageKey } from '../../src/lib/rag/draftPassages'
 
 const folder = '../feature-documentation/system-manual/44-instructor-course-workspace'
 async function instructorStreamShot(target: Page | ReturnType<Page['locator']>, name: string) {
@@ -180,6 +181,9 @@ export async function studentAnnouncementScene(page: Page, mobile = false) {
 export async function deliveredAssessmentScene(page: Page) {
   await page.setViewportSize({ width: 1440, height: 1050 })
   const fixture = await deliveredAssessmentUI(page, 'instructor')
+  const workspace = fixture.getWorkspace() as any, draft = workspace.content[fixture.check.id].content
+  draft.ai = { passages: draft.questions.slice(0, 4).map((question: any) => ({ key: passageKey(question), title: 'Variables lesson', location: 'Named values', quote: 'A variable stores a value.', before: '', after: '' })) }
+  fixture.setWorkspace(workspace)
   await page.goto('/#/courseware?course=baseline-syllabus&tab=stream')
   await page.getByRole('button', { name: /Open topic Variables and named values/ }).click()
   await page.getByRole('dialog', { name: 'Variables and named values', exact: true }).getByRole('button', { name: 'Assessments', exact: true }).click()
@@ -191,6 +195,7 @@ export async function deliveredAssessmentScene(page: Page) {
   await page.screenshot({ path: folder + '/22-delivered-assessment-form.png', animations: 'disabled' })
   await dialog.getByRole('button', { name: 'Answer key', exact: true }).click()
   await expect(dialog.getByText('Correct answer: False', { exact: true })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Source passage of question 1', exact: true })).toBeVisible()
   await page.screenshot({ path: folder + '/23-delivered-answer-key.png', animations: 'disabled' })
   await dialog.getByRole('button', { name: 'Student scores', exact: true }).click()
   await expect(dialog.getByRole('row', { name: /Ada Reyes/ })).toContainText('0/5')

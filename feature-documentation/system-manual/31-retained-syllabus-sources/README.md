@@ -108,6 +108,10 @@ New references can also be added in **Syllabus Builder → References** using a 
 
 Previously saved catalog/search HTML is now identified as metadata-only and excluded from teaching evidence and indexing. Its original remains inspectable. See the [older retained listing example](../35-reference-intake/README.md#older-retained-listings). Readable files attached separately remain eligible.
 
+## See the recorded source of a section or question
+
+Every section and question the AI wrote has a **Source passage** button. It opens the passage that was recorded when the draft was made, and for a question also the reference behind the lesson section. [Manual 44](../44-instructor-course-workspace/README.md#verify-the-sources-of-a-generated-draft) shows the steps. Use the search below when you want to look for the basis of any other words.
+
 ## Inspect the basis of a selected generated passage
 
 Select text in the generated document or an instructor assessment question and choose **Find source for selection**. EduPulse searches the retained copies associated with that draft. The **Source basis** popover shows the selected generated passage, actual source excerpts, page/section where available, and a highlighted exact match or related sentence. A related passage is a possible basis, not verification of every generated claim. No match is reported explicitly. **Open retained copy** opens the saved text and provenance.

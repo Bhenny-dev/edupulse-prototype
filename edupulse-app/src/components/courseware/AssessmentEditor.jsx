@@ -172,7 +172,7 @@ export default function AssessmentEditor({ content, onBack, isStudent = false, o
             <div key={q.id} className="assessment-question" data-source-section={qIdx}>
               <div className="assessment-question-header">
                 <span className="assessment-question-number">Question {qIdx + 1}</span>
-                {!isStudent&&<DraftSourceNote item={q} content={content}/>}
+                {!isStudent&&<DraftSourceNote item={q} content={content} index={qIdx}/>}
                 {!isStudent && (
                   <button
                     className="btn btn-ghost btn-sm"
