@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { handleRequest } from '../server/http.js'
 import { closeLocalDb } from '../server/database.js'
-import { loadProviders, saveProvider } from '../server/providerStore.js'
+import { loadProviders, saveProvider, updateProviderKey } from '../server/providerStore.js'
 import { sealProviderState, type Connection } from '../server/connections.js'
 import { providerStatusAnswer, providerStatusQuestion } from '../server/systemLookup.js'
 import { chatInput } from '../server/contracts.js'
@@ -49,6 +49,12 @@ test('Pulse reports saved provider status without calling the provider or exposi
     assert.doesNotMatch(JSON.stringify(answer),new RegExp(secret))
   }
   assert.deepEqual(destinations,[])
+
+  await updateProviderKey(owner,connection.id,{label:'Gemini key 2'})
+  const named=await (await handleRequest(new Request('http://localhost/api/ai?action=system-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Are you connected with Gemini?'})}))).json()
+  assert.match(named.answer,/Google Gemini is saved and active for your signed-in account with the key “Gemini key 2”\. The selected model is gemini-flash-latest/)
+  const damaged=await providerStatusAnswer(chatInput.parse({message:'Is Gemini connected?'}),'gemini',{records:[{provider:'gemini',model:'',active:true,label:'Gemini key 2',unreadable:true}]},AbortSignal.timeout(5000))
+  assert.match(damaged.answer,/Your saved Google Gemini key “Gemini key 2” can no longer be read/)
 
   const tested:Connection={...connection,testedAt:Date.now()}
   await saveProvider(owner,tested)

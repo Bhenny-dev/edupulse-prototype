@@ -181,7 +181,7 @@ A connection/timeout interruption retries its current step once. A continuing fa
 
 ![Connection failure with the prompt retained](20-connection-recovery.png)
 
-When the AI provider itself refuses a request, Pulse names the cause above the message box, keeps your text and offers **AI settings · test model**. This covers a rejected key, used-up credit, a spend limit, a rate limit and a request that Claude declined. A declined request is not sent again by itself: reword it, or choose another model. [Manual 17](../17-pulse-navigation-and-provider-recovery/README.md#understand-a-claude-connection-failure) lists each Claude message and what to do. These messages were checked with synthetic replies.
+When the AI provider itself refuses a request, Pulse names the saved key and the cause above the message box, keeps your text and offers **AI settings · test model**. This covers a rejected key, used-up credit, a spend limit, a rate limit and a request that Claude declined. A declined request is not sent again by itself: reword it, or choose another model. [Manual 17](../17-pulse-navigation-and-provider-recovery/README.md#understand-a-claude-connection-failure) lists each Claude message and what to do. These messages were checked with synthetic replies.
 
 **Week 2 then** inherits the active syllabus outline task in this conversation. An explicit week overrides a stale selected field. **Complete remaining weeks** fills unfinished teaching weeks while preserving completed weeks and exams. The latest receipt offers the next unfinished week and optional review. Outside a mounted builder, **Open editable syllabus** selects an owned saved target first. See [Manual 42](../42-editable-syllabus-workspace/README.md).
 

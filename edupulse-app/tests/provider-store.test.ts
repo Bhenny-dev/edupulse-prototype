@@ -6,7 +6,9 @@ import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { handleRequest } from '../server/http.js'
 import { closeLocalDb, localDb } from '../server/database.js'
-import { listProviders, loadProviders, removeProviderKey, resolveProvider, saveProvider } from '../server/providerStore.js'
+import { activateProviderKey, listProviders, loadProviders, recordUse, removeProviderKey, resolveProvider, saveProvider, updateProviderKey } from '../server/providerStore.js'
+import { providerOAuth } from '../server/domains/providerOAuth.js'
+import { keyName, nextKeyLabel } from '../src/lib/savedKeys.js'
 import { connectionCookie, sealProviderState, type Connection } from '../server/connections.js'
 
 const localOwner = { id: 'local-workspace', role: 'instructor' as const, local: true }
@@ -24,6 +26,31 @@ async function providerStore(t: TestContext) {
 }
 const claudeKey = (id: string, owner = localOwner.id): Connection => ({ provider: 'anthropic', model: 'claude-synthetic', apiKey: `synthetic-private-key-${id}`, owner, expires: Number.MAX_SAFE_INTEGER, id })
 const sealedKey = (id: string, owner?: string) => sealProviderState({ purpose: 'account-provider-v1', connection: claudeKey(id, owner) })
+type Listed = { id: string; provider: string; model?: string; active: boolean; label: string | null; accountName: string | null; method: string | null; keyHint: string | null; connectedAt: string | null; lastSuccessAt: string | null; lastError: { code: string; message: string; at: string } | null; testedAt?: string; unreadable: boolean }
+type Reply = { status: number; warning?: string; connection: Listed | null; connections: Listed[]; models: { id: string }[]; workspaces?: { id: string; name: string }[]; tested?: boolean; error: { code: string; message: string } }
+/** The provider routes of the signed-in local workspace. No reply may contain a synthetic key. */
+async function api(method: string, body?: unknown, query = 'providers'): Promise<Reply> {
+  const response = await handleRequest(new Request(`http://localhost/api/ai?action=${query}`, { method, ...(body ? { body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } } : {}) }))
+  const text = await response.text()
+  assert.equal(text.includes('synthetic-private-key'), false)
+  return { status: response.status, ...JSON.parse(text) }
+}
+/** A synthetic Claude service that counts its requests. Its answers can be refused, limited or held back. */
+function claudeService() {
+  const service = { lists: 0, messages: 0, models: ['claude-synthetic', 'claude-synthetic-2'], refusedKey: '', status: 200, hold: undefined as Promise<void> | undefined }
+  globalThis.fetch = async (url, init) => {
+    const path = new URL(String(url)).pathname, key = new Headers(init?.headers).get('x-api-key') || ''
+    if (path.endsWith('/workspaces')) return Response.json({ data: [{ id: `wrkspc_${key.split('-').pop()}`, name: 'Teaching' }] })
+    if (path.endsWith('/models')) service.lists++; else if (path.endsWith('/messages')) service.messages++; else throw new Error('Unexpected provider destination')
+    await service.hold
+    if (key === service.refusedKey) return Response.json({ type: 'error', error: { type: 'authentication_error', message: 'private detail' } }, { status: 401 })
+    if (path.endsWith('/models')) return Response.json({ data: service.models.map(id => ({ id })) })
+    if (service.status !== 200) return Response.json({ type: 'error', error: { type: 'rate_limit_error', message: 'private detail' } }, { status: service.status })
+    return Response.json({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'OK' }] })
+  }
+  return service
+}
+const names = (reply: Reply) => reply.connections.map(item => `${keyName(item)}${item.active ? ' in use' : ''}`)
 
 test('connections and selected models survive sign-out, reopening and provider changes without exposing keys', async t => {
   await providerStore(t)
@@ -78,10 +105,12 @@ test('connections and selected models survive sign-out, reopening and provider c
   assert.equal(disconnected.connection, null, 'disconnect does not silently switch to another provider')
   assert.equal(disconnected.connections.length, 1, 'the other saved provider remains available')
   await api('DELETE', undefined, '&provider=anthropic')
-  await saveProvider(owner, stored.find(row => row.connection.provider === 'anthropic')!.connection, false)
+  const claude = stored.find(row => row.connection.provider === 'anthropic')!
+  await recordUse(owner, claude)
+  assert.equal(await updateProviderKey(owner, claude.id, { connection: claude.connection }), false)
   assert.equal(await resolveProvider(new Request('http://localhost', { headers: { cookie: connectionCookie(stored[0].connection) } }), owner), undefined, 'old cookies and in-flight verification cannot resurrect disconnected keys')
   assert.equal((await loadProviders(owner)).length, 0)
-  await saveProvider(owner, stored[0].connection, true, true)
+  await saveProvider(owner, stored[0].connection, true)
   assert.equal((await loadProviders(owner)).length, 0, 'an import that began before disconnect must recheck inside the transaction')
   assert.ok(seen.some(url => url === 'https://api.anthropic.com/v1/messages'))
 })
@@ -90,7 +119,7 @@ test('one damaged saved key does not hide the others, and can be replaced or dis
   const path = await providerStore(t)
   globalThis.fetch = async url => {
     if (!new URL(String(url)).pathname.endsWith('/models')) throw new Error('No generation request is expected')
-    return Response.json({ data: String(url).includes('anthropic') ? [{ id: 'claude-synthetic' }, { id: 'claude-other' }] : [{ id: 'gpt-test' }] })
+    return Response.json({ data: String(url).includes('anthropic') ? [{ id: 'claude-synthetic' }, { id: 'claude-synthetic-2' }] : [{ id: 'gpt-test' }] })
   }
   const call = async (method: string, body?: unknown, action = 'providers') => {
     const response = await handleRequest(new Request(`http://localhost/api/ai?action=${action}`, { method, ...(body ? { body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } } : {}) }))
@@ -105,22 +134,25 @@ test('one damaged saved key does not hide the others, and can be replaced or dis
   assert.deepEqual(await keys(), ['anthropic in use', 'openai unreadable'])
   const listed = await call('GET')
   assert.equal(listed.connection.provider, 'anthropic')
-  assert.deepEqual(listed.connections.map((item: { provider: string }) => item.provider), ['anthropic'])
+  assert.deepEqual(listed.connections.map((item: Listed) => [item.provider, item.unreadable, item.keyHint]), [['anthropic', false, 'aude'], ['openai', true, null]])
   assert.equal(listed.warning, undefined)
-  assert.equal((await call('POST', { provider: 'anthropic', model: 'claude-other' })).connection.model, 'claude-other')
+  assert.equal((await call('POST', { provider: 'anthropic', model: 'claude-synthetic-2' })).connection.model, 'claude-synthetic-2')
   assert.deepEqual(await keys(), ['anthropic in use', 'openai unreadable'], 'a model change is not another saved key')
-  await call('POST', { provider: 'openai', apiKey: 'synthetic-private-key-openai-new' })
-  assert.deepEqual(await keys(), ['anthropic', 'openai in use'], 'a new key takes the place of the damaged one')
+  const damaged = listed.connections.find((item: Listed) => item.unreadable)
+  assert.equal((await call('POST', { operation: 'use', connectionId: damaged.id })).error.message, 'The saved key “OpenAI key 1” can no longer be read. Replace it or use another saved key.')
+  assert.equal((await call('POST', { provider: 'openai', connectionId: damaged.id, apiKey: 'synthetic-private-key-openai-new' })).status, 200)
+  assert.deepEqual(await keys(), ['anthropic in use', 'openai'], 'a new secret repairs the damaged key where it is')
+  await call('POST', { operation: 'use', connectionId: damaged.id })
+  assert.deepEqual(await keys(), ['anthropic', 'openai in use'])
 
   await damage('openai')
   const open = await call('GET')
   assert.equal(open.status, 200)
   assert.equal(open.connection, null)
-  assert.deepEqual(open.connections.map((item: { provider: string }) => item.provider), ['anthropic'])
-  assert.match(open.warning, /can no longer be read\. Replace it or use another saved key\.$/)
+  assert.equal(open.warning, 'The saved key “OpenAI key 1” can no longer be read. Replace it or use another saved key.')
   const refused = await call('POST', {}, 'provider-test')
-  assert.deepEqual([refused.status, refused.error.code], [409, 'KEY_UNREADABLE'])
-  assert.equal((await call('POST', { provider: 'anthropic' })).connection.model, 'claude-other', 'another saved key can be used without entering it again')
+  assert.deepEqual([refused.status, refused.error.code, refused.error.message], [409, 'KEY_UNREADABLE', open.warning])
+  assert.equal((await call('POST', { provider: 'anthropic' })).connection.model, 'claude-synthetic-2', 'another saved key can be used without entering it again')
 
   await damage('anthropic')
   assert.equal((await call('DELETE')).status, 200)
@@ -150,6 +182,168 @@ test('a local database from before keeps its key, then holds several keys of one
   assert.equal(await inUse(connectionCookie({ ...claudeKey('claude-b'), expires: Date.now() + 60000 })), undefined, 'neither another key nor an old cookie takes over')
 })
 
+test('two keys of one provider are kept, named and switched without asking the provider again', async t => {
+  await providerStore(t)
+  const claude = claudeService()
+  await api('POST', { provider: 'anthropic', apiKey: 'synthetic-private-key-one', accountName: 'Main account' })
+  const added = await api('POST', { provider: 'anthropic', apiKey: 'synthetic-private-key-two' })
+  assert.deepEqual(names(added), ['Claude key 2 in use', 'Claude key 1'])
+  const [two, one] = added.connections
+  assert.deepEqual([one.accountName, one.method, one.keyHint, one.model, one.unreadable], ['Main account', 'key', '-one', 'claude-synthetic', false])
+  assert.ok(one.connectedAt && one.id !== two.id)
+
+  const asked = claude.lists
+  const switched = await api('POST', { operation: 'use', connectionId: one.id })
+  assert.deepEqual([switched.connection?.id, switched.models.length, claude.lists], [one.id, 2, asked])
+  const changed = await api('POST', { provider: 'anthropic', connectionId: two.id, model: 'claude-synthetic-2' })
+  assert.deepEqual([changed.connection?.id, changed.connections.find(item => item.id === two.id)?.model, claude.lists], [one.id, 'claude-synthetic-2', asked], 'the model of a key that is not in use can change')
+  assert.equal((await api('POST', { provider: 'anthropic', connectionId: two.id, model: 'claude-unknown' })).error.code, 'MODEL_NOT_AVAILABLE')
+  await api('POST', { operation: 'describe', connectionId: two.id, label: 'Backup', accountName: 'Second account' })
+  await api('DELETE', undefined, 'providers&sessionOnly=true')
+  await closeLocalDb()
+  const reopened = await api('GET')
+  assert.deepEqual(names(reopened), ['Claude key 1 in use', 'Backup'], 'signing out and in keeps both keys and the one in use')
+  assert.deepEqual(reopened.connections.map(item => [item.accountName, item.model]), [['Main account', 'claude-synthetic'], ['Second account', 'claude-synthetic-2']])
+
+  const again = await api('POST', { provider: 'anthropic', apiKey: 'synthetic-private-key-two' })
+  assert.deepEqual([names(again), again.connection?.id, again.connection?.model], [['Backup in use', 'Claude key 1'], two.id, 'claude-synthetic-2'], 'the same key again is the saved one')
+  assert.deepEqual(names(await api('POST', { provider: 'anthropic', apiKey: 'synthetic-private-key-three' })), ['Claude key 2 in use', 'Backup', 'Claude key 1'], 'the first number that no key uses')
+  assert.equal((await api('POST', { provider: 'anthropic' })).connection?.label, 'Claude key 2', 'an older tab names only the provider')
+
+  for (const body of [{ operation: 'use', connectionId: 'gone' }, { operation: 'describe', connectionId: 'gone', label: 'X', accountName: '' }, { provider: 'anthropic', connectionId: 'gone', model: 'claude-synthetic-2' }, { provider: 'openai', connectionId: one.id, model: 'claude-synthetic-2' }]) {
+    const refused = await api('POST', body)
+    assert.deepEqual([refused.status, refused.error.code, refused.error.message], [404, 'KEY_NOT_FOUND', 'This saved key is no longer available. Refresh the list.'])
+  }
+  const left = await api('DELETE', undefined, `providers&connection=${again.connections[0].id}`)
+  assert.deepEqual(names(left), ['Claude key 2 in use', 'Claude key 1'])
+  const none = await api('DELETE', undefined, `providers&connection=${left.connection!.id}`)
+  assert.deepEqual([none.connection, names(none)], [null, ['Claude key 1']], 'no other key takes over')
+  assert.equal((await api('POST', { provider: 'anthropic' })).connection?.id, one.id, 'an older tab gets the key that is left')
+})
+
+test('the saved model list of any key opens without the provider, and the status names the key in use', async t => {
+  await providerStore(t)
+  const claude = claudeService()
+  const { connection: main } = await api('POST', { provider: 'anthropic', apiKey: 'synthetic-private-key-one', label: 'Main' })
+  await api('POST', { provider: 'anthropic', apiKey: 'synthetic-private-key-two' })
+  const asked = claude.lists
+  const models = async (id: string) => (await api('GET', undefined, `providers&connection=${id}`)).models.map(model => model.id)
+  assert.deepEqual([await models(main!.id), claude.lists], [['claude-synthetic', 'claude-synthetic-2'], asked], 'the list was saved with the key')
+  const health = await api('GET', undefined, 'health')
+  assert.deepEqual([health.connection?.label, health.connection?.keyHint, health.connection?.active], ['Claude key 1', '-two', true])
+  const workspaces = (connectionId: string) => api('POST', { connectionId }, 'provider-workspaces')
+  assert.deepEqual((await workspaces(main!.id)).workspaces, [{ id: 'wrkspc_one', name: 'Teaching' }], 'asked with the named key, not with the one in use')
+  for (const gone of [await api('GET', undefined, 'providers&connection=gone'), await workspaces('gone')]) assert.deepEqual([gone.status, gone.error.code], [404, 'KEY_NOT_FOUND'])
+
+  claude.models = ['claude-synthetic-3']
+  const withdrawn = (await api('GET')).connection!, listed = claude.lists
+  await api('POST', { operation: 'use', connectionId: main!.id })
+  const back = await api('POST', { operation: 'use', connectionId: withdrawn.id })
+  assert.deepEqual([back.connection?.id, back.connection?.model, claude.lists], [withdrawn.id, 'claude-synthetic', listed], 'a key whose model was withdrawn can be put in use, and then gets another model')
+  claude.models = ['claude-synthetic', 'claude-synthetic-2']
+
+  await saveProvider(localOwner, claudeKey('no-list'))
+  assert.deepEqual([await models('no-list'), claude.lists], [['claude-synthetic', 'claude-synthetic-2'], listed + 1], 'a key saved without a list asks once')
+  await (await localDb()).query("UPDATE ep_provider_connections SET ciphertext=$1 WHERE connection_id='no-list'", ['x'.repeat(80)])
+  assert.equal((await api('GET', undefined, 'providers&connection=no-list')).error.code, 'KEY_UNREADABLE')
+})
+
+test('a refused replacement keeps the old key, and an accepted one keeps its name and history', async t => {
+  await providerStore(t)
+  const claude = claudeService()
+  const { connection: saved } = await api('POST', { provider: 'anthropic', apiKey: 'synthetic-private-key-old', label: 'Main' })
+  assert.equal((await api('POST', {}, 'provider-test')).tested, true)
+  claude.refusedKey = 'synthetic-private-key-bad'
+  const refused = await api('POST', { provider: 'anthropic', connectionId: saved!.id, apiKey: 'synthetic-private-key-bad' })
+  assert.deepEqual([refused.status, refused.error.code], [400, 'PROVIDER_AUTH'])
+  const kept = (await api('GET')).connection!
+  assert.deepEqual([kept.keyHint, kept.label, Boolean(kept.testedAt)], ['-old', 'Main', true])
+  const replaced = (await api('POST', { provider: 'anthropic', connectionId: saved!.id, apiKey: 'synthetic-private-key-new' })).connection!
+  assert.deepEqual([replaced.id, replaced.label, replaced.keyHint, replaced.connectedAt, replaced.lastSuccessAt], [saved!.id, 'Main', '-new', kept.connectedAt, kept.lastSuccessAt])
+  assert.equal(replaced.testedAt, undefined, 'the new secret has not answered yet')
+})
+
+test('a failing key stays in use, keeps its reason and is named in the error', async t => {
+  await providerStore(t)
+  const claude = claudeService()
+  await api('POST', { provider: 'anthropic', apiKey: 'synthetic-private-key-one' })
+  await api('POST', { provider: 'anthropic', apiKey: 'synthetic-private-key-two' })
+  const check = () => api('POST', {}, 'provider-test')
+  assert.equal((await check()).tested, true)
+  const worked = (await api('GET')).connection!
+  assert.ok(worked.testedAt && worked.lastSuccessAt)
+
+  claude.status = 429
+  const busy = await check()
+  assert.deepEqual([busy.error.code, busy.error.message.startsWith('Claude key 2: ')], ['PROVIDER_QUOTA', true])
+  const limited = (await api('GET')).connection!
+  assert.deepEqual([limited.lastError?.code, limited.testedAt], ['PROVIDER_QUOTA', worked.testedAt], 'a limit says nothing about the key')
+
+  claude.status = 200; claude.refusedKey = 'synthetic-private-key-two'
+  const failed = await check()
+  assert.deepEqual([failed.status, failed.error.code, failed.error.message.startsWith('Claude key 2: ')], [400, 'PROVIDER_AUTH', true])
+  const after = await api('GET')
+  assert.deepEqual(names(after), ['Claude key 2 in use', 'Claude key 1'], 'nothing switches by itself')
+  assert.deepEqual([after.connection!.lastError?.code, after.connection!.testedAt, after.connection!.lastSuccessAt], ['PROVIDER_AUTH', undefined, worked.lastSuccessAt])
+  assert.equal(after.connection!.lastError?.message.includes('Claude key 2'), false, 'the reason is kept without the name, which can change')
+
+  claude.refusedKey = ''
+  assert.equal((await check()).tested, true)
+  const fixed = (await api('GET')).connection!
+  assert.deepEqual([fixed.lastError, Boolean(fixed.testedAt)], [null, true])
+  const other = (await api('POST', { provider: 'anthropic', connectionId: fixed.id, model: 'claude-synthetic-2' })).connection!
+  assert.deepEqual([other.model, other.testedAt, other.lastSuccessAt], ['claude-synthetic-2', undefined, fixed.lastSuccessAt], 'another model starts untested')
+  assert.equal((await check()).tested, true)
+  assert.ok((await api('GET')).connection!.testedAt, 'a success right after the change counts')
+
+  claude.models = ['claude-synthetic']
+  const withdrawn = await api('GET')
+  assert.deepEqual([withdrawn.connection!.model, withdrawn.connection!.testedAt, withdrawn.models.length], ['claude-synthetic-2', undefined, 1], 'a later list without the model ends its verified state')
+  assert.equal((await check()).tested, true)
+  assert.ok((await listProviders(localOwner))[0].connection?.testedAt, 'it counts again once the model answers')
+})
+
+test('a disconnected key does not return from a request that was still running', async t => {
+  await providerStore(t)
+  const claude = claudeService()
+  const { connection } = await api('POST', { provider: 'anthropic', apiKey: 'synthetic-private-key-one' })
+  for (const [body, query] of [[{}, 'provider-test'], [{ provider: 'anthropic', connectionId: connection!.id, model: 'claude-synthetic-2', workspaceId: 'wrkspc_synthetic' }, 'providers']] as const) {
+    if (!(await api('GET')).connections.length) await saveProvider(localOwner, { ...claudeKey('second'), id: connection!.id })
+    let release = () => {}
+    claude.hold = new Promise(done => { release = done })
+    const before = claude.lists + claude.messages, running = api('POST', body, query)
+    while (claude.lists + claude.messages === before) await new Promise(done => setTimeout(done, 5))
+    await removeProviderKey(localOwner, connection!.id)
+    release(); claude.hold = undefined
+    const finished = await running
+    assert.equal(query === 'providers' ? finished.error.code : finished.tested, query === 'providers' ? 'KEY_NOT_FOUND' : true)
+    assert.deepEqual((await api('GET')).connections, [])
+  }
+})
+
+test('one provider holds ten keys, and each sign-in adds a key of its own', async t => {
+  await providerStore(t)
+  const claude = claudeService()
+  for (let number = 1; number <= 10; number++) await saveProvider(localOwner, claudeKey(`claude-${number}`))
+  const full = await api('POST', { provider: 'anthropic', apiKey: 'synthetic-private-key-eleven' })
+  assert.deepEqual([full.status, full.error.code, full.error.message, claude.lists], [409, 'KEY_LIMIT', 'You already saved 10 keys for this provider. Disconnect one first.', 0])
+  await assert.rejects(saveProvider(localOwner, claudeKey('claude-11')), { code: 'KEY_LIMIT' })
+  assert.equal((await api('POST', { provider: 'anthropic', apiKey: 'synthetic-private-key-claude-3' })).connections.length, 10, 'a saved key can always be entered again')
+
+  globalThis.fetch = async url => String(url).endsWith('/auth/keys') ? Response.json({ key: `synthetic-private-key-router-${Date.now()}` }) : Response.json({ data: [{ id: 'synthetic/free:free' }] })
+  const address = 'http://localhost/api/ai?action=provider-oauth'
+  for (let turn = 0; turn < 2; turn++) {
+    const started = await providerOAuth(new Request(address), localOwner, { operation: 'start', provider: 'openrouter' })
+    const state = new URL(started.body.authorizationUrl!).searchParams.get('state')!
+    const done = await providerOAuth(new Request(address, { headers: { cookie: started.cookie! } }), localOwner, { operation: 'complete', code: 'synthetic-code', state })
+    assert.equal(done.cookie, undefined, 'a saved key is never copied into a device cookie')
+  }
+  const router = (await listProviders(localOwner)).filter(row => row.provider === 'openrouter')
+  assert.deepEqual(router.map(row => [row.label, row.method, row.active]), [['OpenRouter key 2', 'sign-in', true], ['OpenRouter key 1', 'sign-in', false]])
+  assert.equal(nextKeyLabel('openrouter', ['OpenRouter key 1', 'OpenRouter key 3', null]), 'OpenRouter key 2')
+  assert.equal(keyName({ provider: 'anthropic', label: null, keyHint: '1a2b' }), 'Claude •••• 1a2b')
+})
+
 test('a hosted request reads only the key in use, however many keys are saved', async t => {
   await providerStore(t)
   Object.assign(process.env, { LOCAL_WORKSPACE_MODE: 'false', AI_VECTOR_STORE: 'supabase', SUPABASE_URL: 'https://provider-store.example.invalid', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_synthetic_only' })
@@ -170,6 +364,47 @@ test('a hosted request reads only the key in use, however many keys are saved', 
   assert.deepEqual(calls.splice(0), [read], 'an account without a key costs one small read')
   await resolve(connectionCookie({ ...claudeKey('cookie', identity.id), expires: Date.now() + 60000 }))
   assert.deepEqual(calls, [read, 'edupulse_import_provider', read], 'only an old cookie is offered for import')
+})
+
+test('a hosted use is noted on its own row, at most once a minute, and never rewrites the key', async t => {
+  await providerStore(t)
+  Object.assign(process.env, { LOCAL_WORKSPACE_MODE: 'false', AI_VECTOR_STORE: 'supabase', SUPABASE_URL: 'https://provider-store.example.invalid', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_synthetic_only' })
+  const identity = { id: '11111111-1111-4111-8111-111111111111', role: 'instructor' as const, token: 'synthetic-token', local: false }
+  const row = { provider: 'anthropic', ciphertext: sealedKey('claude-a', identity.id), active: true, connection_id: 'claude-a', label: 'Main', updated_at: '2026-12-29T07:00:00.123456+00:00', last_success_at: null as string | null, last_error: null as object | null }
+  const writes: { filters: string; body: Record<string, unknown> }[] = []
+  let refusal: { status: number; body: object } | undefined
+  globalThis.fetch = async (input, init) => {
+    const url = new URL(String(input))
+    if (refusal) return Response.json(refusal.body, { status: refusal.status })
+    if (init?.method !== 'PATCH') return Response.json([row])
+    writes.push({ filters: ['owner_id', 'connection_id', 'updated_at', 'ciphertext'].map(name => url.searchParams.get(name)).join(' '), body: JSON.parse(String(init.body)) })
+    return Response.json([{ id: 'x' }])
+  }
+  const key = async () => (await listProviders(identity))[0]!
+  const at = Date.parse('2026-12-29T08:00:00Z')
+  await recordUse(identity, await key(), undefined, at)
+  assert.deepEqual(writes.splice(0), [{ filters: `eq.${identity.id} eq.claude-a eq.${row.updated_at} not.is.null`, body: { last_success_at: '2026-12-29T08:00:00.000Z', last_error: null } }])
+  row.last_success_at = '2026-12-29T08:00:00.000+00:00'
+  assert.equal((await key()).connection?.testedAt, at)
+  await recordUse(identity, await key(), undefined, at + 59000)
+  assert.equal(writes.length, 0, 'a second success within a minute changes nothing')
+  await recordUse(identity, await key(), undefined, at + 61000)
+  await recordUse(identity, await key(), { code: 'PROMPT_TOO_LONG', message: 'Not about the key' }, at + 62000)
+  await recordUse(identity, await key(), { code: 'PROVIDER_CREDITS', message: 'No credit' }, at + 63000)
+  assert.deepEqual(writes.splice(0).map(write => write.body), [{ last_success_at: '2026-12-29T08:01:01.000Z', last_error: null }, { last_error: { code: 'PROVIDER_CREDITS', message: 'No credit', at: '2026-12-29T08:01:03.000Z' } }])
+  row.last_error = { code: 'PROVIDER_CREDITS', message: 'No credit', at: '2026-12-29T08:01:03.000Z' }
+  assert.equal((await key()).connection?.testedAt, undefined)
+  await recordUse(identity, await key(), { code: 'PROVIDER_UNAVAILABLE', message: 'Outage' }, at + 64000)
+  assert.equal(writes.length, 0, 'an outage does not hide the reason that is still open')
+  row.updated_at = '2026-12-29T09:00:00.000000+00:00'; row.last_error = null
+  assert.equal((await key()).connection?.testedAt, undefined, 'a success before the last change does not count for the new model')
+
+  refusal = { status: 400, body: { code: '22023', message: 'This provider already has 10 saved keys' } }
+  await assert.rejects(saveProvider(identity, claudeKey('claude-b', identity.id)), { code: 'KEY_LIMIT', status: 409 })
+  refusal = { status: 500, body: { code: 'P0002', message: 'Saved key not found' } }
+  await assert.rejects(activateProviderKey(identity, 'gone'), { code: 'KEY_NOT_FOUND', status: 404 })
+  refusal = { status: 500, body: { code: 'XX000', message: 'private database detail' } }
+  await assert.rejects(activateProviderKey(identity, 'claude-a'), { code: 'CONNECTION_STORAGE_UNAVAILABLE' })
 })
 
 test('hosted provider storage enforces owner RLS and atomic active-provider selection with invoker rights', async () => {

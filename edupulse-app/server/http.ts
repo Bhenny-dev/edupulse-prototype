@@ -17,7 +17,7 @@ import { invokeModel, providerHealth } from './providers.js'
 import { MAX_DOCUMENTS, countLibraryDocuments, deleteDocument, ingest, listDocuments, userDb } from './database.js'
 import { runChat, runCoursewareStep, serverDeps } from './graph.js'
 import { openLocalSyllabus, patchWorkspace, readWorkspace, saveWorkspace, workspaceInput, workspacePatchInput, WORKSPACE_BYTES } from './workspace.js'
-import { connectionCookie, connectionInput, createConnection, discoverModels, discoverWorkspaces, workspaceListInput, publicConnection, readConnection, serverConnection, type Connection } from './connections.js'
+import { connectionCommand, connectionCookie, connectionInput, discoverModels, discoverWorkspaces, workspaceListInput, publicConnection, readConnection, serverConnection } from './connections.js'
 import { extractUpload } from './ingest/prepare.js'
 import { SANDBOX_LIMITS } from './ingest/sandbox.js'
 import { LIMITS as EXTRACTION_LIMITS, SUPPORTED as EXTRACTION_FORMATS } from './ingest/formats.mjs'
@@ -33,7 +33,9 @@ import { changeLease } from './requestLimits.js'
 import { providerOAuth, providerOAuthInput } from './domains/providerOAuth.js'
 import { agentMemory, conversationCommand, conversationRecall, executeConversation, readConversations } from './domains/conversations.js'
 import { operatorInput, operatorRequest } from './domains/operator.js'
-import { loadProviders, removeProvider, replaceProvider, resolveProvider, saveProvider, unreadableKey } from './providerStore.js'
+import { isKeyProblem, keepsKeys, keyNotFound, listProviders, loadProviders, providerState, publicKey, recordUse, removeProvider, removeProviderKey, resolveProvider, unreadableKey, updateProviderKey, type SavedProvider } from './providerStore.js'
+import { keyModels, providerCommand } from './domains/providerKeys.js'
+import { keyName } from '../src/lib/savedKeys.js'
 import { checkAppropriateUse } from '../src/lib/rag/policy.js'
 import { supportAction, supportFilters, supportIdentity, resolveSupportSubject } from './domains/support.js'
 import { isSystemAdminEmail } from '../src/lib/authRoles.js'
@@ -129,7 +131,7 @@ export async function handleRequest(request: Request): Promise<Response> {
   const requestId = randomUUID()
   let activeId: string | undefined
   let leaseIdentity: Identity | undefined
-  let usedPersonalConnection: Connection | undefined
+  let usedKey: SavedProvider | undefined
   let authenticatedIdentity: Identity | undefined
   let action = 'unknown'
   try {
@@ -166,12 +168,12 @@ export async function handleRequest(request: Request): Promise<Response> {
       if(!providerStatus||input.attachments.length||input.documentIds.length) return systemLookup(input,identity,effective,AbortSignal.any([request.signal,AbortSignal.timeout(25000)]),{force:true,allowWeb})
       // Provider status belongs to the signed-in account, including in an Admin
       // support view. Pass display-safe metadata only; never send a key to chat.
-      const records=await loadProviders(identity)
+      const records=await listProviders(identity)
       const selected=records.find(row=>row.active)?.connection||(!identity.token&&!identity.local?readConnection(request,identity):undefined)
       return systemLookup(input,identity,effective,AbortSignal.any([request.signal,AbortSignal.timeout(25000)]),{
         force:true,allowWeb,
         providerStatus:{
-          records:records.map(({connection,active})=>({provider:connection.provider,model:connection.model,...(connection.testedAt?{testedAt:connection.testedAt}:{}),active})),
+          records:records.map(({provider,connection,active,label,unreadable})=>({provider,model:connection?.model||'',...(connection?.testedAt?{testedAt:connection.testedAt}:{}),active,...(label?{label}:{}),...(unreadable?{unreadable}:{})})),
           ...(selected?{selected:{provider:selected.provider,model:selected.model,...(selected.testedAt?{testedAt:selected.testedAt}:{})}}:{}),
         },
       })
@@ -278,9 +280,16 @@ export async function handleRequest(request: Request): Promise<Response> {
     if (action === 'providers' && request.method === 'DELETE' && new URL(request.url).searchParams.get('sessionOnly') === 'true') return json({ connection: null, models: [] }, 200, connectionCookie(null))
     const savedKey = await resolveProvider(request, identity)
     // A damaged key stops only the requests that need it. The saved list stays open, because that is where it is replaced.
-    if (savedKey?.unreadable && ['health', 'chat', 'courseware', 'operator', 'practice', 'provider-test'].includes(action)) throw unreadableKey()
+    if (savedKey?.unreadable && ['health', 'chat', 'courseware', 'operator', 'practice', 'provider-test'].includes(action)) throw unreadableKey(savedKey)
     const personalConnection = savedKey?.connection
-    usedPersonalConnection = personalConnection
+    usedKey = savedKey
+    /** Remembers that the key answered. A guest's key lives in its cookie, so the note goes there. */
+    const keyWorked = async (generated = true, at = Date.now()) => {
+      if (!generated || !savedKey?.connection) return undefined
+      if (!keepsKeys(identity)) return connectionCookie({ ...savedKey.connection, testedAt: at })
+      await recordUse(identity, savedKey, undefined, at)
+      return undefined
+    }
     // Server credentials are reserved for the local workspace. Hosted users
     // must connect their own key, bound to their verified Supabase account.
     const connection = personalConnection || (identity.local ? serverConnection() : undefined)
@@ -291,27 +300,33 @@ export async function handleRequest(request: Request): Promise<Response> {
     }
     if (action === 'providers' && request.method === 'DELETE') {
       const query = new URL(request.url).searchParams
-      if (query.get('sessionOnly') !== 'true') await removeProvider(identity, query.has('provider') ? connectionInput.shape.provider.parse(query.get('provider')) : savedKey?.provider)
-      return json({ connection: null, models: [] }, 200, connectionCookie(null))
+      if (query.has('connection')) await removeProviderKey(identity, connectionCommand.options[0].shape.connectionId.parse(query.get('connection')))
+      else await removeProvider(identity, query.has('provider') ? connectionInput.shape.provider.parse(query.get('provider')) : savedKey?.provider)
+      return json(keepsKeys(identity) ? await providerState(identity) : { connection: null, models: [] }, 200, connectionCookie(null))
     }
     if (action === 'providers' && request.method === 'GET') {
+      const wanted = new URL(request.url).searchParams.get('connection')
+      if (wanted !== null) return json({ models: await keyModels(identity, wanted) })
       let models = connection?.catalog || []
       let active = connection
       let warning: string | undefined
+      const own = keepsKeys(identity) ? savedKey : undefined
       if (connection) {
         try {
           models = await discoverModels(connection.provider, connection.apiKey, undefined, undefined, connection.workspaceId, connection.cloudflareAccountId)
           const selected = models.some(model => model.id === connection.model) ? connection.model : connection.model || preferredModel(connection.provider, models) || models[0]!.id
           active = { ...connection, model: selected, catalog: models, catalogSyncedAt: Date.now(), ...(!models.some(model => model.id === connection.model) ? { testedAt: undefined } : {}) }
-          if (connection.owner === identity.id) {
-            try { await saveProvider(identity, active, false) }
+          if (own) {
+            // A change made while the provider answered is newer than this list, so it stays.
+            try { await updateProviderKey(identity, own.id, { connection: active }, { seen: own.changedAt }) }
             catch { warning = 'Models were retrieved, but the refreshed list could not be saved. The previous saved configuration remains in place.' }
           }
         } catch (error) {
           warning = error instanceof ApiError ? error.message : 'The provider could not be reached.'
         }
       }
-      return json({ connection: publicConnection(active), models, connections: (await loadProviders(identity)).map(row => ({ ...publicConnection(row.connection), active: row.active })), ...(savedKey?.unreadable ? { warning: unreadableKey().message } : warning ? { warning: `${warning} The saved connection and last-known model list are retained.` } : {}) }, 200, connection ? connectionCookie(active || connection) : undefined)
+      const state = own ? await providerState(identity) : { connection: publicConnection(active), models, connections: (await listProviders(identity)).map(publicKey) }
+      return json({ ...state, ...(savedKey?.unreadable ? { warning: unreadableKey(savedKey).message } : warning ? { warning: `${warning} The saved connection and last-known model list are retained.` } : {}) }, 200, connection && !keepsKeys(identity) ? connectionCookie(active || connection) : undefined)
     }
     if (action === 'health') {
       const health = connection ? await providerHealth(connection) : {
@@ -334,7 +349,7 @@ export async function handleRequest(request: Request): Promise<Response> {
         } catch { /* Agent history is optional; service health stays available during migration or network recovery. */ }
       }
       return json({
-        version: VERSION, ...health, connection: publicConnection(connection), database: { ...database, kind: config().database },
+        version: VERSION, ...health, connection: savedKey && keepsKeys(identity) ? publicKey(savedKey) : publicConnection(connection), database: { ...database, kind: config().database },
         pipeline: { retrieval: 'PostgreSQL full-text with deterministic keyword ranking; no on-device models', extraction: { formats: EXTRACTION_FORMATS, maxBytes: EXTRACTION_LIMITS.bytes, sandbox: `worker thread · ${SANDBOX_LIMITS.heapLimitMb} MB heap · ${SANDBOX_LIMITS.timeoutMs / 1000} s · empty environment` }, agents: AGENT_ORDER, recentAgentRun },
         identity: { mode: identity.local ? 'local-workspace' : identity.token ? 'authenticated' : 'public-guide', role: identity.role },
         limits: { maxDocuments: MAX_DOCUMENTS, maxDocumentCharacters: DOCUMENT_CHARACTERS, maxUploadBytes: EXTRACTION_LIMITS.bytes, maxAttachments: MAX_CHAT_SOURCES, generationAttempts: COURSEWARE_MAX_ATTEMPTS, requestTimeoutMs: config().timeoutMs }, checkedAt: new Date().toISOString(),
@@ -364,18 +379,21 @@ export async function handleRequest(request: Request): Promise<Response> {
       return json(await extractUpload(bytes, fileName, signal))
     }
     const body = chatBody || courseBody || operatorBody || await readJson(request, bodyLimit(action))
-    if(action==='practice')return json(await practiceRequest(effective,practiceInput.parse(body),connection,signal))
+    if(action==='practice'){
+      const input=practiceInput.parse(body),result=await practiceRequest(effective,input,connection,signal)
+      return json(result,200,await keyWorked(['generate','customize','regenerate'].includes(input.operation)))
+    }
     if (action === 'operator') {
       const stepSignal = config().hosted ? AbortSignal.any([signal, AbortSignal.timeout(70000)]) : signal
       const result = await operatorRequest(operatorBody || operatorInput.parse(body), effective, connection, stepSignal)
-      return json(result, 200, personalConnection && 'generated' in result && result.generated ? connectionCookie(await saveProvider(identity, { ...personalConnection, testedAt: Date.now() }, false)) : undefined)
+      return json(result, 200, await keyWorked('generated' in result && Boolean(result.generated)))
     }
     if (action === 'provider-test') {
       z.object({}).strict().parse(body)
       if (!connection) throw new ApiError(400, 'CONNECTION_REQUIRED', 'Save a provider connection and select a model before testing.')
       await invokeModel('This is a connection test. Reply briefly.', 'Reply with exactly OK.', signal, false, connection, 2048)
-      const verified = await saveProvider(identity, { ...connection, testedAt: Date.now() }, false)
-      return json({ tested: true, connection: publicConnection(verified), checkedAt: new Date(verified.testedAt!).toISOString() }, 200, personalConnection ? connectionCookie(verified) : undefined)
+      const testedAt = Date.now(), cookie = await keyWorked(true, testedAt)
+      return json({ tested: true, connection: publicConnection({ ...connection, testedAt }), checkedAt: new Date(testedAt).toISOString() }, 200, cookie)
     }
     if (action === 'provider-oauth') {
       const result = await providerOAuth(request, identity, providerOAuthInput.parse(body))
@@ -383,15 +401,15 @@ export async function handleRequest(request: Request): Promise<Response> {
     }
     if (action === 'provider-workspaces') {
       const input = workspaceListInput.parse(body)
-      const apiKey = input.apiKey || (await loadProviders(identity)).find(row => row.connection.provider === 'anthropic')?.connection.apiKey || (personalConnection?.provider === 'anthropic' ? personalConnection.apiKey : undefined)
+      const row = input.apiKey ? undefined : (await loadProviders(identity)).find(row => input.connectionId ? row.id === input.connectionId : row.provider === 'anthropic')
+      if (input.connectionId && !input.apiKey && !row) throw keyNotFound()
+      const saved = row?.connection || personalConnection
+      const apiKey = input.apiKey || (saved?.provider === 'anthropic' ? saved.apiKey : undefined)
       return json({ workspaces: await discoverWorkspaces(apiKey, signal) })
     }
     if (action === 'providers') {
-      const input = connectionInput.parse(body)
-      const saved = (await loadProviders(identity)).find(row => row.connection.provider === input.provider)?.connection
-      const result = await createConnection(input, identity, saved || personalConnection)
-      result.connection = await replaceProvider(identity, result.connection)
-      return json({ connection: publicConnection(result.connection), models: result.models }, 200, connectionCookie(result.connection))
+      const result = await providerCommand(identity, connectionCommand.parse(body), personalConnection)
+      return json(result.body, 200, result.cookie)
     }
     if (action === 'context') {
       const input = researchInput.parse(body)
@@ -432,7 +450,7 @@ export async function handleRequest(request: Request): Promise<Response> {
         result = identity.role === 'guest' && !personalConnection ? await runChat(input, identity, signal, serverDeps(identity, undefined)) : await runChat(input, identity, signal, undefined, connection, effective)
       }
       await recordAgentRun(identity, agentRunRow(identity, workflow, result, Date.now() - started))
-      return json(result, 200, personalConnection && ['generated', 'courseware'].includes(result.mode) ? connectionCookie(await saveProvider(identity, { ...personalConnection, testedAt: Date.now() }, false)) : undefined)
+      return json(result, 200, await keyWorked(['generated', 'courseware'].includes(result.mode)))
     } catch (error) {
       if (!(error instanceof z.ZodError)) await recordAgentRun(identity, failedRunRow(identity, workflow, Date.now() - started))
       throw error
@@ -440,13 +458,14 @@ export async function handleRequest(request: Request): Promise<Response> {
   } catch (error) {
     if (error instanceof z.ZodError) return json({ error: { code: 'INVALID_INPUT', message: 'Some input fields are missing, too long, or invalid.', requestId } }, 400)
     if (error instanceof ApiError) {
-      const invalidateTest = usedPersonalConnection && ['chat', 'courseware', 'operator', 'provider-test'].includes(action) && ['MODEL_NOT_AVAILABLE', 'MODEL_INCOMPATIBLE', 'PROVIDER_AUTH', 'PROVIDER_CREDITS', 'PROVIDER_KEY_LIMIT', 'PROVIDER_PLAN_REQUIRED', 'PROVIDER_WORKSPACE_REQUIRED', 'EMPTY_RESPONSE'].includes(error.code)
-      if (invalidateTest) {
-        // A provider failure keeps its encrypted credential, but removes the
-        // earlier verification after the next account reopen as well.
-        if (authenticatedIdentity) await saveProvider(authenticatedIdentity, { ...usedPersonalConnection!, testedAt: undefined }, false).catch(() => undefined)
-      }
-      const response = json({ error: { code: error.code, message: error.message, requestId, ...(error.retryAfterSeconds ? { retryAfterSeconds: error.retryAfterSeconds } : {}) } }, error.status, invalidateTest ? connectionCookie({ ...usedPersonalConnection!, testedAt: undefined }) : undefined)
+      const failed = usedKey?.connection && ['chat', 'courseware', 'operator', 'practice', 'provider-test'].includes(action) ? usedKey : undefined
+      const kept = failed && authenticatedIdentity && keepsKeys(authenticatedIdentity) ? failed : undefined
+      // A failing key stays in use and keeps its reason. Nothing switches to another key or model.
+      if (kept) await recordUse(authenticatedIdentity!, kept, error)
+      const message = kept && isKeyProblem(error.code) ? `${keyName(publicKey(kept))}: ${error.message}` : error.message
+      // A guest's cookie keeps the credential and loses only its verified mark.
+      const invalidateTest = failed?.connection && !kept && ['MODEL_NOT_AVAILABLE', 'MODEL_INCOMPATIBLE', 'PROVIDER_AUTH', 'PROVIDER_CREDITS', 'PROVIDER_KEY_LIMIT', 'PROVIDER_PLAN_REQUIRED', 'PROVIDER_WORKSPACE_REQUIRED', 'EMPTY_RESPONSE'].includes(error.code)
+      const response = json({ error: { code: error.code, message, requestId, ...(error.retryAfterSeconds ? { retryAfterSeconds: error.retryAfterSeconds } : {}) } }, error.status, invalidateTest ? connectionCookie({ ...failed.connection!, testedAt: undefined }) : undefined)
       if (error.retryAfterSeconds) response.headers.set('Retry-After', String(error.retryAfterSeconds))
       return response
     }

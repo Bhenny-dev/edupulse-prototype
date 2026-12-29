@@ -21,7 +21,7 @@ export default function PulseModelPicker({ open, disabled, user, onToggle, onClo
     const controller = new AbortController()
     setData(previous => ({ ...previous, loading: true, error: '' })); setFilter('')
     aiRequest('providers', 'GET', undefined, controller.signal)
-      .then(result => setData({ loading: false, error: result.warning || '', connection: result.connection, connections: result.connections || [], models: result.models || [] }))
+      .then(result => setData({ loading: false, error: result.warning || '', connection: result.connection, connections: (result.connections || []).filter(item => !item.unreadable), models: result.models || [] }))
       .catch(failure => { if (!controller.signal.aborted) setData(previous => ({ ...previous, loading: false, error: failure.message })) })
     return () => controller.abort()
   }, [open, ai.connectionRevision])
@@ -53,7 +53,7 @@ export default function PulseModelPicker({ open, disabled, user, onToggle, onClo
       <strong>AI provider and model</strong>
       {data.loading && <p className="pulse-popover-note" role="status"><Loader2 size={13} className="pulse-spin" aria-hidden="true" /> Loading your saved connections...</p>}
       {data.connections.length > 0 && <section aria-label="Saved providers"><small>Saved providers</small>
-        {data.connections.map(item => { const current = item.active; return <button aria-busy={Boolean(busy === item.provider)} key={item.provider} type="button" className="pulse-popover-item" aria-pressed={current} disabled={Boolean(busy)} onClick={() => current ? onClose() : void choose(item.provider)}>
+        {data.connections.map(item => { const current = item.active; return <button aria-busy={Boolean(busy === item.provider)} key={item.id || item.provider} type="button" className="pulse-popover-item" aria-pressed={current} disabled={Boolean(busy)} onClick={() => current ? onClose() : void choose(item.provider)}>
           <span>{providerName(item.provider)}</span><small title={item.testedAt ? 'This model passed a test request. Provider access and quota can still change.' : 'The model has not passed a generation test yet.'}>{Boolean(busy === item.provider) && <Spinner />}{busy === item.provider ? 'Switching...' : `${item.model} · ${item.testedAt ? 'Tested' : 'Not tested'}`}</small>{current && <Check size={14} aria-label="Active" />}
         </button> })}
       </section>}

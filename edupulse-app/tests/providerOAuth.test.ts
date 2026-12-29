@@ -17,13 +17,13 @@ test('provider OAuth uses fixed hosts, private PKCE, expiring owner/origin/state
   assert.equal(authorization.origin, 'https://openrouter.ai')
   assert.equal(authorization.searchParams.get('callback_url'), 'https://edupulse.test/auth/provider/openrouter')
   assert.equal(authorization.searchParams.get('code_challenge_method'), 'S256')
-  assert.match(started.cookie, /HttpOnly; SameSite=Strict; Max-Age=600; Secure/)
-  const encoded = started.cookie.split(';')[0].split('=')[1]
+  assert.match(started.cookie!, /HttpOnly; SameSite=Strict; Max-Age=600; Secure/)
+  const encoded = started.cookie!.split(';')[0].split('=')[1]
   const pending = unsealProviderState(encoded) as { state: string; verifier: string; expires: number }
   assert(!JSON.stringify(started.body).includes(pending.verifier))
   assert.equal(authorization.searchParams.get('code_challenge'), createHash('sha256').update(pending.verifier).digest('base64url'))
   const command = { operation: 'complete' as const, code: 'synthetic-authorization-code', state: pending.state }
-  const request = (cookie = started.cookie, origin = 'https://edupulse.test') => new Request(`${origin}/api/ai?action=provider-oauth`, { headers: { cookie } })
+  const request = (cookie = started.cookie!, origin = 'https://edupulse.test') => new Request(`${origin}/api/ai?action=provider-oauth`, { headers: { cookie } })
   const transport = globalThis.fetch
   let exchanges = 0
   globalThis.fetch = async (input, init) => {
@@ -55,8 +55,8 @@ test('a verified OAuth exchange keeps the protected credential when catalog disc
   const started = await providerOAuth(new Request(url), actor, { operation: 'start', provider: 'openrouter' })
   const state = new URL(started.body.authorizationUrl!).searchParams.get('state')!
   globalThis.fetch = async target => String(target).endsWith('/auth/keys') ? Response.json({ key: 'synthetic-authorized-key' }) : new Response(null, { status: 503 })
-  const result = await providerOAuth(new Request(url, { headers: { cookie: started.cookie } }), actor, { operation: 'complete', code: 'synthetic-code', state })
-  const saved = readConnection(new Request(url, { headers: { cookie: result.cookie } }), actor)!
+  const result = await providerOAuth(new Request(url, { headers: { cookie: started.cookie! } }), actor, { operation: 'complete', code: 'synthetic-code', state })
+  const saved = readConnection(new Request(url, { headers: { cookie: result.cookie! } }), actor)!
   assert.equal(saved.apiKey, 'synthetic-authorized-key')
   assert.equal(saved.model, '')
   assert.match(result.body.warning!, /Synchronize model list/)

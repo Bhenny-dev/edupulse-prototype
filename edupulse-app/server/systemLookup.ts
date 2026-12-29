@@ -37,7 +37,7 @@ const roleWork:Record<Identity['role'],string>={
   guest:'Sign in to access your assigned academic workspace.',
 }
 const roleName=(role:Identity['role'])=>role==='admin'?'System Admin':role==='associate_dean'?'Program Coordinator':role.charAt(0).toUpperCase()+role.slice(1)
-export type ProviderStatusRecord = Pick<Connection,'provider'|'model'|'testedAt'> & { active:boolean }
+export type ProviderStatusRecord = Pick<Connection,'provider'|'model'|'testedAt'> & { active:boolean; label?:string; unreadable?:boolean }
 export type ProviderStatusSnapshot = { records:ProviderStatusRecord[]; selected?:Pick<Connection,'provider'|'model'|'testedAt'> }
 const providerStatusAliases: [ProviderName,RegExp][] = [
   ['gemini',/\b(?:google\s+)?gemini\b/i],['openai',/\bopenai\b/i],['anthropic',/\b(?:anthropic|claude)\b/i],
@@ -57,22 +57,29 @@ export function providerStatusQuestion(message:string):ProviderName|null {
 export async function providerStatusAnswer(input:ChatInput,provider:ProviderName,snapshot:ProviderStatusSnapshot,signal:AbortSignal):Promise<AgentAnswer> {
   const saved=snapshot.records.find(record=>record.provider===provider)
   const selected=snapshot.selected?.provider===provider?snapshot.selected:undefined
-  const active=snapshot.selected||snapshot.records.find(record=>record.active)
+  const inUse=snapshot.records.find(record=>record.active)
+  const active=snapshot.selected||inUse
+  // An account can hold several keys of one provider, so the answer names the one in use.
+  const key=(saved?.active&&saved.label)?` with the key “${saved.label}”`:''
+  const activeKey=inUse?.label?` with the key “${inUse.label}”`:''
   const current=saved|| (selected?{...selected,active:true}:undefined)
   const label=providerLabels[provider]
   let answer:string,fact:string
   if(!current) {
     fact=`No saved ${label} connection is present for the signed-in account.`
     answer=`I don't see a saved ${label} connection for your signed-in account. Open Settings → AI & Knowledge to connect it. This status reply used System Search and did not call a generation model.`
+  } else if(saved?.unreadable) {
+    fact=`The saved ${label} key${saved.label?` “${saved.label}”`:''} of the signed-in account can no longer be read.`
+    answer=`Your saved ${label} key${saved.label?` “${saved.label}”`:''} can no longer be read, so it can't be used. Replace it or use another saved key in Settings → AI & Knowledge. This status reply used System Search and did not call a generation model.`
   } else if(!(current.active||selected)) {
-    fact=`${label} is saved for the signed-in account but is not the active provider. ${active?`${providerLabels[active.provider]} is active.`:'No provider is active.'}`
-    answer=`${label} is saved for your signed-in account, but it isn't active. ${active?`${providerLabels[active.provider]} is the active provider.`:'No provider is currently active.'} Select ${label} in Settings → AI & Knowledge to use it. This status reply used System Search and did not call a generation model.`
+    fact=`${label} is saved for the signed-in account but is not the active provider. ${active?`${providerLabels[active.provider]} is active${activeKey}.`:'No provider is active.'}`
+    answer=`${label} is saved for your signed-in account, but it isn't active. ${active?`${providerLabels[active.provider]} is the active provider${activeKey}.`:'No provider is currently active.'} Select ${label} in Settings → AI & Knowledge to use it. This status reply used System Search and did not call a generation model.`
   } else if(current.testedAt) {
-    fact=`${label} is saved and active for the signed-in account. Selected model: ${current.model}. A generation test has succeeded.`
-    answer=`Yes. ${label} is saved and active for your signed-in account. The selected model is ${current.model}, and its generation test succeeded. Provider access and quota can change, so a previous test does not guarantee every later request. This status reply used System Search and did not call ${label}.`
+    fact=`${label} is saved and active for the signed-in account${key}. Selected model: ${current.model}. A generation test has succeeded.`
+    answer=`Yes. ${label} is saved and active for your signed-in account${key}. The selected model is ${current.model}, and its generation test succeeded. Provider access and quota can change, so a previous test does not guarantee every later request. This status reply used System Search and did not call ${label}.`
   } else {
-    fact=`${label} is saved and active for the signed-in account. Selected model: ${current.model}. No successful generation test is recorded.`
-    answer=`Yes. ${label} is saved and active for your signed-in account. The selected model is ${current.model}, but a generation request has not been tested yet. In Settings → AI & Knowledge, open Advanced settings and diagnostics and use Optional generation check; it sends one short request and uses provider quota. This status reply used System Search and did not call ${label}.`
+    fact=`${label} is saved and active for the signed-in account${key}. Selected model: ${current.model}. No successful generation test is recorded.`
+    answer=`Yes. ${label} is saved and active for your signed-in account${key}. The selected model is ${current.model}, but a generation request has not been tested yet. In Settings → AI & Knowledge, open Advanced settings and diagnostics and use Optional generation check; it sends one short request and uses provider quota. This status reply used System Search and did not call ${label}.`
   }
   const result=await lookupAnswer(input,[evidence('provider-status','Current account AI connection',fact)],signal,'system')
   result.answer=`${answer} [1]`

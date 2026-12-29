@@ -22,7 +22,15 @@ const workspaceId = z.string().regex(/^wrkspc_[a-zA-Z0-9]{1,100}$/, 'Use the wor
 const cloudflareAccountId = z.string().regex(/^[a-f0-9]{32}$/i, 'Use the 32-character account ID from Cloudflare Workers AI.')
 export const connectionInput = z.object({ provider: z.enum(providerNames), apiKey: z.string().trim().min(8).max(1024).optional(), model: z.string().min(1).max(200).optional(), workspaceId: z.union([workspaceId, z.literal('')]).optional(), cloudflareAccountId: z.union([cloudflareAccountId, z.literal('')]).optional() }).strict()
 export const connectionSchema = connectionInput.extend({ model: z.string().max(200), workspaceId: workspaceId.optional(), cloudflareAccountId: cloudflareAccountId.optional(), owner: z.string(), expires: z.number(), id: z.string(), testedAt: z.number().optional(), catalog: z.array(modelPresetSchema).max(500).optional(), catalogSyncedAt: z.number().optional() })
-export const workspaceListInput = z.object({ apiKey: z.string().trim().min(8).max(1024).optional() }).strict()
+const savedId = z.string().min(1).max(100)
+const keyDetails = { label: z.string().trim().min(1).max(60), accountName: z.string().trim().max(120) }
+/** What can be asked of the saved keys. connectionInput stays as it is, because it also describes the encrypted record. */
+export const connectionCommand = z.union([
+  z.object({ operation: z.literal('use'), connectionId: savedId }).strict(),
+  z.object({ operation: z.literal('describe'), connectionId: savedId, ...keyDetails }).strict(),
+  connectionInput.extend({ connectionId: savedId.optional(), label: keyDetails.label.optional(), accountName: keyDetails.accountName.optional() }).strict(),
+])
+export const workspaceListInput = z.object({ apiKey: z.string().trim().min(8).max(1024).optional(), connectionId: savedId.optional() }).strict()
 const TTL = 7 * 24 * 60 * 60
 const cookieName = () => config().hosted ? '__Host-edupulse-ai' : 'edupulse-ai'
 
@@ -217,7 +225,9 @@ export async function discoverModels(provider: ProviderName, apiKey?: string, si
   return models
 }
 
-export async function createConnection(input: z.infer<typeof connectionInput>, identity: Identity, previous?: Connection) {
+const newKeyId = () => randomBytes(12).toString('hex')
+/** A change to a saved key keeps its id. Only a key that is being added gets a new one. */
+export async function createConnection(input: z.infer<typeof connectionInput>, identity: Identity, previous?: Connection, id = !input.apiKey && previous?.provider === input.provider ? previous.id : newKeyId()) {
   // A browser can supply its own key, never extract or borrow the server's hosted key.
   const apiKey = input.apiKey || (previous?.provider === input.provider ? previous.apiKey : undefined)
   if (input.provider !== 'anthropic' && input.workspaceId) throw new ApiError(400, 'INVALID_WORKSPACE', 'Workspace selection is available only for Claude connections.')
@@ -230,13 +240,13 @@ export async function createConnection(input: z.infer<typeof connectionInput>, i
   const preferred = preferredModel(input.provider, models)
   const model = input.model || (previous?.provider === input.provider && (models.some(m => m.id === previous.model) || !input.apiKey) ? previous.model : preferred) || models[0]!.id
   if (!models.some(m => m.id === model)) throw new ApiError(400, 'MODEL_NOT_AVAILABLE', 'Choose a model returned by the connected provider.')
-  const connection: Connection = { provider: input.provider, model, apiKey, ...(workspaceId ? { workspaceId } : {}), ...(accountId ? { cloudflareAccountId: accountId } : {}), owner: identity.id, id: randomBytes(12).toString('hex'), expires: Date.now() + TTL * 1000, catalog: models, catalogSyncedAt: Date.now(), ...(!input.apiKey && previous?.provider === input.provider && previous.model === model && models.some(m => m.id === model) && previous.workspaceId === workspaceId && previous.cloudflareAccountId === accountId && previous.testedAt ? { testedAt: previous.testedAt } : {}) }
+  const connection: Connection = { provider: input.provider, model, apiKey, ...(workspaceId ? { workspaceId } : {}), ...(accountId ? { cloudflareAccountId: accountId } : {}), owner: identity.id, id, expires: Date.now() + TTL * 1000, catalog: models, catalogSyncedAt: Date.now(), ...(!input.apiKey && previous?.provider === input.provider && previous.model === model && models.some(m => m.id === model) && previous.workspaceId === workspaceId && previous.cloudflareAccountId === accountId && previous.testedAt ? { testedAt: previous.testedAt } : {}) }
   return { connection, models }
 }
 
 /** Used only after a provider has issued a credential through a verified code exchange. */
 export function unconfiguredAuthorizedConnection(provider: ProviderName, apiKey: string, identity: Identity): Connection {
-  return { provider, apiKey, model: '', owner: identity.id, id: randomBytes(12).toString('hex'), expires: Date.now() + TTL * 1000 }
+  return { provider, apiKey, model: '', owner: identity.id, id: newKeyId(), expires: Date.now() + TTL * 1000 }
 }
 
 export const publicConnection = (connection?: Connection) => connection ? { provider: connection.provider, model: connection.model, ...(connection.workspaceId ? { workspaceId: connection.workspaceId } : {}), ...(connection.cloudflareAccountId ? { cloudflareAccountId: connection.cloudflareAccountId } : {}), expiresAt: connection.expires === Number.MAX_SAFE_INTEGER ? null : new Date(connection.expires).toISOString(), source: connection.owner === 'server' ? 'server' : 'personal', ...(connection.testedAt ? { testedAt: new Date(connection.testedAt).toISOString() } : {}), ...(connection.catalog ? { catalogCount: connection.catalog.length } : {}), ...(connection.catalogSyncedAt ? { catalogSyncedAt: new Date(connection.catalogSyncedAt).toISOString() } : {}) } : null

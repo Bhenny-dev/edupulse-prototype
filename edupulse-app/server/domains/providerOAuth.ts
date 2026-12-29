@@ -2,7 +2,8 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 import { ApiError, type Identity } from '../contracts.js'
 import { config } from '../config.js'
-import { replaceProvider } from '../providerStore.js'
+import { keepsKeys, listProviders } from '../providerStore.js'
+import { addProviderKey } from './providerKeys.js'
 import { connectionCookie, createConnection, publicConnection, sealProviderState, unsealProviderState, unconfiguredAuthorizedConnection } from '../connections.js'
 import { PROVIDER_CALLBACK_PATH } from '../../src/lib/providerOAuth.js'
 
@@ -40,6 +41,7 @@ export async function providerOAuth(request: Request, identity: Identity, input:
   let result
   try { result = await createConnection({ provider: 'openrouter', apiKey: parsed.data.key }, identity) }
   catch { result = { connection: unconfiguredAuthorizedConnection('openrouter', parsed.data.key, identity), models: [], warning: 'OpenRouter authorized and saved. Models could not be loaded. Use Synchronize model list to retry; no need to authorize again.' } }
-  const saved = await replaceProvider(identity, result.connection)
-  return { body: { connection: publicConnection(saved), models: result.models, ...('warning' in result ? { warning: result.warning } : {}) }, cookie: connectionCookie(saved) }
+  // OpenRouter issues a new key at each sign-in, so each one is a saved key of its own.
+  await addProviderKey(identity, result.connection, { method: 'sign-in' }, await listProviders(identity))
+  return { body: { connection: publicConnection(result.connection), models: result.models, ...('warning' in result ? { warning: result.warning } : {}) }, cookie: keepsKeys(identity) ? undefined : connectionCookie(result.connection) }
 }

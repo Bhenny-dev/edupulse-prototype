@@ -99,3 +99,37 @@ A run passes when all of these are true:
 - All 10 questions are there, and each has a passage from the saved teaching material.
 
 The key and the raw answers are never printed. The code is `scripts/lib/prove-generation.ts`, and `tests/prove-generation.test.ts` checks it with a stand-in for Claude, which needs no key and costs nothing.
+
+## Saved keys, 29 December 2026
+
+An account can keep up to 10 keys of each provider and has one key in use. `server/providerStore.ts` reads and writes them, and `server/domains/providerKeys.ts` runs the commands below. The table is described in [supabase.md](supabase.md#several-keys-per-provider-29-december-2026).
+
+| Request to `/api/ai?action=providers` | What it does |
+| --- | --- |
+| `GET` | Asks the provider for the models of the key in use, then lists every saved key |
+| `GET` with `&connection=<id>` | Gives the saved model list of one key, also when it is not in use |
+| `POST {operation:'use', connectionId}` | Puts that key in use |
+| `POST {operation:'describe', connectionId, label, accountName}` | Renames it |
+| `POST {provider, apiKey, label?, accountName?}` | Checks a new key, adds it and puts it in use. A key that is already saved keeps its model, name and history |
+| `POST {provider, connectionId, apiKey}` | Replaces the secret of a saved key. If the provider refuses the new one, nothing changes |
+| `POST {provider, connectionId, model}` | Changes the model of a saved key |
+| `POST {provider}` or `{provider, model}` | Sent by pages opened before this release. Uses that provider's key in use, or else the one that worked last |
+| `DELETE` with `&connection=<id>` | Disconnects one key. `&provider=<name>` disconnects every key of a provider |
+
+The provider is asked only when a new secret must be checked or the saved model list cannot answer. Switching keys therefore costs no request.
+
+Each saved key is listed with its ID, provider, model, name, account, how and when it was connected, its last four characters, its last success, its last problem and whether it can still be read. The key itself never leaves the server.
+
+- **Use.** After a chat answer, a draft, a Pulse action, a practice set or a generation check, `recordUse` notes the success or the problem on the key's own row. It writes a success at most once a minute and never rewrites the encrypted record.
+- **Verified.** A key counts as verified from its last success. That ends when its secret, model or workspace changes, when a problem with the key is noted, or when a newer model list no longer holds the model. A limit (`PROVIDER_QUOTA`) or an outage (`PROVIDER_UNAVAILABLE`) does not end it.
+- **Failure.** A failing key stays in use, and its error starts with its name: "Claude key 2: …". EduPulse never switches to another key or model by itself.
+- **Slow requests.** A request that was still running cannot overwrite a later change or bring back a disconnected key.
+- **Guests.** A guest's only key stays in its protected cookie, without a name or history. A signed-in account's key is not put in a cookie.
+
+| Error | Meaning |
+| --- | --- |
+| `KEY_NOT_FOUND` (404) | The key was disconnected. The list needs a refresh. |
+| `KEY_LIMIT` (409) | This provider already has 10 saved keys. |
+| `KEY_UNREADABLE` (409) | The saved record can no longer be decrypted. Replace the key, or use another one. |
+
+`tests/provider-store.test.ts` checks these rules with synthetic keys and a synthetic Claude service.
