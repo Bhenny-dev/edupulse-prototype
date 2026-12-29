@@ -32,12 +32,13 @@ test('opening a fullscreen retained source clears a page-relative Pulse perch',a
  await page.goto('/#/syllabus?tab=builder')
  const mascot=page.locator('[data-pulse-ui="mascot"]'),course=page.getByRole('combobox',{name:'Course',exact:true})
  const client=info.project.name==='mobile'?await page.context().newCDPSession(page):null
- // The launcher can relocate when scrolling exposes a reachable control.
- // Wait for both hit targets before sampling the coordinates for the gesture.
- await course.click({trial:true})
+ // The page scrolls smoothly, so a trial click can hit the field while it is
+ // still on its way under the top bar, where a drop is refused. Put it in the
+ // middle at once, let the launcher settle, then measure both in one step.
+ await expect(course).toBeVisible()
+ await expect.poll(()=>course.evaluate(element=>{element.scrollIntoView({block:'center',behavior:'instant'});const rect=element.getBoundingClientRect();return Math.abs(rect.top+rect.height/2-innerHeight/2)<80})).toBe(true)
  await mascot.click({trial:true})
- const from=await mascot.boundingBox(),to=await course.boundingBox()
- expect(from&&to).toBeTruthy()
+ const {from,to}=await page.evaluate(([dock,field])=>{const box=(element:Element)=>{const {x,y,width,height}=element.getBoundingClientRect();return {x,y,width,height}};return {from:box(dock!),to:box(field!)}},[await mascot.elementHandle(),await course.elementHandle()])
  if(client){
   const startX=from!.x+from!.width/2,startY=from!.y+from!.height/2,endX=to!.x+to!.width/2,endY=to!.y+to!.height/2,point=(x:number,y:number)=>[{x,y,id:1}]
   await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:point(startX,startY)})

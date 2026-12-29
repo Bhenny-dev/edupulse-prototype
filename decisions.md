@@ -834,3 +834,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No code change. One public page was attached as a source in the IT 103 course, and two items named "(AI trial draft)" stay there as unpublished drafts until the owner removes them.
 - Verification: The material has 17 sections, 11 with a source passage, and the assessment has 10 questions, all with one. Both were opened again in a new tab. "Generate drafts", 50 questions and Claude are not proven yet.
 - Affected files: `feature-documentation/CORE-FLOW-WORKSPACE.md`, `decisions.md`
+
+### DEC-20261229-013 - The Pulse drag test measures a settled page
+
+- Date: 2026-12-29
+- Status: Accepted
+- Scope: One browser test, `retained-sources.spec.ts`
+- Decision: The test that drags Pulse onto the Course field puts the field in the middle of the page at once and then measures Pulse and the field in one step.
+- Reason: The page scrolls smoothly. The test's trial click began such a scroll and could end while the field still moved under the top bar, so Pulse was dropped on the bar. The application refused that drop, as it should.
+- Egress: None.
+- Compatibility: No application code changed.
+- Verification: The full browser suite on `ca2505b6` gave 1,053 passed, 15 skipped and 2 failed. This test then failed two of three times alone; its trace shows the drop at 33 and 51 pixels from the top, on the top bar. With the change it passed 12 of 12 times on desktop and phone. The second failure, the practice session in `student-learning.spec.ts`, was a slow reload: it passed three of three times without a change.
+- Affected files: `edupulse-app/tests/browser/retained-sources.spec.ts`, `decisions.md`
