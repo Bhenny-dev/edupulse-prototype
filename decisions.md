@@ -946,11 +946,11 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261230-006 - Gemini is asked for JSON and its failures are told apart (T28.31)
 
 - Date: 2026-12-30
-- Status: Accepted; goes live with its own release after stage 3
+- Status: Accepted; live since 30 December 2026 in `8c77a439`
 - Scope: Every request to a Gemini key: chat, drafting, Pulse edits, practice and the generation check
 - Decision: `server/gemini.ts` sends the request itself, as the other providers do, and the package `@langchain/google-genai` is removed. Structured work asks for `application/json`. The answer gets 4,096 tokens more for thinking, and the three models whose levels are known think as little as they can; a model that refuses the setting is asked once more without it. A reply that Google cut off, blocked or left empty is never used and says which it was. A limit of the day (`PROVIDER_DAILY_LIMIT`) names the time it ends in the Philippines and stops a run at once, a busy minute is waited for, and a model without allowance asks for another model. The writer also tells any model how to write quotation marks and line breaks after an unreadable reply, and logs the reason of every refused attempt without its text.
 - Reason: On the live site four replies in a row were not valid JSON, so the lesson could not be saved. Gemini is the provider the owner has connected. A used-up day looked like a busy minute, so a run waited for nothing.
 - Egress: The same address, key and content as before. The system text moves to the field Google has for it.
 - Compatibility: No migration. Saved keys and models stay as they are.
-- Verification: The new tests in `gemini` failed first. They cover the request, the settings per model, the second request, hidden thinking, every finish reason, the three kinds of limit and the reset time. They replace two tests of the old package. `gemini`, `providers`, `connections`, `provider-store`, `provider-status`, `topic-generation`, `courseware`, `ai` and `prove-generation` then passed. The live check follows the release.
+- Verification: The new tests in `gemini` failed first. They cover the request, the settings per model, the second request, hidden thinking, every finish reason, the three kinds of limit and the reset time. They replace two tests of the old package. `gemini`, `providers`, `connections`, `provider-store`, `provider-status`, `topic-generation`, `courseware`, `ai` and `prove-generation` then passed. On the live site the lesson that had failed was then written, and another assessment got all of its 50 questions.
 - Affected files: `edupulse-app/server/`, `edupulse-app/src/lib/`, `edupulse-app/tests/`, `edupulse-app/package.json`, `feature-documentation/`
