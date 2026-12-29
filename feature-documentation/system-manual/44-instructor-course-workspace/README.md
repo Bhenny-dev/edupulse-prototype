@@ -118,7 +118,7 @@ EduPulse works through the topics in order. It writes a topic's teaching materia
 - **Stop generation** ends the run. Drafts already saved stay.
 - **Try again** asks only for what is still missing after an error.
 - If the AI key fails, the run stops, and the message names the key and the cause. Press **Switch key**, choose another saved key, then **Try again**. **AI settings** opens your saved keys in Settings instead.
-- A topic without a usable reference shows **Needs a reference**. Choose **Attach more sources**, or **Generate from what is available** to draft it from the outline and the context at hand. That draft is marked as having limited sources.
+- A topic without a usable reference shows **Needs a reference**. Choose **Attach more sources** (**Add a reference** when the syllabus lists none) to go to **Syllabus sources**, or **Generate from what is available** to draft it from the outline and the context at hand. That draft is marked as having limited sources.
 
 ![A run that stopped at a spend limit: the message names the key, and Switch key lists the saved keys](59-generate-drafts-switch-key.png)
 
@@ -302,7 +302,7 @@ If delivered or hidden items would move, a confirmation explains that affected c
 
 ![Syllabus sources after the weekly sequence](05-sources.png)
 
-After you upload the approved syllabus, EduPulse reads its references and says which of them can be read. Use **Search and read sources** to read and index actual accessible reference copies. For the same link or book, open its source menu and choose **Attach readable copy** to add the matching readable PDF, DOCX, HTML, TXT or Markdown copy, up to 2 MB. Check the work and edition. This retained copy is the context for that citation; it is not a different substitute source. Existing saved copies can support later generation without a repeated download. **Search or read again** is an explicit refresh, and unread references cannot substantiate generated claims.
+After you upload the approved syllabus, EduPulse reads its references and says which of them can be read. When it lists none, use [**Add a reference**](../31-retained-syllabus-sources/README.md#add-a-reference-in-the-class) in the panel. Use **Search and read sources** to read and index actual accessible reference copies. For the same link or book, open its source menu and choose **Attach readable copy** to add the matching readable PDF, DOCX, HTML, TXT or Markdown copy, up to 2 MB. Check the work and edition. This retained copy is the context for that citation; it is not a different substitute source. Existing saved copies can support later generation without a repeated download. **Search or read again** is an explicit refresh, and unread references cannot substantiate generated claims.
 
 **View** opens the retained reading, provenance and original-copy download. Retained text is private to the actual account; shared syllabi do not automatically share its private source files. Keep a usable course file separate from the cited source copy when their roles differ. [Manual 31](../31-retained-syllabus-sources/README.md) covers reading limits, versioning, citation inspection and source selection.
 

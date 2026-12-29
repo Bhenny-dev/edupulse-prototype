@@ -10,7 +10,7 @@ import {executeSources,retainedSourceEvidence,sourceManifest} from '../server/so
 import {readSnapshot} from '../server/sources/store.js'
 import {closeLocalDb,listDocuments} from '../server/database.js'
 import {keywordSearch} from '../server/rag/keyword.js'
-import {addSyllabusReference,removeSyllabusReference,collectSyllabusReferences} from '../src/lib/rag/syllabusReferences.js'
+import {addClassReference,addedReferenceTokens,addSyllabusReference,referenceToken,removeSyllabusReference,collectSyllabusReferences} from '../src/lib/rag/syllabusReferences.js'
 import {syllabusBlocks} from '../src/utils/syllabusFiles.js'
 import {syllabusPatch} from '../src/agents/editorTools.js'
 import type {Identity} from '../server/contracts.js'
@@ -73,4 +73,24 @@ test('citation associations retain legacy entries, deduplicate reimports and car
  assert(syllabusPatch.safeParse({books:again.books,onlineReferences:again.onlineReferences}).success)
  assert(syllabusBlocks(again).some(row=>row.text.includes('Sample Author. (2025). A Classroom Network. Sample Teaching Press. DOI: 10.1234/example')))
  const removed=removeSyllabusReference(again,first);assert.equal(removed.books.length,1);assert.equal(collectSyllabusReferences(removed).length,1)
+})
+
+test('a reference added in the class is marked in the syllabus and never sent with the mark',()=>{
+ const link=(title:string,url:string)=>({kind:'link' as const,title,url,authors:'',year:'',publisher:''}),file={kind:'book' as const,title:'handout',url:'',authors:'',year:'',publisher:''}
+ const approved={courseCode:'IT 202',courseOutline:[{week:1,resources:[{title:'Week one page',url:'https://sources.example.org/week-1'}]}],books:[{title:'Doe, J. (2020) Networks in the',authors:'Doe, J.',year:'2020',publisher:''}],onlineReferences:['https://sources.example.org/plain',{title:'Listed guide',url:'https://sources.example.org/guide'}]}
+ const own=link('Own page','https://sources.example.org/own')
+ let syllabus:any=addClassReference(addClassReference(approved,own),file)
+ syllabus=JSON.parse(JSON.stringify(syllabus))
+ assert.deepEqual([...addedReferenceTokens(syllabus)].sort(),[own,file].map(referenceToken).sort())
+ const sent=collectSyllabusReferences(syllabus)
+ assert.deepEqual(sent.map(row=>row.title),['Doe, J. (2020) Networks in the','handout','https://sources.example.org/plain','Listed guide','Own page','Week one page'],'nothing is lost and a short file title is not read as the rest of another title')
+ assert(sent.every(row=>!('added' in row)))
+ // Adding what the file already lists improves its details and does not call it an addition.
+ const again=addClassReference(addClassReference(syllabus,{...link('Listed guide, second edition','https://sources.example.org/guide'),authors:'Sample Author'}),link('Week one page','https://sources.example.org/week-1'))
+ assert.equal(addedReferenceTokens(again).size,2);assert.equal(collectSyllabusReferences(again).length,6)
+ assert.equal(collectSyllabusReferences(again).find(row=>row.url.endsWith('/guide'))!.authors,'Sample Author')
+ // Its own mark stays when the same page is added again, and removing it leaves the approved list.
+ assert.equal(addedReferenceTokens(addClassReference(syllabus,own)).size,2)
+ const removed=[own,file].reduce((value,reference)=>removeSyllabusReference(value,reference),syllabus)
+ assert.deepEqual(collectSyllabusReferences(removed),collectSyllabusReferences(approved))
 })

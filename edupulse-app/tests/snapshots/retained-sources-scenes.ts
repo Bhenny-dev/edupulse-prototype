@@ -1,12 +1,12 @@
 import {expect,type Page} from '@playwright/test'
 import {mkdir} from 'node:fs/promises'
-import {retainedSourcesUI,sourceRefs,sourceLesson,attachFormattedSource,openRetainedSources} from '../retained-sources-fixture'
+import {retainedSourcesUI,sourceRefs,sourceLesson,attachFormattedSource,formattedSourceText,openRetainedSources} from '../retained-sources-fixture'
 import {makePdf} from '../fixtures'
 const root='../feature-documentation/system-manual/31-retained-syllabus-sources'
 async function shot(page:Page,name:string){if(process.env.SNAPSHOT_SCENES&&!new RegExp(process.env.SNAPSHOT_SCENES).test('31-retained-syllabus-sources/'+name))return;await mkdir(root,{recursive:true});for(let i=0;i<20&&await page.locator('.toast').count();i++)await page.locator('.toast').first().click({timeout:1000}).catch(()=>{});await expect(page.locator('.toast')).toHaveCount(0);await page.mouse.move(2,400);await page.evaluate(async()=>{await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,5000))])});await page.screenshot({path:`${root}/${name}.png`,animations:'disabled',timeout:30000,style:'.app-topbar{position:static !important}'})}
 export async function sourceScene(page:Page,mobile=false,dark=false){
  if(dark)await page.addInitScript(()=>localStorage.setItem('edupulse-dark-mode','true'))
- const fixture=await retainedSourcesUI(page),{panel}=await openRetainedSources(page,fixture.syllabus.id);await expect(panel).toContainText('Book metadata only');await panel.locator('summary').scrollIntoViewIfNeeded()
+ const fixture=await retainedSourcesUI(page),{panel}=await openRetainedSources(page,fixture.syllabus.id);await expect(panel).toContainText('Book metadata only');await panel.locator('> summary').scrollIntoViewIfNeeded()
  const prefix=mobile?'mobile-':dark?'dark-':''
  await shot(page,`${prefix}01-syllabus-sources`)
  const release=fixture.holdRead();try{await panel.getByRole('button',{name:'Search and read sources',exact:true}).click();await expect(panel.getByRole('status')).toContainText('Reading 3 references (0 of 3)');if(!mobile&&!dark)await shot(page,'02-reading-sources')}finally{release()}
@@ -19,6 +19,16 @@ export async function sourceScene(page:Page,mobile=false,dark=false){
  await panel.getByLabel('Attach readable reference copy',{exact:true}).setInputFiles({name:'sample-book.pdf',mimeType:'application/pdf',buffer:pdf});await expect(panel).toContainText('2 retained');await panel.locator('li').filter({has:page.getByText(sourceRefs[1]!.title,{exact:true})}).getByRole('button',{name:'View',exact:true}).click();const bookReview=page.getByRole('dialog',{name:'Retained source review'});await expect(bookReview).toHaveClass(/page-modal-fullscreen/);await expect(bookReview).toContainText('2 pages');await shot(page,'08-retained-book-copy');await page.keyboard.press('Escape')
  fixture.advanceEdition();await panel.getByRole('button',{name:`Source actions for ${sourceRefs[0]!.title}`,exact:true}).click();await page.getByRole('menuitem',{name:'Search or read again',exact:true}).click();await expect(panel).toContainText('2 saved versions');await shot(page,'09-source-versions')
  await panel.getByRole('button',{name:`Source actions for ${sourceRefs[0]!.title}`,exact:true}).click();await shot(page,'10-retained-source-actions');await page.getByRole('menuitem',{name:'Remove retained version',exact:true}).click();await expect(page.getByRole('dialog',{name:'Remove retained source version'})).toBeVisible();await shot(page,'11-remove-confirmation');await page.getByRole('button',{name:'Cancel',exact:true}).click()
+}
+
+/** T28.14: a syllabus without references, then the one the instructor adds. */
+export async function addReferenceScene(page:Page,mobile=false){
+ const fixture=await retainedSourcesUI(page);fixture.setWorkspace({...fixture.getWorkspace() as any,syllabi:[{...fixture.syllabus,books:[],onlineReferences:[]}]})
+ const {panel}=await openRetainedSources(page,fixture.syllabus.id),add=panel.locator('.syllabus-add-reference');await expect(add).toContainText('This syllabus lists no references.')
+ await panel.scrollIntoViewIfNeeded();if(!mobile)await shot(page,'16-add-a-reference')
+ await add.getByLabel('Reference file',{exact:true}).setInputFiles({name:'network-study-guide.md',mimeType:'text/markdown',buffer:Buffer.from(formattedSourceText)})
+ const row=panel.locator('.syllabus-source-list > li').filter({hasText:'network-study-guide'});await expect(row).toContainText('Added by you, not in the approved syllabus file');await expect(row).toContainText('Retained')
+ await row.scrollIntoViewIfNeeded();await shot(page,`${mobile?'mobile-':''}17-added-reference`)
 }
 
 export async function formattedSourceScene(page:Page,mobile=false,dark=false){

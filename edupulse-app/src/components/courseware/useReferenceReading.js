@@ -3,6 +3,15 @@ import { useToast } from '../../context/ToastContext'
 import { aiSessionVersion, readSyllabusReferences } from '../../lib/aiClient'
 import { collectSyllabusReferences, referenceReport } from '../../lib/rag/syllabusReferences'
 
+/** Opens the class's references panel and goes to it. False while the page has not drawn it yet. */
+export function showReferences() {
+  const section = document.querySelector('.instructor-source-section'), panel = section?.querySelector('.syllabus-sources')
+  if (!section) return false
+  if (panel) panel.open = true
+  section.scrollIntoView({ block: 'start' })
+  return true
+}
+
 /** Reads a saved syllabus's references after its upload and keeps what the page shows about it.
  * Leaving the page stops the reading. The syllabus stays saved whatever happens here, and no AI request is made. */
 export default function useReferenceReading() {

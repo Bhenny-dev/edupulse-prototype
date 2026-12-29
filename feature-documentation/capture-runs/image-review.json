@@ -1593,27 +1593,27 @@
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/01-syllabus-sources.png",
-      "sha256": "5355a8213253bfc5b16f644b09b434c1917ff8eb7592cad3b7233fce5f5c636e",
+      "sha256": "b7271dba51ab08a2c5940f9d9f9b77d5a9d3c723a0666139f8aac7e5d328e68f",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T16:08:23Z",
-      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
-      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The panel shows the new row Add a reference between the toolbar and the list; the pictures of single sections also show the class page header and report line of earlier commits. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/02-reading-sources.png",
-      "sha256": "e998b55252da369c961bc202ae97af27a98891a32deba31868626cd85c3ae63c",
+      "sha256": "745cc581256d05d0afa22b703af72092724e067d790177fcdfb4872b177018af",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T16:08:23Z",
-      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
-      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The panel shows the new row Add a reference between the toolbar and the list; the pictures of single sections also show the class page header and report line of earlier commits. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/03-retained-and-unread.png",
-      "sha256": "49ea41f7004c775d41ea8771bb2ccf07f641a5f02a4683cf286778654d57c4a7",
+      "sha256": "f01eb7c1c850ce791770fe49e1b54c825d029fd5d0f596dcdae7d6349e654859",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T16:08:23Z",
-      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
-      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The panel shows the new row Add a reference between the toolbar and the list; the pictures of single sections also show the class page header and report line of earlier commits. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/04-passage-citations.png",
@@ -1637,11 +1637,11 @@
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/07-book-source-actions.png",
-      "sha256": "5716ec1ea52cb6bb9d9e30a4120701787718de101d1657669035b079483c169f",
+      "sha256": "e313f970417fc4d3157a6da08a64c55403ef32ecef92393d8687885740171b5c",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T16:08:23Z",
-      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
-      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The panel shows the new row Add a reference between the toolbar and the list; the pictures of single sections also show the class page header and report line of earlier commits. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/08-retained-book-copy.png",
@@ -1653,19 +1653,19 @@
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/09-source-versions.png",
-      "sha256": "3851aa6e85ca77abbb01e5687c7763d45bc8c03fc8e81b9866205b29c88141d3",
+      "sha256": "0158f048a435d2ac472bd795f225cb7cc8de29e9b1e39ff8ffee0ac938d5f262",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T16:08:23Z",
-      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
-      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The panel shows the new row Add a reference between the toolbar and the list; the pictures of single sections also show the class page header and report line of earlier commits. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/10-retained-source-actions.png",
-      "sha256": "d7c76afc36edab36a1d22da085c3c36a5fc1303149543bca8d5d725043a7bd16",
+      "sha256": "e6badbd689f1353357cccf0ecc7eee81eb53162b7c07a805cf69ffb042509260",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T16:08:23Z",
-      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
-      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The panel shows the new row Add a reference between the toolbar and the list; the pictures of single sections also show the class page header and report line of earlier commits. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/11-remove-confirmation.png",
@@ -1677,27 +1677,27 @@
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/dark-01-syllabus-sources.png",
-      "sha256": "d3ce770978fc81a9af4b025211d8315fc72fde9a2595d8252dc9966c5fa3d790",
+      "sha256": "f0bdbc44293810a066a79e93aca28dfe3757ae6bb078e9ac3a4872e5cc9ac82c",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T16:08:23Z",
-      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
-      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The panel shows the new row Add a reference between the toolbar and the list; the pictures of single sections also show the class page header and report line of earlier commits. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/dark-03-retained-and-unread.png",
-      "sha256": "d02f80d871594abcb65048d16e032038f455957c458cd46c7698ede566681355",
+      "sha256": "a2069e1ea858f65843865e6a766bffe6f62e9418ceff62630fa8f5a3f35b3149",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T16:08:23Z",
-      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
-      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The panel shows the new row Add a reference between the toolbar and the list; the pictures of single sections also show the class page header and report line of earlier commits. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/mobile-01-syllabus-sources.png",
-      "sha256": "be8256b62d9862cf6e45116ed5027fcfcf8fc4e453e3ab835cf27936fd5f4a63",
+      "sha256": "4c7333131fec1416d21e9bf026355822ea2a04f85d8cc8e4da7e8db2f607aae2",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T16:08:23Z",
-      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
-      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The panel shows the new row Add a reference between the toolbar and the list; the pictures of single sections also show the class page header and report line of earlier commits. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/mobile-03-retained-and-unread.png",
@@ -1953,11 +1953,11 @@
     },
     {
       "path": "feature-documentation/system-manual/35-reference-intake/07-legacy-catalog.png",
-      "sha256": "dfe52b87179bd750d9d2677b017189fb73a3b5a86937c82e06652b28f0b18dcd",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:47:34.520Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "c4059db92389bf622eea4768e624aee40d9bd1ade645f2170b94ef1ab69163a0",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The panel shows the new row Add a reference between the toolbar and the list; the pictures of single sections also show the class page header and report line of earlier commits. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/02-lesson-context.png",
@@ -6379,27 +6379,27 @@
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/mobile-section-reference-links.png",
-      "sha256": "8037d98c318942a97ec0067509442ca2c6d978b353860455cd11e3b4c1698b3d",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-16T03:55:56.755Z",
-      "captureRun": "2026-12-16T03-53-23-942Z-39ae946b",
-      "method": "Opened with view_image and checked visible text, controls, layout, role boundaries, sample provenance, and consistency with the guide."
+      "sha256": "033d61058decc7f7c6dc4916d94bfa8b2bd44c9089ed2d50f393be2555796708",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The panel shows the new row Add a reference between the toolbar and the list; the pictures of single sections also show the class page header and report line of earlier commits. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/mobile-section-reference-prepared.png",
-      "sha256": "856eb02eca3f593e958b4db55eec037b705d1904d3cefa1df3da22e53147be8c",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-16T03:55:56.755Z",
-      "captureRun": "2026-12-16T03-53-23-942Z-39ae946b",
-      "method": "Opened with view_image and checked visible text, controls, layout, role boundaries, sample provenance, and consistency with the guide."
+      "sha256": "0af5dd4e2e321ed44bad48e29787b8bab3b37f8cb1c42dee30f7d78610b91858",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The panel shows the new row Add a reference between the toolbar and the list; the pictures of single sections also show the class page header and report line of earlier commits. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/mobile-source-in-pulse.png",
-      "sha256": "caf5bc2c095875dd61d9e6e0cb539e7082f80930f1a100cf203b1df599c37202",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-16T03:55:56.755Z",
-      "captureRun": "2026-12-16T03-53-23-942Z-39ae946b",
-      "method": "Opened with view_image and checked visible text, controls, layout, role boundaries, sample provenance, and consistency with the guide."
+      "sha256": "f5199e0492c002bf183a336e232af9f9c35d95ead9836e65272078f19ec55eff",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The chat now shows the title of the conversation instead of Unsaved chat, from an earlier commit; the text is the same. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/mobile-source-popover-update-action.png",
@@ -6427,27 +6427,27 @@
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/section-reference-links.png",
-      "sha256": "15b22bd9a2addff7b88655b6e3438898307a86788474eb53d72ad00d20c06d31",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-16T03:55:56.755Z",
-      "captureRun": "2026-12-16T03-53-23-942Z-39ae946b",
-      "method": "Opened with view_image and checked visible text, controls, layout, role boundaries, sample provenance, and consistency with the guide."
+      "sha256": "29bf43a1e6934cc126bd93c1dc4f49f9c19d2a328aeb34b797201b35e073c06b",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The panel shows the new row Add a reference between the toolbar and the list; the pictures of single sections also show the class page header and report line of earlier commits. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/section-reference-prepared.png",
-      "sha256": "e45a257c71573e52225fe870dffb377825c38c8498a79ed0dbd428594698ee28",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-16T03:55:56.755Z",
-      "captureRun": "2026-12-16T03-53-23-942Z-39ae946b",
-      "method": "Opened with view_image and checked visible text, controls, layout, role boundaries, sample provenance, and consistency with the guide."
+      "sha256": "6a293e9d35f810c90c7bf67f209602c3b605722fe17f0b84de89e71ff28dde4a",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The panel shows the new row Add a reference between the toolbar and the list; the pictures of single sections also show the class page header and report line of earlier commits. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/source-in-pulse.png",
-      "sha256": "a7f8e6a0b4512558d1df66bfbcf24b7b85e185d0966f08841b0eb1bc170dfc29",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-16T03:55:56.755Z",
-      "captureRun": "2026-12-16T03-53-23-942Z-39ae946b",
-      "method": "Opened with view_image and checked visible text, controls, layout, role boundaries, sample provenance, and consistency with the guide."
+      "sha256": "d4e2991a6e79621f0b594febd008e2d41f471b59edeb4eab095762145fd8c3cb",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "Viewed on a contact sheet beside the committed picture. The chat now shows the title of the conversation instead of Unsaved chat, from an earlier commit; the text is the same. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/source-popover-update-action.png",
@@ -7912,6 +7912,30 @@
       "reviewedAt": "2026-12-29T16:08:23Z",
       "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
       "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/31-retained-syllabus-sources/16-add-a-reference.png",
+      "sha256": "16e2bdd2f0fbc60c2653fad4d1b9aa91a16f242a02cf4253a5f84f09eec742db",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "New picture, viewed on a contact sheet. It shows the add form or the added sample entry with its mark, with fictional data only. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/31-retained-syllabus-sources/17-added-reference.png",
+      "sha256": "a7896bfcb47792cdd5fe5ebd3228c088cd8fb473384323a72f2e357bb4d4108e",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "New picture, viewed on a contact sheet. It shows the add form or the added sample entry with its mark, with fictional data only. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/31-retained-syllabus-sources/mobile-17-added-reference.png",
+      "sha256": "d03e3978afa2ea240a7b259c901dc250f80a1b5c90bfd67b3725f62ca83c5a32",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:28:47Z",
+      "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
+      "method": "New picture, viewed on a contact sheet. It shows the add form or the added sample entry with its mark, with fictional data only. This is not a human approval."
     }
   ]
 }

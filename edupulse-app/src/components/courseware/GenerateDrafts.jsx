@@ -6,6 +6,7 @@ import { ASSESSMENT_FORMATS } from '../../data/assessmentFormats'
 import { AI_PROVIDER_RECOVERY_ERRORS } from '../../lib/aiProviderRecovery'
 import { keyName } from '../../lib/savedKeys'
 import { dollars, estimateCost, modelName } from '../../utils/generationCost'
+import { collectSyllabusReferences } from '../../lib/rag/syllabusReferences'
 import { isOutlineExam } from '../../utils/outlineSections'
 import { DEFAULT_QUESTIONS, MAX_QUESTIONS, MIN_QUESTIONS, draftTasks } from '../../utils/topicGeneration'
 import { SwitchKey } from '../ai/SavedKeyMenu'
@@ -46,7 +47,7 @@ export default function GenerateDrafts({ syllabus, finished, startWeek, onClose,
   const target = Math.min(MAX_QUESTIONS, Math.max(MIN_QUESTIONS, Number(total) || DEFAULT_QUESTIONS))
   const requests = pending.reduce((sum, task) => sum + (task.material ? Math.max(1, task.topic.contents.length) : 0) + (task.assessment ? Math.ceil(target / 10) : 0), 0)
   const model = health?.model, cost = model && estimateCost(model, requests)
-  const references = (syllabus.books?.length || 0) + (syllabus.onlineReferences?.length || 0)
+  const references = useMemo(() => { try { return collectSyllabusReferences(syllabus).length } catch { return 80 } }, [syllabus])
   const start = async (chosen, limited = false) => {
     if (controller.current || !chosen.length) return
     const active = new AbortController(), first = !run
@@ -130,7 +131,7 @@ export default function GenerateDrafts({ syllabus, finished, startWeek, onClose,
           <label>Assessment type<select className="form-input" aria-label="Assessment type" value={format} onChange={event => setFormat(event.target.value)}><option value="">As the syllabus states for each topic</option>{ASSESSMENT_FORMATS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
         </>}
         <label>Instructions (optional)<textarea className="form-input" maxLength={3500} value={instruction} placeholder="For example: use examples from local businesses." onChange={event => setInstruction(event.target.value)} /></label>
-        <p className="text-sm text-muted">The syllabus lists {plural(references, 'reference')}. Those that cannot be read are skipped, and a topic without a usable one is reported so you can decide. <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenSources}>Check references</button></p>
+        <p className="text-sm text-muted">The syllabus lists {plural(references, 'reference')}. Those that cannot be read are skipped, and a topic without a usable one is reported so you can decide. <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenSources}>{references ? 'Check references' : 'Add a reference'}</button></p>
       </>}
       <ul className="generate-drafts-topics" aria-label="Topics to draft">{tasks.map(task => {
         const result = run?.results[task.key], needs = wanted(task).map(type => NAMES[type]).join(' and ')

@@ -21,7 +21,9 @@ export function collectSyllabusReferences(syllabus:Record<string,any>,week?:numb
   if(!ref.title)return
   const key=referenceToken(ref);if(seen.has(key))return;seen.add(key);refs.push(ref)
  }
- const books=repairReferenceEntries([...syllabus.books||[],...syllabus.references?.books||[]].map(book=>typeof book==='string'?{title:book}:book))
+ const listed=[...syllabus.books||[],...syllabus.references?.books||[]].map(book=>typeof book==='string'?{title:book}:book)
+ // A title typed or read by the instructor is complete; only lines cut from a file need repair.
+ const books=[...repairReferenceEntries(listed.filter(book=>!book?.added)),...listed.filter(book=>book?.added)]
  const links=[...syllabus.onlineReferences||[],...syllabus.references?.onlineReferences||[]].map(link=>typeof link==='string'?{title:link,url:link}:{...link})
  const attached=new Set<any>()
  for(const link of links){
@@ -62,5 +64,15 @@ export function removeSyllabusReference(syllabus:Record<string,any>,reference:Sy
 }
 export function addSyllabusReference(syllabus:Record<string,any>,reference:SyllabusReference){
  const updated=removeSyllabusReference(syllabus,reference),{kind,...entry}=reference,field=kind==='book'?'books':'onlineReferences'
- return {...updated,[field]:[...updated[field].filter((value:any)=>value.title||value.url),entry]}
+ return {...updated,[field]:[...updated[field].filter((value:any)=>typeof value==='string'?value.trim():value?.title||value?.url),entry]}
+}
+/** The references that were added in the class. The approved syllabus file does not list them. */
+export function addedReferenceTokens(syllabus:Record<string,any>):Set<string>{
+ const added=(rows:any)=>(Array.isArray(rows)?rows:[]).filter(value=>value?.added)
+ return new Set([...added(syllabus.books).flatMap(book=>collectSyllabusReferences({books:[book]})),...added(syllabus.onlineReferences).flatMap(link=>collectSyllabusReferences({onlineReferences:[link]}))].map(referenceToken))
+}
+/** Adds a reference in the class and marks it, unless the approved file already lists the same one. */
+export function addClassReference(syllabus:Record<string,any>,reference:SyllabusReference){
+ const key=referenceToken(reference),listed=!addedReferenceTokens(syllabus).has(key)&&collectSyllabusReferences(syllabus).some(row=>referenceToken(row)===key)
+ return addSyllabusReference(syllabus,listed?reference:{...reference,added:true} as SyllabusReference)
 }

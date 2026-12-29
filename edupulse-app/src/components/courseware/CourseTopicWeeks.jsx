@@ -18,6 +18,7 @@ import { uploadTeachingFile } from '../../utils/teachingFiles'
 import DocumentViewer from './DocumentViewer'
 import AssessmentEditor from './AssessmentEditor'
 import SyllabusSources from './SyllabusSources'
+import { showReferences } from './useReferenceReading'
 import DeliverySettings from './DeliverySettings'
 import TopicContentForm from './TopicContentForm'
 import TeachingWeekEditor from './TeachingWeekEditor'
@@ -109,11 +110,13 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     try { await task(); void academic.load(true); return true } catch (failure) { setError(failure.message); return false } finally { lock.current = false; setBusy(false) }
   }
   const clearEditor = () => { const query = new URLSearchParams(params); ['add', 'topic', 'after', 'overall', 'generate'].forEach(key => query.delete(key)); setParams(query) }
+  const toSources = useRef(false)
+  // The references stand at the end of the plan, so the page goes there once the plan is drawn.
+  useEffect(() => { if (toSources.current && showReferences()) toSources.current = false })
   const openSources = () => {
     const query = new URLSearchParams(params)
     for (const key of ['add', 'topic', 'after', 'overall', 'generate']) query.delete(key)
-    query.set('plan', '1'); setParams(query)
-    requestAnimationFrame(() => document.querySelector('.instructor-source-section')?.scrollIntoView({ block: 'start' }))
+    query.set('plan', '1'); toSources.current = true; setParams(query)
   }
   const add = (row, topic, type, afterId, overall = false, generate = false) => {
     const query = new URLSearchParams(params); query.set('week', String(row.week)); query.set('topic', topic.id); query.set('add', type)

@@ -17,7 +17,7 @@ In a selected assigned course, open **Manage teaching plan** and choose **Syllab
 
 These captures use fictional course/source transports and a real courseware-generation adapter with controlled model output. They show one overall book entry, a readable section guide and an unavailable second section reading. The obsolete week-level resource projection is excluded. Reading and generation do not restore a link removed from the current sections, alter saved syllabus data or invent contents for the unread source. The existing 80-distinct-reference limit still applies across the complete collected list.
 
-**Who:** instructor or System Admin. **Where:** open an assigned course, choose **Manage teaching plan**, then **Syllabus sources**. This panel appears when Section 7 or weekly resources contain references. Books and links are presented together, including older nested syllabus records. The screenshots below use the current assigned-course route.
+**Who:** instructor or System Admin. **Where:** open an assigned course, choose **Manage teaching plan**, then **Syllabus sources**. The panel also shows when the syllabus lists no reference, so you can [add one](#add-a-reference-in-the-class). Books and links are presented together, including older nested syllabus records. The screenshots below use the current assigned-course route.
 
 1. Open **Syllabus sources** at the end of the weekly sequence; it starts expanded in the current topic view. A link starts as **Link listed · Not read yet**; a book without readable text starts as **Book metadata only**. These entries are planning references, not factual evidence.
 
@@ -55,6 +55,25 @@ These captures use fictional course/source transports and a real courseware-gene
 
 ![Explicit confirmation before removing a retained version](11-remove-confirmation.png)
 
+## Add a reference in the class
+
+Drafts need a source with readable text. When the syllabus lists none, or none of them can be read, add your own:
+
+1. In **Syllabus sources**, open **Add a reference**. It is already open when the syllabus lists no reference.
+2. Paste a **Source link** and choose **Add link**, or choose **Upload reference file** (PDF, DOCX, HTML, TXT or Markdown, up to 2 MB).
+3. EduPulse reads it, keeps the text and indexes it for search. The next draft can use and cite it.
+
+![The panel of a syllabus without references](16-add-a-reference.png)
+
+The new entry says **Added by you, not in the approved syllabus file**. The approved file itself does not change. To take the entry out again, open its three-dot menu and choose **Remove added reference**; the saved copy of its text stays in your account.
+
+![A reference that was added in the class](17-added-reference.png)
+![The added reference on a phone](mobile-17-added-reference.png)
+
+For a reference that the syllabus does list, use **Find other pages**, **Attach source link** or **Attach readable copy** in its menu instead. A page chosen with **Use this page** is also indexed.
+
+## Keep and read the copies
+
 The source list retains its expanded state when returning from a document. Copies are private to the signed-in account, including during admin account support views; shared syllabi do not share private book files automatically. Up to 200 versions are retained per account. Only the first 150,000 extracted characters per copy are searchable, with truncation disclosed; original bytes remain downloadable. A source failure leaves manual authoring available and cannot become factual evidence. AI courseware generation requires usable readable source context; listed metadata alone does not satisfy that requirement. Generation does not check or publish a draft.
 
 The same controls stack on phones and use the existing dark surfaces.
@@ -85,7 +104,7 @@ Scroll within the reading area to continue through the table and list. The title
 
 These captures use controlled account, source and provider transports with original sample teaching text. The book attachment uses actual generated PDF bytes and extraction. They prove interaction and presentation, not a real institution's book contents or paid inference quality. Native tests separately exercise real PDF extraction, private persistence, generation citations and HTTP delivery. A live RFC download proves public fetching and cache reuse; a rolled-back hosted SQL canary proves ownership, immutable copies and denied access. See [release validation](../../versions/2026-11-09-retained-syllabus-sources/validation/results.md).
 
-New references can be added directly in **Syllabus Builder → References** using a link or readable file, with automatic metadata extraction and retryable private indexing. See [Manual 35](../35-reference-intake/README.md). Removing a retained version also removes its associated indexed search passages; removing only the syllabus reference keeps the private copy for reuse.
+New references can also be added in **Syllabus Builder → References** using a link or readable file, with automatic metadata extraction and retryable private indexing. See [Manual 35](../35-reference-intake/README.md). Removing a retained version also removes its associated indexed search passages; removing only the syllabus reference keeps the private copy for reuse.
 
 Previously saved catalog/search HTML is now identified as metadata-only and excluded from teaching evidence and indexing. Its original remains inspectable. See the [older retained listing example](../35-reference-intake/README.md#older-retained-listings). Readable files attached separately remain eligible.
 

@@ -10,7 +10,7 @@ import { LoadingStatus } from '../ui/LoadingFeedback'
 import CourseBlockSections from './CourseBlockSections'
 import CourseTopicWeeks from './CourseTopicWeeks'
 import ReferenceReadingNotice from './ReferenceReadingNotice'
-import useReferenceReading from './useReferenceReading'
+import useReferenceReading, { showReferences } from './useReferenceReading'
 import useAcademicTerm from '../academic/useAcademicTerm'
 import {recordsForLoadTerm} from '../../utils/loadTerms'
 import {loadRows} from '../academic/deanRecordModel'
@@ -72,11 +72,7 @@ export default function InstructorCourses({ onClose }) {
   }
   const openReferences = () => { toReferences.current = true; go('drafting') }
   // The references stand below the weeks, so the page goes to them once Drafting is drawn.
-  useEffect(() => {
-    if (section !== 'drafting' || !toReferences.current) return
-    toReferences.current = false
-    document.querySelector('.instructor-source-section')?.scrollIntoView({ block: 'start' })
-  }, [section])
+  useEffect(() => { if (section === 'drafting' && toReferences.current && showReferences()) toReferences.current = false })
   if (rawView === 'syllabus' || ['mine', 'repository', 'builder', 'register'].includes(tab)) {
     const query = new URLSearchParams(params)
     for (const key of ['view', 'course', 'picker', 'week']) query.delete(key)

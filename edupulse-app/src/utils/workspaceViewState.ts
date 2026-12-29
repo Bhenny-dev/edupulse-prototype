@@ -87,7 +87,7 @@ function valid(key:unknown,value:unknown):value is ViewValue {
   if(/^course:.+:type$/.test(key))return value===null||value==='assessment'
   if(/^course:.+:mode$/.test(key)||/^publication:.+:mode$/.test(key))return value===null||value==='document'||value==='presentation'
   if(/^slide:.+$/.test(key))return Number.isInteger(value)&&Number(value)>=0&&Number(value)<=1000
-  if(/^syllabus-sources-open:.+$/.test(key))return typeof value==='boolean'
+  if(/^syllabus-(?:sources-open|source-add):.+$/.test(key))return typeof value==='boolean'
   if(/^syllabus-source-(?:reader|menu|link):.+$/.test(key))return value===null||id(value)
   if(/^draft-passage:.+$/.test(key))return typeof value==='boolean'
   // Saved AI keys: the open form, panel or menu, by provider or key id. What is typed in it never comes here.
