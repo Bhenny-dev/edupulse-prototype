@@ -6,6 +6,12 @@
 .syllabus-sources-body{padding:0 18px 18px}
 .syllabus-sources-toolbar{display:flex;align-items:start;gap:16px;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
 .syllabus-sources-toolbar p{flex:1;min-width:220px}
+.reference-reading{overflow-wrap:anywhere}
+.reference-reading summary{cursor:pointer;font-size:.875rem;color:var(--gray-600)}
+.reference-reading>.card-body{display:grid;gap:8px;justify-items:start}
+.reference-report{display:grid;gap:10px;margin:8px 0 0}
+.reference-report dt{font-weight:600;font-size:.875rem}
+.reference-report dd{margin:4px 0 0;font-size:.875rem}
 .syllabus-source-list{list-style:none;padding:0;margin:0 0 16px;display:grid}
 .syllabus-source-list>li{display:flex;gap:16px;justify-content:space-between;align-items:start;padding:16px 0;border-bottom:1px solid var(--gray-200)}
 .syllabus-source-description{display:flex;flex-direction:column;gap:5px;min-width:0;overflow-wrap:anywhere}

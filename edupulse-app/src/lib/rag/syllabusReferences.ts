@@ -38,6 +38,18 @@ export function collectSyllabusReferences(syllabus:Record<string,any>,week?:numb
  if(refs.length>80)throw new Error('This source view supports up to 80 distinct references. Split the syllabus source list before scanning; no references were silently omitted.')
  return refs
 }
+export type ReferenceRow = { reference:{title:string}; status:string; snapshot?:unknown; metadataOnly?:boolean }
+export const readingLabel=({done,total}:{done:number;total:number})=>`Reading ${total} ${total===1?'reference':'references'} (${done} of ${total})`
+/** What came of reading a syllabus's references: which have readable text, which are only a listing of a book, and which could not be opened. */
+export function referenceReport(rows:ReferenceRow[]) {
+ const titles=(test:(row:ReferenceRow)=>boolean)=>rows.filter(test).map(row=>row.reference.title)
+ const hasText=(row:ReferenceRow)=>Boolean(row.snapshot&&!row.metadataOnly),listed=(row:ReferenceRow)=>!hasText(row)&&Boolean(row.metadataOnly||row.status==='attachment-needed')
+ const readable=titles(hasText),listings=titles(listed),unopened=titles(row=>!hasText(row)&&!listed(row))
+ const text=[`${readable.length} of ${rows.length} ${rows.length===1?'reference':'references'} can be read.`,
+  listings.length&&`${listings.length} ${listings.length===1?'is a book listing':'are book listings'} without text.`,
+  unopened.length&&`${unopened.length} could not be opened.`].filter(Boolean).join(' ')
+ return {readable,listings,unopened,text}
+}
 export function bibliographicLabel(ref:Partial<SyllabusReference>) {
  return [ref.authors,ref.year?`(${ref.year})`:null,ref.title,ref.publisher,ref.doi?`DOI: ${ref.doi}`:null,ref.isbn?`ISBN: ${ref.isbn}`:null].filter(Boolean).join('. ')
 }

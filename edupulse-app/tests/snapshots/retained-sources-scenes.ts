@@ -9,7 +9,7 @@ export async function sourceScene(page:Page,mobile=false,dark=false){
  const fixture=await retainedSourcesUI(page),{panel}=await openRetainedSources(page,fixture.syllabus.id);await expect(panel).toContainText('Book metadata only');await panel.locator('summary').scrollIntoViewIfNeeded()
  const prefix=mobile?'mobile-':dark?'dark-':''
  await shot(page,`${prefix}01-syllabus-sources`)
- const release=fixture.holdRead();try{await panel.getByRole('button',{name:'Search and read sources',exact:true}).click();await expect(panel.getByRole('status')).toContainText('Searching, retaining and indexing sources');if(!mobile&&!dark)await shot(page,'02-reading-sources')}finally{release()}
+ const release=fixture.holdRead();try{await panel.getByRole('button',{name:'Search and read sources',exact:true}).click();await expect(panel.getByRole('status')).toContainText('Reading 3 references (0 of 3)');if(!mobile&&!dark)await shot(page,'02-reading-sources')}finally{release()}
  await expect(panel).toContainText('1 retained');await expect(panel).toContainText('Source search or reading unavailable');if(mobile)await panel.locator('li').nth(2).scrollIntoViewIfNeeded();await shot(page,`${prefix}03-retained-and-unread`)
  if(mobile||dark)return
  const guide=panel.locator('li').filter({has:page.getByText(sourceRefs[0]!.title,{exact:true})})

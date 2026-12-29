@@ -1,5 +1,5 @@
 import { test, expect } from '../snapshots/fixtures'
-import { approvedCourseUI } from '../approved-course-ui'
+import { approvedCourseUI, uploadApprovedCourse } from '../approved-course-ui'
 for (const status of ['active', 'approved_uploaded']) test(`course shows its ${status} outline without draft or upload controls`, async ({ page }) => {
   const fixture = await approvedCourseUI(page, status)
   await page.reload()
@@ -23,4 +23,26 @@ for (const status of ['active', 'approved_uploaded']) test(`course shows its ${s
   await expect(page.getByRole('button', { name: 'Upload approved syllabus', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: /^Week 1/ })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Continue editing draft', exact: true })).toHaveCount(0)
+})
+
+test('after a class upload the page says which references can be read', async ({ page }) => {
+  const { notice, release } = await uploadApprovedCourse(page)
+  await expect(page.getByText('Approved syllabus saved. The extracted outline is ready for this class.', { exact: true })).toBeVisible()
+  await expect(notice.getByText('Reading 3 references (1 of 3)')).toBeVisible()
+  release()
+  await expect(notice.getByRole('status')).toHaveText('1 of 3 references can be read. 1 is a book listing without text. 1 could not be opened.')
+  await notice.getByText('Show the references', { exact: true }).click()
+  await expect(notice.getByText('Variables in practice', { exact: true })).toBeVisible()
+  await notice.getByRole('button', { name: 'Open references', exact: true }).click()
+  await expect(page).toHaveURL(/tab=drafting/)
+  await expect(page.locator('.syllabus-sources')).toHaveAttribute('open', '')
+  await expect(page.locator('.syllabus-sources')).toBeInViewport()
+})
+
+test('leaving the class stops the reading and keeps the saved syllabus', async ({ page }) => {
+  const { fixture, notice } = await uploadApprovedCourse(page)
+  await expect(notice.getByText('Reading 3 references (1 of 3)')).toBeVisible()
+  await page.getByRole('button', { name: 'Close class and return to Home', exact: true }).click()
+  await expect(page.locator('.toast').filter({ hasText: 'Reading stopped. Open references to continue.' })).toBeVisible()
+  expect((fixture.getWorkspace().syllabi as any[]).map(item => item.courseCode)).toContain('IT 201')
 })

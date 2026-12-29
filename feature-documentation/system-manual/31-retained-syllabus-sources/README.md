@@ -23,11 +23,11 @@ These captures use fictional course/source transports and a real courseware-gene
 
    ![Sample book, accessible guide and inaccessible link](01-syllabus-sources.png)
 
-2. Choose **Search and read sources**, or generate a week to prepare its references automatically. Pending reads show **Searching, retaining and indexing sources...**. Reading and reviewing do not require a connected AI model. Existing copies are reused without another network download.
+2. Choose **Search and read sources**, or generate a week to prepare its references automatically. An upload of an approved syllabus reads them too ([Manual 30](../30-approved-syllabus-intake/README.md#which-references-can-be-read)). While it works, the panel shows the count, such as **Reading 3 references (0 of 3)**. Reading and reviewing do not require a connected AI model. Existing copies are reused without another network download.
 
    ![Pending source read](02-reading-sources.png)
 
-3. Check each result. The sample guide is retained; the protected example reports **Source search or reading unavailable**. A failure does not become a successful citation or discard a previously saved copy. Catalog listings and sign-in pages are not retained as book text.
+3. Check each result. The line under the button counts what can be read, what is a book listing without text and what could not be opened; **Show the references** lists the names. The sample guide is retained; the protected example reports **Source search or reading unavailable**. A failure does not become a successful citation or discard a previously saved copy. Catalog listings and sign-in pages are not retained as book text.
 
    ![Retained guide and explicitly unread references](03-retained-and-unread.png)
 

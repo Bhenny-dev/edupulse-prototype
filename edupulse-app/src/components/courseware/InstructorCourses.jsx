@@ -1,5 +1,5 @@
 import {SYLLABUS_STATUS_META} from '../../data/syllabusStatus'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import PageModal from '../ui/PageModal'
 import { useAuth } from '../../context/AuthContext'
@@ -9,6 +9,8 @@ import { instructorCourses, instructorRecords, syllabusForCourse, approvedSyllab
 import { LoadingStatus } from '../ui/LoadingFeedback'
 import CourseBlockSections from './CourseBlockSections'
 import CourseTopicWeeks from './CourseTopicWeeks'
+import ReferenceReadingNotice from './ReferenceReadingNotice'
+import useReferenceReading from './useReferenceReading'
 import useAcademicTerm from '../academic/useAcademicTerm'
 import {recordsForLoadTerm} from '../../utils/loadTerms'
 import {loadRows} from '../academic/deanRecordModel'
@@ -32,6 +34,7 @@ export default function InstructorCourses({ onClose }) {
   const { user } = useAuth(), workspace = useWorkspace(), records = useAcademicRecords()
   const [params, setParams] = useSearchParams()
   const [error, setError] = useState(''), [notice, setNotice] = useState('')
+  const { reading, readReferences } = useReferenceReading(), toReferences = useRef(false)
   const {term,writable}=useAcademicTerm()
   const termData = useMemo(() => recordsForLoadTerm(records.data,term), [records.data,term])
   const courses = useMemo(() => instructorCourses(termData, user.id, workspace.syllabi), [termData, user.id, workspace.syllabi])
@@ -65,7 +68,15 @@ export default function InstructorCourses({ onClose }) {
     await records.load(true)
     go('stream')
     setNotice('Approved syllabus saved. The extracted outline is ready for this class.')
+    void readReferences(teaching)
   }
+  const openReferences = () => { toReferences.current = true; go('drafting') }
+  // The references stand below the weeks, so the page goes to them once Drafting is drawn.
+  useEffect(() => {
+    if (section !== 'drafting' || !toReferences.current) return
+    toReferences.current = false
+    document.querySelector('.instructor-source-section')?.scrollIntoView({ block: 'start' })
+  }, [section])
   if (rawView === 'syllabus' || ['mine', 'repository', 'builder', 'register'].includes(tab)) {
     const query = new URLSearchParams(params)
     for (const key of ['view', 'course', 'picker', 'week']) query.delete(key)
@@ -114,6 +125,7 @@ export default function InstructorCourses({ onClose }) {
       <div className="class-empty-actions"><button type="button" className="btn btn-primary" onClick={onClose}>Back to Home</button></div>
     </section> : <>
       {records.error && <p role="alert">{records.error}</p>}{error && <p role="alert">{error}</p>}{notice && <p role="status" className="mb-16">{notice}</p>}
+      {reading?.id === syllabus?.id && section !== 'drafting' && <ReferenceReadingNotice reading={reading} onOpen={openReferences} />}
       {!writable&&<p className="text-sm text-muted mb-16">This semester is view-only.</p>}
       {syllabus?.handedOverFrom?.instructorName&&<p className="text-sm text-muted mb-16">Continued from {syllabus.handedOverFrom.instructorName} for {selected.blocks.join(', ')}.</p>}
       <ClassWorkspaceNavigation tone={classTone(selected.code, selected.block)} title={`${selected.code} ${selected.title}`} description={syllabus?.courseDescription || facts}

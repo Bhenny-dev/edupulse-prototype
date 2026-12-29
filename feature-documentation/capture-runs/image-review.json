@@ -1593,27 +1593,27 @@
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/01-syllabus-sources.png",
-      "sha256": "efca37b67743283aea31740d7463bfcd94712441558862197092377241d917c0",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T12:53:25.852Z",
-      "captureRun": "2026-12-24T12-51-40-780Z-39bde32f",
-      "method": "Opened with view_image and checked visible source states, controls, full-page reader layout, responsive presentation and retained-content provenance. This is an agent review, not human approval."
+      "sha256": "5355a8213253bfc5b16f644b09b434c1917ff8eb7592cad3b7233fce5f5c636e",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:08:23Z",
+      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
+      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/02-reading-sources.png",
-      "sha256": "c02c83a57bc385c98a7cca4fad7d3bc0a774deffb7321437ab72d171073b946a",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T12:53:25.852Z",
-      "captureRun": "2026-12-24T12-51-40-780Z-39bde32f",
-      "method": "Opened with view_image and checked visible source states, controls, full-page reader layout, responsive presentation and retained-content provenance. This is an agent review, not human approval."
+      "sha256": "e998b55252da369c961bc202ae97af27a98891a32deba31868626cd85c3ae63c",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:08:23Z",
+      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
+      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/03-retained-and-unread.png",
-      "sha256": "26ad37b1f3678f4d8b2ec5670b2c64140fd5e94cedb9d227f68ead7a67f74821",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T12:53:25.852Z",
-      "captureRun": "2026-12-24T12-51-40-780Z-39bde32f",
-      "method": "Opened with view_image and checked visible source states, controls, full-page reader layout, responsive presentation and retained-content provenance. This is an agent review, not human approval."
+      "sha256": "49ea41f7004c775d41ea8771bb2ccf07f641a5f02a4683cf286778654d57c4a7",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:08:23Z",
+      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
+      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/04-passage-citations.png",
@@ -1637,11 +1637,11 @@
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/07-book-source-actions.png",
-      "sha256": "273c34abbf3d8afc2eeb088c8f08a25f4664dcd6063162f7eed36be33af63aa5",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T12:53:25.852Z",
-      "captureRun": "2026-12-24T12-51-40-780Z-39bde32f",
-      "method": "Opened with view_image and checked visible source states, controls, full-page reader layout, responsive presentation and retained-content provenance. This is an agent review, not human approval."
+      "sha256": "5716ec1ea52cb6bb9d9e30a4120701787718de101d1657669035b079483c169f",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:08:23Z",
+      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
+      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/08-retained-book-copy.png",
@@ -1653,59 +1653,59 @@
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/09-source-versions.png",
-      "sha256": "f60bb92765f32c332f05fceec7fff767f6582a14085f2f40ffd6c7ff8d489ad4",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T12:53:25.852Z",
-      "captureRun": "2026-12-24T12-51-40-780Z-39bde32f",
-      "method": "Opened with view_image and checked visible source states, controls, full-page reader layout, responsive presentation and retained-content provenance. This is an agent review, not human approval."
+      "sha256": "3851aa6e85ca77abbb01e5687c7763d45bc8c03fc8e81b9866205b29c88141d3",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:08:23Z",
+      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
+      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/10-retained-source-actions.png",
-      "sha256": "4c7eabff7056ad7a51f38ab2d614561048baec81425fd2f9a8dbd54983b3bfb5",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T12:53:25.852Z",
-      "captureRun": "2026-12-24T12-51-40-780Z-39bde32f",
-      "method": "Opened with view_image and checked visible source states, controls, full-page reader layout, responsive presentation and retained-content provenance. This is an agent review, not human approval."
+      "sha256": "d7c76afc36edab36a1d22da085c3c36a5fc1303149543bca8d5d725043a7bd16",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:08:23Z",
+      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
+      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/11-remove-confirmation.png",
-      "sha256": "d5272d3fa7ce9a2ba95c7d46cb4c9c90da9d1a3927c0b4d2b7d8d44af8453a34",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T12:53:25.852Z",
-      "captureRun": "2026-12-24T12-51-40-780Z-39bde32f",
-      "method": "Opened with view_image and checked visible source states, controls, full-page reader layout, responsive presentation and retained-content provenance. This is an agent review, not human approval."
+      "sha256": "bdc79621a2c8f7e3e890d993f0db76e0b7ef980c4e1a20840a33022c5184e9bc",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:08:23Z",
+      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
+      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/dark-01-syllabus-sources.png",
-      "sha256": "a3bc6251ffc429e803dbf6690e98978090bef8f0c5274e3aa3835da9b37cfeb9",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T12:53:25.852Z",
-      "captureRun": "2026-12-24T12-51-40-780Z-39bde32f",
-      "method": "Opened with view_image and checked visible source states, controls, full-page reader layout, responsive presentation and retained-content provenance. This is an agent review, not human approval."
+      "sha256": "d3ce770978fc81a9af4b025211d8315fc72fde9a2595d8252dc9966c5fa3d790",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:08:23Z",
+      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
+      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/dark-03-retained-and-unread.png",
-      "sha256": "6229c2d4849ad0739ab48571676fe21aafcd9284143b94137ead932448e79560",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T12:53:25.852Z",
-      "captureRun": "2026-12-24T12-51-40-780Z-39bde32f",
-      "method": "Opened with view_image and checked visible source states, controls, full-page reader layout, responsive presentation and retained-content provenance. This is an agent review, not human approval."
+      "sha256": "d02f80d871594abcb65048d16e032038f455957c458cd46c7698ede566681355",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:08:23Z",
+      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
+      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/mobile-01-syllabus-sources.png",
-      "sha256": "96bd4e9f9bc5fb17553c23fe51fb805c243292a608e95cfd54318819bbe9454d",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T12:53:25.852Z",
-      "captureRun": "2026-12-24T12-51-40-780Z-39bde32f",
-      "method": "Opened with view_image and checked visible source states, controls, full-page reader layout, responsive presentation and retained-content provenance. This is an agent review, not human approval."
+      "sha256": "be8256b62d9862cf6e45116ed5027fcfcf8fc4e453e3ab835cf27936fd5f4a63",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:08:23Z",
+      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
+      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/31-retained-syllabus-sources/mobile-03-retained-and-unread.png",
-      "sha256": "8741420bf41bf585e2c502f637d64725efd4c5a9f5c70ba15a3dc07671c544cc",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T12:53:25.852Z",
-      "captureRun": "2026-12-24T12-51-40-780Z-39bde32f",
-      "method": "Opened with view_image and checked visible source states, controls, full-page reader layout, responsive presentation and retained-content provenance. This is an agent review, not human approval."
+      "sha256": "a4ddad245282e0c79e180db57882b24996b991950513bf2f4a62d53849cb4e0b",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:08:23Z",
+      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
+      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/32-public-pulse-search/01-person-follow-up.png",
@@ -7888,6 +7888,30 @@
       "reviewedAt": "2026-12-29T15:47:07Z",
       "captureRun": "2026-12-29T15-45-42-710Z-0c4dbeaf",
       "method": "Agent review on a localhost contact sheet of these new pictures: checked the line about the other semester, its button, the layout and that no other content is hidden. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/30-approved-syllabus-intake/09-reading-references.png",
+      "sha256": "2239047af4e06105b09a10946474d629fa7178d4930607d9b78af2c97a13ebcd",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:08:23Z",
+      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
+      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/30-approved-syllabus-intake/10-reference-report.png",
+      "sha256": "62f1e8eeb1f1a21522a318b0cfcebf84dbec8f98f054ae49898145f880e76034",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:08:23Z",
+      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
+      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/30-approved-syllabus-intake/mobile-10-reference-report.png",
+      "sha256": "5123410a5c73c5185af9f8d7d0f24601297d38480163254c27f957433258d846",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:08:23Z",
+      "captureRun": "2026-12-29T16-06-52-065Z-5c09dbdc",
+      "method": "Opened on a contact sheet and compared with the committed picture where one existed. The differences are the reading progress, the reference report, Pulse's place, and the Generate drafts button and week header of earlier releases. This is not a human approval."
     }
   ]
 }

@@ -882,3 +882,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration and no new read, because both Homes already hold the records of every semester. The line does not show for "All terms" or when the other semester has no class.
 - Verification: The two new tests failed first, because the line was missing. Then `course-semesters`, `instructor-classroom` and `student-classroom` passed on desktop and phone (one test was skipped by its own condition). Capture run `2026-12-29T15-45-42-710Z-0c4dbeaf` passed with three new pictures.
 - Affected files: `edupulse-app/src/components/academic/OtherTermNotice.jsx`, `edupulse-app/src/components/academic/StudentHome.jsx`, `edupulse-app/src/components/academic/academic.css`, `edupulse-app/src/pages/Dashboard.jsx`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20261230-001 - The upload says which references can be read (T28.13)
+
+- Date: 2026-12-30
+- Status: Accepted; goes live with the stage 3 release
+- Scope: Syllabus upload in a class and on the Syllabus page; the Syllabus sources panel
+- Decision: One function, `readSyllabusReferences`, reads the references of a saved syllabus one after the other and reports its progress. Both uploads start it after the save, and the panel's "Search and read sources" uses the same function. Afterwards the page says how many references can be read, how many are book listings without text and how many could not be opened, with their names and "Open references".
+- Reason: An upload in a class said nothing about its references. The instructor learned that a source had no text only when drafting stopped.
+- Egress: The same reads of public pages and catalogs as "Search and read sources", now also after an upload in a class. No AI request and no AI key is needed.
+- Compatibility: No migration. The syllabus is saved first, and nothing that happens while reading undoes it. Closing the class stops the reading, and a notice says so. One page that fails does not stop the others. A sign-in, limit or connection problem stops the run, because the next page would meet it too.
+- Verification: `reference-reading` failed first, because the function did not exist; then it passed with `reference-intake` and `syllabus-sources` (13 tests). `approved-course`, `approved-syllabus`, `retained-sources` and `class-syllabus` pass on desktop and phone. The new browser test also found that "Open references" opened Drafting without going down to the references; the class page now goes there once Drafting is drawn. Capture run `2026-12-29T16-06-52-065Z-5c09dbdc` passed with 14 pictures.
+- Affected files: `edupulse-app/src/lib/aiClient.ts`, `edupulse-app/src/lib/rag/syllabusReferences.ts`, `edupulse-app/src/components/courseware/`, `edupulse-app/src/pages/Syllabus.jsx`, `edupulse-app/tests/`, `feature-documentation/`

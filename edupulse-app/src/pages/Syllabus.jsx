@@ -32,8 +32,9 @@ import { useAcademicRecords } from '../context/AcademicContext'
 import useAcademicTerm from '../components/academic/useAcademicTerm'
 import { recordsForLoadTerm } from '../utils/loadTerms'
 import { instructorCourses, approvedSyllabusForCourse, sameCourseCode } from '../utils/instructorCourses'
-import { collectSyllabusReferences } from '../lib/rag/syllabusReferences'
-import { prepareSyllabusSources, indexSyllabusReference, aiSessionVersion } from '../lib/aiClient'
+import ReferenceReadingNotice from '../components/courseware/ReferenceReadingNotice'
+import SyllabusSources from '../components/courseware/SyllabusSources'
+import useReferenceReading from '../components/courseware/useReferenceReading'
 import { meaningfulOutline,downloadApprovedFile } from '../utils/syllabusFiles'
 import UploadExistingSyllabus from '../components/syllabus/UploadExistingSyllabus'
 import SharedSyllabusRepository from '../components/syllabus/SharedSyllabusRepository'
@@ -1032,6 +1033,8 @@ export default function Syllabus({ courseContext }) {
   const editingSyllabus=syllabi.find(item=>item.id===editingId&&!item.sample&&!item.suspended&&inCourse(item))
   const openBuilder=(syllabus,importDraft=false)=>{setReaderId(null);setPreviewSyllabus(null);setTab('builder');setSearchParams({tab:'builder',...(syllabus?{edit:syllabus.id}:{}),...(importDraft?{import:'draft'}:{})})}
   const [uploadingSyllabus, setUploadingSyllabus] = useState(null)
+  const { reading, readReferences } = useReferenceReading(), [openReferences, setOpenReferences] = useState(null)
+  const referencedSyllabus = syllabi.find(item => item.id === openReferences)
 
   useEffect(() => {
     const t = searchParams.get('tab')
@@ -1092,8 +1095,8 @@ export default function Syllabus({ courseContext }) {
     void academic.load?.(true)
     pulseBus.progress('syllabus-approved-uploaded', candidate.courseCode)
     addToast(outcome === 'linked' ? `${candidate.courseCode} saved. It is now the approved syllabus of your ${candidate.courseCode} class.` : outcome === 'taken' ? `${candidate.courseCode} saved in My Syllabus. Your class already has an approved syllabus, so it keeps using that one.` : `${candidate.courseCode} saved in My Syllabus. It links to your class when the Dean loads this course to you for the selected semester.`, 'success')
-    const references = collectSyllabusReferences(candidate)
-    if (references.length) try { const sources = await prepareSyllabusSources(references); for (const source of sources) if (source.snapshot && !source.metadataOnly) await indexSyllabusReference(source.snapshot.id, candidate.courseCode); window.dispatchEvent(new CustomEvent('edupulse-sources-updated', { detail: { sources, sessionVersion: aiSessionVersion() } })) } catch { addToast('Syllabus saved. Open its sources to check any unread references.', 'info') }
+    setOpenReferences(null)
+    void readReferences(candidate)
   }
   const saveApproved = syl => {
     setSyllabi(previous => previous.map(item => item.id === syl.id ? record({ ...syl, courseOutline: keepFinishedRows(item.courseOutline, syl.courseOutline, syllabusFinishedWeeks(academic.data, user?.id, item)) }, 'approved_uploaded') : item))
@@ -1153,6 +1156,8 @@ export default function Syllabus({ courseContext }) {
             <div className="academic-actions"><button className="btn btn-secondary" onClick={() => openBuilder(null,true)}><Upload size={16} />Upload draft PDF or DOCX</button><button className="btn btn-primary" onClick={() => openBuilder(null)}><Plus size={16} />Build a syllabus</button></div>
           </div></section>
           <ApprovedSyllabusIntake pulseUploadScope={searchParams.get('upload') === 'approved' ? approvedUploadScope(user) : null} focusUpload={searchParams.get('upload') === 'approved'} onUse={saveUploadedApproved} description="Upload an approved syllabus and review its extracted outline. It is saved to My Syllabus when you confirm." actionLabel="Save syllabus" actionHint="Saved to My Syllabus. It links to the class with the same course code." />
+          <ReferenceReadingNotice reading={reading} onOpen={openReferences ? undefined : () => setOpenReferences(reading.id)} />
+          {referencedSyllabus && <SyllabusSources key={referencedSyllabus.id} syllabus={referencedSyllabus} defaultOpen />}
           {activeOnly && <div className="flex flex-wrap items-center gap-16 mb-16" role="status"><strong>Active syllabi</strong><button className="btn btn-secondary btn-sm" onClick={() => setSearchParams({ tab: 'mine' })}>Show all syllabi</button></div>}
 
           <div style={{ marginTop: '20px' }}>

@@ -147,19 +147,60 @@ export const indexSyllabusReference=(id:string,course?:string,signal?:AbortSigna
 /** Links that gave no text a moment ago. Drafting several topics in a row must not wait for the same dead page each time; an explicit read always tries again. */
 const unreadLinks=new Map<string,{until:number;source:import('../../server/sources/contracts').SourceStatus}>()
 const UNREAD_FOR=15*60_000
+type SourceRow=import('../../server/sources/contracts').SourceStatus
+const linkKey=(key:string)=>sessionVersion+':'+key
+/** Opens one reference and remembers for a while when it gave no text. */
+async function readSource(source:SourceRow,refresh:boolean,signal?:AbortSignal):Promise<SourceRow> {
+  const result=await syllabusSources({operation:'read',references:[source.reference],refresh},signal)
+  for(const row of result.sources)if(row.snapshot)unreadLinks.delete(linkKey(row.key));else unreadLinks.set(linkKey(row.key),{until:Date.now()+UNREAD_FOR,source:row})
+  return result.sources.find(row=>row.key===source.key)||source
+}
 export async function prepareSyllabusSources(references:import('./rag/syllabusReferences').SyllabusReference[],signal?:AbortSignal,refresh=false,readLinks=true,skipRecent=false) {
   if(!references.length)return []
   let sources=(await syllabusSources({operation:'list',references},signal)).sources
-  const linkKey=(key:string)=>sessionVersion+':'+key
   if(skipRecent)sources=sources.map(source=>{const recent=unreadLinks.get(linkKey(source.key));return !source.snapshot&&recent&&recent.until>Date.now()?recent.source:source})
   const pending=sources.filter(source=>refresh||!source.snapshot&&!(skipRecent&&unreadLinks.get(linkKey(source.key))?.source===source))
-  if(readLinks)for(let i=0;i<pending.length;i++){
+  if(readLinks)for(const waiting of pending){
     signal?.throwIfAborted()
-    const result=await syllabusSources({operation:'read',references:pending.slice(i,i+1).map(source=>source.reference),refresh},signal)
-    const byKey=new Map(result.sources.map(source=>[source.key,source]));sources=sources.map(source=>byKey.get(source.key)||source)
-    for(const source of result.sources)if(source.snapshot)unreadLinks.delete(linkKey(source.key));else unreadLinks.set(linkKey(source.key),{until:Date.now()+UNREAD_FOR,source})
+    const read=await readSource(waiting,refresh,signal)
+    sources=sources.map(source=>source.key===read.key?read:source)
   }
   return sources
+}
+/** The server takes a limited number of source requests a minute, so a long list waits instead of failing. */
+async function whenAllowed<T>(task:()=>Promise<T>,signal?:AbortSignal):Promise<T> {
+  for(let waits=0;;waits++)try{return await task()}
+  catch(failure){
+    if(signal?.aborted||waits>=2||(failure as ApiRequestError).status!==429)throw failure
+    await new Promise(resolve=>setTimeout(resolve,Math.min(60,(failure as ApiRequestError).retryAfterSeconds||5)*1000))
+    signal?.throwIfAborted()
+  }
+}
+/** Reads the references of a saved syllabus one after another, keeps what has readable text and indexes it for private search.
+ * A reference that cannot be opened never stops the others. No AI request is made. */
+export async function readSyllabusReferences({syllabus,references,refresh=false,signal,onProgress}:{syllabus:{courseCode?:string};references:import('./rag/syllabusReferences').SyllabusReference[];refresh?:boolean;signal?:AbortSignal;onProgress?:(progress:{done:number;total:number;sources:SourceRow[]})=>void}):Promise<SourceRow[]> {
+  if(!references.length)return []
+  const session=sessionVersion,rows=(await whenAllowed(()=>syllabusSources({operation:'list',references},signal),signal)).sources
+  for(let done=0;done<rows.length;done++){
+    onProgress?.({done,total:rows.length,sources:rows.slice(0,done)})
+    signal?.throwIfAborted()
+    if(session!==sessionVersion)throw new ApiRequestError('The account changed while the references were being read.',409,'SESSION_CHANGED')
+    let row=rows[done]!
+    if(refresh||!row.snapshot)try{row=await whenAllowed(()=>readSource(row,refresh,signal),signal)}
+    catch(failure){
+      signal?.throwIfAborted()
+      const {status,message}=failure as ApiRequestError
+      // A problem with this page alone; sign-in, limit and connection problems would meet the next page too.
+      if(!(status===504||status>=400&&status<500&&![401,403,408,429].includes(status)))throw failure
+      row={...row,status:'unavailable',message}
+    }
+    const kept=row.snapshot
+    if(kept&&!row.metadataOnly)try{await whenAllowed(()=>indexSyllabusReference(kept.id,syllabus.courseCode,signal),signal)}
+    catch(failure){signal?.throwIfAborted();row={...row,message:'Retained, but knowledge indexing failed: '+(failure as Error).message}}
+    rows[done]=row
+  }
+  onProgress?.({done:rows.length,total:rows.length,sources:rows})
+  return rows
 }
 export async function downloadRetainedSource(id:string) {
  const result=await aiRequest<{name:string;mime:string;base64:string;sha256:string}>('syllabus-sources','POST',{operation:'open',id})

@@ -77,7 +77,7 @@ test('retained Markdown is readable, exports a formatted PDF and preserves the o
 
 test('manual source reading works without a model, reports progress, retains book copies and preserves immutable refresh versions',async({page})=>{
  const fixture=await retainedSourcesUI(page,false),{panel}=await openRetainedSources(page,fixture.syllabus.id)
- const release=fixture.holdRead();try{await panel.getByRole('button',{name:'Search and read sources',exact:true}).click();await expect(panel.getByRole('status')).toContainText('Searching, retaining and indexing sources')}finally{release()}
+ const release=fixture.holdRead();try{await panel.getByRole('button',{name:'Search and read sources',exact:true}).click();await expect(panel.getByRole('status')).toContainText('Reading 3 references (0 of 3)')}finally{release()}
  await expect(panel).toContainText('1 retained');expect(fixture.generation).toHaveLength(0)
  const reads=fixture.reads.filter(title=>title===sourceRefs[0]!.title).length;await panel.getByRole('button',{name:'Search and read sources',exact:true}).click();await expect(panel.getByRole('button',{name:'Search and read sources',exact:true})).toBeEnabled();expect(fixture.reads.filter(title=>title===sourceRefs[0]!.title)).toHaveLength(reads)
  await panel.getByRole('button',{name:`Source actions for ${sourceRefs[1]!.title}`,exact:true}).click();await page.getByRole('menuitem',{name:'Attach readable copy',exact:true}).click()

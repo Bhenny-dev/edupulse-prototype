@@ -2,12 +2,13 @@ import {parseCitation} from '../../utils/referenceParsing'
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {BookOpen,Download,RefreshCw,Search,Upload,Trash2} from 'lucide-react'
 import {useWorkspaceViewState} from '../../context/WorkspaceContext'
-import {collectSyllabusReferences,referenceToken} from '../../lib/rag/syllabusReferences'
-import {prepareSyllabusSources,syllabusSources,downloadRetainedSource,indexSyllabusReference,aiSessionVersion} from '../../lib/aiClient'
+import {collectSyllabusReferences,readingLabel,referenceReport,referenceToken} from '../../lib/rag/syllabusReferences'
+import {readSyllabusReferences,syllabusSources,downloadRetainedSource,indexSyllabusReference,aiSessionVersion} from '../../lib/aiClient'
 import {LoadingStatus} from '../ui/LoadingFeedback'
 import ModalLayer from '../ui/ModalLayer'
 import CoursewareActions from './CoursewareActions'
 import RetainedSourceReview from '../ai/RetainedSourceReview'
+import { ReferenceReportNames } from './ReferenceReadingNotice'
 import './syllabus-sources.css'
 
 export default function SyllabusSources({syllabus,defaultOpen=false,readOnly=false}){
@@ -34,22 +35,26 @@ export default function SyllabusSources({syllabus,defaultOpen=false,readOnly=fal
  }
  // T9.4: other public pages for a reference whose cited link or catalog record gave no readable text.
  const [candidates,setCandidates]=useState({})
+ const [progress,setProgress]=useState(null),[reported,setReported]=useState(false)
+ const reading=useRef(null)
+ useEffect(()=>()=>reading.current?.abort(),[])
  const fileInput=useRef(null),attachTarget=useRef(null),mounted=useRef(true),lock=useRef(false)
  const load=useCallback(async()=>{if(!references.rows.length)return;try{const result=await syllabusSources({operation:'list',references:references.rows});if(mounted.current)setSources(previous=>result.sources.map(row=>!row.snapshot?previous.find(old=>old.key===row.key&&old.status==='unavailable')||row:previous.find(old=>old.snapshot?.id===row.snapshot.id&&old.message?.startsWith('Retained, but knowledge indexing failed:'))||row))}catch(failure){if(mounted.current)setError(failure.message)}},[references.rows,setSources])
  useEffect(()=>{mounted.current=true;if(sources===null)void load();const update=event=>{if(event.detail?.sessionVersion!==aiSessionVersion())return;if(event.detail?.sources){const byToken=new Map(event.detail.sources.map(row=>[referenceToken(row.reference),row]));setSources(previous=>references.rows.map(reference=>byToken.get(referenceToken(reference))||previous.find(row=>referenceToken(row.reference)===referenceToken(reference))||{reference,status:reference.url?'unread':'attachment-needed'}))}else void load()};window.addEventListener('edupulse-sources-updated',update);return()=>{mounted.current=false;window.removeEventListener('edupulse-sources-updated',update)}},[load,sources])
  const perform=async task=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await task();await load()}catch(failure){if(mounted.current)setError(failure.message)}finally{lock.current=false;if(mounted.current)setBusy(false)}}
  const read=async(reference,refresh=false)=>{
-  const result=[],version=aiSessionVersion()
-  for(const entry of reference?[reference]:references.rows){
-   const chunk=await prepareSyllabusSources([entry],undefined,refresh)
-   if(!mounted.current||version!==aiSessionVersion())return
-   for(const row of chunk){
-    if(row.snapshot&&!row.metadataOnly)try{await indexSyllabusReference(row.snapshot.id,syllabus.courseCode)}catch(failure){row.message='Retained, but knowledge indexing failed: '+failure.message}
-    result.push(row)
-   }
-   if(!mounted.current||version!==aiSessionVersion())return
-   setSources(previous=>{const map=new Map(result.map(row=>[referenceToken(row.reference),row]));return references.rows.map(ref=>map.get(referenceToken(ref))||previous.find(row=>referenceToken(row.reference)===referenceToken(ref))||{reference:ref,status:ref.url?'unread':'attachment-needed'})})
-  }
+  const controller=reading.current=new AbortController(),version=aiSessionVersion()
+  setReported(false)
+  try{
+   await readSyllabusReferences({syllabus,references:reference?[reference]:references.rows,refresh,signal:controller.signal,onProgress:({done,total,sources:read})=>{
+    if(!mounted.current||version!==aiSessionVersion())return
+    if(!reference)setProgress({done,total})
+    const map=new Map(read.map(row=>[referenceToken(row.reference),row]))
+    setSources(previous=>references.rows.map(ref=>map.get(referenceToken(ref))||previous.find(row=>referenceToken(row.reference)===referenceToken(ref))||{reference:ref,status:ref.url?'unread':'attachment-needed'}))
+   }})
+   if(!reference&&mounted.current)setReported(true)
+  }catch(failure){if(!controller.signal.aborted)throw failure}
+  finally{if(mounted.current)setProgress(null)}
  }
 
  if(!references.rows.length&&!references.error)return null
@@ -58,7 +63,7 @@ export default function SyllabusSources({syllabus,defaultOpen=false,readOnly=fal
   <summary><BookOpen size={17} aria-hidden="true" /><strong>Syllabus sources ({references.rows.length})</strong><span className="text-sm text-muted">{rows.filter(row=>row.snapshot&&!row.metadataOnly).length} retained text{rows.some(row=>row.metadataOnly)?` / ${rows.filter(row=>row.metadataOnly).length} catalog records`:''}</span></summary>
   <div className="syllabus-sources-body" aria-busy={busy}>
    <div className="syllabus-sources-toolbar"><p className="text-sm text-muted">Search every citation, retain readable linked sources, and index their text for private knowledge search. Catalog matches identify a work; they do not supply the book text or verify its edition.</p>{!readOnly&&<button className="btn btn-secondary btn-sm" disabled={busy||!!references.error} onClick={()=>void perform(()=>read(null))}><RefreshCw size={14} />Search and read sources</button>}</div>
-   {busy&&<LoadingStatus label="Searching, retaining and indexing sources..." />}{(error||references.error)&&<p role="alert">{error||references.error}</p>}
+   {busy?<LoadingStatus label={progress?readingLabel(progress):'Searching, retaining and indexing sources...'} />:reported&&<div className="reference-reading"><p role="status">{referenceReport(rows).text}</p><ReferenceReportNames report={referenceReport(rows)} /></div>}{(error||references.error)&&<p role="alert">{error||references.error}</p>}
    <input hidden ref={fileInput} type="file" accept=".pdf,.docx,.html,.htm,.txt,.md" aria-label="Attach readable reference copy" onChange={event=>{const file=event.target.files?.[0],reference=attachTarget.current;event.target.value='';if(!file||!reference)return;void perform(async()=>{if(file.size>2_000_000)throw new Error('Use a readable copy or chapter up to 2 MB.');const bytes=new Uint8Array(await file.arrayBuffer());let text='';for(const byte of bytes)text+=String.fromCharCode(byte);const result=await syllabusSources({operation:'attach',reference,name:file.name,base64:btoa(text)});const retained=result.sources[0]?.snapshot;if(retained)await indexSyllabusReference(retained.id,syllabus.courseCode)})}} />
    <ul className="syllabus-source-list">{rows.map((row,index)=>{const display=row.snapshot?.reference||row.reference,parsed=parseCitation(display.title),title=parsed.title||display.title,authors=display.authors||parsed.authors,year=display.year||parsed.year,publisher=display.publisher||parsed.publisher;return <li key={row.key||index}>
     <div className="syllabus-source-description"><strong>{title}</strong>{(authors||year||publisher)&&<span className="text-sm">{[authors,year?`(${year})`:'',publisher].filter(Boolean).join(' / ')}</span>}{row.metadataOnly&&<span className="text-sm">Possible catalog match; verify the edition.</span>}{row.metadataOnly&&<details><summary>Original syllabus citation</summary><p>{row.reference.title}</p></details>}{/^https?:\/\//i.test(row.snapshot?.url||row.reference.url)&&<a href={row.snapshot?.url||row.reference.url} target="_blank" rel="noreferrer" className="text-sm">Open source link</a>}

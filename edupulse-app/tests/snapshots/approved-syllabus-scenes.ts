@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 import { managedClassUI } from '../managed-classes-ui'
 import { approvedIntakeUI } from '../approved-syllabus-fixture'
+import { uploadApprovedCourse } from '../approved-course-ui'
 import { makeRuledSyllabusPdf, makePdf } from '../fixtures'
 
 const root = '../feature-documentation/system-manual/30-approved-syllabus-intake'
@@ -49,6 +50,19 @@ export async function intakeScene(page: Page, mobile = false, dark = false) {
   await expect(page.getByRole('heading', { name: 'Upload syllabi', exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Syllabus', exact: true })).toBeVisible()
   if (!mobile) await shot(page, '05-course-added')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+}
+
+/** T28.13: what the class says about the references of the syllabus it just saved. */
+export async function referenceReportScene(page: Page, mobile = false) {
+  const { notice, release } = await uploadApprovedCourse(page)
+  await expect(notice.getByText('Reading 3 references (1 of 3)')).toBeVisible()
+  if (!mobile) await shot(page, '09-reading-references')
+  release()
+  await expect(notice.getByRole('status')).toHaveText('1 of 3 references can be read. 1 is a book listing without text. 1 could not be opened.')
+  await notice.getByText('Show the references', { exact: true }).click()
+  await expect(notice.getByText('Loops explained', { exact: true })).toBeVisible()
+  await shot(page, `${mobile ? 'mobile-' : ''}10-reference-report`)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
 }
 
