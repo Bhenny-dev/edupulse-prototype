@@ -46,11 +46,31 @@ CREATE TABLE IF NOT EXISTS ep_workspaces (
 CREATE TABLE IF NOT EXISTS ep_provider_connections (
  owner_id text NOT NULL, provider text NOT NULL, ciphertext text,
  connection_id text, active boolean NOT NULL DEFAULT false,
- updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(owner_id,provider)
+ updated_at timestamptz NOT NULL DEFAULT now()
 );
--- Upgrade the local pre-release table once when opening the database.
-ALTER TABLE ep_provider_connections ALTER COLUMN ciphertext DROP NOT NULL;
-ALTER TABLE ep_provider_connections ADD COLUMN IF NOT EXISTS connection_id text;
+-- Same shape as migration 20261230090000: one account can keep several keys of one provider.
+-- This also upgrades earlier local tables, which held one key per provider.
+ALTER TABLE ep_provider_connections
+ ALTER COLUMN ciphertext DROP NOT NULL,
+ ADD COLUMN IF NOT EXISTS connection_id text,
+ ADD COLUMN IF NOT EXISTS id uuid NOT NULL DEFAULT gen_random_uuid(),
+ ADD COLUMN IF NOT EXISTS label text,
+ ADD COLUMN IF NOT EXISTS account_name text,
+ ADD COLUMN IF NOT EXISTS method text,
+ ADD COLUMN IF NOT EXISTS connected_at timestamptz,
+ ADD COLUMN IF NOT EXISTS last_success_at timestamptz,
+ ADD COLUMN IF NOT EXISTS last_error jsonb;
+ALTER TABLE ep_provider_connections
+ ALTER COLUMN connected_at SET DEFAULT now(),
+ DROP CONSTRAINT IF EXISTS ep_provider_connections_pkey,
+ ADD CONSTRAINT ep_provider_connections_pkey PRIMARY KEY (id),
+ DROP CONSTRAINT IF EXISTS ep_provider_connections_details_check,
+ ADD CONSTRAINT ep_provider_connections_details_check CHECK (
+  length(label) BETWEEN 1 AND 60 AND length(account_name) <= 120
+  AND method IN ('key','sign-in') AND length(last_error::text) <= 800);
+CREATE UNIQUE INDEX IF NOT EXISTS ep_provider_active ON ep_provider_connections(owner_id) WHERE active;
+CREATE UNIQUE INDEX IF NOT EXISTS ep_provider_key ON ep_provider_connections(owner_id,provider,connection_id);
+CREATE UNIQUE INDEX IF NOT EXISTS ep_provider_marker ON ep_provider_connections(owner_id,provider) WHERE ciphertext IS NULL;
 
 `
 export async function localDb() {

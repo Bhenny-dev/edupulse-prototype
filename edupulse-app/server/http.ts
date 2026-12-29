@@ -33,7 +33,7 @@ import { changeLease } from './requestLimits.js'
 import { providerOAuth, providerOAuthInput } from './domains/providerOAuth.js'
 import { agentMemory, conversationCommand, conversationRecall, executeConversation, readConversations } from './domains/conversations.js'
 import { operatorInput, operatorRequest } from './domains/operator.js'
-import { loadProviders, removeProvider, resolveProvider, saveProvider } from './providerStore.js'
+import { loadProviders, removeProvider, replaceProvider, resolveProvider, saveProvider, unreadableKey } from './providerStore.js'
 import { checkAppropriateUse } from '../src/lib/rag/policy.js'
 import { supportAction, supportFilters, supportIdentity, resolveSupportSubject } from './domains/support.js'
 import { isSystemAdminEmail } from '../src/lib/authRoles.js'
@@ -276,7 +276,10 @@ export async function handleRequest(request: Request): Promise<Response> {
       return json(input && typeof input === 'object' && 'patch' in input ? await patchWorkspace(effective, workspacePatchInput.parse(input)) : await saveWorkspace(effective, workspaceInput.parse(input)))
     }
     if (action === 'providers' && request.method === 'DELETE' && new URL(request.url).searchParams.get('sessionOnly') === 'true') return json({ connection: null, models: [] }, 200, connectionCookie(null))
-    const personalConnection = await resolveProvider(request, identity)
+    const savedKey = await resolveProvider(request, identity)
+    // A damaged key stops only the requests that need it. The saved list stays open, because that is where it is replaced.
+    if (savedKey?.unreadable && ['health', 'chat', 'courseware', 'operator', 'practice', 'provider-test'].includes(action)) throw unreadableKey()
+    const personalConnection = savedKey?.connection
     usedPersonalConnection = personalConnection
     // Server credentials are reserved for the local workspace. Hosted users
     // must connect their own key, bound to their verified Supabase account.
@@ -288,7 +291,7 @@ export async function handleRequest(request: Request): Promise<Response> {
     }
     if (action === 'providers' && request.method === 'DELETE') {
       const query = new URL(request.url).searchParams
-      if (query.get('sessionOnly') !== 'true') await removeProvider(identity, query.has('provider') ? connectionInput.shape.provider.parse(query.get('provider')) : personalConnection?.provider)
+      if (query.get('sessionOnly') !== 'true') await removeProvider(identity, query.has('provider') ? connectionInput.shape.provider.parse(query.get('provider')) : savedKey?.provider)
       return json({ connection: null, models: [] }, 200, connectionCookie(null))
     }
     if (action === 'providers' && request.method === 'GET') {
@@ -308,7 +311,7 @@ export async function handleRequest(request: Request): Promise<Response> {
           warning = error instanceof ApiError ? error.message : 'The provider could not be reached.'
         }
       }
-      return json({ connection: publicConnection(active), models, connections: (await loadProviders(identity)).map(row => ({ ...publicConnection(row.connection), active: row.active })), ...(warning ? { warning: `${warning} The saved connection and last-known model list are retained.` } : {}) }, 200, connection ? connectionCookie(active || connection) : undefined)
+      return json({ connection: publicConnection(active), models, connections: (await loadProviders(identity)).map(row => ({ ...publicConnection(row.connection), active: row.active })), ...(savedKey?.unreadable ? { warning: unreadableKey().message } : warning ? { warning: `${warning} The saved connection and last-known model list are retained.` } : {}) }, 200, connection ? connectionCookie(active || connection) : undefined)
     }
     if (action === 'health') {
       const health = connection ? await providerHealth(connection) : {
@@ -387,7 +390,7 @@ export async function handleRequest(request: Request): Promise<Response> {
       const input = connectionInput.parse(body)
       const saved = (await loadProviders(identity)).find(row => row.connection.provider === input.provider)?.connection
       const result = await createConnection(input, identity, saved || personalConnection)
-      result.connection = await saveProvider(identity, result.connection)
+      result.connection = await replaceProvider(identity, result.connection)
       return json({ connection: publicConnection(result.connection), models: result.models }, 200, connectionCookie(result.connection))
     }
     if (action === 'context') {

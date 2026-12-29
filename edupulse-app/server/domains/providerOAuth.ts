@@ -2,7 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 import { ApiError, type Identity } from '../contracts.js'
 import { config } from '../config.js'
-import { saveProvider } from '../providerStore.js'
+import { replaceProvider } from '../providerStore.js'
 import { connectionCookie, createConnection, publicConnection, sealProviderState, unsealProviderState, unconfiguredAuthorizedConnection } from '../connections.js'
 import { PROVIDER_CALLBACK_PATH } from '../../src/lib/providerOAuth.js'
 
@@ -40,6 +40,6 @@ export async function providerOAuth(request: Request, identity: Identity, input:
   let result
   try { result = await createConnection({ provider: 'openrouter', apiKey: parsed.data.key }, identity) }
   catch { result = { connection: unconfiguredAuthorizedConnection('openrouter', parsed.data.key, identity), models: [], warning: 'OpenRouter authorized and saved. Models could not be loaded. Use Synchronize model list to retry; no need to authorize again.' } }
-  const saved = await saveProvider(identity, result.connection)
+  const saved = await replaceProvider(identity, result.connection)
   return { body: { connection: publicConnection(saved), models: result.models, ...('warning' in result ? { warning: result.warning } : {}) }, cookie: connectionCookie(saved) }
 }

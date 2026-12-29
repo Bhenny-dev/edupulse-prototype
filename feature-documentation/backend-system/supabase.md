@@ -187,6 +187,24 @@ Migration `20261107073514_account_provider_connections.sql` adds `edupulse_provi
 
 Follow-up migration `20261107084843_atomic_provider_cookie_import.sql` adds invoker import/disconnect RPCs using the same per-account advisory lock as selection. Import checks for connection history inside the transaction; a request that began before a disconnect cannot overwrite its marker. Local storage uses the equivalent transaction boundary.
 
+### Several keys per provider, 29 December 2026
+
+Migration `20261230090000_multiple_provider_connections.sql` makes each row one saved key, so an account can keep up to 10 keys of one provider. One key stays in use per account.
+
+| Part | After the migration |
+| --- | --- |
+| Row | Its own `id` is the primary key, and `connection_id` names the key. New columns: `label`, `account_name`, `method` (`key` or `sign-in`), `connected_at`, `last_success_at` and `last_error`. |
+| Indexes | `edupulse_provider_key` covers owner, provider and `connection_id`. `edupulse_provider_marker` allows one disconnect marker per provider. `edupulse_provider_active` is unchanged. |
+| Record size | 40 to 500,000 characters instead of 6,000, because the record holds the provider's model list. |
+| `edupulse_save_provider` | Same name and arguments. It adds a key, or updates the one with the same `connection_id`, and puts it in use. An 11th key of a provider is refused with `22023`. |
+| `edupulse_disconnect_provider` | Same name and argument. It deletes every key of the provider and leaves one marker. |
+| `edupulse_use_provider_key` | New. Puts one saved key in use. An unknown key is refused with `P0002`. |
+| `edupulse_disconnect_provider_key` | New. Deletes one key, puts no other key in use, and leaves the marker when it was the provider's last key. |
+
+All functions run as the caller, share the account lock and refuse signed-out callers. Encryption, row-level security, table grants, the provider list, `edupulse_import_provider` and `AI_CONNECTION_SECRET` are unchanged. Keys saved before the migration stay as they were and have no connection date.
+
+Apply the migration first and deploy the application right after it. The earlier application still works in between, but each model change there saves one more key. `tests/provider-migration.test.ts` checks the limits, account isolation, disconnecting and a second run.
+
 ## 24 December 2026 Cerebras, Public AI and NVIDIA NIM provider connections
 
 Migrations `20261224100000_cerebras_provider.sql`, `20261224110000_publicai_provider.sql` and `20261224120000_nvidia_nim_provider.sql` extend the existing provider constraint for the three hosted API connections. All preserve existing active and inactive account rows, encryption, RLS and credential columns. Public AI and NVIDIA keys remain in the existing encrypted payload. `tests/provider-migration.test.ts` applies the migrations in order, reapplies the last migration and verifies that the providers save while unknown IDs remain rejected. No academic records or authorization boundaries change.

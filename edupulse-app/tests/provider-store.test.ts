@@ -1,16 +1,18 @@
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile } from 'node:fs/promises'
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { handleRequest } from '../server/http.js'
 import { closeLocalDb, localDb } from '../server/database.js'
-import { loadProviders, resolveProvider, saveProvider } from '../server/providerStore.js'
-import { connectionCookie } from '../server/connections.js'
+import { listProviders, loadProviders, removeProviderKey, resolveProvider, saveProvider } from '../server/providerStore.js'
+import { connectionCookie, sealProviderState, type Connection } from '../server/connections.js'
 
-test('connections and selected models survive sign-out, reopening and provider changes without exposing keys', async t => {
-  const names = ['VERCEL', 'LOCAL_WORKSPACE_MODE', 'AI_VECTOR_STORE', 'AI_DATA_DIR', 'AI_CONNECTION_SECRET', 'AI_PROVIDER'] as const
+const localOwner = { id: 'local-workspace', role: 'instructor' as const, local: true }
+/** A fresh local store with synthetic settings. Everything is restored after the test. */
+async function providerStore(t: TestContext) {
+  const names = ['VERCEL', 'LOCAL_WORKSPACE_MODE', 'AI_VECTOR_STORE', 'AI_DATA_DIR', 'AI_CONNECTION_SECRET', 'AI_PROVIDER', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY'] as const
   const old = Object.fromEntries(names.map(name => [name, process.env[name]])), originalFetch = globalThis.fetch
   delete process.env.VERCEL
   process.env.AI_PROVIDER = 'openai'
@@ -18,6 +20,13 @@ test('connections and selected models survive sign-out, reopening and provider c
   const path = join(await mkdtemp(join(tmpdir(), 'edupulse-provider-store-')), 'db')
   process.env.AI_DATA_DIR = path
   t.after(async () => { globalThis.fetch = originalFetch; await closeLocalDb(); for (const name of names) { if (old[name] === undefined) delete process.env[name]; else process.env[name] = old[name] } })
+  return path
+}
+const claudeKey = (id: string, owner = localOwner.id): Connection => ({ provider: 'anthropic', model: 'claude-synthetic', apiKey: `synthetic-private-key-${id}`, owner, expires: Number.MAX_SAFE_INTEGER, id })
+const sealedKey = (id: string, owner?: string) => sealProviderState({ purpose: 'account-provider-v1', connection: claudeKey(id, owner) })
+
+test('connections and selected models survive sign-out, reopening and provider changes without exposing keys', async t => {
+  await providerStore(t)
   const seen: string[] = []
   let catalogUnavailable = false
   globalThis.fetch = async (url) => {
@@ -75,6 +84,92 @@ test('connections and selected models survive sign-out, reopening and provider c
   await saveProvider(owner, stored[0].connection, true, true)
   assert.equal((await loadProviders(owner)).length, 0, 'an import that began before disconnect must recheck inside the transaction')
   assert.ok(seen.some(url => url === 'https://api.anthropic.com/v1/messages'))
+})
+
+test('one damaged saved key does not hide the others, and can be replaced or disconnected', async t => {
+  const path = await providerStore(t)
+  globalThis.fetch = async url => {
+    if (!new URL(String(url)).pathname.endsWith('/models')) throw new Error('No generation request is expected')
+    return Response.json({ data: String(url).includes('anthropic') ? [{ id: 'claude-synthetic' }, { id: 'claude-other' }] : [{ id: 'gpt-test' }] })
+  }
+  const call = async (method: string, body?: unknown, action = 'providers') => {
+    const response = await handleRequest(new Request(`http://localhost/api/ai?action=${action}`, { method, ...(body ? { body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } } : {}) }))
+    return { status: response.status, ...await response.json() }
+  }
+  const damage = async (provider: string) => (await localDb()).query('UPDATE ep_provider_connections SET ciphertext=$2 WHERE provider=$1', [provider, 'x'.repeat(80)])
+  const keys = async () => (await listProviders(localOwner)).map(row => `${row.provider}${row.active ? ' in use' : ''}${row.unreadable ? ' unreadable' : ''}`)
+  await call('POST', { provider: 'openai', apiKey: 'synthetic-private-key-openai' })
+  await call('POST', { provider: 'anthropic', apiKey: 'synthetic-private-key-claude' })
+
+  await damage('openai')
+  assert.deepEqual(await keys(), ['anthropic in use', 'openai unreadable'])
+  const listed = await call('GET')
+  assert.equal(listed.connection.provider, 'anthropic')
+  assert.deepEqual(listed.connections.map((item: { provider: string }) => item.provider), ['anthropic'])
+  assert.equal(listed.warning, undefined)
+  assert.equal((await call('POST', { provider: 'anthropic', model: 'claude-other' })).connection.model, 'claude-other')
+  assert.deepEqual(await keys(), ['anthropic in use', 'openai unreadable'], 'a model change is not another saved key')
+  await call('POST', { provider: 'openai', apiKey: 'synthetic-private-key-openai-new' })
+  assert.deepEqual(await keys(), ['anthropic', 'openai in use'], 'a new key takes the place of the damaged one')
+
+  await damage('openai')
+  const open = await call('GET')
+  assert.equal(open.status, 200)
+  assert.equal(open.connection, null)
+  assert.deepEqual(open.connections.map((item: { provider: string }) => item.provider), ['anthropic'])
+  assert.match(open.warning, /can no longer be read\. Replace it or use another saved key\.$/)
+  const refused = await call('POST', {}, 'provider-test')
+  assert.deepEqual([refused.status, refused.error.code], [409, 'KEY_UNREADABLE'])
+  assert.equal((await call('POST', { provider: 'anthropic' })).connection.model, 'claude-other', 'another saved key can be used without entering it again')
+
+  await damage('anthropic')
+  assert.equal((await call('DELETE')).status, 200)
+  assert.deepEqual(await keys(), ['openai unreadable'], 'disconnecting without a name removes the damaged key in use and nothing else')
+
+  // The server's own secret is the fault here, so no key is called damaged.
+  delete process.env.AI_CONNECTION_SECRET
+  await writeFile(`${path}.connection-secret`, 'short')
+  await assert.rejects(loadProviders(localOwner), { code: 'CONNECTION_STORAGE_UNAVAILABLE' })
+})
+
+test('a local database from before keeps its key, then holds several keys of one provider', async t => {
+  const path = await providerStore(t)
+  const earlier = new PGlite(path)
+  await earlier.exec('CREATE TABLE ep_provider_connections (owner_id text NOT NULL, provider text NOT NULL, ciphertext text, connection_id text, active boolean NOT NULL DEFAULT false, updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(owner_id,provider))')
+  await earlier.query("INSERT INTO ep_provider_connections(owner_id,provider,ciphertext,connection_id,active) VALUES($1,'anthropic',$2,'claude-a',true),($1,'openai',NULL,NULL,false)", [localOwner.id, sealedKey('claude-a')])
+  await earlier.close()
+  const keys = async () => (await loadProviders(localOwner)).map(row => `${row.id}${row.active ? ' in use' : ''}`)
+  const inUse = async (cookie = '') => (await resolveProvider(new Request('http://localhost', { headers: { cookie } }), localOwner))?.connection?.apiKey
+  assert.deepEqual(await keys(), ['claude-a in use'])
+  await saveProvider(localOwner, claudeKey('claude-b'))
+  await closeLocalDb()
+  assert.deepEqual(await keys(), ['claude-b in use', 'claude-a'], 'both keys are still there after the database opens again')
+  assert.equal(await inUse(), 'synthetic-private-key-claude-b')
+  await removeProviderKey(localOwner, 'claude-b')
+  assert.deepEqual(await keys(), ['claude-a'])
+  assert.equal(await inUse(connectionCookie({ ...claudeKey('claude-b'), expires: Date.now() + 60000 })), undefined, 'neither another key nor an old cookie takes over')
+})
+
+test('a hosted request reads only the key in use, however many keys are saved', async t => {
+  await providerStore(t)
+  Object.assign(process.env, { LOCAL_WORKSPACE_MODE: 'false', AI_VECTOR_STORE: 'supabase', SUPABASE_URL: 'https://provider-store.example.invalid', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_synthetic_only' })
+  const identity = { id: '11111111-1111-4111-8111-111111111111', role: 'instructor' as const, token: 'synthetic-token', local: false }
+  const calls: string[] = []
+  let rows: unknown[] = [{ provider: 'anthropic', ciphertext: sealedKey('claude-a', identity.id), active: true, connection_id: 'claude-a' }]
+  globalThis.fetch = async input => {
+    const url = new URL(String(input))
+    calls.push([url.pathname.split('/').pop(), url.searchParams.get('owner_id'), url.searchParams.get('active')].filter(Boolean).join(' '))
+    return Response.json(url.pathname.includes('/rpc/') ? null : rows)
+  }
+  const read = 'edupulse_provider_connections eq.11111111-1111-4111-8111-111111111111 eq.true'
+  const resolve = (cookie = '') => resolveProvider(new Request('http://localhost', { headers: { cookie } }), identity)
+  assert.equal((await resolve())?.connection?.apiKey, 'synthetic-private-key-claude-a')
+  assert.deepEqual(calls.splice(0), [read])
+  rows = []
+  assert.equal(await resolve(), undefined)
+  assert.deepEqual(calls.splice(0), [read], 'an account without a key costs one small read')
+  await resolve(connectionCookie({ ...claudeKey('cookie', identity.id), expires: Date.now() + 60000 }))
+  assert.deepEqual(calls, [read, 'edupulse_import_provider', read], 'only an old cookie is offered for import')
 })
 
 test('hosted provider storage enforces owner RLS and atomic active-provider selection with invoker rights', async () => {

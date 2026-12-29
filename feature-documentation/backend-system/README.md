@@ -132,7 +132,7 @@ Student progress and instructor monitoring include the same saved rows, with **P
 
 ## Account provider retention and loading feedback, 7 November 2026
 
-The server retains one encrypted connection per account/provider, with atomic active selection and owner RLS. Sign-out retains the account records; explicit disconnect clears its key and leaves a non-secret marker against stale-cookie restoration. Workspace requests remain independent of AI connection storage. [ADR-004](decisions/004-account-provider-retention.md), [Manual 19](../system-manual/19-loading-and-saved-connections/README.md) and the [release validation](../versions/2026-11-07-loading-and-connections/validation/results.md) record the migration and actual verification limits.
+The server keeps each saved key encrypted under its account, with one key in use and owner RLS. One damaged key does not hide the others. Sign-out retains the account records; explicit disconnect clears its key and leaves a non-secret marker against stale-cookie restoration. Workspace requests remain independent of AI connection storage. [ADR-004](decisions/004-account-provider-retention.md), [Manual 19](../system-manual/19-loading-and-saved-connections/README.md) and the [release validation](../versions/2026-11-07-loading-and-connections/validation/results.md) record the migration and actual verification limits.
 
 ## Bounded syllabus drafting, 7 November 2026
 
