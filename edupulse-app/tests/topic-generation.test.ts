@@ -170,6 +170,7 @@ test('a busy or overloaded minute waits; used-up credit, a spend limit and other
   // Waiting does not bring credit back. Some providers report used-up credit as 429, a spend limit is 402.
   assert.deepEqual(await run(failure('PROVIDER_CREDITS', 429)), ['PROVIDER_CREDITS', 1, []])
   assert.deepEqual(await run(failure('PROVIDER_CREDITS', 402)), ['PROVIDER_CREDITS', 1, []])
+  assert.deepEqual(await run(failure('PROVIDER_DAILY_LIMIT', 429)), ['PROVIDER_DAILY_LIMIT', 1, []])
   assert.deepEqual(await run(failure('SOURCE_ARCHIVE_LIMIT', 429)), ['SOURCE_ARCHIVE_LIMIT', 1, []])
 })
 

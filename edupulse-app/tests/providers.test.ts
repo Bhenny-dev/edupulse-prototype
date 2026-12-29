@@ -1,25 +1,6 @@
 import test, { type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
-import { geminiResponseError, invokeModel, modelResponseError } from '../server/providers.js'
-
-test('Gemini model access, key, quota, input and service failures use safe actionable categories', () => {
-  const cases = [
-    [{ status: 404, message: 'PRIVATE PROJECT DETAIL' }, 'MODEL_NOT_AVAILABLE'],
-    [{ status: 403, message: 'PRIVATE PROJECT DETAIL' }, 'PROVIDER_AUTH'],
-    [{ status: 400, code: 'API_KEY_INVALID', message: 'PRIVATE KEY DETAIL' }, 'PROVIDER_AUTH'],
-    [{ status: 402, message: 'PRIVATE BILLING DETAIL' }, 'PROVIDER_CREDITS'],
-    [{ status: 429, message: 'PRIVATE QUOTA DETAIL' }, 'PROVIDER_QUOTA'],
-    [{ status: 413, message: 'PRIVATE PROMPT DETAIL' }, 'PROMPT_TOO_LONG'],
-    [{ status: 400, message: 'PRIVATE MODEL DETAIL' }, 'MODEL_INCOMPATIBLE'],
-    [{ status: 503, message: 'PRIVATE SERVER DETAIL' }, 'PROVIDER_UNAVAILABLE'],
-  ] as const
-  for (const [failure, expected] of cases) {
-    const result = geminiResponseError(failure, 'gemini-3.5-flash-lite')
-    assert.equal(result?.code, expected)
-    assert(!result?.message.includes('PRIVATE'))
-  }
-  assert.equal(geminiResponseError(new Error('unexpected internal detail'), 'gemini-test'), undefined)
-})
+import { invokeModel, modelResponseError } from '../server/providers.js'
 
 test('Cloudflare inference uses the saved account endpoint and distinguishes paid models from the daily allocation limit', async t => {
   const original = globalThis.fetch
@@ -254,12 +235,3 @@ test('OpenAI reasoning models keep the answer budget and name a reasoning limit 
   assert.equal(bodies.length, 2)
 })
 
-test('Gemini thinking gets room on top of the answer budget', async t => {
-  const original = globalThis.fetch, configs: { maxOutputTokens?: number }[] = []
-  globalThis.fetch = async (_url, init) => { configs.push(JSON.parse(String(init?.body)).generationConfig); return Response.json({ candidates: [{ content: { role: 'model', parts: [{ text: 'Hello.' }] }, finishReason: 'STOP', index: 0 }] }) }
-  t.after(() => { globalThis.fetch = original })
-  const connection = { provider: 'gemini' as const, model: 'gemini-2.5-flash', apiKey: 'synthetic-only', owner: 'test', id: 'test', expires: Date.now() + 1000 }
-  assert.equal(await invokeModel('Be brief.', 'Hi', AbortSignal.timeout(1000), false, connection, 800), 'Hello.')
-  assert.equal(await invokeModel('Be brief.', 'Hi', AbortSignal.timeout(1000), false, connection), 'Hello.')
-  assert.deepEqual(configs.map(config => config.maxOutputTokens), [1824, 3024])
-})

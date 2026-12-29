@@ -100,6 +100,28 @@ A run passes when all of these are true:
 
 The key and the raw answers are never printed. The code is `scripts/lib/prove-generation.ts`, and `tests/prove-generation.test.ts` checks it with a stand-in for Claude, which needs no key and costs nothing.
 
+## Gemini requests - 30 December 2026
+
+`server/gemini.ts` sends every request to a Gemini key with `fetch` and follows no redirect. The key travels in the `x-goog-api-key` header.
+
+- Structured work (drafts, edits, practice) asks for `responseMimeType: application/json`. Without it, a lesson that quotes its source often came back as invalid JSON.
+- `maxOutputTokens` is the answer's budget plus 4,096, because Google counts the thinking in the same limit.
+- `thinkingLevel` is `low` for 3.8 Flash and `minimal` for 3.6 Flash and 3.5 Flash-Lite. Other models keep their own default. If Google refuses the setting, the request is sent once more without it.
+- Parts that Google marks as thoughts are left out.
+
+| Google's answer | Code (status) | What a run does |
+|---|---|---|
+| `MAX_TOKENS` | `INCOMPLETE_RESPONSE` (502) | Asks for less at a time |
+| `SAFETY`, `RECITATION`, `BLOCKLIST`, `PROHIBITED_CONTENT`, `SPII`, or a blocked prompt | `RESPONSE_BLOCKED` (502) | Skips this topic and goes on |
+| No text | `EMPTY_RESPONSE` (502) | Asks for less at a time |
+| 429 for the day | `PROVIDER_DAILY_LIMIT` (429) | Stops; the same button continues later or with another key |
+| 429 with `limit: 0` | `MODEL_NOT_AVAILABLE` (400) | Stops |
+| Any other 429 | `PROVIDER_QUOTA` (429) with the seconds Google names, 5 to 60 | Waits, at most twice |
+
+Google counts requests per project, and the day ends at midnight in California: 4:00 PM in the Philippines, or 3:00 PM during daylight saving time there.
+
+Every refused writing attempt leaves a `courseware_validation_failed` line in the server log with its number and reason, never the text.
+
 ## Saved keys, 29 December 2026
 
 An account can keep up to 10 keys of each provider and has one key in use. `server/providerStore.ts` reads and writes them, and `server/domains/providerKeys.ts` runs the commands below. The table is described in [supabase.md](supabase.md#several-keys-per-provider-29-december-2026).

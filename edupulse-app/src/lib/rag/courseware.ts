@@ -460,13 +460,15 @@ async function draftStepGraph(input: CourseInput, part:CoursewareStep, signal: A
           const find = findPassage(evidence), quoted = sections.filter(section => { const passage = find(section); return passage && supportsItem(section, passage.quote) }).length
           // Worked examples and practice are original, so half of the sections is enough at first and one is the least a grounded lesson may have.
           const needed = last ? input.allowLimitedSources ? 0 : 1 : attempt === 1 ? Math.ceil(sections.length / 2) : 1
+          if (quoted < needed) console.info(JSON.stringify({ event: 'courseware_validation_failed', attempt, fields: [`${quoted} of ${sections.length} quotations found, ${needed} needed`] }))
           if (quoted < needed) return { draft:null, attempts:attempt, failure:'quote', feedback:'Each section that explains the topic needs a sourceQuote copied word for word from retrievedReferences and relevant to what the section says. Replace any missing or unmatched quotations.', steps:[step('Writer','writer','check source quotations',`${quoted} of ${sections.length} sections quote a passage that could be located in the supplied evidence.`,started,'fallback')] }
         }
         const contentIssues = teachingContentIssues(draft, part)
+        if (contentIssues.length) console.info(JSON.stringify({ event: 'courseware_validation_failed', attempt, fields: ['thin or placeholder content'], outputLength: text.length }))
         if (contentIssues.length) return { draft: null, attempts: attempt, failure: '', feedback: contentIssues.join(' '), steps: [step('Writer', 'writer', `draft attempt ${attempt}`, 'Draft rejected: lesson content is too thin or contains placeholders.', started, 'fallback')] }
         return { draft, attempts: attempt, failure: '', feedback: '', steps: [step('Writer', 'writer', `draft attempt ${attempt}`, `Valid ${part.format}: ${sections.length} sections.${repairs.length ? ` Repaired: ${repairs.join('; ')}.` : ''}`, started)] }
       } catch (error) {
-        const feedback = error instanceof z.ZodError ? error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; ').slice(0, 1500) : `Return one complete JSON object for the requested ${part.type} only, following its planned format and content requirements.`
+        const feedback = error instanceof z.ZodError ? error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; ').slice(0, 1500) : `Return one complete JSON object for the requested ${part.type} only, following its planned format and content requirements. Inside a string, write a quotation mark as \\" and a new line as \\n.`
         // Schema messages only (they never quote the generated text), so the log stays free of course content.
         console.info(JSON.stringify({ event: 'courseware_validation_failed', attempt, fields: error instanceof z.ZodError ? error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`) : ['json'], outputLength: text.length, completeObject: text.trimEnd().endsWith('}') }))
         const kept = target && last && s.questions.length >= target.least ? { draft: { assessment: { title: s.title, questions: s.questions } }, feedback: '' } : { draft: null, feedback: [s.feedback, feedback].filter(Boolean).join(' ').slice(-1500) }

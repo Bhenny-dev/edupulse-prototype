@@ -86,7 +86,7 @@ export async function activateProviderKey(identity: Identity, id: string) {
 }
 
 // A limit or an outage says nothing about the key, so an earlier success still counts.
-const PASSING = new Set(['PROVIDER_QUOTA', 'PROVIDER_UNAVAILABLE'])
+const PASSING = new Set(['PROVIDER_QUOTA', 'PROVIDER_DAILY_LIMIT', 'PROVIDER_UNAVAILABLE'])
 /** A problem with the key, its account or its model. A cut-off reply says nothing about any of them. */
 export const isKeyProblem = (code: string) => /^(?:PROVIDER|MODEL)_/.test(code)
 /**

@@ -1,11 +1,11 @@
-import { ChatGoogleGenerativeAI } from '@langchain/google-genai'
-import { HumanMessage, SystemMessage } from '@langchain/core/messages'
 import { config } from './config.js'
 import { ApiError } from './contracts.js'
 import { isFreeOpenRouterModel, NOUS_API, providerError, serverConnection, type Connection } from './connections.js'
 import { CLAUDE_ALLOWANCE, openRouterOutput, openRouterReasoning, reasoningAllowance } from './reasoning.js'
 import { anthropicRequestError } from './anthropic.js'
+import { geminiRequest } from './gemini.js'
 import { openaiRequestError } from './openaiErrors.js'
+import { transportFailure } from './transport.js'
 
 // OpenAI-compatible chat endpoints. Fixed URLs: clients never choose where keys are sent.
 const OPENAI_COMPATIBLE: Record<string, string> = {
@@ -85,7 +85,7 @@ export async function invokeModel(system: string, prompt: string, signal: AbortS
     const send = async (payload: Record<string, unknown>): Promise<any> => {
       let response: Response
       try { response = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(payload), signal, redirect: 'error' }) }
-      catch (error) { throw transportFailure(error, signal, connection.provider) }
+      catch (error) { throw transportFailure(error, signal) }
       if (connection.provider === 'nvidia' && response.status === 202) {
         let accepted: { requestId?: string; request_id?: string }
         try { accepted = await response.json() as { requestId?: string; request_id?: string } } catch { accepted = {} }
@@ -95,7 +95,7 @@ export async function invokeModel(system: string, prompt: string, signal: AbortS
           await waitForNvidiaPoll(signal)
           let polled: Response
           try { polled = await fetch(`https://integrate.api.nvidia.com/v1/status/${encodeURIComponent(requestId)}`, { method: 'GET', headers: { Authorization: `Bearer ${connection.apiKey}`, Accept: 'application/json' }, signal, redirect: 'error' }) }
-          catch (error) { throw transportFailure(error, signal, connection.provider) }
+          catch (error) { throw transportFailure(error, signal) }
           if (polled.status === 202) continue
           if (!polled.ok) throw await modelResponseError(polled, connection.model, connection.provider)
           return polled.json()
@@ -123,23 +123,8 @@ export async function invokeModel(system: string, prompt: string, signal: AbortS
     if (typeof text !== 'string' || !text.trim()) throw new ApiError(502, 'EMPTY_RESPONSE', 'The model returned no text. Choose a text model or try again.')
     return text.trim()
   }
-  // Gemini 2.5 and later think by default, and the thinking counts toward maxOutputTokens.
-  const answer = testBudget || (json ? 5000 : 2000)
-  const model = connection.provider === 'gemini' && connection.apiKey
-      ? new ChatGoogleGenerativeAI({ apiKey: connection.apiKey, model: connection.model, temperature: 0.1, maxOutputTokens: answer + reasoningAllowance(answer), maxRetries: 0 })
-      : null
-  if (!model) throw new ApiError(503, 'MODEL_UNAVAILABLE', 'Generation is unavailable. Connect a supported hosted provider in AI settings.')
-  let result
-  try { result = await model.invoke([new SystemMessage(system), new HumanMessage(prompt)], { signal }) }
-  catch (error) {
-    signal.throwIfAborted()
-    const classified = geminiResponseError(error, connection.model)
-    if (classified) throw classified
-    throw transportFailure(error, signal, connection.provider)
-  }
-  const text = typeof result.content === 'string' ? result.content : result.content.filter(b => b.type === 'text').map(b => 'text' in b ? b.text : '').join('\n')
-  if (!text.trim()) throw new ApiError(502, 'EMPTY_RESPONSE', 'The model returned an empty response. Try again.')
-  return text.trim()
+  if (connection.provider === 'gemini' && connection.apiKey) return geminiRequest({ apiKey: connection.apiKey, model: connection.model, system, prompt, json, visible: testBudget || (json ? 5000 : 2000), signal })
+  throw new ApiError(503, 'MODEL_UNAVAILABLE', 'Generation is unavailable. Connect a supported hosted provider in AI settings.')
 }
 
 function waitForNvidiaPoll(signal: AbortSignal) {
@@ -209,28 +194,4 @@ export async function modelResponseError(response: Response, model: string, prov
   if (code === 'insufficient_quota') return new ApiError(429, 'PROVIDER_CREDITS', 'The provider account has no available API credits or quota. Check API billing or choose another connection; a consumer chat subscription is separate.')
   if (response.status === 400 || (provider === 'deepseek' && response.status === 422)) return new ApiError(400, 'MODEL_INCOMPATIBLE', 'The provider could not accept this request for the selected model. Try again, or choose another model with “Change model” in AI settings.')
   return providerError(response.status)
-}
-
-/** Keep provider transport failures distinct from programming errors and aborts. */
-export function transportFailure(error: unknown, signal: AbortSignal, _provider: Connection['provider']): unknown {
-  signal.throwIfAborted()
-  if (error instanceof TypeError && /fetch failed/i.test(error.message)) return new ApiError(502, 'PROVIDER_UNAVAILABLE', 'The model provider could not be reached. Check the connection, then try again.')
-  return error
-}
-
-/** Google returns structured HTTP status fields from its SDK. Map them to the same safe recovery codes as other providers. */
-export function geminiResponseError(error: unknown, model: string): ApiError | undefined {
-  if (!error || typeof error !== 'object') return undefined
-  const failure = error as { status?: unknown; statusCode?: unknown; message?: unknown; code?: unknown }
-  const status = typeof failure.status === 'number' ? failure.status : typeof failure.statusCode === 'number' ? failure.statusCode : undefined
-  const detail = `${typeof failure.code === 'string' ? failure.code : ''} ${typeof failure.message === 'string' ? failure.message : ''}`
-  if (/\bAPI_KEY_INVALID\b|api key (?:is )?not valid|invalid api key/i.test(detail)) return new ApiError(400, 'PROVIDER_AUTH', 'Google rejected this API key. Check its Gemini API access in Google AI Studio, then reconnect or choose another provider.')
-  if (status === 401 || status === 403) return new ApiError(400, 'PROVIDER_AUTH', 'Google rejected this key or its permission to use the selected model. Check Google AI Studio access and reconnect if needed.')
-  if (status === 402) return new ApiError(402, 'PROVIDER_CREDITS', 'The Google AI Studio project needs billing or has no available API credits for this request. Check its provider account and model tier.')
-  if (status === 404 || /\b(?:MODEL_NOT_FOUND|NOT_FOUND)\b/i.test(detail)) return new ApiError(400, 'MODEL_NOT_AVAILABLE', `The selected Gemini model (${model}) is unavailable for this project or API route. Choose another one with “Change model” in AI settings, then use “Check now”.`)
-  if (status === 429) return new ApiError(429, 'PROVIDER_QUOTA', 'The Gemini project has reached a model quota or rate limit. Check Google AI Studio limits or try again later.')
-  if (status === 413) return new ApiError(413, 'PROMPT_TOO_LONG', 'This request is larger than the selected Gemini model can read. Use fewer attachments or ask for one section at a time.')
-  if (status === 400 || status === 422) return new ApiError(400, 'MODEL_INCOMPATIBLE', 'Google could not accept this request for the selected Gemini model. Try again, or choose another model with “Change model” in AI settings.')
-  if (status !== undefined && status >= 500) return new ApiError(502, 'PROVIDER_UNAVAILABLE', 'Google Gemini could not complete this request. Check the connection, then try again.')
-  return undefined
 }

@@ -138,6 +138,19 @@ A new Claude key starts on the newest Sonnet model. A key you already saved keep
 
 Claude is billed for each use. [**Generate drafts**](../44-instructor-course-workspace/README.md#generate-drafts-for-a-week) therefore names the model and shows about what the run costs before it starts. One topic with 3 contents and 50 questions takes at least 8 requests, about $0.03 with Claude Haiku 5.5, $0.52 with Claude Sonnet 5.6 or $1.04 with Claude Opus 5.6. These amounts use Anthropic's list prices of 29 December 2026 and an assumed length for each request, so they are not your bill. Other models show no estimate. Your real costs are in [Claude Console](https://platform.claude.com/spending/cost).
 
+### When Gemini stops
+
+Google limits how many requests a project may send in a minute and in a day. All keys of one Google project share these limits.
+
+| Message | What it means | What to do |
+|---|---|---|
+| Waiting for the provider | A busy minute | Nothing. The run continues by itself. |
+| Today's requests are used up | The daily limit of this model | Wait until the time in the message, use a key of another Google project, or choose another model. Finished drafts stay saved, and the same button continues with what is missing. |
+| This Google project has no allowance for the model | Your project may not use this model | Choose another one with **Change model**, for example Gemini 3.5 Flash-Lite. |
+| Google's filter blocked this answer | Google refused to finish the reply | Try again, or reword the topic or instruction. |
+
+Your own limits are listed in [Google AI Studio](https://aistudio.google.com/rate-limit).
+
 ### Models that think before they answer
 
 Many models reason privately before they reply: most free OpenRouter models, OpenAI's reasoning models, Gemini's thinking models and current Claude models. That reasoning comes out of the same length limit as the reply. EduPulse gives it its own room on top of each reply's length, so a short first question no longer runs out before the answer starts. It also asks Claude to think briefly, so that a draft finishes within the time limit of a request. If an OpenRouter model still spends everything on reasoning, EduPulse asks it once more to answer without reasoning. When that is not possible, the alert reads *The model spent its output limit on hidden reasoning before it wrote an answer*. Nothing is applied: try again, ask for a smaller part, or choose another model.

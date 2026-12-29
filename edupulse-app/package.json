@@ -30,7 +30,6 @@
     "@electric-sql/pglite": "0.5.8",
     "@electric-sql/pglite-pgvector": "0.0.9",
     "@langchain/core": "1.2.11",
-    "@langchain/google-genai": "2.3.2",
     "@langchain/langgraph": "1.4.15",
     "@langchain/textsplitters": "1.0.1",
     "@supabase/server": "1.4.1",
