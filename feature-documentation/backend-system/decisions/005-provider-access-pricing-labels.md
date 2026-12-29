@@ -11,7 +11,7 @@ EduPulse supports multiple hosted inference APIs. A returned model list or a pro
 
 - Label the model's documented access path separately from the user's account-specific access: free tier, capped plan, `$0` catalogue route, temporary promotion, paid API pricing, or unknown pricing.
 - State the quota or eligibility condition alongside free labels where the provider documents it.
-- Treat `Optional generation check` as the live, account-specific check. It sends one generation request and consumes the provider's quota or credits. A successful test does not guarantee later availability.
+- Treat **Check now** in a saved key's menu (`Optional generation check` until T28.8 of G28) as the live, account-specific check. It sends one generation request and consumes the provider's quota or credits. A successful test does not guarantee later availability.
 - Keep provider errors actionable and private. Preserve the selected prompt/draft and route recognized provider/model errors to AI settings. Never switch to a paid model or another provider silently.
 - Keep Cohere trial access explicitly marked **evaluation only**. Its trial keys are free and limited, but are not suitable for production course delivery. A paid production key is required for live service.
 - Use hosted providers only. Provider expansion does not restore on-device inference.

@@ -44,7 +44,7 @@ test('Pulse reports saved provider status without calling the provider or exposi
     assert.match(answer.answer,/Google Gemini is saved and active/)
     assert.match(answer.answer,/gemini-flash-latest/)
     assert.match(answer.answer,/generation request has not been tested yet/)
-    assert.match(answer.answer,/Advanced settings and diagnostics and use Optional generation check/)
+    assert.match(answer.answer,/use “Check now” in the key’s menu/)
     assert.match(answer.answer,/did not call Google Gemini/)
     assert.doesNotMatch(JSON.stringify(answer),new RegExp(secret))
   }

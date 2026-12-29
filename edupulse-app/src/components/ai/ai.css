@@ -42,6 +42,8 @@
 .aa-revise { display: flex; gap: 6px; margin-top: 8px; }
 .aa-revise input { flex: 1; min-width: 0; }
 .ai-connection-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; margin: 16px 0; }
+/* Other cards rise on hover. This one changes its height with every form, so its lower edge can come to rest under the pointer; rising would then make it leave the pointer, drop and rise without end. */
+.card[data-pulse-target="AI connection"]:hover { transform: none; }
 .card[data-pulse-target="AI connection"] > .card-header { flex-wrap: wrap; gap: 12px; }
 .card[data-pulse-target="AI connection"] > .card-header .badge { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .ai-connection-options > div { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; padding: 20px 12px 14px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); text-align: center; }
@@ -52,11 +54,41 @@
 .ai-connection-help { margin: 12px 0 18px; font-size: .85rem; color: var(--gray-600); }
 .ai-connection-help summary { cursor: pointer; }
 .ai-connection-help p { margin: 8px 0; line-height: 1.6; }
-.ai-provider-browse, .ai-provider-advanced, .ai-status-diagnostics { margin: 12px 0; border-top: 1px solid var(--gray-200); padding-top: 12px; }
-.ai-provider-browse summary, .ai-provider-advanced summary, .ai-status-diagnostics summary { color: var(--sky-700); font-size: .86rem; font-weight: 650; cursor: pointer; }
-.ai-provider-status { display: grid; gap: 4px; margin: 12px 0; padding: 12px 14px; border: 1px solid var(--green-200); border-radius: var(--radius-md); background: var(--green-50); color: var(--gray-700); font-size: .82rem; overflow-wrap: anywhere; }
-.ai-provider-status strong { color: var(--green-700); }
-.ai-provider-status small { margin-top: 4px; color: var(--gray-600); }
+.ai-provider-browse, .ai-status-diagnostics { margin: 12px 0; border-top: 1px solid var(--gray-200); padding-top: 12px; }
+.ai-provider-browse summary, .ai-status-diagnostics summary { color: var(--sky-700); font-size: .86rem; font-weight: 650; cursor: pointer; }
+.card[data-pulse-target="AI connection"] a { color: var(--sky-700); text-decoration: underline; }
+.card[data-pulse-target="AI connection"] [data-message] { scroll-margin-block: 100px 24px; }
+.card[data-pulse-target="AI connection"] .ai-notice[role="alert"] { background: var(--red-50); color: var(--red-700); }
+/* Saved keys: one row for each key, the one in use marked. A panel opens under its row. */
+.ai-keys { margin: 18px 0 14px; }
+.ai-keys h4, .ai-key-panel h4 { margin: 0; font-size: .95rem; color: var(--gray-800); }
+.ai-keys > p { margin: 10px 0; line-height: 1.6; }
+.ai-keys > .btn { min-height: 44px; }
+.ai-key-list { display: grid; gap: 10px; margin: 12px 0; padding: 0; list-style: none; }
+.ai-key { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 12px 14px; border: 1px solid var(--gray-200); border-radius: var(--radius-md); }
+.ai-key.is-active { border-color: var(--green-200); background: var(--green-50); }
+.ai-key > * { grid-column: 1 / -1; min-width: 0; }
+.ai-key > .ai-key-text { grid-column: 1; color: var(--gray-700); font-size: .82rem; line-height: 1.6; overflow-wrap: anywhere; }
+.ai-key > .ai-key-actions { grid-column: 2; display: flex; align-items: flex-start; gap: 4px; }
+.ai-key-actions .btn { min-height: 44px; }
+.ai-key-text p { margin: 0; }
+.ai-key-text .ai-key-problem { color: var(--red-700); }
+.ai-key-name { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: .92rem; color: var(--gray-900); }
+.ai-key .ai-notice { margin: 0; }
+.ai-key-panel { padding-top: 14px; border-top: 1px solid var(--gray-200); }
+.ai-key-panel > fieldset { display: grid; justify-items: start; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ai-key-panel p { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+.ai-key-panel .form-label { margin-top: 6px; }
+.ai-key-panel .form-input { width: 100%; max-width: 560px; box-sizing: border-box; }
+.ai-key-panel .ai-provider-browse { justify-self: stretch; }
+.ai-key-panel .btn { min-height: 44px; }
+.ai-key-panel .ai-actions { margin-top: 6px; }
+/* On a phone the menu stays beside the name, and "Use this key" gets its own line. */
+@media (max-width: 640px) {
+  .ai-key > .ai-key-actions { display: contents; }
+  .ai-key-actions > .cw-more { grid-area: 1 / 2; align-self: start; }
+  .ai-key-actions > .btn-secondary { grid-column: 1 / -1; }
+}
 .ai-agent-status { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--gray-200); }
 .ai-agent-status-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .ai-agent-status-heading h4 { margin: 0; font-size: .92rem; color: var(--gray-800); }
@@ -69,7 +101,5 @@
 .ai-agent-status-card.is-warning > span, .ai-agent-status-card.is-skipped > span { color: #8a5a12; }
 .ai-agent-status-card.is-blocked-by-policy > span { color: var(--gray-600); }
 .ai-agent-status-card small { color: var(--gray-500); line-height: 1.4; }
-.ai-provider-advanced .ai-provider-content { margin-top: 12px; }
-.ai-provider-advanced .ai-actions { margin-top: 12px; }
-@media (max-width: 640px) { .ai-agent-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ai-provider-status { padding: 10px; } }
+@media (max-width: 640px) { .ai-agent-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .aa-lookup { display:block; margin:8px 0; color:var(--gray-600); }

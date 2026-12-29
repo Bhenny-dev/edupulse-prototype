@@ -90,6 +90,9 @@ function valid(key:unknown,value:unknown):value is ViewValue {
   if(/^syllabus-sources-open:.+$/.test(key))return typeof value==='boolean'
   if(/^syllabus-source-(?:reader|menu|link):.+$/.test(key))return value===null||id(value)
   if(/^draft-passage:.+$/.test(key))return typeof value==='boolean'
+  // Saved AI keys: the open form, panel or menu, by provider or key id. What is typed in it never comes here.
+  if(key==='ai-key-open')return value===null||typeof value==='string'&&/^(?:add:[a-z]{2,20}|(?:rename|model|replace|workspace|account|disconnect):(?:[a-f0-9]{24}|session))$/.test(value)
+  if(key==='ai-key-menu')return value===null||typeof value==='string'&&/^(?:[a-f0-9]{24}|session)$/.test(value)
   return false
 }
 

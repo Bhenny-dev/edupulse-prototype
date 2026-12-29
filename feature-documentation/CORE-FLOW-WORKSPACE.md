@@ -324,6 +324,7 @@ typing dates; an instructor can still save other dates for a block.
 
 ## Log
 
+- 2026-12-29: T28.8 reached **Complete** (`DEC-20261229-010`). Settings lists the saved keys with their name, account, last use and last problem. One click switches, and a menu renames, changes the model, replaces, checks or disconnects one key. Pasting a key no longer connects by itself. Additions to the plan: "Change workspace", "Change account ID" and the word "Choose" on the provider cards. Synthetic keys only; no AI request was sent.
 - 2026-12-29: T28.7 reached **Complete** (`DEC-20261229-009`). The server adds, names, switches, replaces and disconnects single keys, notes when each one last worked or failed, and names a failing key. Four additions to the plan: the model list of a key that is not in use can be read, the health reply names the key in use, the workspaces of one named key can be listed, and a signed-in account's key is no longer copied into a device cookie. Synthetic keys only; Settings shows the list with T28.8.
 - 2026-12-29: T28.6 reached **Complete** (`DEC-20261229-008`). One account can hold several keys of one provider, and a long model list fits again. Two additions to the plan: an AI request reads only the key in use, so more keys do not make it slower, and until T28.7 a new key still takes the place of the provider's earlier one. The migration is not applied yet; it goes out with gate 2.
 - 2026-12-29: Stage 1 of G28 is live. Commit `f61f7905` is **Ready** on production as `dpl_2cctpH2UBNhowka9FqrWWunWJ6gD`, without a migration. Before that, `npm run verify` and the hosted-mode tests passed (149 test files, 0 failed), and the full browser suite gave 1,031 passed, 15 skipped, 0 failed. The home page and the health address answer 200. Signed in, the Homes of System Admin, Dean, Program Coordinator and Instructor open with their records and without console errors. The Student view was not opened, because the live site has no test student and a real student's records are private. T28.1 to T28.3 are **Ready**. T28.4 stays at **Build** and is **not proven**: the owner's Claude key works, but its account has no API credit, so two real runs stopped at the first request with `PROVIDER_CREDITS`. Nothing was spent. Gate 1 (T28.5) waits for credit. The owner asked to carry on, so stage 2 starts now; its tasks T28.6 to T28.9 send no paid request.
@@ -837,7 +838,7 @@ For the builder session, which sees only this repository and this plan. Checked 
 | T28.5 | Gate 1: one topic, live | One real material and one real assessment reopen with their sources. | Draft |
 | T28.6 | Store several keys per provider | Two Claude keys of one account both stay, with one in use, and a key with a long model list can be saved: `tests/provider-migration.test.ts`. One damaged key does not hide the others, and an earlier local database keeps its key: `tests/provider-store.test.ts`. The migration is applied with gate 2. | Complete |
 | T28.7 | The server remembers, labels and switches keys | A failing key is named and stays in use, and nothing switches by itself. Two Claude keys can be named, switched, replaced and disconnected, and stay after signing out and in: `tests/provider-store.test.ts`, with synthetic keys. | Complete |
-| T28.8 | Saved keys in Settings | Each key shows its label, account, last use and last problem. | Draft |
+| T28.8 | Saved keys in Settings | Each key shows its name, account, last use and last problem. Two Claude keys are added, named, switched and disconnected one at a time, and stay after a reload, on desktop and phone: `tests/browser/provider-connection.spec.ts`, with synthetic keys. | Complete |
 | T28.9 | Switch keys in one click, and name the key in errors | The chat and the Generate dialog switch keys. Gate 2 follows. | Draft |
 | T28.10 | Submit and mark any assessment that can be delivered | A 50-question assessment is submitted and marked, with the same score in every view. | Draft |
 | T28.11 | Everything the Dean needs to load is on Home | Course loads, class lists and the first day of classes start from Home. | Draft |
@@ -1038,7 +1039,7 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 
 - **You see:** one real material and one real assessment, reopened with their sources.
 - **Do:** release stage 1 (no migration). Then the owner does this in Switch View as the instructor of a Second Semester class that is not one of the two excluded instructors:
-  1. Settings, AI & Knowledge: set "AI provider" to "Claude API" and paste the key under "Provider API key". "Default model" should read Claude Sonnet 5.6. Then open "Advanced settings and diagnostics" and press "Optional generation check".
+  1. Settings, AI & Knowledge, "Add a key": set "AI provider" to "Claude API", paste the key under "Provider API key" and press "Connect". The key's row should read "Claude · Claude Sonnet 5.6" and "In use". Then open the menu beside it and press "Check now".
   2. Home: choose "Next · 2nd Semester · AY 2026–2027" and open the class. Upload the approved syllabus if it has none.
   3. Drafting, Syllabus sources: "Search and read sources". At least one entry must say "Retained". For a printed book use "Attach readable copy".
   4. "Generate drafts": one week, 10 questions. A topic with 3 contents takes 4 requests, about $0.26 on Sonnet 5.6.
@@ -1129,6 +1130,7 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
   - The account is typed by the user, because the provider does not tell EduPulse which account a key belongs to. For Claude, show below the field: "Keys of one Claude Console organization share its credit and limits."
   - Older rows show "Connected before key history was added". Without a label they show the provider and the last four characters, such as "Claude •••• 1a2b".
   - Disconnect asks first, with the key's label: "Disconnect “Claude key 2”? EduPulse deletes this saved key. Your drafts stay." Afterwards no other key takes over; the list says "No key in use. Choose a saved key."
+  - Added while building: "Change workspace" for a Claude key and "Change account ID" for a Cloudflare key, because their fields belonged to the form that this list replaces. The provider cards say "Choose", because they no longer connect. Messages that named the old buttons now name "Change model" and "Check now". An open form, panel or menu returns after a reload, without what was typed.
 - **Test first:** `provider-connection`: add two labelled Claude keys, switch, rename, disconnect the one in use, reload.
 - **Prove:** browser `provider-connection`, on desktop and phone.
 - **Docs:** Manual 08 and 19; scene `provider-connection` with synthetic keys only.
@@ -1490,7 +1492,9 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 6. Clearer Gemini failures: its daily limit, Google's filter, and thinking that uses the answer's limit. The design is task T28.2 of this file at commit `dc9a7dbd`.
 7. Let one of Claude's fallback models answer a request that the chosen model declined. G28 leaves this off, because no model changes by itself.
 8. Name the cause in the chat when an OpenRouter key has used up its limit. `PROVIDER_KEY_LIMIT` is missing in `src/lib/rag/agents.ts:153`, so the chat shows source excerpts instead.
-9. Make the links in Settings look like links. `src/index.css:115` removes their colour and underline, so `src/components/ai/ProviderConnection.jsx:182,191,204,210` read as plain text. T28.8 rewrites that screen.
+9. Done in T28.8: the links of the AI connection card in Settings look like links. `src/index.css:115` still removes the colour and underline of links everywhere else that has no style of its own.
+10. Stop a card from moving without end while the pointer rests on its lower edge. `src/index.css:227` raises every card by 2 px on hover, so the edge leaves the pointer and comes back. Buttons already have a fix (`src/index.css:187`). T28.8 switched the rise off for the AI connection card only.
+11. Let `npm run snapshots` take every scene in one run. Three phone files import a desktop scene file, which Playwright refuses, so a run without file names does not start: `tests/snapshots/load-field-edit-mobile.spec.ts:2`, `outline-selector.mobile.spec.ts:2` and `targeted-outline-mobile.spec.ts:2`. Until then, name the scene files.
 
 ### 4. Open documented tasks
 

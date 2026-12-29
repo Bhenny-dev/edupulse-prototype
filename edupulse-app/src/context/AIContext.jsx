@@ -57,7 +57,7 @@ export function AIProvider({ children }) {
       clearProviderAuthorization()
       setConnectionFailed(false)
       setConnectionRevision(value => value + 1)
-      setConnectionNotice(result.warning || 'OpenRouter authorized and saved. Choose an available model below. Usage follows your OpenRouter account limits.')
+      setConnectionNotice(result.warning || 'OpenRouter authorized and saved. “Change model” in the key’s menu lists its models. Usage follows your OpenRouter account limits.')
       await refresh()
     }).catch(err => { if (alive) { setConnectionFailed(true); setConnectionNotice(err.message) } })
     return () => { alive = false }

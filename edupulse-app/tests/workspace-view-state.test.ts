@@ -107,3 +107,11 @@ test('chat source reload accepts only the stable citation focus reference',()=>{
  saveWorkspaceViews(key,new Map([['pulse-source',hint]]),tab);assert.deepEqual(readWorkspaceViews(key,tab).get('pulse-source'),hint)
  for(const value of [{...hint,returnFocusKey:'pulse-citation:reply:1:extra'},{...hint,returnFocusKey:'x'.repeat(201)},{...hint,response:'private source text'}]){saveWorkspaceViews(key,new Map([['pulse-source',value]]),tab);assert.equal(readWorkspaceViews(key,tab).size,0)}
 })
+test('saved AI key hints reopen a known form, panel or menu and never keep a typed key',()=>{
+ const key=workspaceViewKey('teacher-a','instructor'),id='0123456789abcdef01234567'
+ const kept=(name:string,value:unknown)=>{const tab=memory();saveWorkspaceViews(key,new Map([[name,value]]),tab);return readWorkspaceViews(key,tab).has(name)}
+ for(const value of [null,'add:gemini','add:anthropic',...['rename','model','replace','workspace','account','disconnect'].flatMap(panel=>[`${panel}:${id}`,`${panel}:session`])])assert.equal(kept('ai-key-open',value),true,String(value))
+ for(const value of ['','add:',`use:${id}`,id,'add:sk-synthetic-secret','replace:sk-synthetic-secret',`replace:${id}:sk-synthetic-secret`,`rename:${id} College key`,{provider:'gemini'},true])assert.equal(kept('ai-key-open',value),false,String(value))
+ for(const value of [null,id,'session'])assert.equal(kept('ai-key-menu',value),true,String(value))
+ for(const value of ['','sk-synthetic-secret',`${id}0`,`rename:${id}`,true])assert.equal(kept('ai-key-menu',value),false,String(value))
+})

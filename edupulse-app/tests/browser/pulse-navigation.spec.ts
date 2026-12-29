@@ -1,10 +1,6 @@
-import { test,expect,type Page } from '@playwright/test'
+import { test,expect } from '@playwright/test'
 import { navigationUI,CREDIT_ERROR } from '../pulse-navigation-fixture'
-
-async function openAdvanced(page: Page) {
- const details=page.locator('.ai-provider-advanced')
- if(!await details.evaluate(element=>(element as HTMLDetailsElement).open))await details.locator('summary').click()
-}
+import { keyAction,savedKey } from './provider-fixture'
 
 test('owner requests preserve the dashboard role, including a conversational correction, without model calls',async({page})=>{
  const fixture=await navigationUI(page)
@@ -40,33 +36,37 @@ test('a student cannot switch accounts by requesting another role dashboard',asy
  expect(fixture.modelCalls()).toBe(0)
 })
 
-test('an Anthropic credit failure keeps the saved connection and explains the API balance',async({page})=>{
+test('an Anthropic credit failure keeps the saved key and explains the API balance',async({page})=>{
  await navigationUI(page,'instructor')
  await page.goto('/#/settings?tab=ai-provider')
- await openAdvanced(page)
- await expect(page.getByLabel('Manually select a model')).toHaveValue('synthetic-claude-model')
- await page.getByRole('button',{name:'Optional generation check',exact:true}).click()
- await expect(page.getByRole('alert').filter({hasText:CREDIT_ERROR})).toBeVisible()
- await expect(page.getByLabel('Manually select a model')).toHaveValue('synthetic-claude-model')
- await expect(page.getByLabel('Saved provider credential')).toBeVisible()
- await expect(page.getByRole('button',{name:'Optional generation check',exact:true})).toBeEnabled()
+ const key=savedKey(page,'Claude key 1')
+ await expect(key).toContainText('Claude · Synthetic Claude model')
+ await keyAction(page,'Claude key 1','Check now')
+ await expect(key.getByRole('alert').filter({hasText:`Claude key 1: ${CREDIT_ERROR}`})).toBeVisible()
+ await expect(key).toContainText('Claude · Synthetic Claude model')
+ await expect(key).toContainText('In use')
+ await expect(page.getByRole('button',{name:'Actions for Claude key 1',exact:true})).toBeEnabled()
+ await expect(key.getByText(CREDIT_ERROR)).toHaveCount(1)
+ await page.reload()
+ await expect(key).toContainText('Last problem')
 })
 
 
-test('a Claude workspace can be chosen by name and tested while keeping the saved credential and model',async({page})=>{
+test('a Claude workspace can be chosen by name and tested while keeping the saved key and model',async({page})=>{
  await navigationUI(page,'instructor',true)
  await page.goto('/#/settings?tab=ai-provider')
- await openAdvanced(page)
- await expect(page.getByLabel('Manually select a model')).toHaveValue('synthetic-claude-model')
- await page.getByRole('button',{name:'Optional generation check',exact:true}).click()
- await expect(page.getByRole('alert').filter({hasText:'Choose your Claude workspace'})).toBeVisible()
- await page.getByRole('button',{name:'Load Claude workspaces',exact:true}).click()
- await expect(page.getByLabel('Available Claude workspaces')).toHaveValue('')
- await page.getByLabel('Available Claude workspaces').selectOption({label:'Teaching'})
- await expect(page.getByLabel('Claude workspace',{exact:true})).toHaveValue('wrkspc_teaching')
- await page.getByRole('button',{name:'Save workspace and synchronize',exact:true}).click()
- await expect(page.getByLabel('Saved provider credential')).toBeVisible()
- await expect(page.getByLabel('Manually select a model')).toHaveValue('synthetic-claude-model')
- await page.getByRole('button',{name:'Optional generation check',exact:true}).click()
- await expect(page.getByRole('status').filter({hasText:'Generation verified.'})).toBeVisible()
+ const key=savedKey(page,'Claude key 1')
+ await keyAction(page,'Claude key 1','Check now')
+ await expect(key.getByRole('alert').filter({hasText:'Choose your Claude workspace'})).toBeVisible()
+ await keyAction(page,'Claude key 1','Change workspace')
+ await key.getByRole('button',{name:'Load Claude workspaces',exact:true}).click()
+ await expect(key.getByLabel('Available Claude workspaces')).toHaveValue('')
+ await key.getByLabel('Available Claude workspaces').selectOption({label:'Teaching'})
+ await expect(key.getByLabel('Claude workspace (optional)',{exact:true})).toHaveValue('wrkspc_teaching')
+ await key.getByRole('button',{name:'Save workspace',exact:true}).click()
+ await expect(key.getByRole('status').filter({hasText:'“Claude key 1” saved.'})).toBeVisible()
+ await expect(key).toContainText('Claude · Synthetic Claude model')
+ await keyAction(page,'Claude key 1','Check now')
+ await expect(key.getByRole('status').filter({hasText:'Generation verified.'})).toBeVisible()
+ await expect(key).not.toContainText('Last problem')
 })

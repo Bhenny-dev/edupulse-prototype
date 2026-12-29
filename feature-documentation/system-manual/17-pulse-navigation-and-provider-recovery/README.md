@@ -6,7 +6,7 @@ These examples use synthetic accounts, records and provider responses. They veri
 
 Open the provider/model chip below the composer. Saved connections show whether their selected model has passed a generation test. The model list shows the provider's price or plan hint: for example, Gemini **Free tier**, Groq **Free plan limits**, OpenRouter **Free · capped** or **$0 model price**, Cohere **Free trial · evaluation only**, SambaNova **Free preview · 20 requests/day**, NVIDIA NIM **Free preview · developer testing only**, Cloudflare **Daily free allocation** or **Paid plan required**, Hugging Face **Potential $0 route**, Cerebras **One-time $5 trial credits**, Public AI **paid model rates and one-time $2 starter credit**, or paid API pricing. Cohere trial keys are not for live course delivery; SambaNova's and NVIDIA NIM's free previews are not licensed for production use. Google's Free tier may use prompts and responses to improve its products; check school data policy before sending protected course or student information. Cloudflare's daily allocation is shared across the account except for its model-specific paid-only list. Hugging Face Free accounts have no included monthly Inference Providers credits. A listed $0 route can still depend on account access, and default routing may choose a paid provider. Cerebras's trial credit is one-time and requires a verified payment method. Public AI's $2 starter credit applies to paid model rates and does not renew. Public AI states that it has no data-processing agreements and advises against sending sensitive data. These labels do not verify your account's access, remaining credits or rate limit.
 
-The selected model shows **Not tested** until **Optional generation check** succeeds in Settings. The test sends one real generation request and uses provider quota or credits. A successful test only confirms the model answered for that saved connection then; provider permissions, availability and limits can change. Open **Test access or manage providers** to reach the connection settings. If Pulse or courseware reports a provider/model error, its **AI settings · test model** or **Set up Pulse AI** action opens the same recovery page.
+The selected model shows **Not tested** until **Check now** succeeds in Settings. The check sends one real generation request and uses provider quota or credits. A successful test only confirms the model answered for that saved connection then; provider permissions, availability and limits can change. Open **Test access or manage providers** to reach the connection settings. If Pulse or courseware reports a provider/model error, its **AI settings · test model** or **Set up Pulse AI** action opens the same recovery page.
 
 This screenshot uses synthetic connection and catalog responses. It demonstrates labels and state only; it does not verify account access, live cost or provider quality.
 
@@ -30,11 +30,11 @@ Ask **open the dean's dashboard**, then choose a named Dean account. If the role
 
 ## Understand a Claude connection failure
 
-In **Settings → AI & Knowledge**, connect an Anthropic API key from Claude Console and choose **Manually select a model**. **Optional generation check** sends a short generation request. Listing models confirms discovery; the test checks whether generation is available for the saved account.
+In **Settings → AI & Knowledge**, add a key from Claude Console. **Check now** in the key's menu sends a short generation request. A model list confirms that the key is accepted; the check shows whether its account can generate.
 
-If Anthropic rejects generation because the API balance is unavailable, Pulse explains **Your Anthropic API account has no available credits** and points to **Plans & Billing in Claude Console**. It retains the saved credential and model. Claude and Claude Code subscriptions use a separate balance. After resolving the provider account issue, use **Optional generation check** again.
+If Anthropic rejects generation because the API balance is unavailable, Pulse explains **Your Anthropic API account has no available credits** and points to **Plans & Billing in Claude Console**. The key and its model stay saved, and the key's row keeps the reason under **Last problem**. Claude and Claude Code subscriptions use a separate balance. After resolving the provider account issue, use **Check now** again.
 
-![API credit failure with the saved connection retained](03-anthropic-api-credits.png)
+![A failed check for missing API credit: the key stays saved and in use](03-anthropic-api-credits.png)
 
 Each other cause has its own message:
 
@@ -55,10 +55,10 @@ Input limits and response limits receive different messages. A provider failure 
 
 ## Select a Claude workspace
 
-A key scoped to one workspace can leave **Claude workspace** blank. For an unscoped key, choose **Load Claude workspaces**, pick the intended name in **Available Claude workspaces**, then **Save workspace and synchronize**. Pulse does not pick a workspace automatically: the choice determines the API billing and data workspace. It preserves your saved credential and available model, and requires another **Optional generation check** after the change.
+A key scoped to one workspace can leave **Claude workspace (optional)** blank. For any other key, open **Change workspace** in the key's menu, choose **Load Claude workspaces**, pick the intended name in **Available Claude workspaces**, then **Save workspace**. The same field is in **Add a key**. EduPulse does not pick a workspace automatically: the choice determines the API billing and data workspace. The key and its model stay as they are; use **Check now** again after the change.
 
-If listing is unavailable, copy the workspace ID from Claude Console → Settings → Workspaces into **Claude workspace**. Keep the key's existing permissions. A rejected workspace/save leaves the previous connection intact. [Anthropic's authentication guide](https://platform.claude.com/docs/en/manage-claude/authentication) explains which keys need this choice.
+If listing is unavailable, copy the workspace ID from Claude Console → Settings → Workspaces into **Claude workspace (optional)**. Keep the key's existing permissions. If the workspace is refused, the saved key stays as it was. [Anthropic's authentication guide](https://platform.claude.com/docs/en/manage-claude/authentication) explains which keys need this choice.
 
-![Workspace chosen by name and synthetic generation verified](04-claude-workspace.png)
+![A Claude workspace chosen by name in the Change workspace panel of a saved key](04-claude-workspace.png)
 
-This screenshot's successful test is a controlled UI response. Hosted provider verification is recorded separately in the release evidence.
+The workspaces in this screenshot are a controlled UI response. Hosted provider verification is recorded separately in the release evidence.

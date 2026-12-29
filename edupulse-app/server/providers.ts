@@ -36,7 +36,7 @@ export async function providerHealth(connection?: Connection) {
           ? 'The selected model answered a prior generation check. Open AI settings to synchronize the model catalog; provider limits can still change.'
           : 'The provider connection and model are saved. Open AI settings to synchronize the text-model catalog. Generation access and quota have not been tested.'
         : !listed
-          ? 'The saved model is absent from the last synchronized catalog. Your connection is retained; open Advanced settings to synchronize and choose a listed model.'
+          ? 'The saved model is absent from the last synchronized catalog. Your key is kept; choose a listed model with “Change model” in AI settings.'
           : connection.testedAt
             ? 'The selected hosted model answered a generation request. Provider limits can still change.'
             : `${accepted} Generation capability and current quota have not been tested.`
@@ -90,7 +90,7 @@ export async function invokeModel(system: string, prompt: string, signal: AbortS
         let accepted: { requestId?: string; request_id?: string }
         try { accepted = await response.json() as { requestId?: string; request_id?: string } } catch { accepted = {} }
         const requestId = accepted.requestId || accepted.request_id || response.headers.get('NVCF-REQID') || ''
-        if (!requestId || requestId.length > 36) throw new ApiError(502, 'PROVIDER_UNAVAILABLE', 'NVIDIA accepted this request but did not return a usable status ID. Use Optional generation check again or choose another model.')
+        if (!requestId || requestId.length > 36) throw new ApiError(502, 'PROVIDER_UNAVAILABLE', 'NVIDIA accepted this request but did not return a usable status ID. Try again, or choose another model.')
         for (let attempt = 0; attempt < 60; attempt++) {
           await waitForNvidiaPoll(signal)
           let polled: Response
@@ -205,9 +205,9 @@ export async function modelResponseError(response: Response, model: string, prov
   if (openaiError) return openaiError
   if (response.status === 400 && /(?:prompt|input|context).{0,60}(?:too long|exceeds|maximum context)/i.test(message)) return new ApiError(400, 'PROMPT_TOO_LONG', 'This request is larger than the selected model can read. Use fewer attachments or ask for one section at a time.')
   if (response.status === 400 && /\bmax_tokens\b.{0,80}(?:maximum|greater|less|exceed|allowed)/i.test(message)) return new ApiError(400, 'MODEL_TOKEN_LIMIT', 'The provider rejected this model\'s response limit. Choose a model with a larger output allowance in AI settings and retry.')
-  if (response.status === 404 || code === 'model_not_found') return new ApiError(400, 'MODEL_NOT_AVAILABLE', `The selected model (${model}) is unavailable for this account or API route. Use Synchronize model list, choose another model, then use Optional generation check.`)
+  if (response.status === 404 || code === 'model_not_found') return new ApiError(400, 'MODEL_NOT_AVAILABLE', `The selected model (${model}) is unavailable for this account or API route. Choose another one with “Change model” in AI settings, then use “Check now”.`)
   if (code === 'insufficient_quota') return new ApiError(429, 'PROVIDER_CREDITS', 'The provider account has no available API credits or quota. Check API billing or choose another connection; a consumer chat subscription is separate.')
-  if (response.status === 400 || (provider === 'deepseek' && response.status === 422)) return new ApiError(400, 'MODEL_INCOMPATIBLE', 'The provider could not accept this request for the selected model. Use Synchronize model list in AI settings and retry, or choose another model.')
+  if (response.status === 400 || (provider === 'deepseek' && response.status === 422)) return new ApiError(400, 'MODEL_INCOMPATIBLE', 'The provider could not accept this request for the selected model. Try again, or choose another model with “Change model” in AI settings.')
   return providerError(response.status)
 }
 
@@ -227,10 +227,10 @@ export function geminiResponseError(error: unknown, model: string): ApiError | u
   if (/\bAPI_KEY_INVALID\b|api key (?:is )?not valid|invalid api key/i.test(detail)) return new ApiError(400, 'PROVIDER_AUTH', 'Google rejected this API key. Check its Gemini API access in Google AI Studio, then reconnect or choose another provider.')
   if (status === 401 || status === 403) return new ApiError(400, 'PROVIDER_AUTH', 'Google rejected this key or its permission to use the selected model. Check Google AI Studio access and reconnect if needed.')
   if (status === 402) return new ApiError(402, 'PROVIDER_CREDITS', 'The Google AI Studio project needs billing or has no available API credits for this request. Check its provider account and model tier.')
-  if (status === 404 || /\b(?:MODEL_NOT_FOUND|NOT_FOUND)\b/i.test(detail)) return new ApiError(400, 'MODEL_NOT_AVAILABLE', `The selected Gemini model (${model}) is unavailable for this project or API route. Use Synchronize model list, choose another model, then use Optional generation check.`)
+  if (status === 404 || /\b(?:MODEL_NOT_FOUND|NOT_FOUND)\b/i.test(detail)) return new ApiError(400, 'MODEL_NOT_AVAILABLE', `The selected Gemini model (${model}) is unavailable for this project or API route. Choose another one with “Change model” in AI settings, then use “Check now”.`)
   if (status === 429) return new ApiError(429, 'PROVIDER_QUOTA', 'The Gemini project has reached a model quota or rate limit. Check Google AI Studio limits or try again later.')
   if (status === 413) return new ApiError(413, 'PROMPT_TOO_LONG', 'This request is larger than the selected Gemini model can read. Use fewer attachments or ask for one section at a time.')
-  if (status === 400 || status === 422) return new ApiError(400, 'MODEL_INCOMPATIBLE', 'Google could not accept this request for the selected Gemini model. Use Synchronize model list in AI settings and retry, or choose another model.')
+  if (status === 400 || status === 422) return new ApiError(400, 'MODEL_INCOMPATIBLE', 'Google could not accept this request for the selected Gemini model. Try again, or choose another model with “Change model” in AI settings.')
   if (status !== undefined && status >= 500) return new ApiError(502, 'PROVIDER_UNAVAILABLE', 'Google Gemini could not complete this request. Check the connection, then try again.')
   return undefined
 }

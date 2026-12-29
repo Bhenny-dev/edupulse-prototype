@@ -127,7 +127,7 @@ test('the provider and model chip switches the saved model and provider from the
 
 test('a model-access failure in Pulse links to the selected-model test settings', async ({ page }) => {
   const { dialog } = await sessionUI(page)
-  await page.route('**/api/ai?action=system-chat', route => route.fulfill({ status: 400, json: { error: { code: 'MODEL_NOT_AVAILABLE', message: 'The selected model (synthetic-model) is unavailable for this account or API route. Use Synchronize model list, choose another model, then use Optional generation check.' } } }))
+  await page.route('**/api/ai?action=system-chat', route => route.fulfill({ status: 400, json: { error: { code: 'MODEL_NOT_AVAILABLE', message: 'The selected model (synthetic-model) is unavailable for this account or API route. Choose another one with “Change model” in AI settings, then use “Check now”.' } } }))
   await dialog.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill('Search the internet for Donald Trump')
   await dialog.getByRole('button', { name: 'Send', exact: true }).click()
   const error = dialog.getByRole('alert').filter({ hasText: 'is unavailable for this account or API route' })

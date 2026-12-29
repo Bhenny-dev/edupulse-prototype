@@ -2753,9 +2753,11 @@
     },
     {
       "path": "feature-documentation/system-walkthrough/06-mobile/06-settings-ai-and-knowledge.png",
-      "sha256": "1f9c847c07749af80ffe4cd79a5f575441b95339f5f3cda373a965fc559c954d",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-24T16:34:51+00:00"
+      "sha256": "db245efe2afcb2179ed3b5a96e2fa675d322386998afee0dd1edf930ceb91188",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/01-planned-items.png",
@@ -5457,11 +5459,11 @@
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/14-pulse-connection-status.png",
-      "sha256": "62ddc849cfe5b739955a28a6edfe9f5337febb598bb8b6fe70b11c0b03e86580",
+      "sha256": "d99da5b62ebed682b08e322e34534bb54e3cd1fa8702dc1bf7912c4826bfcc0b",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T04:20:47Z",
-      "captureRun": "2026-12-29T04-17-06-247Z-ac6640b8",
-      "method": "Opened in a browser beside the committed version and checked the changed message, the real button names, the layout and the matching guide text. This is not a human approval."
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/24-system-first-search/01-profile-suggestion.png",
@@ -6989,195 +6991,195 @@
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/02-free-provider-options.png",
-      "sha256": "1d222c9a18c718c8228315715576d7d02cab0bab22fdb1237e10994ec8a0a5f4",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T08:12:57.928Z",
-      "captureRun": "2026-12-25T08-11-31-741Z-44660665",
-      "method": "Opened with view_image after capture; checked the visible provider access label, route guidance, layout and synthetic sample disclosure against the provider manual. This is an agent review, not human approval."
+      "sha256": "06e1a8bcd1e279f06c1c13c4568e6b769b7ea3099dc0ccc5e154325cb073359f",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/03-hosted-provider.png",
-      "sha256": "bc46890c3eed5374b4f34cb315bd52b80ea8ca119e9dab0ec83a825d54ffe395",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T08:12:57.928Z",
-      "captureRun": "2026-12-25T08-11-31-741Z-44660665",
-      "method": "Opened with view_image after capture; checked the visible provider access label, route guidance, layout and synthetic sample disclosure against the provider manual. This is an agent review, not human approval."
+      "sha256": "04ddc78b6686fac93b2038ddd830bd7e3bb7bfed9944b82e037e274c33629a25",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/04-saved-provider-credential.png",
-      "sha256": "1f1d0b0cfe640c3d7d8790a82948f66a8d9c318cbc7e9f15d6074ba62c69d5c9",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "404b68e4d72c5d362f068dc2dad423b32647f1c827f38a552f1e1960fa07b8c1",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/05-provider-replacement-error.png",
-      "sha256": "888e2ed695e6c666ff1df171cf9dd562e8b959740db7b498903546217c97450f",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "6ce168072a4ecea42b88ba36373636ed1b97f905b53bc87727c92d74ff3abbd5",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/06-generation-verified.png",
-      "sha256": "c9eb8e436b24493cff4cd1ce93dd9ff023661fa2f361c08bb2734a4ee03d7185",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "fda8f65b3bb94b08ada1002426909e0ede3502731b5b8e5be83d06f9067a6c41",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/07-model-access-error.png",
-      "sha256": "e73583a8d394af7977443892ba01f8ebf47ad07130dd52f16ec122f33a9a5160",
+      "sha256": "d08a823874780cd4059b84ac177ca20b196d144911bd0e1e86cb46fbff40bf15",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T04:20:47Z",
-      "captureRun": "2026-12-29T04-17-06-247Z-ac6640b8",
-      "method": "Opened in a browser beside the committed version and checked the changed message, the real button names, the layout and the matching guide text. This is not a human approval."
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/08-openrouter-catalog-retry.png",
-      "sha256": "a90c0397caf063f95eaf3ffd78c21376558c980518374ec9d827bc7790969a05",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "c947a308684b9287ecee73a8be13790b2f4efd5be1102efe61dd57a9e3efe147",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/09-mobile-provider-connection.png",
-      "sha256": "05ef3be5757e325f00dfc6d1e35045c3a347a95435eca2da1ec93b517d791b91",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "9bf2c3458908f33c8f87a4f5b0c6f97b0afe725654b2e9c07752c8c052e2280b",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/10-authorization-error.png",
-      "sha256": "03e9114c181d667e1faa158d57a78b80d16772fdec9a358c15d96848673bf831",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "9f182e64d97aaa3283c547bc77ce4d90b06e2486309c7220dc9a899547eb4f05",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/12-gemini-provider.png",
-      "sha256": "bc46890c3eed5374b4f34cb315bd52b80ea8ca119e9dab0ec83a825d54ffe395",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T08:12:57.928Z",
-      "captureRun": "2026-12-25T08-11-31-741Z-44660665",
-      "method": "Opened with view_image after capture; checked the visible provider access label, route guidance, layout and synthetic sample disclosure against the provider manual. This is an agent review, not human approval."
+      "sha256": "22b339b468dd1acf51ce82e4ce4a04b59c8789917aa806b24414389f5cf5aae3",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/13-provider-cards-dark.png",
-      "sha256": "3d134619b366dbd019e593b47211616826c9b36112fd06e210771911a57259f8",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T08:12:57.928Z",
-      "captureRun": "2026-12-25T08-11-31-741Z-44660665",
-      "method": "Opened with view_image after capture; checked the visible provider access label, route guidance, layout and synthetic sample disclosure against the provider manual. This is an agent review, not human approval."
+      "sha256": "254fcd85145b55d6997b4ce11c3618526351421cd1751087c60622e5b60bf19b",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/14-hermes-model-prices.png",
-      "sha256": "1fb06f52f4e70a8f231f23c485c57d9e9c710fc001ff7b7249ead13e5774a657",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "ebf238ca2966aa6e1e4c9ec19e2d3805d3ac3a4226f47bca31ac617aff082146",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/15-sambanova-free-tier.png",
-      "sha256": "bdfcc27994fabfdaac7f6d1205697ff48b03e39a6193cba3511b2d871d5098f7",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "be63891e4af9ae546e88b38034a5f3e0f5b82662e923776bbd3220a9402c2a3a",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/16-cloudflare-daily-allocation.png",
-      "sha256": "c4c39a08b925252ac83686c64a107a67d44c8af1318f2a4f68f62148bacd3da4",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "17941003e32411f797a625f68836970e23abe192bfa06242cdaad164a090c33e",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/17-groq-free-plan-access.png",
-      "sha256": "40d3712cdc083d097a8eef3d582f427af2ebe0c54bb943514b22d2977624aa00",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "566bd46f434c45a5ccd90400da057c4979c3bf08c81d4fce797d04e1743be796",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/18-huggingface-temporary-route.png",
-      "sha256": "fb556c001d916096f6e91cb04742bc98e702d08e947888527a288cbb693c4a49",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T08:12:57.928Z",
-      "captureRun": "2026-12-25T08-11-31-741Z-44660665",
-      "method": "Opened with view_image after capture; checked the visible provider access label, route guidance, layout and synthetic sample disclosure against the provider manual. This is an agent review, not human approval."
+      "sha256": "addd65ec6a5bea475b2666752d3bf0b1a2bd1187e6e817eef9bbaf1fffaba188",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/19-cohere-free-trial-evaluation-only.png",
-      "sha256": "4d873f1ac052c9b02f84dcd6f0998d443fadd8dc22dc941cf65bec2d9899db5a",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "5aa548dbc555c81a3d587a94440d7142e8b20ac852542c575532978ad4ddceb3",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/20-openrouter-free-model-router.png",
-      "sha256": "06e3ee7de84f12a2061a5612baa2b4fd4c2c7a313335a62fa535b938dd511966",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "8314e3c4a91dab08382bd6580c3c5cb6dd3ab2d86b2482ee476dfded1853db27",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/21-cerebras-one-time-trial.png",
-      "sha256": "13186bbe452f0e52cb09a463daba0eeaea8bb2224cc7ee44e18fb5679d8c91ba",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "dd0d24f8de5ada9bb8e1730b3fe54e3cb02111b30b8db9ba418569c984979568",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/22-publicai-starter-credit.png",
-      "sha256": "c0e306a3c75123250b6cc6e9b9cd4c9f73f357e31270268752ccc9ba090b04f2",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "6e216adcedc07bd200591a61328969656c76cb196438cd51bac3857adf880dbd",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/23-nvidia-developer-preview.png",
-      "sha256": "d74395299c9b6b74168d79e1cb544fa916495cdf8e6d770d95516873c4906c6e",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "6004a6e04928a13ddcdac0b1c6dc767977dd0fac0609ff8d61177d2b380002a4",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/05-provider-model-picker.png",
-      "sha256": "9ae436880939da77f2bf0a0a39f51b07319475d6b44051c10675a37b8a982f2a",
+      "sha256": "0b39e06cdb9a8bc3c9a907247abc5edbd9e5c61119f75506e023e0288b730ee3",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-29T04:20:47Z",
-      "captureRun": "2026-12-29T04-17-06-247Z-ac6640b8",
-      "method": "Opened in a browser beside the committed version and checked the changed message, the real button names, the layout and the matching guide text. This is not a human approval."
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/01-pipeline-status.png",
-      "sha256": "4b2075d2ac0c97ad2f43a1edf962f65ecacde22f136511c5a33af8ee0a2ede5b",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-19-53-108Z-fa72865b",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "73603c31cb244512b96c56d834225d65ddb1ec3e69a8b2f82c619108546487de",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-walkthrough/02-shared-interface/13-settings-ai-and-knowledge.png",
-      "sha256": "089cdd3291a6ec4b7768056dc2c18531740f9bd464d244a26b8afadf164be37f",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-20-15-683Z-a1df45b3",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "5f26a448a3c160adebd80a30d4648816ca084f284338b86b2e028f9a986bbf12",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/01-instructor-view.png",
@@ -7197,43 +7199,43 @@
     },
     {
       "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/03-anthropic-api-credits.png",
-      "sha256": "771493f21bf25d8cc2bbfdc74b0dbfa401314213cb0de23dba287d5141b5a9d1",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-26T04:09:10.238Z",
-      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
-      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+      "sha256": "ac381acd360bdd0080e36473bda9ef33e182ed19ed9d727bb45657feb5732539",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/04-claude-workspace.png",
-      "sha256": "53db2029635646cbdd1e6428178dee676a6f9b13cb2f0026ba95a3263e4e5b91",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-26T04:09:10.238Z",
-      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
-      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+      "sha256": "6ba33dae520563f0429c82e6fd3da74222fcb8b93bf3abd4d57f3229032ce641",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/19-loading-and-saved-connections/01-provider-loading.png",
-      "sha256": "3d1a516b7368e914faaedb3d3cdd27ad4c0b5306a55e49d9f7d506678a763fcc",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-26T04:09:10.238Z",
-      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
-      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+      "sha256": "78c6ae0b15f34b77498e332f5b9131b65e2d6c8cf99c055c60957a5efdd8ae31",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/19-loading-and-saved-connections/02-provider-test.png",
-      "sha256": "e858b8bfb182938ef169aca14deec914f354afa77b1f07f95fb44d7d6877c3eb",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-26T04:09:10.238Z",
-      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
-      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+      "sha256": "9dd4dac2c15424d69f9f3ff944815e052fbfaeb06b52afd1411379bdf36a22cc",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/19-loading-and-saved-connections/03-saved-connections.png",
-      "sha256": "25e11a114c79e0da138cb27fe4d6bc4188c32310b0bb0e94787d8af74c2d1fa3",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-26T04:09:10.238Z",
-      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
-      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+      "sha256": "b350d53a269e935b6853bfada2fc2835910599fde86913aed012a432c6bc24ac",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/19-loading-and-saved-connections/04-notification-loading.png",
@@ -7285,11 +7287,11 @@
     },
     {
       "path": "feature-documentation/system-manual/19-loading-and-saved-connections/mobile-02-provider-test.png",
-      "sha256": "47ca9b45f7222f0b18178ba360bae6363d173f2a8a0ae16508b0c5432be281f9",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-26T04:09:10.238Z",
-      "captureRun": "2026-12-26T04-05-27-583Z-19997f74",
-      "method": "Opened with view_image after capture; checked visible labels, controls, status, layout, synthetic sample provenance, and consistency with the matching guide. This is an agent review, not human approval."
+      "sha256": "36ba47afa3cef879ee7b67a92ad069ebfbd95030f47534cd443568179c150697",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/19-loading-and-saved-connections/mobile-06-pulse-thinking.png",
@@ -7818,6 +7820,30 @@
       "reviewedAt": "2026-12-28T15:24:02Z",
       "captureRun": "2026-12-28T15-21-02-804Z-09c20e46",
       "method": "Opened in a browser and checked the Dean Performance page at college size: summary cards, notes that replace crowded charts, totals per student, layout and matching guide text. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/24-add-a-key.png",
+      "sha256": "574c98f8ff8b6a866628c4afcc8eec0adf5c276511e485167ba5d09c9cee59cf",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/25-key-menu.png",
+      "sha256": "349ec7d46eca79a26207ff34640cae2a233f724fec8e4db4844aac328a168db7",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/08-ai-connections/26-disconnect-key.png",
+      "sha256": "f4eba3ff3a563ba364c1e8b827cbf4eb953c1c07ece216cbbab287251b4760a0",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T09:26:16Z",
+      "captureRun": "2026-12-29T09-17-33-038Z-b3e14283",
+      "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
     }
   ]
 }

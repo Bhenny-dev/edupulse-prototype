@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-26T12:38:46.241Z",
+  "capturedAt": "2026-12-29T09:18:36.736Z",
   "problems": [],
   "scenes": [
     {
@@ -246,14 +246,6 @@
     {
       "role": "all roles",
       "folder": "02-shared-interface",
-      "file": "13-settings-ai-and-knowledge.png",
-      "title": "Settings · AI & Knowledge",
-      "route": "/settings",
-      "ok": true
-    },
-    {
-      "role": "all roles",
-      "folder": "02-shared-interface",
       "file": "14-settings-data-and-privacy.png",
       "title": "Settings · Data & Privacy",
       "route": "/settings",
@@ -299,6 +291,14 @@
       "route": "/dashboard",
       "ok": true,
       "taskCapture": true
+    },
+    {
+      "role": "all roles",
+      "folder": "02-shared-interface",
+      "file": "13-settings-ai-and-knowledge.png",
+      "title": "Settings · AI & Knowledge",
+      "route": "/settings",
+      "ok": true
     }
   ]
 }

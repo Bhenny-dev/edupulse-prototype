@@ -72,8 +72,8 @@ const cases: [string, () => Response, { code: string; status: number; message: s
   ['no credit', () => refused(400, { type: 'invalid_request_error', message: 'Your credit balance is too low. PRIVATE' }), { code: 'PROVIDER_CREDITS', status: 402, message: /no available credits/ }],
   ['a billing problem', () => refused(402, { type: 'billing_error' }), { code: 'PROVIDER_CREDITS', status: 402, message: /needs API credits/ }],
   ['a wrong key', () => refused(401, { type: 'authentication_error' }), { code: 'PROVIDER_AUTH', status: 400, message: /rejected this key or model permission/ }],
-  ['a model the account cannot use', () => refused(404, { type: 'not_found_error' }), { code: 'MODEL_NOT_AVAILABLE', status: 400, message: /Synchronize model list.*Optional generation check/ }],
-  ['a missing workspace', () => refused(400, { type: 'invalid_request_error', message: 'This request must include the anthropic-workspace-id header. PRIVATE' }), { code: 'PROVIDER_WORKSPACE_REQUIRED', status: 400, message: /Choose your Claude workspace.*Optional generation check/ }],
+  ['a model the account cannot use', () => refused(404, { type: 'not_found_error' }), { code: 'MODEL_NOT_AVAILABLE', status: 400, message: /Change model.*Check now/ }],
+  ['a missing workspace', () => refused(400, { type: 'invalid_request_error', message: 'This request must include the anthropic-workspace-id header. PRIVATE' }), { code: 'PROVIDER_WORKSPACE_REQUIRED', status: 400, message: /Choose your Claude workspace.*Change workspace.*Check now/ }],
 ]
 for (const [name, reply, expected] of cases) test(`Claude failure: ${name}`, async t => {
   const sent = claude(t, reply), error = await failed(ask())

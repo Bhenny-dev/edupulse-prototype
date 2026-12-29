@@ -58,9 +58,6 @@ body:has(.overlay-backdrop):not(.pulse-panel-open) .connected-pulse-dock { right
 .pulse-step p { font-size: .85rem; line-height: 1.6; }
 .pulse-intents { display: flex; flex-wrap: wrap; }
 .connected-pulse-status .btn { margin-top: 8px; }
-.ai-provider-content { margin-top: 18px; }
-.ai-provider-content p { margin: 12px 0; line-height: 1.6; overflow-wrap: anywhere; }
-.ai-provider-content progress { width: 100%; accent-color: var(--sky-600); }
 .pulse-character { display: inline-block; flex-shrink: 0; --look-x: 0px; --look-y: 0px; --body-lean: 0deg; }
 .pulse-body-motion { transform-origin: 60px 95px; transform: rotate(var(--body-lean)); transition: transform 180ms ease-out; }
 .connected-pulse-dock:hover .pulse-body-motion { transform: rotate(var(--body-lean)) translateY(-2px) scale(1.025, .985); }

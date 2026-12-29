@@ -26,7 +26,7 @@ test('Pulse answers the saved Gemini status and explains the generation test', a
   expect(data.provider).toBe('system-search')
   await expect(panel.locator('.aa-text').last()).toContainText('The selected model is gemini-flash-latest')
   await expect(panel.locator('.aa-text').last()).toContainText('generation request has not been tested yet')
-  await expect(panel.locator('.aa-text').last()).toContainText('Optional generation check')
+  await expect(panel.locator('.aa-text').last()).toContainText('use “Check now” in the key’s menu')
   await expect(panel.locator('.aa-text').last()).toContainText('did not call Google Gemini')
   await mkdir('../feature-documentation/system-manual/08-ai-connections',{recursive:true})
   await panel.screenshot({path:'../feature-documentation/system-manual/08-ai-connections/14-pulse-connection-status.png',animations:'disabled'})

@@ -79,7 +79,7 @@ export async function providerStatusAnswer(input:ChatInput,provider:ProviderName
     answer=`Yes. ${label} is saved and active for your signed-in account${key}. The selected model is ${current.model}, and its generation test succeeded. Provider access and quota can change, so a previous test does not guarantee every later request. This status reply used System Search and did not call ${label}.`
   } else {
     fact=`${label} is saved and active for the signed-in account${key}. Selected model: ${current.model}. No successful generation test is recorded.`
-    answer=`Yes. ${label} is saved and active for your signed-in account${key}. The selected model is ${current.model}, but a generation request has not been tested yet. In Settings → AI & Knowledge, open Advanced settings and diagnostics and use Optional generation check; it sends one short request and uses provider quota. This status reply used System Search and did not call ${label}.`
+    answer=`Yes. ${label} is saved and active for your signed-in account${key}. The selected model is ${current.model}, but a generation request has not been tested yet. In Settings → AI & Knowledge, use “Check now” in the key’s menu; it sends one short request and uses provider quota. This status reply used System Search and did not call ${label}.`
   }
   const result=await lookupAnswer(input,[evidence('provider-status','Current account AI connection',fact)],signal,'system')
   result.answer=`${answer} [1]`

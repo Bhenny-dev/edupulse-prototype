@@ -1,12 +1,8 @@
 import { test,expect } from './fixtures'
-import type { Page } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 import { navigationUI,CREDIT_ERROR } from '../pulse-navigation-fixture'
+import { keyAction,savedKey } from '../browser/provider-fixture'
 const DIR='../feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery'
-async function openAdvanced(page: Page) {
- const details=page.locator('.ai-provider-advanced')
- if(!await details.evaluate(element=>(element as HTMLDetailsElement).open))await details.locator('summary').click()
-}
 
 test('synthetic owner opens named role dashboards and retains the correction conversation',async({page})=>{
  await mkdir(DIR,{recursive:true});const fixture=await navigationUI(page)
@@ -27,23 +23,25 @@ test('synthetic owner opens named role dashboards and retains the correction con
 test('synthetic Anthropic API credit failure explains recovery without replacing the saved key',async({page})=>{
  await mkdir(DIR,{recursive:true});await navigationUI(page,'instructor')
  await page.goto('/#/settings?tab=ai-provider')
- await openAdvanced(page)
- await expect(page.getByLabel('Manually select a model')).toHaveValue('synthetic-claude-model')
- await page.getByRole('button',{name:'Optional generation check',exact:true}).click()
- await expect(page.getByRole('alert').filter({hasText:CREDIT_ERROR})).toBeVisible()
+ const key=savedKey(page,'Claude key 1')
+ await keyAction(page,'Claude key 1','Check now')
+ await expect(key.getByRole('alert').filter({hasText:CREDIT_ERROR})).toBeVisible()
+ await page.mouse.move(0,0)
  await page.locator('[data-pulse-target="AI connection"]').screenshot({path:`${DIR}/03-anthropic-api-credits.png`,animations:'disabled',style:'.app-topbar{position:static !important}'})
 })
 
 
-test('synthetic Claude workspace recovery preserves the saved credential and selected model',async({page})=>{
+test('synthetic Claude workspace recovery preserves the saved key and selected model',async({page})=>{
  await mkdir(DIR,{recursive:true});await navigationUI(page,'instructor',true)
  await page.goto('/#/settings?tab=ai-provider')
- await openAdvanced(page)
- await expect(page.getByLabel('Manually select a model')).toHaveValue('synthetic-claude-model')
- await page.getByRole('button',{name:'Load Claude workspaces',exact:true}).click()
- await page.getByLabel('Available Claude workspaces').selectOption({label:'Teaching'})
- await page.getByRole('button',{name:'Save workspace and synchronize',exact:true}).click()
- await page.getByRole('button',{name:'Optional generation check',exact:true}).click()
- await expect(page.getByRole('status').filter({hasText:'Generation verified.'})).toBeVisible()
+ const key=savedKey(page,'Claude key 1')
+ await keyAction(page,'Claude key 1','Change workspace')
+ await key.getByRole('button',{name:'Load Claude workspaces',exact:true}).click()
+ await key.getByLabel('Available Claude workspaces').selectOption({label:'Teaching'})
+ await expect(key.getByLabel('Claude workspace (optional)',{exact:true})).toHaveValue('wrkspc_teaching')
  await page.locator('[data-pulse-target="AI connection"]').screenshot({path:`${DIR}/04-claude-workspace.png`,animations:'disabled',style:'.app-topbar{position:static !important}'})
+ await key.getByRole('button',{name:'Save workspace',exact:true}).click()
+ await expect(key).toContainText('Claude · Synthetic Claude model')
+ await keyAction(page,'Claude key 1','Check now')
+ await expect(key.getByRole('status').filter({hasText:'Generation verified.'})).toBeVisible()
 })
