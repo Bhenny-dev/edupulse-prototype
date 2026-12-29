@@ -74,6 +74,34 @@ export async function switchKeyScene(page: Page) {
   await capture(dialog, '59-generate-drafts-switch-key')
 }
 
+/** Why drafting is not offered: nothing is missing, no key is in use, or the syllabus of the class is not active. */
+export async function draftingReasonScene(page: Page, mobile: boolean) {
+  const { fixture, first } = await twoClaudeKeys(page), [week, , , exam] = fixture.syllabus.courseOutline
+  const show = (syllabus: Record<string, unknown>, content = {}) => fixture.setWorkspace({ ...fixture.getWorkspace(), syllabi: [{ ...fixture.syllabus, ...syllabus }], content: { ...(fixture.getWorkspace() as any).content, ...content } })
+  const drafting = `/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`
+  show({ courseOutline: [week, exam] })
+  await page.goto(drafting)
+  await expect(page.locator('.instructor-drafting-plan > header')).toContainText('Every open week already has its material and assessment.')
+  await belowClassSections(page.locator('.instructor-drafting-plan > header'))
+  await capture(page, mobile ? '62-nothing-left-to-draft-phone' : '61-nothing-left-to-draft')
+  if (mobile) return
+  first.active = false
+  show({ courseOutline: fixture.syllabus.courseOutline })
+  await page.reload()
+  await page.getByRole('button', { name: 'Generate drafts for Week 2', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Generate drafts', exact: true })
+  await expect(dialog.getByText('Connect an AI key to draft.', { exact: true })).toBeVisible()
+  await capture(dialog, '63-connect-an-ai-key')
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  show({ courseOutline: fixture.syllabus.courseOutline, status: 'approved_uploaded' }, { quiz: { ...(fixture.getWorkspace() as any).content.quiz, status: 'checked' } })
+  await page.reload()
+  await page.locator('[data-topic="variables"] > summary').click()
+  await page.locator('.instructor-sequence-item').filter({ has: page.getByText('Variable check', { exact: true }) }).getByRole('button', { name: 'Deliver to students', exact: true }).click()
+  const deliver = page.getByRole('dialog', { name: 'Deliver course content', exact: true })
+  await expect(deliver.getByRole('button', { name: 'Open Syllabus', exact: true })).toBeVisible()
+  await capture(deliver, '64-syllabus-not-active')
+}
+
 export async function finishedWeeksScene(page: Page, mobile: boolean) {
   const fixture = await instructorCourseUI(page)
   await fixture.useTermDates('2026-11-18T11:00:00+08:00')

@@ -5,6 +5,7 @@ import ModalLayer from '../ui/ModalLayer'
 import PageModal from '../ui/PageModal'
 import TopicReader from './TopicReader'
 import CoursewareActions from '../courseware/CoursewareActions'
+import DraftingReason from '../courseware/DraftingReason'
 import DocumentViewer from '../courseware/DocumentViewer'
 import PresentationViewer from '../courseware/PresentationViewer'
 import DeliveredAssessment from './DeliveredAssessment'
@@ -12,6 +13,7 @@ import TopicWorkPanel from './TopicWorkPanel'
 import { useAuth } from '../../context/AuthContext'
 import { useAcademicRecords } from '../../context/AcademicContext'
 import { useWorkspace, useWorkspaceViewState } from '../../context/WorkspaceContext'
+import { draftingReason } from '../../utils/draftingReason'
 import { isOutlineExam } from '../../utils/outlineSections'
 import { sameCourseCode, weekTopics } from '../../utils/instructorCourses'
 import { sameTerm } from '../../utils/classroom'
@@ -219,7 +221,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
       <Upcoming course={course} syllabus={syllabus} data={data} />
     </aside>
     <div className="class-feed">
-      {!ready && !readOnly && <section className="class-post" aria-label="Next step"><h3>Add the approved syllabus</h3><div className="class-composer-actions"><button className="btn btn-primary btn-sm" onClick={onOpenIntake}>Upload approved syllabus</button></div></section>}
+      {!ready && !readOnly && <section className="class-post" aria-label="Next step"><h3>Add the approved syllabus</h3><p className="text-sm">{draftingReason({ syllabus: null, missing: true }).text}</p><div className="class-composer-actions"><button className="btn btn-primary btn-sm" onClick={onOpenIntake}>Upload approved syllabus</button></div></section>}
       {notice && <p role="status">{notice}</p>}
       {data.classroomError && <p role="status" className="connected-pulse-warning">{data.classroomError}</p>}
       {!readOnly && !(editing && !draft.week) && <button type="button" className="class-composer-open" onClick={() => compose('new')}><span className="class-avatar" aria-hidden="true">{user?.name?.charAt(0)}</span><span>Announce something to your class</span></button>}
@@ -229,7 +231,8 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
         ? <p className="text-sm">The latest delivery could not be verified. <button type="button" className="btn btn-secondary btn-sm" onClick={() => void records.load(true)} disabled={!records.online || records.loading}>Retry</button></p>
         : <LoadingStatus label="Updating delivered course content..." />)}
       {current && records.classError && <ClassActivityStatus />}
-      {authoring && <div className="class-section-tools"><button type="button" className="btn btn-secondary btn-sm" onClick={() => authoring.showPlan()}>Manage teaching plan</button>{authoring.generateDrafts && <button type="button" className="btn btn-primary btn-sm" onClick={authoring.generateDrafts}><Sparkles size={14} aria-hidden="true" />Generate drafts</button>}</div>}
+      {authoring && <div className="class-section-tools"><button type="button" className="btn btn-secondary btn-sm" onClick={() => authoring.showPlan()}>Manage teaching plan</button>{authoring.drafting ? <DraftingReason reason={authoring.drafting} /> : <button type="button" className="btn btn-primary btn-sm" onClick={authoring.generateDrafts}><Sparkles size={14} aria-hidden="true" />Generate drafts</button>}</div>}
+      {!authoring && (ready || readOnly) && <DraftingReason reason={draftingReason({ readOnly, syllabus, missing: true })} />}
       {current && !hasDeliveries && <p className="text-sm text-muted">No teaching materials or assessments have been delivered for this class yet.</p>}
       {weeks.map(week => {
         const { row, groups = [], other = [] } = plannedWeeks.find(plan => plan.week === week) || {}
@@ -275,7 +278,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
       })}
     </div>
     {openedTopic && <TopicReader key={topicKey} scope={scope} group={openedTopic}
-      onClose={() => { setTopicKey(null); setItemMenu(null) }} authoring={readOnly ? null : authoring} locked={finished.has(openedTopic.week) ? `${finishedMessage([openedTopic.week])} ${finishedReason(finished.get(openedTopic.week))}` : ''}
+      onClose={() => { setTopicKey(null); setItemMenu(null) }} authoring={readOnly ? null : authoring} locked={readOnly ? draftingReason({ readOnly, missing: true }).text : finished.has(openedTopic.week) ? `${finishedMessage([openedTopic.week])} ${finishedReason(finished.get(openedTopic.week))}` : ''}
       items={openedTopic.entries.filter(visibleEntry)} isAssessment={isAssessment} renderItem={renderItem} />}
     {readPublication && <PageModal title={readPublication.type==='assessment'&&!readPublication.content.fileAssessment?assessmentTitle(readPublication.content.questions):readPublication.title}
       label={readPublication.title} subtitle={`Week ${readPublication.week} · ${readPublication.type==='assessment'?readPublication.title:itemKind(readPublication)}`}

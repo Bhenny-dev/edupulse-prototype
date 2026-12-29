@@ -67,7 +67,7 @@ test('the dialog names the model and about what the run costs before anything is
   expect((await dialog.getByRole('button', { name: 'Cancel', exact: true }).boundingBox())?.height).toBeLessThan(60)
   await expect(dialog.getByText('This is a long run.')).toHaveCount(0)
   await dialog.getByLabel('Week', { exact: true }).selectOption('all')
-  await dialog.getByLabel('Questions per assessment').fill('200')
+  await dialog.getByLabel('Questions per assessment').fill('170')
   await expect(dialog).toContainText('This is a long run. If it stops, finished drafts stay saved and the same button continues later.')
   expect(requests).toEqual([])
 })
@@ -122,8 +122,9 @@ test('without a key in use the dialog offers the saved ones, then drafts with th
   await page.getByRole('button', { name: 'Generate drafts for Week 2', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Generate drafts', exact: true })
   await dialog.getByLabel('Assessments', { exact: true }).uncheck()
-  await dialog.getByRole('button', { name: 'Generate drafts', exact: true }).click()
-  await expect(dialog.getByRole('status').filter({ hasText: 'Connect a provider to use generation.' })).toBeVisible()
+  await expect(dialog.getByText('Connect an AI key to draft.', { exact: true })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Generate drafts', exact: true })).toBeDisabled()
+  await expect(dialog.getByRole('button', { name: 'AI settings', exact: true })).toBeVisible()
   await dialog.getByRole('button', { name: 'Choose a saved key', exact: true }).click()
   await dialog.getByRole('list', { name: 'Saved keys', exact: true }).getByRole('button', { name: /^Claude key 2/ }).click()
   await expect(dialog).toContainText('with “Claude key 2”')
@@ -221,4 +222,52 @@ test('Pulse drafts a week the same way and leaves finished weeks alone', async (
   expect(material.content.courseTopicId).toBeTruthy()
   expect(requests).toHaveLength(1)
   expect((fixture.getWorkspace() as any).content.lesson.status).toBe('published')
+})
+
+test('where drafting is missing the class says why, and the button returns with the reason gone', async ({ page }) => {
+  const fixture = await instructorCourseUI(page), [first, second, third, exam] = fixture.syllabus.courseOutline
+  const outline = (rows: unknown[]) => fixture.setWorkspace({ ...fixture.getWorkspace(), syllabi: [{ ...fixture.syllabus, courseOutline: rows }] })
+  const header = page.locator('.instructor-drafting-plan > header'), all = 'Every open week already has its material and assessment.'
+  // Week 1 has its lesson and its assessment; the other weeks do not.
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await expect(page.locator('[data-week="1"]')).toContainText('This week already has its material and assessment.')
+  await expect(page.locator('[data-week="2"]')).not.toContainText('This week already has')
+  await expect(header.getByRole('button', { name: 'Generate drafts', exact: true })).toBeVisible()
+  const topic = page.locator('[data-week="2"] [data-topic]').first()
+  if (await topic.getAttribute('open') === null) await topic.locator('summary').click()
+  await expect(topic).toContainText('Add a teaching material first. An assessment is written from the materials it covers.')
+  // Nothing is missing any more.
+  outline([first, exam]); await page.reload()
+  await expect(header).toContainText(all); await expect(header.getByRole('button', { name: 'Generate drafts', exact: true })).toHaveCount(0)
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=stream`)
+  await expect(page.locator('.class-stream').getByText(all, { exact: true })).toBeVisible()
+  await expect(page.locator('.class-stream').getByRole('button', { name: 'Generate drafts', exact: true })).toHaveCount(0)
+  // A syllabus without teaching weeks keeps the way to add one beside the line.
+  outline([exam]); await page.reload()
+  await expect(page.locator('.class-stream').getByText('The syllabus has no teaching weeks yet.', { exact: true })).toBeVisible()
+  await expect(page.locator('.class-stream').getByRole('button', { name: 'Manage teaching plan', exact: true })).toBeVisible()
+  outline([first, second, third, exam]); await page.reload()
+  await expect(page.locator('.class-stream').getByRole('button', { name: 'Generate drafts', exact: true })).toBeVisible()
+  // A semester that is not open for changes.
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting&term=all`)
+  await expect(header).toContainText('This semester is view-only. Choose 1st or 2nd Semester, AY 2026–2027 to draft.')
+  await expect(page.getByRole('button', { name: /Generate drafts/ })).toHaveCount(0)
+  expect(fixture.forbidden).toEqual([])
+})
+
+test('a selection that does not fit in the workspace says so before anything is generated', async ({ page }) => {
+  const fixture = await instructorCourseUI(page), requests = await routeTopicDrafts(page), workspace = fixture.getWorkspace() as any
+  const filler = { syllabusId: 'another-course', week: 1, type: 'material', status: 'draft', position: 1024, content: { title: 'Large lesson', sections: [{ heading: 'Notes', body: 'x'.repeat(2_905_000) }] } }
+  fixture.setWorkspace({ ...workspace, content: { ...workspace.content, filler } })
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await page.getByRole('button', { name: 'Generate drafts for Week 2', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Generate drafts', exact: true }), start = dialog.getByRole('button', { name: 'Generate drafts', exact: true })
+  await expect(dialog).toContainText('Your workspace has no room for this at 50 questions. Choose fewer questions, or remove drafts you no longer need.')
+  await expect(start).toBeDisabled()
+  await dialog.getByLabel('Questions per assessment').fill('10')
+  await expect(dialog).toContainText('2 drafts for 1 topic'); await expect(start).toBeEnabled()
+  await dialog.getByLabel('Week', { exact: true }).selectOption('all')
+  await expect(dialog).toContainText('Your workspace has room for about 1 more topic at 10 questions. Choose fewer questions or weeks.')
+  await expect(start).toBeDisabled()
+  expect(requests).toEqual([])
 })

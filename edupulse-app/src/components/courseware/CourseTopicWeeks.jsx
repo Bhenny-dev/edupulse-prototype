@@ -1,8 +1,9 @@
 import { Spinner, LoadingStatus } from '../ui/LoadingFeedback'
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { GripVertical, ArrowUp, ArrowDown, Plus, Eye, Check, ClipboardCheck, Files, ChevronDown, Lock, ChevronsDownUp, ChevronsUpDown, Megaphone, Pencil, Sparkles, Trash2 } from 'lucide-react'
 import { useWorkspace, useWorkspaceViewState } from '../../context/WorkspaceContext'
+import { useAI } from '../../context/AIContext'
 import { useAcademicRecords } from '../../context/AcademicContext'
 import { jsonValue } from '../../utils/jsonValue'
 import TopicWorkPanel from '../classroom/TopicWorkPanel'
@@ -23,6 +24,8 @@ import DeliverySettings from './DeliverySettings'
 import TopicContentForm from './TopicContentForm'
 import TeachingWeekEditor from './TeachingWeekEditor'
 import GenerateDrafts from './GenerateDrafts'
+import DraftingReason from './DraftingReason'
+import { draftingReason, NEEDS_MATERIAL } from '../../utils/draftingReason'
 import { assertOpenWeeks, finishedMessage, finishedReason, NO_FINISHED_WEEKS } from '../../utils/finishedWeeks'
 import { topicGaps } from '../../utils/topicGeneration'
 import ReadOnlyAssessment from './ReadOnlyAssessment'
@@ -42,7 +45,7 @@ function ProgressPills({ data, entries }) {
 
 export default function CourseTopicWeeks({ syllabus, plan, data, course, onSchedule, readOnly=false, announcements = [], onOpenAnnouncement, renderStream, planDisplay = 'modal', finished = NO_FINISHED_WEEKS }) {
   const { user } = useAuth()
-  const workspace = useWorkspace(), academic = useAcademicRecords(), [params, setParams] = useSearchParams()
+  const workspace = useWorkspace(), academic = useAcademicRecords(), { health } = useAI(), navigate = useNavigate(), [params, setParams] = useSearchParams()
   const [expanded, setExpanded] = useWorkspaceViewState(`course:${syllabus.id}:${course?.block || ''}:topic-expanded`, () => new Set())
   const [readerId, setReaderId] = useWorkspaceViewState(`course:${syllabus.id}:${course?.block || ''}:reader`, null)
   const [readerMode, setReaderMode] = useWorkspaceViewState(`course:${syllabus.id}:${course?.block || ''}:mode`, 'document')
@@ -59,6 +62,9 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
   const lock = useRef(false), uploadedFiles = useRef(new WeakMap())
   const { rows, saved: entries, weeks } = plan
   const teachingWeeks = rows.filter(row => !isOutlineExam(row))
+  const lacksDrafts = groups => groups.some(group => { const gaps = topicGaps(group.entries.map(item => item.saved || item)); return gaps.material || gaps.assessment })
+  const drafting = draftingReason({ readOnly, syllabus, finished, connected: health ? Boolean(health.ready || health.connection) : undefined,
+    missing: weeks.some(({ week: number, row, groups }) => row && !isOutlineExam(row) && !finished.has(number) && lacksDrafts(groups)) })
   const weekFilter = weeks.some(row => String(row.week) === params.get('filterWeek')) ? params.get('filterWeek') : ''
   const selectFilter = value => {
     const query = new URLSearchParams(params)
@@ -356,6 +362,7 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     {entry.publication?.content && <button type="button" className="btn btn-secondary btn-sm" onClick={() => openReader(entry.id)}>Open</button>}
   </div>
   const planContent = <>
+    {planDisplay !== 'inline' && drafting && <DraftingReason reason={drafting} />}
     <div className="instructor-week-tools" role="group" aria-label="Show or hide weeks"><button type="button" className="btn btn-ghost btn-sm" onClick={expandAll}><ChevronsUpDown size={14} aria-hidden="true" />Expand all</button><button type="button" className="btn btn-ghost btn-sm" onClick={collapseAll}><ChevronsDownUp size={14} aria-hidden="true" />Collapse all</button>
       <label className="instructor-week-filter">Show<select className="form-input" aria-label="Show week" value={weekFilter} onChange={event => selectFilter(event.target.value)}><option value="">All weeks</option>{weeks.map(row => <option key={row.week} value={String(row.week)}>Week {row.week}</option>)}</select></label>
       {!readOnly && <button type="button" className="btn btn-secondary btn-sm" disabled={blocked || rows.length >= 52} onClick={() => setWeekEdit('add')}><Plus size={14} aria-hidden="true" />Add teaching week</button>}
@@ -364,13 +371,14 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     {weeks.filter(row => !weekFilter || String(row.week) === weekFilter).map(({ week: number, row: outline, groups, entries: weekEntries, other }) => {
       const row = outline || { week: number }, index = teachingWeeks.findIndex(item => item.week === row.week), exam = isOutlineExam(row)
       const locked = finished.get(row.week), movable = !readOnly && index >= 0 && !locked
-      const lacking = movable && !exam && groups.some(group => { const gaps = topicGaps(group.entries.map(item => item.saved || item)); return gaps.material || gaps.assessment })
+      const lacking = movable && !exam && lacksDrafts(groups), complete = movable && !exam && groups.length > 0 && !lacking
       const weekPosts = announcements.filter(post => post.week === row.week), collapsed = collapsedWeeks.has(row.week), panel = `week-panel-${syllabus.id}-${row.week}`
       return <section key={row.week} className={`instructor-week ${target === row.week ? 'is-drop-target' : ''}`} data-week={row.week} onDragOver={event => { if (movable && dragging !== null && !blocked) { event.preventDefault(); setTarget(row.week) } }} onDragLeave={() => setTarget(null)} onDrop={event => { event.preventDefault(); const from = Number(event.dataTransfer.getData('text/edupulse-week')); setTarget(null); setDragging(null); if (movable && from === dragging) requestMove(from, row.week) }}>
         <header>{movable && <><button className="btn btn-ghost btn-sm" draggable={!blocked} aria-label={`Drag week ${row.week}`} disabled={blocked} onDragStart={event => { setDragging(row.week); event.dataTransfer.setData('text/edupulse-week', String(row.week)) }} onDragEnd={() => { setDragging(null); setTarget(null) }}><GripVertical size={16} /></button><button className="btn btn-ghost btn-sm" aria-label={`Move week ${row.week} up`} disabled={blocked || index === 0 || finished.has(teachingWeeks[index - 1].week)} onClick={() => requestMove(row.week, teachingWeeks[index - 1].week)}><ArrowUp size={15} /></button><button className="btn btn-ghost btn-sm" aria-label={`Move week ${row.week} down`} disabled={blocked || index === teachingWeeks.length - 1} onClick={() => requestMove(row.week, teachingWeeks[index + 1].week)}><ArrowDown size={15} /></button></>}<h2 className="instructor-week-title"><button type="button" className="instructor-week-toggle" aria-expanded={!collapsed} aria-controls={panel} onClick={() => toggleWeek(row.week)}><ChevronDown size={16} aria-hidden="true" />Week {row.week}{exam ? ' — Examination' : ''}</button></h2>{locked && <span className="class-chip instructor-week-finished" title={finishedReason(locked)}><Lock size={12} aria-hidden="true" />Finished</span>}<span className="instructor-week-counts">{weekCounts(weekEntries, weekPosts)}</span><ProgressPills data={data} entries={weekEntries} /></header>
         {locked && <p className="text-sm text-muted instructor-week-reason">{finishedReason(locked)}</p>}
         {movable && <div className="instructor-week-edit-actions">
           {lacking && <button type="button" className="btn btn-secondary btn-sm" disabled={blocked} onClick={() => setGenerateWeek(String(row.week))} aria-label={`Generate drafts for Week ${row.week}`}><Sparkles size={14} aria-hidden="true" />Generate drafts</button>}
+          {complete && <span className="text-sm text-muted">{draftingReason({ syllabus, week: row.week, missing: false }).text}</span>}
           <button type="button" className="btn btn-ghost btn-sm" disabled={blocked} onClick={() => setWeekEdit(`edit:${row.week}`)} aria-label={`Edit Week ${row.week}`}><Pencil size={14} aria-hidden="true" />Edit week</button>
           <button type="button" className="btn btn-ghost btn-sm" disabled={blocked || teachingWeeks.length <= 1 || hasSavedContent(workspace.content, row.week)} onClick={() => setWeekEdit(`remove:${row.week}`)} aria-label={`Remove Week ${row.week}`}><Trash2 size={14} aria-hidden="true" />Remove week</button>
         </div>}
@@ -389,11 +397,13 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
               const render = entry => entry.saved ? renderEntry(entry.saved, authorRegular, row, topic, authorRegular.indexOf(entry.saved)) : renderLegacy(entry)
               return <div key={item.id}>{render(item)}{followUp.length > 0 && <div className="class-material-work" aria-label={`Work after ${item.content.title || item.title}`}>{followUp.map(render)}</div>}</div>
             })}
+            {readOnly && <p className="text-sm text-muted">{drafting.text}</p>}
             {!readOnly && !locked && <div className="instructor-topic-actions">
               <button className="btn btn-primary btn-sm" disabled={blocked} onClick={() => add(row, topic, 'material')}><Plus size={14} />Add teaching material</button>
               <button className="btn btn-secondary btn-sm" disabled={blocked} onClick={() => add(row, topic, 'material', undefined, false, true)}><Sparkles size={14} />Generate teaching material with AI</button>
               {materials.length > 0 && authorRegular.at(-1)?.type !== 'assessment' && <button className="btn btn-secondary btn-sm" disabled={blocked} onClick={() => add(row, topic, 'assessment')}><ClipboardCheck size={14} />Add assessment</button>}
             </div>}
+            {!readOnly && !locked && !materials.length && <p className="text-sm text-muted">{NEEDS_MATERIAL}</p>}
             {(!readOnly && !locked || overall || overallBins.length > 0) && <section className="instructor-course-form" aria-label={`Overall work for ${topic.title}`}>
               <h3>Overall topic work</h3>
               {overallBins.map(entry => entry.saved ? renderEntry(entry.saved, authorItems, row, topic, authorItems.indexOf(entry.saved), true) : renderLegacy(entry))}
@@ -411,7 +421,7 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     <section className="instructor-source-section"><SyllabusSources syllabus={syllabus} defaultOpen readOnly={readOnly}/></section>
   </>
   return <>
-    {renderStream?.({ showPlan, itemActions, openDraft: openReader, generateDrafts: readOnly ? null : () => setGenerateWeek('next'),
+    {renderStream?.({ showPlan, itemActions, openDraft: openReader, drafting, generateDrafts: () => setGenerateWeek('next'),
       addMaterial: (week, topic, generate = false) => add(rowFor(week), topic, 'material', undefined, false, generate),
       addAssessment: (week, topic, afterId, overall = false, generate = false) => add(rowFor(week), topic, 'assessment', afterId, overall, generate) })}
     {!readOnly && addingFinished && <p role="alert">{finishedMessage([week.week])}</p>}
@@ -431,7 +441,7 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     {planOpen && (planDisplay === 'inline'
       ? <section className="instructor-drafting-plan" aria-labelledby={`drafting-plan-${syllabus.id}`}>
           <header className="class-section-heading"><div><h2 id={`drafting-plan-${syllabus.id}`}>Drafting</h2><p>Prepare teaching materials and assessments from this class’s approved syllabus. Drafts stay private until you check and deliver them.</p></div>
-            {!readOnly && <div className="class-section-tools"><button type="button" className="btn btn-primary" disabled={blocked} onClick={() => setGenerateWeek('next')}><Sparkles size={16} aria-hidden="true" />Generate drafts</button></div>}</header>
+            {drafting ? <DraftingReason reason={drafting} /> : <div className="class-section-tools"><button type="button" className="btn btn-primary" disabled={blocked} onClick={() => setGenerateWeek('next')}><Sparkles size={16} aria-hidden="true" />Generate drafts</button></div>}</header>
           {planContent}
         </section>
       : <PageModal title="Manage teaching plan" closeLabel="Close teaching plan" onClose={closePlan} bodyClassName="classroom">{planContent}</PageModal>)}
@@ -488,7 +498,7 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
         )}
       </PageModal>
     )}
-    {!readOnly && delivery && <ModalLayer onDismiss={() => setDeliveryId(null)}><section className="modal-content" role="dialog" aria-modal="true" aria-label="Deliver course content"><h2>Deliver {delivery.content.title}</h2><p className="text-sm text-muted">{delivery.releaseAt ? 'This item opens at the date and time you set.' : 'This week opens for each block at its scheduled class start.'}</p>{!scheduled(delivery) && <p>Set an opening date and class start for this week in Block sections, or ask the Dean to record when classes start.</p>}<div className="instructor-topic-actions"><button className="btn btn-secondary" onClick={() => {setDeliveryId(null);onSchedule?.()}}>Open Block sections</button><button type="button" className="btn btn-secondary" onClick={() => { setDeliveryId(null); setSettingsId(delivery.id) }}>Set delivery</button><button className="btn btn-primary" disabled={blocked || delivery.status !== 'checked' || !scheduled(delivery) || syllabus.status !== 'active'} onClick={() => void deliver(delivery)}>Deliver checked content</button></div>{delivery.type === 'assessment' && !delivery.content.fileAssessment && <DeliverySettings id={delivery.id} item={delivery} blockScheduling initiallyOpen onClose={() => { setDeliveryId(null); void academic.load(true) }} />}</section></ModalLayer>}
+    {!readOnly && delivery && <ModalLayer onDismiss={() => setDeliveryId(null)}><section className="modal-content" role="dialog" aria-modal="true" aria-label="Deliver course content"><h2>Deliver {delivery.content.title}</h2><p className="text-sm text-muted">{delivery.releaseAt ? 'This item opens at the date and time you set.' : 'This week opens for each block at its scheduled class start.'}</p>{!scheduled(delivery) && <p>Set an opening date and class start for this week in Block sections, or ask the Dean to record when classes start.</p>}{syllabus.status !== 'active' && <p>The syllabus of this class is not active, so nothing can be delivered. Activate it on the Syllabus page.</p>}<div className="instructor-topic-actions">{syllabus.status !== 'active' && <button type="button" className="btn btn-secondary" onClick={() => navigate('/syllabus?tab=mine')}>Open Syllabus</button>}<button className="btn btn-secondary" onClick={() => {setDeliveryId(null);onSchedule?.()}}>Open Block sections</button><button type="button" className="btn btn-secondary" onClick={() => { setDeliveryId(null); setSettingsId(delivery.id) }}>Set delivery</button><button className="btn btn-primary" disabled={blocked || delivery.status !== 'checked' || !scheduled(delivery) || syllabus.status !== 'active'} onClick={() => void deliver(delivery)}>Deliver checked content</button></div>{delivery.type === 'assessment' && !delivery.content.fileAssessment && <DeliverySettings id={delivery.id} item={delivery} blockScheduling initiallyOpen onClose={() => { setDeliveryId(null); void academic.load(true) }} />}</section></ModalLayer>}
     {!readOnly && revisionId && <ModalLayer onDismiss={() => setRevisionId(null)}><section className="modal-content" role="dialog" aria-modal="true" aria-label="Prepare draft revision"><h2>Prepare draft revision</h2>{revision ? <><p>{revision.content.title} will be unavailable to students while you revise and check it. Recorded scores and reading history stay saved.</p><button aria-busy={Boolean(busy)} className="btn btn-primary" disabled={blocked} onClick={() => void revise(revision)}>{busy && <Spinner />}Prepare draft revision</button></> : <p>This delivered content is no longer available for revision.</p>}<button className="btn btn-secondary" disabled={busy} onClick={() => setRevisionId(null)}>Cancel</button></section></ModalLayer>}
     {!readOnly && moveFrom && moveTo && <ModalLayer onDismiss={() => { const query = new URLSearchParams(params); query.delete('moveFrom'); query.delete('moveTo'); setParams(query) }}><section className="modal-content" role="dialog" aria-modal="true" aria-label="Move delivered teaching week"><h2>Move week {moveFrom.week} to week {moveTo.week}?</h2><p>Some affected materials are already delivered. The moved materials will return to drafts for review and will be unavailable to students until delivered again. Recorded scores and history are retained.</p><button aria-busy={Boolean(busy)} className="btn btn-primary" disabled={busy} onClick={() => void applyMove(moveFrom.week, moveTo.week)}>{busy && <Spinner />}Move weeks and prepare drafts</button><button className="btn btn-secondary" disabled={busy} onClick={() => { const query = new URLSearchParams(params); query.delete('moveFrom'); query.delete('moveTo'); setParams(query) }}>Cancel</button></section></ModalLayer>}
     {!readOnly && settings && <PageModal title="Set delivery" subtitle={settings.content.title} onClose={() => setSettingsId(null)}>

@@ -9,9 +9,11 @@ import { instructorCourses, instructorRecords, syllabusForCourse, approvedSyllab
 import { LoadingStatus } from '../ui/LoadingFeedback'
 import CourseBlockSections from './CourseBlockSections'
 import CourseTopicWeeks from './CourseTopicWeeks'
+import DraftingReason from './DraftingReason'
 import ReferenceReadingNotice from './ReferenceReadingNotice'
 import useReferenceReading, { showReferences } from './useReferenceReading'
 import useAcademicTerm from '../academic/useAcademicTerm'
+import { draftingReason } from '../../utils/draftingReason'
 import {recordsForLoadTerm} from '../../utils/loadTerms'
 import {loadRows} from '../academic/deanRecordModel'
 import TeachingLoadFacts from '../academic/TeachingLoadFacts'
@@ -135,10 +137,10 @@ export default function InstructorCourses({ onClose }) {
         </PageModal>}</>)}
       {section === 'drafting' && (workspace.loading && !workspace.mode ? <LoadingStatus label="Loading the approved teaching plan..." /> : ready && syllabus.courseOutline?.length > 0
         ? <CourseTopicWeeks key={selected.id + ':' + selected.block + ':drafting'} planDisplay="inline" readOnly={!writable} syllabus={syllabus} plan={plan} data={scoped} course={selected} finished={finished} announcements={classAnnouncements(scoped, selected)} onOpenAnnouncement={openAnnouncement} onSchedule={() => go('blocks')} />
-        : <section className="class-empty" aria-label="Approved syllabus needed for drafting">
+        : ready || !writable ? <DraftingReason reason={draftingReason({ readOnly: !writable, syllabus, missing: true })} /> : <section className="class-empty" aria-label="Approved syllabus needed for drafting">
           <h2>Drafting needs an approved syllabus</h2>
           <p>Upload the approved syllabus for this assigned course first. Its saved weeks and topics will guide teaching materials and assessments.</p>
-          {writable && <button type="button" className="btn btn-primary" onClick={() => setParams({ ...own, term, tab: 'stream', intake: '1' })}>Upload approved syllabus</button>}
+          <button type="button" className="btn btn-primary" onClick={() => setParams({ ...own, term, tab: 'stream', intake: '1' })}>Upload approved syllabus</button>
         </section>)}
       {section === 'class-syllabus' && (syllabus?.approvedFile ? <ClassSyllabus course={selected} syllabus={syllabus} onOpenStream={() => go('stream')} /> : <p>No uploaded syllabus is recorded for this class.</p>)}
       {section === 'class-list' && <ClassPeople course={selected} data={scoped} readOnly={!writable} />}

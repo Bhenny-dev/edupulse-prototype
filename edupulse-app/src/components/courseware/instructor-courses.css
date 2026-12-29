@@ -39,6 +39,9 @@
 .instructor-course-form label.instructor-check input { flex:none; width:auto; margin:0; }
 .instructor-course-form textarea { min-height:100px; resize:vertical; }
 .instructor-source-section { margin-top:24px; }
+.drafting-reason { display:grid; gap:8px; min-width:0; }
+.drafting-reason p { margin:0; }
+.instructor-week-edit-actions > span { align-self:center; }
 @media(max-width:600px) { .instructor-course-card { padding:16px; }.instructor-week > header { padding:12px; }.instructor-week > header h2 { flex:1 0 auto; }.instructor-topic { margin:8px; padding:12px; }.instructor-topic > summary { align-items:flex-start; }.instructor-course-form { padding:12px; } }
 
 .instructor-topic-chevron{transition:transform .15s}.instructor-topic:not([open])>.instructor-topic-chevron,.instructor-topic:not([open])>summary>.instructor-topic-chevron{transform:rotate(-90deg)}

@@ -302,6 +302,21 @@ test('checked topic content is explicitly delivered and failed saves do not clai
   expect((fixture.getWorkspace() as any).content.quiz.status).toBe('draft')
 })
 
+test('the Deliver dialog says why a class whose syllabus is not active cannot deliver', async ({ page }) => {
+  const fixture = await instructorCourseUI(page), workspace = fixture.getWorkspace() as any
+  fixture.setWorkspace({ ...workspace, syllabi: [{ ...fixture.syllabus, status: 'approved_uploaded' }], content: { ...workspace.content, quiz: { ...workspace.content.quiz, status: 'checked' } } })
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await page.locator('[data-topic="variables"] > summary').click()
+  const quiz = page.locator('.instructor-sequence-item').filter({ has: page.getByText('Variable check', { exact: true }) })
+  await quiz.getByRole('button', { name: 'Deliver to students', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Deliver course content' })
+  await expect(dialog).toContainText('The syllabus of this class is not active, so nothing can be delivered. Activate it on the Syllabus page.')
+  await expect(dialog.getByRole('button', { name: 'Deliver checked content', exact: true })).toBeDisabled()
+  await dialog.getByRole('button', { name: 'Open Syllabus', exact: true }).click()
+  await expect(page).toHaveURL(/syllabus\?tab=mine/)
+  expect(fixture.forbidden).toEqual([])
+})
+
 test('delivery requires a checked save and is not repeated by reload', async ({ page }) => {
   const fixture = await instructorCourseUI(page)
   await page.goto(`/#/courseware?course=${fixture.syllabus.id}&tab=materials`)

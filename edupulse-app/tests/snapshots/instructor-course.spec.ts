@@ -1,7 +1,7 @@
 import {draftPassagesScene} from './draft-passages-scenes'
 import { test, expect, type Locator, type Page } from './fixtures'
 import { instructorCourseUI } from '../instructor-course-fixture'
-import { finishedWeeksScene, generateDraftsScene, switchKeyScene, topicGenerationScene } from './instructor-course-generation-scenes'
+import { draftingReasonScene, finishedWeeksScene, generateDraftsScene, switchKeyScene, topicGenerationScene } from './instructor-course-generation-scenes'
 const folder = '../feature-documentation/system-manual/44-instructor-course-workspace'
 
 async function shot(target: Page | Locator, name: string) {
@@ -132,3 +132,4 @@ test('topic assessment generation shows validated progress and the saved partial
 test('Generate drafts for a week', async ({ page }) => { test.setTimeout(120_000); await generateDraftsScene(page, false) })
 test('Generate drafts offers another saved key', async ({ page }) => { test.setTimeout(120_000); await switchKeyScene(page) })
 test('finished weeks are read-only in Drafting', async ({ page }) => finishedWeeksScene(page, false))
+test('Drafting says why nothing can be drafted', async ({ page }) => { test.setTimeout(120_000); await draftingReasonScene(page, false) })

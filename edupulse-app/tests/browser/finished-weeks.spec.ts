@@ -63,3 +63,16 @@ test('a week that finishes while its editor is open refuses the save and keeps t
   await expect(editor.getByLabel(/Learning outcomes/).first()).toHaveValue('A different outcome.')
   expect((fixture.getWorkspace() as any).syllabi[0].courseOutline[0].ilos).toBe('Explain named values.')
 })
+
+test('when every teaching week is finished, Drafting and Stream say why nothing can be drafted', async ({ page }) => {
+  const fixture = await instructorCourseUI(page), reason = 'Every teaching week of this class is finished, so its content is locked.'
+  await fixture.useTermDates('2026-12-08T11:00:00+08:00')
+  // The examination week follows week 3 at once, so week 3 is finished too.
+  fixture.records.deliverySchedules![0].windows.find(window => window.week === 9)!.opens_at = '2026-11-28T07:30:00+08:00'
+  for (const tab of ['drafting', 'stream']) {
+    await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=${tab}`)
+    await expect(page.getByText(reason, { exact: true })).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByRole('button', { name: /^Generate drafts/ })).toHaveCount(0)
+  }
+  expect(fixture.forbidden).toEqual([])
+})

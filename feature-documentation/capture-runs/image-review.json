@@ -539,11 +539,11 @@
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/02-weekly-outline-ready-to-generate.png",
-      "sha256": "ee3a8aaa353ec86f4bac64a1cf58a71b6877a4ce8c6eb32b906ba189d7ad2099",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-27T11:42:05.897Z",
-      "captureRun": "2026-12-27T11-40-30-581Z-3f6c087b",
-      "method": "Opened with view_image. Checked the synthetic active syllabus, teaching-plan ordering, topic controls, saved review states, reader restoration and Pulse guidance in the applicable scene."
+      "sha256": "4d810ac98082b210e539d74fc096dede8b0ac8c3f82cd5e2375f27eead14b966",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/03-generating-with-pulse-thinking.png",
@@ -2761,27 +2761,27 @@
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/01-planned-items.png",
-      "sha256": "32084571830c1bd7429cfb05b67f20f0963c2063bfb88c5bac3faefe7d50c105",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-23T04:29:42.689Z",
-      "captureRun": "2026-12-23T04-23-45-978Z-61e1047b",
-      "method": "Opened with view_image and checked visible text, controls, layout, role boundaries and sample provenance. This is an agent review, not human approval."
+      "sha256": "e66c84bebb50de0e56b189c2bbd2dd7189134c8c87fcb1e37a1686bbe29e42c9",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/06-saved-parts.png",
-      "sha256": "ccf8683d049ff506122b6f9490d532ccaebffcb218749f3f206e87d2f58e27ec",
+      "sha256": "d7ef3c0adf481a30f3206c9b32b0a4edadad5414341854636e9f251c7d7855c1",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-28T11:26:50Z",
-      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
-      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/07-resume-after-reload.png",
-      "sha256": "40598db510caedf8bf7b2dc59e6c793d4f08afc425defcc8399e7c4aae7508ff",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-23T04:29:42.716Z",
-      "captureRun": "2026-12-23T04-23-45-978Z-61e1047b",
-      "method": "Opened with view_image and checked visible text, controls, layout, role boundaries and sample provenance. This is an agent review, not human approval."
+      "sha256": "bfcf8c1ef49260ae59f374e10f901d9d33e154b2e3d0015b28d1686443925d4a",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/08-unfinished-reader.png",
@@ -2793,19 +2793,19 @@
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/10-incremental-progress.png",
-      "sha256": "25529ff0ca5773567db2bf9b39bf150f957ff8519a07c504b82a9f487e93637f",
+      "sha256": "83bbde099398ad34ef6588a10ea3e022f8a51d1e6992b7d35e2bda84aac421e8",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-28T11:26:50Z",
-      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
-      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/11-dark-resume.png",
-      "sha256": "52a7e158804ec863a07ef9472f706d416f048e2f564412a412f5a871d87ef59f",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-23T04:30:05.307Z",
-      "captureRun": "2026-12-23T04-23-45-978Z-61e1047b",
-      "method": "Opened with view_image and checked visible text, controls, layout, role boundaries and sample provenance. This is an agent review, not human approval."
+      "sha256": "4d1fe94cc2edc586c91bb25e10116cc486437b64ad7b80a842e4fec2dedd1991",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/12-course-list-progress.png",
@@ -2825,11 +2825,11 @@
     },
     {
       "path": "feature-documentation/system-manual/26-outline-driven-courseware/09-mobile-resume.png",
-      "sha256": "7b17fb75dd8b0552ed648460b13d3513e25024adfa68c75cb58dd3d8b1942460",
+      "sha256": "cc2983bd92c040cb2912e4869e6b094846d4f33bd6f38ede377d8d85e48a03be",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-28T11:26:50Z",
-      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
-      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/28-outline-selectors/desktop-dark-outline.png",
@@ -3678,11 +3678,11 @@
     },
     {
       "path": "feature-documentation/system-manual/39-authored-weeks/01-weekly-drafts.png",
-      "sha256": "160e9d06d5dbfbe80a83e3ed6bb5d5ff45dd042eb1bdc09c73a812762955b9a0",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:54:07.237Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "74fadc8f7805fa0be0968e25e98fe10f17693e7a73d2b3369bb0c5d0cc0e7481",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/39-authored-weeks/02-java-lesson.png",
@@ -4622,11 +4622,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/05-sources.png",
-      "sha256": "d07f2c65446e43fae6e527f915c6bd9ed81647ae6cc60f411f396c9aa265fcfc",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T02:03:59.2162367Z",
-      "method": "Opened the screenshot and checked its visible role, controls, content and guide description. This is not a human approval.",
-      "captureRun": "2026-12-15T02-00-33-493Z-7a85b846"
+      "sha256": "ce7c61d8c4743583b078e06ec1fa13f28899145f5c104bb9ee00aef44ffa8f46",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/06-source-popover.png",
@@ -4701,19 +4701,19 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/14-approved-course-outline.png",
-      "sha256": "b58aa1beced308cf97154f4e9130668d9e6624d67c05916a0e12c94decc54c23",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:59:01.837Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "ac925925bd691a698cf692a3665f90f7d793e077dfa5abe778365268040c604b",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/15-approved-course-outline-phone.png",
-      "sha256": "c29926b023db5244dbcf7ed01b4d2c57614cd0c215868e9887324bd6f5681faa",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:59:01.840Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "ae5e8f3b08bbc5d56190c19da5c298a9b3623f2900ed92b798722648f438d65b",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/17-stream-phone.png",
@@ -4881,11 +4881,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/03-weeks-topics.png",
-      "sha256": "bab32f16c9f6db6e90d716cfcecb7939337e44abf575aeb367dae5e0cbd34b46",
+      "sha256": "f6636dc7e907d4343c122ef19df1ce88c476ecd2cabe943c124dca87830903b5",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-28T11:26:50Z",
-      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
-      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/20-ai-assessment-sources.png",
@@ -5419,11 +5419,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/attach-source-url.png",
-      "sha256": "cbe9beb0537c031e02025b04ddf1590dea74ff6f6ced346b5d3d13b6e98e42b6",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T14:02:44.520Z",
-      "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
+      "sha256": "2fe00e55397d253a7247e9a4802d7f0e7ec45699dd9c76b40332099b521ca43f",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/phone-assessment-source-passage.png",
@@ -6523,11 +6523,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/50-mobile-plan-close-control.png",
-      "sha256": "7700794b6fc181844f4c02ddcf2c7ef3abe5ff8021e565a034616c0d7ea0227d",
+      "sha256": "c728b534a26f3ed103bbddee8ef2b105616f90a2b8817e3790ce6e39feeda601",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-28T11:26:50Z",
-      "captureRun": "2026-12-28T11-25-40-996Z-2fb9b5db",
-      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/51-landscape-plan-close-control.png",
@@ -6539,11 +6539,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/53-desktop-plan-close-control.png",
-      "sha256": "26bb93ef613e672b2e0359fe1a1389e9af72440f84f451a92a28231d76e106ac",
+      "sha256": "fc707f0676e53696ad37c5fbd096b325c0d42aafc8a69abe12c7b228164a7e75",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-28T11:26:50Z",
-      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
-      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/10-model-access-recovery.png",
@@ -7771,11 +7771,11 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/06-class-workspace.png",
-      "sha256": "0d79fa6af13c248b5e63f59b190fb54d2a9c2c1c34ca88df459aad0ebca131cd",
+      "sha256": "ee0070af3945600719b56e995f193be0497f38c6776adce0cfdfc8056b9049f2",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-28T11:26:50Z",
-      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
-      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "Replaced picture viewed beside the previous one on a contact sheet: the week rows show the reason line, or the panel of syllabus sources is now present. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/54-generate-drafts.png",
@@ -7936,6 +7936,38 @@
       "reviewedAt": "2026-12-29T16:28:47Z",
       "captureRun": "2026-12-29T16-22-47-210Z-c727c5b3",
       "method": "New picture, viewed on a contact sheet. It shows the add form or the added sample entry with its mark, with fictional data only. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/61-nothing-left-to-draft.png",
+      "sha256": "7d775d1677ee775f0220c1e37426341bea4840ce93e6cda38dc92ed0e0209967",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "New picture viewed on a contact sheet: the reason text and its buttons are readable. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/62-nothing-left-to-draft-phone.png",
+      "sha256": "e1d8dcadb1f3d47033c20c9581500e182fdb40cca996d0bc1b10f920739ac226",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "New picture viewed on a contact sheet: the reason text and its buttons are readable. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/63-connect-an-ai-key.png",
+      "sha256": "1496b00d05b4af16a019376b15ec9147a72d45d7befd3ef6cbc6bae095354945",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "New picture viewed on a contact sheet: the reason text and its buttons are readable. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/44-instructor-course-workspace/64-syllabus-not-active.png",
+      "sha256": "ba3569676d59aef777cc5013153c9699a10c8b501054619b5f838e85bb29113e",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T16:53:25Z",
+      "captureRun": "2026-12-29T16-50-30-204Z-1f0b890d",
+      "method": "New picture viewed on a contact sheet: the reason text and its buttons are readable. This is not a human approval."
     }
   ]
 }

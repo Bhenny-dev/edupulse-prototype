@@ -83,7 +83,9 @@ A same-class instructor switch can provide a continued teaching copy, labelled *
 3. Confirm the approved-copy acknowledgment and choose **Use syllabus for course**. Wait for the revision-checked save. The retained original and extracted outline are saved; use the source panel for explicit reference reading/indexing. An unread or inaccessible source remains disclosed.
 4. The upload area disappears after save. The **Syllabus** tab appears in the centered class section bar only when the class has its approved uploaded file, and opens that original and its extracted outline. Personal drafts and shared copies remain on the separate **Syllabus** page.
 
-The course selects an attested retained syllabus with **Approved — Uploaded** or **Active** status, within its assigned course, term and teaching basis. Its extracted weekly outline appears without another upload area or **Continue editing draft** link. A newer repository draft does not replace that approved teaching copy. Use **Syllabus** for draft editing and approval preparation. If only a draft exists, the course offers approved intake and does not display that draft's outline. Delivery still requires activation; approval and publication remain separate.
+The course selects an attested retained syllabus with **Approved — Uploaded** or **Active** status, within its assigned course, term and teaching basis. Its extracted weekly outline appears without another upload area or **Continue editing draft** link. A newer repository draft does not replace that approved teaching copy. Use **Syllabus** for draft editing and approval preparation. If only a draft exists, the course offers approved intake and does not display that draft's outline. Delivery still requires activation; approval and publication remain separate. When the syllabus is not active, the **Deliver** dialog says so, and **Open Syllabus** goes to the Syllabus page.
+
+![The Deliver dialog of a class whose syllabus is not active](64-syllabus-not-active.png)
 
 ![Approved course outline without repeated intake or draft-editing controls](14-approved-course-outline.png)
 
@@ -121,6 +123,31 @@ EduPulse works through the topics in order. It writes a topic's teaching materia
 - A topic without a usable reference shows **Needs a reference**. Choose **Attach more sources** (**Add a reference** when the syllabus lists none) to go to **Syllabus sources**, or **Generate from what is available** to draft it from the outline and the context at hand. That draft is marked as having limited sources.
 
 ![A run that stopped at a spend limit: the message names the key, and Switch key lists the saved keys](59-generate-drafts-switch-key.png)
+
+### When Generate drafts is not offered
+
+Where the button is missing, one line says why:
+
+| The line says | What to do |
+|---|---|
+| This semester is view-only. | Choose 1st or 2nd Semester, AY 2026–2027 on Home. |
+| Drafting needs the approved syllabus of this class. | Choose **Upload approved syllabus**. |
+| The syllabus has no teaching weeks yet. | Choose **Add teaching week** in **Drafting**. |
+| Every teaching week of this class is finished, so its content is locked. | Nothing. You can still open and deliver what is there. |
+| This week (or every open week) already has its material and assessment. | Nothing. Edit the drafts, or add another item inside a topic. |
+| Connect an AI key to draft. | Choose **Choose a saved key**, or **AI settings** to add one. |
+
+![Drafting when every open week already has its material and assessment](61-nothing-left-to-draft.png)
+
+![The same line on a phone](62-nothing-left-to-draft-phone.png)
+
+A week keeps its button when only the AI key is missing. The dialog then says so, and **Generate drafts** stays disabled until a key is in use.
+
+![Generate drafts without an AI key in use](63-connect-an-ai-key.png)
+
+The dialog also says when the drafts would not fit in your workspace, for example "Your workspace has room for about 3 more topics at 50 questions. Choose fewer questions or weeks." The number is an estimate.
+
+A topic without a teaching material says **Add a teaching material first**, because an assessment is written from the materials it covers.
 
 ### Finished weeks
 

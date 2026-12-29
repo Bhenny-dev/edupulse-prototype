@@ -7,12 +7,14 @@ import { AI_PROVIDER_RECOVERY_ERRORS } from '../../lib/aiProviderRecovery'
 import { keyName } from '../../lib/savedKeys'
 import { dollars, estimateCost, modelName } from '../../utils/generationCost'
 import { collectSyllabusReferences } from '../../lib/rag/syllabusReferences'
+import { draftingReason, draftingRoom, workspaceSize } from '../../utils/draftingReason'
 import { isOutlineExam } from '../../utils/outlineSections'
 import { DEFAULT_QUESTIONS, MAX_QUESTIONS, MIN_QUESTIONS, draftTasks } from '../../utils/topicGeneration'
 import { SwitchKey } from '../ai/SavedKeyMenu'
 import { LoadingProgress, LoadingStatus, Spinner } from '../ui/LoadingFeedback'
 import PageModal from '../ui/PageModal'
 import { pulse as pulseBus } from '../pulse/pulseBus'
+import DraftingReason from './DraftingReason'
 import useTopicDrafts from './useTopicDrafts'
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
@@ -42,12 +44,23 @@ export default function GenerateDrafts({ syllabus, finished, startWeek, onClose,
   }, [unknown, refreshAI])
   const busy = Boolean(status)
   const select = weeks => missing(weeks).map(task => ({ ...task, material: task.material && types.material, assessment: task.assessment && types.assessment }))
-  const planned = select(choice === 'all' ? open : [Number(choice)])
+  const chosen = choice === 'all' ? open : [Number(choice)], planned = select(chosen)
   const tasks = run ? run.tasks : planned, pending = planned.filter(task => wanted(task).length)
   const target = Math.min(MAX_QUESTIONS, Math.max(MIN_QUESTIONS, Number(total) || DEFAULT_QUESTIONS))
   const requests = pending.reduce((sum, task) => sum + (task.material ? Math.max(1, task.topic.contents.length) : 0) + (task.assessment ? Math.ceil(target / 10) : 0), 0)
   const model = health?.model, cost = model && estimateCost(model, requests)
   const references = useMemo(() => { try { return collectSyllabusReferences(syllabus).length } catch { return 80 } }, [syllabus])
+  // What stands in the way is said before anything starts. An unknown AI status blocks nothing; the run checks it.
+  const connected = health ? Boolean(health.ready || health.connection) : undefined, { syllabi, content, registrations } = workspace
+  const size = useMemo(() => workspaceSize({ syllabi, content, registrations }), [syllabi, content, registrations])
+  const reason = draftingReason({ syllabus, finished, connected, week: choice === 'all' ? undefined : Number(choice), missing: missing(chosen).some(task => wanted(task).length) })
+    || draftingRoom(size, { topics: pending.length, contents: pending.reduce((sum, task) => sum + (task.material ? Math.max(1, task.topic.contents.length) : 0), 0), assessments: pending.filter(task => task.assessment).length }, target)
+  // The list of saved keys goes once one is in use; the keyboard continues at the button it made possible.
+  const keyWasMissing = useRef(false)
+  useEffect(() => {
+    if (connected === false) keyWasMissing.current = true
+    else if (connected && keyWasMissing.current) { keyWasMissing.current = false; next.current?.focus() }
+  }, [connected])
   const start = async (chosen, limited = false) => {
     if (controller.current || !chosen.length) return
     const active = new AbortController(), first = !run
@@ -103,19 +116,19 @@ export default function GenerateDrafts({ syllabus, finished, startWeek, onClose,
   // The buttons and the live status stay in view while the choices and the topic list scroll.
   const footer = open.length > 0 && <>
     <div className="generate-drafts-status">
-      {!run && <p className="text-sm">{pending.length ? `${plural(pending.reduce((sum, task) => sum + wanted(task).length, 0), 'draft')} for ${plural(pending.length, 'topic')}, using at least ${plural(requests, 'request')} to ${model ? modelName(model) : 'your connected AI provider'}${ai.keyLabel ? ` with “${ai.keyLabel}”` : ''}${cost ? `, about ${dollars(cost)}` : ''}. You can stop at any time; saved drafts stay.` : 'The chosen week already has what you selected.'}</p>}
-      {!run && cost > 0 && <p className="text-sm text-muted">This is an estimate at Anthropic's list prices. Retries add to it. <a href="https://platform.claude.com/spending/cost" target="_blank" rel="noreferrer">Your real costs in Claude Console</a></p>}
-      {!run && requests > 200 && <p className="text-sm">This is a long run. If it stops, finished drafts stay saved and the same button continues later.</p>}
+      {!run && (reason ? <DraftingReason reason={reason} /> : <p className="text-sm">{pending.length ? `${plural(pending.reduce((sum, task) => sum + wanted(task).length, 0), 'draft')} for ${plural(pending.length, 'topic')}, using at least ${plural(requests, 'request')} to ${model ? modelName(model) : 'your connected AI provider'}${ai.keyLabel ? ` with “${ai.keyLabel}”` : ''}${cost ? `, about ${dollars(cost)}` : ''}. You can stop at any time; saved drafts stay.` : 'The chosen week already has what you selected.'}</p>)}
+      {!run && !reason && cost > 0 && <p className="text-sm text-muted">This is an estimate at Anthropic's list prices. Retries add to it. <a href="https://platform.claude.com/spending/cost" target="_blank" rel="noreferrer">Your real costs in Claude Console</a></p>}
+      {!run && !reason && requests > 200 && <p className="text-sm">This is a long run. If it stops, finished drafts stay saved and the same button continues later.</p>}
       {busy && <LoadingStatus label={status} />}
       {progress && <LoadingProgress label={`${progress.accepted} of ${progress.target} questions validated`} value={progress.accepted} max={progress.target} />}
     </div>
     {busy ? <button type="button" className="btn btn-secondary" onClick={() => { controller.current?.abort(); setStatus('Stopping generation…') }}>Stop generation</button> : <button type="button" className="btn btn-secondary" onClick={onClose}>{run ? 'Close' : 'Cancel'}</button>}
     {run && !busy && <button type="button" className="btn btn-ghost" onClick={() => { setRun(null); setMessage(''); setKeyProblem(false) }}>Draft more</button>}
     {run && unfinished.length > 0 && <button ref={next} type="button" className="btn btn-primary" onClick={() => void start(unfinished)}>Try again</button>}
-    {!run && <button ref={next} type="submit" form={formId} className="btn btn-primary" disabled={!pending.length}><Sparkles size={15} aria-hidden="true" />Generate drafts</button>}
+    {!run && <button ref={next} type="submit" form={formId} className="btn btn-primary" disabled={!pending.length || Boolean(reason)}><Sparkles size={15} aria-hidden="true" />Generate drafts</button>}
   </>
   return <PageModal title="Generate drafts" subtitle={`${syllabus.courseCode} · from the approved syllabus`} closeLabel="Close generate drafts" closeDisabled={busy} onClose={onClose} footer={footer}>
-    {!open.length ? <p>Every teaching week is finished, so there is nothing left to draft.</p> : <form id={formId} className="instructor-course-form" aria-label="Generate drafts" onSubmit={event => { event.preventDefault(); if (!run) void start(pending) }}>
+    {!open.length ? <DraftingReason reason={draftingReason({ syllabus, finished, missing: false })} /> : <form id={formId} className="instructor-course-form" aria-label="Generate drafts" onSubmit={event => { event.preventDefault(); if (!run) void start(pending) }}>
       <p className="text-sm text-muted">Teaching materials are written from the syllabus topic and the readable references. Each assessment is written only from the teaching materials it covers. Everything is saved as a draft for you to review, and nothing you already saved is replaced.</p>
       {!run && <>
         <label>Week<select className="form-input" aria-label="Week" value={choice} onChange={event => setChoice(event.target.value)}>

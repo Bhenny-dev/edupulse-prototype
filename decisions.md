@@ -906,3 +906,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. The approved file and its extracted outline are not changed. The save is refused when the outline changed in the meantime; text that was already read is kept. A reference that the approved file already lists gets no mark. A syllabus with a reference stored as plain text no longer loses it when another one is added.
 - Verification: The new unit test and three new browser tests failed first. Then `reference-intake`, `syllabus-sources` and `reference-reading` (14 tests), `workspace-view-state` (12), and `retained-sources`, `generate-drafts` and `approved-course` (42 on desktop and phone) passed, with `outline-sources`, `reference-intake`, `citation-repair`, `outline-selection-context` and `courseware-ai-readiness` (20). Capture run `2026-12-29T16-22-47-210Z-c727c5b3` passed with three new and 16 replaced pictures.
 - Affected files: `edupulse-app/src/components/courseware/`, `edupulse-app/src/components/syllabus/ReferenceIntake.jsx`, `edupulse-app/src/lib/rag/syllabusReferences.ts`, `edupulse-app/src/utils/workspaceViewState.ts`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20261230-003 - A missing drafting button explains itself (T28.15)
+
+- Date: 2026-12-30
+- Status: Accepted; goes live with the stage 3 release
+- Scope: Stream, Drafting, Manage teaching plan, Generate drafts and the Deliver dialog of an assigned class
+- Decision: One function, `draftingReason`, decides why drafting is not offered: a view-only term, no approved syllabus, no teaching weeks, every week finished, nothing missing, or no AI key in use. The first reason that applies is shown as one line in place of the button. Generate drafts also compares the estimated size of the drafts with the room left in the instructor's workspace and keeps its button disabled when they do not fit. The Deliver dialog names a syllabus that is not active and links to the Syllabus page.
+- Reason: The button used to disappear without a word, so an instructor could not tell a finished class from a missing syllabus or a missing key. A run that does not fit used to fail only while saving.
+- Egress: None. The reasons come from records and settings that the page has already read.
+- Compatibility: No migration and no change to stored data. The size estimate uses 12,500 bytes for each content and 1,300 for each question, against 2,950,000 bytes; the server still accepts up to 3,000,000.
+- Verification: The new unit test and four browser tests failed first. Then `drafting-reason` (3 tests) and `generate-drafts`, `finished-weeks` and `instructor-courses` passed on desktop, the new and changed ones on phone as well, with `stream-courseware`, `course-semesters`, `courseware-ai-readiness` and `approved-course` (30 with `finished-weeks`, on desktop and phone). Capture run `2026-12-29T16-50-30-204Z-1f0b890d` passed with four new and 16 replaced pictures.
+- Affected files: `edupulse-app/src/utils/draftingReason.ts`, `edupulse-app/src/components/courseware/`, `edupulse-app/src/components/classroom/`, `edupulse-app/tests/`, `feature-documentation/`
