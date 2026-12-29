@@ -22,7 +22,7 @@ export const operatorInput = z.object({
   attachments: z.array(z.object({ title: z.string().max(255), text: z.string().max(18000), kind: z.enum(['syllabus', 'roster', 'material']) })).max(MAX_CHAT_SOURCES).default([]),
   staged: z.boolean().optional(), continuation: z.string().min(1).max(220000).optional(),
   referenceSyllabi:z.array(referenceSyllabus).max(2).default([]),
-}).strict().refine(input => JSON.stringify({ ...input, continuation: undefined }).length <= 100000, 'Planning context is too large.')
+}).strict().refine(input => JSON.stringify({ ...input, continuation: undefined }).length <= 300000, 'Planning context is too large.')
 
 export type PlannerExecution = { initialize: boolean; research?: WebResearch; draft?: DraftState }
 export async function planValidatedTool(input: z.infer<typeof operatorInput>, identity: Identity, signal: AbortSignal, generate: (system: string, prompt: string, signal: AbortSignal, json: boolean) => Promise<string>, contextLimit = 26000, webSearch?: WebSearch, execution?: PlannerExecution) {

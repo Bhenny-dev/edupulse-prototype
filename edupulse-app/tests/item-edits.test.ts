@@ -142,7 +142,35 @@ test('elaborating an explanation changes only the explanation, never the questio
 test('a model that needs a fact asks for it, and more items than the list holds are refused', async () => {
   const { result } = await run('add a question about the lab handout', assessment(), [JSON.stringify({ needsClarification: 'Which lab handout do you mean?' })])
   assert.equal(result.clarification, 'Which lab handout do you mean?')
-  assert.match((await run('add 3 questions', assessment(49))).result.clarification, /holds at most 50 items; this one has 49/)
+  assert.match((await run('add 3 questions', assessment(199))).result.clarification, /holds at most 200 items; this one has 199/)
+})
+
+test('a lesson with more than 30 sections can be edited', async () => {
+  const sections = Array.from({ length: 48 }, (_, index) => ({ heading: 'Part ' + (index + 1), body: 'Reading ' + (index + 1) + '.' }))
+  const editor = { instance: 'material-1', kind: 'content' as const, label: 'Loops lesson', data: { title: 'Loops lesson', sections } }
+  const { result } = await run('rewrite section 40 in simpler words', editor as never, [JSON.stringify({ edits: [{ target: 1, value: { body: 'A loop repeats steps.' } }] })])
+  assert.deepEqual([result.patch.sections.length, result.patch.sections[39]], [48, { heading: 'Part 40', body: 'A loop repeats steps.' }])
+})
+
+test('questions of a courseware pack, which name their choice format, can be edited', async () => {
+  const editor = assessment(4), pack = { ...editor, data: { ...editor.data, questions: editor.data.questions.map(question => ({ ...question, responseFormat: 'multiple_choice' })) } }
+  const { result } = await run('make question 2 harder', pack as never, [JSON.stringify({ edits: [{ target: 1, value: { text: 'Which loop checks first?', responseFormat: 'multiple_choice' } }] })])
+  assert.deepEqual([result.patch.questions[1].text, result.patch.questions[1].type, result.patch.questions[1].responseFormat, result.patch.questions[2].responseFormat], ['Which loop checks first?', 'multiple_choice', undefined, 'multiple_choice'])
+  const written = await run('rewrite question 2 as an essay question', pack as never, [JSON.stringify({ edits: [{ target: 1, value: { text: 'Explain a loop.', type: 'short_answer', responseFormat: 'essay', options: [] } }] })])
+  assert.deepEqual([written.result.patch.questions[1].type, written.result.patch.questions[1].responseFormat], ['short_answer', 'essay'])
+})
+
+test('a question far down a long assessment is rewritten with its neighbours in view', async () => {
+  const value = { text: 'Which loop checks its condition first?', explanation: 'A while loop checks before each pass.' }
+  const { result, calls } = await run('make question 120 harder', assessment(150), [JSON.stringify({ edits: [{ target: 1, value }] })])
+  const questions = result.patch.questions
+  assert.deepEqual([questions.length, questions[119].id, questions[119].text], [150, 'q120', value.text])
+  assert.deepEqual(questions.filter((_: unknown, index: number) => index !== 119), assessment(150).data.questions.filter((_, index) => index !== 119))
+  const { sequence, itemCount } = JSON.parse(calls[0]!.prompt)
+  assert.deepEqual([itemCount, sequence.length, sequence[0].position, sequence.at(-1).position], [150, 40, 100, 139])
+  const shown = async (message: string, count: number, reply: unknown) => JSON.parse((await run(message, assessment(count), [JSON.stringify(reply)])).calls[0]!.prompt).sequence.map((item: { position: number }) => item.position)
+  assert.deepEqual((await shown('make question 2 harder', 150, { edits: [{ target: 1, value }] })).slice(0, 2), [1, 2])
+  assert.deepEqual((await shown('add a question', 150, { items: [{ ...value, type: 'multiple_choice', options: ['w', 'x', 'y', 'z'], correctIndex: 0 }] })).slice(-2), [149, 150])
 })
 
 test('an explanation edit preserves long assessment lists and format-specific fields through application', async () => {

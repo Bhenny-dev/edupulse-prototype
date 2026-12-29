@@ -1,6 +1,8 @@
 import {normalizeOutlineSections} from '../utils/outlineSections.js'
 import {outlineSectionSchema} from '../utils/outlineSectionSchema.js'
 import { z } from 'zod'
+import { ASSESSMENT_FORMAT_IDS } from '../data/assessmentFormats.js'
+import { ASSESSMENT_QUESTIONS, MATERIAL_SECTIONS } from '../lib/assessmentLimits.js'
 import {resolveOutlineEdit,outlineEditPrompt,mergeOutlineEdits} from './outlineEdits.js'
 import {rebaseSyllabusDraft} from './syllabusDraftEditing.js'
 import {jsonValue} from '../utils/jsonValue.js'
@@ -17,7 +19,7 @@ export const syllabusPatch = z.object({
 }).strict().refine(value => Object.keys(value).length > 0, 'Choose at least one section.')
 const questionEdit = z.object({
   id: z.string().max(80).optional(), text: z.string().min(1).max(2000),
-  type: z.enum(['multiple_choice', 'true_false', 'short_answer']).optional(), responseFormat:z.enum(['enumeration','identification','essay','matching','follow_along']).optional(), topic: z.string().max(500).optional(),
+  type: z.enum(['multiple_choice', 'true_false', 'short_answer']).optional(), responseFormat:z.enum(ASSESSMENT_FORMAT_IDS).optional(), topic: z.string().max(500).optional(),
   options: z.array(z.union([z.string().max(800), z.object({ label: z.string().max(10), text: z.string().max(800) }).strict()])).max(4),
   correctIndex: z.number().int().min(0).max(3).optional(), explanation: z.string().max(3000).optional(),
 }).strict().superRefine((question, ctx) => {
@@ -26,7 +28,7 @@ const questionEdit = z.object({
   if (question.options.length !== count || question.correctIndex === undefined || question.correctIndex >= count) ctx.addIssue({ code: 'custom', message: 'Objective questions need their fixed option count and a valid answer index.' })
   if (question.type === 'true_false' && question.options.some((option, index) => (typeof option === 'string' ? option : option.text) !== ['True', 'False'][index])) ctx.addIssue({ code: 'custom', message: 'True/False choices must remain True and False.' })
 })
-export const contentPatch = z.object({ title: z.string().min(1).max(240).optional(), sections: z.array(z.object({ heading: z.string().min(1).max(160), body: z.string().max(10000) }).strict()).min(1).max(30).optional(), questions: z.array(questionEdit).min(1).max(50).optional() }).strict().refine(value => Object.keys(value).length > 0)
+export const contentPatch = z.object({ title: z.string().min(1).max(240).optional(), sections: z.array(z.object({ heading: z.string().min(1).max(160), body: z.string().max(10000) }).strict()).min(1).max(MATERIAL_SECTIONS).optional(), questions: z.array(questionEdit).min(1).max(ASSESSMENT_QUESTIONS.max).optional() }).strict().refine(value => Object.keys(value).length > 0)
 
 export type EditorKind = 'syllabus' | 'content'
 export type EditorSnapshot = { instance: string; kind: EditorKind; label: string; data: Record<string, unknown> }

@@ -978,3 +978,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. The server accepts the extra field, and older items simply have none.
 - Verification: `item-versions` failed first because the module did not exist. Then it, `load-block-sections` (no version in a publication or a student's read), `workspace-save-changes`, `workspace-patch` and `finished-week-lock` passed, and so did the new tests in `instructor-courses` and `finished-weeks` on desktop and phone. Capture runs `2026-12-29T21-34-25-484Z-03a3351d` and `2026-12-29T21-34-37-255Z-a2da8005` passed; 3 pictures were added.
 - Affected files: `edupulse-app/src/utils/itemVersions.ts`, `edupulse-app/src/components/courseware/`, `edupulse-app/src/components/classroom/ClassStream.jsx`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20261230-009 - AI edits for long assessments and for pack questions (T28.20)
+
+- Date: 2026-12-30
+- Status: Accepted; goes live with the stage 4 release
+- Scope: Pulse edits of an open assessment or lesson, and the operator request they send
+- Decision: The edit contract accepts up to 200 questions (`ASSESSMENT_QUESTIONS.max`) and 100 sections (`MATERIAL_SECTIONS`), and an operator request may hold 300,000 characters. The prompt shows the 40 items around the first target instead of always the first 40. The format of a question may be any of the seven named in `src/data/assessmentFormats.ts`, including the two choice formats.
+- Reason: Delivery accepts 200 questions, but AI edits stopped at 50. Pack questions name their choice format, and the contract knew only the written formats, so each edit of such an assessment was refused.
+- Egress: The same provider and the same kind of content. A long assessment sends up to 40 items around the target, as before.
+- Compatibility: No migration. Requests of older tabs are accepted unchanged.
+- Verification: The new tests in `item-edits` failed first. Then `item-edits`, `request-frame`, `operator` and `pulse-drafting` passed, and so did `pulse-list-edits` in the browser on desktop and phone.
+- Affected files: `edupulse-app/src/agents/`, `edupulse-app/src/data/assessmentFormats.ts`, `edupulse-app/src/lib/assessmentLimits.ts`, `edupulse-app/tests/`, `feature-documentation/`

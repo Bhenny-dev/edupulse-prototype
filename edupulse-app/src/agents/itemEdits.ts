@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { ApiError } from '../../server/contracts.js'
+import { ASSESSMENT_FORMAT_IDS, writtenFormat } from '../data/assessmentFormats.js'
 import type { EditorSnapshot } from './editorTools.js'
 import { itemList, itemPreview, type ItemField } from './fieldIndex.js'
 import { describeFrame, type Frame } from './requestFrame.js'
@@ -18,7 +19,7 @@ type Question = { id?: string; text?: string; type?: string; responseFormat?: st
 const option = z.union([z.string().max(800), z.object({ label: z.string().max(10), text: z.string().max(800) }).strict()])
 const questionItem = z.object({
   text: z.string().trim().min(1).max(2000), type: z.enum(['multiple_choice', 'true_false', 'short_answer']),
-  responseFormat: z.enum(['enumeration', 'identification', 'essay', 'matching', 'follow_along']).optional(), topic: z.string().max(500).optional(),
+  responseFormat: z.enum(ASSESSMENT_FORMAT_IDS).optional(), topic: z.string().max(500).optional(),
   options: z.array(option).max(4), correctIndex: z.number().int().min(0).max(3).optional(), explanation: z.string().max(3000).optional(),
 }).strict()
 const sectionItem = z.object({ heading: z.string().trim().min(1).max(160), body: z.string().max(10000) }).strict()
@@ -55,7 +56,7 @@ const dropPositionMetadata = (raw: unknown) => {
  *  question are fixed; the rest is checked by the patch schema afterwards. */
 function finishQuestion(value: z.infer<typeof questionItem>, id: string, previous?: Question) {
   const options = value.type === 'true_false' ? ['True', 'False'] : value.type === 'short_answer' ? [] : value.options.map(textOf)
-  const topic = value.topic || previous?.topic, responseFormat = value.type === 'short_answer' ? value.responseFormat || (previous?.type === 'short_answer' ? previous.responseFormat : undefined) : undefined
+  const topic = value.topic || previous?.topic, named = value.responseFormat && writtenFormat(value.responseFormat) ? value.responseFormat : undefined, responseFormat = value.type === 'short_answer' ? named || (previous?.type === 'short_answer' ? previous.responseFormat : undefined) : undefined
   return { id, text: value.text, type: value.type, ...(responseFormat ? { responseFormat } : {}), ...(topic ? { topic } : {}), options: options.map((text, index) => ({ label: String.fromCharCode(65 + index), text })), ...(value.type === 'short_answer' ? {} : { correctIndex: value.correctIndex }), explanation: value.explanation ?? '' }
 }
 const newId = (list: Question[], taken: Set<string>) => { let n = list.length + 1; while (taken.has(`q${n}`)) n++; taken.add(`q${n}`); return `q${n}` }
@@ -68,15 +69,17 @@ export function applyDirect(frame: Frame, list: unknown[]) {
   const [item] = next.splice(frame.targets[0]!, 1); next.splice(frame.moveTo, 0, item); return next
 }
 
-/** What the model receives: the items concerned by position, the sequence around them, the requirements. */
+const SEQUENCE = 40
+/** What the model receives: the items concerned by position, the sequence around the first of them, the requirements. */
 export function itemEditPrompt(editor: EditorSnapshot, frame: Frame) {
   const list = itemList(editor, frame.field), field = frame.field
   const shown = (item: unknown) => field.key === 'questions' ? (({ id: _id, options, ...rest }) => ({ ...rest, options: (options || []).map(textOf) }))(item as Question) : item
   const around = (index: number) => index >= 0 && index < list.length ? { position: index + 1, text: itemPreview(field, list[index]) } : null
+  const from = Math.max(0, Math.min((frame.command === 'rewrite' ? frame.targets[0]! : frame.insertAt) - SEQUENCE / 2, list.length - SEQUENCE))
   const identity = Object.fromEntries(['title', 'courseCode', 'courseTitle', 'courseDescription'].filter(key => editor.data[key] !== undefined).map(key => [key, editor.data[key]]))
   return {
     document: { label: editor.label, ...identity }, list: field.plural, itemNoun: field.noun, itemCount: list.length,
-    sequence: list.slice(0, 40).map((item, index) => ({ position: index + 1, text: itemPreview(field, item, 120) })),
+    sequence: list.slice(from, from + SEQUENCE).map((item, index) => ({ position: from + index + 1, text: itemPreview(field, item, 120) })),
     ...(frame.command === 'rewrite' ? { targets: frame.targets.map((index, alias) => ({ target: alias + 1, position: index + 1, current: shown(list[index]) })) } : { insertion: { count: frame.count, position: frame.insertAt + 1, after: around(frame.insertAt - 1), before: around(frame.insertAt) } }),
     requirements: { ...(frame.format ? { format: frame.format.label } : {}), ...(frame.topic ? { topic: frame.topic } : {}), ...(frame.qualities.length ? { qualities: frame.qualities } : {}), ...(frame.language ? { language: frame.language } : {}) },
   }

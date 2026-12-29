@@ -8,6 +8,8 @@ export const ASSESSMENT_FORMATS = [
  {id:'follow_along',label:'Follow-along / Step-by-step documentation guide or criteria'},
 ] as const
 export const ASSESSMENT_CHOICES = [{layer:'Assessment types',items:ASSESSMENT_FORMATS.map(format=>format.label)}]
+/** Every format a saved question can name. Questions of a courseware pack name their choice format too. */
+export const ASSESSMENT_FORMAT_IDS = ASSESSMENT_FORMATS.map(format=>format.id)
 export const writtenFormat=(format:string)=>!['multiple_choice','true_false'].includes(format)
 export const assessmentLabel=(format:string)=>ASSESSMENT_FORMATS.find(item=>item.id===format)?.label||'Written response'
 

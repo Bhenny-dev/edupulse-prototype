@@ -1,3 +1,4 @@
+import { ASSESSMENT_QUESTIONS, MATERIAL_SECTIONS } from '../lib/assessmentLimits.js'
 import type { EditorSnapshot } from './editorTools.js'
 
 /** The lists an instructor can address by position in an open editor: "question 3", "the last section",
@@ -7,8 +8,8 @@ export type ItemKey = 'questions' | 'sections' | 'programOutcomes' | 'courseRequ
 export type ItemField = { key: ItemKey; kind: EditorSnapshot['kind']; noun: string; plural: string; word: RegExp; text: boolean; max: number }
 
 export const ITEM_FIELDS: readonly ItemField[] = [
-  { key: 'questions', kind: 'content', noun: 'question', plural: 'questions', word: /\bquestions?\b/i, text: false, max: 50 },
-  { key: 'sections', kind: 'content', noun: 'section', plural: 'sections', word: /\b(?:sections?|slides?|parts?)\b/i, text: false, max: 30 },
+  { key: 'questions', kind: 'content', noun: 'question', plural: 'questions', word: /\bquestions?\b/i, text: false, max: ASSESSMENT_QUESTIONS.max },
+  { key: 'sections', kind: 'content', noun: 'section', plural: 'sections', word: /\b(?:sections?|slides?|parts?)\b/i, text: false, max: MATERIAL_SECTIONS },
   { key: 'programOutcomes', kind: 'syllabus', noun: 'program outcome', plural: 'program outcomes', word: /\b(?:program(?:me)?\s+outcomes?|outcomes?)\b/i, text: true, max: 60 },
   { key: 'courseRequirements', kind: 'syllabus', noun: 'course requirement', plural: 'course requirements', word: /\b(?:course\s+)?requirements?\b/i, text: true, max: 60 },
   { key: 'coursePolicy', kind: 'syllabus', noun: 'course policy', plural: 'course policies', word: /\b(?:course\s+)?polic(?:y|ies)\b/i, text: true, max: 60 },

@@ -115,6 +115,8 @@ Open a syllabus builder, lecture/activity document, presentation or assessment e
 
 A proposed revision may name only the fields it changes. Every field it leaves out keeps the saved wording exactly, so an explanation-only request does not rewrite the question, choices or answer key. The review card shows the fields that actually change; a proposal that copies the current wording without a real change is corrected once and then rejected, and position or order metadata inside a proposed value is ignored. Ids and items outside the selected targets are never accepted.
 
+Name the item by its position, such as *question 120* or *the last two questions*. This works for assessments of up to 200 questions and lessons of up to 100 sections, and for every question format, including the multiple-choice and true or false questions that came with a courseware pack. A list that is already full takes no more items, and Pulse says so.
+
 This capture uses a synthetic model response to demonstrate direct draft placement and optional review; it is not an inference-quality evaluation. Model schema, field scope and forged-role rejection are tested separately in `tests/pulse-tools.test.ts`.
 
 For a class list, ask *Remove student B102 from the IT 102 class list* or attach an updated export. **Review class-list changes** requires an owned class list and exact selected rows for removal or field edits. **Roster operation** offers merge, replacement, removal and field update. Review **Preview roster changes**, then **Confirm roster changes**. Replacement removes old rows absent from the file. A changed roster invalidates the preview; no model-generated student identities are inserted.
