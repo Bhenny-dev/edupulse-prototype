@@ -13,10 +13,12 @@ const REQUEST = { input: 6250, output: 5250 }
 
 export const modelName = (model: string) => PRICES[model]?.name || model
 
-/** What a number of drafting requests costs in US dollars, or nothing when the model's price is unknown. */
-export function estimateCost(model: string, requests: number) {
+/** What tokens cost in US dollars, or nothing when the model's price is unknown. */
+export function tokenCost(model: string, input: number, output: number) {
   const price = PRICES[model]
-  return price && requests * (REQUEST.input * price.input + REQUEST.output * price.output) / 1_000_000
+  return price && (input * price.input + output * price.output) / 1_000_000
 }
+/** The same for a number of drafting requests. */
+export const estimateCost = (model: string, requests: number) => tokenCost(model, requests * REQUEST.input, requests * REQUEST.output)
 
 export const dollars = (amount: number) => amount < 0.01 ? 'less than $0.01' : `$${amount.toFixed(2)}`

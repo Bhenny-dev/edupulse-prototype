@@ -324,6 +324,7 @@ typing dates; an instructor can still save other dates for a block.
 
 ## Log
 
+- 2026-12-29: T28.4 is at **Build** (`DEC-20261229-007`). `npm run ai:prove` drafts one synthetic topic through the app's own code, reads it again and checks its sources. A stand-in for Claude proves the command itself. No key is connected, so the real run is not proven and no money was spent. One addition to the plan: a run that returns fewer than the 10 questions asked for does not pass.
 - 2026-12-29: T28.3 reached **Complete** (`DEC-20261229-006`). Generate drafts names the model and about what the run costs, with a link to the real costs. Two corrections to the plan: the dialog reads the AI status itself, because Home does not, and on phones the longer text has its own row. No AI request was made.
 - 2026-12-29: T28.2 reached **Complete** (`DEC-20261229-005`). Claude requests leave room for thinking, and every failure names its cause. Two additions to the plan: a full context window counts as a cut-off answer, and the chat also names a declined request. Checked with synthetic replies only; it goes live with the rest of stage 1.
 - 2026-12-29: T28.1 reached **Complete** (`DEC-20261229-004`). 56 released rows now say Ready with their commit and deployment. 37 rows of G14 to G27 name no test or migration, so they keep Complete, Tested or Verified locally, although their work is live too. Ten rows that depend on AI say that a real provider is not proven yet.
@@ -829,7 +830,7 @@ For the builder session, which sees only this repository and this plan. Checked 
 | T28.1 | Correct the project instructions and the tracker | New sessions start from true instructions, and released rows say Ready. The search for the pasted text and the Haiku rule finds nothing. 56 rows moved to Ready; the test or migration that each one names was found in `49cfd636`. | Complete |
 | T28.2 | Claude requests that fail clearly | Each failure names its cause and what to do next. `tests/anthropic.test.ts` covers every row of the table below, and `tests/topic-generation.test.ts` covers the waiting, the stop and a declined topic. `provider-connection` passes on desktop and phone. Synthetic replies only: a real Claude answer is not proven, see T28.4 and T28.5. | Complete |
 | T28.3 | The model and its cost named before you generate | The Generate dialog names the model and an estimated cost: `tests/generation-cost.test.ts`, `tests/model-lifecycle.test.ts`, and `tests/browser/generate-drafts.spec.ts` on desktop and phone. The tokens per request are assumed until T28.4 measures them. | Complete |
-| T28.4 | Prove a full draft on this computer with a real key | `npm run ai:prove` prints PASS with a real provider. | Draft |
+| T28.4 | Prove a full draft on this computer with a real key | `npm run ai:prove` prints PASS with a real provider. The command is ready, and `tests/prove-generation.test.ts` checks it with a stand-in. The real run waits for the owner's Claude key and approval: **not proven**. | Build |
 | T28.5 | Gate 1: one topic, live | One real material and one real assessment reopen with their sources. | Draft |
 | T28.6 | Store several keys per provider | Two Claude keys of one account both stay, with one in use. | Draft |
 | T28.7 | The server remembers, labels and switches keys | A failing key is named and stays in use. Nothing switches by itself. | Draft |
@@ -1020,14 +1021,14 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 - **Change:** new `scripts/lib/prove-generation.ts` (the logic), `scripts/prove-generation.ts` (the command) and the script `"ai:prove": "node --env-file-if-exists=.env.local --import tsx scripts/prove-generation.ts"`.
   - It uses a fresh `.data/ai-proof-<timestamp>` folder and the real API code, following the pattern in `tests/harness-delivery.test.ts`: requests to `/api/ai` go to `handleRequest`, all others go to the network. It reads `usage` from Claude's replies to count tokens, and sets `AI_TIMEOUT_MS=110000` so that the live time limit applies.
   - It saves a synthetic course TEST101 with one topic of two contents, attaches a synthetic text reference of about 6,000 characters, runs `draftTasks` and `draftTopics` with 10 questions, then reads the workspace again.
-  - PASS needs: two saved drafts with status `draft`; at least half of the material's sections with a passage from the reference; every question with a passage found in the saved material; provider and model recorded.
+  - PASS needs: two saved drafts with status `draft`; at least half of the material's sections with a passage from the reference; all 10 questions, each with a passage found in the saved material; provider and model recorded.
   - It never prints the key or a raw reply. Exit codes: 0 pass, 1 failed step with its error code, 2 no key.
   - Put the measured tokens per request into `src/utils/generationCost.ts` and section 5. If the app's own checks refuse drafts written at `low` effort, compare `medium` and keep the better one.
-- **Test first:** new `tests/prove-generation.test.ts` runs the same function with a stand-in provider: a good one passes, one that returns a question without a quotation fails.
+- **Test first:** new `tests/prove-generation.test.ts` runs the same function with a stand-in provider: a good one passes, and one that leaves out every quotation fails. The app itself asks again when only one question has none, so the rule for each question is tested on the check of the saved drafts.
 - **Prove:** unit `prove-generation`, `generation-cost`; then `npm run ai:prove`.
 - **Docs:** `backend-system/integrations.md`.
 - **Needs:** T28.2, T28.3.
-- **Stop and ask:** before the first paid run (3 requests, about $0.20 on Sonnet 5.6), and when `edupulse-app/.env.local` has no Claude key (exit code 2). It needs these three lines: `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY=` with the key, and `ANTHROPIC_MODEL=claude-sonnet-5-6`. Use a key for one workspace, such as Default, because this file has no place for a workspace ID. If Claude fails three times for the same cause, report the cause.
+- **Stop and ask:** before the first paid run (3 requests, about $0.20 on Sonnet 5.6; several times that if the app keeps refusing drafts), and when `edupulse-app/.env.local` has no Claude key (exit code 2). It needs these three lines: `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY=` with the key, and `ANTHROPIC_MODEL=claude-sonnet-5-6`. Use a key for one workspace, such as Default, because this file has no place for a workspace ID. If Claude fails three times for the same cause, report the cause.
   - With those lines, `npm run dev` and `npm run ai:smoke` also spend credit when they generate. Unit tests, browser tests and captures do not use the key.
 
 ##### T28.5 Gate 1: one topic, live
@@ -1485,6 +1486,7 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 6. Clearer Gemini failures: its daily limit, Google's filter, and thinking that uses the answer's limit. The design is task T28.2 of this file at commit `dc9a7dbd`.
 7. Let one of Claude's fallback models answer a request that the chosen model declined. G28 leaves this off, because no model changes by itself.
 8. Name the cause in the chat when an OpenRouter key has used up its limit. `PROVIDER_KEY_LIMIT` is missing in `src/lib/rag/agents.ts:153`, so the chat shows source excerpts instead.
+9. Make the links in Settings look like links. `src/index.css:115` removes their colour and underline, so `src/components/ai/ProviderConnection.jsx:182,191,204,210` read as plain text. T28.8 rewrites that screen.
 
 ### 4. Open documented tasks
 

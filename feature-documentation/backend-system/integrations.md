@@ -71,3 +71,31 @@ The shared PageModal reuses ModalLayer for portal depth, keyboard handling and f
 | Rejected key, model or workspace | `PROVIDER_AUTH`, `MODEL_NOT_AVAILABLE`, `PROVIDER_WORKSPACE_REQUIRED` (400) | Stops; saved drafts stay |
 
 EduPulse never changes the model or the provider by itself after a failure. `tests/anthropic.test.ts` and `tests/topic-generation.test.ts` check these rules with synthetic replies. A real Claude request is not proven yet (G28, T28.4 and T28.5).
+
+### Check a real key on this computer
+
+Run `npm run ai:prove` in `edupulse-app`. It drafts one topic with your key, saves the teaching material and the assessment, reads them again and checks their sources. It uses the app's own client and API code and the time limit of the live site.
+
+The key goes into `edupulse-app/.env.local`, which Git ignores. Add these lines yourself:
+
+```
+AI_PROVIDER=anthropic
+ANTHROPIC_API_KEY=your key
+ANTHROPIC_MODEL=claude-sonnet-5-6
+```
+
+**This spends credit.** A run normally sends 3 requests, about $0.20 on Claude Sonnet 5.6. It sends more when the app refuses a draft and asks again. Nothing real is sent or changed: the course TEST101 and its reference are written for this check, and everything is saved in a new folder, `.data/ai-proof-<time>`. The live database is not used, whatever `.env.local` says. You can delete the folder afterwards.
+
+| Exit code | What it prints |
+| --- | --- |
+| 0 | PASS, with the provider, model, requests, slowest request, tokens, estimated cost and how many sections and questions have a source |
+| 1 | The step that failed and its error code from the table above, or `CHECK_FAILED` with the rule that was not met |
+| 2 | No key or no model. Nothing was sent. |
+
+A run passes when all of these are true:
+
+- Both items were saved as drafts and record the provider and model that wrote them.
+- At least half of the teaching material's sections have a passage from the reference.
+- All 10 questions are there, and each has a passage from the saved teaching material.
+
+The key and the raw answers are never printed. The code is `scripts/lib/prove-generation.ts`, and `tests/prove-generation.test.ts` checks it with a stand-in for Claude, which needs no key and costs nothing.

@@ -16,6 +16,7 @@
     "verify": "npm run docs:check && npm run lint && npm run typecheck && npm test && npm run build && npm run deployment:check",
     "deployment:check": "node --import tsx scripts/check-deployment.ts",
     "ai:smoke": "node --env-file-if-exists=.env.local --import tsx scripts/smoke-ai.ts",
+    "ai:prove": "node --env-file-if-exists=.env.local --import tsx scripts/prove-generation.ts",
     "test:browser": "node scripts/test-browser.mjs",
     "eval:rag": "node --import tsx scripts/eval-academic-rag.ts",
     "eval:guardian": "node --import tsx scripts/eval-guardian.ts",
