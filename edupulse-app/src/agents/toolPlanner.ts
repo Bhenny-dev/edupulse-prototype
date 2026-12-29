@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { ApiError, type Identity } from '../../server/contracts.js'
+import { ApiError, teachingLocations, type Identity } from '../../server/contracts.js'
+import { sourceReference } from '../../server/sources/contracts.js'
 import { MAX_CHAT_SOURCES } from '../lib/chatSources.js'
 import { contentGenerationRequest } from '../lib/systemChatPolicy.js'
 import { scheduledSyllabusDraft } from './draftValidation.js'
@@ -7,13 +8,22 @@ import { draftHarness, type DraftState } from './draftHarness.js'
 import { checkAppropriateUse } from '../lib/rag/policy.js'
 import { allowsPublicResearch, planRequest } from '../lib/rag/plan.js'
 import { DRAFT_REQUEST, WEB_REQUEST } from './skills.js'
-import type { WebResearch, WebSearch } from '../lib/rag/types.js'
+import type { AgentDeps, WebResearch, WebSearch } from '../lib/rag/types.js'
 import {referenceSyllabus} from './relatedSyllabi.js'
 import {resolveOutlineEdit,outlineEditPrompt} from './outlineEdits.js'
-import { operatorFrame } from './requestFrame.js'
-import { itemEditPrompt, runItemEdit } from './itemEdits.js'
+import { MAX_CHANGED, MAX_NEW_SECTIONS, operatorFrame } from './requestFrame.js'
+import { itemEditPrompt, runItemEdit, type Grounding } from './itemEdits.js'
 
 const editor = z.object({ instance: z.string().max(100), kind: z.enum(['syllabus', 'content']), label: z.string().max(240), data: z.record(z.string(), z.unknown()) }).strict()
+/** A change picked on the page: which questions or sections, by position. New questions have their own writer. */
+const change = z.object({ command: z.enum(['rewrite', 'add']), list: z.enum(['questions', 'sections']), targets: z.array(z.number().int().min(0).max(199)).max(MAX_CHANGED.questions), insertAt: z.number().int().min(0).max(200).optional(), count: z.number().int().min(1).max(MAX_NEW_SECTIONS).optional(), part: z.literal('explanation').optional() }).strict()
+  .refine(value => value.command === 'rewrite' ? value.targets.length > 0 && value.targets.length <= MAX_CHANGED[value.list] : value.list === 'sections' && !value.targets.length, 'Change 1 to 12 questions or 1 to 6 sections, or add 1 to 3 sections, at a time.')
+  .refine(value => !value.part || value.command === 'rewrite' && value.list === 'questions', 'Only a question has an explanation to rewrite.')
+/** What changed items are checked against: the lesson for questions, the course references for sections. */
+const grounding = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('teaching'), text: z.string().min(1).max(18000), locations: teachingLocations.default([]) }).strict(),
+  z.object({ kind: z.literal('references'), references: z.array(sourceReference).max(80), topics: z.array(z.string().max(500)).max(20), outcomes: z.string().max(3000).default('') }).strict(),
+])
 export const operatorInput = z.object({
   operation: z.enum(['plan', 'revise']), message: z.string().trim().min(1).max(4000), viewRole: z.enum(['admin', 'dean', 'associate_dean', 'instructor', 'student', 'guest']),
   context: z.string().max(6000).default(''), history: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().max(3000) })).max(8).default([]),
@@ -22,10 +32,11 @@ export const operatorInput = z.object({
   attachments: z.array(z.object({ title: z.string().max(255), text: z.string().max(18000), kind: z.enum(['syllabus', 'roster', 'material']) })).max(MAX_CHAT_SOURCES).default([]),
   staged: z.boolean().optional(), continuation: z.string().min(1).max(220000).optional(),
   referenceSyllabi:z.array(referenceSyllabus).max(2).default([]),
-}).strict().refine(input => JSON.stringify({ ...input, continuation: undefined }).length <= 300000, 'Planning context is too large.')
+  change: change.optional(), grounding: grounding.optional(),
+}).strict().refine(input => !input.grounding || Boolean(input.change) && (input.grounding.kind === 'teaching') === (input.change?.list === 'questions'), 'Questions are checked against the lesson, and sections against the references.').refine(input => JSON.stringify({ ...input, continuation: undefined }).length <= 300000, 'Planning context is too large.')
 
 export type PlannerExecution = { initialize: boolean; research?: WebResearch; draft?: DraftState }
-export async function planValidatedTool(input: z.infer<typeof operatorInput>, identity: Identity, signal: AbortSignal, generate: (system: string, prompt: string, signal: AbortSignal, json: boolean) => Promise<string>, contextLimit = 26000, webSearch?: WebSearch, execution?: PlannerExecution) {
+export async function planValidatedTool(input: z.infer<typeof operatorInput>, identity: Identity, signal: AbortSignal, generate: (system: string, prompt: string, signal: AbortSignal, json: boolean) => Promise<string>, contextLimit = 26000, webSearch?: WebSearch, execution?: PlannerExecution, sourceEvidence?: AgentDeps['sourceEvidence']) {
   const role = identity.local || identity.role === 'admin' ? input.viewRole : ['student', 'guest'].includes(input.viewRole) ? input.viewRole : identity.role
   const decision = checkAppropriateUse(input.message, role)
   if (decision.allowed === false) throw new ApiError(403, 'ACTION_POLICY', decision.guidance)
@@ -36,7 +47,7 @@ export async function planValidatedTool(input: z.infer<typeof operatorInput>, id
   const staged = input.operation === 'revise' && scheduledSyllabusDraft(input)
   const outlineScope=input.operation==='revise'&&!itemFrame?resolveOutlineEdit(input):null
   const frame = itemFrame && 'frame' in itemFrame ? itemFrame.frame : null
-  const { continuation: _continuation, staged: _staged, ...taskInput } = input
+  const { continuation: _continuation, staged: _staged, change: _change, grounding: source, ...taskInput } = input
   if(planRequest({message:input.message}).sourceOnly)taskInput.referenceSyllabi=[]
   const context = { ...taskInput, viewRole: role, history: [...input.history], editor: input.editor ? { ...input.editor, data: input.section && input.section !== 'all' ? { courseCode: input.editor.data.courseCode, courseTitle: input.editor.data.courseTitle, courseDescription: input.editor.data.courseDescription, courseInfo: input.editor.data.courseInfo, [input.section]: input.editor.data[input.section] } : input.editor.data } : null }
   if(outlineScope&&input.editor)context.editor={...input.editor,data:outlineEditPrompt(input.editor,outlineScope)}
@@ -57,8 +68,10 @@ export async function planValidatedTool(input: z.infer<typeof operatorInput>, id
     if (itemFrame) {
       if ('clarification' in itemFrame) return { clarification: itemFrame.clarification, generated: false }
       if (input.editor.kind === 'syllabus' && !input.editor.data.courseCode && ['add', 'rewrite'].includes(itemFrame.frame.command)) return { clarification: 'Select the course in the syllabus builder so I can draft content for the correct subject.' }
-      const known = `${input.message}\n${JSON.stringify(input.editor.data)}\n${input.attachments.map(file => `${file.title}\n${file.text}`).join('\n')}`
-      const result = await runItemEdit({ ...taskInput, editor: input.editor }, itemFrame.frame, known, generate, signal, contextLimit, { attachments: input.attachments, history: input.history, sourceOnly })
+      const grounding: Grounding | undefined = !source ? undefined : source.kind === 'teaching' ? { teaching: source, evidence: [] }
+        : { evidence: (await sourceEvidence?.(source.references, source, signal))?.evidence.slice(0, 6) || [] }
+      const known = [input.message, JSON.stringify(input.editor.data), ...input.attachments.flatMap(file => [file.title, file.text]), grounding?.teaching?.text || '', ...grounding?.evidence.flatMap(item => [item.title, item.text]) || []].join('\n')
+      const result = await runItemEdit({ ...taskInput, editor: input.editor }, itemFrame.frame, known, generate, signal, contextLimit, { attachments: input.attachments, history: input.history, sourceOnly, grounding })
       return 'patch' in result ? { ...result, requiresConfirmation: input.editor.kind !== 'syllabus' } : result
     }
     let research: WebResearch | undefined = execution?.research

@@ -25,6 +25,9 @@ export type FrameResult = { frame: Frame } | { clarification: string } | null
 
 export const MAX_ADDED = 12
 export const MAX_REWRITTEN = 12
+/** A change that was picked on the page: the command and the positions are given, so the sentence only says how. */
+export type RequestedChange = { command: 'rewrite' | 'add'; list: 'questions' | 'sections'; targets: number[]; insertAt?: number; count?: number; part?: 'explanation' }
+export const MAX_CHANGED = { questions: 12, sections: 6 } as const, MAX_NEW_SECTIONS = 3
 const NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 }
 const ORDINALS: Record<string, number> = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 }
 const numberOf = (word: string) => /^\d+$/.test(word) ? Number(word) : NUMBERS[word.toLowerCase()] ?? 0
@@ -160,7 +163,18 @@ function explanationOnly(text: string, field: ItemField, targetPath?: string): '
   return /\b(?:explanations?|rationale)\b/i.test(text) || /\.explanation$/.test(targetPath || '') ? 'explanation' : null
 }
 
-export function operatorFrame(input: { message: string; editor: Pick<EditorSnapshot, 'kind' | 'data'> | null; targetPath?: string; context?: string }): FrameResult {
+function changeFrame(change: RequestedChange, message: string, editor: Pick<EditorSnapshot, 'kind' | 'data'>): FrameResult {
+  const field = itemFields(editor).find(item => item.key === change.list)
+  if (!field) return { clarification: `This item has no written ${change.list}. Nothing changed.` }
+  const length = itemList(editor, field).length, missing = change.targets.find(position => position >= length), insertAt = change.insertAt ?? length
+  if (missing !== undefined || insertAt > length) return { clarification: `There is no ${field.noun} ${(missing ?? insertAt - 1) + 1}. There ${length === 1 ? 'is' : 'are'} ${length} ${length === 1 ? field.noun : field.plural}. Nothing changed.` }
+  return { frame: { command: change.command, field, length, targets: [...new Set(change.targets)].sort((a, b) => a - b), insertAt, moveTo: 0, count: change.count ?? 1,
+    format: field.key === 'questions' && !change.part ? FORMATS.find(([pattern]) => pattern.test(message))?.[1] ?? null : null, topic: null,
+    qualities: QUALITIES.filter(([, pattern]) => pattern.test(message)).map(([label]) => label), language: message.match(LANGUAGES)?.[1] ?? null, part: change.part ?? null } }
+}
+
+export function operatorFrame(input: { message: string; editor: Pick<EditorSnapshot, 'kind' | 'data'> | null; targetPath?: string; context?: string; change?: RequestedChange }): FrameResult {
+  if (input.change && input.editor) return changeFrame(input.change, input.message, input.editor)
   if (!input.editor || WEB_REQUEST.test(input.message)) return null
   return parseFrame(input.message, input.editor, input.targetPath || input.context?.match(/Editable field path:\s*([\w.]+)/)?.[1])
 }

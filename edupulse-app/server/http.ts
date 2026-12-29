@@ -385,7 +385,7 @@ export async function handleRequest(request: Request): Promise<Response> {
     }
     if (action === 'operator') {
       const stepSignal = config().hosted ? AbortSignal.any([signal, AbortSignal.timeout(70000)]) : signal
-      const result = await operatorRequest(operatorBody || operatorInput.parse(body), effective, connection, stepSignal)
+      const result = await operatorRequest(operatorBody || operatorInput.parse(body), effective, connection, stepSignal, identity)
       return json(result, 200, await keyWorked('generated' in result && Boolean(result.generated)))
     }
     if (action === 'provider-test') {

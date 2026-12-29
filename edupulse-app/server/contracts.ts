@@ -30,10 +30,12 @@ export const documentInput = z.object({
 })
 export const researchInput = z.object({ queries: z.array(z.string().trim().min(1).max(1000)).min(1).max(4), focus: z.string().trim().min(1).max(4000), documentIds: z.array(z.string().uuid()).max(2).default([]) })
 export const referencesInput = z.object({ topic: z.string().trim().min(2).max(200) })
+/** Which part of the teaching text sent along belongs to which material, section and file. */
+export const teachingLocations=z.array(z.object({ start:z.number().int().min(0).max(18000),end:z.number().int().min(1).max(18000),title:z.string().max(500),section:z.string().max(500),attachment:z.object({path:z.string().max(500).regex(/^[a-f0-9-]{36}\/[a-f0-9-]{36}\/[^/]{1,255}$/i),name:z.string().min(1).max(255)}).optional() })).max(500)
 export const courseInput = z.object({
   sections:z.array(z.object({id:z.string().max(120),ilos:z.string().max(5000),contents:z.array(z.string().max(2000)).max(40),activities:z.string().max(5000),assessments:z.string().max(5000),assessmentTypes:z.array(z.string().max(300)).max(10)})).max(12).optional(),
   generatedTeaching:z.string().max(18000).optional(),
-  teachingLocations:z.array(z.object({ start:z.number().int().min(0).max(18000),end:z.number().int().min(1).max(18000),title:z.string().max(500),section:z.string().max(500),attachment:z.object({path:z.string().max(500).regex(/^[a-f0-9-]{36}\/[a-f0-9-]{36}\/[^/]{1,255}$/i),name:z.string().min(1).max(255)}).optional() })).max(500).optional(),
+  teachingLocations:teachingLocations.optional(),
   requireSourcePassages:z.literal(true).optional(),
   topicAssessment:z.literal(true).optional(),
   // R-I6: the instructor confirmed generating with insufficient source context; the draft carries a warning.

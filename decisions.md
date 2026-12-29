@@ -990,3 +990,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. Requests of older tabs are accepted unchanged.
 - Verification: The new tests in `item-edits` failed first. Then `item-edits`, `request-frame`, `operator` and `pulse-drafting` passed, and so did `pulse-list-edits` in the browser on desktop and phone.
 - Affected files: `edupulse-app/src/agents/`, `edupulse-app/src/data/assessmentFormats.ts`, `edupulse-app/src/lib/assessmentLimits.ts`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20261230-010 - A changed question keeps a real source (T28.21)
+
+- Date: 2026-12-30
+- Status: Accepted; goes live with the stage 4 release
+- Scope: The `operator` route when it changes or adds items of a teaching material or an assessment
+- Decision: A request may name the items in `change` (command, list, positions) and carry `grounding`: the teaching text for questions, or the syllabus references for sections. At most 12 questions or 6 sections are rewritten, or 3 sections added, per request. The model quotes its source for each item. A changed question without an exact, supporting quotation is asked for once more; then the request ends with `SOURCE_MISMATCH` (422) and nothing changes. A section without one is kept, with the note "Section 2 has no source passage. Check it yourself." The quotation is removed from the item and returned as a passage.
+- Reason: An AI edit used to leave a question whose recorded source no longer matched it.
+- Egress: The covered teaching text, at most 18,000 characters, or the retained reference passages go to the connected provider with the items to change, as when drafting.
+- Compatibility: No migration. Without the two fields a request works as before, so older tabs and the chat's edits of an open form are unchanged.
+- Verification: `tests/grounded-changes.test.ts` failed first. Then it, `item-edits`, `operator`, `request-frame`, `draft-source-passages` and `pulse-drafting` passed. No real provider has made such a change yet; gate 4 does that.
+- Affected files: `edupulse-app/src/agents/`, `edupulse-app/src/lib/rag/teachingExcerpt.ts`, `edupulse-app/server/domains/operator.ts`, `edupulse-app/tests/`, `feature-documentation/backend-system/integrations.md`

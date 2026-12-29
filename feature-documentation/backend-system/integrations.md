@@ -156,3 +156,20 @@ Each saved key is listed with its ID, provider, model, name, account, how and wh
 | `KEY_UNREADABLE` (409) | The saved record can no longer be decrypted. Replace the key, or use another one. |
 
 `tests/provider-store.test.ts` checks these rules with synthetic keys and a synthetic Claude service.
+
+## Changes to written items keep a source, 30 December 2026
+
+`POST /api/ai?action=operator` can change named questions or sections and give each one its source. Two optional fields ask for it. Without them the route works as before.
+
+| Field | Content |
+|---|---|
+| `change` | `command` (`rewrite` or `add`), `list` (`questions` or `sections`), `targets` as positions from 0, and optionally `insertAt`, `count` and `part: 'explanation'`. One request rewrites at most 12 questions or 6 sections, or adds at most 3 sections. New questions come from the assessment writer instead. |
+| `grounding` | For questions, up to 18,000 characters of the covered teaching text with their locations. For sections, the syllabus references with the topic and its outcomes; the server finds the passages. |
+
+- The model quotes its source for every item. EduPulse looks the quotation up in the grounding text, removes it from the item and returns it in `passages`.
+- A changed question without an exact quotation that supports it is asked for once more. Then the request ends with `SOURCE_MISMATCH` (422) and nothing changes.
+- A changed section without a quotation is kept, and the reply notes "Section 2 has no source passage. Check it yourself."
+- A change of the explanation alone returns no passage. The app keeps the passage the question already had.
+- With `grounding`, the request may hold 48,000 characters of context and the reply 8,000 tokens.
+
+`tests/grounded-changes.test.ts` checks these rules with synthetic replies.
