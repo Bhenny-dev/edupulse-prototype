@@ -850,7 +850,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261229-014 - One length for every assessment (T28.10)
 
 - Date: 2026-12-29
-- Status: Accepted; goes live with the stage 3 release
+- Status: Accepted; live since the stage 3 release (`22bed307`)
 - Scope: Submitting, answering and marking an assessment
 - Decision: An assessment has 3 to 200 questions everywhere. Drafting, the editor and the server read this range from `src/lib/assessmentLimits.ts`. A submission may take up to 600,000 bytes and a marking up to 32,000; every other academic command keeps its limit.
 - Reason: The server accepted at most five answers and five marks, and 5,000 bytes for one answer sheet, while a draft has 50 questions by default. Such an assessment could be delivered but neither submitted nor marked.
@@ -862,7 +862,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261229-015 - Every loading step starts on Home (T28.11)
 
 - Date: 2026-12-29
-- Status: Accepted; goes live with the stage 3 release
+- Status: Accepted; live since the stage 3 release (`22bed307`)
 - Scope: Home of the Dean and the Program Coordinator
 - Decision: The Course loading panel on Home holds "Set classes start", "Upload course load (Excel)", "Upload class lists" and a link "All courses" to the catalog of the chosen term. Until a course load is confirmed for the term, "Upload class lists" is disabled and a line says why. The empty table names the three steps in order.
 - Reason: Class lists and the first day of classes could be set only on the course catalog page, which no menu opens. A Dean who followed the menu could load courses but not finish the setup.
@@ -874,7 +874,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261229-016 - Home names the classes of the other semester (T28.12)
 
 - Date: 2026-12-29
-- Status: Accepted; goes live with the stage 3 release
+- Status: Accepted; live since the stage 3 release (`22bed307`)
 - Scope: Instructor Home and student Home
 - Decision: When the other open semester (1st or 2nd Semester, AY 2026-2027) also has classes, Home shows one line with their number and a button that switches to it. The line counts classes the way Home lists them: one per block for the instructor, and for the student the enrolled classes plus the ones joined by code that are not open yet.
 - Reason: Home lists one semester. A class loaded for the other one looked missing, although only the term filter hid it.
@@ -886,7 +886,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261230-001 - The upload says which references can be read (T28.13)
 
 - Date: 2026-12-30
-- Status: Accepted; goes live with the stage 3 release
+- Status: Accepted; live since the stage 3 release (`22bed307`)
 - Scope: Syllabus upload in a class and on the Syllabus page; the Syllabus sources panel
 - Decision: One function, `readSyllabusReferences`, reads the references of a saved syllabus one after the other and reports its progress. Both uploads start it after the save, and the panel's "Search and read sources" uses the same function. Afterwards the page says how many references can be read, how many are book listings without text and how many could not be opened, with their names and "Open references".
 - Reason: An upload in a class said nothing about its references. The instructor learned that a source had no text only when drafting stopped.
@@ -898,7 +898,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261230-002 - References can be added in the class (T28.14)
 
 - Date: 2026-12-30
-- Status: Accepted; goes live with the stage 3 release
+- Status: Accepted; live since the stage 3 release (`22bed307`)
 - Scope: The Syllabus sources panel in a class and on the Syllabus page; Generate drafts
 - Decision: The panel also shows when the syllabus lists no reference, and holds "Add a reference" with the link and file form of the syllabus builder. An added entry is saved in the workspace copy of the syllabus with the mark `added` and shows "Added by you, not in the approved syllabus file". Its menu can remove it again. "Use this page" now also indexes the chosen page. Generate drafts counts references the same way as the panel and opens it.
 - Reason: Drafts need a source with readable text. A syllabus without references had no panel at all, so the instructor could not supply one in the class.
@@ -910,7 +910,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261230-003 - A missing drafting button explains itself (T28.15)
 
 - Date: 2026-12-30
-- Status: Accepted; goes live with the stage 3 release
+- Status: Accepted; live since the stage 3 release (`22bed307`)
 - Scope: Stream, Drafting, Manage teaching plan, Generate drafts and the Deliver dialog of an assigned class
 - Decision: One function, `draftingReason`, decides why drafting is not offered: a view-only term, no approved syllabus, no teaching weeks, every week finished, nothing missing, or no AI key in use. The first reason that applies is shown as one line in place of the button. Generate drafts also compares the estimated size of the drafts with the room left in the instructor's workspace and keeps its button disabled when they do not fit. The Deliver dialog names a syllabus that is not active and links to the Syllabus page.
 - Reason: The button used to disappear without a word, so an instructor could not tell a finished class from a missing syllabus or a missing key. A run that does not fit used to fail only while saving.
@@ -922,7 +922,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261230-004 - The exact source of a section or question opens in a dialog (T28.16)
 
 - Date: 2026-12-30
-- Status: Accepted; goes live with the stage 3 release
+- Status: Accepted; live since the stage 3 release (`22bed307`)
 - Scope: All instructor views of an AI-made material or assessment: document, slides, read-only assessment, assessment editor, answer key and the delivered copies in Stream
 - Decision: "Source passage" stands on every section and question of an item the AI wrote and opens `SourcePassageDialog`, which replaces the hover note. It shows the item, the source title and place, and the passage in its surrounding text. For a question it also shows the reference passage of the lesson section that holds the quoted sentence (`passageChain`), or says that the material has changed since. An item without a recorded passage says "No source recorded" and what to check. The reader header counts the items with a source. A delivered copy holds no AI data, so its views read the passages from the instructor's own saved item.
 - Reason: The hover note existed in two views only, disappeared without a word where nothing was recorded, and its Escape key closed the whole reader. An instructor has to be able to check every question before delivery.
@@ -934,7 +934,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261230-005 - Practice from a reading or a finished quiz explains and cites (T28.17)
 
 - Date: 2026-12-30
-- Status: Accepted; goes live with the stage 3 release
+- Status: Accepted; live since the stage 3 release (`22bed307`)
 - Scope: "Practice from a finished quiz" and "Mock quiz from advanced reading" in Practice Assessments, and the `generate` operation of the practice API
 - Decision: One writer (`writePractice`) serves custom practice and every preset. A preset asks for five multiple-choice questions, each with an explanation and an exact quotation from the student's own delivered teaching. A finished quiz uses the teaching it covers that is open now, from its own week or else the earliest covered week, at most six materials. Only its topic labels go to the provider. The set is titled "Practice for" and the quiz title, and is saved like a reading practice. A bad reply is asked for once more with the reason; a second one stops with a plain message and saves nothing.
 - Reason: Preset practice showed only right or wrong. A student could not see why an answer was correct or where to read about it, and one malformed reply ended the attempt.
