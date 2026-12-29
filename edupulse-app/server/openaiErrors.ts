@@ -17,7 +17,8 @@ export function openaiRequestError(status: number, code: string, type: string, r
   if (status === 503 && code === 'server_is_overloaded') return new ApiError(503, 'PROVIDER_UNAVAILABLE', `The selected OpenAI model is temporarily overloaded.${wait}`, seconds)
   return undefined
 }
-function retrySeconds(value?: string | null) {
+/** Whole seconds from a retry-after header, which is a number or a date. */
+export function retrySeconds(value?: string | null) {
   if (!value) return undefined
   const seconds = /^\d+(?:\.\d+)?$/.test(value) ? Math.ceil(Number(value)) : Math.ceil((Date.parse(value) - Date.now()) / 1000)
   return Number.isFinite(seconds) && seconds > 0 && seconds <= 86400 ? seconds : undefined

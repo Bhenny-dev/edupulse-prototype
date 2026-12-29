@@ -48,3 +48,26 @@ Star counts and dates are from the GitHub API on the day of the scan.
 ## Page readers and explicit teaching attachments - 16 November 2026
 
 The shared PageModal reuses ModalLayer for portal depth, keyboard handling and focus return. Role-specific readers keep existing fresh record lookup and bounded view IDs. TeachingAttachments now handles explicit file selection/save for owned draft readers, independent per-file download progress and visible failures. CourseTopicWeeks reuses uploadTeachingFile (4 MB, subject-scoped upload token, immutable Storage path, account-version check) and WorkspaceContext.commit; it rechecks the saved item, content and week, preserves the existing body/questions and returns checked content to Draft. A retry of a lost/conflicting workspace save reuses its in-memory upload receipt rather than uploading bytes again. Prepared syllabus authoring may save private drafts before activation; the server's approval/check/publication guards remain unchanged. No API contract, schema migration, Storage/RLS grant, enrollment or score is changed.
+## Claude requests - 29 December 2026
+
+`server/providers.ts` sends each Claude request with plain `fetch` to `https://api.anthropic.com/v1/messages`. There is no Anthropic package. The key is an API key from Claude Console, saved like every other provider key. A Claude subscription cannot be used here.
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| `max_tokens` | The visible answer plus 4,096: 5,696 for chat, 9,096 for structured drafts | Claude's thinking counts in the same limit |
+| `output_config.effort` | `low` | A live drafting request has 98 seconds. An older model that refuses this setting is asked once more without it. |
+| Not sent | `temperature`, `top_p`, `top_k`, `thinking`, a started answer | Current models refuse them, or need no value |
+
+`server/anthropic.ts` turns a failure into one of the codes below. Model discovery uses the same function. Only fixed text leaves the server, because Claude's own message can contain account details. The one cause that has no code of its own is a spend limit the owner set, so that one is recognized by the start of its text.
+
+| Claude's answer | Code (status) | What a drafting run does |
+| --- | --- | --- |
+| Stopped at `max_tokens` or at the context window | `INCOMPLETE_RESPONSE` (502) | Asks again for less |
+| `refusal`, also when some text came with it | `RESPONSE_BLOCKED` (502) | Skips this topic and goes on |
+| No text | `EMPTY_RESPONSE` (502) | Asks once more |
+| Status 429 | `PROVIDER_QUOTA` (429) with a waiting time | Waits, then goes on |
+| Status 529, or `overloaded_error` | `PROVIDER_UNAVAILABLE` (503) with a waiting time | Waits, then goes on |
+| No credit, or a spend limit | `PROVIDER_CREDITS` (402) | Stops; saved drafts stay |
+| Rejected key, model or workspace | `PROVIDER_AUTH`, `MODEL_NOT_AVAILABLE`, `PROVIDER_WORKSPACE_REQUIRED` (400) | Stops; saved drafts stay |
+
+EduPulse never changes the model or the provider by itself after a failure. `tests/anthropic.test.ts` and `tests/topic-generation.test.ts` check these rules with synthetic replies. A real Claude request is not proven yet (G28, T28.4 and T28.5).

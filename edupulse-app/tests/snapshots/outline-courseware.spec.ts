@@ -53,7 +53,7 @@ test('a model-access failure keeps courseware open and offers AI settings recove
   await page.goto(`/#/courseware?course=${fixture.syllabus.id}&week=5`)
   await page.getByRole('button',{name:'Week 5 actions',exact:true}).click();await page.getByRole('menuitem',{name:'Regenerate week',exact:true}).click()
   const alert=page.getByRole('alert').filter({hasText:'Generation did not finish'})
-  await expect(alert).toContainText('The selected model is unavailable for this account.')
+  await expect(alert).toContainText('is unavailable for this account or API route')
   await expect(alert.getByRole('button',{name:'Set up Pulse AI',exact:true})).toBeVisible()
   await alert.screenshot({path:'../feature-documentation/system-manual/03-courseware-generation-and-review/10-model-access-recovery.png',animations:'disabled'})
   await alert.getByRole('button',{name:'Set up Pulse AI',exact:true}).click()

@@ -77,7 +77,7 @@ See the [student example](../../system-walkthrough/05-student/09-pulse-declines-
 
 ## Good to know
 
-Ordinary system and keyword searches answer without resolving an AI provider. Explicit educational generation still shows actionable provider model or API-credit errors. Open **Pulse options → AI settings**, refresh the available models and use **Test selected model**. A saved key and model list alone do not verify generation access. See [connection recovery examples](../08-ai-connections/README.md).
+Ordinary system and keyword searches answer without resolving an AI provider. Explicit educational generation still shows actionable provider model or API-credit errors. Open **Pulse options → AI settings**, then **Advanced settings and diagnostics**, and use **Synchronize model list** and **Optional generation check**. A saved key and model list alone do not verify generation access. See [connection recovery examples](../08-ai-connections/README.md).
 
 * With or without a connected model, ordinary system chat searches accessible content and quotes its matches. It does not automatically generate a general-knowledge substitute for missing evidence.
 * Document-specific or source-only questions report missing evidence. New educational drafts can use subject knowledge and public research even when the library is empty. A draft is not judged complete merely because it matches a source.

@@ -59,7 +59,7 @@ test('a verified OAuth exchange keeps the protected credential when catalog disc
   const saved = readConnection(new Request(url, { headers: { cookie: result.cookie } }), actor)!
   assert.equal(saved.apiKey, 'synthetic-authorized-key')
   assert.equal(saved.model, '')
-  assert.match(result.body.warning!, /Refresh models/)
+  assert.match(result.body.warning!, /Synchronize model list/)
   assert(!JSON.stringify(result.body).includes(saved.apiKey!))
   globalThis.fetch = async () => Response.json({ data: [{ id: 'test/model:free' }] })
   assert.equal((await createConnection({ provider: 'openrouter' }, actor, saved)).connection.model, 'openrouter/free')

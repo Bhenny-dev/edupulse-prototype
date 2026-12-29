@@ -36,7 +36,7 @@ export async function providerFixture(page: Page, baselineOverride?: Record<stri
       generationChecks++
       if (failTest) {
         if (connection) delete connection.testedAt
-        return route.fulfill({ status: 400, json: { error: { code: 'MODEL_NOT_AVAILABLE', message: 'The selected model is unavailable for this account or API route. Open Advanced settings, synchronize the model list and choose another model.' } } })
+        return route.fulfill({ status: 400, json: { error: { code: 'MODEL_NOT_AVAILABLE', message: `The selected model (${connection?.model}) is unavailable for this account or API route. Use Synchronize model list, choose another model, then use Optional generation check.` } } })
       }
       if (connection) connection.testedAt = '2026-10-24T12:00:00.000Z'
       return route.fulfill({ json: { tested: true, connection } })

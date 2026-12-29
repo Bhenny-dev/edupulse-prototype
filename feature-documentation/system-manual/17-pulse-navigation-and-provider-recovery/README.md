@@ -36,6 +36,21 @@ If Anthropic rejects generation because the API balance is unavailable, Pulse ex
 
 ![API credit failure with the saved connection retained](03-anthropic-api-credits.png)
 
+Each other cause has its own message:
+
+| The message begins with | What stopped the request | What to do |
+| --- | --- | --- |
+| **The provider rejected this key or model permission** | The key | Replace the key. |
+| **Your Claude account has reached its spend limit** | A limit of the account, or one you set yourself | Raise the limit in Claude Console, wait until it resets, or use another key. |
+| **Claude temporarily rate-limited this request** | Too many requests in a short time | Wait the number of seconds shown. |
+| **Claude is temporarily overloaded** | Claude's service is busy | Wait a moment, then try again. |
+| **Claude declined this request** | Claude's own safety check | Reword the topic or instruction, or choose another model. |
+| **The model reached its output limit** | The answer was cut off | Ask for a smaller section, or choose another model. |
+
+**Generate drafts** waits by itself after a rate limit or an overload, up to two times for each request, and then continues. When Claude declines one topic, the run goes on with the next one. Used-up credit, a spend limit or a rejected key stops the run at once. Drafts that are already saved stay saved.
+
+These messages were checked with synthetic replies, not with a real Claude request.
+
 Input limits and response limits receive different messages. A provider failure never counts as completed content generation, approval or a saved academic edit.
 
 ## Select a Claude workspace

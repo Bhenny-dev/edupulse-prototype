@@ -19,7 +19,7 @@ export async function outlineCoursewareUI(page:Page) {
   await page.route('**/api/ai?action=courseware',async route=>{
     const input=courseInput.parse(route.request().postDataJSON());requests.push({key:input.stepKey||'',topics:input.topics})
     if(input.stepKey===held)await gate
-    if(input.stepKey===failure)return route.fulfill({status:failureCode==='MODEL_NOT_AVAILABLE'?400:502,json:{error:{code:failureCode,message:failureCode==='MODEL_NOT_AVAILABLE'?'The selected model is unavailable for this account. Refresh models, choose another model and test it.':'This part did not pass the draft checks. Saved parts and existing courseware are preserved. Resume to retry this part.'}}})
+    if(input.stepKey===failure)return route.fulfill({status:failureCode==='MODEL_NOT_AVAILABLE'?400:502,json:{error:{code:failureCode,message:failureCode==='MODEL_NOT_AVAILABLE'?'The selected model (synthetic-model) is unavailable for this account or API route. Use Synchronize model list, choose another model, then use Optional generation check.':'This part did not pass the draft checks. Saved parts and existing courseware are preserved. Resume to retry this part.'}}})
     const result=await draftCoursewareStep(input,AbortSignal.timeout(10000),{provider:'Controlled instructional fixture',model:'Original sample teaching text',search:async()=>({evidence:[]}),generate:async(_system,prompt)=>{
       const part=JSON.parse(prompt);prompts.push(part)
       return JSON.stringify(part.generationStep==='activity'?{activity:loopDiscussion}:{material:loopMaterialFor(part.topics)})

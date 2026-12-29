@@ -5457,11 +5457,11 @@
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/14-pulse-connection-status.png",
-      "sha256": "83e032e4230f2665450cb0bd1375e15b4c488f340d7aedc54c49f135e517ba69",
-      "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-15T13:12:56.7645253Z",
-      "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy."
+      "sha256": "62ddc849cfe5b739955a28a6edfe9f5337febb598bb8b6fe70b11c0b03e86580",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T04:20:47Z",
+      "captureRun": "2026-12-29T04-17-06-247Z-ac6640b8",
+      "method": "Opened in a browser beside the committed version and checked the changed message, the real button names, the layout and the matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/24-system-first-search/01-profile-suggestion.png",
@@ -6541,11 +6541,11 @@
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/10-model-access-recovery.png",
-      "sha256": "ddf6b1ea43e907486559c4e18fee87ef38ab86e983ff375dbc9e68dc959c6e1a",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-22T09:16:46.304Z",
-      "captureRun": "2026-12-22T08-43-45-313Z-d7f790d0",
-      "method": "Opened with view_image and checked visible pricing and test-state labels, relevant recovery or courseware state, readability and synthetic-transport limits."
+      "sha256": "21ab1052323baa3195e8f54536308b2e75be9a56701926a3c89aad1f000b1836",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T04:20:47Z",
+      "captureRun": "2026-12-29T04-17-06-247Z-ac6640b8",
+      "method": "Opened in a browser beside the committed version and checked the changed message, the real button names, the layout and the matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-walkthrough/06-mobile/10-student-home-alerts.png",
@@ -7029,11 +7029,11 @@
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/07-model-access-error.png",
-      "sha256": "3c20068f5308d195cf076c2784bf0e15c67b7093175b301a19e799d0fe2fc356",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "e73583a8d394af7977443892ba01f8ebf47ad07130dd52f16ec122f33a9a5160",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T04:20:47Z",
+      "captureRun": "2026-12-29T04-17-06-247Z-ac6640b8",
+      "method": "Opened in a browser beside the committed version and checked the changed message, the real button names, the layout and the matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/08-openrouter-catalog-retry.png",
@@ -7157,11 +7157,11 @@
     },
     {
       "path": "feature-documentation/system-manual/17-pulse-navigation-and-provider-recovery/05-provider-model-picker.png",
-      "sha256": "f1d963f871b8f0755323c5ec2cf53488eb62c8f96e8848a1002986af3d0c6983",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-12-25T07:25:29.980Z",
-      "captureRun": "2026-12-25T07-18-51-827Z-96b20d58",
-      "method": "Opened with view_image after final capture; checked visible labels, controls, status, layout and synthetic sample provenance against the matching guide. This is an agent review, not human approval."
+      "sha256": "9ae436880939da77f2bf0a0a39f51b07319475d6b44051c10675a37b8a982f2a",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2026-12-29T04:20:47Z",
+      "captureRun": "2026-12-29T04-17-06-247Z-ac6640b8",
+      "method": "Opened in a browser beside the committed version and checked the changed message, the real button names, the layout and the matching guide text. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/08-ai-connections/01-pipeline-status.png",

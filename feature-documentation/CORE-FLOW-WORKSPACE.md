@@ -324,6 +324,7 @@ typing dates; an instructor can still save other dates for a block.
 
 ## Log
 
+- 2026-12-29: T28.2 reached **Complete** (`DEC-20261229-005`). Claude requests leave room for thinking, and every failure names its cause. Two additions to the plan: a full context window counts as a cut-off answer, and the chat also names a declined request. Checked with synthetic replies only; it goes live with the rest of stage 1.
 - 2026-12-29: T28.1 reached **Complete** (`DEC-20261229-004`). 56 released rows now say Ready with their commit and deployment. 37 rows of G14 to G27 name no test or migration, so they keep Complete, Tested or Verified locally, although their work is live too. Ten rows that depend on AI say that a real provider is not proven yet.
 - 2026-12-29: G28 now uses Claude instead of Gemini, as the owner asked (`DEC-20261229-003`). T28.2 to T28.5, the key examples and the cost section changed. The order, the gates and the owner's other answers stay. Nothing was built and no AI request was made.
 - 2026-12-29: Goal G28 added as **Draft** after the owner approved its plan (`DEC-20261229-002`). Its 30 tasks lead to a complete run of the core flow on the live site with a real AI key. Planning only read code and documents; nothing was built, migrated or deployed.
@@ -825,7 +826,7 @@ For the builder session, which sees only this repository and this plan. Checked 
 | Task | Work | Acceptance and evidence | Stage |
 | --- | --- | --- | --- |
 | T28.1 | Correct the project instructions and the tracker | New sessions start from true instructions, and released rows say Ready. The search for the pasted text and the Haiku rule finds nothing. 56 rows moved to Ready; the test or migration that each one names was found in `49cfd636`. | Complete |
-| T28.2 | Claude requests that fail clearly | Each failure names its cause and what to do next. | Draft |
+| T28.2 | Claude requests that fail clearly | Each failure names its cause and what to do next. `tests/anthropic.test.ts` covers every row of the table below, and `tests/topic-generation.test.ts` covers the waiting, the stop and a declined topic. `provider-connection` passes on desktop and phone. Synthetic replies only: a real Claude answer is not proven, see T28.4 and T28.5. | Complete |
 | T28.3 | The model and its cost named before you generate | The Generate dialog names the model and an estimated cost. | Draft |
 | T28.4 | Prove a full draft on this computer with a real key | `npm run ai:prove` prints PASS with a real provider. | Draft |
 | T28.5 | Gate 1: one topic, live | One real material and one real assessment reopen with their sources. | Draft |
@@ -980,7 +981,7 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 
 | Claude's answer | Code (status) | Message |
 |---|---|---|
-| `stop_reason` `max_tokens` | `INCOMPLETE_RESPONSE` (502) | the existing text |
+| `stop_reason` `max_tokens` or `model_context_window_exceeded` | `INCOMPLETE_RESPONSE` (502) | the existing text |
 | `stop_reason` `refusal` | new `RESPONSE_BLOCKED` (502) | "Claude declined this request. Nothing was applied. Reword the topic or instruction, or choose another model." |
 | no text | `EMPTY_RESPONSE` (502) | the existing text |
 | 429 with `enforced_spend_limit_reached`, or 400 whose message starts "You have reached your specified" | `PROVIDER_CREDITS` (402) | "Your Claude account has reached its spend limit. Saved drafts are kept. Raise the limit in Claude Console, wait until it resets, or use another key." |
@@ -989,7 +990,7 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 | workspace, low credit, 401, 402, 403, 404, 413, other 4xx and 5xx | as today | the existing text |
 
   - `patiently` (`src/utils/topicGeneration.ts:51`) waits only for `RATE_LIMIT`, `REQUEST_IN_PROGRESS`, `PROVIDER_QUOTA`, and a `PROVIDER_UNAVAILABLE` that carries `retryAfterSeconds`. It no longer waits for used-up credit, which some providers also report as 429.
-  - `RESPONSE_BLOCKED` joins `contentFailure`, so a declined topic does not stop the others, and `src/lib/aiProviderRecovery.js`. It stays out of the writer's compact retry (`src/lib/rag/courseware.ts:433`), because the same request would most likely be declined again.
+  - `RESPONSE_BLOCKED` joins `contentFailure`, so a declined topic does not stop the others, and `src/lib/aiProviderRecovery.js`. It stays out of the writer's compact retry (`src/lib/rag/courseware.ts:433`), because the same request would most likely be declined again. For the same reason a declined piece of an assessment is asked for once. It also joins the chat Writer's list in `src/lib/rag/agents.ts:153`; without that, a declined chat answer would turn into source excerpts without a reason.
   - `PROVIDER_KEY_LIMIT` joins the `edupulse-ai-change` list in `src/lib/aiClient.ts:40`.
   - `server/http.ts:440`: `PROVIDER_QUOTA` no longer clears the verified state, because a limit says nothing about the key.
   - Use the real button names, "Synchronize model list" and "Optional generation check", in `server/anthropic.ts:5`, `server/providers.ts:203,205,225,228`, the NVIDIA message, `server/domains/providerOAuth.ts:42`, `server/systemLookup.ts:75` and `PulseModelPicker.jsx`.
@@ -1482,6 +1483,7 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 5. A shared Admin key with a daily limit per person (ADR-004 forbids it today).
 6. Clearer Gemini failures: its daily limit, Google's filter, and thinking that uses the answer's limit. The design is task T28.2 of this file at commit `dc9a7dbd`.
 7. Let one of Claude's fallback models answer a request that the chosen model declined. G28 leaves this off, because no model changes by itself.
+8. Name the cause in the chat when an OpenRouter key has used up its limit. `PROVIDER_KEY_LIMIT` is missing in `src/lib/rag/agents.ts:153`, so the chat shows source excerpts instead.
 
 ### 4. Open documented tasks
 

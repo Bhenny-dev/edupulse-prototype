@@ -39,7 +39,7 @@ export async function providerOAuth(request: Request, identity: Identity, input:
   if (!parsed.success) throw new ApiError(502, 'OAUTH_EXCHANGE_FAILED', 'OpenRouter did not return a usable credential.')
   let result
   try { result = await createConnection({ provider: 'openrouter', apiKey: parsed.data.key }, identity) }
-  catch { result = { connection: unconfiguredAuthorizedConnection('openrouter', parsed.data.key, identity), models: [], warning: 'OpenRouter authorized and saved. Models could not be loaded. Use Refresh models to retry; no need to authorize again.' } }
+  catch { result = { connection: unconfiguredAuthorizedConnection('openrouter', parsed.data.key, identity), models: [], warning: 'OpenRouter authorized and saved. Models could not be loaded. Use Synchronize model list to retry; no need to authorize again.' } }
   const saved = await saveProvider(identity, result.connection)
   return { body: { connection: publicConnection(saved), models: result.models, ...('warning' in result ? { warning: result.warning } : {}) }, cookie: connectionCookie(saved) }
 }

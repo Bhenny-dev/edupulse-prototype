@@ -158,8 +158,8 @@ export async function discoverModels(provider: ProviderName, apiKey?: string, si
         if (classified) throw classified
       }
       if (provider === 'anthropic') {
-        const detail = await response.text().catch(() => '')
-        const classified = anthropicRequestError(response.status, detail.slice(0, 8192))
+        const { message, type, details } = (await response.json().catch(() => null))?.error || {}
+        const classified = anthropicRequestError(response.status, { message: String(message || ''), type, code: details?.error_code, retryAfter: response.headers.get('retry-after') })
         if (classified) throw classified
       }
       throw providerError(response.status)

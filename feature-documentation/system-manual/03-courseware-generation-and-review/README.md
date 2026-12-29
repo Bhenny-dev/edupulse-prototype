@@ -48,7 +48,7 @@ When the hosted provider is not connected, the generation form shows how to reco
 
 ![Hosted-provider setup message in the generation form](09-generation-recovery.png)
 
-If a listed model is unavailable to the saved account, courseware keeps the page open and retains any completed drafts. **Set up Pulse AI** returns to AI settings, where you can refresh the model list or use **Test selected model** before retrying generation.
+If a listed model is unavailable to the saved account, courseware keeps the page open and retains any completed drafts. **Set up Pulse AI** returns to AI settings, where **Advanced settings and diagnostics** has **Synchronize model list** and **Optional generation check**. Use them before you try again.
 
 This model-access error is a controlled browser response; it demonstrates recovery and retained state, not a live provider request.
 

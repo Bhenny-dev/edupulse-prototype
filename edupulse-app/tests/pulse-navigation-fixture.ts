@@ -18,7 +18,7 @@ export async function navigationUI(page: Page, role = 'admin', workspaceRecovery
   }
   if(action==='provider-workspaces')return route.fulfill({json:{workspaces:[{id:'wrkspc_default',name:'Default'},{id:'wrkspc_teaching',name:'Teaching'}]}})
   if(action==='provider-test'&&workspaceRecovery){
-   if(!connection.workspaceId)return route.fulfill({status:400,json:{error:{code:'PROVIDER_WORKSPACE_REQUIRED',message:'Choose your Claude workspace in Settings → AI & Knowledge, then save the connection and test the selected model.'}}})
+   if(!connection.workspaceId)return route.fulfill({status:400,json:{error:{code:'PROVIDER_WORKSPACE_REQUIRED',message:'Choose your Claude workspace in Settings → AI & Knowledge, save the connection, then use Optional generation check. You can load workspace names or paste its ID from Claude Console. A key scoped to one workspace can leave this blank.'}}})
    connection={...connection,testedAt:'2026-11-03T00:00:00.000Z'};return route.fulfill({json:{tested:true,connection}})
   }
   if(action==='provider-test')return route.fulfill({status:402,json:{error:{code:'PROVIDER_CREDITS',message:CREDIT_ERROR}}})

@@ -3,7 +3,7 @@ import { HumanMessage, SystemMessage } from '@langchain/core/messages'
 import { config } from './config.js'
 import { ApiError } from './contracts.js'
 import { isFreeOpenRouterModel, NOUS_API, providerError, serverConnection, type Connection } from './connections.js'
-import { openRouterOutput, openRouterReasoning, reasoningAllowance } from './reasoning.js'
+import { CLAUDE_ALLOWANCE, openRouterOutput, openRouterReasoning, reasoningAllowance } from './reasoning.js'
 import { anthropicRequestError } from './anthropic.js'
 import { openaiRequestError } from './openaiErrors.js'
 
@@ -67,8 +67,9 @@ export async function invokeModel(system: string, prompt: string, signal: AbortS
     const headers: Record<string, string> = { 'Content-Type': 'application/json', ...(nvidia ? { Accept: 'application/json' } : {}), ...(anthropic ? { 'x-api-key': connection.apiKey!, 'anthropic-version': '2023-06-01' } : { Authorization: `Bearer ${connection.apiKey}` }), ...(connection.provider === 'openrouter' ? { 'X-Title': 'EduPulse' } : {}), ...(publicai ? { 'User-Agent': 'EduPulse/1.0' } : {}) }
     if (anthropic && connection.workspaceId) headers['anthropic-workspace-id'] = connection.workspaceId
     // Budgets are for the visible answer. A reasoning model's thinking comes out of the same limit, so
-    // it gets an allowance on top (server/reasoning.ts). Anthropic and legacy OpenAI chat models only
-    // reason when asked, and EduPulse does not ask them to.
+    // it gets an allowance on top (server/reasoning.ts). Legacy OpenAI chat models only reason when asked,
+    // and EduPulse does not ask them to. Claude thinks by default: low effort keeps a request inside its
+    // time limit. Its current models refuse sampling settings and a started answer, so neither is sent.
     const visible = testBudget || (json ? 5000 : 1600), allowance = reasoningAllowance(visible)
     const reasoning = connection.provider === 'openrouter' ? await openRouterReasoning(connection.model, signal) : undefined
     // DeepSeek thinks by default and its limit covers the thinking, so structured work runs with thinking
@@ -77,11 +78,11 @@ export async function invokeModel(system: string, prompt: string, signal: AbortS
     const deepseek = connection.provider === 'deepseek'
     const instructions = (publicai || nvidia) && json ? `${system}\nReturn one valid JSON object only, with no Markdown fences or surrounding text.` : deepseek && json && !/json/i.test(`${system}\n${prompt}`) ? `${system}\nAnswer with a single valid JSON object.` : system
     const body = anthropic
-      ? { model: connection.model, system, messages: [{ role: 'user', content: prompt }], max_tokens: visible }
+      ? { model: connection.model, system, messages: [{ role: 'user', content: prompt }], max_tokens: visible + CLAUDE_ALLOWANCE, output_config: { effort: 'low' } }
       : cohere ? { model: connection.model, messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }], max_tokens: visible + allowance, ...(json && /^command-(?:r(?:-plus)?|a(?:-plus)?)-/i.test(connection.model) ? { response_format: { type: 'json_object' } } : {}) }
       : responses ? { model: connection.model, instructions: system, input: [{ role: 'user', content: [{ type: 'input_text', text: prompt }] }], max_output_tokens: visible + allowance, store: false, ...(json ? { text: { format: { type: 'json_object' } } } : {}) }
       : { model: connection.model, messages: [{ role: 'system', content: instructions }, { role: 'user', content: prompt }], ...(reasoning ? openRouterOutput(reasoning, visible) : connection.provider === 'hermes' || publicai || nvidia ? { max_tokens: visible + allowance } : connection.provider === 'cerebras' ? { max_completion_tokens: visible + allowance } : { max_tokens: visible }), ...(json && !publicai && !nvidia ? { response_format: { type: 'json_object' } } : {}), ...(nvidia ? { stream: false } : {}), ...(deepseek ? { thinking: { type: 'disabled' }, ...(json ? { temperature: 0.2 } : {}) } : {}) }
-    const send = async (payload: object) => {
+    const send = async (payload: Record<string, unknown>): Promise<any> => {
       let response: Response
       try { response = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(payload), signal, redirect: 'error' }) }
       catch (error) { throw transportFailure(error, signal, connection.provider) }
@@ -89,7 +90,7 @@ export async function invokeModel(system: string, prompt: string, signal: AbortS
         let accepted: { requestId?: string; request_id?: string }
         try { accepted = await response.json() as { requestId?: string; request_id?: string } } catch { accepted = {} }
         const requestId = accepted.requestId || accepted.request_id || response.headers.get('NVCF-REQID') || ''
-        if (!requestId || requestId.length > 36) throw new ApiError(502, 'PROVIDER_UNAVAILABLE', 'NVIDIA accepted this request but did not return a usable status ID. Retry the selected model test or choose another model.')
+        if (!requestId || requestId.length > 36) throw new ApiError(502, 'PROVIDER_UNAVAILABLE', 'NVIDIA accepted this request but did not return a usable status ID. Use Optional generation check again or choose another model.')
         for (let attempt = 0; attempt < 60; attempt++) {
           await waitForNvidiaPoll(signal)
           let polled: Response
@@ -101,6 +102,8 @@ export async function invokeModel(system: string, prompt: string, signal: AbortS
         }
         throw new ApiError(504, 'PROVIDER_UNAVAILABLE', 'NVIDIA accepted this request, but the model did not finish within the waiting window. Try again later or select another model.')
       }
+      // An older Claude model names the effort setting when it refuses it. Ask once more without it.
+      if (payload.output_config && response.status === 400 && /\b(?:effort|output_config)\b/.test(await response.clone().text())) return send({ ...payload, output_config: undefined })
       if (!response.ok) throw await modelResponseError(response, connection.model, connection.provider)
       return response.json()
     }
@@ -114,7 +117,8 @@ export async function invokeModel(system: string, prompt: string, signal: AbortS
       try { result = await send({ ...body, max_tokens: visible, reasoning: { effort: 'none' } }) }
       catch (error) { throw error instanceof ApiError && error.code === 'MODEL_INCOMPATIBLE' ? reasoningLimit() : error }
     }
-    if (result.status === 'incomplete' || result.choices?.[0]?.finish_reason === 'length' || result.stop_reason === 'max_tokens' || (cohere && result.finish_reason === 'MAX_TOKENS')) throw new ApiError(502, 'INCOMPLETE_RESPONSE', 'The model reached its output limit before completing the response. Nothing was applied; request a smaller section or choose another model.')
+    if (result.stop_reason === 'refusal') throw new ApiError(502, 'RESPONSE_BLOCKED', 'Claude declined this request. Nothing was applied. Reword the topic or instruction, or choose another model.')
+    if (result.status === 'incomplete' || result.choices?.[0]?.finish_reason === 'length' || ['max_tokens', 'model_context_window_exceeded'].includes(result.stop_reason) || (cohere && result.finish_reason === 'MAX_TOKENS')) throw new ApiError(502, 'INCOMPLETE_RESPONSE', 'The model reached its output limit before completing the response. Nothing was applied; request a smaller section or choose another model.')
     const text = anthropic ? result.content?.filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('\n') : cohere ? result.message?.content?.filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('\n') : responses ? responsesText(result) : result.choices?.[0]?.message?.content
     if (typeof text !== 'string' || !text.trim()) throw new ApiError(502, 'EMPTY_RESPONSE', 'The model returned no text. Choose a text model or try again.')
     return text.trim()
@@ -183,6 +187,7 @@ export async function modelResponseError(response: Response, model: string, prov
   try {
     const body = JSON.parse((await response.text()).slice(0, 8192))
     if (typeof body.error?.code === 'string') code = body.error.code
+    else if (typeof body.error?.details?.error_code === 'string') code = body.error.details.error_code
     if (typeof body.error?.message === 'string') message = body.error.message
     if (typeof body.error?.type === 'string') type = body.error.type
     if (typeof body.error?.metadata?.limit_source === 'string') limitSource = body.error.metadata.limit_source
@@ -194,15 +199,15 @@ export async function modelResponseError(response: Response, model: string, prov
   if (provider === 'cloudflare' && response.status === 403) return new ApiError(400, 'PROVIDER_AUTH', 'Cloudflare rejected this token, account ID or model permission. Check that the token has Workers AI access and the account ID is correct.')
   // Anthropic reports an empty API balance as invalid_request_error (HTTP 400),
   // not as a model-format error. Classify it without returning the private body.
-  const anthropicError = provider === 'anthropic' ? anthropicRequestError(response.status, message) : undefined
+  const anthropicError = provider === 'anthropic' ? anthropicRequestError(response.status, { message, type, code, retryAfter: response.headers.get('retry-after') }) : undefined
   if (anthropicError) return anthropicError
   const openaiError = provider === 'openai' ? openaiRequestError(response.status, code, type, response.headers.get('retry-after')) : undefined
   if (openaiError) return openaiError
   if (response.status === 400 && /(?:prompt|input|context).{0,60}(?:too long|exceeds|maximum context)/i.test(message)) return new ApiError(400, 'PROMPT_TOO_LONG', 'This request is larger than the selected model can read. Use fewer attachments or ask for one section at a time.')
   if (response.status === 400 && /\bmax_tokens\b.{0,80}(?:maximum|greater|less|exceed|allowed)/i.test(message)) return new ApiError(400, 'MODEL_TOKEN_LIMIT', 'The provider rejected this model\'s response limit. Choose a model with a larger output allowance in AI settings and retry.')
-  if (response.status === 404 || code === 'model_not_found') return new ApiError(400, 'MODEL_NOT_AVAILABLE', `The selected model (${model}) is unavailable for this account or API route. Refresh models, choose another model and use Test selected model.`)
+  if (response.status === 404 || code === 'model_not_found') return new ApiError(400, 'MODEL_NOT_AVAILABLE', `The selected model (${model}) is unavailable for this account or API route. Use Synchronize model list, choose another model, then use Optional generation check.`)
   if (code === 'insufficient_quota') return new ApiError(429, 'PROVIDER_CREDITS', 'The provider account has no available API credits or quota. Check API billing or choose another connection; a consumer chat subscription is separate.')
-  if (response.status === 400 || (provider === 'deepseek' && response.status === 422)) return new ApiError(400, 'MODEL_INCOMPATIBLE', 'The provider could not accept this request for the selected model. Refresh models in AI settings and retry, or choose another model.')
+  if (response.status === 400 || (provider === 'deepseek' && response.status === 422)) return new ApiError(400, 'MODEL_INCOMPATIBLE', 'The provider could not accept this request for the selected model. Use Synchronize model list in AI settings and retry, or choose another model.')
   return providerError(response.status)
 }
 
@@ -222,10 +227,10 @@ export function geminiResponseError(error: unknown, model: string): ApiError | u
   if (/\bAPI_KEY_INVALID\b|api key (?:is )?not valid|invalid api key/i.test(detail)) return new ApiError(400, 'PROVIDER_AUTH', 'Google rejected this API key. Check its Gemini API access in Google AI Studio, then reconnect or choose another provider.')
   if (status === 401 || status === 403) return new ApiError(400, 'PROVIDER_AUTH', 'Google rejected this key or its permission to use the selected model. Check Google AI Studio access and reconnect if needed.')
   if (status === 402) return new ApiError(402, 'PROVIDER_CREDITS', 'The Google AI Studio project needs billing or has no available API credits for this request. Check its provider account and model tier.')
-  if (status === 404 || /\b(?:MODEL_NOT_FOUND|NOT_FOUND)\b/i.test(detail)) return new ApiError(400, 'MODEL_NOT_AVAILABLE', `The selected Gemini model (${model}) is unavailable for this project or API route. Refresh models, choose another model and use Test selected model.`)
+  if (status === 404 || /\b(?:MODEL_NOT_FOUND|NOT_FOUND)\b/i.test(detail)) return new ApiError(400, 'MODEL_NOT_AVAILABLE', `The selected Gemini model (${model}) is unavailable for this project or API route. Use Synchronize model list, choose another model, then use Optional generation check.`)
   if (status === 429) return new ApiError(429, 'PROVIDER_QUOTA', 'The Gemini project has reached a model quota or rate limit. Check Google AI Studio limits or try again later.')
   if (status === 413) return new ApiError(413, 'PROMPT_TOO_LONG', 'This request is larger than the selected Gemini model can read. Use fewer attachments or ask for one section at a time.')
-  if (status === 400 || status === 422) return new ApiError(400, 'MODEL_INCOMPATIBLE', 'Google could not accept this request for the selected Gemini model. Refresh models in AI settings and retry, or choose another model.')
+  if (status === 400 || status === 422) return new ApiError(400, 'MODEL_INCOMPATIBLE', 'Google could not accept this request for the selected Gemini model. Use Synchronize model list in AI settings and retry, or choose another model.')
   if (status !== undefined && status >= 500) return new ApiError(502, 'PROVIDER_UNAVAILABLE', 'Google Gemini could not complete this request. Check the connection, then try again.')
   return undefined
 }

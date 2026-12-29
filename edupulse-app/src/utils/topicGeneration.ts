@@ -23,8 +23,10 @@ export type Question = { text: string; explanation?: string; options?: (string |
 type Draft = { id: string; type: string; content: Record<string, any> }
 
 export const needsSource = (error: unknown) => ['SOURCE_REQUIRED', 'SOURCE_NOT_READY'].includes((error as Failure)?.code || '')
+/** The model refused the topic or instruction. The same request would most likely be refused again. */
+const declined = (error: unknown) => (error as Failure)?.code === 'RESPONSE_BLOCKED'
 /** The model answered, but not with usable content. Other topics can still be generated. */
-export const contentFailure = (error: unknown) => ['INVALID_GENERATION', 'INCOMPLETE_COURSEWARE', 'MODEL_TOKEN_LIMIT', 'INCOMPLETE_RESPONSE', 'EMPTY_RESPONSE'].includes((error as Failure)?.code || '')
+export const contentFailure = (error: unknown) => declined(error) || ['INVALID_GENERATION', 'INCOMPLETE_COURSEWARE', 'MODEL_TOKEN_LIMIT', 'INCOMPLETE_RESPONSE', 'EMPTY_RESPONSE'].includes((error as Failure)?.code || '')
 /** The answer was cut off or came too late: fewer questions at a time can still succeed. */
 const tooMuchAtOnce = (error: unknown) => ['TIMEOUT', 'INCOMPLETE_RESPONSE', 'EMPTY_RESPONSE', 'MODEL_TOKEN_LIMIT'].includes((error as Failure)?.code || '') || (error as Failure)?.status === 504
 
@@ -47,12 +49,14 @@ function pauseFor(ms: number, signal: AbortSignal) {
     signal.addEventListener('abort', stop, { once: true })
   })
 }
+/** A busy minute or a short overload passes by itself. Used-up credit does not, although some providers also report it as 429. */
+const passesSoon = (error: Failure) => ['RATE_LIMIT', 'REQUEST_IN_PROGRESS', 'PROVIDER_QUOTA'].includes(error?.code || '') || (error?.code === 'PROVIDER_UNAVAILABLE' && Boolean(error.retryAfterSeconds))
 /** Providers and the server limit requests per minute. Waiting a moment is better than losing a long run. */
 async function patiently<T>(task: () => Promise<T>, signal: AbortSignal, onWait: (seconds: number) => void, pause: typeof pauseFor): Promise<T> {
   for (let waits = 0; ; waits++) {
     try { return await task() }
     catch (error) {
-      if (signal.aborted || waits >= 2 || (error as Failure)?.status !== 429) throw error
+      if (signal.aborted || waits >= 2 || !passesSoon(error as Failure)) throw error
       const seconds = Math.min(60, Math.max(5, (error as Failure).retryAfterSeconds || 15 * (waits + 1)))
       onWait(seconds)
       await pause(seconds * 1000, signal)
@@ -118,7 +122,7 @@ export async function collectQuestions({ windows, target, ask, signal, onProgres
         failure = error as Error
         if (tooMuchAtOnce(error) && count > MIN_QUESTIONS) { piece.size = Math.max(MIN_QUESTIONS, Math.floor(count / 2)); continue }
         if (!tooMuchAtOnce(error) && !contentFailure(error)) { open = []; break }
-        piece.misses++
+        piece.misses = declined(error) ? patience : piece.misses + 1
       }
       if (piece.misses >= patience) open = open.filter(other => other !== piece)
     }

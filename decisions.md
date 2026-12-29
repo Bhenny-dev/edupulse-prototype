@@ -738,3 +738,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: Documentation only. Four small corrections belong to the same purpose: the role name Program Coordinator in the root file, the goal range G1 to G28, the note that a push does not deploy, and three blank lines that had cut rows off from their tables.
 - Verification: `Select-String` for `task-notification|Haiku` found eight lines before the change and none after. Every file name and migration in the changed rows was compared with `git ls-tree -r --name-only 49cfd636`. `npm run docs:check` and `npm run check:decision-log` pass. No workflow changed, so the workflow register is unchanged.
 - Affected files: `.claude/CLAUDE.md`, `edupulse-app/.claude/CLAUDE.md`, `feature-documentation/CORE-FLOW-WORKSPACE.md`
+
+### DEC-20261229-005 - Claude requests leave room for thinking and name each failure (T28.2)
+
+- Date: 2026-12-29
+- Status: Accepted
+- Scope: Claude requests in `server/providers.ts`, `server/anthropic.ts` and `server/connections.ts`; the codes that drafting and the chat react to; button names in provider messages
+- Decision: A Claude request holds the visible answer plus 4,096 tokens, because Claude's thinking counts in the same limit, and asks for low effort. An older model that refuses the effort setting is asked once more without it. A refusal is the new code `RESPONSE_BLOCKED`; it skips one topic and is never repeated. A spend limit is `PROVIDER_CREDITS` and stops a run at once. A rate limit and an overload carry a waiting time, and drafting waits for them. A rate limit no longer clears the verified mark of a key, for every provider. Messages use the real button names **Synchronize model list** and **Optional generation check**.
+- Reason: The old limit of 5,000 tokens was sized for the answer alone, so a thinking model could stop halfway. Spend limits, overloads and refusals looked like other failures, and drafting waited for credit that does not come back by itself.
+- Egress: The same request to Anthropic as before, with two more settings. Only fixed text leaves the server; Claude's own message is never shown or logged.
+- Compatibility: No new dependency, migration or route. Saved keys and models stay. A test that expected a rate limit to rewrite the saved connection now expects no change to it.
+- Verification: `tests/anthropic.test.ts` (22 cases), `tests/topic-generation.test.ts` and the provider suites, with synthetic replies: 102 unit tests pass. `provider-connection`, `pulse-sessions`, `pulse-navigation` and `outline-courseware` pass in the browser on desktop and phone (68 tests). No real Claude request was made and no credit was spent.
+- Affected files: `edupulse-app/server/`, `edupulse-app/src/utils/topicGeneration.ts`, `edupulse-app/src/lib/`, `edupulse-app/src/components/pulse/PulseModelPicker.jsx`, their tests, Manual 03, 05, 08, 09 and 17, `backend-system/integrations.md`, `feature-documentation/WORKFLOW-REGISTER.md`

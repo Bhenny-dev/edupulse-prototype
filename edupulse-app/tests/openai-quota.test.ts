@@ -44,7 +44,7 @@ test('quota delivery carries safe Retry-After guidance and retains the saved cre
   assert.equal(response.status, 429); assert.equal(response.headers.get('Retry-After'), '30')
   assert.equal(body.error.code, 'PROVIDER_QUOTA'); assert.equal(body.error.retryAfterSeconds, 30)
   assert.equal(calls, 1); assert(!JSON.stringify(body).includes('PRIVATE')); assert(!JSON.stringify(body).includes(saved.apiKey))
-  assert(response.headers.get('set-cookie')?.includes('Max-Age=604800'), 'the failure retains a protected credential, not a disconnect cookie')
+  assert.equal(response.headers.get('set-cookie'), null, 'a rate limit says nothing about the key, so the saved credential and its verified state stay as they are')
 })
 
 test('Tagalog and mixed navigation keeps assigned-role restrictions', () => {

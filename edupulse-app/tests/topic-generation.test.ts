@@ -153,6 +153,36 @@ test('finished parts of a lesson are handed back when the instructor tries again
   assert.deepEqual(seen, [[], [{ step: { key: 'lesson-1' } }]])
 })
 
+test('a busy or overloaded minute waits; used-up credit, a spend limit and other failures stop at once', async () => {
+  const course = syllabus(), topic = weekTopics(course.courseOutline[0])[0]!
+  const run = async (error: Error) => {
+    const waits: number[] = []
+    let calls = 0
+    const outcome = await generateTopicMaterial({ syllabus: course, week: 1, topic, signal, pause: async (ms: number) => { waits.push(ms / 1000) },
+      generate: (async () => { if (++calls === 1) throw error; return { items: [{ id: 'm', type: 'material', content: { title: 'Loops' } }] } }) as any }).then((content: any) => content.title, (failed: any) => failed.code)
+    return [outcome, calls, waits]
+  }
+  assert.deepEqual(await run(failure('PROVIDER_QUOTA', 429, { retryAfterSeconds: 12 })), ['Loops', 2, [12]])
+  assert.deepEqual(await run(failure('RATE_LIMIT', 429)), ['Loops', 2, [15]])
+  assert.deepEqual(await run(failure('REQUEST_IN_PROGRESS', 429)), ['Loops', 2, [15]])
+  assert.deepEqual(await run(failure('PROVIDER_UNAVAILABLE', 503, { retryAfterSeconds: 30 })), ['Loops', 2, [30]])
+  assert.deepEqual(await run(failure('PROVIDER_UNAVAILABLE', 502)), ['PROVIDER_UNAVAILABLE', 1, []])
+  // Waiting does not bring credit back. Some providers report used-up credit as 429, a spend limit is 402.
+  assert.deepEqual(await run(failure('PROVIDER_CREDITS', 429)), ['PROVIDER_CREDITS', 1, []])
+  assert.deepEqual(await run(failure('PROVIDER_CREDITS', 402)), ['PROVIDER_CREDITS', 1, []])
+  assert.deepEqual(await run(failure('SOURCE_ARCHIVE_LIMIT', 429)), ['SOURCE_ARCHIVE_LIMIT', 1, []])
+})
+
+test('a declined part is asked for once, and the other parts still give their questions', async () => {
+  const asked: string[] = []
+  const result = await collectQuestions({ windows: windowsOf(3), target: 9, signal, ask: async (window: any, count: number) => { asked.push(window.text); if (window.text === 'piece 1') throw failure('RESPONSE_BLOCKED'); return reply(Array.from({ length: count }, fresh)) } })
+  assert.equal(result.questions.length, 9)
+  assert.equal(asked.filter(text => text === 'piece 1').length, 1)
+  let calls = 0
+  const alone = await collectQuestions({ windows: windowsOf(1), target: 10, signal, ask: async () => { calls++; throw failure('RESPONSE_BLOCKED') } })
+  assert.deepEqual([calls, alone.questions.length, alone.failure?.message], [1, 0, 'RESPONSE_BLOCKED happened.'])
+})
+
 const workspace = () => ({ syllabi: [syllabus()], content: {
   lesson: { syllabusId: 'course', week: 1, type: 'material', status: 'published', position: 0, content: { title: 'Loops lesson', courseTopicId: weekTopics(syllabus().courseOutline[0])[0]!.id, sections: [{ heading: 'Loops', body: 'A loop repeats a block.' }] } },
 } }) as any
@@ -185,6 +215,13 @@ test('a run writes only what each topic lacks, saves every draft at once and kee
   assert.ok(again.options.tasks.every((task: any) => !task.material && !task.assessment))
   assert.deepEqual((await draftTopics(again.options)).results.map((result: any) => result.state), ['kept', 'kept', 'kept'])
   assert.deepEqual(again.written, [])
+})
+
+test('a declined topic does not stop the next one', async () => {
+  const run = runner(workspace(), { writeMaterial: async ({ topic }: any) => { if (topic.title === 'Arrays') throw failure('RESPONSE_BLOCKED'); return { title: 'x', sections: [{ heading: topic.title, body: 'Text.' }] } } })
+  const { results, halted } = await draftTopics(run.options)
+  assert.deepEqual(results.map((result: any) => result.state), ['saved', 'failed', 'saved'])
+  assert.equal(halted, '')
 })
 
 test('a topic without a reference or with a weak answer is reported and the rest go on', async () => {
