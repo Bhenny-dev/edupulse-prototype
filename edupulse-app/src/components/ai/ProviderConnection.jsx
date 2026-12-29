@@ -25,7 +25,7 @@ const providers = [
   { id: 'cloudflare', name: 'Cloudflare Workers AI · daily free allocation*', link: 'https://dash.cloudflare.com/profile/api-tokens' },
   { id: 'huggingface', name: 'Hugging Face Inference · no included Free credits*', link: 'https://huggingface.co/settings/tokens' },
   { id: 'openai', name: 'OpenAI API · provider pricing', link: 'https://platform.openai.com/api-keys' },
-  { id: 'anthropic', name: 'Claude API · provider pricing', link: 'https://platform.claude.com/settings/keys' },
+  { id: 'anthropic', name: 'Claude API · provider pricing', link: 'https://platform.claude.com/keys/api-keys' },
   { id: 'deepseek', name: 'DeepSeek · API pricing', link: 'https://platform.deepseek.com/api_keys' },
   { id: 'hermes', name: 'Hermes (Nous Portal) · plan pricing', link: 'https://portal.nousresearch.com' },
 ]

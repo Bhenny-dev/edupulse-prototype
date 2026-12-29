@@ -41,7 +41,7 @@ export const belowClassSections = (target: Locator) => target.evaluate(element =
 })
 
 export async function generateDraftsScene(page: Page, mobile: boolean) {
-  const fixture = await instructorCourseUI(page)
+  const fixture = await instructorCourseUI(page, { model: 'claude-sonnet-5-6' })
   await routeTopicDrafts(page)
   await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
   await page.getByRole('button', { name: 'Generate drafts for Week 2', exact: true }).click()

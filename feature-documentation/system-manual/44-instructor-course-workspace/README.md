@@ -98,9 +98,10 @@ Open a topic in **Drafting** to add or edit its teaching material. **Generate te
 1. Choose a **Week**, or **All weeks that are not finished**.
 2. Keep **Teaching materials**, **Assessments** or both. Set **Questions per assessment** (3 to 200, 50 by default) and, if needed, one **Assessment type** for every topic. The usual choice follows the type the syllabus states for each topic.
 3. Add **Instructions** if you want a particular emphasis, then read **Topics to draft**. It lists what each topic still needs.
-4. Select **Generate drafts**. The button stays at the bottom of the dialog, beside an estimate of how many requests your AI provider will receive.
+4. Read the lines at the bottom of the dialog. They say how many drafts will be written, with which model, and the smallest number of requests that takes. For the current Claude models they also show about what the run costs. This is an estimate, and retries add to it. **Your real costs in Claude Console** opens your actual spending in a new tab. Above 200 requests the dialog says that this is a long run.
+5. Select **Generate drafts**.
 
-![Generate drafts with the chosen week, the topics that need content and the number of provider requests](54-generate-drafts.png)
+![Generate drafts with the chosen week, the model, the number of requests and the estimated cost](54-generate-drafts.png)
 
 ![The same dialog on a phone](55-generate-drafts-phone.png)
 

@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createConnection, type Connection } from '../server/connections.js'
 import { currentModels, preferredModel } from '../server/modelLifecycle.js'
 
 const list = (...ids: string[]) => ids.map(id => ({ id }))
@@ -24,6 +25,16 @@ test('a new connection starts on the newest balanced model of its provider', () 
   assert.equal(preferredModel('gemini', list('gemini-flash-latest', 'gemini-3.5-flash-lite')), 'gemini-3.5-flash-lite')
   assert.equal(preferredModel('anthropic', list('claude-sonnet-4-6', 'claude-sonnet-5-5', 'claude-opus-5-5')), 'claude-sonnet-5-5')
   assert.equal(preferredModel('openrouter', list('anything')), undefined)
+})
+
+test('a new Claude key starts on the newest Sonnet, and a saved key keeps its model until the user changes it', async t => {
+  const original = globalThis.fetch, identity = { id: 'claude-model-owner', role: 'instructor' as const, local: true }
+  t.after(() => { globalThis.fetch = original })
+  globalThis.fetch = async () => Response.json({ data: list('claude-opus-5-6', 'claude-sonnet-4-6', 'claude-sonnet-5-6', 'claude-haiku-5-5', 'claude-sonnet-5-5') })
+  assert.equal((await createConnection({ provider: 'anthropic', apiKey: 'synthetic-key' }, identity)).connection.model, 'claude-sonnet-5-6')
+  const saved: Connection = { provider: 'anthropic', model: 'claude-sonnet-5-5', apiKey: 'synthetic-key', owner: identity.id, id: 'saved', expires: Date.now() + 60_000 }
+  assert.equal((await createConnection({ provider: 'anthropic' }, identity, saved)).connection.model, 'claude-sonnet-5-5')
+  assert.equal((await createConnection({ provider: 'anthropic', model: 'claude-haiku-5-5' }, identity, saved)).connection.model, 'claude-haiku-5-5')
 })
 
 test('DeepSeek and Hermes keep their retired models out and start on a current one', () => {

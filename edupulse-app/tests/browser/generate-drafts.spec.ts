@@ -50,6 +50,42 @@ test('Stream opens the same Generate drafts, and a topic without a usable refere
   expect(made(fixture).map(item => item.type)).toEqual(['material'])
 })
 
+test('the dialog names the model and about what the run costs before anything is generated', async ({ page }) => {
+  const fixture = await instructorCourseUI(page, { model: 'claude-sonnet-5-6' }), requests = await routeTopicDrafts(page)
+  const weeks = Array.from({ length: 10 }, (_, index) => ({ week: index + 10, ilos: 'Explain one idea.', contents: [`Idea ${index + 1}`], activities: 'Read the example.', assessments: 'Check the idea.' }))
+  fixture.setWorkspace({ ...fixture.getWorkspace(), syllabi: [{ ...fixture.syllabus, courseOutline: [...fixture.syllabus.courseOutline, ...weeks] }] })
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await page.getByRole('button', { name: 'Generate drafts for Week 2', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Generate drafts', exact: true })
+  await expect(dialog).toContainText('2 drafts for 1 topic, using at least 6 requests to Claude Sonnet 5.6, about $0.39.')
+  await expect(dialog).toContainText('This is an estimate at Anthropic\'s list prices. Retries add to it.')
+  const costs = dialog.getByRole('link', { name: 'Your real costs in Claude Console' })
+  await expect(costs).toHaveAttribute('href', 'https://platform.claude.com/spending/cost')
+  await expect(costs).toHaveAttribute('target', '_blank')
+  await expect(costs).toHaveCSS('text-decoration-line', 'underline')
+  // On a phone the text takes its own row, so it does not stretch the buttons.
+  expect((await dialog.getByRole('button', { name: 'Cancel', exact: true }).boundingBox())?.height).toBeLessThan(60)
+  await expect(dialog.getByText('This is a long run.')).toHaveCount(0)
+  await dialog.getByLabel('Week', { exact: true }).selectOption('all')
+  await dialog.getByLabel('Questions per assessment').fill('200')
+  await expect(dialog).toContainText('This is a long run. If it stops, finished drafts stay saved and the same button continues later.')
+  expect(requests).toEqual([])
+})
+
+test('a model without a known price is named without an estimate, and an unknown model keeps the general wording', async ({ page }) => {
+  const fixture = await instructorCourseUI(page, { model: 'gemini-3.5-flash-lite' })
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await page.getByRole('button', { name: 'Generate drafts for Week 2', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Generate drafts', exact: true })
+  await expect(dialog).toContainText('using at least 6 requests to gemini-3.5-flash-lite. You can stop at any time; saved drafts stay.')
+  await expect(dialog.getByText('This is an estimate')).toHaveCount(0)
+  await expect(dialog.getByRole('link', { name: 'Your real costs in Claude Console' })).toHaveCount(0)
+  await page.route('**/api/ai?action=health', route => route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'The status could not be read.' } } }))
+  await page.reload()
+  await page.getByRole('button', { name: 'Generate drafts for Week 2', exact: true }).click()
+  await expect(dialog).toContainText('using at least 6 requests to your connected AI provider.')
+})
+
 test('stopping or a provider error keeps the saved draft and Try again writes only what is missing', async ({ page }) => {
   const fixture = await instructorCourseUI(page), held = holdTopicRequest()
   let fail = true

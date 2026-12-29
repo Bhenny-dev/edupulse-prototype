@@ -5,7 +5,7 @@ import type { Evidence } from '../src/lib/rag/types'
 const weekDates = (laterYears: number) => [1, 2, 3, 9].map(week => ({ week, opens_at: new Date(Date.UTC(2026 + (week > 1 ? laterYears : 0), 10, 6 + (week - 1) * 7, 23, 30)).toISOString(), closes_at: null }))
 
 // UI transport fixtures only. No real accounts, inference, or learner achievement is claimed.
-export async function instructorCourseUI(page: Page, options: { demo?: boolean } = {}) {
+export async function instructorCourseUI(page: Page, options: { demo?: boolean; model?: string } = {}) {
   const fixture = await baselineUI(page, 'instructor', Boolean(options.demo))
   const syllabus = { ...structuredClone(baselineWorkspace.syllabi[0]), courseDescription: 'Introduces programming concepts, problem solving and structured code.', books: [], onlineReferences: [{ title: 'Programming source', url: 'https://example.invalid/programming' }], courseOutline: [
     { week: 1, ilos: 'Explain named values.', contents: ['Variables and named values'], activities: 'Read the worked example and trace its values.', assessments: 'Check variable naming and assignment.', assessmentTypes: ['True or false'], sections: [{ id: 'variables', ilos: 'Explain named values.', contents: ['Variables and named values'], activities: 'Read the worked example and trace its values.', assessments: 'Check variable naming and assignment.', assessmentTypes: ['True or false'], resources: [] }] },
@@ -27,7 +27,7 @@ export async function instructorCourseUI(page: Page, options: { demo?: boolean }
   await page.route('**/api/ai?*', async route => {
     const action = new URL(route.request().url()).searchParams.get('action')!, method = route.request().method(), body = method === 'POST' ? route.request().postDataJSON() : null
     if (action === 'health') return route.fulfill({ json: {
-      version: 'synthetic-ui', ready: providerReady, provider: 'controlled test provider', model: 'test model',
+      version: 'synthetic-ui', ready: providerReady, provider: 'controlled test provider', model: options.model || 'test model',
       message: providerReady ? 'Controlled provider available.' : 'Connect a provider in AI settings, then try again.',
       identity: { mode: 'account', role: 'instructor' }, database: { ready: true, kind: 'synthetic' },
     } })

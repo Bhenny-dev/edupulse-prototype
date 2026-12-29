@@ -324,6 +324,7 @@ typing dates; an instructor can still save other dates for a block.
 
 ## Log
 
+- 2026-12-29: T28.3 reached **Complete** (`DEC-20261229-006`). Generate drafts names the model and about what the run costs, with a link to the real costs. Two corrections to the plan: the dialog reads the AI status itself, because Home does not, and on phones the longer text has its own row. No AI request was made.
 - 2026-12-29: T28.2 reached **Complete** (`DEC-20261229-005`). Claude requests leave room for thinking, and every failure names its cause. Two additions to the plan: a full context window counts as a cut-off answer, and the chat also names a declined request. Checked with synthetic replies only; it goes live with the rest of stage 1.
 - 2026-12-29: T28.1 reached **Complete** (`DEC-20261229-004`). 56 released rows now say Ready with their commit and deployment. 37 rows of G14 to G27 name no test or migration, so they keep Complete, Tested or Verified locally, although their work is live too. Ten rows that depend on AI say that a real provider is not proven yet.
 - 2026-12-29: G28 now uses Claude instead of Gemini, as the owner asked (`DEC-20261229-003`). T28.2 to T28.5, the key examples and the cost section changed. The order, the gates and the owner's other answers stay. Nothing was built and no AI request was made.
@@ -827,7 +828,7 @@ For the builder session, which sees only this repository and this plan. Checked 
 | --- | --- | --- | --- |
 | T28.1 | Correct the project instructions and the tracker | New sessions start from true instructions, and released rows say Ready. The search for the pasted text and the Haiku rule finds nothing. 56 rows moved to Ready; the test or migration that each one names was found in `49cfd636`. | Complete |
 | T28.2 | Claude requests that fail clearly | Each failure names its cause and what to do next. `tests/anthropic.test.ts` covers every row of the table below, and `tests/topic-generation.test.ts` covers the waiting, the stop and a declined topic. `provider-connection` passes on desktop and phone. Synthetic replies only: a real Claude answer is not proven, see T28.4 and T28.5. | Complete |
-| T28.3 | The model and its cost named before you generate | The Generate dialog names the model and an estimated cost. | Draft |
+| T28.3 | The model and its cost named before you generate | The Generate dialog names the model and an estimated cost: `tests/generation-cost.test.ts`, `tests/model-lifecycle.test.ts`, and `tests/browser/generate-drafts.spec.ts` on desktop and phone. The tokens per request are assumed until T28.4 measures them. | Complete |
 | T28.4 | Prove a full draft on this computer with a real key | `npm run ai:prove` prints PASS with a real provider. | Draft |
 | T28.5 | Gate 1: one topic, live | One real material and one real assessment reopen with their sources. | Draft |
 | T28.6 | Store several keys per provider | Two Claude keys of one account both stay, with one in use. | Draft |
@@ -1003,7 +1004,7 @@ Findings 1 to 7, 9 and 12 are right. Finding 6 was confirmed by reading; the 13 
 
 - **You see:** the Generate dialog says which model it will use and about what it will cost, such as "using at least 8 requests to Claude Sonnet 5.6, about $0.52". A new Claude key starts on the newest Sonnet, and a saved key keeps its model until you change it.
 - **Change:** new pure `src/utils/generationCost.ts` with the names and list prices of Claude Haiku 5.5, Sonnet 5.6 and Opus 5.6, the date they were checked, and `estimateCost(model, requests)` from the tokens per request in section 5. It returns nothing for any other model.
-  - In the `GenerateDrafts.jsx` footer, replace "to your connected AI provider" with the model's name, from `health.model` of `useAI()`. When there is an estimate, show it with "This is an estimate at Anthropic's list prices. Retries add to it." and the link "Your real costs in Claude Console" (`https://platform.claude.com/spending/cost`, new tab).
+  - In the `GenerateDrafts.jsx` footer, replace "to your connected AI provider" with the model's name, from `health.model` of `useAI()`. When there is an estimate, show it with "This is an estimate at Anthropic's list prices. Retries add to it." and the link "Your real costs in Claude Console" (`https://platform.claude.com/spending/cost`, new tab). The dialog reads the AI status when it opens, because Home does not. On phones this text has its own row above the buttons.
   - Above 200 requests add: "This is a long run. If it stops, finished drafts stay saved and the same button continues later."
   - Keep the prices out of the saved key record, which has a size limit until T28.6.
   - `ProviderConnection.jsx:28`: the key link becomes `https://platform.claude.com/keys/api-keys`.

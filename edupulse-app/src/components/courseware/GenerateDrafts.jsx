@@ -3,6 +3,7 @@ import { Check, Sparkles } from 'lucide-react'
 import { useAI } from '../../context/AIContext'
 import { useWorkspace } from '../../context/WorkspaceContext'
 import { ASSESSMENT_FORMATS } from '../../data/assessmentFormats'
+import { dollars, estimateCost, modelName } from '../../utils/generationCost'
 import { isOutlineExam } from '../../utils/outlineSections'
 import { DEFAULT_QUESTIONS, MAX_QUESTIONS, MIN_QUESTIONS, draftTasks } from '../../utils/topicGeneration'
 import { LoadingProgress, LoadingStatus, Spinner } from '../ui/LoadingFeedback'
@@ -27,12 +28,21 @@ export default function GenerateDrafts({ syllabus, finished, startWeek, onClose,
   const formId = useId(), controller = useRef(null), mounted = useRef(true), latestFinished = useRef(finished)
   latestFinished.current = finished
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; controller.current?.abort() } }, [])
+  // Home does not read the AI status, so the dialog reads it to name the model.
+  const { health, refresh: refreshAI } = ai, unknown = !health
+  useEffect(() => {
+    if (!unknown) return undefined
+    const reading = new AbortController()
+    void refreshAI(reading.signal).catch(() => {})
+    return () => reading.abort()
+  }, [unknown, refreshAI])
   const busy = Boolean(status)
   const select = weeks => missing(weeks).map(task => ({ ...task, material: task.material && types.material, assessment: task.assessment && types.assessment }))
   const planned = select(choice === 'all' ? open : [Number(choice)])
   const tasks = run ? run.tasks : planned, pending = planned.filter(task => wanted(task).length)
   const target = Math.min(MAX_QUESTIONS, Math.max(MIN_QUESTIONS, Number(total) || DEFAULT_QUESTIONS))
   const requests = pending.reduce((sum, task) => sum + (task.material ? Math.max(1, task.topic.contents.length) : 0) + (task.assessment ? Math.ceil(target / 10) : 0), 0)
+  const model = health?.model, cost = model && estimateCost(model, requests)
   const references = (syllabus.books?.length || 0) + (syllabus.onlineReferences?.length || 0)
   const start = async (chosen, limited = false) => {
     if (controller.current || !chosen.length) return
@@ -80,7 +90,9 @@ export default function GenerateDrafts({ syllabus, finished, startWeek, onClose,
   // The buttons and the live status stay in view while the choices and the topic list scroll.
   const footer = open.length > 0 && <>
     <div className="generate-drafts-status">
-      {!run && <p className="text-sm">{pending.length ? `${plural(pending.reduce((sum, task) => sum + wanted(task).length, 0), 'draft')} for ${plural(pending.length, 'topic')}, using at least ${plural(requests, 'request')} to your connected AI provider. You can stop at any time; saved drafts stay.` : 'The chosen week already has what you selected.'}</p>}
+      {!run && <p className="text-sm">{pending.length ? `${plural(pending.reduce((sum, task) => sum + wanted(task).length, 0), 'draft')} for ${plural(pending.length, 'topic')}, using at least ${plural(requests, 'request')} to ${model ? modelName(model) : 'your connected AI provider'}${cost ? `, about ${dollars(cost)}` : ''}. You can stop at any time; saved drafts stay.` : 'The chosen week already has what you selected.'}</p>}
+      {!run && cost > 0 && <p className="text-sm text-muted">This is an estimate at Anthropic's list prices. Retries add to it. <a href="https://platform.claude.com/spending/cost" target="_blank" rel="noreferrer">Your real costs in Claude Console</a></p>}
+      {!run && requests > 200 && <p className="text-sm">This is a long run. If it stops, finished drafts stay saved and the same button continues later.</p>}
       {busy && <LoadingStatus label={status} />}
       {progress && <LoadingProgress label={`${progress.accepted} of ${progress.target} questions validated`} value={progress.accepted} max={progress.target} />}
     </div>

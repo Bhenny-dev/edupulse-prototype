@@ -750,3 +750,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No new dependency, migration or route. Saved keys and models stay. A test that expected a rate limit to rewrite the saved connection now expects no change to it.
 - Verification: `tests/anthropic.test.ts` (22 cases), `tests/topic-generation.test.ts` and the provider suites, with synthetic replies: 102 unit tests pass. `provider-connection`, `pulse-sessions`, `pulse-navigation` and `outline-courseware` pass in the browser on desktop and phone (68 tests). No real Claude request was made and no credit was spent.
 - Affected files: `edupulse-app/server/`, `edupulse-app/src/utils/topicGeneration.ts`, `edupulse-app/src/lib/`, `edupulse-app/src/components/pulse/PulseModelPicker.jsx`, their tests, Manual 03, 05, 08, 09 and 17, `backend-system/integrations.md`, `feature-documentation/WORKFLOW-REGISTER.md`
+
+### DEC-20261229-006 - Name the model and its estimated cost before generating (T28.3)
+
+- Date: 2026-12-29
+- Status: Accepted
+- Scope: The **Generate drafts** dialog, `src/utils/generationCost.ts` and the Claude key link in Settings
+- Decision: The dialog names the model of the key in use. For Claude Haiku 5.5, Sonnet 5.6 and Opus 5.6 it also shows an estimated cost, from Anthropic's list prices of 29 December 2026 and an assumed 6,250 tokens in and 5,250 out per request. Any other model gets its name and no estimate. Above 200 requests the dialog says that this is a long run. A new Claude key still starts on the newest Sonnet, and a saved key keeps its model.
+- Reason: Claude is billed for each use, and the dialog said only "your connected AI provider". People should see the model and the size of the bill before a run starts.
+- Egress: None. The dialog reads EduPulse's own AI status, which sends no request to a provider.
+- Compatibility: No migration, dependency or route. The prices are a short list in the code and are updated by hand; a model that is missing there only loses its estimate. The prices stay out of the saved key record, which has a size limit.
+- Verification: `tests/generation-cost.test.ts`, `tests/model-lifecycle.test.ts` and `tests/connections.test.ts` pass. `tests/browser/generate-drafts.spec.ts` passes on desktop and phone (12 tests), including the model name, the estimate, the link, the long-run note, a model without a price and a status that cannot be read. Pictures 54 and 55 of Manual 44 were captured again and reviewed. No AI request was made.
+- Affected files: `edupulse-app/src/utils/generationCost.ts`, `edupulse-app/src/components/courseware/GenerateDrafts.jsx`, `edupulse-app/src/components/courseware/instructor-courses.css`, `edupulse-app/src/components/ai/ProviderConnection.jsx`, their tests and capture scene, Manual 08 and 44, walkthrough 04, `feature-documentation/WORKFLOW-REGISTER.md`, `feature-documentation/CORE-FLOW-WORKSPACE.md`

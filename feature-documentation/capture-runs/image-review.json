@@ -7773,19 +7773,19 @@
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/54-generate-drafts.png",
-      "sha256": "2995aa3fe49712c4e028175b8416ab3a343a5c3f1067112d61333a764935c14b",
+      "sha256": "3b083a6862e40e63812bf81ef98fa3f50f095c3a53e39731a4c6c3348b77cc4d",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-28T11:26:50Z",
-      "captureRun": "2026-12-28T11-21-43-956Z-2169f01e",
-      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+      "reviewedAt": "2026-12-29T04:33:46Z",
+      "captureRun": "2026-12-29T04-31-58-465Z-5cd8696d",
+      "method": "Opened beside the committed picture on a localhost contact sheet; the text, link and buttons were read at full width. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/55-generate-drafts-phone.png",
-      "sha256": "874863fb9ecd885269960601f49ca2f4806378a8ab1bcc654b62691da624f431",
+      "sha256": "b0a04d42eff94dab13a9322768edd0a89f4dd6788445c8d8f2c5e356719317a1",
       "reviewer": "Claude agent",
-      "reviewedAt": "2026-12-28T11:26:50Z",
-      "captureRun": "2026-12-28T11-25-40-996Z-2fb9b5db",
-      "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
+      "reviewedAt": "2026-12-29T04:33:46Z",
+      "captureRun": "2026-12-29T04-31-58-465Z-5cd8696d",
+      "method": "Opened beside the committed picture on a localhost contact sheet; the text, link and buttons were read at full width. This is not a human approval."
     },
     {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/56-generate-drafts-saved.png",

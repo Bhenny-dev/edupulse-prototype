@@ -72,4 +72,6 @@
 .generate-drafts-topics li > div { display:grid; gap:2px; flex:1 1 220px; min-width:0; }
 .generate-drafts-status { flex:1 1 240px; align-self:center; min-width:0; }
 .generate-drafts-status p { margin:0; }
+.generate-drafts-status a { color:var(--sky-600); text-decoration:underline; text-underline-offset:2px; }
+@media(max-width:640px) { .generate-drafts-status { flex-basis:100%; text-align:left; } }
 [aria-label="Generate drafts"].instructor-course-form > p:first-child { margin-bottom:12px; }
