@@ -1,9 +1,11 @@
 import { test, expect, type Page } from '@playwright/test'
-import { holdTopicRequest, instructorCourseUI, routeContentChanges, routeTopicAssessmentBatches, routeTopicDrafts } from '../instructor-course-fixture'
+import { draftQuote, holdTopicRequest, instructorCourseUI, routeContentChanges, routeTopicAssessmentBatches, routeTopicDrafts } from '../instructor-course-fixture'
+import { ADMIN_ACTOR_ID, adminReloadUI } from '../admin-reload-fixture'
+import { navigationUI } from '../pulse-navigation-fixture'
 
 // UI transport only: announcements are answered here as the database function answers them (tests/class-codes.test.ts exercises the SQL).
-async function classUI(page: Page) {
-  const fixture = await instructorCourseUI(page), records = fixture.records as any, posts: any[] = []
+async function answerAnnouncements(page: Page, records: any) {
+  const posts: any[] = []
   records.announcements = []
   await page.route('**/api/ai?action=academic', async route => {
     const body = route.request().method() === 'POST' ? route.request().postDataJSON() : null
@@ -13,6 +15,10 @@ async function classUI(page: Page) {
     records.announcements = [saved, ...records.announcements]
     return route.fulfill({ json: saved })
   })
+  return posts
+}
+async function classUI(page: Page) {
+  const fixture = await instructorCourseUI(page), posts = await answerAnnouncements(page, fixture.records)
   const saved = () => fixture.getWorkspace() as any
   return { ...fixture, posts, saved, item: (id: string) => saved().content[id], saves: () => fixture.commands.filter(command => command.action === 'workspace').length }
 }
@@ -287,6 +293,120 @@ test('“where is this from” is answered from the record of the item, without 
   await expect(card.getByRole('note')).toContainText('This passage is no longer in it.')
   expect(fixture.forbidden).toEqual([])
   expect(fixture.saves()).toBe(0)
+})
+
+/** The sentences of Manual 09, in the order an instructor would use them for one new week. */
+const SENTENCES = [
+  'Generate week 2 for IT 204', 'Mark the IT 204 week 2 quiz checked', 'Deliver the IT 204 week 2 material', 'Publish the IT 204 week 2 quiz', 'Hide the IT 204 week 2 quiz',
+  'Set the deadline of the IT 204 week 2 quiz to January 20 at 5 PM', 'Regenerate the IT 204 week 2 material', 'Add 5 questions to the IT 204 week 2 quiz', 'Announce to IT 204 block A that our next meeting is online',
+  'Add a week to IT 204 about file handling', 'Make question 3 of the IT 204 week 2 quiz harder', 'Rewrite section 2 of the IT 204 week 2 material in simpler words', 'Correct question 5 of the IT 204 week 2 quiz', 'Where is question 3 of the IT 204 week 2 quiz from?',
+] as const
+/** The sample class under the course code of the sentences. */
+function asIT204(fixture: Awaited<ReturnType<typeof classUI>>) {
+  const rename = <T,>(value: T): T => JSON.parse(JSON.stringify(value).replaceAll('IT 102', 'IT 204').replaceAll('Computer Programming 1', 'Information Management'))
+  const data = rename(fixture.saved())
+  data.syllabi[0].courseOutline.find((row: any) => row.week === 2).assessmentTypes = ['True or false']
+  fixture.setWorkspace(data)
+  fixture.records.institutional = rename(fixture.records.institutional); fixture.records.courses = rename(fixture.records.courses)
+}
+/** Answers one written change per target, each quoting the lesson that the drafting fixture writes. */
+const routeChanges = (page: Page) => routeContentChanges(page, async request => request.change.targets.map((target: number) => request.change.list === 'questions'
+  ? { sourceQuote: draftQuote, text: `Changed question ${target + 1}: functions and parameters keep a task in one place.`, explanation: 'Functions and parameters keep a task in one place for their callers.' }
+  : { sourceQuote: draftQuote, heading: 'Practice in simple words', body: 'Functions and parameters keep a task in one place. Call the function and pass a value.' }))
+
+async function sayAll(page: Page, saved: () => any, posts: any[]) {
+  const pulse = await openPulse(page), made = (type: string) => Object.values(saved().content).find((item: any) => item.week === 2 && item.type === type) as any
+  const card = (name: string, role: 'form' | 'region' = 'form') => pulse.getByRole(role, { name, exact: true }).last(), press = (name: string, button: string, role?: 'form' | 'region') => card(name, role).getByRole('button', { name: button, exact: true }).click()
+  await say(page, SENTENCES[0])
+  await press('Generate courseware', 'Generate Week 2 drafts', 'region')
+  await expect(pulse.getByText('2 drafts saved for your review')).toBeVisible({ timeout: 60_000 })
+  expect([made('material').status, made('assessment').status]).toEqual(['draft', 'draft'])
+  await say(page, SENTENCES[1])
+  await expect(card('Mark checked')).toContainText('50 of 50 questions have a source passage')
+  await press('Mark checked', 'Confirm')
+  await expect.poll(() => made('assessment').status).toBe('checked')
+  // The material is still a draft, so its card first offers that step.
+  await say(page, SENTENCES[2])
+  await press('Deliver to students', 'Mark checked')
+  await press('Deliver to students', 'Confirm')
+  await expect.poll(() => made('material').status).toBe('published')
+  await say(page, SENTENCES[3])
+  await press('Deliver to students', 'Confirm')
+  await expect.poll(() => made('assessment').status).toBe('published')
+  await say(page, SENTENCES[4])
+  await press('Remove from delivery', 'Confirm')
+  await expect.poll(() => made('assessment').status).toBe('hidden')
+  await say(page, SENTENCES[5])
+  await press('Delivery settings', 'Prepare draft revision')
+  await press('Delivery settings', 'Confirm')
+  await expect.poll(() => { const due = new Date(made('assessment').dueAt); return [due.getMonth(), due.getDate(), due.getHours()] }).toEqual([0, 20, 17])
+  await say(page, SENTENCES[6])
+  await press('Write it all again', 'Start', 'region')
+  await expect(card('Write it all again', 'region')).toContainText('will be unavailable to students while you revise and check it.', { timeout: 30_000 })
+  await press('Write it all again', 'Replace with this version', 'region')
+  await expect.poll(() => made('material').status).toBe('draft')
+  await say(page, SENTENCES[7])
+  await expect(card('Add with AI', 'region').getByRole('group', { name: 'Question 55 after the change' })).toBeVisible({ timeout: 30_000 })
+  await press('Add with AI', 'Save change', 'region')
+  await expect.poll(() => made('assessment').content.questions.length).toBe(55)
+  await say(page, SENTENCES[8])
+  await press('Post announcement', 'Confirm')
+  await expect.poll(() => posts.map(post => [post.course_code, post.block, post.body])).toEqual([['IT 204', 'BSIT-1A', 'Our next meeting is online']])
+  await say(page, SENTENCES[9])
+  await card('Add teaching week').getByLabel('Learning outcomes').fill('Read and write text files.')
+  await press('Add teaching week', 'Confirm')
+  await expect.poll(() => saved().syllabi[0].courseOutline.some((row: any) => row.contents.includes('File handling'))).toBe(true)
+  for (const [sentence, group] of [[SENTENCES[10], 'Question 3'], [SENTENCES[11], 'Section 2'], [SENTENCES[12], 'Question 5']] as const) {
+    await say(page, sentence)
+    await expect(card('Change with AI', 'region').getByRole('group', { name: `${group} after the change` })).toBeVisible()
+    await press('Change with AI', 'Save change', 'region')
+    await expect(card('Change with AI', 'region')).toHaveCount(0)
+  }
+  expect([made('assessment').content.questions[2].text, made('material').content.sections[1].heading, made('assessment').content.questions[4].text]).toEqual(['Changed question 3: functions and parameters keep a task in one place.', 'Practice in simple words', 'Changed question 5: functions and parameters keep a task in one place.'])
+  await say(page, SENTENCES[13])
+  await expect(card('Source', 'region').locator('mark')).toHaveText(draftQuote)
+}
+
+test('the fourteen sentences work in order for one new week of a class', async ({ page }) => {
+  test.setTimeout(240_000)
+  const fixture = await classUI(page)
+  await routeTopicDrafts(page); await routeChanges(page)
+  asIT204(fixture)
+  await page.goto('/#/dashboard')
+  await expect(page.getByText('Information Management').first()).toBeVisible({ timeout: 20_000 })
+  await sayAll(page, fixture.saved, fixture.posts)
+  expect(fixture.forbidden).toEqual([])
+})
+
+test('the System Admin in an instructor’s view can say the same sentences', async ({ page }) => {
+  test.setTimeout(240_000)
+  const fixture = await classUI(page)
+  asIT204(fixture)
+  const admin = await adminReloadUI(page, 'instructor', { subjectId: ADMIN_ACTOR_ID }), posts = await answerAnnouncements(page, fixture.records)
+  admin.setAcademic(ADMIN_ACTOR_ID, fixture.records)
+  let revision = 1
+  await page.route(/\/api\/ai\?.*action=workspace/, route => {
+    if (route.request().method() === 'PUT') { fixture.setWorkspace(route.request().postDataJSON().data); revision++ }
+    return route.fulfill({ json: { revision, data: fixture.getWorkspace(), mode: 'cloud' } })
+  })
+  await routeTopicDrafts(page); await routeChanges(page)
+  await page.goto('/#/dashboard')
+  await expect(page.getByText('Information Management').first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByLabel('Switch admin view', { exact: true })).toBeAttached()
+  await sayAll(page, fixture.saved, posts)
+})
+
+for (const [role, name] of [['dean', 'Dean'], ['associate_dean', 'Program Coordinator'], ['student', 'Student']] as const) test(`the same sentences change nothing for the ${name}`, async ({ page }) => {
+  await navigationUI(page, role)
+  const writes: string[] = []
+  page.on('request', request => { const action = new URL(request.url()).searchParams.get('action'); if (request.method() === 'PUT' || request.method() === 'POST' && (action === 'courseware' || action === 'academic' && request.postDataJSON()?.operation !== 'sync')) writes.push(`${action} ${request.postDataJSON()?.operation || ''}`) })
+  await page.goto('/#/dashboard')
+  const pulse = await openPulse(page), send = page.getByRole('button', { name: 'Send', exact: true }), box = page.getByRole('textbox', { name: 'Ask Pulse', exact: true })
+  for (const sentence of SENTENCES) { await say(page, sentence); await expect(send).toBeVisible({ timeout: 20_000 }); await expect(box).toHaveValue('') }
+  for (const card of ['Generate courseware', 'Mark checked', 'Deliver to students', 'Remove from delivery', 'Delivery settings', 'Write it all again', 'Add with AI', 'Post announcement', 'Add teaching week', 'Change with AI', 'Source']) for (const kind of ['form', 'region'] as const) await expect(pulse.getByRole(kind, { name: card, exact: true }), card).toHaveCount(0)
+  await expect(pulse.getByText('Only the assigned instructor can change class content.')).toHaveCount(11)
+  await expect(pulse.locator('mark')).toHaveCount(0)
+  expect(writes).toEqual([])
 })
 
 test('“this quiz” is the open one, and its unsaved edits come first', async ({ page }) => {

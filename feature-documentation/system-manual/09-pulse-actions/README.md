@@ -120,6 +120,27 @@ Ask *Where is question 3 of the IT 204 week 2 quiz from?* Pulse shows the passag
 
 If nothing was recorded, or the lesson has changed since, the card says so. Check that question yourself.
 
+### A whole week by typing
+
+These sentences work as written, with your own course and week. Used in this order, they take a new week from the first draft to a corrected quiz:
+
+1. *Generate week 2 for IT 204*
+2. *Mark the IT 204 week 2 quiz checked*
+3. *Deliver the IT 204 week 2 material*
+4. *Publish the IT 204 week 2 quiz*
+5. *Hide the IT 204 week 2 quiz*
+6. *Set the deadline of the IT 204 week 2 quiz to January 20 at 5 PM*
+7. *Regenerate the IT 204 week 2 material*
+8. *Add 5 questions to the IT 204 week 2 quiz*
+9. *Announce to IT 204 block A that our next meeting is online*
+10. *Add a week to IT 204 about file handling*
+11. *Make question 3 of the IT 204 week 2 quiz harder*
+12. *Rewrite section 2 of the IT 204 week 2 material in simpler words*
+13. *Correct question 5 of the IT 204 week 2 quiz*
+14. *Where is question 3 of the IT 204 week 2 quiz from?*
+
+Sentences 1, 7, 8, 11, 12 and 13 use your connected AI provider. The others need no AI key.
+
 ### Good to know
 
 - Name the course, or open the class first. If more than one class fits, Pulse asks which one.

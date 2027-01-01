@@ -1098,3 +1098,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration.
 - Verification: The new test in `class-proposals` failed first. Then it, `class-commands` and `draft-source-passages` passed, and so did `pulse-class-commands` in the browser on desktop and phone. The browser and capture runs used the finished code of the stage, T28.24 to T28.29. Capture run `2027-01-01T04-50-14-258Z-922b8cd4` passed; 1 picture was added.
 - Affected files: `edupulse-app/src/components/pulse/ClassSourceCard.jsx`, `edupulse-app/src/components/courseware/SourcePassageDialog.jsx`, `edupulse-app/src/agents/classProposals.ts`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20270101-006 - The fourteen sentences are the contract of the class chat (T28.29)
+
+- Date: 2027-01-01
+- Status: Accepted; goes live with the stage 5 release
+- Scope: Pulse in all five roles
+- Decision: Manual 09 lists the sentences, and one browser test says them in that order on one class. The same sentences are sent as Dean, Program Coordinator and student, where nothing changes and no passage or key appears, and as the verified Admin in an instructor's view, where they work.
+- Reason: Single tests of each command did not show that a whole week can be prepared, delivered and corrected by typing.
+- Egress: None beyond the commands themselves.
+- Compatibility: No migration.
+- Verification: `pulse-class-commands` passed on desktop and phone. The fake chat replies of the account fixture now carry their own ids, like the real server's; one id for all of them made React warn about repeated messages.
+- Affected files: `edupulse-app/tests/browser/pulse-class-commands.spec.ts`, `edupulse-app/tests/account-support-fixture.ts`, `feature-documentation/`
