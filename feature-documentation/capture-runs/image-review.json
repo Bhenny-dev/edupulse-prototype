@@ -8104,6 +8104,14 @@
       "reviewedAt": "2027-01-01T04:52:17Z",
       "captureRun": "2027-01-01T04-50-47-402Z-cb804a12",
       "method": "Opened on a local review page at phone width. Before and After stand one below the other without cut text, the choices are a list, and the three buttons fit in two rows. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/09-pulse-actions/27-where-is-this-from.png",
+      "sha256": "b3fab188ae48339e71d23afa085a2adc06af365767f9a31612fdec7253266cbd",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2027-01-01T04:52:34Z",
+      "captureRun": "2027-01-01T04-50-14-258Z-922b8cd4",
+      "method": "Opened on a local review page at its own size. The question, the lesson title and place, the highlighted passage, the lesson section, Open source passage and Open are readable, in the app's fonts, and match the guide. This is not a human approval."
     }
   ]
 }

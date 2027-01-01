@@ -45,8 +45,17 @@ test('a change to the text of an item is prepared in its own card, and in the op
   assert.deepEqual(ask(again, { editor: { ...open, data: { _storeId: 'q2', questions: questions.slice(1) } } }), { type: 'notice', text: 'Save or cancel your open edits first.' })
 })
 
-test('questions about a source and page requests keep the path they had', () => {
-  for (const message of ['Where is question 3 of the IT 204 week 2 quiz from?', 'Open the Syllabus page', 'How do I publish a quiz?']) assert.equal(ask(message), null, message)
+test('a question about a source is answered from the record, also in a view-only semester and beside open edits', () => {
+  const card = { type: 'class-source', classId: it204.id, term: '2026-2027|2nd Semester', itemId: 'q2' }, from = 'Where is question 3 of the IT 204 week 2 quiz from?'
+  assert.deepEqual(ask(from), { ...card, position: 2 })
+  assert.deepEqual(ask('Where is the IT 204 week 2 quiz from?'), card)
+  assert.deepEqual(ask(from, { editor: { instance: 'e1', kind: 'content', label: 'Functions quiz', data: { _storeId: 'q2', questions: [] } } }), { ...card, position: 2 })
+  assert.equal(ask(from, { classes: [klass('IT 204', 'Information Management', '2nd Semester', '2025-2026')] })!.type, 'class-source')
+  for (const role of ['dean', 'associate_dean', 'student', 'admin']) assert.equal(ask(from, { role, classes: [], items: [] }), null, role)
+})
+
+test('questions about the system and page requests keep the path they had', () => {
+  for (const message of ['Open the Syllabus page', 'How do I publish a quiz?']) assert.equal(ask(message), null, message)
 })
 
 test('open edits come first, and an open syllabus keeps its own edits', () => {

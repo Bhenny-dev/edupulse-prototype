@@ -1086,3 +1086,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. When the item is open in its editor, single changes still go into the open form.
 - Verification: The new tests in `class-proposals` and `class-commands` failed first and then passed with `content-change`; `pulse-class-commands`, `pulse-drafting` and `instructor-courses` passed in the browser on desktop and phone. The browser and capture runs used the finished code of the stage, T28.24 to T28.29. Capture runs `2027-01-01T04-50-14-258Z-922b8cd4` and `2027-01-01T04-50-47-402Z-cb804a12` passed; 2 pictures were added. Their first version showed the choices of a question in one bold row, from the same rule of the home page; the comparison now has its own style and a test. Answers were synthetic.
 - Affected files: `edupulse-app/src/components/pulse/`, `edupulse-app/src/agents/`, `edupulse-app/src/utils/contentChange.ts`, `edupulse-app/src/components/pulse/Pulse.jsx`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20270101-005 - "Where is this from?" reads the saved record (T28.28)
+
+- Date: 2027-01-01
+- Status: Accepted; goes live with the stage 5 release
+- Scope: Questions about the source of a question, a section or a whole item, in the instructor view
+- Decision: A card reads the passage kept with the item, names its title, place and lesson section, and opens the same dialog as "Source passage". When none is recorded, or the lesson changed since, it says so in the words of that dialog. It makes no AI request and changes nothing, so it also works in a view-only semester and beside open edits. Other roles get no answer from it.
+- Reason: The recorded passage is the evidence. An AI answer could only guess at it.
+- Egress: None.
+- Compatibility: No migration.
+- Verification: The new test in `class-proposals` failed first. Then it, `class-commands` and `draft-source-passages` passed, and so did `pulse-class-commands` in the browser on desktop and phone. The browser and capture runs used the finished code of the stage, T28.24 to T28.29. Capture run `2027-01-01T04-50-14-258Z-922b8cd4` passed; 1 picture was added.
+- Affected files: `edupulse-app/src/components/pulse/ClassSourceCard.jsx`, `edupulse-app/src/components/courseware/SourcePassageDialog.jsx`, `edupulse-app/src/agents/classProposals.ts`, `edupulse-app/tests/`, `feature-documentation/`

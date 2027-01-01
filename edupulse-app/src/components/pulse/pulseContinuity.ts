@@ -11,7 +11,7 @@ export type Parked = { owner: string; view: string; open: boolean; messages: Mes
 /** A view switch remounts within milliseconds; anything older is not the same move. */
 const FRESH_MS = 60_000
 /** Proposals whose confirm buttons act for the account view that prepared them. */
-export const VIEW_BOUND = new Set(['teaching-load-import', 'register', 'file', 'syllabus-import', 'editor-edit', 'roster-edit', 'generate-week', 'syllabus-followups', 'open-editable-syllabus', 'class-command', 'class-change', 'class-choices'])
+export const VIEW_BOUND = new Set(['teaching-load-import', 'register', 'file', 'syllabus-import', 'editor-edit', 'roster-edit', 'generate-week', 'syllabus-followups', 'open-editable-syllabus', 'class-command', 'class-change', 'class-source', 'class-choices'])
 let parked: Parked | null = null
 
 export function parkConversation(state: Omit<Parked, 'at'>, now = Date.now()) {

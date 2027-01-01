@@ -254,6 +254,41 @@ test('a refused, a stopped and a discarded change save nothing', async ({ page }
   await expect(pulse.getByRole('region', { name: 'Remove from this item' }).getByRole('alert')).toHaveText('An assessment needs at least 3 questions. Nothing changed.')
 })
 
+test('“where is this from” is answered from the record of the item, without an AI request', async ({ page }) => {
+  const fixture = await classUI(page), { passageKey } = await import('../../src/lib/rag/draftPassages')
+  const workspace = fixture.saved(), quiz = workspace.content.quiz.content, lesson = workspace.content.lesson.content
+  lesson.sections = [{ heading: 'Naming values', body: 'A variable is a name for a stored value. Assignment updates the stored value.' }]
+  lesson.ai = { requestId: 'r1', passages: [{ key: passageKey(lesson.sections[0]), title: 'Programming source', location: 'Page 4', quote: 'A variable names a stored value.', before: '', after: '' }] }
+  quiz.coverage = { materialIds: ['lesson'] }
+  quiz.ai = { requestId: 'r2', passages: [{ key: passageKey(quiz.questions[2]), title: 'Variables lesson', location: 'Naming values', quote: 'Assignment updates the stored value.', before: 'A variable is a name for a stored value. ', after: '' }] }
+  fixture.setWorkspace(workspace)
+  await page.goto('/#/dashboard')
+  const pulse = await openPulse(page)
+  await say(page, 'Where is question 3 of the IT 102 week 1 quiz from?')
+  const card = pulse.getByRole('region', { name: 'Source', exact: true }).last()
+  await expect(card).toContainText('Source of question 3: Variable check')
+  await expect(card).toContainText('Variable statement 3')
+  await expect(card.locator('mark')).toHaveText('Assignment updates the stored value.')
+  await expect(card).toContainText('Lesson section: Variables lesson · Naming values')
+  await card.getByRole('button', { name: 'Open source passage of question 3' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Source of question 3' })
+  await expect(dialog.getByRole('region', { name: 'Reference behind the lesson' })).toContainText('Programming source')
+  await dialog.getByRole('button', { name: 'Close source passage' }).click()
+  await say(page, 'Where is question 1 of the IT 102 week 1 quiz from?')
+  await expect(card).toContainText('No source recorded')
+  await expect(card.getByRole('button', { name: /Open source passage/ })).toHaveCount(0)
+  await say(page, 'Where is the IT 102 week 1 quiz from?')
+  await expect(card).toContainText('1 of 3 questions has a source passage.')
+  // The lesson is written differently now, so the passage is no longer in it.
+  const changed = fixture.saved(); changed.content.lesson.content.sections[0].body = 'Another text.'; fixture.setWorkspace(changed)
+  await page.reload()
+  await openPulse(page)
+  await say(page, 'Where is question 3 of the IT 102 week 1 quiz from?')
+  await expect(card.getByRole('note')).toContainText('This passage is no longer in it.')
+  expect(fixture.forbidden).toEqual([])
+  expect(fixture.saves()).toBe(0)
+})
+
 test('“this quiz” is the open one, and its unsaved edits come first', async ({ page }) => {
   const fixture = await classUI(page)
   await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)

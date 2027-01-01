@@ -112,6 +112,14 @@ Say what should change, for example *Make question 3 of the IT 204 week 2 quiz h
 
 *Regenerate the IT 204 week 2 material* writes the whole item again. The card first says about how many AI requests that needs and waits for **Start**. **Compare before and after** opens both texts, and **Replace with this version** saves the new one. You may close Pulse while it writes. The rules for sources, checking and earlier versions are those of [Change an item with AI](../44-instructor-course-workspace/README.md#change-an-item-with-ai).
 
+### Ask where something comes from
+
+Ask *Where is question 3 of the IT 204 week 2 quiz from?* Pulse shows the passage kept with that question, its title and place, and the lesson section it was written from. **Open source passage** opens it in its surrounding text. Without a number, Pulse says how many questions or sections have a source. This needs no AI key.
+
+![The passage behind question 2](27-where-is-this-from.png)
+
+If nothing was recorded, or the lesson has changed since, the card says so. Check that question yourself.
+
 ### Good to know
 
 - Name the course, or open the class first. If more than one class fits, Pulse asks which one.

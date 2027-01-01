@@ -11,9 +11,9 @@ import type { OutlineWeek } from './outlineSections'
 import { readAssessmentMaterials } from './teachingFiles'
 import { generateTopicAssessment, generateTopicMaterial, MIN_QUESTIONS } from './topicGeneration'
 import type { Entry, Item, Workspace } from './classItems'
-import { ADD_USUAL, changeList, NOTHING_WRITTEN, type Change, type ItemList } from './writtenItems'
+import { ADD_USUAL, changeList, NOTHING_WRITTEN, positionNames, type Change, type ItemList } from './writtenItems'
 
-export { ADD_LIMIT, ADD_USUAL, CHANGE_LIMIT, changeList, NOTHING_WRITTEN, type Change, type ItemList } from './writtenItems'
+export { ADD_LIMIT, ADD_USUAL, CHANGE_LIMIT, changeList, NOTHING_WRITTEN, positionNames, type Change, type ItemList } from './writtenItems'
 
 /** What an instructor can ask for on chosen questions or sections. The class page and the chat use the same requests. */
 export const CHANGES = [
@@ -37,11 +37,6 @@ export type ChangeResult = { list: ItemList; items: Written[]; changed: { before
 const KEEP = { questions: 3, sections: 1 } as const
 export const CONTENT_CHANGED = 'This content changed. Reopen the current copy before editing.'
 
-/** "questions 3, 4 and 7" */
-export function positionNames(list: ItemList, targets: number[]) {
-  const numbers = [...targets].sort((a, b) => a - b).map(position => position + 1), noun = list === 'questions' ? 'question' : 'section'
-  return numbers.length === 1 ? `${noun} ${numbers[0]}` : `${noun}s ${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}`
-}
 /** The reason shown beside the earlier version that a saved change keeps. */
 export function changeNote(id: ChangeId, list: ItemList, targets: number[], added = 0) {
   if (id === 'again') return 'Before writing it all again'

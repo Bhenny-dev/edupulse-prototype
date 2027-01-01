@@ -114,6 +114,8 @@ Every section and question the AI wrote has a **Source passage** button. It open
 
 ## Inspect the basis of a selected generated passage
 
+To ask in words, type *Where is question 3 of the IT 204 week 2 quiz from?* in Pulse ([steps](../09-pulse-actions/README.md#ask-where-something-comes-from)). It reads the passage recorded when the item was written.
+
 Select text in the generated document or an instructor assessment question and choose **Find source for selection**. EduPulse searches the retained copies associated with that draft. The **Source basis** popover shows the selected generated passage, actual source excerpts, page/section where available, and a highlighted exact match or related sentence. A related passage is a possible basis, not verification of every generated claim. No match is reported explicitly. **Open retained copy** opens the saved text and provenance.
 
 ![Actual sample source excerpt highlighted in the popover](source-popover.png)

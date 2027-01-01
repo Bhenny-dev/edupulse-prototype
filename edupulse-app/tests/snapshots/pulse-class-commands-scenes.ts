@@ -53,3 +53,16 @@ export async function classChangeScene(page: Page, mobile: boolean) {
   await capture(panel, mobile ? '26-class-change-phone' : '25-class-change')
   expect(fixture.commands.filter(command => command.action === 'workspace')).toEqual([])
 }
+
+/** The answer to "where is this from": the passage of one question, its place and the lesson section behind it. */
+export async function classSourceScene(page: Page) {
+  const { fixture, panel, say } = await classChat(page, workspace => {
+    const quiz = workspace.content.quiz.content, lesson = workspace.content.lesson.content
+    lesson.ai = { passages: [{ key: passageKey(lesson.sections[0]), title: 'Programming source', location: 'Page 4', quote: 'A variable stores a value.', before: '', after: '' }] }
+    quiz.ai = { passages: [{ key: passageKey(quiz.questions[1]), title: 'Variables lesson', location: 'Named values', quote: 'Assignment updates the stored value.', before: 'Choose a descriptive name for each value. ', after: '' }] }
+  })
+  await say('Where is question 2 of the IT 102 week 1 quiz from?')
+  await expect(panel.getByRole('region', { name: 'Source', exact: true }).locator('mark')).toHaveText('Assignment updates the stored value.')
+  await capture(panel, '27-where-is-this-from')
+  expect(fixture.forbidden).toEqual([])
+}
