@@ -11,6 +11,9 @@ import type { OutlineWeek } from './outlineSections'
 import { readAssessmentMaterials } from './teachingFiles'
 import { generateTopicAssessment, generateTopicMaterial, MIN_QUESTIONS } from './topicGeneration'
 import type { Entry, Item, Workspace } from './classItems'
+import { ADD_USUAL, changeList, NOTHING_WRITTEN, type Change, type ItemList } from './writtenItems'
+
+export { ADD_LIMIT, ADD_USUAL, CHANGE_LIMIT, changeList, NOTHING_WRITTEN, type Change, type ItemList } from './writtenItems'
 
 /** What an instructor can ask for on chosen questions or sections. The class page and the chat use the same requests. */
 export const CHANGES = [
@@ -25,28 +28,15 @@ export const CHANGES = [
   { id: 'custom', label: 'Tell the AI what to change', message: '' },
 ] as const
 export type ChangeId = typeof CHANGES[number]['id']
-export type ItemList = 'questions' | 'sections'
-/** Positions start at 0. `insertAt` and `count` are for new sections. */
-export type Change = { command: 'rewrite' | 'add' | 'remove'; targets: number[]; insertAt?: number; count?: number; part?: 'explanation' }
 type Written = Record<string, any>
 /** The whole next list, and which position held each changed item before and holds it after. `null` is a removed or a new item. */
 export type ChangeResult = { list: ItemList; items: Written[]; changed: { before: number | null; after: number | null }[]; passages: DraftPassage[]; notes: string[]
   /** Set when the whole item was written again: its complete next content. */
   whole?: Item['content'] }
 
-export const CHANGE_LIMIT = { questions: 12, sections: 6 } as const
-/** How many new questions or sections one request of the instructor can add, and the number offered first. */
-export const ADD_LIMIT = { questions: 50, sections: 3 } as const, ADD_USUAL = { questions: 5, sections: 1 } as const
 const KEEP = { questions: 3, sections: 1 } as const
 export const CONTENT_CHANGED = 'This content changed. Reopen the current copy before editing.'
 
-/** The list a change works on: the questions of an assessment or the sections of a teaching material. */
-export function changeList(content: Item['content'] | null | undefined): ItemList | null {
-  if (!content || content.fileAssessment || content.submissionOnly || content.ai?.manualAttachment) return null
-  if (content.questions?.length) return 'questions'
-  return content.sections?.some((section: Written) => section.body?.trim() && section.body.trim() !== 'Open the attached files.') ? 'sections' : null
-}
-export const NOTHING_WRITTEN = 'This item is an uploaded file. Edit the file, then upload it again.'
 /** "questions 3, 4 and 7" */
 export function positionNames(list: ItemList, targets: number[]) {
   const numbers = [...targets].sort((a, b) => a - b).map(position => position + 1), noun = list === 'questions' ? 'question' : 'section'

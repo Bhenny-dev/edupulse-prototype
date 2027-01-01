@@ -30,7 +30,7 @@ export type RequestedChange = { command: 'rewrite' | 'add'; list: 'questions' | 
 export const MAX_CHANGED = { questions: 12, sections: 6 } as const, MAX_NEW_SECTIONS = 3
 const NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 }
 const ORDINALS: Record<string, number> = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 }
-const numberOf = (word: string) => /^\d+$/.test(word) ? Number(word) : NUMBERS[word.toLowerCase()] ?? 0
+export const numberOf = (word: string) => /^\d+$/.test(word) ? Number(word) : NUMBERS[word.toLowerCase()] ?? 0
 const COMMANDS: [Command, RegExp][] = [
   ['remove', /\b(?:remove|delete|drop|discard|erase|get rid of|take out)\b/i],
   ['swap', /\b(?:swap|switch|exchange)\b/i],
@@ -94,7 +94,7 @@ function scan(text: string, field: ItemField, length: number): { hits: Hit[]; pr
 
 /** Read one message against the lists of the open editor. null means this is not a request about the
  *  items of a list, so the ordinary whole-field path handles it. */
-export function parseFrame(message: string, editor: Pick<EditorSnapshot, 'kind' | 'data'> | null, targetPath?: string): FrameResult {
+export function parseFrame(message: string, editor: Pick<EditorSnapshot, 'kind' | 'data'> | null, targetPath?: string, limits = { added: MAX_ADDED, rewritten: MAX_REWRITTEN }): FrameResult {
   if (!editor || message.length > 1500 || editor.kind === 'syllabus' && /\b(?:week|wk)\.?\s*\d+\b/i.test(message)) return null
   const text = message.replace(/\s+/g, ' ')
   let found = itemFields(editor).map(field => ({ field, at: text.search(field.word) })).filter(item => item.at >= 0).sort((a, b) => a.at - b.at)[0]
@@ -139,7 +139,7 @@ export function parseFrame(message: string, editor: Pick<EditorSnapshot, 'kind' 
   if (command === 'add') {
     const before = text.slice(0, found.at).split(/\s+/).slice(-7).reverse().find(token => numberOf(token) > 0 || /^(?:an?|another)$/i.test(token))
     const count = before ? /^(?:an?|another)$/i.test(before) ? 1 : numberOf(before) : 1
-    if (count > MAX_ADDED) return ask(`Add at most ${MAX_ADDED} ${field.plural} at a time.`)
+    if (count > limits.added) return ask(`Add at most ${limits.added} ${field.plural} at a time.`)
     const relative = hits.find(hit => hit.rel && hit.positions.length)
     const insertAt = /\b(?:at|to)\s+the\s+(?:start|beginning|top|front)\b|\bas\s+the\s+first\b|\bfirst\s+position\b/i.test(text) ? 0
       : /\b(?:at|to)\s+the\s+(?:end|bottom)\b|\bas\s+the\s+last\b/i.test(text) ? length
@@ -149,7 +149,7 @@ export function parseFrame(message: string, editor: Pick<EditorSnapshot, 'kind' 
     return { frame: { ...frame, count, insertAt } }
   }
   // Rewriting needs the items it applies to. Without them the request is about the whole list.
-  if (!targets.length || targets.length > MAX_REWRITTEN) return null
+  if (!targets.length || targets.length > limits.rewritten) return null
   return { frame: { ...frame, targets, part: explanationOnly(text, field, targetPath) } }
 }
 

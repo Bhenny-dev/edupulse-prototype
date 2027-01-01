@@ -55,7 +55,8 @@ const allowed = (page, role) => page.roles === 'all' || page.roles.includes(role
 
 const fold = text => String(text || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
 const compact = text => fold(text).replace(/[^a-z0-9]+/g, '')
-const codePattern = code => new RegExp(`(?:^|[^a-z0-9])${fold(code).split(/[^a-z0-9]+/).filter(Boolean).join('[\\s-]*')}(?![a-z0-9])`, 'i')
+/** The code of a course as people type it: "IT 204", "it204" or "IT-204". */
+export const codePattern = code => new RegExp(`(?:^|[^a-z0-9])${fold(code).split(/[^a-z0-9]+/).filter(Boolean).join('[\\s-]*')}(?![a-z0-9])`, 'i')
 const isExam = row => !row?.ilos && /examination/i.test(row?.assessments || '')
 
 /** The newest usable syllabus for a course: active first, then the latest edit. */

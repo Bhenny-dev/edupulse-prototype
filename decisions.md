@@ -1050,3 +1050,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. Other roles keep the curriculum list.
 - Verification: The new test in `pulse-routing` failed first. Then `pulse-routing` and `operator` passed, and so did `pulse-tools`, `pulse-navigation`, `pulse` and `pulse-actions` in the browser on desktop and phone. The browser runs used the finished code of the stage, T28.24 to T28.29.
 - Affected files: `edupulse-app/src/agents/loadedCourses.ts`, `edupulse-app/src/agents/operator.js`, `edupulse-app/src/components/pulse/Pulse.jsx`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20270101-002 - Class commands are read by rules (T28.25)
+
+- Date: 2027-01-01
+- Status: Accepted; goes live with the stage 5 release
+- Scope: Sentences an instructor types about a class, a teaching material or an assessment
+- Decision: `readClassCommand` reads the class, the item, positions, dates and numbers with fixed rules and returns nothing, one question with choices, a reason, or one command. It never guesses: several classes or items lead to a question, a past date and an hour without AM or PM are asked for, and a number outside the limits names the limits. Two commands in one sentence prepare the first and say so. `src/utils/writtenItems.ts` holds the limits that the reader and the change dialog share.
+- Reason: A command that changes records must mean the same thing every time, and must work without an AI key.
+- Egress: None.
+- Compatibility: No migration. Nothing uses the reader until T28.26.
+- Verification: `tests/class-commands.test.ts` failed first because the module did not exist. Then it, `content-change`, `request-frame`, `item-edits` and `pulse-routing` passed.
+- Affected files: `edupulse-app/src/agents/classCommands.ts`, `edupulse-app/src/agents/requestFrame.ts`, `edupulse-app/src/agents/operator.js`, `edupulse-app/src/utils/writtenItems.ts`, `edupulse-app/tests/`
