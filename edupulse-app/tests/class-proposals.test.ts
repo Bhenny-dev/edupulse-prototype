@@ -34,8 +34,19 @@ test('generating keeps its own card, and a request that names no class stays a q
   assert.equal(ask('Generate week 3 of the syllabus outline for IT 204'), null)
 })
 
-test('commands that change the text of an item keep the path they had', () => {
-  for (const message of ['Make question 3 of the IT 204 week 2 quiz harder', 'Add 5 questions to the IT 204 week 2 quiz', 'Regenerate the IT 204 week 2 material', 'Where is question 3 of the IT 204 week 2 quiz from?', 'Open the Syllabus page', 'How do I publish a quiz?']) assert.equal(ask(message), null, message)
+test('a change to the text of an item is prepared in its own card, and in the open form when the item is open', () => {
+  const card = { type: 'class-change', classId: it204.id, term: '2026-2027|2nd Semester' }, open = { instance: 'e1', kind: 'content', label: 'Functions quiz', data: { _storeId: 'q2', questions } }
+  const harder = 'Make question 3 of the IT 204 week 2 quiz harder', again = 'Regenerate the IT 204 week 2 quiz with 20 questions'
+  assert.deepEqual(ask(harder), { ...card, command: 'change-items', itemId: 'q2', text: 'Change with AI: Functions quiz (IT 204, Week 2)', request: harder, change: { command: 'rewrite', targets: [2] } })
+  assert.deepEqual(ask('Remove question 4 of the IT 204 week 2 quiz'), { ...card, command: 'remove-items', itemId: 'q2', text: 'Remove from this item: Functions quiz (IT 204, Week 2)', request: 'Remove question 4 of the IT 204 week 2 quiz', change: { command: 'remove', targets: [3] } })
+  assert.deepEqual(ask(again), { ...card, command: 'regenerate', itemId: 'q2', text: 'Write it all again: Functions quiz (IT 204, Week 2)', request: again, count: 20 })
+  assert.equal(ask(harder, { editor: open }), null, 'the open form takes the change')
+  assert.equal(ask(again, { editor: open })!.type, 'class-change')
+  assert.deepEqual(ask(again, { editor: { ...open, data: { _storeId: 'q2', questions: questions.slice(1) } } }), { type: 'notice', text: 'Save or cancel your open edits first.' })
+})
+
+test('questions about a source and page requests keep the path they had', () => {
+  for (const message of ['Where is question 3 of the IT 204 week 2 quiz from?', 'Open the Syllabus page', 'How do I publish a quiz?']) assert.equal(ask(message), null, message)
 })
 
 test('open edits come first, and an open syllabus keeps its own edits', () => {

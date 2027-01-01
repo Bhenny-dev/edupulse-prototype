@@ -2,6 +2,7 @@ import { codePattern, findCourseMentions } from './operator'
 import type { LoadedCourse } from './loadedCourses'
 import { numberOf, parseFrame } from './requestFrame'
 import { coursewareGeneration } from './workTools'
+import { ASSESSMENT_QUESTIONS } from '../lib/assessmentLimits'
 import type { DeliveryValues, Entry } from '../utils/classItems'
 import { isTeachingMaterial, weekTopics } from '../utils/instructorCourses'
 import type { OutlineWeek } from '../utils/outlineSections'
@@ -18,6 +19,10 @@ export type ClassCommand = {
   item?: Entry
   /** Positions start at 0. */
   change?: Change; position?: number
+  /** How many questions a whole assessment should have once it is written again. */
+  count?: number
+  /** The request itself, when it says more than which item to add to or to write again. */
+  wish?: string
   values?: DeliveryValues
   text?: string; block?: string; topic?: string; week?: number | null
 }
@@ -119,6 +124,8 @@ const listed = (names: string[]) => names.length < 2 ? names.join('') : `${names
 const SMALL = new Set('the this that these those it its s my our your a an of for in to from on with at by and or new old draft drafts checked reviewed latest current whole entire full generated ai made published delivered hidden saved teaching learning reading course class classes everyone students student all every each block blocks weekly please now again as down delivery stream today one so where is are was were did do does come came source sources taken'.split(' '))
 /** What is said about the look of an item when it is written again: "fix the typos in the quiz". */
 const LOOK = new Set('words wording language grammar spelling typos errors mistakes sentences style tone level difficulty facts examples text content harder easier simpler shorter longer clearer more difficult challenging detailed'.split(' '))
+/** Words that only say which command it is: "add 5 more questions", "write it again with 20 questions". */
+const PLAIN = new RegExp(`^(?:add|insert|append|another|more|some|extra|regenerate|generate|redo|re|write|rewrite|questions?|sections?|slides?|parts?|${COUNT})$`, 'i')
 const words = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g) || []
 /** The words left once courses, blocks, weeks and ordinary words are taken out: what else the sentence says about the item. */
 const remaining = (text: string, classes: { code: string; title: string }[], also?: Set<string>) => words(classes.reduce((rest, course) => rest.replace(new RegExp(named(course), 'gi'), ' ').replace(new RegExp(escaped(course.title), 'gi'), ' '), text).replace(/\bblock\s+[\w-]+/gi, ' ').replace(new RegExp(WEEK.source, 'gi'), ' ')).filter(word => !SMALL.has(word) && !also?.has(word))
@@ -219,7 +226,7 @@ export function readClassCommand(message: string, { classes, items, openClassId,
   const text = clean(message), first = text && classes.length ? firstCommand(text) : null
   if (!first) return null
   const { request } = first, extra = { request, ...(first.more ? { more: true as const } : {}) }
-  let { command } = first
+  const { command } = first
   const head = command === 'announce' ? before(request) + (request.slice(before(request).length).match(/^.*?(?=:(?!\d)|\bthat\b|$)/i)?.[0] || '') : request
   const askClass = (choices: LoadedCourse[]): ClassReading => ({ ask: 'Which class?', choices: choices.map(course => ({ label: `${course.code} · ${course.title}`, pick: { classId: course.id } })) })
   const mentioned = findCourseMentions(head, classes) as unknown as LoadedCourse[]
@@ -300,7 +307,14 @@ export function readClassCommand(message: string, { classes, items, openClassId,
   const written = changeList(item.content), editor = { kind: 'content' as const, data: item.content }, plain = (reason: string) => command === 'source' ? reason.replace(' Nothing changed.', '') : reason
   if (!written) return { reason: command === 'source' ? 'This item is an uploaded file, so no passage was recorded for it.' : NOTHING_WRITTEN }
   if (list && list !== written) return { reason: plain(written === 'sections' ? 'A teaching material has sections, not questions. Nothing changed.' : 'An assessment has questions, not sections. Nothing changed.') }
-  if (!list) return { command, ...base }
+  const asked = /\b(?:re-?generate|redo|rewrite|write|make|change|turn)\b/i.test(request) && request.match(/\b(\d{1,3})\s+(?:[a-z-]+\s+){0,2}questions?\b/i)
+  const wish = remaining(request, classes).some(word => !PLAIN.test(word) && !ASSESSMENT.test(word) && !MATERIAL.test(word) && !new Set(words(titleOf(item!))).has(word)) ? { wish: request } : {}
+  const whole = (): ClassReading => {
+    const count = written === 'questions' && asked ? Number(asked[1]) : undefined
+    if (count !== undefined && (count < ASSESSMENT_QUESTIONS.min || count > ASSESSMENT_QUESTIONS.max)) return { reason: `An assessment can have ${ASSESSMENT_QUESTIONS.min} to ${ASSESSMENT_QUESTIONS.max} questions. Nothing changed.` }
+    return { command: 'regenerate', ...base, ...wish, ...(count === undefined ? {} : { count }) }
+  }
+  if (!list) return command === 'regenerate' ? whole() : { command, ...base }
   const lead = { 'add-items': 'Add', 'remove-items': 'Remove' }[command as string] || 'Change'
   const read = parseFrame(`${lead} ${request}`, editor, undefined, { added: ADD_LIMIT[written], rewritten: Infinity })
   if (read && 'clarification' in read) return { reason: plain(read.clarification) }
@@ -308,11 +322,10 @@ export function readClassCommand(message: string, { classes, items, openClassId,
   if (command === 'source') return { command, ...base, ...(targets.length ? { position: targets[0] } : {}) }
   if (command === 'add-items' && frame) {
     const count = frame.count === 1 && /\bquestions\b/i.test(request) && !/\b(?:1|one)\b/i.test(request) ? ADD_USUAL.questions : frame.count
-    return { command, ...base, change: { command: 'add', targets: [], count, ...(written === 'sections' ? { insertAt: frame.insertAt } : {}) } }
+    return { command, ...base, ...wish, change: { command: 'add', targets: [], count, ...(written === 'sections' ? { insertAt: frame.insertAt } : {}) } }
   }
   if (command === 'remove-items' && targets.length) return { command, ...base, change: { command: 'remove', targets } }
   if (command === 'change-items' && targets.length <= CHANGE_LIMIT[written] && targets.length) return { command, ...base, change: { command: 'rewrite', targets, ...(frame!.part ? { part: frame!.part } : {}) } }
   // Every question, or none named, is the whole item written again.
-  command = 'regenerate'
-  return targets.length && targets.length < item.content[written].length ? { reason: `Change at most ${CHANGE_LIMIT[written]} ${written} at a time. Nothing changed.` } : { command, ...base }
+  return targets.length && targets.length < item.content[written].length ? { reason: `Change at most ${CHANGE_LIMIT[written]} ${written} at a time. Nothing changed.` } : whole()
 }

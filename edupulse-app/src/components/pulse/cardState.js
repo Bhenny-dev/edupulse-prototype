@@ -12,3 +12,10 @@ export function useCardState(proposal, initial) {
   const change = useCallback(changes => { card.state = { ...card.state, ...changes }; card.listeners.forEach(listener => listener()) }, [card])
   return [{ ...initial, ...state }, change, () => ({ ...initial, ...card.state })]
 }
+
+const running = new Map()
+/** A request goes on while the panel is closed. It ends with its card: when that leaves the conversation, or Pulse leaves the page. */
+export function startWork(card) { const controller = new AbortController(); running.set(card, controller); return controller.signal }
+export const endWork = card => { running.delete(card) }
+/** Stops every running request except those of the cards that are kept. */
+export const stopWork = (kept = () => false) => { for (const [card, controller] of running) if (!kept(card)) controller.abort() }

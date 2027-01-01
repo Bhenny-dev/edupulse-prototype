@@ -6,7 +6,7 @@ import { deliverableWeeks } from './content-change-fixture.js'
 
 // The browser's sign-in client reads build settings that do not exist here; no test below signs in.
 const browserOnly = registerHooks({ load: (url, context, next) => /\/supabaseClient\.js(?:\?|$)/.test(url) ? { format: 'module', source: 'export const supabase = null', shortCircuit: true } : next(url, context) })
-const { applyChange, assessmentsOf, changedContent, changeList, changeNote, changeRequests, CHANGES, positionNames, prepareAgain, prepareChange } = await import(new URL('../src/utils/contentChange.js', import.meta.url).href)
+const { applyChange, assessmentsOf, changedContent, changeEffects, changeList, changeNote, changeRequests, CHANGES, positionNames, prepareAgain, prepareChange } = await import(new URL('../src/utils/contentChange.js', import.meta.url).href)
 browserOnly.deregister()
 
 const { workspace, syllabus, entry, QUOTE, REFERENCE, finished } = deliverableWeeks
@@ -96,6 +96,8 @@ test('an uploaded file has nothing to change here, and a changed material names 
   const value = workspace(); value.content.lesson.content.sections = [{ heading: 'Files', body: 'Open the attached files.' }]
   await assert.rejects(prepareChange({ item: entry(value, 'lesson'), syllabus, content: value.content, change: { command: 'rewrite', targets: [0] }, message: 'x', signal }), { message: 'This item is an uploaded file. Edit the file, then upload it again.' })
   assert.deepEqual([assessmentsOf(value, entry(value, 'lesson')), assessmentsOf(value, entry(value, 'quiz'))], [['Loops quiz'], []])
+  assert.deepEqual(changeEffects(value, { ...entry(value, 'lesson'), status: 'published' }), [`${value.content.lesson.content.title} will be unavailable to students while you revise and check it. Recorded scores and reading history stay saved.`, 'Written from this material: Loops quiz. Check its questions after saving.'])
+  assert.deepEqual([changeEffects(value, { ...entry(value, 'quiz'), status: 'checked' }), changeEffects(value, { ...entry(value, 'quiz'), status: 'draft' })], [['It needs checking again.'], []])
   assert.deepEqual([positionNames('questions', [2]), positionNames('questions', [6, 2, 3]), positionNames('sections', [0, 1])], ['question 3', 'questions 3, 4 and 7', 'sections 1 and 2'])
   assert.deepEqual([changeNote('harder', 'questions', [2]), changeNote('remove', 'questions', [1, 2]), changeNote('custom', 'sections', [0])], ['Before “Harder” on question 3', 'Before removing questions 2 and 3', 'Before your change to section 1'])
   assert.deepEqual(CHANGES.filter((change: Any) => change.only !== 'questions').map((change: Any) => change.label), ['Correct', 'Simpler words', 'Remove', 'Add', 'Write it all again', 'Tell the AI what to change'])

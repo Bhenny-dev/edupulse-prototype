@@ -124,6 +124,14 @@ body:has(.overlay-backdrop):not(.pulse-panel-open) .connected-pulse-dock { right
 .pulse-action-table th { color: var(--gray-600); font-weight: 700; background: var(--gray-50); }
 .pulse-action-table td:first-child { white-space: nowrap; }
 .pulse-action-note { color: var(--gray-600); font-size: .78rem; line-height: 1.5; }
+/* A change is read before it is saved, so its two versions get the width of the card. */
+.pulse-change > h4 { margin: 10px 0 6px; font-size: .9rem; }
+/* On phones index.css gives every h3 one size. */
+.pulse-change .change-preview h3 { font-size: .85rem !important; }
+.pulse-change .change-preview h5 { font-size: .8rem; }
+.pulse-change .change-preview li { display: list-item; padding: 0; font: inherit; }
+.pulse-change .draft-source-note { justify-self: start; }
+.pulse-change .change-preview-side { padding: 10px; }
 .pulse-action-values { list-style: none; padding: 0; margin: 6px 0; }
 /* The home page styles every list item in ".pulse-actions" (classroom.css), so the lists of the class cards state their own look in full. */
 ul.pulse-action-values > li { display: block; padding: 3px 0; font: inherit; }

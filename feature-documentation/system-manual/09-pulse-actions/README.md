@@ -102,6 +102,18 @@ Type what you want done in one of your classes. Pulse answers with a card that n
 
 ![The delivery card on a phone](23-class-command-deliver-phone.png)
 
+### Change questions and sections from the chat
+
+Say what should change, for example *Make question 3 of the IT 204 week 2 quiz harder*, *Rewrite section 2 of the IT 204 week 2 material in simpler words*, *Add 5 questions to the IT 204 week 2 quiz* or *Remove question 5 of the IT 204 week 2 quiz*. The card shows **Before** and **After** with their sources. Choose **Save change**, **Try again** or **Discard**.
+
+![A question before and after a change asked for in the chat](25-class-change.png)
+
+![The same card on a phone](26-class-change-phone.png)
+
+*Regenerate the IT 204 week 2 material* writes the whole item again. The card first says about how many AI requests that needs and waits for **Start**. **Compare before and after** opens both texts, and **Replace with this version** saves the new one. You may close Pulse while it writes. The rules for sources, checking and earlier versions are those of [Change an item with AI](../44-instructor-course-workspace/README.md#change-an-item-with-ai).
+
+### Good to know
+
 - Name the course, or open the class first. If more than one class fits, Pulse asks which one.
 - *This quiz* means the one that is open. Save or cancel its open edits first.
 - A step that must come first, such as **Mark checked** or **Prepare draft revision**, has its own button. The same card then continues.

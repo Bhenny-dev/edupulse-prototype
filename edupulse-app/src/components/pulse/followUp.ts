@@ -11,7 +11,7 @@ export type Offer =
   | { kind: 'request'; message: string }
 
 /** Cards that change records: a yes opens their review or points to them; only their own confirm button saves. */
-const REVIEWED = new Set(['teaching-load-import', 'register', 'file', 'syllabus-import', 'editor-edit', 'roster-edit', 'generate-week', 'class-command'])
+const REVIEWED = new Set(['teaching-load-import', 'register', 'file', 'syllabus-import', 'editor-edit', 'roster-edit', 'generate-week', 'class-command', 'class-change'])
 /** A reply that ends by proposing a step: "Would you like me to open Course Loading?" */
 const ASKED = /(?:would you like me to|do you want me to|want me to|should i|shall i)\s+([^?]{3,160})\?\s*$/i
 

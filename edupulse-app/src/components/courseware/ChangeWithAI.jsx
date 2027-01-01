@@ -5,7 +5,7 @@ import { useToast } from '../../context/ToastContext'
 import { AI_PROVIDER_RECOVERY_ERRORS } from '../../lib/aiProviderRecovery'
 import { ASSESSMENT_QUESTIONS, MATERIAL_SECTIONS } from '../../lib/assessmentLimits'
 import { keyName } from '../../lib/savedKeys'
-import { ADD_LIMIT, ADD_USUAL, applyChange, assessmentsOf, CHANGE_LIMIT, changeList, changeNote, changeRequests, CHANGES, NOTHING_WRITTEN, prepareAgain, prepareChange } from '../../utils/contentChange'
+import { ADD_LIMIT, ADD_USUAL, applyChange, CHANGE_LIMIT, changeEffects, changeList, changeNote, changeRequests, CHANGES, NOTHING_WRITTEN, prepareAgain, prepareChange } from '../../utils/contentChange'
 import { draftingReason } from '../../utils/draftingReason'
 import { needsSource } from '../../utils/topicGeneration'
 import { SwitchKey } from '../ai/SavedKeyMenu'
@@ -54,7 +54,7 @@ export default function ChangeWithAI({ item, syllabus, finished, locked = '', di
     const common = { item, syllabus, content: workspace.content, signal, onStatus: value => show(() => setWorking(value)), onProgress: value => show(() => setProgress(value)) }
     const after = place === '' ? written.length : Number(place) + 1
     const result = again ? await prepareAgain({ ...common, message: words.trim(), limited, ...(counted ? { count } : {}) })
-      : adding ? await prepareChange({ ...common, change: { command: 'add', targets: [], count, ...(list === 'sections' ? { insertAt: Math.min(after, written.length) } : {}) }, message: words.trim() || (list === 'sections' ? 'Add what this topic still lacks.' : '') })
+      : adding ? await prepareChange({ ...common, change: { command: 'add', targets: [], count, ...(list === 'sections' ? { insertAt: Math.min(after, written.length) } : {}) }, message: words.trim() })
         : await prepareChange({ ...common, change: { command: removing ? 'remove' : 'rewrite', targets, ...(kind.part ? { part: kind.part } : {}) }, message: choice === 'custom' ? words.trim() : kind.message })
     return () => setReview({ entry: item, result, limited, note: changeNote(choice, list, targets, result.changed.length) })
   }) }
@@ -64,14 +64,11 @@ export default function ChangeWithAI({ item, syllabus, finished, locked = '', di
     return onSaved
   })
   const keySwitched = key => { setProblem({ text: `“${keyName(key)}” is now in use. “Prepare preview” tries again with it.`, solved: true }); focus.current?.focus() }
-  const delivered = ['published', 'hidden'].includes(item.status), quizzes = review && list === 'sections' ? assessmentsOf(workspace, item) : []
   const busy = Boolean(working)
   const footer = !unavailable && <>
     <div className="generate-drafts-status">
       {busy ? <LoadingStatus label={working} /> : review ? <>
-        {delivered && <p className="text-sm">{item.content.title || item.title} will be unavailable to students while you revise and check it. Recorded scores and reading history stay saved.</p>}
-        {item.status === 'checked' && <p className="text-sm">It needs checking again.</p>}
-        {quizzes.length > 0 && <p className="text-sm">Written from this material: {quizzes.join(', ')}. Check {quizzes.length > 1 ? 'their' : 'its'} questions after saving.</p>}
+        {changeEffects(workspace, item).map(effect => <p key={effect} className="text-sm">{effect}</p>)}
         <p className="text-sm text-muted">The text it has now is kept under Earlier versions.</p>
       </> : needsKey ? <DraftingReason reason={needsKey} /> : <p className="text-sm">{missing || (removing ? 'You see what goes before anything is saved. No AI request.' : `About ${requests} AI request${requests === 1 ? '' : 's'}. You compare before and after, and nothing is saved until you save it.`)}</p>}
       {progress && <LoadingProgress label={`${progress.accepted} of ${progress.target} questions validated`} value={progress.accepted} max={progress.target} />}

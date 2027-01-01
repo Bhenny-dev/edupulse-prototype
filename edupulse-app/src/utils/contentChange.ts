@@ -54,6 +54,16 @@ export function changeNote(id: ChangeId, list: ItemList, targets: number[], adde
 export const assessmentsOf = (workspace: Pick<Workspace, 'content'>, entry: Entry) => entry.type === 'assessment' ? [] : Object.entries(workspace.content)
   .flatMap(([id, item]) => item?.content && item.type === 'assessment' && item.syllabusId === entry.syllabusId && coversMaterial({ ...item, id } as never, entry as never) ? [String(item.content.title || item.title)] : [])
 
+/** What saving a reviewed change does to the item, and which assessments were written from it. */
+export function changeEffects(workspace: Pick<Workspace, 'content'>, entry: Entry) {
+  const quizzes = assessmentsOf(workspace, entry)
+  return [
+    ...(['published', 'hidden'].includes(entry.status) ? [`${entry.content.title || entry.title} will be unavailable to students while you revise and check it. Recorded scores and reading history stay saved.`] : []),
+    ...(entry.status === 'checked' ? ['It needs checking again.'] : []),
+    ...(quizzes.length ? [`Written from this material: ${quizzes.join(', ')}. Check ${quizzes.length > 1 ? 'their' : 'its'} questions after saving.`] : []),
+  ]
+}
+
 /** The saved teaching materials an assessment covers; one without a record of them takes the materials of its own topic. */
 function coveredMaterials(content: Workspace['content'], entry: Entry) {
   const items = Object.entries(content).flatMap(([id, item]) => item?.content && item.syllabusId === entry.syllabusId && isTeachingMaterial(item) ? [{ ...item, id } as Entry] : [])
@@ -119,7 +129,7 @@ export async function prepareChange({ item, syllabus, content, change, message, 
   }
   const { command, insertAt, count, part } = change
   const reply = await request({
-    operation: 'revise', message, viewRole: 'instructor', change: { command, list, targets, ...(insertAt === undefined ? {} : { insertAt }), ...(count === undefined ? {} : { count }), ...(part ? { part } : {}) }, grounding: grounding as never,
+    operation: 'revise', message: message || 'Add what this topic still lacks.', viewRole: 'instructor', change: { command, list, targets, ...(insertAt === undefined ? {} : { insertAt }), ...(count === undefined ? {} : { count }), ...(part ? { part } : {}) }, grounding: grounding as never,
     editor: { instance: `change:${item.id}`.slice(0, 100), kind: 'content', label: String(item.content.title || item.title).slice(0, 240), data: { title: String(item.content.title || item.title).slice(0, 240), [list]: written } },
   }, signal)
   signal.throwIfAborted()

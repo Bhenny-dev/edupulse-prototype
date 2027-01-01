@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from './fixtures'
-import { instructorCourseUI } from '../instructor-course-fixture'
+import { instructorCourseUI, routeContentChanges } from '../instructor-course-fixture'
+import { passageKey } from '../../src/lib/rag/draftPassages'
 
 const fullCard = '.connected-pulse{position:relative!important;inset:auto!important;height:auto!important;max-height:none!important;overflow:visible!important}.connected-pulse-feed{overflow:visible!important;flex:none!important;max-height:none!important}'
 async function capture(target: Locator, name: string) {
@@ -37,4 +38,18 @@ export async function classCommandScene(page: Page, mobile: boolean) {
   await expect(post.getByLabel('Title')).toHaveValue('Our next meeting is online')
   await capture(post, '24-class-command-announcement')
   expect(fixture.commands.filter(command => command.action === 'workspace')).toHaveLength(1)
+}
+
+/** One question made harder from the chat: before and after with their sources, and nothing saved yet. */
+export async function classChangeScene(page: Page, mobile: boolean) {
+  const { fixture, panel, say } = await classChat(page, workspace => {
+    const quiz = workspace.content.quiz.content
+    quiz.ai = { passages: [{ key: passageKey(quiz.questions[1]), title: 'Variables lesson', location: 'Named values', quote: 'Assignment updates the stored value.', before: '', after: '' }] }
+  })
+  await routeContentChanges(page, async () => [{ sourceQuote: 'Assignment updates the stored value.', text: 'A program runs total = 5 and then total = 8. The variable total now holds both values.', correctIndex: 1, explanation: 'The second assignment replaces 5 with 8, so total holds only 8.' }])
+  await say('Make question 2 of the IT 102 week 1 quiz harder')
+  const change = panel.getByRole('region', { name: 'Change with AI' })
+  await expect(change.getByRole('group', { name: 'Question 2 after the change' })).toContainText('total now holds both values')
+  await capture(panel, mobile ? '26-class-change-phone' : '25-class-change')
+  expect(fixture.commands.filter(command => command.action === 'workspace')).toEqual([])
 }

@@ -2,17 +2,21 @@ import { classCommandIn, namesClassCommand, namesClassItem, readClassCommand, ty
 import { findCourseMentions } from './operator'
 import type { EditorSnapshot } from './editorTools'
 import type { DeliveryValues } from '../utils/classItems'
+import type { Change } from '../utils/writtenItems'
 import { jsonValue } from '../utils/jsonValue'
 import { isWritableLoadTerm, loadTerm } from '../utils/loadTerms'
 
 /** What the chat answers a class command with. A card holds only ids and values: it reads the records again when it is shown and when it saves. */
 export type ClassCard = { type: 'class-command'; command: ClassCommandName; classId: string; term: string; itemId?: string; text: string; values?: DeliveryValues; body?: string; block?: string; topic?: string; week?: number | null; more?: true }
+/** A change to the text of one item, prepared and compared in its card. */
+export type ClassChange = { type: 'class-change'; command: ClassCommandName; classId: string; term: string; itemId: string; text: string; request: string; change?: Change; count?: number; wish?: string; more?: true }
 export type ClassChoice = { label: string; pick?: Pick; message?: string; path?: string }
-export type ClassProposal = ClassCard | { type: 'class-choices'; text: string; message: string; choices: ClassChoice[] } | { type: 'generate-week'; courseCode: string; week: number | null; request: string } | { type: 'notice'; text: string }
+export type ClassProposal = ClassCard | ClassChange | { type: 'class-choices'; text: string; message: string; choices: ClassChoice[] } | { type: 'generate-week'; courseCode: string; week: number | null; request: string } | { type: 'notice'; text: string }
 
-export const COMMAND_NAMES: Partial<Record<ClassCommandName, string>> = { check: 'Mark checked', deliver: 'Deliver to students', hide: 'Remove from delivery', revise: 'Prepare draft revision', 'remove-draft': 'Remove draft', settings: 'Delivery settings', announce: 'Post announcement', 'add-week': 'Add teaching week' }
-/** Read, but not carried out here yet: these sentences keep the path they had. */
-const LATER: ClassCommandName[] = ['source', 'regenerate', 'add-items', 'remove-items', 'change-items']
+export const COMMAND_NAMES: Partial<Record<ClassCommandName, string>> = { check: 'Mark checked', deliver: 'Deliver to students', hide: 'Remove from delivery', revise: 'Prepare draft revision', 'remove-draft': 'Remove draft', settings: 'Delivery settings', announce: 'Post announcement', 'add-week': 'Add teaching week', 'change-items': 'Change with AI', 'add-items': 'Add with AI', 'remove-items': 'Remove from this item', regenerate: 'Write it all again' }
+/** Read, but not carried out here yet: this sentence keeps the path it had. */
+const LATER: ClassCommandName[] = ['source']
+/** Changes to single questions or sections; an open editor takes these into its own form. */
 const WRITTEN: ClassCommandName[] = ['add-items', 'remove-items', 'change-items']
 
 /** The card, question or note that answers a class command, or null when the message is not one and stays on its usual path. */
@@ -41,6 +45,10 @@ export function classProposal(message: string, { role, editor, ...context }: Cla
     if (jsonValue(editor.data[list]) !== jsonValue(item.content[list])) return { type: 'notice', text: 'Save or cancel your open edits first.' }
   }
   const name = item ? `${item.content.title || item.title} (${course.code}, Week ${item.week})` : course.code
+  if (item && (command === 'regenerate' || WRITTEN.includes(command))) {
+    const { change, count, wish, request } = reading
+    return { type: 'class-change', command, classId: course.id, term, itemId: item.id, text: `${COMMAND_NAMES[command]}: ${name}`, request: request.slice(0, 1000), ...(change ? { change } : {}), ...(count ? { count } : {}), ...(wish ? { wish: wish.slice(0, 1000) } : {}), ...(more ? { more } : {}) }
+  }
   return { type: 'class-command', command, classId: course.id, term, ...(item ? { itemId: item.id } : {}), text: `${COMMAND_NAMES[command]}: ${name}`,
     ...(values ? { values } : {}), ...(command === 'announce' ? { body: text || '' } : {}), ...(block ? { block } : {}), ...(command === 'add-week' ? { topic: topic || '', week: week ?? null } : {}), ...(more ? { more } : {}) }
 }

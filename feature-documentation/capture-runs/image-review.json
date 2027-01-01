@@ -8088,6 +8088,22 @@
       "reviewedAt": "2027-01-01T04:51:57Z",
       "captureRun": "2027-01-01T04-50-14-258Z-922b8cd4",
       "method": "Opened on a local review page at its own size. The block, title and message fields, the line about who sees it, Confirm and Cancel are readable, in the app's fonts, and match the guide. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/09-pulse-actions/25-class-change.png",
+      "sha256": "4190d6193813c5643e85d763586a4b6ceb3f7ecd232ee1e367ecea1298987dae",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2027-01-01T04:52:17Z",
+      "captureRun": "2027-01-01T04-50-14-258Z-922b8cd4",
+      "method": "Opened on a local review page at its own size. Before and After each show the question, its choices as a list with the correct answer, the explanation and Source passage; Save change, Try again and Discard stand below. The text is readable, in the app's fonts, and matches the guide. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/09-pulse-actions/26-class-change-phone.png",
+      "sha256": "9d68c69aa9330ce775a9aa4c6b7cbc8446f77b8bbbfb3738ccb49f1b13f8bfc3",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2027-01-01T04:52:17Z",
+      "captureRun": "2027-01-01T04-50-47-402Z-cb804a12",
+      "method": "Opened on a local review page at phone width. Before and After stand one below the other without cut text, the choices are a list, and the three buttons fit in two rows. This is not a human approval."
     }
   ]
 }

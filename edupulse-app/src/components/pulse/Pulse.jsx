@@ -59,6 +59,7 @@ import usePulseFileDrop from './usePulseFileDrop'
 import { activePulseZoneElement, briefText, componentTour, describeTarget, liveStepBody } from './targets'
 import AgentAnswer from '../ai/AgentAnswer'
 import PulseAction from './PulseActions'
+import { stopWork } from './cardState'
 import './connected-pulse.css'
 import './office/workspace-office.css'
 import useOffice from './useOffice'
@@ -180,7 +181,9 @@ export default function Pulse() {
     const visible = new Set(messages.flatMap(message => message.proposals?.map(proposal => proposal.ticketId) || []))
     if (!busy) for (const task of office.tasks) if (task.status === 'review' && !visible.has(task.id)) office.finish(task.id, 'stopped', 'Proposal is no longer active in this conversation.')
   }, [messages, busy, office.tasks, office.finish])
-  useEffect(() => () => requestRef.current?.abort(), [])
+  // The AI request of a card goes on while the panel is closed, and ends when its card leaves the conversation or Pulse leaves the page.
+  useEffect(() => { const cards = new Set(messages.flatMap(message => message.proposals?.map(proposal => proposal.card) || [])); stopWork(card => cards.has(card)) }, [messages])
+  useEffect(() => () => { requestRef.current?.abort(); stopWork() }, [])
   useEffect(() => {
     document.body.classList.toggle('pulse-panel-open', open && !officeOpen)
     const frame = open && !officeOpen && focus?.element?.isConnected ? requestAnimationFrame(() => focus.element.scrollIntoView({ block: 'start', behavior: 'instant' })) : 0
@@ -566,7 +569,7 @@ export default function Pulse() {
         openClassId: openCourse(loaded, openId)?.id, openItemId: [...document.querySelectorAll('[data-pulse-item]')].at(-1)?.getAttribute('data-pulse-item'),
       }) : null
       if (classCard) {
-        const review = ['class-command', 'generate-week'].includes(classCard.type)
+        const review = ['class-command', 'class-change', 'generate-week'].includes(classCard.type)
         if (review) {
           classCard.card = {}
           classCard.ticketId = office.begin('quill', `Review ${classCard.text || 'generate-week proposal'}`)

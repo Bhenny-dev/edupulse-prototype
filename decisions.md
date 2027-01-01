@@ -1074,3 +1074,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. Requests about an item that is open in its editor keep changing the open form.
 - Verification: `class-proposals` failed first. Then it, `class-commands`, `pulse-tools`, `pulse-routing` and `pulse-followups` passed, and so did `pulse-class-commands`, `pulse-tools`, `pulse-list-edits`, `pulse-navigation`, `pulse-sessions` and `pulse-drafting` in the browser on desktop and phone. The browser and capture runs used the finished code of the stage, T28.24 to T28.29. Capture runs `2027-01-01T04-50-14-258Z-922b8cd4` and `2027-01-01T04-50-47-402Z-cb804a12` passed; 3 pictures were added; their scenes wait for the app's fonts. The list of old and new dates has its own style and a test, because the home page's rule for `.pulse-actions li` reaches Pulse's cards.
 - Affected files: `edupulse-app/src/agents/classProposals.ts`, `edupulse-app/src/components/pulse/`, `edupulse-app/src/components/pulse/Pulse.jsx`, `edupulse-app/src/components/ui/PageModal.jsx`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20270101-004 - Content changes from the chat use the same comparison (T28.27)
+
+- Date: 2027-01-01
+- Status: Accepted; goes live with the stage 5 release
+- Scope: Sentences that change, add, remove or rewrite questions and sections of a saved item
+- Decision: A card calls `prepareChange` and `applyChange` and shows `ChangePreview`, so the limits, sources, versions and status rules are those of Change with AI. The instructor's sentence is the request, and the positions go with it as numbers. Changes, removals and up to 10 new questions are prepared at once; a rewrite and larger additions first name the number of AI requests and wait for "Start". The state of a card is kept outside the panel, so closing Pulse does not lose or repeat a request.
+- Reason: Correcting one question should not need three dialogs, and must not skip the comparison.
+- Egress: The same content as Change with AI, after the instructor's request.
+- Compatibility: No migration. When the item is open in its editor, single changes still go into the open form.
+- Verification: The new tests in `class-proposals` and `class-commands` failed first and then passed with `content-change`; `pulse-class-commands`, `pulse-drafting` and `instructor-courses` passed in the browser on desktop and phone. The browser and capture runs used the finished code of the stage, T28.24 to T28.29. Capture runs `2027-01-01T04-50-14-258Z-922b8cd4` and `2027-01-01T04-50-47-402Z-cb804a12` passed; 2 pictures were added. Their first version showed the choices of a question in one bold row, from the same rule of the home page; the comparison now has its own style and a test. Answers were synthetic.
+- Affected files: `edupulse-app/src/components/pulse/`, `edupulse-app/src/agents/`, `edupulse-app/src/utils/contentChange.ts`, `edupulse-app/src/components/pulse/Pulse.jsx`, `edupulse-app/tests/`, `feature-documentation/`

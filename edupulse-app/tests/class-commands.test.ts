@@ -91,6 +91,18 @@ test('questions and sections are found by number, order and range', () => {
   assert.equal(change('Make all questions of the IT 204 Variables check quiz harder').command, 'regenerate')
 })
 
+test('writing an item again can name the number of questions, and extra words go along as the wish', () => {
+  const again = (message: string) => { const { command, count, wish, reason } = read(message) as Record<string, any>; return reason || [command, count, wish] }
+  assert.deepEqual(again('Regenerate the IT 204 week 2 quiz with 20 questions'), ['regenerate', 20, undefined])
+  assert.deepEqual(again('Write the IT 204 week 2 quiz again as 12 new questions'), ['regenerate', 12, undefined])
+  assert.deepEqual(again('Regenerate the IT 204 week 2 material'), ['regenerate', undefined, undefined])
+  assert.deepEqual(again('Regenerate the IT 204 week 2 quiz with 10 questions about recursion'), ['regenerate', 10, 'Regenerate the IT 204 week 2 quiz with 10 questions about recursion'])
+  assert.equal(again('Rewrite the IT 204 week 2 quiz with 2 questions'), 'An assessment can have 3 to 200 questions. Nothing changed.')
+  assert.deepEqual(again('Rewrite questions 2 and 3 of the IT 204 week 2 quiz'), ['change-items', undefined, undefined], 'positions are not a number of questions')
+  assert.deepEqual(again('Add 5 questions to the IT 204 week 2 quiz'), ['add-items', undefined, undefined])
+  assert.deepEqual(again('Add 5 hard questions about loops to the IT 204 week 2 quiz'), ['add-items', undefined, 'Add 5 hard questions about loops to the IT 204 week 2 quiz'])
+})
+
 test('the open class and the open item stand in for what the sentence leaves out', () => {
   const inClass = { openClassId: it204.id }
   assert.deepEqual(seen('Publish the week 2 quiz', inClass), { command: 'deliver', course: 'IT 204', item: 'q2' })
