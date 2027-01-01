@@ -533,6 +533,8 @@ Production saves averaged about 3 seconds, and the slowest took 8.4 seconds (SQL
 
 Two synthetic draft saves took 125 ms and 193 ms with the earlier functions, and 16 ms and 23 ms with the new ones. These are local database timings on small data. The 1 second p95 target is checked after release.
 
+Saves by button used the complete document until 1 January 2027. On a connection of about 5 kB a second, one live **Save change** timed out and the next took 74 seconds for a workspace of up to 1.9 MB. They now send only the changed items too (T28.33).
+
 The separate metadata read and single-item read from the plan are deferred. [DEC-20261228-016](../../decisions.md) records the reason.
 
 ### Pulse account facts

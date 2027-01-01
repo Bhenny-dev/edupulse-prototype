@@ -1110,3 +1110,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration.
 - Verification: `pulse-class-commands` passed on desktop and phone. The fake chat replies of the account fixture now carry their own ids, like the real server's; one id for all of them made React warn about repeated messages.
 - Affected files: `edupulse-app/tests/browser/pulse-class-commands.spec.ts`, `edupulse-app/tests/account-support-fixture.ts`, `feature-documentation/`
+
+### DEC-20270101-007 - Saves by button use the partial save too (T28.33)
+
+- Date: 2027-01-01
+- Status: Accepted; goes live with the T28.33 release
+- Scope: `commit` in `edupulse-app/src/context/WorkspaceContext.jsx`, used by every save that waits for the server
+- Decision: A confirmed save compares the new workspace with the last copy the server confirmed and sends the difference with that revision. Without a confirmed copy, with an older server, or for a change that a patch cannot express, it sends the complete document as before. The class records are read again only when the server says that they can have changed.
+- Reason: The automatic save got the partial request on 28 December 2026, but saves by button did not. On a connection of about 5 kB a second, one live **Save change** timed out and the next took 74 seconds.
+- Egress: Less than before; the same data to the same server.
+- Compatibility: No migration. The revision check, the merge of class-list changes and the recovery of a lost answer stay as they were.
+- Verification: The new test in `workspace-recovery` failed first, because the whole workspace was sent. Then it passed, and with it 123 browser tests each on desktop and phone around every page that saves by button (18 files, built app). `workspace-patch`, `workspace-save-changes` and `workspace-conditional` passed.
+- Affected files: `edupulse-app/src/context/WorkspaceContext.jsx`, `edupulse-app/tests/browser/workspace-recovery.spec.ts`, `feature-documentation/`

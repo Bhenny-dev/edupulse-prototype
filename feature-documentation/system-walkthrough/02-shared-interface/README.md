@@ -93,7 +93,7 @@ Filter tabs (**All**, **Unread (n)** and one tab per category such as *Coursewar
 | Help & Support | Image 9 above | Getting started, contacts and frequently asked questions |
 | Keyboard Shortcuts | Image 3 above | Working shortcuts and a separate planned list |
 
-Failed saves show **Workspace save** with **Retry save** in this tab. Conflicts offer **Load latest after export**, enabled after exporting the pending workspace. [Manual 14](../../system-manual/14-pulse-and-outline-workspace/README.md#save-recovery-without-a-page-wide-banner) shows both synthetic recovery states and the clear page outside Settings.
+Every save, automatic or by a button, sends only what changed. Failed saves show **Workspace save** with **Retry save** in this tab. Conflicts offer **Load latest after export**, enabled after exporting the pending workspace. [Manual 14](../../system-manual/14-pulse-and-outline-workspace/README.md#save-recovery-without-a-page-wide-banner) shows both synthetic recovery states and the clear page outside Settings.
 
 A Settings address with an unknown or unavailable tab, such as an old bookmark, opens **Account** instead of an empty page.
 

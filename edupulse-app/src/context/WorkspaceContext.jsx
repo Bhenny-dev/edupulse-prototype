@@ -131,6 +131,13 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
   const setSyllabi = useCallback(change => update(data => ({ ...data, syllabi: typeof change === 'function' ? change(data.syllabi) : change })), [update])
   const setContent = useCallback(change => update(data => ({ ...data, content: typeof change === 'function' ? change(data.content) : change })), [update])
   const setRegistrations = useCallback(change => update(data => ({ ...data, registrations: typeof change === 'function' ? change(data.registrations) : change })), [update])
+  // Only what differs from the copy the server confirmed travels: the whole workspace can take minutes on a slow connection.
+  // An older server, or a change that a patch cannot express, still gets the complete document.
+  const send = useCallback(async (revision, confirmed, data) => {
+    const patch = partialSave.current && revision > 0 ? workspacePatch(confirmed, data) : null
+    const saved = await aiRequest('workspace', 'PUT', patch && !emptyPatch(patch) ? { revision, patch } : { revision, data })
+    return { ...saved, data: saved.data || data }
+  }, [])
   // Confirmed agent writes use the same revision-checked API and wait for persistence.
   // The proposed snapshot is not applied optimistically or allowed to replace later local edits.
   const commit = useCallback(async change => {
@@ -147,7 +154,7 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
     writeLock.current = true; setSaving(true)
     try {
       let result
-      try { result = await aiRequest('workspace', 'PUT', { revision: before.revision, data: next }) }
+      try { result = await send(before.revision, base.current, next) }
       catch (failure) {
         // A lost response can follow a successful commit. Read before retrying a write.
         const latest = await aiRequest('workspace').catch(() => null)
@@ -155,12 +162,12 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
         // The newer copy changed only the class lists: apply the same change to it, once.
         else if (failure.status === 409 && latest?.data && rosterOnlyChange(base.current, latest.data) && sameRoster(before.data, base.current)) {
           next = change(withRoster(before.data, latest.data)); rebased = true
-          result = await aiRequest('workspace', 'PUT', { revision: latest.revision, data: next })
+          result = await send(latest.revision, latest.data, next)
         }
         else throw failure
       }
       if (!mounted.current) throw new Error('The account changed before this update completed. Reopen the account workspace to verify its status.')
-      base.current = result.data; setRecordsRevision(result.revision)
+      base.current = result.data; if (result.recordsChanged !== false) setRecordsRevision(result.revision)
       const latest=current.current
       const keep = local => rebased ? withRoster(local, result.data) : local
       current.current={data:latest.data===before.data?result.data:keep(latest.data),revision:result.revision,dirty:latest.data!==before.data}
@@ -173,7 +180,7 @@ function WorkspaceSession({ children, owner, user, preview,authLoading }) {
       return { ...result, persisted: true }
     } catch (failure) { if (failure.status === 409) { setConflict(true); setError(failure.message) } throw failure }
     finally { writeLock.current = false; if (mounted.current) setSaving(false) }
-  }, [loading, saving, conflict, error, mode, user,authLoading])
+  }, [loading, saving, conflict, error, mode, user,authLoading,send])
   const exportBackup = useCallback(() => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(current.current.data, null, 2)], { type: 'application/json' }))
     const link = document.createElement('a'); link.href = url; link.download = `edupulse-workspace-${new Date().toISOString().slice(0, 10)}.json`; link.click()
