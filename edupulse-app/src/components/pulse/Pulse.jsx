@@ -19,6 +19,7 @@ import { informationalQuestion } from '../../lib/rag/lookup'
 import { getAgentForZone, intentsForRole } from '../../agents'
 import { approvalResumeStep, prepareIntent, previewAgents, stepReadiness, stepTarget } from '../../agents/guidance'
 import { accountRequest, courseCatalog, findCourseMentions, pageFor, pagesForTopic, PAGES, planOperator, searchRecords, syllabusReference } from '../../agents/operator'
+import { classProposal } from '../../agents/classProposals'
 import { loadedCourses, openCourse } from '../../agents/loadedCourses'
 import { RECALL, REMEMBER, requestGoal } from '../../agents/requestGoal'
 import { lastOffer, refersToEarlierFile, shortAnswer } from './followUp'
@@ -474,6 +475,8 @@ export default function Pulse() {
       setMessages(previous => [...previous, { id: crypto.randomUUID(), from: 'pulse', mode: 'receipt', text }]); return text
     },
     attach: () => fileRef.current?.click(),
+    // A choice repeats the same request with the class or item that was picked; the conversation shows the choice.
+    choose: (message, choice) => void send(message, choice.pick ? { pick: choice.pick, shown: choice.label } : {}),
     ask: (message, { label, ...options }) => void send(message, { ...options, scope: label, skipOperator: true }),
     chat: message => void send(message, { skipOperator: true }),
     study: (message, files, task) => void send(message, { skipOperator: true, task, attachments: files }),
@@ -529,7 +532,7 @@ export default function Pulse() {
     setError(''); setKeyProblem(''); if (text === undefined) setInput('')
     if (!options.attachments && attachments.length) { lastFiles.current = attachments; setAttachments([]) }
     const named = item => item.fileName || item.title
-    setMessages(previous => [...previous, { id: crypto.randomUUID(), from: 'user', text: typed || `Attached ${pending.map(named).join(', ')}`, fileNames: earlier.length ? [] : pending.map(named), ...(earlier.length ? { usedNames: earlier.map(named) } : {}), scope: options.scope }])
+    setMessages(previous => [...previous, { id: crypto.randomUUID(), from: 'user', text: options.shown || typed || `Attached ${pending.map(named).join(', ')}`, fileNames: earlier.length ? [] : pending.map(named), ...(earlier.length ? { usedNames: earlier.map(named) } : {}), scope: options.scope, ...(options.shown ? { choice: true } : {}) }])
     // Editor sources count as live context even when they were not attached in
     // the chat composer. Keep those requests on the grounded generation path.
     const instant = !options.buddy && !pending.length && !options.documentIds?.length && !options.task ? quickReply(question) : null
@@ -557,6 +560,21 @@ export default function Pulse() {
       const target = user?.role === 'instructor' && !informational && !options.skipOperator && !explicitOutlineTask(instruction)&&(DRAFT_REQUEST.test(instruction) || EDIT_REQUEST.test(instruction)) && !broad && focus?.field && selectedSection === focus.field.split('.')[0] ? { path: focus.field, label: focus.label } : null
       if (target && (!focus.fieldElement?.isConnected || focus.fieldElement.getAttribute('data-pulse-field') !== target.path || focus.brief?.disabled || focus.brief?.sensitive || !editor || !editableField(editor, target.path))) throw new Error('The selected field changed or is read-only. Drag Pulse onto the intended editable field again.')
       const role = user?.role || 'guest'
+      // A class command acts on saved items, so it is read before anything that edits an open form or opens a page. Its card saves; nothing changes here.
+      const classCard = !options.skipOperator && !webSearch && permitted && !pending.length && !options.documentIds?.length && !continued && !target && user?.authenticated ? classProposal(question, {
+        role, editor, classes: loaded, items: Object.entries(content).map(([id, item]) => ({ ...item, id })), known: catalog, now: new Date(), pick: options.pick,
+        openClassId: openCourse(loaded, openId)?.id, openItemId: [...document.querySelectorAll('[data-pulse-item]')].at(-1)?.getAttribute('data-pulse-item'),
+      }) : null
+      if (classCard) {
+        const review = ['class-command', 'generate-week'].includes(classCard.type)
+        if (review) {
+          classCard.card = {}
+          classCard.ticketId = office.begin('quill', `Review ${classCard.text || 'generate-week proposal'}`)
+          office.finish(classCard.ticketId, 'review', 'Proposal awaiting your confirmation; no record change yet.')
+        }
+        setMessages(previous => [...previous, { id: crypto.randomUUID(), from: 'pulse', mode: 'actions', text: '', proposals: [classCard] }])
+        office.finish(ticket, 'done', review ? 'Prepared a reviewable proposal; no record change yet.' : 'Answered a class command; no record change.'); setExpression('encouraging'); return
+      }
       const workflowHelp = !pending.length && !options.documentIds?.length && courseLoadHelp(question, history)
       if(role==='instructor'&&editor?.kind==='syllabus'&&!options.skipOperator&&isWeekContinuation(question)&&!continued){const requested=Number(question.match(/\b(?:week|wk)\.?\s*(\d+)/i)?.[1]);const weeks=unfinishedSyllabusWeeks(editor);setMessages(previous=>[...previous,{id:crypto.randomUUID(),from:'pulse',mode:'actions',text:'Choose the syllabus task to continue.',proposals:[{type:'syllabus-followups',reference:{id:editor.data.id,courseCode:editor.data.courseCode},nextWeek:weeks.includes(requested)?requested:weeks[0],text:'Choose a draft action for this syllabus. No Internet search is needed.'}]}]);office.finish(ticket,'done','Offered an explicit draft action in the current syllabus.');return}
       if(role==='instructor'&&!options.skipOperator&&!webSearch&&!informational&&!editor&&!(coursewareGeneration(instruction)&&findCourseMentions(instruction,catalog).length)&&(DRAFT_REQUEST.test(instruction)||EDIT_REQUEST.test(instruction))&&/syllabus|outline|\bweeks?\b/i.test(instruction)){
@@ -713,7 +731,7 @@ export default function Pulse() {
           <small>{message.from === 'user' ? 'You' : 'Pulse'}</small>
           {message.from === 'pulse' && message.trace ? <AgentAnswer compact message={message} onCiteSource={message.lookup?.scope === 'system' || message.sources?.some(source=>source.retained) ? source => openCitation(message,source) : undefined} onDownload={message.mode === 'generated' ? () => downloadMaterialPdf({ title: 'Pulse learning material', text: message.text, sources: message.sources }).catch(error => setError(error.message)) : undefined} onRevise={note => void send(`Revise your previous answer: ${note}`, { task: message.task, skipOperator: true })} /> : message.mode === 'actions' ? <div className="pulse-actions">{message.proposals.map((proposal, i) => <PulseAction key={i} proposal={proposal} ctx={{...actionContext,activeSyllabus:message.id===latestSyllabusAction}} />)}</div> : <div className="connected-pulse-text">{message.text}</div>}
           {message.from === 'pulse' && message.text && message.mode === 'generated' && !message.trace && <details><summary>Response actions</summary><button className="btn btn-secondary btn-sm" onClick={() => downloadMaterialPdf({ title: 'Pulse learning material', text: message.text, sources: message.sources }).catch(error => setError(error.message))}>Download response as PDF</button></details>}
-          {message.from === 'user' && message.text && !(message.fileNames?.length && message.text.startsWith('Attached ')) && <button type="button" className="pulse-message-edit" aria-label="Edit this message" title="Put this message back in the box to change it and send it again" disabled={busy} onClick={() => { setInput(message.text); requestAnimationFrame(() => inputRef.current?.focus()) }}><Pencil size={12} aria-hidden="true" />Edit</button>}
+          {message.from === 'user' && message.text && !message.choice && !(message.fileNames?.length && message.text.startsWith('Attached ')) && <button type="button" className="pulse-message-edit" aria-label="Edit this message" title="Put this message back in the box to change it and send it again" disabled={busy} onClick={() => { setInput(message.text); requestAnimationFrame(() => inputRef.current?.focus()) }}><Pencil size={12} aria-hidden="true" />Edit</button>}
           {message.attachedNames?.length > 0 && <small>References: {message.attachedNames.join(', ')}</small>}
           {/* Files used only by an action card are attached, not sent to the answer agents as references. */}
           {message.fileNames?.length > 0 && <small>Attached: {message.fileNames.join(', ')}</small>}

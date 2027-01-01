@@ -124,6 +124,9 @@ body:has(.overlay-backdrop):not(.pulse-panel-open) .connected-pulse-dock { right
 .pulse-action-table th { color: var(--gray-600); font-weight: 700; background: var(--gray-50); }
 .pulse-action-table td:first-child { white-space: nowrap; }
 .pulse-action-note { color: var(--gray-600); font-size: .78rem; line-height: 1.5; }
+.pulse-action-values { list-style: none; padding: 0; margin: 6px 0; }
+/* The home page styles every list item in ".pulse-actions" (classroom.css), so the lists of the class cards state their own look in full. */
+ul.pulse-action-values > li { display: block; padding: 3px 0; font: inherit; }
 .pulse-action-choices { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .82rem; }
 .pulse-action-choices label { display: inline-flex; align-items: center; gap: 6px; }
 .pulse-action-warnings { margin: 4px 0; padding-left: 18px; color: #71491a; font-size: .76rem; }

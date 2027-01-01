@@ -1,0 +1,168 @@
+import { test, expect, type Page } from '@playwright/test'
+import { instructorCourseUI } from '../instructor-course-fixture'
+
+// UI transport only: announcements are answered here as the database function answers them (tests/class-codes.test.ts exercises the SQL).
+async function classUI(page: Page) {
+  const fixture = await instructorCourseUI(page), records = fixture.records as any, posts: any[] = []
+  records.announcements = []
+  await page.route('**/api/ai?action=academic', async route => {
+    const body = route.request().method() === 'POST' ? route.request().postDataJSON() : null
+    if (body?.operation !== 'announcement') return route.fallback()
+    posts.push(body.command)
+    const now = new Date().toISOString(), saved = { id: crypto.randomUUID(), week: null, topic_id: null, placement: 'within', block: null, ...body.command, created_at: now, updated_at: now }
+    records.announcements = [saved, ...records.announcements]
+    return route.fulfill({ json: saved })
+  })
+  const saved = () => fixture.getWorkspace() as any
+  return { ...fixture, posts, saved, item: (id: string) => saved().content[id], saves: () => fixture.commands.filter(command => command.action === 'workspace').length }
+}
+async function openPulse(page: Page) {
+  await page.getByRole('button', { name: 'Open Pulse assistant' }).click()
+  return page.getByRole('dialog', { name: 'Pulse', exact: true })
+}
+async function say(page: Page, text: string) {
+  await page.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill(text)
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
+}
+
+test.setTimeout(90_000)
+
+test('checking and delivering from the chat show what will change, and only the card’s button saves', async ({ page }) => {
+  const fixture = await classUI(page)
+  await page.goto('/#/dashboard')
+  const pulse = await openPulse(page)
+  await say(page, 'Publish the IT 102 week 1 quiz')
+  const card = pulse.getByRole('form', { name: 'Deliver to students' })
+  await expect(card).toContainText('Variable check')
+  await expect(card).toContainText('IT 102 · Week 1 · Assessment')
+  await expect(card).toContainText('Mark it checked first.')
+  // Typing yes points at the card; it never confirms.
+  await say(page, 'yes')
+  await expect(pulse).toContainText('Review the card above and press its confirm button to apply it.')
+  expect(fixture.item('quiz').status).toBe('draft')
+  await card.getByRole('button', { name: 'Mark checked' }).click()
+  await expect(card).toContainText('Marked checked.')
+  await expect(card).toContainText('This week opens for each block at its scheduled class start.')
+  await expect(card).toContainText('BSIT-1A open since')
+  await expect(card.getByRole('button', { name: 'Confirm' })).toBeFocused()
+  expect(fixture.item('quiz').status).toBe('checked')
+  await card.getByRole('button', { name: 'Confirm' }).click()
+  await expect(pulse).toContainText('Variable check Checked course content delivered using the block-section schedules.')
+  expect(fixture.item('quiz').status).toBe('published')
+  expect(fixture.forbidden).toEqual([])
+  await page.reload()
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await page.locator('[data-topic="variables"] summary').click()
+  await expect(page.locator('.instructor-sequence-item').filter({ hasText: 'Variable check' })).toContainText('Delivered')
+})
+
+test('hiding, a revision and new dates follow the rules of the class page', async ({ page }) => {
+  const fixture = await classUI(page)
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  const pulse = await openPulse(page)
+  await say(page, 'Hide the week 1 material')
+  const hide = pulse.getByRole('form', { name: 'Remove from delivery' })
+  await expect(hide).toContainText('Variables lesson will be hidden from students. Recorded scores and reading history stay saved.')
+  await hide.getByRole('button', { name: 'Confirm' }).click()
+  await expect(pulse).toContainText('Item removed from delivery.')
+  expect(fixture.item('lesson').status).toBe('hidden')
+  await say(page, 'Set the deadline of the week 1 material to January 20 at 5 PM')
+  const settings = pulse.getByRole('form', { name: 'Delivery settings' })
+  await expect(settings).toContainText('Prepare a draft revision first.')
+  await expect(settings).toContainText('Variables lesson will be unavailable to students while you revise and check it.')
+  await settings.getByRole('button', { name: 'Prepare draft revision' }).click()
+  await expect(settings).toContainText('Due at')
+  await expect(settings).toContainText('not set')
+  await expect(settings).toContainText('5:00 PM')
+  // The home page styles the list items in Pulse's cards; old and new dates are still one plain line each.
+  await expect(settings.getByRole('listitem').first()).toHaveCSS('display', 'block')
+  await expect(settings.getByRole('listitem').first()).toHaveCSS('font-weight', '400')
+  await expect(settings).toContainText('A block’s class window can close it earlier.')
+  expect(fixture.item('lesson').status).toBe('draft')
+  expect(fixture.item('lesson').dueAt).toBeUndefined()
+  await settings.getByRole('button', { name: 'Confirm' }).click()
+  await expect(pulse).toContainText('Delivery settings saved.')
+  const due = new Date(fixture.item('lesson').dueAt)
+  expect([due.getMonth(), due.getDate(), due.getHours()]).toEqual([0, 20, 17])
+  await say(page, 'Remove the week 1 lesson')
+  await pulse.getByRole('form', { name: 'Remove draft' }).getByRole('button', { name: 'Confirm' }).click()
+  await expect(pulse).toContainText('Draft removed.')
+  expect(fixture.item('lesson')).toBeUndefined()
+})
+
+test('an announcement and a new teaching week are completed in their cards', async ({ page }) => {
+  const fixture = await classUI(page)
+  await page.goto('/#/dashboard')
+  const pulse = await openPulse(page)
+  await say(page, 'Announce to IT 102 block A that our next meeting is online')
+  const post = pulse.getByRole('form', { name: 'Post announcement' })
+  await expect(post.getByLabel('Title')).toHaveValue('Our next meeting is online')
+  await expect(post.getByLabel('For')).toHaveValue('BSIT-1A')
+  await post.getByLabel('Message').fill('Our next meeting is online. Join at 8 AM.')
+  await post.getByRole('button', { name: 'Confirm' }).click()
+  await expect(pulse).toContainText('Announcement posted.')
+  expect(fixture.posts).toMatchObject([{ action: 'save', course_code: 'IT 102', block: 'BSIT-1A', title: 'Our next meeting is online', body: 'Our next meeting is online. Join at 8 AM.' }])
+  // The posted card stays posted when the panel is closed and opened again.
+  await page.getByRole('button', { name: 'Close Pulse', exact: true }).click()
+  await openPulse(page)
+  await expect(pulse).toContainText('Announcement posted.')
+  await expect(post).toHaveCount(0)
+  await say(page, 'Add a week to IT 102 about file handling')
+  const week = pulse.getByRole('form', { name: 'Add teaching week' })
+  await expect(week.getByLabel('Topic title')).toHaveValue('File handling')
+  await expect(week.getByRole('combobox', { name: 'Week' })).toHaveValue('4')
+  await week.getByRole('button', { name: 'Confirm' }).click()
+  expect(fixture.saves(), 'learning outcomes are asked for first').toBe(0)
+  await week.getByLabel('Learning outcomes').fill('Read and write text files.')
+  await week.getByRole('button', { name: 'Confirm' }).click()
+  await expect(pulse).toContainText('Week 4 of IT 102 saved.')
+  expect(fixture.saved().syllabi[0].courseOutline.find((row: any) => row.week === 4)).toMatchObject({ contents: ['File handling'], ilos: 'Read and write text files.' })
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=stream`)
+  await page.reload()
+  await expect(page.getByRole('article').filter({ hasText: 'Join at 8 AM.' })).toBeVisible()
+})
+
+test('Cancel saves nothing, a missing class is asked for, and a failed save says so', async ({ page }) => {
+  const fixture = await classUI(page)
+  await page.goto('/#/dashboard')
+  const pulse = await openPulse(page)
+  await say(page, 'Mark the week 1 quiz checked')
+  const choice = pulse.getByRole('region', { name: 'Class command' })
+  await expect(choice).toContainText('Which class?')
+  await choice.getByRole('button', { name: /^IT 102/ }).click()
+  const card = pulse.getByRole('form', { name: 'Mark checked' })
+  await expect(card).toContainText('3 questions')
+  await expect(card).toContainText('No source was recorded for its questions.')
+  await card.getByRole('button', { name: 'Cancel' }).click()
+  await expect(pulse).toContainText('Cancelled. Nothing was changed.')
+  expect(fixture.saves()).toBe(0)
+  await say(page, 'Mark the IT 102 week 2 quiz checked')
+  await expect(pulse).toContainText('IT 102 week 2 has no assessment yet.')
+  await pulse.getByRole('button', { name: 'Generate drafts' }).click()
+  await expect(pulse.getByRole('region', { name: 'Generate courseware' }).getByLabel('Week to generate')).toHaveValue('2')
+  fixture.failSave(true)
+  await say(page, 'Mark the IT 102 week 1 quiz checked')
+  await card.getByRole('button', { name: 'Confirm' }).click()
+  await expect(card.getByRole('alert')).toBeVisible()
+  expect(fixture.item('quiz').status).toBe('draft')
+})
+
+test('“this quiz” is the open one, and its unsaved edits come first', async ({ page }) => {
+  const fixture = await classUI(page)
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=drafting`)
+  await page.locator('[data-topic="variables"] summary').click()
+  await page.locator('.instructor-sequence-item').filter({ hasText: 'Variable check' }).getByRole('button', { name: 'Open', exact: true }).click()
+  const reader = page.getByRole('dialog', { name: 'Variable check' })
+  await reader.getByLabel('Question 1 text').fill('An edited statement')
+  const pulse = await openPulse(page)
+  await say(page, 'Mark this quiz checked')
+  await expect(pulse).toContainText('Save or cancel your open edits first.')
+  await page.getByRole('button', { name: 'Close Pulse', exact: true }).click()
+  await reader.getByRole('button', { name: 'Cancel edits' }).click()
+  await openPulse(page)
+  await say(page, 'Mark this quiz checked')
+  const card = pulse.getByRole('form', { name: 'Mark checked' })
+  await card.getByRole('button', { name: 'Confirm' }).click()
+  await expect(pulse).toContainText('Marked checked.')
+  expect(fixture.item('quiz').status).toBe('checked')
+})

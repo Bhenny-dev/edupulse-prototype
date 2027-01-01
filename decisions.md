@@ -1062,3 +1062,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. Nothing uses the reader until T28.26.
 - Verification: `tests/class-commands.test.ts` failed first because the module did not exist. Then it, `content-change`, `request-frame`, `item-edits` and `pulse-routing` passed.
 - Affected files: `edupulse-app/src/agents/classCommands.ts`, `edupulse-app/src/agents/requestFrame.ts`, `edupulse-app/src/agents/operator.js`, `edupulse-app/src/utils/writtenItems.ts`, `edupulse-app/tests/`
+
+### DEC-20270101-003 - Class commands from the chat, confirmed on a card (T28.26)
+
+- Date: 2027-01-01
+- Status: Accepted; goes live with the stage 5 release
+- Scope: Pulse in the instructor view, including the verified Admin in an instructor's view
+- Decision: Pulse reads class commands after its memory step and a selected field, and before every other route. A command becomes a card with the item, its class and week, and the exact effect. Only the card's button saves, through `classItems` and the announcement save of the class page, and the item is checked again at that moment. A step that must come first, "Mark checked" or "Prepare draft revision", has its own button; the same card then goes on. Unsaved edits of the open item come first. Without a known class the card asks "Which class?". In other signed-in views Pulse answers "Only the assigned instructor can change class content."
+- Reason: Instructors asked to manage a class by typing, with the same rules as the buttons.
+- Egress: None. These commands make no AI request.
+- Compatibility: No migration. Requests about an item that is open in its editor keep changing the open form.
+- Verification: `class-proposals` failed first. Then it, `class-commands`, `pulse-tools`, `pulse-routing` and `pulse-followups` passed, and so did `pulse-class-commands`, `pulse-tools`, `pulse-list-edits`, `pulse-navigation`, `pulse-sessions` and `pulse-drafting` in the browser on desktop and phone. The browser and capture runs used the finished code of the stage, T28.24 to T28.29. Capture runs `2027-01-01T04-50-14-258Z-922b8cd4` and `2027-01-01T04-50-47-402Z-cb804a12` passed; 3 pictures were added; their scenes wait for the app's fonts. The list of old and new dates has its own style and a test, because the home page's rule for `.pulse-actions li` reaches Pulse's cards.
+- Affected files: `edupulse-app/src/agents/classProposals.ts`, `edupulse-app/src/components/pulse/`, `edupulse-app/src/components/pulse/Pulse.jsx`, `edupulse-app/src/components/ui/PageModal.jsx`, `edupulse-app/tests/`, `feature-documentation/`

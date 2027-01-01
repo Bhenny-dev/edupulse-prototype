@@ -284,7 +284,7 @@ export default function ClassStream({ course, syllabus, plan, data, readOnly = f
     {openedTopic && <TopicReader key={topicKey} scope={scope} group={openedTopic}
       onClose={() => { setTopicKey(null); setItemMenu(null) }} authoring={readOnly ? null : authoring} locked={readOnly ? draftingReason({ readOnly, missing: true }).text : finished.has(openedTopic.week) ? `${finishedMessage([openedTopic.week])} ${finishedReason(finished.get(openedTopic.week))}` : ''}
       items={openedTopic.entries.filter(visibleEntry)} isAssessment={isAssessment} renderItem={renderItem} />}
-    {readPublication && <PageModal title={readPublication.type==='assessment'&&!readPublication.content.fileAssessment?assessmentTitle(readPublication.content.questions):readPublication.title}
+    {readPublication && <PageModal item={readEntry.saved?.id} title={readPublication.type==='assessment'&&!readPublication.content.fileAssessment?assessmentTitle(readPublication.content.questions):readPublication.title}
       label={readPublication.title} subtitle={[`Week ${readPublication.week}`, readPublication.type==='assessment'?readPublication.title:itemKind(readPublication), sourceCount(readOrigin)].filter(Boolean).join(' · ')}
       closeLabel="Close delivered content" onClose={() => { setReaderId(null); setReaderMode('document') }} bodyClassName="reader-page-body" className={readPublication.type==='assessment'?'student-assessment-reader':''}>
       {user?.authenticated && !user.supportSubject && <TopicWorkPanel publication={readPublication} teacher readOnly={readOnly}/>}

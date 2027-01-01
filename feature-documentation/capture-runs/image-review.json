@@ -8064,6 +8064,30 @@
       "reviewedAt": "2026-12-29T22:17:45Z",
       "captureRun": "2026-12-29T22-17-10-590Z-f73b16f6",
       "method": "Opened the phone pictures on one page and read them: the choices in four rows with the number of AI requests, one question before the change, and the rewritten lesson with Before, After and Replace with this version. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/09-pulse-actions/22-class-command-deliver.png",
+      "sha256": "90f9a8b5b07cefc066d6501d7b74969ee88b3b136e00bfb44aca612646945af1",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2027-01-01T04:51:57Z",
+      "captureRun": "2027-01-01T04-50-14-258Z-922b8cd4",
+      "method": "Opened on a local review page at its own size. The sentence, the card title, the class line, the opening line for the block, Marked checked, Confirm and Cancel are readable, in the app's fonts, and match the guide. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/09-pulse-actions/23-class-command-deliver-phone.png",
+      "sha256": "fef5d7cecea01a376db13597f1abaa73d3372c093cec8637a40bac3897bb0a02",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2027-01-01T04:51:57Z",
+      "captureRun": "2027-01-01T04-50-47-402Z-cb804a12",
+      "method": "Opened on a local review page at phone width. The same card as on the desktop fits the panel without cut text; Confirm and Cancel are readable. This is not a human approval."
+    },
+    {
+      "path": "feature-documentation/system-manual/09-pulse-actions/24-class-command-announcement.png",
+      "sha256": "7e3158a7a419801b0952d4802eb9bae9042b75f30d100e48348c26581b37fcdf",
+      "reviewer": "Claude agent",
+      "reviewedAt": "2027-01-01T04:51:57Z",
+      "captureRun": "2027-01-01T04-50-14-258Z-922b8cd4",
+      "method": "Opened on a local review page at its own size. The block, title and message fields, the line about who sees it, Confirm and Cancel are readable, in the app's fonts, and match the guide. This is not a human approval."
     }
   ]
 }

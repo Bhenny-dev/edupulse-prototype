@@ -139,7 +139,7 @@ Resting the pointer on a form control (here *Course* in the Syllabus Builder) sh
 
 ## Pulse tools and private context ? 25 October 2026
 
-**Pulse options → Conversations and memory** opens archive and preference controls. Natural-language redirects open role-authorized pages; precise edits produce selected-field previews. See [Manual 9](../../system-manual/09-pulse-actions/README.md) for source import, confirmed edits, archive controls, preferences and installed tools. The new [field and outline guide](../../system-manual/14-pulse-and-outline-workspace/README.md) includes native file drops and whole-section targeting.
+**Pulse options → Conversations and memory** opens archive and preference controls. Natural-language redirects open role-authorized pages; precise edits produce selected-field previews. In the instructor view, class commands such as *Publish the IT 204 week 2 quiz* show a card that saves only after **Confirm** ([steps](../../system-manual/09-pulse-actions/README.md#manage-a-class-by-typing-instructors)). See [Manual 9](../../system-manual/09-pulse-actions/README.md) for source import, confirmed edits, archive controls, preferences and installed tools. The new [field and outline guide](../../system-manual/14-pulse-and-outline-workspace/README.md) includes native file drops and whole-section targeting.
 
 
 ## Workspace buddies

@@ -1,0 +1,40 @@
+import { expect, type Locator, type Page } from './fixtures'
+import { instructorCourseUI } from '../instructor-course-fixture'
+
+const fullCard = '.connected-pulse{position:relative!important;inset:auto!important;height:auto!important;max-height:none!important;overflow:visible!important}.connected-pulse-feed{overflow:visible!important;flex:none!important;max-height:none!important}'
+async function capture(target: Locator, name: string) {
+  if (process.env.SNAPSHOT_SCENES && !new RegExp(process.env.SNAPSHOT_SCENES).test(name)) return
+  // The fonts come from Google. Without this wait, a slow connection gives a picture in the fallback font.
+  await target.page().waitForFunction(() => ['Inter', 'Poppins'].every(name => [...document.fonts].some(font => font.family.replace(/["']/g, '') === name && font.status === 'loaded')), undefined, { timeout: 120_000 })
+  await target.screenshot({ path: `../feature-documentation/system-manual/09-pulse-actions/${name}.png`, animations: 'disabled', style: fullCard })
+}
+/** The class of the instructor course fixture with real sentences in its quiz, and Pulse open on Home. */
+async function classChat(page: Page, prepare: (workspace: any) => void = () => {}) {
+  const fixture = await instructorCourseUI(page), workspace = fixture.getWorkspace() as any, quiz = workspace.content.quiz.content
+  const texts = [['A variable stores a value.', 'The lesson defines a variable as a name that stores a value.'], ['Assignment updates the stored value.', 'Assignment replaces the value a variable holds.'], ['A descriptive name says what the value means.', 'Descriptive names make a program easier to read.']]
+  quiz.questions = texts.map(([text, explanation], index) => ({ ...quiz.questions[index], text, explanation }))
+  prepare(workspace)
+  fixture.setWorkspace(workspace)
+  await page.goto('/#/dashboard')
+  await page.getByRole('button', { name: 'Open Pulse assistant' }).click()
+  const panel = page.getByRole('dialog', { name: 'Pulse', exact: true })
+  const say = async (text: string) => { await page.getByRole('textbox', { name: 'Ask Pulse', exact: true }).fill(text); await page.getByRole('button', { name: 'Send', exact: true }).click() }
+  return { fixture, panel, say }
+}
+
+/** Delivering, dates and an announcement: each card names what it will do and waits for Confirm. */
+export async function classCommandScene(page: Page, mobile: boolean) {
+  const { fixture, panel, say } = await classChat(page)
+  await say('Publish the IT 102 week 1 quiz')
+  const deliver = panel.getByRole('form', { name: 'Deliver to students' })
+  await deliver.getByRole('button', { name: 'Mark checked' }).click()
+  await expect(deliver.getByRole('button', { name: 'Confirm' })).toBeFocused()
+  await capture(panel, mobile ? '23-class-command-deliver-phone' : '22-class-command-deliver')
+  if (mobile) return
+  await deliver.getByRole('button', { name: 'Cancel' }).click()
+  await say('Announce to IT 102 block A that our next meeting is online')
+  const post = panel.getByRole('form', { name: 'Post announcement' })
+  await expect(post.getByLabel('Title')).toHaveValue('Our next meeting is online')
+  await capture(post, '24-class-command-announcement')
+  expect(fixture.commands.filter(command => command.action === 'workspace')).toHaveLength(1)
+}

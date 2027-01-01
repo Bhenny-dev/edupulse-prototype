@@ -81,6 +81,34 @@ When the request names courseware, materials, a lesson, activity or assessment, 
 
 If the AI provider stops before the assessment has all its questions, Pulse keeps the questions that are ready and says how many there are, for example 10 of 50. Open the assessment and choose **Change with AI**, then **Add**, to write the rest.
 
+## Manage a class by typing (instructors)
+
+Type what you want done in one of your classes. Pulse answers with a card that names the item and what will change. Nothing is saved until you press **Confirm** on the card; typing *yes* does not confirm it.
+
+![Pulse prepares the delivery of a checked assessment and waits for Confirm](22-class-command-deliver.png)
+
+| Say, for example | The card does |
+| --- | --- |
+| *Mark the IT 204 week 2 quiz checked* | Marks the draft as checked. |
+| *Publish the IT 204 week 2 quiz* | Shows when it opens for each block, then delivers it. A draft offers **Mark checked** first. |
+| *Hide the IT 204 week 2 quiz* | Removes it from delivery. Scores and reading history stay. |
+| *Set the deadline of the IT 204 week 2 quiz to January 20 at 5 PM* | Shows the old and new date. Release date, time limit and attempts work the same way. |
+| *Prepare a revision of the IT 204 week 2 material* | Takes a delivered item back to draft. |
+| *Remove the IT 204 week 2 quiz* | Removes the draft. |
+| *Announce to IT 204 block A that our next meeting is online* | Fills in the title and message for you to edit, for one block or all. |
+| *Add a week to IT 204 about file handling* | Takes the first free open week. Add the learning outcomes, then confirm. |
+
+![An announcement filled in from one sentence](24-class-command-announcement.png)
+
+![The delivery card on a phone](23-class-command-deliver-phone.png)
+
+- Name the course, or open the class first. If more than one class fits, Pulse asks which one.
+- *This quiz* means the one that is open. Save or cancel its open edits first.
+- A step that must come first, such as **Mark checked** or **Prepare draft revision**, has its own button. The same card then continues.
+- Pulse asks when a date has passed or an hour has no AM or PM. A time limit can be 0 to 120 minutes, and attempts 1 to 3.
+- With two requests in one sentence, Pulse prepares the first and reminds you of the next.
+- Only the assigned instructor, or the verified System Admin in that instructor's view, can use these commands. In other views Pulse says so and changes nothing.
+
 ## Use the class-list uploader directly
 
 In **Student Monitoring**, open the relevant course block, expand **Add students to this block**, then expand **Import an EduSuite class list**. The uploader reads CSV, Excel `.xls` and `.xlsx`, PDF, Word `.docx` and text class lists. Review the students, course and block before **Register Course**. If a replacement file is refused, click **Try Again** and select the corrected file. The same filename can be selected again.

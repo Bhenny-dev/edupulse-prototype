@@ -97,6 +97,11 @@ function clean(message: string) {
   return !text || text.length > 1500 || !SOURCE.test(text) && (QUESTION.test(text) || PAGE.test(text)) ? '' : text
 }
 
+/** The command a message asks for, before its class and item are looked up. */
+export const classCommandIn = (message: string) => { const text = clean(message); return text ? firstCommand(text)?.command ?? null : null }
+/** Whether a message names an assessment or a teaching material. */
+export const namesClassItem = (message: string) => ASSESSMENT.test(message) || MATERIAL.test(message)
+
 /** Whether a message asks for a class command, for views that cannot run one. Nothing is looked up. Rewording a teaching
  *  material can be a request to study it, so only an assessment, or the words regenerate and redo, count there. */
 export function namesClassCommand(message: string) {

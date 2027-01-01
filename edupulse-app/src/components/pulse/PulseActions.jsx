@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Users, FolderPlus, Sparkles, Search, Info, Check, Undo2, Loader2, Paperclip, ExternalLink, MessageSquare, BookOpenCheck } from 'lucide-react'
 import { mergeStudents } from '../../utils/rosterParser'
 import { rankCourses } from '../../agents/operator'
+import { Done } from './ActionParts'
+import ClassCommandCard, { ClassChoices } from './ClassCommandCard'
 import PulseToolAction from './PulseToolActions'
 import SyllabusFollowups from './SyllabusFollowups'
 import { SwitchKey } from '../ai/SavedKeyMenu'
@@ -32,10 +34,6 @@ function CourseOptions({ catalog }) {
     {yours.length > 0 && <optgroup label="Your courses">{yours.map(c => <option key={c.code} value={c.code}>{c.code} — {c.title}</option>)}</optgroup>}
     <optgroup label={yours.length ? 'All curriculum courses' : 'Curriculum courses'}>{others.map(c => <option key={c.code} value={c.code}>{c.code} — {c.title}</option>)}</optgroup>
   </>
-}
-
-function Done({ children, actions }) {
-  return <div className="pulse-action-done" role="status"><Check size={14} aria-hidden="true" /><div>{children}{actions && <div className="ai-actions">{actions}</div>}</div></div>
 }
 
 function RegisterCard({ proposal, ctx }) {
@@ -328,6 +326,8 @@ export default function PulseAction({ proposal, ctx }) {
   if (proposal.type === 'register') return proposal.attachment.classList ? <RegistrarRegisterCard attachment={proposal.attachment} ctx={ctx} /> : <RegisterCard proposal={proposal} ctx={ctx} />
   if (proposal.type === 'file') return <FileCard proposal={proposal} ctx={ctx} />
   if (proposal.type === 'generate-week') return <GenerateCard proposal={proposal} ctx={ctx} />
+  if (proposal.type === 'class-command') return <ClassCommandCard proposal={proposal} ctx={ctx} />
+  if (proposal.type === 'class-choices') return <ClassChoices proposal={proposal} ctx={ctx} />
   if (proposal.type === 'search') return <SearchResults proposal={proposal} ctx={ctx} />
   if (proposal.type === 'study') return <StudyOptions proposal={proposal} ctx={ctx} />
   if (proposal.type === 'navigate') return <p className="pulse-action-note" role="status">Opened <strong>{proposal.label}</strong>.</p>
