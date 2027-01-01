@@ -1038,3 +1038,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. Saved drafts keep their notice "Partial assessment draft".
 - Verification: The new cases in `topic-generation`, `gemini` and `anthropic` failed first and then passed with `connections`, `provider-store`, `providers` and `ai`. `generate-drafts` shows the part and its message on desktop and phone.
 - Affected files: `edupulse-app/server/`, `edupulse-app/src/utils/topicGeneration.ts`, `edupulse-app/src/components/`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20270101-001 - Pulse knows every loaded course (T28.24)
+
+- Date: 2027-01-01
+- Status: Accepted; goes live with the stage 5 release
+- Scope: The course list Pulse uses in the instructor view
+- Decision: `loadedCourses` lists the instructor's courses from the loads of the chosen semester, each with its approved syllabus. In `courseCatalog` a loaded course replaces the curriculum entry with the same code, and others are added. The open class page names the current course. Until the records arrive, the curriculum list is used as before.
+- Reason: Courses outside the BSIT curriculum list, such as GE electives, were loaded and shown on Home, but the chat did not know them.
+- Egress: None.
+- Compatibility: No migration. Other roles keep the curriculum list.
+- Verification: The new test in `pulse-routing` failed first. Then `pulse-routing` and `operator` passed, and so did `pulse-tools`, `pulse-navigation`, `pulse` and `pulse-actions` in the browser on desktop and phone. The browser runs used the finished code of the stage, T28.24 to T28.29.
+- Affected files: `edupulse-app/src/agents/loadedCourses.ts`, `edupulse-app/src/agents/operator.js`, `edupulse-app/src/components/pulse/Pulse.jsx`, `edupulse-app/tests/`, `feature-documentation/`

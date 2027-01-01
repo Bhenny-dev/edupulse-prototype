@@ -26,7 +26,7 @@ export type ContentItem = { title?: string; content?: { title?: string }; week: 
 
 export const PAGES: Page[]
 export function pickSyllabus(syllabi: SyllabusRecord[], code: string): SyllabusRecord | null
-export function courseCatalog(input: { curriculum: CurriculumCourse[]; syllabi?: SyllabusRecord[]; registrations?: Registration[]; enrolled?: Set<string> | null; role?: string; userId?: string | number }): CatalogCourse[]
+export function courseCatalog(input: { curriculum: CurriculumCourse[]; syllabi?: SyllabusRecord[]; registrations?: Registration[]; enrolled?: Set<string> | null; role?: string; userId?: string | number; loaded?: { code: string; title: string; year?: string; syllabus: SyllabusRecord | null }[] }): CatalogCourse[]
 export function findCourseMentions(text: string, catalog: { code: string; title: string }[]): CatalogCourse[]
 export function rankCourses(text: string, catalog: CatalogCourse[], options?: { fileName?: string; limit?: number; floor?: number }): CourseMatch[]
 export function syllabusReference(course: CatalogCourse): { title: string; text: string } | null

@@ -6,6 +6,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { X, Send, Paperclip, Square, Route, Sparkles, MoreHorizontal, History, SquarePen, Plus, Pencil, Copy, Archive, Trash2, Check } from 'lucide-react'
 import PulseAvatar from './PulseAvatar'
 import { pulse as pulseBus } from './pulseBus'
+import { useAcademicRecords } from '../../context/AcademicContext'
 import { useAuth } from '../../context/AuthContext'
 import { aiRequest, askPulse, readReferenceFile, CHAT_UPLOAD_ACCEPT } from '../../lib/aiClient'
 import { requestOperator } from '../../lib/operatorClient'
@@ -18,9 +19,12 @@ import { informationalQuestion } from '../../lib/rag/lookup'
 import { getAgentForZone, intentsForRole } from '../../agents'
 import { approvalResumeStep, prepareIntent, previewAgents, stepReadiness, stepTarget } from '../../agents/guidance'
 import { accountRequest, courseCatalog, findCourseMentions, pageFor, pagesForTopic, PAGES, planOperator, searchRecords, syllabusReference } from '../../agents/operator'
+import { loadedCourses, openCourse } from '../../agents/loadedCourses'
 import { RECALL, REMEMBER, requestGoal } from '../../agents/requestGoal'
 import { lastOffer, refersToEarlierFile, shortAnswer } from './followUp'
 import { clearParkedConversation, parkConversation, resumeConversation } from './pulseContinuity'
+import { sameCourseCode } from '../../utils/instructorCourses'
+import { CURRENT_LOAD_TERM, validLoadTerm } from '../../utils/loadTerms'
 import { loadSummary } from '../../utils/teachingLoad'
 import PulseSessions from './PulseSessions'
 import PulseModelPicker from './PulseModelPicker'
@@ -73,7 +77,7 @@ const keyProblemOf = error => AI_PROVIDER_RECOVERY_ERRORS.has(error.code) ? erro
 
 export default function Pulse() {
   const { user, switchRole, openAccount } = useAuth()
-  const { syllabi, registrations, commit } = useWorkspace()
+  const { syllabi, registrations, commit, viewState } = useWorkspace(), { data: academicData } = useAcademicRecords()
   const { store: content } = useContentStore()
   const ai = useAI()
   const refreshAI = ai.refresh
@@ -259,12 +263,15 @@ export default function Pulse() {
     const record = STUDENT_RECORDS.find(s => s.name === user?.name)
     return record ? new Set(record.courses.map(c => c.code)) : null
   }, [user?.role, user?.name, user?.authenticated])
-  const catalog = useMemo(() => courseCatalog({ curriculum: CURRICULUM_COURSES, syllabi, registrations, enrolled, role: user?.role, userId: user?.id }), [syllabi, registrations, enrolled, user?.role, user?.id])
+  // An instructor's loaded courses in the chosen term, also those outside the curriculum. The pages own the choice; Pulse only reads it.
+  const address = new URLSearchParams(location.search), openId = address.get('course')
+  const term = validLoadTerm(address.get('term') || '') ? address.get('term') : viewState.get('academic-term') || CURRENT_LOAD_TERM
+  const loaded = useMemo(() => user?.role === 'instructor' ? loadedCourses(academicData, user.id, term, syllabi) : [], [academicData, user?.role, user?.id, term, syllabi])
+  const catalog = useMemo(() => courseCatalog({ curriculum: CURRICULUM_COURSES, syllabi, registrations, enrolled, role: user?.role, userId: user?.id, loaded }), [syllabi, registrations, enrolled, user?.role, user?.id, loaded])
   const currentCourse = useMemo(() => {
-    const id = new URLSearchParams(location.search).get('course')
-    const syllabus = id && syllabi.find(s => s.id === id)
-    return syllabus ? catalog.find(c => c.code === syllabus.courseCode) || null : null
-  }, [location.search, syllabi, catalog])
+    const code = syllabi.find(s => s.id === openId)?.courseCode || openCourse(loaded, openId)?.code
+    return code ? catalog.find(c => sameCourseCode(c.code, code)) || null : null
+  }, [openId, syllabi, loaded, catalog])
 
   async function attachFiles(files) {
     if (!files.length) return

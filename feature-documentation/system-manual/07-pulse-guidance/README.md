@@ -53,7 +53,7 @@ You can also say *Guide me through this page* or *Can you redirect me to where I
 
 When page content loads or the viewport changes, the dock stays inside the visible document viewport and moves to the nearest clear area if it would sit underneath a visible control. It uses the visible content width and height, including on phones where scrollbars make the outer window dimensions larger. Opening a fullscreen courseware reader clears a page-relative perch before the dock checks the reader's controls. Tapping the avatar always opens the assistant. The [instructor syllabus guide](../36-instructor-syllabi/README.md#my-syllabus-actions) covers the suspend and delete actions on desktop and phone.
 
-To have Pulse **do** something for you (register a class list, file a material under a course, search records, generate a week of courseware or open a page), see [System Manual 9](../09-pulse-actions/README.md).
+To have Pulse **do** something for you (register a class list, file a material under a course, search records, generate a week of courseware or open a page), see [System Manual 9](../09-pulse-actions/README.md). Instructors can name any course of their confirmed loads, by code or by title.
 
 *Changed in v0.4.0:* tour steps are rebuilt from the live page every time they are shown, so a field filled during the tour is no longer described as “Empty”; the required-field asterisk is no longer read as part of a field's name; and the panel always opens on the side away from Pulse so the two never overlap.
 

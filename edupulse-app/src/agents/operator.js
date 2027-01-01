@@ -67,13 +67,21 @@ export function pickSyllabus(syllabi, code) {
 /**
  * Courses Pulse can act on, from the curriculum plus the syllabi and registrations in the
  * workspace. `yours` marks the courses a person teaches (syllabus or class list) or is enrolled in.
+ * `loaded` holds the courses of the instructor's load: each takes the place of the curriculum entry with its code, or is added.
  */
-export function courseCatalog({ curriculum, syllabi = [], registrations = [], enrolled = null, role, userId }) {
-  return curriculum.map(course => {
+export function courseCatalog({ curriculum, syllabi = [], registrations = [], enrolled = null, role, userId, loaded = [] }) {
+  const known = curriculum.map(course => {
     const syllabus = pickSyllabus(syllabi, course.code)
     const yours = role === 'student' ? Boolean(enrolled?.has(course.code)) : Boolean((syllabus && !syllabus.sample) || registrations.some(r => r.courseCode === course.code && r.uploadedBy === userId))
     return { code: course.code, title: course.title, description: course.description || '', outcomes: course.programOutcomes || [], yearLevel: course.yearLevel, syllabus, yours }
   })
+  const own = new Map()
+  for (const course of loaded) if (!own.get(compact(course.code))?.syllabus) own.set(compact(course.code), course)
+  const listed = new Set(known.map(course => compact(course.code)))
+  return [
+    ...known.map(course => { const load = own.get(compact(course.code)); return load ? { ...course, title: load.title && load.title !== load.code ? load.title : course.title, syllabus: load.syllabus, yours: true } : course }),
+    ...[...own].filter(([code]) => !listed.has(code)).map(([, load]) => ({ code: load.code, title: load.title, description: '', outcomes: [], yearLevel: load.year, syllabus: load.syllabus, yours: true })),
+  ]
 }
 
 /** Courses named in a text by code ("IT 102", "it-102") or by full title ("Computer Programming 1"). */

@@ -1,5 +1,6 @@
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import { makePdf } from '../fixtures'
+import { instructorCourseUI } from '../instructor-course-fixture'
 
 async function open(page: Page, path = '/#/dashboard') {
   await page.goto('/')
@@ -124,4 +125,24 @@ test('generated fields are placed directly; a failed explicit builder save never
  await page.unroute('**/api/ai?action=workspace');await page.getByRole('button',{name:'Save as Drafted',exact:true}).click();await expect(page).toHaveURL(/tab=builder&edit=/)
  const saved=(await(await request.get('/api/ai?action=workspace')).json()).data.syllabi.find((item:{programOutcomes?:string[]})=>item.programOutcomes?.[0]==='Explain variables using a worked example.')
  expect(saved.status).toBe('drafted')
+})
+
+test('a loaded course outside the curriculum reaches the generation card, and the open class needs no course code', async ({ page }) => {
+  const fixture = await instructorCourseUI(page), rename = (text: string) => text.replaceAll('IT 102', 'GE ELEC-IT').replaceAll('Computer Programming 1', 'Living in the IT Era')
+  fixture.setWorkspace(JSON.parse(rename(JSON.stringify(fixture.getWorkspace()))))
+  fixture.records.institutional = JSON.parse(rename(JSON.stringify(fixture.records.institutional))); fixture.records.courses = JSON.parse(rename(JSON.stringify(fixture.records.courses)))
+  await page.goto('/#/dashboard')
+  await expect(page.getByText('Living in the IT Era').first()).toBeVisible({ timeout: 20_000 })
+  await page.getByRole('button', { name: 'Open Pulse assistant' }).click()
+  const pulse = page.getByRole('dialog', { name: 'Pulse', exact: true }), card = pulse.getByRole('region', { name: 'Generate courseware' })
+  await say(page, 'Generate week 2 for GE ELEC-IT')
+  await expect(card.getByText('Generate courseware drafts for GE ELEC-IT')).toBeVisible()
+  await expect(card.getByRole('combobox', { name: 'Week to generate' })).toHaveValue('2')
+  await expect(card).toContainText('Functions and parameters')
+  await page.goto(`/#/dashboard?course=${encodeURIComponent('GE%20ELEC-IT~2026-2027~1st%20Semester')}&tab=drafting`)
+  await expect(page.getByRole('dialog', { name: /^Class GE ELEC-IT/ })).toBeVisible()
+  await say(page, 'Create teaching materials')
+  await expect(card).toHaveCount(2)
+  await expect(card.last().getByText('Generate courseware drafts for GE ELEC-IT')).toBeVisible()
+  expect(fixture.forbidden).toEqual([])
 })

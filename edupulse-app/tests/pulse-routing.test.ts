@@ -2,12 +2,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { explicitWebRequest, webTopic } from '../src/lib/systemChatPolicy.js'
 import { requestGoal } from '../src/agents/requestGoal.js'
-import { pagesForTopic } from '../src/agents/operator.js'
+import { courseCatalog, findCourseMentions, pagesForTopic, planOperator } from '../src/agents/operator.js'
+import { loadedCourses, openCourse } from '../src/agents/loadedCourses.js'
+import { CURRICULUM_COURSES } from '../src/data/curriculum.js'
 import { sessionAge } from '../src/components/pulse/sessionAge.js'
 import { conversationCommand } from '../server/domains/conversations.js'
 import { chatInput } from '../server/contracts.js'
 import { systemLookup } from '../server/systemLookup.js'
 import { coursewareReviewPath, resolveInstructorCoursewarePath } from '../src/components/pulse/coursewareNavigation.js'
+
+const EMPTY = { courses: [], publications: [], enrollments: [], attempts: [], accesses: [], institutional: [] }
 
 test('courseware generation and legacy Pulse links return authenticated instructors to Drafting', () => {
   const instructor = { role: 'instructor', authenticated: true }
@@ -83,4 +87,31 @@ test('an Internet search the person asked for goes straight to the web, with no 
   globalThis.fetch = async () => Response.json({ results: [] })
   const empty = await systemLookup(chatInput.parse({ message: 'search the web for zxqv plorb' }), guest, guest, AbortSignal.timeout(5000), { force: true, allowWeb: true })
   assert.match(empty?.answer || '', /No Internet results were found for “zxqv plorb”/); assert.equal(empty?.warning, null, 'the reason is said once, not repeated as a warning')
+})
+
+const TEACHER = 'teacher-1'
+const loadRow = (code: string, title: string, semester: string) => ({ kind: 'loads', record_key: `${code}|${semester}`, data: { LoadType: 'course', InstructorID: TEACHER, CourseCode: code, CourseTitle: title, Semester: semester, AcademicYear: '2026-2027' } })
+const classSyllabus = (id: string, courseCode: string, periodOffered: string, status = 'active') => ({ id, courseCode, courseTitle: id, status, sample: false, approvedFile: { approvalAttested: true }, courseInfo: { academicYear: '2026-2027', periodOffered }, courseOutline: [{ week: 2, contents: ['Topic'] }] })
+
+test('the chat knows the courses of the load, also outside the curriculum, and the term decides between two loads of one code', () => {
+  const syllabi = [classSyllabus('elective', 'GE ELEC-IT', '2nd Semester'), classSyllabus('first', 'IT 204', '1st Semester'), classSyllabus('second', 'IT 204', '2nd Semester')]
+  const data = { ...EMPTY, institutional: [loadRow('GE ELEC-IT', 'Living in the IT Era', '2nd Semester'), loadRow('IT 204', 'Quantitative Methods', '1st Semester'), loadRow('IT 204', 'Quantitative Methods', '2nd Semester')] } as never
+  const catalogOf = (term: string) => courseCatalog({ curriculum: CURRICULUM_COURSES, syllabi: syllabi as never, role: 'instructor', userId: TEACHER, loaded: loadedCourses(data, TEACHER, term, syllabi) as never })
+  const second = catalogOf('2026-2027|2nd Semester'), found = (text: string, catalog = second) => findCourseMentions(text, catalog).map(course => [course.code, course.syllabus?.id, course.yours])
+  assert.deepEqual(found('Generate week 2 for GE ELEC-IT'), [['GE ELEC-IT', 'elective', true]])
+  assert.deepEqual(found('make a quiz for Living in the IT Era'), [['GE ELEC-IT', 'elective', true]])
+  assert.deepEqual([found('IT 204'), found('IT 204', catalogOf('2026-2027|1st Semester'))], [[['IT 204', 'second', true]], [['IT 204', 'first', true]]])
+  assert.deepEqual(planOperator({ message: 'Generate week 2 for GE ELEC-IT', role: 'instructor', catalog: second }).proposals, [{ type: 'generate-week', courseCode: 'GE ELEC-IT', week: 2, request: 'Generate week 2 for GE ELEC-IT' }])
+  // A loaded course takes the place of the curriculum's entry; the rest of the curriculum stays.
+  assert.equal(second.filter(course => course.code === 'IT 204').length, 1)
+  assert.equal(second.length, CURRICULUM_COURSES.length + 1)
+  // Before the records arrive the curriculum is used, and a syllabus of the other term is never offered for a loaded class.
+  assert.deepEqual(loadedCourses(EMPTY as never, TEACHER, '2026-2027|2nd Semester', syllabi), [])
+  assert.equal(loadedCourses(data, TEACHER, '2026-2027|2nd Semester', [syllabi[1]!])[1]!.syllabus, null)
+})
+
+test('the class in the address is found by its own id, its short id and its syllabus', () => {
+  const syllabi = [classSyllabus('second', 'IT 204', '2nd Semester')], courses = loadedCourses({ ...EMPTY, institutional: [loadRow('IT 204', 'Quantitative Methods', '2nd Semester')] } as never, TEACHER, '2026-2027|2nd Semester', syllabi)
+  for (const id of ['IT%20204~2026-2027~2nd%20Semester', 'second']) assert.equal(openCourse(courses, id)?.code, 'IT 204', id)
+  for (const id of ['IT%20205~2026-2027~2nd%20Semester', '%', '', null]) assert.equal(openCourse(courses, id), null, String(id))
 })
