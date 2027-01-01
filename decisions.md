@@ -958,7 +958,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261230-007 - One module for the actions on a class item (T28.18)
 
 - Date: 2026-12-30
-- Status: Accepted; goes live with the stage 4 release
+- Status: Accepted; live since the stage 4 release (`6a4efa34`)
 - Scope: Checking, delivering, hiding, revising, removing, saving and scheduling an item, and adding a teaching week
 - Decision: `src/utils/classItems.ts` holds these updates as pure functions. Each takes the workspace and the item as the person saw it, checks the week lock, the status and a stale copy, and returns the next workspace or throws the message shown today. `CourseTopicWeeks.jsx` and `DeliverySettings.jsx` call them inside `workspace.commit`. `setDelivery` changes only the values it receives; dates alone keep the status, and a changed time limit or number of attempts returns an assessment to draft.
 - Reason: The rules sat inside two components, so the chat could not follow the same ones without copying them.
@@ -970,7 +970,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261230-008 - Earlier versions beside each class item (T28.19)
 
 - Date: 2026-12-30
-- Status: Accepted; goes live with the stage 4 release
+- Status: Accepted; live since the stage 4 release (`6a4efa34`)
 - Scope: Teaching materials and assessments in an instructor's workspace
 - Decision: `workspace.content[id].versions` holds up to three earlier texts with date, reason, title and content, newest first, and at most 600,000 bytes in the whole workspace. The oldest go first, but never the newest one of the item just changed. A version leaves out the writer's notes and keeps the source passages. Only a change by AI and a restore create one. Restoring makes the old text a draft, keeps the replaced text as a version, and leaves the place, dates, limits and files of the item alone. A delivered item asks first; a finished week and a view-only semester offer **View** only.
 - Reason: A change by AI must be reversible without a copy made by hand.
@@ -982,7 +982,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261230-009 - AI edits for long assessments and for pack questions (T28.20)
 
 - Date: 2026-12-30
-- Status: Accepted; goes live with the stage 4 release
+- Status: Accepted; live since the stage 4 release (`6a4efa34`)
 - Scope: Pulse edits of an open assessment or lesson, and the operator request they send
 - Decision: The edit contract accepts up to 200 questions (`ASSESSMENT_QUESTIONS.max`) and 100 sections (`MATERIAL_SECTIONS`), and an operator request may hold 300,000 characters. The prompt shows the 40 items around the first target instead of always the first 40. The format of a question may be any of the seven named in `src/data/assessmentFormats.ts`, including the two choice formats.
 - Reason: Delivery accepts 200 questions, but AI edits stopped at 50. Pack questions name their choice format, and the contract knew only the written formats, so each edit of such an assessment was refused.
@@ -994,7 +994,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261230-010 - A changed question keeps a real source (T28.21)
 
 - Date: 2026-12-30
-- Status: Accepted; goes live with the stage 4 release
+- Status: Accepted; live since the stage 4 release (`6a4efa34`)
 - Scope: The `operator` route when it changes or adds items of a teaching material or an assessment
 - Decision: A request may name the items in `change` (command, list, positions) and carry `grounding`: the teaching text for questions, or the syllabus references for sections. At most 12 questions or 6 sections are rewritten, or 3 sections added, per request. The model quotes its source for each item. A changed question without an exact, supporting quotation is asked for once more; then the request ends with `SOURCE_MISMATCH` (422) and nothing changes. A section without one is kept, with the note "Section 2 has no source passage. Check it yourself." The quotation is removed from the item and returned as a passage.
 - Reason: An AI edit used to leave a question whose recorded source no longer matched it.
@@ -1006,7 +1006,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261230-011 - Change with AI compares before it saves (T28.22)
 
 - Date: 2026-12-30
-- Status: Accepted; goes live with the stage 4 release
+- Status: Accepted; live since the stage 4 release (`6a4efa34`)
 - Scope: Written teaching materials and question assessments in Stream, Drafting and their readers
 - Decision: One dialog changes chosen questions or sections: correct, harder, easier, simpler words, explanation only, remove, or the instructor's own words. It shows before and after with the source of each, and only its button saves. Saving keeps the earlier text as a version, replaces only the chosen items, and leaves the item a draft that must be checked again. A delivered item names the consequence first and becomes a draft revision in the same save. A copy that changed meanwhile is refused. An open editor with unsaved edits comes first; without them it takes over the new text. Removing needs no AI request and never leaves fewer than 3 questions or 1 section.
 - Reason: After generating, an instructor could only rewrite by hand on the class page. Correcting an AI draft is part of the core flow.
@@ -1018,7 +1018,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261230-012 - Add to an item, or write all of it again (T28.23)
 
 - Date: 2026-12-30
-- Status: Accepted; goes live with the stage 4 release
+- Status: Accepted; live since the stage 4 release (`6a4efa34`)
 - Scope: The "Add" and "Write it all again" choices of Change with AI
 - Decision: Added questions come from the assessment writer, which avoids the saved ones, continues their ids and stops at 200. For one or two questions it asks for three and keeps the number wanted. Added sections go at the end or after a chosen section. A whole rewrite uses the same writers as Generate drafts for the item's topic, with an optional instruction. An assessment keeps its number of questions unless the instructor changes it. The item keeps its id, title, place, topic links, files, coverage, dates and limits. The preview shows the whole new text and the saved one, and "Replace with this version" saves with the rules of DEC-20261230-011.
 - Reason: Instructors also ask for more questions or a new version, and creating a second item would lose dates, coverage and order.
@@ -1030,7 +1030,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20261230-019 - A short outage does not end a draft, and a part says so (T28.32)
 
 - Date: 2026-12-30
-- Status: Accepted; goes live with the stage 4 release
+- Status: Accepted; live since the stage 4 release (`6a4efa34`)
 - Scope: Drafting from Generate drafts, the topic form and Pulse; server errors of every provider
 - Decision: A server error (5xx) or a lost connection between EduPulse and a provider now carries `retryAfterSeconds`: the time the provider names, else 15 seconds. The existing wait in `patiently` then applies. It waits twice, and twice as long the second time, because an overload that is still there needs more time. `generateTopicAssessment` reports a short result, and `draftTopics` marks that topic `short` with the number of questions and the way to add the rest. When the provider was the cause, the topics after it are not started, as before.
 - Reason: On the live site one server error of Google ended an assessment at 10 of 50 questions, and the dialog called it saved like any other.
