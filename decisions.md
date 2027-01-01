@@ -1042,7 +1042,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20270101-001 - Pulse knows every loaded course (T28.24)
 
 - Date: 2027-01-01
-- Status: Accepted; goes live with the stage 5 release
+- Status: Accepted; live since the stage 5 release (`b4c3754a`)
 - Scope: The course list Pulse uses in the instructor view
 - Decision: `loadedCourses` lists the instructor's courses from the loads of the chosen semester, each with its approved syllabus. In `courseCatalog` a loaded course replaces the curriculum entry with the same code, and others are added. The open class page names the current course. Until the records arrive, the curriculum list is used as before.
 - Reason: Courses outside the BSIT curriculum list, such as GE electives, were loaded and shown on Home, but the chat did not know them.
@@ -1054,7 +1054,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20270101-002 - Class commands are read by rules (T28.25)
 
 - Date: 2027-01-01
-- Status: Accepted; goes live with the stage 5 release
+- Status: Accepted; live since the stage 5 release (`b4c3754a`)
 - Scope: Sentences an instructor types about a class, a teaching material or an assessment
 - Decision: `readClassCommand` reads the class, the item, positions, dates and numbers with fixed rules and returns nothing, one question with choices, a reason, or one command. It never guesses: several classes or items lead to a question, a past date and an hour without AM or PM are asked for, and a number outside the limits names the limits. Two commands in one sentence prepare the first and say so. `src/utils/writtenItems.ts` holds the limits that the reader and the change dialog share.
 - Reason: A command that changes records must mean the same thing every time, and must work without an AI key.
@@ -1066,7 +1066,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20270101-003 - Class commands from the chat, confirmed on a card (T28.26)
 
 - Date: 2027-01-01
-- Status: Accepted; goes live with the stage 5 release
+- Status: Accepted; live since the stage 5 release (`b4c3754a`)
 - Scope: Pulse in the instructor view, including the verified Admin in an instructor's view
 - Decision: Pulse reads class commands after its memory step and a selected field, and before every other route. A command becomes a card with the item, its class and week, and the exact effect. Only the card's button saves, through `classItems` and the announcement save of the class page, and the item is checked again at that moment. A step that must come first, "Mark checked" or "Prepare draft revision", has its own button; the same card then goes on. Unsaved edits of the open item come first. Without a known class the card asks "Which class?". In other signed-in views Pulse answers "Only the assigned instructor can change class content."
 - Reason: Instructors asked to manage a class by typing, with the same rules as the buttons.
@@ -1078,7 +1078,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20270101-004 - Content changes from the chat use the same comparison (T28.27)
 
 - Date: 2027-01-01
-- Status: Accepted; goes live with the stage 5 release
+- Status: Accepted; live since the stage 5 release (`b4c3754a`)
 - Scope: Sentences that change, add, remove or rewrite questions and sections of a saved item
 - Decision: A card calls `prepareChange` and `applyChange` and shows `ChangePreview`, so the limits, sources, versions and status rules are those of Change with AI. The instructor's sentence is the request, and the positions go with it as numbers. Changes, removals and up to 10 new questions are prepared at once; a rewrite and larger additions first name the number of AI requests and wait for "Start". The state of a card is kept outside the panel, so closing Pulse does not lose or repeat a request.
 - Reason: Correcting one question should not need three dialogs, and must not skip the comparison.
@@ -1090,7 +1090,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20270101-005 - "Where is this from?" reads the saved record (T28.28)
 
 - Date: 2027-01-01
-- Status: Accepted; goes live with the stage 5 release
+- Status: Accepted; live since the stage 5 release (`b4c3754a`)
 - Scope: Questions about the source of a question, a section or a whole item, in the instructor view
 - Decision: A card reads the passage kept with the item, names its title, place and lesson section, and opens the same dialog as "Source passage". When none is recorded, or the lesson changed since, it says so in the words of that dialog. It makes no AI request and changes nothing, so it also works in a view-only semester and beside open edits. Other roles get no answer from it.
 - Reason: The recorded passage is the evidence. An AI answer could only guess at it.
@@ -1102,7 +1102,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20270101-006 - The fourteen sentences are the contract of the class chat (T28.29)
 
 - Date: 2027-01-01
-- Status: Accepted; goes live with the stage 5 release
+- Status: Accepted; live since the stage 5 release (`b4c3754a`)
 - Scope: Pulse in all five roles
 - Decision: Manual 09 lists the sentences, and one browser test says them in that order on one class. The same sentences are sent as Dean, Program Coordinator and student, where nothing changes and no passage or key appears, and as the verified Admin in an instructor's view, where they work.
 - Reason: Single tests of each command did not show that a whole week can be prepared, delivered and corrected by typing.
