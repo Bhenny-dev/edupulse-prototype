@@ -128,6 +128,23 @@ test('an announcement and a new teaching week are completed in their cards', asy
   await expect(page.getByRole('article').filter({ hasText: 'Join at 8 AM.' })).toBeVisible()
 })
 
+test('cards stay readable in dark mode, and a long choice wraps inside its card', async ({ page }) => {
+  const fixture = await classUI(page), workspace = fixture.getWorkspace() as any, { quiz } = workspace.content
+  const title = 'Designing a useful solution for a small store: reading and worked example with questions'
+  workspace.content.second = { ...quiz, content: { ...quiz.content, title, courseItemId: 'second' } }
+  fixture.setWorkspace(workspace)
+  await page.addInitScript(() => localStorage.setItem('edupulse-dark-mode', 'true'))
+  await page.goto('/#/dashboard')
+  const pulse = await openPulse(page)
+  await say(page, 'Mark the IT 102 week 1 quiz checked')
+  const ask = pulse.getByRole('region', { name: 'Class command' }), choice = ask.getByRole('button', { name: new RegExp(title) })
+  const [card, button] = [(await ask.boundingBox())!, (await choice.boundingBox())!]
+  expect(button.x + button.width).toBeLessThanOrEqual(card.x + card.width)
+  await ask.getByRole('button', { name: /^Variable check/ }).click()
+  const light = await pulse.getByRole('form', { name: 'Mark checked' }).locator('header').evaluate(element => getComputedStyle(element).color.match(/\d+/g)!.map(Number).slice(0, 3))
+  expect(Math.min(...light)).toBeGreaterThan(140)
+})
+
 test('Cancel saves nothing, a missing class is asked for, and a failed save says so', async ({ page }) => {
   const fixture = await classUI(page)
   await page.goto('/#/dashboard')

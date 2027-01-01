@@ -82,8 +82,18 @@ export function weekDeliveries(week: number, blocks: string[], slots: Record<str
 /** "Mon, Aug 10, 7:30 AM" for a moment, in Philippine time. */
 export const manilaTime = (iso: string) => new Intl.DateTimeFormat('en-PH', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' }).format(new Date(iso))
 
-/** "BSIT-1A open since Mon, Aug 10, 7:30 AM · BSIT-1B opens Tue, Aug 11, 2:00 PM" */
-export const deliveryLine = (rows: BlockDelivery[]) => rows.map(row => `${row.block} ${row.state === 'open' ? 'open since' : row.state === 'scheduled' ? 'opens' : 'closed'} ${manilaTime(row.state === 'closed' && row.closesAt ? row.closesAt : row.opensAt)}`).join(' · ')
+/** "BSIT-1A open since Mon, Aug 10, 7:30 AM · BSIT-1B opens Tue, Aug 11, 2:00 PM". Four or more blocks with the same moment are named together. */
+export function deliveryLine(rows: BlockDelivery[]) {
+  const when = (row: BlockDelivery) => `${row.state === 'open' ? 'open since' : row.state === 'scheduled' ? 'opens' : 'closed'} ${manilaTime(row.state === 'closed' && row.closesAt ? row.closesAt : row.opensAt)}`
+  const said = new Set<string>()
+  return rows.flatMap(row => {
+    const moment = when(row), together = rows.filter(other => when(other) === moment).map(other => other.block)
+    if (together.length < 4) return [`${row.block} ${moment}`]
+    if (said.has(moment)) return []
+    said.add(moment)
+    return [`${together.length === rows.length ? `All ${rows.length} blocks` : `${together.slice(0, 3).join(', ')} and ${together.length - 3} more`} ${moment.replace(/^opens /, 'open ')}`]
+  }).join(' · ')
+}
 
 type CalendarRecord = { kind: string; record_key: string; data: Record<string, unknown> }
 /** The term calendar the Dean recorded for a semester, if any. Load records may print the semester as "1". */

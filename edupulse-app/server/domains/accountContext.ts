@@ -21,7 +21,11 @@ export const STUDENT_COURSE_CONTEXT_ID = 'authorized-student-course-labels'
 const assignedCourseQuestion = (text: string) =>
   /^(?:please\s+)?(?:(?:(?:show|list|count)(?: me)?\s+)?my\s+(?:assigned\s+|enrolled\s+)?(?:courses|classes)|(?:which|what|how many)\s+(?:courses|classes)\s+am\s+i\s+(?:enrolled in|taking))\s*[?.!]*$/i.test(text.trim())
 
-export const accountQuestion = (text: string) => assignedCourseQuestion(text) || /\b(?:my|our|this|selected|enrolled|registered)\b.{0,45}\b(?:courses?|syllab\w*|students?|instructors?|teachers?|faculty|users?|department|program|year level|topics?|class|block|materials?|progress|statistics|stats|performance|assessments?|scores?|drafts?|account|profile)|\b(?:who am i|who teaches|what can (?:i|you|the system)|which (?:courses?|students?)|published items|released materials)\b|\b(?:sino|ilan|aking|ko|nakaenrol)\b.{0,40}\b(?:estudyante|mag-aaral|guro|kurso|klase|marka|syllabus|instructors?|teachers?|students?|courses?)\b|\b(?:courses?|classes|students?|instructors?|teachers?|scores?|grades?|kurso|klase|estudyante|guro|marka)\s+(?:ko|namin|natin|aking|ating)\b/i.test(text)
+/** "How many students are there" or "statistics of the classes": a short question about numbers of people or classes, not about a rule or a calculation. */
+const countQuestion = (text: string) => text.length <= 140 && !/[\d%]|\b(?:maximum|minimum|max|limit|allowed|hold|fit|sample|compute|calculate|per block)\b/i.test(text)
+  && /\b(?:how many|number of|total|statistics|stats)\b.{0,50}\b(?:students?|learners?|instructors?|teachers?|faculty|courses?|classes|blocks?)\b/i.test(text)
+
+export const accountQuestion = (text: string) => assignedCourseQuestion(text) || countQuestion(text) || /\b(?:my|our|this|selected|enrolled|registered)\b.{0,45}\b(?:courses?|syllab\w*|students?|instructors?|teachers?|faculty|users?|department|program|year level|topics?|class|block|materials?|progress|statistics|stats|performance|assessments?|scores?|drafts?|account|profile)|\b(?:who am i|who teaches|what can (?:i|you|the system)|which (?:courses?|students?)|published items|released materials)\b|\b(?:sino|ilan|aking|ko|nakaenrol)\b.{0,40}\b(?:estudyante|mag-aaral|guro|kurso|klase|marka|syllabus|instructors?|teachers?|students?|courses?)\b|\b(?:courses?|classes|students?|instructors?|teachers?|scores?|grades?|kurso|klase|estudyante|guro|marka)\s+(?:ko|namin|natin|aking|ating)\b/i.test(text)
 
 
 /** Candidate reads retain the directory's existing RLS, including selected-account support. */

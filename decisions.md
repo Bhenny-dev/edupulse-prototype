@@ -1122,3 +1122,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. The revision check, the merge of class-list changes and the recovery of a lost answer stay as they were.
 - Verification: The new test in `workspace-recovery` failed first, because the whole workspace was sent. Then it passed, and with it 123 browser tests each on desktop and phone around every page that saves by button (18 files, built app). `workspace-patch`, `workspace-save-changes` and `workspace-conditional` passed.
 - Affected files: `edupulse-app/src/context/WorkspaceContext.jsx`, `edupulse-app/tests/browser/workspace-recovery.spec.ts`, `feature-documentation/`
+
+### DEC-20270101-008 - Pulse's cards and counts with a real class (T28.34)
+
+- Date: 2027-01-01
+- Status: Accepted; goes live with the T28.33 and T28.34 release
+- Scope: Cards in Pulse, the line that says when a week opens, and questions about numbers
+- Decision: Card titles get a light color in dark mode, and buttons in a card wrap their text. `deliveryLine` names four or more blocks with the same moment together; fewer stay one by one. `accountQuestion` also accepts a short question about numbers of students, instructors, courses, classes or blocks. Questions with a digit or about a limit, a sample or a calculation stay ordinary questions.
+- Reason: Synthetic classes have one or two blocks and short titles, so these flaws showed only on the live site.
+- Egress: None. Such a question is now answered from authorized records instead of a general search.
+- Compatibility: No migration. Classes with up to three blocks read as before.
+- Verification: The new tests in `block-calendar`, `account-summary` and `pulse-class-commands` failed first and then passed, in the browser on desktop and phone. `pulse-context`, `pulse-routing`, `system-lookup` and `conversation-subject` passed.
+- Affected files: `edupulse-app/src/utils/blockCalendar.ts`, `edupulse-app/src/components/pulse/connected-pulse.css`, `edupulse-app/server/domains/accountContext.ts`, `edupulse-app/tests/`, `feature-documentation/`

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { semesterDatabase } from './semester-fixture'
-import { accountFacts, summarizeAccount } from '../server/domains/accountContext'
+import { accountFacts, accountQuestion, summarizeAccount } from '../server/domains/accountContext'
 
 test('staff account facts from the database match the same facts from every record', async () => {
   const { db, ids, roles, as, email } = await semesterDatabase()
@@ -51,4 +51,11 @@ test('staff account facts from the database match the same facts from every reco
     await as(4)
     await assert.rejects(read(`public.edupulse_support_action('${ids[3]}','account.summary','{}')`), { code: '42501' })
   } finally { await db.close() }
+})
+
+test('a question about numbers of people or classes is a question about the account', () => {
+  for (const question of ['can you provide me statistics of how many are the students and instructors?', 'How many students are there?', 'number of instructors', 'Show me the statistics of the classes', 'total number of courses'])
+    assert.equal(accountQuestion(question), true, question)
+  for (const question of ['How many students can a block hold?', 'What is the maximum number of students per block?', 'How many bits are in a byte?', 'In a class of 40 students, how many students passed if 75% passed?', 'How do I take the number of courses a library offers as a sample?'])
+    assert.equal(accountQuestion(question), false, question)
 })

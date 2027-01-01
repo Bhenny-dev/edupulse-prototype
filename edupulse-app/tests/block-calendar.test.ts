@@ -57,3 +57,13 @@ test('canonical TTh and S day selections drive the actual delivery calendar',()=
  assert.deepEqual(weekMeetings([{days:'TTh',time:'7:30 - 10:00'}],calendar,1).map(m=>m.date),['2026-08-11','2026-08-13'])
  assert.deepEqual(weekMeetings([{days:'S',time:'7:30 - 10:00'}],calendar,1).map(m=>m.date),['2026-08-15'])
 })
+
+test('blocks that open together are named once when there are many', () => {
+  const row = (block: string, opensAt = '2027-02-15T00:00:00Z', state: 'open' | 'scheduled' | 'closed' = 'scheduled') => ({ block, opensAt, closesAt: state === 'closed' ? '2027-02-20T00:00:00Z' : null, state, source: 'class schedule' as const })
+  const many = ['A', ...Array.from({ length: 16 }, (_, index) => `CABM-${index + 1}`)]
+  assert.equal(deliveryLine(many.map(block => row(block))), 'All 17 blocks open Mon, Feb 15, 8:00 AM')
+  assert.equal(deliveryLine(many.map(block => row(block, undefined, 'open'))), 'All 17 blocks open since Mon, Feb 15, 8:00 AM')
+  assert.equal(deliveryLine(many.map(block => row(block, undefined, 'closed'))), 'All 17 blocks closed Sat, Feb 20, 8:00 AM')
+  assert.equal(deliveryLine([row('A', '2027-02-16T00:00:00Z'), ...many.slice(1).map(block => row(block))]), 'A opens Tue, Feb 16, 8:00 AM · CABM-1, CABM-2, CABM-3 and 13 more open Mon, Feb 15, 8:00 AM')
+  assert.equal(deliveryLine(['A', 'B', 'C'].map(block => row(block))), 'A opens Mon, Feb 15, 8:00 AM · B opens Mon, Feb 15, 8:00 AM · C opens Mon, Feb 15, 8:00 AM', 'a few blocks stay one by one')
+})

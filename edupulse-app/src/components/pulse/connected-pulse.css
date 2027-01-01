@@ -113,6 +113,9 @@ body:has(.overlay-backdrop):not(.pulse-panel-open) .connected-pulse-dock { right
 .pulse-action { border: 1px solid var(--sky-200, #bae6fd); background: var(--white); border-radius: 12px; padding: 12px; font-size: .82rem; }
 .pulse-action > header { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 8px; color: var(--sky-800, #075985); }
 .pulse-action > header svg { flex-shrink: 0; margin-top: 2px; }
+.dark-mode .pulse-action > header { color: var(--sky-700); }
+/* A choice can carry a whole title; it wraps instead of leaving the card. */
+.pulse-action .ai-actions .btn { max-width: 100%; white-space: normal; text-align: start; }
 .pulse-action p { margin: 6px 0; line-height: 1.5; }
 .pulse-action .form-label { display: flex; flex-direction: column; gap: 4px; font-size: .76rem; margin: 8px 0 0; }
 .pulse-action .form-input { font-size: .8rem; padding: 7px 9px; }

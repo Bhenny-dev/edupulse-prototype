@@ -145,6 +145,7 @@ Sentences 1, 7, 8, 11, 12 and 13 use your connected AI provider. The others need
 
 - Name the course, or open the class first. If more than one class fits, Pulse asks which one.
 - *This quiz* means the one that is open. Save or cancel its open edits first.
+- A delivery card says when the week opens. Four or more blocks with the same time are named together, such as *All 17 blocks open Mon, Feb 15, 8:00 AM*.
 - A step that must come first, such as **Mark checked** or **Prepare draft revision**, has its own button. The same card then continues.
 - Pulse asks when a date has passed or an hour has no AM or PM. A time limit can be 0 to 120 minutes, and attempts 1 to 3.
 - With two requests in one sentence, Pulse prepares the first and reminds you of the next.
