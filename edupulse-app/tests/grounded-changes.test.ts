@@ -110,3 +110,13 @@ test('the teaching text of twelve questions fits one request and keeps the quota
   assert.match(window.text.slice(last.start, last.end).split(sentence(355))[0]!, /\[\[Page 9\]\]/, 'the page of a passage stays known')
   assert.equal(teachingExcerpt([{ title: 'Short', parts: [{ label: 'One', text: TEACHING }] }], [{ text: 'When?', quote: QUOTE }]).text, `Short\n\nOne\n${TEACHING}`)
 })
+
+test('the AI is told what a harder and an easier question are, and only when it writes a question', async () => {
+  const ask = (message: string, editor: object, change: object, grounding: object, value: object) => run({ message, editor, change: { command: 'rewrite', targets: [1], ...change }, grounding }, [edits(value)], [evidence])
+  const { calls } = await ask('Make question 2 harder', quiz(), { list: 'questions' }, teaching, { ...changed, sourceQuote: QUOTE })
+  assert.match(calls[0]!.system, /A harder question asks the learner to apply, compare or explain/)
+  assert.match(calls[0]!.system, /An easier question asks for one stated fact/)
+  const explanation = await ask('Make the explanation clearer', quiz(), { list: 'questions', part: 'explanation' }, teaching, { explanation: 'The first choice names what the loop does.' })
+  const section = await ask('Use simpler words', lesson(), { list: 'sections' }, references, { body: 'A while loop checks its condition before each pass.' })
+  for (const other of [explanation, section]) assert.doesNotMatch(other.calls[0]!.system, /harder question/)
+})

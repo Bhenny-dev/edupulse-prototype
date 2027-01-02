@@ -1134,3 +1134,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. Classes with up to three blocks read as before.
 - Verification: The new tests in `block-calendar`, `account-summary` and `pulse-class-commands` failed first and then passed, in the browser on desktop and phone. `pulse-context`, `pulse-routing`, `system-lookup` and `conversation-subject` passed.
 - Affected files: `edupulse-app/src/utils/blockCalendar.ts`, `edupulse-app/src/components/pulse/connected-pulse.css`, `edupulse-app/server/domains/accountContext.ts`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20270102-001 - The AI is told what harder and easier mean (T28.35)
+
+- Date: 2027-01-02
+- Status: Accepted; goes live with the T28.33 to T28.35 release
+- Scope: Requests that rewrite questions, from **Change with AI** and from the chat
+- Decision: The instruction for a rewritten question defines a harder and an easier question. It is left out for sections, for added questions and when only the explanation changes.
+- Reason: On the live site, Gemini 3.5 Flash-Lite answered **Harder** with the same choices and a reworded question.
+- Egress: One more sentence in the instruction; no more course content.
+- Compatibility: No migration. The source, format and version rules stay.
+- Verification: The new test in `grounded-changes` failed first and then passed, with `item-edits`, `operator`, `request-frame`, `pulse-drafting`, `content-change` and `class-proposals`. Whether a real model writes harder questions is checked after the release.
+- Affected files: `edupulse-app/src/agents/itemEdits.ts`, `edupulse-app/tests/grounded-changes.test.ts`, `feature-documentation/`

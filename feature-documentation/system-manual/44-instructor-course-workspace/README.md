@@ -267,7 +267,7 @@ Delivered or hidden content keeps its published questions and teaching text prot
 
 Use **Change with AI** to correct or reword what the AI wrote, or what you wrote yourself. It stands in the actions menu of a material or assessment, beside it in **Drafting**, and in its reader.
 
-1. Choose the change: **Correct**, **Harder**, **Easier**, **Simpler words**, **Explanation only**, **Remove**, or **Tell the AI what to change** in your own words. Sections have no **Harder**, **Easier** or **Explanation only**.
+1. Choose the change: **Correct**, **Harder**, **Easier**, **Simpler words**, **Explanation only**, **Remove**, or **Tell the AI what to change** in your own words. Sections have no **Harder**, **Easier** or **Explanation only**. **Harder** asks for a question that applies, compares or explains the lesson, with new choices; **Easier** asks for one fact in plain words.
 2. Tick the questions or sections. One change takes up to 12 questions or 6 sections. The line at the bottom says about how many AI requests it needs; **Remove** needs none.
 3. Choose **Prepare preview**. **Stop** ends the request, and your choices stay.
 4. Compare **Before** and **After**. Press **Source passage** below each to see where it comes from. A changed question always has a passage from the teaching material it covers. A section without one is named, so you can check it yourself.
