@@ -1198,11 +1198,12 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20270102-007 - Nobody has two classes at the same time (T28.39)
 
 - Date: 2027-01-02
-- Status: Accepted by the owner; not built yet
+- Status: Built and verified locally; release and live correction follow
 - Scope: Class meeting times and class lists of every role: course loads, block sections, class lists, class codes and the data scripts
 - Decision: In one academic term, no student, no block and no instructor has two class meetings at the same time. One may start when another ends. Every way of writing a class, a meeting time or a class list keeps this rule, and the existing records must follow it too.
 - Reason: The owner reported the problem as returned. On the live records of 1st Semester 2026-2027, 323 of 1,032 students with a timetable have a clash, from 35 pairs of classes, and 6 instructors have 23 clashing pairs. `scripts/populate-academic-data.ts:51` gave classes hours from a counter on 25 November and filled them to 35 students without reading other times. Migration `20261129105500` refuses only new instructor clashes, kept the existing ones and never covered students or blocks. Its decision is in the feature baseline (`backend-system/decisions/002-feature-preservation-baseline.md`), because this file began on 25 December.
 - Egress: Corrected hours and class lists change the Schedule, the class cards and the delivery dates that follow a meeting day.
 - Compatibility: A printed time from a confirmed load and an uploaded class list are never changed without the owner.
-- Verification: Not built. Before this closes: a database test for students, blocks and instructors on every write path, and a live count of zero clashes.
-- Affected files: `edupulse-app/supabase/migrations/`, `edupulse-app/scripts/populate-academic-data.ts`, `edupulse-app/tests/instructor-timetable.test.ts`, `feature-documentation/`
+- Verification: `tests/student-timetable.test.ts` covers the block, class list, class code, meeting edit, roster move and section name paths, and fails without migration `20270102090000`. The live correction was rehearsed and rolled back: 1,133 clashes become 105, all in classes of the two instructors whose courses are left untouched. Before this closes: the live correction and the owner's decision about those classes.
+- Design: The rule stands on the class record because every path writes it. A clash saved earlier is kept until someone corrects it, so an unrelated save never fails. A letter block such as A repeats in every year level, so only full section names count as one group; the students cover the letter blocks.
+- Affected files: `edupulse-app/supabase/migrations/20270102090000_student_timetable_conflicts.sql`, `edupulse-app/tests/student-timetable.test.ts`, `feature-documentation/`

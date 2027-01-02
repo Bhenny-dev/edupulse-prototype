@@ -94,6 +94,8 @@ Validation: full npm run verify passed, including 479 native tests, type checkin
 
 In the course scan, find the block and choose **Edit meeting**. If the block has several meetings, select the one that needs correction. Enter the approved **Meeting days** and **Start and end time**, then choose **Save meeting**. If the instructor already teaches during that interval, the message names the conflicting class, day and time. Choose another interval. Reloading reopens the authorized block with its last saved times.
 
+The same rule protects students and blocks. A new meeting time, a class list, a class code or a move to another block is refused when a student already has another class at that time. The message names the student numbers, the class, the day and the time, for example: “Schedule conflict. Student S-3 already has IT 101 A on Thursday from 8:00 AM to 10:00 AM. Choose a different time or block.” A full section name such as BSIT-1-1 is also one group, so it cannot have two classes at once even before its class list is uploaded. One class may start when another ends.
+
 ![Overlapping Tuesday classes in a sample block](class-meeting-conflict.png)
 
 ![Sample conflict and meeting fields on a phone](phone-class-meeting-conflict.png)

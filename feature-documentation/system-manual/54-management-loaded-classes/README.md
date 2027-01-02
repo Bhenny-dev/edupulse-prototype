@@ -22,6 +22,8 @@ Share the active class code, or use **Copy invitation link**. The class card's t
 
 ![Join Class dialog with the Class code field and Find class button](11-student-join-code.png)
 
+If you already have another class at the same time, EduPulse does not add you. The message names that class, its day and its time. Ask your instructor for another block.
+
 In **Admin · Student**, **Join Class** names the selected student and offers the same code lookup and confirmation. Confirming saves that student’s membership and records the Admin action. Reloading restores an open dialog after account verification and clears the code field.
 
 ### Use an invitation link

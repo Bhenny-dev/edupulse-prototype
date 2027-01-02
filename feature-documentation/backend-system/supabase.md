@@ -191,6 +191,8 @@ Follow-up migration `20261107084843_atomic_provider_cookie_import.sql` adds invo
 
 Migration `20261230090000_multiple_provider_connections.sql` makes each row one saved key, so an account can keep up to 10 keys of one provider. One key stays in use per account.
 
+Migration `20270102090000_student_timetable_conflicts.sql` adds the trigger `protect_student_timetable` beside `protect_instructor_timetable` on the class records. No student and no full section name has two classes at the same time in one term. A clash saved before the rule stays until it is corrected and does not stop an unrelated save. The trigger `zz_edupulse_class_lists` copies an instructor's own roster change to the class records, so the rule and the Dean read the current students.
+
 | Part | After the migration |
 | --- | --- |
 | Row | Its own `id` is the primary key, and `connection_id` names the key. New columns: `label`, `account_name`, `method` (`key` or `sign-in`), `connected_at`, `last_success_at` and `last_error`. |
