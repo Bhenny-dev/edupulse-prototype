@@ -160,8 +160,7 @@
       ],
       "docs": [
         "feature-documentation/system-manual/31-retained-syllabus-sources",
-        "feature-documentation/backend-system",
-        "feature-documentation/versions/2026-11-09-retained-syllabus-sources"
+        "feature-documentation/backend-system"
       ]
     },
     {
@@ -207,8 +206,7 @@
     {
       "name": "Instructor monitoring",
       "source": [
-        "edupulse-app/src/pages/StudentMonitoring.jsx",
-        "edupulse-app/src/pages/ScoringSheet.jsx"
+        "edupulse-app/src/pages/StudentMonitoring.jsx"
       ],
       "docs": [
         "feature-documentation/system-walkthrough/04-instructor"

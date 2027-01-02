@@ -1,9 +1,9 @@
 import {readFile} from 'node:fs/promises'
-import {PGlite} from '@electric-sql/pglite'
+import {preparedDatabase} from './prepared-database'
 export async function semesterDatabase(){
- const db=new PGlite(),ids=Array.from({length:7},(_,i)=>`${i+1}`.repeat(8)+'-1111-4111-8111-111111111111')
+ const ids=Array.from({length:7},(_,i)=>`${i+1}`.repeat(8)+'-1111-4111-8111-111111111111')
  const roles=['instructor','instructor','dean','student','admin','student','associate_dean'],email=(i:number)=>i===4?'riverabenlor461@gmail.com':`handover${i}@example.invalid`
-
+ const db=await preparedDatabase('semester',new URL(import.meta.url),async db=>{
   await db.exec(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role;CREATE SCHEMA auth;
    CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,raw_app_meta_data jsonb DEFAULT '{}',raw_user_meta_data jsonb DEFAULT '{}',email_confirmed_at timestamptz DEFAULT now(),banned_until timestamptz,created_at timestamptz DEFAULT now(),last_sign_in_at timestamptz,updated_at timestamptz);
    CREATE TABLE auth.identities(user_id uuid,provider text);CREATE TABLE auth.audit_log_entries(id uuid,created_at timestamptz,payload jsonb);CREATE TABLE auth.sessions(user_id uuid);
@@ -25,6 +25,7 @@ export async function semesterDatabase(){
   await db.exec(await readFile('supabase/migrations/20261118000521_course_catalog_actions.sql','utf8'))
 
  for(const name of ['20261115220621_block_week_delivery_schedule','20261117104340_instructor_load_continuity','20261117113517_handover_file_inspection','20261118010055_semester_course_catalog','20261118011308_instructor_course_assignment_classes','20261118014224_completed_semester_history'])await db.exec(await readFile('supabase/migrations/'+name+'.sql','utf8'))
+ })
  const as=async(i:number)=>{await db.exec('RESET ROLE');await db.query("SELECT set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claims',$2,false)",[ids[i],JSON.stringify({sub:ids[i],email:email(i),app_metadata:{role:roles[i]}})]);await db.exec('SET ROLE authenticated')}
  const command=async(input:object)=>(await db.query<{result:Record<string,any>}>('SELECT public.edupulse_dean_command($1) result',[JSON.stringify(input)])).rows[0].result
  return {db,ids,email,roles,as,command}

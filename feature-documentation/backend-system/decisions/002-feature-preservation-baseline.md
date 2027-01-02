@@ -14,7 +14,7 @@ Question mappings must match approved outline topics. Unmapped and ungraded resp
 
 The Dean review inbox records the offline station and correction request; it cannot approve electronically. Restoring a historical syllabus creates a new draft and clears approval. Changed teaching weeks withdraw affected courseware for review. Current approved-file bytes are not duplicated into historical snapshots.
 
-See the [baseline release record](../../versions/2026-10-28-baseline-workflows/README.md) for validation and deployment limits. This decision supersedes earlier language treating shared loading or topic mastery as outside the restored scope.
+See the baseline release record for validation and deployment limits. This decision supersedes earlier language treating shared loading or topic mastery as outside the restored scope.
 
 
 ## Official student directory extension, 2 November 2026
@@ -454,7 +454,7 @@ The owner requires delivered assessments in both instructor class tabs to open t
 
 Student classes combine announcements and weekly resources in **Stream**. **Performance** shows latest current-version assessment results and teaching material access in the selected course. The assessment’s **Scores** tab uses the recorded attempt and the existing answer-feedback rule. Under verified Admin support, the page reads submitted responses from the selected student projection. Reload restores the class and assessment tabs without starting or submitting an attempt. Legacy links for announcements, materials and scores continue to resolve.
 
-The Week 1 backfill adds format-specific publications grounded in existing seeded readings. It keeps prior assessment versions and records and uses the revision-checked checked-to-published workspace path. It does not create learner attempts. [Release verification](../../versions/2026-11-28-student-stream/validation/results.md).
+The Week 1 backfill adds format-specific publications grounded in existing seeded readings. It keeps prior assessment versions and records and uses the revision-checked checked-to-published workspace path. It does not create learner attempts. Release verification.
 
 ### 29 November 2026 · Connected matching responses
 
@@ -523,11 +523,11 @@ The second-pass audit confirms that retained-source review and original cited fi
 
 ## 12 December 2026 ? Hosted providers only for generation
 
-The owner requests removal of Ollama and downloadable browser LLMs because the laptop cannot handle local generation. This correction supersedes the September 2026 local-generation allowance: explicit educational generation now requires an account-connected hosted provider. Remove the Ollama/browser runtimes, selectors, download controls, setup scripts and generation routes; clear the former WebLLM cache stores and saved model preference on the next updated app open; delete saved Ollama provider connections with a forward migration and reject new Ollama values. Keep provider identity, encrypted account storage, authorized academic context, source evidence, instructor review, saved conversation history and deterministic system search intact. The retirement migration and regression tests are recorded in [the hosted-generation correction](../../versions/2026-12-12-hosted-generation/README.md). OCR and small source-retrieval inference are a separate scope decision and must not be removed without updating the document-reading and citation contracts.
+The owner requests removal of Ollama and downloadable browser LLMs because the laptop cannot handle local generation. This correction supersedes the September 2026 local-generation allowance: explicit educational generation now requires an account-connected hosted provider. Remove the Ollama/browser runtimes, selectors, download controls, setup scripts and generation routes; clear the former WebLLM cache stores and saved model preference on the next updated app open; delete saved Ollama provider connections with a forward migration and reject new Ollama values. Keep provider identity, encrypted account storage, authorized academic context, source evidence, instructor review, saved conversation history and deterministic system search intact. The retirement migration and regression tests are recorded in the hosted-generation correction. OCR and small source-retrieval inference are a separate scope decision and must not be removed without updating the document-reading and citation contracts.
 
 ## 12 December 2026 — Retire all on-device models
 
-The owner clarified: “Remove all on-device model use.” This supersedes the preceding generation-only boundary. Remove OCR, embedding and semantic-reranking models as well as Ollama/browser generation. Keep deterministic text extraction for searchable documents, PostgreSQL full-text/keyword retrieval, exact source provenance and account-connected hosted generation. Reject image-only and textless PDFs with instructions to provide a searchable copy. Do not infer approval to delete retained remote vector data or historical course records; the application no longer creates or queries vector embeddings. Keep and test the WebLLM cache cleanup and Ollama-provider retirement migration. Regression coverage includes searchable PDF extraction/refusal, keyword source search, migration behavior, and deployed-asset checks. See [the complete model-retirement record](../../versions/2026-12-12-hosted-generation/README.md).
+The owner clarified: “Remove all on-device model use.” This supersedes the preceding generation-only boundary. Remove OCR, embedding and semantic-reranking models as well as Ollama/browser generation. Keep deterministic text extraction for searchable documents, PostgreSQL full-text/keyword retrieval, exact source provenance and account-connected hosted generation. Reject image-only and textless PDFs with instructions to provide a searchable copy. Do not infer approval to delete retained remote vector data or historical course records; the application no longer creates or queries vector embeddings. Keep and test the WebLLM cache cleanup and Ollama-provider retirement migration. Regression coverage includes searchable PDF extraction/refusal, keyword source search, migration behavior, and deployed-asset checks. See the complete model-retirement record.
 
 ## 16 December 2026 - Pulse continuation and independent teaching-file downloads
 

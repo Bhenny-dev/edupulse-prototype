@@ -5,12 +5,12 @@
 // A commit with no visible or documented effect states why in a trailer:
 //   Docs-Impact: none — <reason>
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { EXEMPT, compileRules, impact, rangeImpact } from './lib/docs-impact.mjs'
 import { captureEvidenceProblems } from './lib/docs-captures.mjs'
-import { decisionLogProblems } from './lib/decision-log.mjs'
+import { ruleProblems } from './lib/decision-log.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const DOCS = join(ROOT, 'feature-documentation')
@@ -31,7 +31,8 @@ const posix = path => path.split('\\').join('/')
 function markdownFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const path = join(dir, entry.name)
-    return entry.isDirectory() ? markdownFiles(path) : entry.name.endsWith('.md') ? [path] : []
+    // The archive keeps old records as they were written, links included.
+    return entry.isDirectory() ? (entry.name === 'archive' ? [] : markdownFiles(path)) : entry.name.endsWith('.md') ? [path] : []
   })
 }
 const images = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? images(join(dir, entry.name)) : /\.(png|jpe?g|webp|gif)$/i.test(entry.name) ? [join(dir, entry.name)] : [])
@@ -97,22 +98,8 @@ function fail(problems) {
 const args = process.argv.slice(2)
 let problems = []
 let changed = [...git('diff', '--name-only', 'HEAD', '--', 'feature-documentation').split('\n'), ...git('ls-files', '--others', '--exclude-standard', '--', 'feature-documentation').split('\n')].filter(Boolean)
-let decisionChanges
-if (args[0] === '--commit') {
-  decisionChanges = git('diff', '--cached', '--name-only', '--diff-filter=ACDMR').split('\n').filter(Boolean)
-} else if (args[0] === '--range') {
-  const [base, head] = args[1].split('..')
-  decisionChanges = base && !/^0+$/.test(base)
-    ? git('diff', '--name-only', '--no-renames', base, head).split('\n').filter(Boolean)
-    : git('diff-tree', '--no-commit-id', '--name-only', '--no-renames', '-r', '--root', head, '--').split('\n').filter(Boolean)
-} else {
-  decisionChanges = [
-    ...git('diff', '--name-only', '--no-renames', 'HEAD').split('\n'),
-    ...git('ls-files', '--others', '--exclude-standard').split('\n'),
-  ].filter(Boolean)
-}
-const decisionLedger = join(ROOT, 'decisions.md')
-problems.push(...decisionLogProblems(decisionChanges, existsSync(decisionLedger) && statSync(decisionLedger).size > 0))
+const rulesPage = join(ROOT, 'decisions.md')
+problems.push(...ruleProblems(existsSync(rulesPage) ? readFileSync(rulesPage, 'utf8') : '', path => existsSync(join(ROOT, 'edupulse-app', path))))
 if (args[0] === '--range') {
   const [base, head] = args[1].split('..')
   changed = base && !/^0+$/.test(base) ? git('diff', '--name-only', base, head, '--', 'feature-documentation').split('\n') : git('diff-tree', '--no-commit-id', '--name-only', '-r', '--root', head, '--', 'feature-documentation').split('\n')

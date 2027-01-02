@@ -1,6 +1,6 @@
 #!/bin/sh
-# Strict documentation and decision memory policies (feature-documentation/DOCUMENTATION-POLICY.md, decisions.md).
-# Blocks repository changes without decisions.md and feature changes without matching screenshots and guides.
+# Documentation policy (feature-documentation/DOCUMENTATION-POLICY.md) and standing rules (decisions.md).
+# Blocks feature changes without matching screenshots and guides, and a rule without a guard that exists.
 # A reasoned trailer may exempt only the screenshot/documentation impact check:
 #   Docs-Impact: none — <reason>
 # Do not bypass with --no-verify.

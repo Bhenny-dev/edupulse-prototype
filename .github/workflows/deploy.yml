@@ -31,7 +31,7 @@ jobs:
         working-directory: edupulse-app
         run: npm ci
 
-      - name: Documentation and decision memory gate
+      - name: Documentation and standing rules gate
         working-directory: edupulse-app
         run: node scripts/docs-check.mjs --range "${{ github.event.pull_request.base.sha || github.event.before }}..${{ github.sha }}"
 

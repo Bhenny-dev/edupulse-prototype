@@ -13,6 +13,8 @@
     "typecheck": "tsc --project jsconfig.json --noEmit && tsc --project tsconfig.server.json --noEmit",
     "preview": "vite preview",
     "test": "node scripts/test.mjs",
+    "test:related": "node scripts/test-related.mjs",
+    "test:hosted": "node scripts/test.mjs --hosted",
     "verify": "npm run docs:check && npm run lint && npm run typecheck && npm test && npm run build && npm run deployment:check",
     "deployment:check": "node --import tsx scripts/check-deployment.ts",
     "ai:smoke": "node --env-file-if-exists=.env.local --import tsx scripts/smoke-ai.ts",

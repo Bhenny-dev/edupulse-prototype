@@ -535,7 +535,7 @@ Two synthetic draft saves took 125 ms and 193 ms with the earlier functions, and
 
 Saves by button used the complete document until 1 January 2027. On a connection of about 5 kB a second, one live **Save change** timed out and the next took 74 seconds for a workspace of up to 1.9 MB. They now send only the changed items too (T28.33).
 
-The separate metadata read and single-item read from the plan are deferred. [DEC-20261228-016](../../decisions.md) records the reason.
+The separate metadata read and single-item read from the plan are deferred. [DEC-20261228-016](../archive/decisions-2026-12-25-to-2027-01-02.md) records the reason.
 
 ### Pulse account facts
 
@@ -545,7 +545,7 @@ Pulse questions about counts, classes, class lists and result totals use `edupul
 
 ### Class, offering and assignment tables
 
-Decision: keep the current structure ([DEC-20261228-018](../../decisions.md)). The first diagram shows how a class is stored today. The second shows the structure to consider if one of the review conditions in the decision is met.
+Decision: keep the current structure ([DEC-20261228-018](../archive/decisions-2026-12-25-to-2027-01-02.md)). The first diagram shows how a class is stored today. The second shows the structure to consider if one of the review conditions in the decision is met.
 
 ```mermaid
 erDiagram
