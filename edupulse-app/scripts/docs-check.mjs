@@ -10,7 +10,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { EXEMPT, compileRules, impact, rangeImpact } from './lib/docs-impact.mjs'
 import { captureEvidenceProblems } from './lib/docs-captures.mjs'
-import { ruleProblems } from './lib/decision-log.mjs'
+import { recordProblems, ruleProblems } from './lib/decision-log.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const DOCS = join(ROOT, 'feature-documentation')
@@ -100,8 +100,12 @@ let problems = []
 let changed = [...git('diff', '--name-only', 'HEAD', '--', 'feature-documentation').split('\n'), ...git('ls-files', '--others', '--exclude-standard', '--', 'feature-documentation').split('\n')].filter(Boolean)
 const rulesPage = join(ROOT, 'decisions.md')
 problems.push(...ruleProblems(existsSync(rulesPage) ? readFileSync(rulesPage, 'utf8') : '', path => existsSync(join(ROOT, 'edupulse-app', path))))
+// Every edit is recorded in decisions.md; the Docs-Impact trailer does not excuse it.
+if (args[0] === '--commit') problems.push(...recordProblems(git('diff', '--cached', '--name-only').split('\n')))
+else if (args[0] !== '--range') problems.push(...recordProblems([...git('diff', '--name-only', 'HEAD').split('\n'), ...git('ls-files', '--others', '--exclude-standard').split('\n')]))
 if (args[0] === '--range') {
   const [base, head] = args[1].split('..')
+  problems.push(...recordProblems((base && !/^0+$/.test(base) ? git('diff', '--name-only', base, head) : git('diff-tree', '--no-commit-id', '--name-only', '-r', '--root', head)).split('\n')))
   changed = base && !/^0+$/.test(base) ? git('diff', '--name-only', base, head, '--', 'feature-documentation').split('\n') : git('diff-tree', '--no-commit-id', '--name-only', '-r', '--root', head, '--', 'feature-documentation').split('\n')
 }
 problems.push(...captureEvidenceProblems(ROOT, changed))

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Documentation policy (feature-documentation/DOCUMENTATION-POLICY.md) and standing rules (decisions.md).
-# Blocks feature changes without matching screenshots and guides, and a rule without a guard that exists.
+# Blocks an edit that is not recorded in decisions.md, feature changes without matching screenshots and guides, and a rule without a guard that exists.
 # A reasoned trailer may exempt only the screenshot/documentation impact check:
 #   Docs-Impact: none — <reason>
 # Do not bypass with --no-verify.

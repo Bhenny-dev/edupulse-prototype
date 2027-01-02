@@ -4,7 +4,7 @@ Claude and Codex follow this page. `CLAUDE.md` imports it.
 
 ## Before you change something
 
-1. Read [decisions.md](decisions.md), one page of rules that must stay true, each with the test or migration that guards it. Do not weaken a guard to make a change pass. Ask the owner when a request goes against a rule.
+1. **Mandatory for every edit, small ones too:** read [decisions.md](decisions.md) in full. It holds the rules that must stay true, each with the test or migration that guards it, and the recent changes. Record your edit there in one line, in the same commit; the hook refuses it otherwise. Do not weaken a guard to make a change pass. Ask the owner when a request goes against a rule.
 2. Find the affected row in the [workflow register](feature-documentation/WORKFLOW-REGISTER.md) and open the manual it links. Read only that row.
 3. Open work on the Dean -> Instructor -> Student flow is in [CORE-FLOW-WORKSPACE.md](feature-documentation/CORE-FLOW-WORKSPACE.md). History is in `feature-documentation/archive/`; search it, do not read it whole.
 

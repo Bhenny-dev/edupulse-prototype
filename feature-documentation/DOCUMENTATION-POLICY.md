@@ -18,7 +18,8 @@ This rule was set by the project owner on 2026-10-04 and applies to every contri
 
 | Change | Update in the same commit |
 | --- | --- |
-| A rule the owner decides | One row in [`decisions.md`](../decisions.md) with the test or migration that guards it. An ordinary change needs no row: its commit message says what changed and how it was checked. |
+| A rule the owner decides | One row in [`decisions.md`](../decisions.md) with the test or migration that guards it. |
+| Every edit, of any file | One line under Recent changes in [`decisions.md`](../decisions.md): what changed, why, and how it was checked. The exemption trailer does not excuse it. |
 | A page, tab, modal, popover, component, label, text or style that users see | Recapture the affected scenes. Edit the matching section of `system-walkthrough/<role>/README.md` and every `system-manual/<task>/README.md` step that shows it. |
 | A new page, route, tab or flow | Add capture scenes (`walkthrough.spec.ts` for screens, `manual.spec.ts` or `capture.spec.ts` for task steps) and the guide sections that describe them. Every route must be captured or listed with a reason in [`doc-map.json`](doc-map.json). |
 | A removed screen or control | Remove its scene, its PNG and its guide section; renumber the guide text if needed. |
@@ -47,7 +48,7 @@ Describe them in text, and list any manual screenshots in `backend-system/`.
 
 | Where | What runs | Blocks |
 | --- | --- | --- |
-| Every commit | `.githooks/commit-msg` → `scripts/docs-check.mjs --commit`. Installed by `npm install` (`prepare`) or `npm run hooks:install`. | A rule without an existing guard, a code change without matching documentation under [`doc-map.json`](doc-map.json), and any integrity failure |
+| Every commit | `.githooks/commit-msg` → `scripts/docs-check.mjs --commit`. Installed by `npm install` (`prepare`) or `npm run hooks:install`. | An edit not recorded in `decisions.md`, a rule without an existing guard, a code change without matching documentation under [`doc-map.json`](doc-map.json), and any integrity failure |
 | Release gate | `npm run verify` begins with `npm run docs:check`: standing rules, integrity, route coverage and freshness | A release with a rule that lost its guard, or documentation older than its code |
 | GitHub Actions | `docs-check.mjs --range <before>..<after>` | A push or pull request that changes code without matching documentation |
 | Vercel builds | Skipped. The root `.vercelignore` keeps documentation out of the upload, so the gates above must pass before pushing. | — |

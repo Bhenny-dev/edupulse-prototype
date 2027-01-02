@@ -1,11 +1,13 @@
-# EduPulse standing rules
+# EduPulse decisions: required memory for every edit
 
-Read this page before changing anything. Each rule names what guards it: a test, or a database rule (a migration). A rule without a working guard does not count, so a fix and its guard are made together.
+**Mandatory.** Read this whole page before every edit, and record every edit under [Recent changes](#recent-changes) in the same commit. The commit hook refuses an edit that is not recorded.
 
-- **Add or change a rule** only when the owner decides something that must stay true. Write one row with its guard. Do not add a row for an ordinary change: its commit message says what changed and how it was checked.
+The tables hold the rules that must stay true. Each rule names what guards it: a test, or a database rule (a migration). A rule without a working guard does not count, so a fix and its guard are made together.
+
+- **Add or change a rule** only when the owner decides something that must stay true. Write one row with its guard. An ordinary edit gets one line under Recent changes, not a row.
 - **A problem that comes back** means its guard missed a way to cause it. Find every way to write that data, put the rule where all of them pass (usually the database), and test each one.
 - **Never** weaken or delete a guard to make a change pass. Ask the owner when a request goes against a rule.
-- `npm run check:decision-log` refuses a rule whose guard file is missing and a page longer than 16 KB. Paths start at `edupulse-app/`; `db:` is a file in `supabase/migrations/`.
+- `npm run check:decision-log` refuses a rule whose guard file is missing, more than 30 recent changes, and a page longer than 20 KB. Paths start at `edupulse-app/`; `db:` is a file in `supabase/migrations/`.
 - Reasons and history until 2 January 2027 are in the [archive](feature-documentation/archive/decisions-2026-12-25-to-2027-01-02.md). Search it with a rule's words; do not read it whole.
 
 ## Records and schedules
@@ -73,3 +75,15 @@ Read this page before changing anything. Each rule names what guards it: a test,
 | A small change runs `npm run test:related`. The full suite runs once for a group of changes, before its release. | `tests/related-tests.test.ts` |
 | A change people can see carries its guide text and screenshots in the same commit. | `tests/docs-impact.test.ts`, `tests/docs-captures.test.ts` |
 | A release contains only committed work of this project, never local edits. | `tests/deployment-control.test.ts` |
+
+## Recent changes
+
+One line for each edit, newest first: what changed, why, and how it was checked. Before you edit a file, look here for what was changed in the same place, and keep it working. When there are more than 30 lines, move the oldest to `feature-documentation/archive/decisions-recent.md`.
+
+- 2027-01-02: `decisions.md` is mandatory again for every edit, by the owner's decision: read first, one line per edit, refused by the hook without it. Claude loads it in every session through `CLAUDE.md`. `tests/decision-log.test.ts`.
+- 2027-01-02: Unit tests run without internet (`scripts/test.mjs`), because a slow search index made three drafting tests fail. All 157 files pass.
+- 2027-01-02: Unused code, one-time population scripts and 1,099 old record files removed. Running such a script again could write class hours around the schedule rule. `npm run verify` and the hosted tests pass.
+- 2027-01-02: Rules cut to one page, history moved to the archive, and `npm run test:related` added, so that a small edit takes minutes. `tests/related-tests.test.ts`.
+- 2027-01-02: The database refuses two classes at the same time for a student, a block or an instructor; 55 generated class hours were moved and 2 printed ones restored (T28.39, live in `1f4ca75c`). The clash had returned because the earlier rule covered only new instructor clashes. `tests/student-timetable.test.ts`.
+- 2027-01-02: The Pulse icon stays at the bottom right while a page scrolls (`src/components/pulse/`, live in `1f4ca75c`). `tests/browser/pulse.spec.ts`.
+- 2027-01-02: "Harder" is checked against the earlier answer, a full title names its item, and a question about numbers gets totals (T28.36 to T28.38, live in `684a94ee`).

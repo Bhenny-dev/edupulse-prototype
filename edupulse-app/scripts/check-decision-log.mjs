@@ -9,4 +9,4 @@ if (problems.length) {
   console.error(`Standing rules check failed:\n\n${problems.map(problem => `- ${problem}`).join('\n')}\n`)
   process.exit(1)
 }
-console.log('Standing rules check passed: every rule in decisions.md has a guard that exists.')
+console.log('Standing rules check passed: decisions.md is short, every rule has a guard that exists, and recent edits are recorded.')
