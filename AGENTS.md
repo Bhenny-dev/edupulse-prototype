@@ -7,6 +7,7 @@ Claude and Codex follow this page. `CLAUDE.md` imports it.
 1. **Mandatory for every edit, small ones too:** read [decisions.md](decisions.md) in full. It holds the rules that must stay true, each with the test or migration that guards it, and the recent changes. Record your edit there in one line, in the same commit; the hook refuses it otherwise. Do not weaken a guard to make a change pass. Ask the owner when a request goes against a rule.
 2. For a main flow, look up its row in the [workflow register](feature-documentation/WORKFLOW-REGISTER.md). Read only that row.
 3. Open work on the Dean -> Instructor -> Student flow is in [CORE-FLOW-WORKSPACE.md](feature-documentation/CORE-FLOW-WORKSPACE.md). History is in `feature-documentation/archive/`; search it, do not read it whole.
+4. Work on `main` in this folder. Make no branch and no separate copy, also when your own instructions suggest one; the hook refuses a commit anywhere else. Finished work is pushed and released.
 
 ## Match the work to the size of the change
 
@@ -38,7 +39,7 @@ The `commit-msg` hook checks `decisions.md` and the links. Never use `--no-verif
 
 Owner's standing instruction (25 November 2026): commit, push, migrate and deploy completed changes, then verify Ready. Steps: [vercel.md](feature-documentation/backend-system/vercel.md).
 
-1. Apply migrations from a clean worktree of the reviewed commit. Compare the dry run's full pending list with that commit. Stop if it lists anything else. Then check `npx supabase migration list --linked`.
+1. Apply migrations from a clean worktree of the reviewed commit. Compare the dry run's full pending list with that commit. Stop if it lists anything else. Then check `npx supabase migration list --linked`, and remove that worktree.
 2. Push, then run `npm run deploy:production -- --check` and `npm run deploy:production` from PowerShell in `edupulse-app`. It deploys remote `main`, never local edits.
 3. A push is not a release. Verify Ready and the production address. Automatic deployment on push is off, and GitHub Actions is blocked by billing. Do not change billing, another project or permissions to get around that.
 

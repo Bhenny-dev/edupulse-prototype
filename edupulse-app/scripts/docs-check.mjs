@@ -11,7 +11,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { EXEMPT, compileRules, impact, rangeImpact } from './lib/docs-impact.mjs'
 import { captureEvidenceProblems } from './lib/docs-captures.mjs'
-import { recordProblems, ruleProblems } from './lib/decision-log.mjs'
+import { branchProblems, recordProblems, ruleProblems } from './lib/decision-log.mjs'
 import { GUIDE_FOLDERS, pauseNotice, pauseProblems } from './lib/docs-pause.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -96,6 +96,12 @@ function freshness() {
   return problems
 }
 
+/** The branch a commit goes to. While main is rebased, Git shows none and keeps the name in a file. */
+function commitBranch() {
+  const rebase = ['rebase-merge', 'rebase-apply'].map(name => resolve(ROOT, git('rev-parse', '--git-path', `${name}/head-name`))).find(path => existsSync(path))
+  return rebase ? readFileSync(rebase, 'utf8').trim().replace('refs/heads/', '') : git('branch', '--show-current')
+}
+
 function fail(problems, guides = true) {
   console.error(`\nDocumentation check failed (${POLICY}):\n\n${problems.map(p => `  - ${p}`).join('\n')}\n`)
   if (!guides) process.exit(1)
@@ -110,7 +116,7 @@ let changed = [...git('diff', '--name-only', 'HEAD', '--', 'feature-documentatio
 const rulesPage = join(ROOT, 'decisions.md')
 problems.push(...ruleProblems(existsSync(rulesPage) ? readFileSync(rulesPage, 'utf8') : '', path => existsSync(join(ROOT, 'edupulse-app', path))))
 // Every edit is recorded in decisions.md; the Docs-Impact trailer does not excuse it.
-if (args[0] === '--commit') problems.push(...recordProblems(git('diff', '--cached', '--name-only').split('\n')))
+if (args[0] === '--commit') problems.push(...branchProblems(commitBranch()), ...recordProblems(git('diff', '--cached', '--name-only').split('\n')))
 else if (args[0] !== '--range') problems.push(...recordProblems([...git('diff', '--name-only', 'HEAD').split('\n'), ...git('ls-files', '--others', '--exclude-standard').split('\n')]))
 if (args[0] === '--range') {
   const [base, head] = args[1].split('..')

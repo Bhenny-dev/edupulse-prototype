@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {LINE_LIMIT,RECENT_LIMIT,RULES_LIMIT,recordProblems,ruleProblems} from '../scripts/lib/decision-log.mjs'
+import {LINE_LIMIT,RECENT_LIMIT,RULES_LIMIT,branchProblems,recordProblems,ruleProblems} from '../scripts/lib/decision-log.mjs'
 
 const page=(rows:string)=>`# Rules\n\n| Rule | Guard |\n| --- | --- |\n${rows}\n\n- 2027-01-02: A change.\n`,exists=(path:string)=>['tests/a.test.ts','supabase/migrations/1_rule.sql'].includes(path)
 test('every standing rule names a guard that exists, and the page stays short',()=>{
@@ -17,4 +17,8 @@ test('every edit is recorded in decisions.md, in one short line, and old lines m
  assert.match(ruleProblems(page(rule).replace(/- 2027.*/,''),exists)[0],/no recent changes/)
  assert.match(ruleProblems(page(rule)+'- 2027-01-01: Older.\n'.repeat(RECENT_LIMIT),exists)[0],/Move the oldest/)
  assert.match(ruleProblems(page(rule)+`- 2027-01-01: ${'x'.repeat(LINE_LIMIT)}\n`,exists)[0],/longer than/)
+})
+test('work is committed on main only, never on a branch or in a separate copy',()=>{
+ assert.deepEqual(branchProblems('main'),[])
+ assert.match(branchProblems('claude/new-look')[0],/on the branch claude\/new-look.*only on main/);assert.match(branchProblems('')[0],/in a separate copy.*only on main/)
 })

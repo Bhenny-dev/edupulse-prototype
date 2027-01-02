@@ -1,6 +1,6 @@
 #!/bin/sh
 # Documentation policy (feature-documentation/DOCUMENTATION-POLICY.md) and standing rules (decisions.md).
-# Blocks an edit that is not recorded in decisions.md, feature changes without matching screenshots and guides, and a rule without a guard that exists.
+# Blocks a commit outside main, an edit that is not recorded in decisions.md, feature changes without matching screenshots and guides, and a rule without a guard that exists.
 # A reasoned trailer may exempt only the screenshot/documentation impact check:
 #   Docs-Impact: none — <reason>
 # While the owner has paused guides (doc-map.json), only decisions.md and the links are checked.

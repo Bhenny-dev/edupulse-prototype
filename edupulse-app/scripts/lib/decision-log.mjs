@@ -28,3 +28,6 @@ export function recordProblems(changed) {
   const files = changed.filter(Boolean)
   return !files.length || files.includes('decisions.md') ? [] : [`decisions.md is required for every edit, and this change of ${files.length} file(s) does not record itself there. Read it, then add one line under "Recent changes".`]
 }
+
+/** All work is on main in the project folder. @param {string} branch the branch a commit goes to, empty in a checkout without one */
+export const branchProblems = branch => branch === 'main' ? [] : [`This commit is ${branch ? `on the branch ${branch}` : 'in a separate copy'}. Work is committed only on main in the project folder; there are no other copies of the system (decisions.md).`]

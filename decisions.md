@@ -72,6 +72,7 @@ The tables hold the rules that must stay true. Each rule names what guards it: a
 
 | Rule | Guard |
 | --- | --- |
+| There is one system: `main` in the project folder, on GitHub and in production. Work is done on `main`, then pushed and released. No branch and no separate copy holds work; a checkout made only for a check is removed right after it. | `tests/decision-log.test.ts`, `tests/deployment-control.test.ts` |
 | A small change runs `npm run test:related`. The full suite runs once for a group of changes, before its release. | `tests/related-tests.test.ts` |
 | Guides and pictures are paused since 2 January 2027, until the owner says the system is finished. Nobody writes, captures or restores them before that. | `tests/docs-pause.test.ts` |
 | A release contains only committed work of this project, never local edits. | `tests/deployment-control.test.ts` |
@@ -80,6 +81,7 @@ The tables hold the rules that must stay true. Each rule names what guards it: a
 
 One line for each edit, newest first: what changed, why, and how it was checked. Before you edit a file, look here for what was changed in the same place, and keep it working. When there are more than 30 lines, move the oldest to `feature-documentation/archive/decisions-recent.md`.
 
+- 2027-01-02: No separate copies, by the owner's decision: all work is done on `main` in the project folder, then pushed and released. The hook refuses a commit on another branch or in another copy (`scripts/docs-check.mjs`). `tests/decision-log.test.ts`.
 - 2027-01-02: Scrollbars are thin and light on every page, in both themes (`src/index.css`), by the owner's wish. Checked in Chromium on Settings, Schedule and Syllabus: 10 px wide, no sideways scrolling, and the breadcrumb stays aligned.
 - 2027-01-02: One shared look on every page: the breadcrumb starts at the page column (`--page-width`, `--page-gutter` in `src/index.css`), dark-mode buttons and upload areas have a quiet outline (`--accent-border`), due dates and Draft badges are readable, and the Dean's breadcrumb says All courses. `tests/browser/layout-feedback.spec.ts`.
 - 2027-01-02: Guides and pictures are paused and removed until the system is finished, by the owner's decision: the screens still change, and each round costs many tokens. A capture build refuses to start. The removed files are in Git at `dc028df7`. `tests/docs-pause.test.ts`.
