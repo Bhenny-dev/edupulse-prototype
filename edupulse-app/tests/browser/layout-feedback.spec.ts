@@ -55,3 +55,25 @@ test('a button stays under a pointer that rests on its lower edge', async ({ pag
   }
   expect(held).toEqual(held.map(() => true))
 })
+
+test('the breadcrumb starts at the page column, and dark mode keeps secondary buttons and tints quiet', async ({ page }, info) => {
+  await academicUI(page, async () => ({ json: { courses: [], publications: [], enrollments: [], attempts: [], accesses: [] } }))
+  if (info.project.name === 'desktop') await page.setViewportSize({ width: 1600, height: 900 })
+  for (const [route, heading] of [['/syllabus', 'Syllabus'], ['/schedule', 'Schedule'], ['/settings', 'Settings']]) {
+    await page.goto('/#' + route)
+    const title = page.getByRole('heading', { name: heading, exact: true, level: 1 }), home = page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Home', exact: true })
+    await expect(title).toBeVisible()
+    await expect.poll(async () => Math.abs((await title.boundingBox())!.x - (await home.boundingBox())!.x), { message: route }).toBeLessThanOrEqual(1)
+  }
+  // Luminance of a resolved colour token or computed colour, from 0 (black) to 1 (white).
+  const colours = await page.evaluate(() => {
+    document.documentElement.classList.add('dark-mode')
+    const button = document.createElement('button'), tint = document.createElement('div'), stronger = document.createElement('div')
+    button.className = 'btn btn-secondary'; button.style.transition = 'none'; tint.style.background = 'var(--sky-50)'; stronger.style.background = 'var(--sky-100)'
+    document.body.append(button, tint, stronger)
+    const light = (value: string) => { const [r, g, b] = value.match(/[\d.]+/g)!.map(part => { const c = Number(part) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+    return { border: light(getComputedStyle(button).borderTopColor), text: light(getComputedStyle(button).color), tint: light(getComputedStyle(tint).backgroundColor), stronger: light(getComputedStyle(stronger).backgroundColor) }
+  })
+  expect(colours.border).toBeLessThan(colours.text)
+  expect(colours.tint).toBeLessThan(colours.stronger)
+})

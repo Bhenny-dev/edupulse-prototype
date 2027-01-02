@@ -57,14 +57,13 @@ function Breadcrumbs() {
   if (parts.length === 0 || (parts.length === 1 && parts[0] === 'dashboard')) return null
 
   const crumbs = parts.map((part, i) => ({
-    label: user?.role==='student'&&part==='courseware'?'My Courses':user?.role==='student'&&part==='assessment'?'Practice Assessments':['dean','associate_dean'].includes(user?.role)&&part==='records'?'Home':part==='syllabi-delivery'?'Syllabi & Delivery':part === 'courseware'||(part==='records'&&['dean','associate_dean'].includes(user?.role)) ? 'Course' : part.charAt(0).toUpperCase() + part.slice(1).replace(/-/g, ' '),
+    label: user?.role==='student'&&part==='courseware'?'My Courses':user?.role==='student'&&part==='assessment'?'Practice Assessments':['dean','associate_dean'].includes(user?.role)&&['records','course-loading'].includes(part)?'All courses':part==='syllabi-delivery'?'Syllabi & Delivery':part === 'courseware' ? 'Course' : part.charAt(0).toUpperCase() + part.slice(1).replace(/-/g, ' '),
     path: '/' + parts.slice(0, i + 1).join('/'),
   }))
 
   // Links are inline-flex so the 44 px mobile touch-target height keeps their text centred on the row.
   return (
     <nav aria-label="Breadcrumb" className="breadcrumb" style={{
-      padding: '12px 24px',
       display: 'flex', alignItems: 'center', gap: '8px',
       fontSize: '0.8125rem', color: 'var(--gray-500)',
       background: 'var(--white)',
@@ -228,7 +227,7 @@ export default function Layout() {
           <NavLink to="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div style={{
               width: 36, height: 36, borderRadius: 'var(--radius-md)',
-              background: 'linear-gradient(135deg, var(--sky-400), var(--sky-500))',
+              backgroundColor: '#0369a1', backgroundImage: 'linear-gradient(135deg, var(--sky-400), var(--sky-500))',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               boxShadow: 'var(--shadow-3d)',
             }}>
@@ -368,7 +367,7 @@ export default function Layout() {
             }}>
               <div style={{
                 width: 28, height: 28, borderRadius: 'var(--radius-full)',
-                background: 'linear-gradient(135deg, var(--sky-300), var(--sky-400))',
+                backgroundColor: '#0369a1', backgroundImage: 'linear-gradient(135deg, var(--sky-300), var(--sky-400))',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 color: 'white', fontWeight: 700, fontSize: '0.75rem',
               }}>

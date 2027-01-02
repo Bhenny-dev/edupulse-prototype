@@ -1,5 +1,7 @@
 /* Schedule: a week of class meetings. Hours run down the left, one column per day. */
+/* Staff see every class side by side and need the full width; one person's week keeps its heading and calendar in one column. */
 .container.schedule-page { max-width: none; padding-bottom: 96px; }
+.container.schedule-page[data-calendar-width="compact"] { max-width: 1368px; }
 .schedule-scroll { overflow-x: auto; margin-bottom: 24px; border-radius: var(--radius-xl); box-shadow: var(--shadow-3d); }
 .schedule-page[data-calendar-width="compact"] .schedule-scroll { max-width: 1320px; margin-inline: auto; }
 .schedule-page[data-calendar-width="compact"] .schedule-grid { min-width: 100%; }

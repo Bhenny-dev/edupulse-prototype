@@ -211,7 +211,7 @@ function InstructorDashboard({ model, actions = exportButton, status }) {
 
 // Reminder colors: blue for delivered work, orange within 3 days of the due date, red once it is missed (Manila time).
 const REMINDER_LOOK = {
-  blue: { label: 'Delivered', color: 'var(--sky-700)', background: 'var(--sky-50)' },
+  blue: { label: 'Delivered', color: 'var(--sky-700)', edge: 'var(--sky-500)', background: 'var(--sky-50)' },
   orange: { label: 'Due soon', color: 'var(--amber-700)', background: 'var(--amber-100)' },
   red: { label: 'Missed', color: 'var(--red-700)', background: 'var(--red-100)' },
 }
@@ -238,7 +238,7 @@ function StudentDashboard({ model, actions, status }) {
           {model.reminders.map(r => {
             const look = REMINDER_LOOK[r.state] || REMINDER_LOOK.blue
             return (
-              <div key={r.id} data-reminder={r.state || 'blue'} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '10px 12px', borderRadius: 'var(--radius-md)', background: look.background, borderLeft: `4px solid ${look.color}`, marginBottom: '6px' }}>
+              <div key={r.id} data-reminder={r.state || 'blue'} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '10px 12px', borderRadius: 'var(--radius-md)', background: look.background, borderLeft: `4px solid ${look.edge || look.color}`, marginBottom: '6px' }}>
                 <div style={{ display: 'grid', gap: '2px', minWidth: 0 }}>
                   <span style={{ fontSize: '0.8125rem' }}>{r.text}</span>
                   <span style={{ fontSize: '0.75rem', color: look.color }}><strong>{look.label}</strong>{r.when ? ` · ${r.when}` : ''}</span>
@@ -261,7 +261,7 @@ function StudentDashboard({ model, actions, status }) {
                 <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>{act.title}</div>
                 <div className="text-sm text-muted">{act.course} · {act.type}</div>
               </div>
-              <div className="text-sm" style={{ fontWeight: 600, color: 'var(--amber-500)' }}>Due: {act.due}</div>
+              <div className="text-sm" style={{ fontWeight: 600, color: 'var(--amber-600)' }}>Due: {act.due}</div>
             </div>
           ))}
         </div>

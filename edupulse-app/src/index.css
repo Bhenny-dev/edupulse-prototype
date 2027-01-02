@@ -82,6 +82,9 @@
   --brand-gold-text: #866019;   /* gold text and icons on light surfaces (4.9:1 on the landing paper) */
   --brand-gold-soft: #e5c878;   /* gold text and icons on navy (10.6:1) */
   --focus-ring: var(--sky-400);
+  --page-width: 1200px;
+  --page-gutter: 24px;  /* side padding of .container; set again beside each of its breakpoints */
+  --accent-border: var(--sky-300);  /* outline of secondary buttons and upload areas */
   --focus-ring-width: 3px;
   --focus-ring-offset: 2px;
 }
@@ -161,7 +164,7 @@ img { max-width: 100%; display: block; }
 .btn-secondary {
   background: var(--white);
   color: var(--sky-600);
-  border: 2px solid var(--sky-300);
+  border: 2px solid var(--accent-border);
   box-shadow: var(--shadow-3d);
 }
 .btn-secondary:hover {
@@ -241,6 +244,11 @@ img { max-width: 100%; display: block; }
   font-weight: 700;
 }
 
+.card-header h3 > svg:first-child {
+  margin-right: 6px;
+  vertical-align: -0.125em;
+}
+
 .card-body {
   color: var(--gray-600);
   font-size: 0.9375rem;
@@ -318,7 +326,7 @@ select.form-input {
   white-space: nowrap;
 }
 
-.badge-draft { background: var(--amber-100); color: var(--amber-500); }
+.badge-draft { background: var(--amber-100); color: var(--amber-700); }
 .badge-approved { background: var(--green-100); color: var(--green-500); }
 .badge-published { background: var(--sky-100); color: var(--sky-600); }
 .badge-error { background: var(--red-100); color: var(--red-500); }
@@ -326,7 +334,7 @@ select.form-input {
 .badge-disconnected { background: var(--gray-100); color: var(--gray-500); }
 
 /* Syllabus lifecycle stations (FLOW_SPEC Phase 2) */
-.badge-drafted { background: var(--amber-100); color: var(--amber-500); }
+.badge-drafted { background: var(--amber-100); color: var(--amber-700); }
 .badge-checked { background: var(--purple-100); color: var(--purple-500); }
 .badge-out_for_approval { background: var(--sky-100); color: var(--sky-600); }
 .badge-active { background: var(--green-100); color: var(--green-500); }
@@ -459,7 +467,7 @@ html:has(.overlay-backdrop) { overflow: hidden; }
 
 /* ─── File Upload Zone ─── */
 .upload-zone {
-  border: 3px dashed var(--sky-300);
+  border: 3px dashed var(--accent-border);
   border-radius: var(--radius-xl);
   padding: 48px 32px;
   text-align: center;
@@ -878,8 +886,13 @@ button.kpi-card:focus-visible { outline: var(--focus-ring-width) solid var(--sky
 .container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 24px var(--page-gutter);
 }
+
+/* The breadcrumb starts where the page column starts. A page with a wider column sets --page-width. */
+.breadcrumb { padding: 12px max(var(--page-gutter), calc((100% - var(--page-width)) / 2 + var(--page-gutter))); }
+body:has(.schedule-page[data-calendar-width="compact"]) { --page-width: 1368px; }
+body:has(.schedule-page[data-calendar-width="wide"]) { --page-width: 100%; }
 
 .page-header {
   display: flex;
@@ -923,7 +936,8 @@ button.kpi-card:focus-visible { outline: var(--focus-ring-width) solid var(--sky
 
 @media (max-width: 768px) {
   .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
-  .container { padding: 16px; }
+  :root { --page-gutter: 16px; }
+  .container { padding-block: 16px; }
   .page-header { flex-direction: column; gap: 12px; align-items: flex-start; }
 }
 
@@ -1116,7 +1130,8 @@ textarea:focus-visible {
   .text-sm { font-size: 0.8125rem; }
   
   /* REQ-1127: No horizontal scroll except charts/tables */
-  .container { overflow-x: hidden; padding: 12px; }
+  :root { --page-gutter: 12px; }
+  .container { overflow-x: hidden; padding-block: 12px; }
   .page-header { flex-direction: column; gap: 8px; }
   .page-header > div { width: 100%; }
   .page-header > div > .btn { flex: 1; }
@@ -1229,7 +1244,8 @@ textarea:focus-visible {
 
 /* ─── LANDSCAPE (REQ-1128) ─── */
 @media (max-width: 767px) and (orientation: landscape) {
-  .container { padding: 8px 12px; }
+  :root { --page-gutter: 12px; }
+  .container { padding-block: 8px; }
   .page-header { flex-direction: row; flex-wrap: wrap; }
   .grid-2 { grid-template-columns: repeat(2, 1fr); }
 }
@@ -1251,6 +1267,7 @@ textarea:focus-visible {
 .dark-mode {
   /* Gold text and icons on dark surfaces (10.2:1 on the landing's dark paper). */
   --brand-gold-text: #e0bd6a;
+  --accent-border: #0369a1;
   /* Surfaces */
   --white: #0f172a;
   --gray-50: #0f172a;
@@ -1267,7 +1284,7 @@ textarea:focus-visible {
   --gray-900: #f1f5f9;
 
   /* Sky (accent) — brighten for dark bg contrast */
-  --sky-50: #0c4a6e;
+  --sky-50: #112d45;
   --sky-100: #0e3a5e;
   --sky-200: #075985;
   --sky-300: #38bdf8;
@@ -1360,13 +1377,12 @@ textarea:focus-visible {
 .dark-mode .btn-secondary {
   background: var(--gray-100);
   color: var(--sky-300);
-  border-color: var(--sky-700);
 }
 
 .dark-mode .chat-user {
   background: var(--gray-100);
   color: var(--sky-300);
-  border-color: var(--sky-700);
+  border-color: var(--accent-border);
 }
 
 .dark-mode .modal-close {
@@ -1411,11 +1427,6 @@ textarea:focus-visible {
   background: var(--gray-100);
   border-color: var(--gray-200);
   color: var(--gray-600);
-}
-
-.dark-mode .upload-zone {
-  background: var(--sky-50);
-  border-color: var(--sky-700);
 }
 
 .dark-mode .upload-zone-icon {

@@ -14,7 +14,7 @@ How the interface is styled and how it moves: the token layers, the themes, type
 ## Token layers
 
 1. **Palette values** are hex colours defined once (for example `--sky-400` in `src/index.css`, `--lp-blue` in `landing.css`).
-2. **Semantic roles** (`src/index.css`, `:root`, redefined under `.dark-mode`) are what the app's components use, including `--brand-navy`, `--brand-gold*` and the focus-ring tokens (`--focus-ring`, `--focus-ring-width` 3 px, `--focus-ring-offset` 2 px).
+2. **Semantic roles** (`src/index.css`, `:root`, redefined under `.dark-mode`) are what the app's components use, including `--brand-navy`, `--brand-gold*`, `--accent-border` (outlines of secondary buttons and upload areas), `--page-width` and `--page-gutter` (the page column, shared by `.container` and the breadcrumb) and the focus-ring tokens (`--focus-ring`, `--focus-ring-width` 3 px, `--focus-ring-offset` 2 px).
 3. **Landing tokens** (`src/components/landing/landing.css`, `.landing-page`):
 
 | Token | Value | Role |

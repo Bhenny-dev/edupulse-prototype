@@ -597,7 +597,7 @@ export default function Performance() {
         <button className="btn btn-secondary btn-sm" onClick={handleExport}><Download size={14} /> Export Report</button>
       </div>
 
-      <p className="text-sm text-muted" data-testid="performance-provenance">Sample performance data · Preview only · Institutional grades remain in EduSuite.</p>
+      <p className="text-sm text-muted mb-16" data-testid="performance-provenance">Sample performance data · Preview only · Institutional grades remain in EduSuite.</p>
 
       {/* Course selector for students with multiple courses */}
       {isStudent && myCourses.length > 1 && (
