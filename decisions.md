@@ -1194,3 +1194,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. A control that passes under the dock is reached by scrolling; dragging Pulse and its help perch are unchanged.
 - Verification: The new browser test in `pulse.spec.ts` failed first and then passed on desktop and phone.
 - Affected files: `edupulse-app/src/components/pulse/usePulseInteraction.jsx`, `edupulse-app/src/components/pulse/connected-pulse.css`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20270102-007 - Nobody has two classes at the same time (T28.39)
+
+- Date: 2027-01-02
+- Status: Accepted by the owner; not built yet
+- Scope: Class meeting times and class lists of every role: course loads, block sections, class lists, class codes and the data scripts
+- Decision: In one academic term, no student, no block and no instructor has two class meetings at the same time. One may start when another ends. Every way of writing a class, a meeting time or a class list keeps this rule, and the existing records must follow it too.
+- Reason: The owner reported the problem as returned. On the live records of 1st Semester 2026-2027, 323 of 1,032 students with a timetable have a clash, from 35 pairs of classes, and 6 instructors have 23 clashing pairs. `scripts/populate-academic-data.ts:51` gave classes hours from a counter on 25 November and filled them to 35 students without reading other times. Migration `20261129105500` refuses only new instructor clashes, kept the existing ones and never covered students or blocks. Its decision is in the feature baseline (`backend-system/decisions/002-feature-preservation-baseline.md`), because this file began on 25 December.
+- Egress: Corrected hours and class lists change the Schedule, the class cards and the delivery dates that follow a meeting day.
+- Compatibility: A printed time from a confirmed load and an uploaded class list are never changed without the owner.
+- Verification: Not built. Before this closes: a database test for students, blocks and instructors on every write path, and a live count of zero clashes.
+- Affected files: `edupulse-app/supabase/migrations/`, `edupulse-app/scripts/populate-academic-data.ts`, `edupulse-app/tests/instructor-timetable.test.ts`, `feature-documentation/`
