@@ -48,7 +48,7 @@ Constraints found: 8 GB RAM, ~2 GB free disk, Ollama installed but optional, Ver
 
 ### Ultimate goals — definition of done
 
-Each goal counts only when it works in the running app, has automated evidence, and is documented with real UI screenshots and a Markdown guide in the standard folders: `system-manual/<task>/` (how to do it) and `system-walkthrough/<role>/` (what is on each screen). Generated charts and figures go in `session-generated/`, not in the screenshot folders (user instruction, 2026-10-02).
+Each goal counts only when it works in the running app and has automated evidence. Guides and screenshots are paused until the system is finished (owner, 2 January 2027). Generated charts and figures go in `session-generated/`.
 
 1. **Real documents in, real knowledge out.** Upload a real PDF/DOCX/PPTX/HTML/TXT/MD/CSV; see sandboxed extraction, cleaning, a quality score and injection flags; review or correct the text; index it with page/section metadata.
 2. **Free vector RAG everywhere.** In-process MiniLM embeddings + cross-encoder reranking (no key, no fee), hybrid pgvector + full-text search with RRF, locally and on Supabase.

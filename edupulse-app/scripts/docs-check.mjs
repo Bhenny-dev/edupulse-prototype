@@ -4,6 +4,7 @@
 //   node scripts/docs-check.mjs --range <a>..<b>  CI: every pushed change must carry its docs
 // A commit with no visible or documented effect states why in a trailer:
 //   Docs-Impact: none — <reason>
+// While doc-map.json holds "paused", only decisions.md and the links are checked.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -11,6 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { EXEMPT, compileRules, impact, rangeImpact } from './lib/docs-impact.mjs'
 import { captureEvidenceProblems } from './lib/docs-captures.mjs'
 import { recordProblems, ruleProblems } from './lib/decision-log.mjs'
+import { GUIDE_FOLDERS, pauseNotice, pauseProblems } from './lib/docs-pause.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const DOCS = join(ROOT, 'feature-documentation')
@@ -37,8 +39,8 @@ function markdownFiles(dir) {
 }
 const images = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? images(join(dir, entry.name)) : /\.(png|jpe?g|webp|gif)$/i.test(entry.name) ? [join(dir, entry.name)] : [])
 
-/** Integrity: links resolve, every screenshot is described, capture runs were clean, every route is documented. */
-function integrity() {
+/** Every link in the folder resolves. */
+function links() {
   const problems = [], referenced = new Set()
   for (const file of markdownFiles(DOCS)) {
     const text = readFileSync(file, 'utf8').replace(/```[\s\S]*?```/g, '')
@@ -49,6 +51,12 @@ function integrity() {
       else referenced.add(path)
     }
   }
+  return { problems, referenced }
+}
+
+/** Integrity: links resolve, every screenshot is described, capture runs were clean, every route is documented. */
+function integrity() {
+  const { problems, referenced } = links()
   for (const folder of ['system-manual', 'system-walkthrough']) {
     for (const image of images(join(DOCS, folder))) if (!referenced.has(image)) problems.push(`Screenshot not described in any guide (remove it or document it): ${posix(relative(ROOT, image))}`)
   }
@@ -88,8 +96,9 @@ function freshness() {
   return problems
 }
 
-function fail(problems) {
+function fail(problems, guides = true) {
   console.error(`\nDocumentation check failed (${POLICY}):\n\n${problems.map(p => `  - ${p}`).join('\n')}\n`)
+  if (!guides) process.exit(1)
   console.error('Recapture with `npm run snapshots` in edupulse-app (or a --grep for the affected scenes), then replace, edit, remove or insert the matching guide text.')
   console.error('If a change has no visible or documented effect, add a commit trailer:  Docs-Impact: none — <reason>\n')
   process.exit(1)
@@ -107,6 +116,12 @@ if (args[0] === '--range') {
   const [base, head] = args[1].split('..')
   problems.push(...recordProblems((base && !/^0+$/.test(base) ? git('diff', '--name-only', base, head) : git('diff-tree', '--no-commit-id', '--name-only', '-r', '--root', head)).split('\n')))
   changed = base && !/^0+$/.test(base) ? git('diff', '--name-only', base, head, '--', 'feature-documentation').split('\n') : git('diff-tree', '--no-commit-id', '--name-only', '-r', '--root', head, '--', 'feature-documentation').split('\n')
+}
+if (map.paused) {
+  problems.push(...pauseProblems(map.paused, git('ls-files', '--', ...GUIDE_FOLDERS).split('\n')), ...links().problems)
+  if (problems.length) fail(problems, false)
+  console.log(`decisions.md and the links are in order. ${pauseNotice(map.paused)}`)
+  process.exit(0)
 }
 problems.push(...captureEvidenceProblems(ROOT, changed))
 if (args[0] === '--commit') {

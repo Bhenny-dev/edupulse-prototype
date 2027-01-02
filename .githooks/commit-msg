@@ -3,5 +3,6 @@
 # Blocks an edit that is not recorded in decisions.md, feature changes without matching screenshots and guides, and a rule without a guard that exists.
 # A reasoned trailer may exempt only the screenshot/documentation impact check:
 #   Docs-Impact: none — <reason>
+# While the owner has paused guides (doc-map.json), only decisions.md and the links are checked.
 # Do not bypass with --no-verify.
 exec node edupulse-app/scripts/docs-check.mjs --commit "$1"

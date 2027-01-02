@@ -39,7 +39,7 @@ The owner later requested that leaving and returning to a page preserve loaded/c
 
 The owner explicitly requires browser refresh to retain the viewed page and its supported modal/popover, including a System Admin's selected role and person. This is a preservation requirement for existing and future features, not permission to retain stale authority. Restore the hash route and allowlisted navigation references only after verifying the current session and, for a selected person, resolving that subject through the read-only support endpoint. Scope tab-local hints to the actual account, subject and role; store references rather than profiles, credentials or pending actions.
 
-Do not redirect to the default dashboard while restoration is pending. A temporary verification failure preserves the URL and offers retry. An unavailable subject or changed role stays gated until an explicit recovery choice; returning to System Admin requires a freshly verified admin principal. Signing out, closing account selection or exiting a support view clears its corresponding hints. Reload must not replay support enter/leave, student opens/assessment commands, publication, workspace writes or inference. This extends the manual-refresh correction above without reintroducing focus/timer/reconnect polling. [Manual 23](../../system-manual/23-account-support-and-pulse-context/README.md) and [Manual 27](../../system-manual/27-cached-workspaces/README.md) describe the view boundaries.
+Do not redirect to the default dashboard while restoration is pending. A temporary verification failure preserves the URL and offers retry. An unavailable subject or changed role stays gated until an explicit recovery choice; returning to System Admin requires a freshly verified admin principal. Signing out, closing account selection or exiting a support view clears its corresponding hints. Reload must not replay support enter/leave, student opens/assessment commands, publication, workspace writes or inference. This extends the manual-refresh correction above without reintroducing focus/timer/reconnect polling. Manual 23 and Manual 27 describe the view boundaries.
 
 
 ## Owner correction: approved-copy course intake, 9 November 2026
@@ -48,7 +48,7 @@ The owner explicitly requested **Upload syllabi** from empty and populated Cours
 
 ### Owner-requested syllabus source retention, 9 November 2026
 
-Additive reference reading and immutable private copies extend the restored Course workspace. Section 7 and weekly resources enter generation; readable text supports passage citations, while bibliography listings alone do not. Existing optional drafting, checked/published content protection, shared syllabi, support-view boundaries and student delivery are preserved. A failed source read cannot masquerade as a verified source or remove the educational drafting interface. New source controls and exact-hash reviewed captures ship with [Manual 31](../../system-manual/31-retained-syllabus-sources/README.md).
+Additive reference reading and immutable private copies extend the restored Course workspace. Section 7 and weekly resources enter generation; readable text supports passage citations, while bibliography listings alone do not. Existing optional drafting, checked/published content protection, shared syllabi, support-view boundaries and student delivery are preserved. A failed source read cannot masquerade as a verified source or remove the educational drafting interface. New source controls and exact-hash reviewed captures ship with Manual 31.
 
 ### Person follow-up correction
 
@@ -64,7 +64,7 @@ The owner requested a second System Admin using the specified institutional Goog
 
 ## Owner correction: Dean activity pages, 11 November 2026
 
-The owner authorizes Dean navigation **Dashboard, Course, Instructors, Students**, clickable shared summary cards, read-only course/load/class-list statistics, removal of Dean import/Templates/History/block-edit controls, and year-grouped blocks opening downloadable student lists. This supersedes the earlier identical Dean/Associate Dean interface requirement for these controls only. Confirmed records and backend permissions remain; Associate Dean shared imports/loading/templates/history/block correction remain. Dean oversight, offline review and read-only Performance remain accessible from the new pages. [Manual 36](../../system-manual/36-dean-activity-records/README.md) records the replacement and reload behavior.
+The owner authorizes Dean navigation **Dashboard, Course, Instructors, Students**, clickable shared summary cards, read-only course/load/class-list statistics, removal of Dean import/Templates/History/block-edit controls, and year-grouped blocks opening downloadable student lists. This supersedes the earlier identical Dean/Associate Dean interface requirement for these controls only. Confirmed records and backend permissions remain; Associate Dean shared imports/loading/templates/history/block correction remain. Dean oversight, offline review and read-only Performance remain accessible from the new pages. Manual 36 records the replacement and reload behavior.
 
 ## Owner correction: syllabus builder header, 12 November 2026
 
@@ -406,7 +406,7 @@ Replace the raised glass icon treatment across role pages with flat outline icon
 
 The owner removes instructor Create class and new-block creation: management loading of course, instructor, blocks and class list establishes each class automatically. Instructor additions to existing rosters and student code enrollment remain. Copyable invitation links enroll only a verified own student account, after sign-in when necessary; reload cannot replay enrollment. Enforce existing-block validation in both code and class-list RPCs, preserving management block creation and audited Admin support for existing classes.
 
-An empty class accepts its approved syllabus directly by drag/drop or file selection in Teaching Materials & Assessments. It does not redirect intake to Syllabus. Once saved, hide that intake and show the header Syllabus button for the retained uploaded original and extracted outline. Draft authoring stays on Syllabus. This supersedes G16's empty-class redirect interpretation and G13's instructor-created classes. [Manual 54](../../system-manual/54-management-loaded-classes/README.md).
+An empty class accepts its approved syllabus directly by drag/drop or file selection in Teaching Materials & Assessments. It does not redirect intake to Syllabus. Once saved, hide that intake and show the header Syllabus button for the retained uploaded original and extracted outline. Draft authoring stays on Syllabus. This supersedes G16's empty-class redirect interpretation and G13's instructor-created classes. Manual 54.
 
 ### 27 November 2026 — Stream and weekly teaching plan
 
@@ -414,13 +414,13 @@ The owner requests **Stream** for final delivery and announcements, and **Teachi
 
 ### 3 December 2026 - Shared announcement card
 
-The owner requires student Stream announcements to use the same presentation as instructor Stream announcements. Both roles render the same card with a megaphone icon, title, author/date, week/topic placement, body and links. Instructor edit/delete actions and audience/block scope remain role-appropriate. Refresh both role captures and keep the class and membership boundaries unchanged. [Manual 44](../../system-manual/44-instructor-course-workspace/README.md).
+The owner requires student Stream announcements to use the same presentation as instructor Stream announcements. Both roles render the same card with a megaphone icon, title, author/date, week/topic placement, body and links. Instructor edit/delete actions and audience/block scope remain role-appropriate. Refresh both role captures and keep the class and membership boundaries unchanged. Manual 44.
 
 ### 27 November 2026 — Teaching sequence and assessment sources
 
 The owner requires readings and worked examples to come before their concept checks, reflections and other assessments. Drafting, Stream and the student weekly list honor the saved teaching sequence and each assessment's covered material IDs. Legacy publications still need a materials-first fallback when the projected order is absent. Intentional cycles such as reading, concept check, next reading and next check are supported. A topic's overall assessment follows its teaching and practice sequence.
 
-An explicit AI topic assessment uses text from the covered teaching materials, including readable uploads attached through the material editor. The syllabus supplies topic, outcomes and format. When none of the covered teaching text can be read, generation stops before inference. Review the questions and scoring criteria before delivery. Check the sequence of existing publications and verify that correcting it does not invalidate published versions or recorded attempts. [Manual 44](../../system-manual/44-instructor-course-workspace/README.md#add-an-assessment-after-the-relevant-materials).
+An explicit AI topic assessment uses text from the covered teaching materials, including readable uploads attached through the material editor. The syllabus supplies topic, outcomes and format. When none of the covered teaching text can be read, generation stops before inference. Review the questions and scoring criteria before delivery. Check the sequence of existing publications and verify that correcting it does not invalidate published versions or recorded attempts. Manual 44.
 
 The topic form checks provider availability before reading the covered teaching files. It reports validated questions after each batch and asks before closing during generation. Once the revision-checked save starts, the form awaits its result. A saved partial assessment stays a private draft with its requested count in AI metadata. If saving fails, **Retry save** reuses the prepared draft, identity, timestamp and original outline, source and topic checks. The prepared draft stays in the open form. Reload restores an authorized view and starts with fresh form entries.
 
@@ -464,7 +464,7 @@ The owner requires separate question and answer columns with visible links betwe
 
 ### 27 November 2026 - Instructor-first management dashboard
 
-The Dean and Program Coordinator open their academic term's instructor course loads from Dashboard. Assign and edit loads from each instructor, and inspect the bound syllabus and delivery per assigned block. Class windows use the saved schedule or the term calendar and class meeting defaults. Institution-wide syllabus and delivery charts, alerts and recent activity live on the linked oversight tabs. Course handles catalog, schedules and class-list intake. Instructors remains the account directory and links each name to their workload. The Dean reaches the student directory from Course. The existing instructor handover, read-only inspection and learner-score boundaries apply to the new entry points. [Manual 36](../../system-manual/36-dean-activity-records/README.md).
+The Dean and Program Coordinator open their academic term's instructor course loads from Dashboard. Assign and edit loads from each instructor, and inspect the bound syllabus and delivery per assigned block. Class windows use the saved schedule or the term calendar and class meeting defaults. Institution-wide syllabus and delivery charts, alerts and recent activity live on the linked oversight tabs. Course handles catalog, schedules and class-list intake. Instructors remains the account directory and links each name to their workload. The Dean reaches the student directory from Course. The existing instructor handover, read-only inspection and learner-score boundaries apply to the new entry points. Manual 36.
 
 ## 28 November 2026 · Scroll-based reading progress
 
@@ -488,7 +488,7 @@ Syllabi & Delivery uses one course table with assessment participation, material
 
 ## 1 December 2026 ? Stream authoring and delivery
 
-The instructor uses **Stream** for delivery and authoring. Row actions reuse existing draft, check, publication and attachment commands. The existing plan opens as a dialog for outline edits, AI generation and syllabus sources. Legacy teaching-tab and source links resolve from Stream. Participation uses the selected block?s active roster and verified projection, and counts current-version assessment submissions including pending review. Student visibility continues to use the existing publication and schedule rules. [Instructor guide](../../system-manual/44-instructor-course-workspace/README.md#deliver-and-announce-in-stream).
+The instructor uses **Stream** for delivery and authoring. Row actions reuse existing draft, check, publication and attachment commands. The existing plan opens as a dialog for outline edits, AI generation and syllabus sources. Legacy teaching-tab and source links resolve from Stream. Participation uses the selected block?s active roster and verified projection, and counts current-version assessment submissions including pending review. Student visibility continues to use the existing publication and schedule rules. Instructor guide.
 
 ## 2 December 2026 - Original teaching files and topic assessments
 
@@ -519,7 +519,7 @@ The owner authorizes verified System Admins in the selected Student Home view to
 
 ## 8 December 2026 · Full-page substantial source readers
 
-The second-pass audit confirms that retained-source review and original cited files are substantial documents and must use the shared full-viewport `PageModal` reader. Keep a fixed heading/close control, one scrollable reading surface, persistent download actions, source checksum checks, citation highlighting, retry and fresh authorization. Pulse citations that open an actual retained file use the same reader. Short source excerpts and account-record references remain in their compact dialogs; the source-basis inspector stays concise and opens the original only on an explicit action. No source access, download, navigation, inference or learner event is replayed on reload. [Manual 31](../../system-manual/31-retained-syllabus-sources/README.md) and [Manual 44](../../system-manual/44-instructor-course-workspace/README.md) show the reader.
+The second-pass audit confirms that retained-source review and original cited files are substantial documents and must use the shared full-viewport `PageModal` reader. Keep a fixed heading/close control, one scrollable reading surface, persistent download actions, source checksum checks, citation highlighting, retry and fresh authorization. Pulse citations that open an actual retained file use the same reader. Short source excerpts and account-record references remain in their compact dialogs; the source-basis inspector stays concise and opens the original only on an explicit action. No source access, download, navigation, inference or learner event is replayed on reload. Manual 31 and Manual 44 show the reader.
 
 ## 12 December 2026 ? Hosted providers only for generation
 
@@ -541,7 +541,7 @@ When an active assigned syllabus is opened through legacy `/courseware` links, f
 
 ## 21 December 2026 — Verify stale instructor course references before redirecting
 
-A Courseware URL that names no current instructor syllabus must remain gated until both workspace and current teaching-load records settle. After a successful check, route to Home's **Class unavailable** modal with the current-load explanation and **Back to Home**. On a temporary read failure, retain the source URL and expose **Retry course access**. This prevents an unverified or stale route from rendering course content and lets a deliberate reload restore the same authorized state. Cover the ordinary instructor and verified Admin-selected instructor views, retry, and reload; neither reload may replay an academic write or support-enter command. See [Manual 44](../../system-manual/44-instructor-course-workspace/README.md#review-the-assigned-courses-and-students) and the workflow register.
+A Courseware URL that names no current instructor syllabus must remain gated until both workspace and current teaching-load records settle. After a successful check, route to Home's **Class unavailable** modal with the current-load explanation and **Back to Home**. On a temporary read failure, retain the source URL and expose **Retry course access**. This prevents an unverified or stale route from rendering course content and lets a deliberate reload restore the same authorized state. Cover the ordinary instructor and verified Admin-selected instructor views, retry, and reload; neither reload may replay an academic write or support-enter command. See Manual 44 and the workflow register.
 
 ## 23 December 2026 — Shared header and notification preferences
 

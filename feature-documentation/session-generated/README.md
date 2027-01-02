@@ -1,6 +1,6 @@
 # Session-generated material
 
-Material produced while building a release: evaluation data, charts rendered from it, architecture figures and written analysis. None of it is a screenshot of the interface. For the interface, see the [System Walkthrough](../system-walkthrough/README.md) and the [System Manual](../system-manual/README.md).
+Material produced while building a release: evaluation data, charts rendered from it, architecture figures and written analysis. None of it is a screenshot of the interface.
 
 | Session | Release | Contents |
 | --- | --- | --- |

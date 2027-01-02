@@ -1,6 +1,6 @@
 # Session-generated material · 2026-10-02 · Agentic RAG (v0.4.0)
 
-This folder holds what was **generated** during the v0.4.0 work rather than captured from the user interface: evaluation data, charts rendered from that data, architecture figures and the written analysis. UI screenshots live in the two standard folders, [System Walkthrough](../../system-walkthrough/README.md) and [System Manual](../../system-manual/README.md); the backend is documented in [Backend System](../../backend-system/README.md).
+This folder holds what was **generated** during the v0.4.0 work rather than captured from the user interface: evaluation data, charts rendered from that data, architecture figures and the written analysis. Interface screenshots are paused until the system is finished; the backend is documented in [Backend System](../../backend-system/README.md).
 
 | Item | Contents | How it was produced |
 | --- | --- | --- |

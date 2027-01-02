@@ -1,6 +1,6 @@
 # Session-generated material · 2026-10-04 · Agent governance
 
-Evaluation produced while adding the Guardian agent, the agent registry and agent-run tracking (FR-AGENT-01–06). These are generated results, not screenshots. The interface is shown in [System Walkthrough 07](../../system-walkthrough/07-system-admin/README.md) (Agent activity) and [05](../../system-walkthrough/05-student/README.md) (a declined request), and explained in [System Manual 5](../../system-manual/05-ask-pulse/README.md#what-pulse-declines).
+Evaluation produced while adding the Guardian agent, the agent registry and agent-run tracking (FR-AGENT-01–06). These are generated results, not screenshots.
 
 | Item | Contents | How it was produced |
 | --- | --- | --- |

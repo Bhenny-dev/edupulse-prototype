@@ -73,13 +73,14 @@ The tables hold the rules that must stay true. Each rule names what guards it: a
 | Rule | Guard |
 | --- | --- |
 | A small change runs `npm run test:related`. The full suite runs once for a group of changes, before its release. | `tests/related-tests.test.ts` |
-| A change people can see carries its guide text and screenshots in the same commit. | `tests/docs-impact.test.ts`, `tests/docs-captures.test.ts` |
+| Guides and pictures are paused since 2 January 2027, until the owner says the system is finished. Nobody writes, captures or restores them before that. | `tests/docs-pause.test.ts` |
 | A release contains only committed work of this project, never local edits. | `tests/deployment-control.test.ts` |
 
 ## Recent changes
 
 One line for each edit, newest first: what changed, why, and how it was checked. Before you edit a file, look here for what was changed in the same place, and keep it working. When there are more than 30 lines, move the oldest to `feature-documentation/archive/decisions-recent.md`.
 
+- 2027-01-02: Guides and pictures are paused and removed until the system is finished, by the owner's decision: the screens still change, and each round costs many tokens. A capture build refuses to start. The removed files are in Git at `dc028df7`. `tests/docs-pause.test.ts`.
 - 2027-01-02: Release of the clean-up recorded (T28.40, live in `dc028df7`). No rule changed.
 - 2027-01-02: `decisions.md` is mandatory again for every edit, by the owner's decision: read first, one line per edit, refused by the hook without it. Claude loads it in every session through `CLAUDE.md`. `tests/decision-log.test.ts`.
 - 2027-01-02: Unit tests run without internet (`scripts/test.mjs`), because a slow search index made three drafting tests fail. All 157 files pass.

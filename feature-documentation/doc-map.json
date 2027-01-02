@@ -1,5 +1,9 @@
 {
   "$comment": "Which documentation must change when source files change. Read by edupulse-app/scripts/docs-check.mjs; policy in DOCUMENTATION-POLICY.md. Paths are relative to the repository root. A rule is satisfied when at least one of its docs paths changes in the same commit (or push), or the commit carries a reasoned 'Docs-Impact: none' trailer. Rules marked fallback apply only to files no other rule matched.",
+  "paused": {
+    "since": "2027-01-02",
+    "reason": "The system is not finished yet, and each round of pictures costs much time and many tokens."
+  },
   "enforcedSince": "2026-12-03T22:30:33+08:00",
   "rules": [
     {

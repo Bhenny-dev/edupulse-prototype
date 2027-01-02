@@ -5,7 +5,7 @@ Claude and Codex follow this page. `CLAUDE.md` imports it.
 ## Before you change something
 
 1. **Mandatory for every edit, small ones too:** read [decisions.md](decisions.md) in full. It holds the rules that must stay true, each with the test or migration that guards it, and the recent changes. Record your edit there in one line, in the same commit; the hook refuses it otherwise. Do not weaken a guard to make a change pass. Ask the owner when a request goes against a rule.
-2. Find the affected row in the [workflow register](feature-documentation/WORKFLOW-REGISTER.md) and open the manual it links. Read only that row.
+2. For a main flow, look up its row in the [workflow register](feature-documentation/WORKFLOW-REGISTER.md). Read only that row.
 3. Open work on the Dean -> Instructor -> Student flow is in [CORE-FLOW-WORKSPACE.md](feature-documentation/CORE-FLOW-WORKSPACE.md). History is in `feature-documentation/archive/`; search it, do not read it whole.
 
 ## Match the work to the size of the change
@@ -20,9 +20,11 @@ Stay inside the request. Another problem you find becomes a line in the core flo
 
 **A problem that comes back** means its guard missed a way to cause it. Find every way to write that data, put the rule where all of them pass (usually the database), test each one, and add or correct its row in `decisions.md`.
 
-## Documentation with every visible change
+## Guides and pictures are paused
 
-A change people can see carries its guide text and screenshots in the same commit: recapture the affected scenes, open each new image, edit the guides, run `npm run docs:check`. Remove what is no longer there. Details: [DOCUMENTATION-POLICY.md](feature-documentation/DOCUMENTATION-POLICY.md). The `commit-msg` hook checks it. Never use `--no-verify` or unset `core.hooksPath`. Use `Docs-Impact: none — <reason>` only when nothing visible or documented changed.
+The owner paused them on 2 January 2027 until the system is finished, because each round costs much time and many tokens. Do not write guides, take pictures or restore the removed ones. A visible change needs its tests and its line in `decisions.md`. Details, and how the pause ends: [DOCUMENTATION-POLICY.md](feature-documentation/DOCUMENTATION-POLICY.md).
+
+The `commit-msg` hook checks `decisions.md` and the links. Never use `--no-verify` or unset `core.hooksPath`.
 
 ## What must keep working
 
@@ -45,4 +47,4 @@ A one-time correction of live records saves the earlier values first, runs in on
 ## Layout
 
 - `edupulse-app/`: the application. React and Vite in `src/`, the Node API in `server/`, one Vercel function in `api/`, migrations in `supabase/migrations/`.
-- `feature-documentation/`: `system-walkthrough/` (screens by role), `system-manual/` (tasks step by step), `backend-system/`, `session-generated/` (charts and reports, never screenshots), `archive/` (history).
+- `feature-documentation/`: pages to look things up in. `backend-system/`, `session-generated/` (charts and reports), `archive/` (history).

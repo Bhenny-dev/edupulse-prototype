@@ -1,6 +1,6 @@
 # Results and discussion — EduPulse v0.4.0 agentic RAG
 
-Prepared for the capstone chapter on results and discussion. Evaluation charts are in [`evaluation-charts/`](evaluation-charts/), architecture figures in [`architecture-figures/`](architecture-figures/), and UI screenshots in the [System Manual](../../system-manual/README.md) and [System Walkthrough](../../system-walkthrough/README.md). Every number comes from [`evaluation-data/rag-evaluation.json`](evaluation-data/rag-evaluation.json), produced by `npm run eval:rag` on 2026-10-02 (Node 24, Windows 11, AMD Ryzen 7 7435HS, 8 GB RAM, CPU only).
+Prepared for the capstone chapter on results and discussion. Evaluation charts are in [`evaluation-charts/`](evaluation-charts/), architecture figures in [`architecture-figures/`](architecture-figures/). The interface screenshots (figures UI 2 to UI 8) will be taken again when the system is finished; the earlier ones are in Git at commit `dc028df7`. Every number comes from [`evaluation-data/rag-evaluation.json`](evaluation-data/rag-evaluation.json), produced by `npm run eval:rag` on 2026-10-02 (Node 24, Windows 11, AMD Ryzen 7 7435HS, 8 GB RAM, CPU only).
 
 ## 1. What was built
 
@@ -95,12 +95,12 @@ With `qwen2.5:1.5b` on CPU, seven of eight answerable requests produced generate
 
 | No. | Location | Caption |
 | --- | --- | --- |
-| UI 2.x | [System Manual · Syllabus lifecycle](../../system-manual/02-syllabus-lifecycle/README.md) | Build, check, download, approve, extract and activate a syllabus |
-| UI 3.x | [System Manual · Courseware](../../system-manual/03-courseware-generation-and-review/README.md) | Generate a week and review the automatic outline alignment |
-| UI 4.x | [System Manual · Knowledge library](../../system-manual/04-knowledge-library/README.md) | Upload, sandboxed extraction, review, indexing, rejections |
-| UI 5.x | [System Manual · Ask Pulse](../../system-manual/05-ask-pulse/README.md) | Verified answer, citation to source, agent timeline, revision |
-| UI 6.x | [System Manual · Compare and references](../../system-manual/06-compare-and-references/README.md) | Two-document alignment; open-catalog references |
-| UI 7.x | [System Manual · Pulse guidance](../../system-manual/07-pulse-guidance/README.md) | Drag, component brief, section tour, rejection |
-| UI 8.x | [System Manual · AI connections](../../system-manual/08-ai-connections/README.md) | Pipeline status, free providers, on-device model |
+| UI 2.x | System Manual · Syllabus lifecycle | Build, check, download, approve, extract and activate a syllabus |
+| UI 3.x | System Manual · Courseware | Generate a week and review the automatic outline alignment |
+| UI 4.x | System Manual · Knowledge library | Upload, sandboxed extraction, review, indexing, rejections |
+| UI 5.x | System Manual · Ask Pulse | Verified answer, citation to source, agent timeline, revision |
+| UI 6.x | System Manual · Compare and references | Two-document alignment; open-catalog references |
+| UI 7.x | System Manual · Pulse guidance | Drag, component brief, section tour, rejection |
+| UI 8.x | System Manual · AI connections | Pipeline status, free providers, on-device model |
 | 9.1–9.4 | [evaluation-charts/](evaluation-charts/README.md) | Retrieval accuracy and latency, Verifier, end-to-end agents |
 | 10.1–10.2 | [architecture-figures/](architecture-figures/README.md) | Agent workflow and ingestion pipeline |

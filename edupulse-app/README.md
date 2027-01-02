@@ -17,13 +17,12 @@ In Settings → AI & Knowledge, drop real PDF, DOCX, PPTX, HTML, TXT, Markdown o
 
 | Command | Purpose |
 | --- | --- |
-| `npm run verify` | Documentation, lint, typechecks, tests, build and deployment checks |
+| `npm run verify` | Standing rules, lint, typechecks, tests, build and deployment checks |
 | `npm run test:browser` | Desktop and mobile browser workflows (`npx playwright install chromium` once). Each run uses a temporary synthetic app store unless `PW_DATA_DIR` is explicitly set. |
 | `npm run eval:rag` | Retrieval, abstention, verifier and agent evaluation on a synthetic academic workflow corpus; no AI model inference |
-| `npm run build && npm run snapshots` | Regenerates the documentation snapshots from the production build |
 
 Educational generation uses a connected hosted provider: Gemini, Groq, OpenRouter, Hugging Face, OpenAI, Anthropic, DeepSeek or Hermes. No Ollama runtime, browser model, local OCR, local embedding model or local reranker is used. Searchable documents are extracted by deterministic parsers; image attachments and PDFs without selectable text need a searchable copy. Without a connected provider, system search and keyword retrieval replies remain available.
 
 Apply every migration in `supabase/migrations` (v0.4.0 adds `20261001090000_agentic_rag.sql`) before using the hosted private library.
 
-Documentation: [System Manual](../feature-documentation/system-manual/README.md) · [System Walkthrough](../feature-documentation/system-walkthrough/README.md) · [Backend System](../feature-documentation/backend-system/README.md) · v0.4.0 release record · [results and discussion](../feature-documentation/session-generated/2026-10-02-agentic-rag/results-and-discussion.md) · runbook · [feature history](../feature-documentation/README.md) · [execution plan](../feature-documentation/WORKPLAN.md).
+Documentation: [standing rules](../decisions.md) (read these first) · [Backend System](../feature-documentation/backend-system/README.md) · v0.4.0 release record · [results and discussion](../feature-documentation/session-generated/2026-10-02-agentic-rag/results-and-discussion.md) · runbook · [feature history](../feature-documentation/README.md) · [execution plan](../feature-documentation/WORKPLAN.md).
