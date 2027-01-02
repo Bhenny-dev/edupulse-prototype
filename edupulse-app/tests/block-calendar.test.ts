@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { slotHours, weeklyContactHours, weekMeetings, classScheduleDates, termHours, termCalendar, weekDeliveries, deliveryLine } from '../src/utils/blockCalendar'
+import { slotHours, weeklyContactHours, weekMeetings, classScheduleDates, termHours, termCalendar, weekDeliveries, deliveryLine, lateOpening } from '../src/utils/blockCalendar'
 
 const calendar = { classesStart: '2026-08-10', weeks: 18 } // a Monday
 
@@ -66,4 +66,16 @@ test('blocks that open together are named once when there are many', () => {
   assert.equal(deliveryLine(many.map(block => row(block, undefined, 'closed'))), 'All 17 blocks closed Sat, Feb 20, 8:00 AM')
   assert.equal(deliveryLine([row('A', '2027-02-16T00:00:00Z'), ...many.slice(1).map(block => row(block))]), 'A opens Tue, Feb 16, 8:00 AM · CABM-1, CABM-2, CABM-3 and 13 more open Mon, Feb 15, 8:00 AM')
   assert.equal(deliveryLine(['A', 'B', 'C'].map(block => row(block))), 'A opens Mon, Feb 15, 8:00 AM · B opens Mon, Feb 15, 8:00 AM · C opens Mon, Feb 15, 8:00 AM', 'a few blocks stay one by one')
+})
+
+test('a deadline that comes before a block opens the week is named with that block', () => {
+  const row = (block: string, opensAt: string, state: 'open' | 'scheduled' | 'closed' = 'scheduled') => ({ block, opensAt, closesAt: null, state, source: 'class schedule' as const })
+  const rows = [row('A', '2027-02-08T00:00:00Z'), row('B', '2027-02-09T00:00:00Z')], due = '2027-02-08T09:00:00Z'
+  assert.equal(lateOpening('2027-01-20T09:00:00Z', rows), 'This deadline comes before the week opens: A opens Mon, Feb 8, 8:00 AM · B opens Tue, Feb 9, 8:00 AM. Students there could not open it in time.')
+  assert.equal(lateOpening(due, rows), 'This deadline comes before the week opens: B opens Tue, Feb 9, 8:00 AM. Students there could not open it in time.')
+  assert.equal(lateOpening('2027-02-09T00:00:00Z', rows), 'This deadline comes before the week opens: B opens Tue, Feb 9, 8:00 AM. Students there could not open it in time.', 'the same moment is too late as well')
+  assert.equal(lateOpening('2027-02-20T09:00:00Z', rows), '')
+  assert.equal(lateOpening(null, rows), '')
+  const many = Array.from({ length: 5 }, (_, index) => row(`C${index + 1}`, '2027-02-09T00:00:00Z'))
+  assert.equal(lateOpening(due, [rows[0]!, ...many]), 'This deadline comes before the week opens: C1, C2, C3 and 2 more open Tue, Feb 9, 8:00 AM. Students there could not open it in time.', 'never "All" while one block opens in time')
 })

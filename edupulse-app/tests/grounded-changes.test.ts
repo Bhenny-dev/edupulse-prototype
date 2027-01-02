@@ -120,3 +120,17 @@ test('the AI is told what a harder and an easier question are, and only when it 
   const section = await ask('Use simpler words', lesson(), { list: 'sections' }, references, { body: 'A while loop checks its condition before each pass.' })
   for (const other of [explanation, section]) assert.doesNotMatch(other.calls[0]!.system, /harder question/)
 })
+
+test('a short "correct question 5" is carried out instead of answered with a question', async () => {
+  const input = { message: 'Correct question 5 of the IT 204 week 2 quiz', editor: quiz(), change: { command: 'rewrite', list: 'questions', targets: [4] }, grounding: teaching }
+  const asks = JSON.stringify({ needsClarification: 'Please specify the exact wording changes you want for question 5.' }), good = edits({ ...changed, sourceQuote: QUOTE })
+  const { result, calls } = await run(input, [asks, good])
+  assert.equal(result.patch.questions[4].text, changed.text)
+  assert.match(calls[0]!.system, /A short request is complete/)
+  assert.match(calls[1]!.system, /Repair the previous attempt: the request is complete/)
+  // What it still asks after that is shown, and nothing changes.
+  assert.equal((await run(input, [asks, asks])).result.clarification, 'Please specify the exact wording changes you want for question 5.')
+  const add = await run({ message: 'Add a section about the lab handout', editor: lesson(), change: { command: 'add', list: 'sections', targets: [], insertAt: 3, count: 1 }, grounding: references }, [asks], [evidence])
+  assert.equal(add.calls.length, 1, 'only a change of existing items is asked for again')
+  assert.doesNotMatch(add.calls[0]!.system, /A short request is complete/)
+})

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { ClipboardCheck, ExternalLink } from 'lucide-react'
 import { COMMAND_NAMES } from '../../agents/classProposals'
 import { sourceCount } from '../../lib/rag/draftPassages'
-import { deliveryLine, weekDeliveries } from '../../utils/blockCalendar'
+import { deliveryLine, lateOpening, weekDeliveries } from '../../utils/blockCalendar'
 import { addTeachingWeek, checkItem, deliverItem, deliveryScheduled, hideItem, removeDraftItem, reviseItem, setDelivery } from '../../utils/classItems'
 import { classStep, settingChanges } from '../../utils/classSteps'
 import { Spinner } from '../ui/LoadingFeedback'
@@ -95,14 +95,16 @@ export default function ClassCommandCard({ proposal, ctx }) {
   const submit = () => step.action && run(save(actions[step.action]), { name, text: SAVED[step.action], ...(step.action === 'remove-draft' ? {} : { path: place }) }, step.first)
   const count = item && (item.content.questions || item.content.sections || []).length, noun = item?.type === 'assessment' ? 'question' : 'section'
   const change = command === 'settings' && item && !step.first && !step.blocked ? settingChanges(item, proposal.values) : null
-  const opens = command === 'deliver' && item && !step.blocked && !item.releaseAt ? deliveryLine(weekDeliveries(item.week, course.blocks, course.slots || {}, schedules, calendar)) : ''
+  const openings = item && course ? weekDeliveries(item.week, course.blocks, course.slots || {}, schedules, calendar) : []
+  const opens = command === 'deliver' && item && !step.blocked && !item.releaseAt ? deliveryLine(openings) : ''
+  const release = change && ('releaseAt' in proposal.values ? proposal.values.releaseAt : item.releaseAt), late = change && !release ? lateOpening(proposal.values.dueAt, openings) : ''
   return shell(name || '', submit, <>
     {item && <p className="pulse-action-note">{course.code} · Week {item.week} · {item.type === 'assessment' ? 'Assessment' : 'Teaching material'}{command === 'check' && count ? ` · ${count} ${noun}${count === 1 ? '' : 's'}` : ''}</p>}
     {command === 'check' && !step.blocked && count > 0 && <p className="pulse-action-note">{sourceCount(item.content) || `No source was recorded for its ${noun}s.`}</p>}
     {step.blocked && <p>{step.blocked}</p>}
     {step.notes?.map(note => <p key={note}>{note}</p>)}
     {opens && <p className="pulse-action-note">{opens}</p>}
-    {change && <><ul className="pulse-action-values">{change.rows.map(row => <li key={row.label}><strong>{row.label}</strong> <span>{row.from}</span> <span aria-hidden="true">→</span> <span className="sr-only">to</span> <strong>{row.to}</strong></li>)}</ul>{change.notes.map(note => <p key={note} className="pulse-action-note">{note}</p>)}</>}
+    {change && <><ul className="pulse-action-values">{change.rows.map(row => <li key={row.label}><strong>{row.label}</strong> <span>{row.from}</span> <span aria-hidden="true">→</span> <span className="sr-only">to</span> <strong>{row.to}</strong></li>)}</ul>{late && <p role="note" className="connected-pulse-warning">{late}</p>}{change.notes.map(note => <p key={note} className="pulse-action-note">{note}</p>)}</>}
     {alerts}
     <div className="ai-actions">
       {step.action && confirm(step.button)}

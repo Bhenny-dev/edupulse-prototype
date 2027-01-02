@@ -1146,3 +1146,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. The source, format and version rules stay.
 - Verification: The new test in `grounded-changes` failed first and then passed, with `item-edits`, `operator`, `request-frame`, `pulse-drafting`, `content-change` and `class-proposals`. Whether a real model writes harder questions is checked after the release.
 - Affected files: `edupulse-app/src/agents/itemEdits.ts`, `edupulse-app/tests/grounded-changes.test.ts`, `feature-documentation/`
+
+### DEC-20270102-002 - A short correction is complete, and a deadline before the opening is named (T28.36)
+
+- Date: 2027-01-02
+- Status: Accepted; goes live with the T28.36 to T28.38 release
+- Scope: Requests that rewrite items, in Pulse and **Change with AI**; the deadline of a delivered item, in Pulse and **Set delivery**
+- Decision: The instruction for a rewrite says what "correct", "fix" and "improve" mean when nothing else is said. When the model still asks a question about a rewrite, the app answers once that the request is complete; a second question is shown to the instructor. A deadline that comes before the week opens for some blocks is named with those blocks. It is a warning, because the instructor may set the opening afterwards.
+- Reason: On the live site, Gemini 3.5 Flash-Lite answered "Correct question 5" with a question, and a deadline of January 20 was accepted for a week that opens on February 8.
+- Egress: A few more sentences in the instruction; at most one more request when the model asks back.
+- Compatibility: No migration. Adding items still lets the model ask at once. An item with its own release time keeps its existing check.
+- Verification: The new tests in `grounded-changes`, `block-calendar` and `pulse-class-commands` failed first and then passed, in the browser on desktop and phone. `item-edits`, `request-frame` and `class-proposals` passed.
+- Affected files: `edupulse-app/src/agents/itemEdits.ts`, `edupulse-app/src/utils/blockCalendar.ts`, `edupulse-app/src/components/pulse/ClassCommandCard.jsx`, `edupulse-app/src/components/courseware/`, `edupulse-app/tests/`, `feature-documentation/`

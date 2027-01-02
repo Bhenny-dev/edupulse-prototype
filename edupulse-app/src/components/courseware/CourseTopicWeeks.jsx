@@ -198,7 +198,8 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
   })
   const calendar = course ? termCalendar(data.institutional, course.semester, course.academicYear) : null
   // When a checked or delivered item opens for each block: the block's saved window, otherwise its class schedule.
-  const blockDelivery = entry => course ? deliveryLine(weekDeliveries(entry.week, course.blocks, course.slots || {}, (data.deliverySchedules || []).filter(schedule => schedule.syllabus_id === syllabus.id), calendar)) : ''
+  const openings = entry => course ? weekDeliveries(entry.week, course.blocks, course.slots || {}, (data.deliverySchedules || []).filter(schedule => schedule.syllabus_id === syllabus.id), calendar) : []
+  const blockDelivery = entry => deliveryLine(openings(entry))
   const scheduled = entry => deliveryScheduled(entry, { syllabusId: syllabus.id, course, schedules: data.deliverySchedules, calendar })
   const revise = entry => run(async () => {
     await workspace.commit(value => reviseItem(value, { entry, finished }))
@@ -487,7 +488,7 @@ export default function CourseTopicWeeks({ syllabus, plan, data, course, onSched
     {!readOnly && revisionId && <ModalLayer onDismiss={() => setRevisionId(null)}><section className="modal-content" role="dialog" aria-modal="true" aria-label="Prepare draft revision"><h2>Prepare draft revision</h2>{revision ? <><p>{revision.content.title} will be unavailable to students while you revise and check it. Recorded scores and reading history stay saved.</p><button aria-busy={Boolean(busy)} className="btn btn-primary" disabled={blocked} onClick={() => void revise(revision)}>{busy && <Spinner />}Prepare draft revision</button></> : <p>This delivered content is no longer available for revision.</p>}<button className="btn btn-secondary" disabled={busy} onClick={() => setRevisionId(null)}>Cancel</button></section></ModalLayer>}
     {!readOnly && moveFrom && moveTo && <ModalLayer onDismiss={() => { const query = new URLSearchParams(params); query.delete('moveFrom'); query.delete('moveTo'); setParams(query) }}><section className="modal-content" role="dialog" aria-modal="true" aria-label="Move delivered teaching week"><h2>Move week {moveFrom.week} to week {moveTo.week}?</h2><p>Some affected materials are already delivered. The moved materials will return to drafts for review and will be unavailable to students until delivered again. Recorded scores and history are retained.</p><button aria-busy={Boolean(busy)} className="btn btn-primary" disabled={busy} onClick={() => void applyMove(moveFrom.week, moveTo.week)}>{busy && <Spinner />}Move weeks and prepare drafts</button><button className="btn btn-secondary" disabled={busy} onClick={() => { const query = new URLSearchParams(params); query.delete('moveFrom'); query.delete('moveTo'); setParams(query) }}>Cancel</button></section></ModalLayer>}
     {!readOnly && settings && <PageModal title="Set delivery" subtitle={settings.content.title} onClose={() => setSettingsId(null)}>
-      <DeliverySettings id={settings.id} item={settings} initiallyOpen onClose={() => setSettingsId(null)} />
+      <DeliverySettings id={settings.id} item={settings} openings={openings(settings)} initiallyOpen onClose={() => setSettingsId(null)} />
     </PageModal>}
   </>
 }

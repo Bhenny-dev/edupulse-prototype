@@ -82,8 +82,8 @@ export function weekDeliveries(week: number, blocks: string[], slots: Record<str
 /** "Mon, Aug 10, 7:30 AM" for a moment, in Philippine time. */
 export const manilaTime = (iso: string) => new Intl.DateTimeFormat('en-PH', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' }).format(new Date(iso))
 
-/** "BSIT-1A open since Mon, Aug 10, 7:30 AM · BSIT-1B opens Tue, Aug 11, 2:00 PM". Four or more blocks with the same moment are named together. */
-export function deliveryLine(rows: BlockDelivery[]) {
+/** "BSIT-1A open since Mon, Aug 10, 7:30 AM · BSIT-1B opens Tue, Aug 11, 2:00 PM". Four or more blocks with the same moment are named together; `total` is how many blocks there are when `rows` are only some of them. */
+export function deliveryLine(rows: BlockDelivery[], total = rows.length) {
   const when = (row: BlockDelivery) => `${row.state === 'open' ? 'open since' : row.state === 'scheduled' ? 'opens' : 'closed'} ${manilaTime(row.state === 'closed' && row.closesAt ? row.closesAt : row.opensAt)}`
   const said = new Set<string>()
   return rows.flatMap(row => {
@@ -91,8 +91,14 @@ export function deliveryLine(rows: BlockDelivery[]) {
     if (together.length < 4) return [`${row.block} ${moment}`]
     if (said.has(moment)) return []
     said.add(moment)
-    return [`${together.length === rows.length ? `All ${rows.length} blocks` : `${together.slice(0, 3).join(', ')} and ${together.length - 3} more`} ${moment.replace(/^opens /, 'open ')}`]
+    return [`${together.length === total ? `All ${total} blocks` : `${together.slice(0, 3).join(', ')} and ${together.length - 3} more`} ${moment.replace(/^opens /, 'open ')}`]
   }).join(' · ')
+}
+
+/** Warns about a deadline that comes before some blocks open the week, or '' when every block opens first. */
+export function lateOpening(dueAt: string | null | undefined, rows: BlockDelivery[]) {
+  const late = dueAt ? rows.filter(row => row.state === 'scheduled' && Date.parse(row.opensAt) >= Date.parse(dueAt)) : []
+  return late.length ? `This deadline comes before the week opens: ${deliveryLine(late, rows.length)}. Students there could not open it in time.` : ''
 }
 
 type CalendarRecord = { kind: string; record_key: string; data: Record<string, unknown> }

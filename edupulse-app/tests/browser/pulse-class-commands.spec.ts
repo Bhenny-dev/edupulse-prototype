@@ -96,6 +96,35 @@ test('hiding, a revision and new dates follow the rules of the class page', asyn
   expect(fixture.item('lesson')).toBeUndefined()
 })
 
+test('a deadline before the week opens is named in the card and in the dialog', async ({ page }) => {
+  const fixture = await classUI(page), opens = new Date(Date.now() + 400 * 86_400_000).toISOString()
+  fixture.records.deliverySchedules![0].windows.find(window => window.week === 1)!.opens_at = opens
+  await page.goto(`/#/dashboard?course=${fixture.syllabus.id}&tab=announcements`)
+  const pulse = await openPulse(page), warning = /This deadline comes before the week opens: BSIT-1A opens .+\. Students there could not open it in time\./
+  await say(page, 'Set the deadline of the week 1 quiz to tomorrow at 5 PM')
+  const settings = pulse.getByRole('form', { name: 'Delivery settings' })
+  await expect(settings).toContainText(warning)
+  // It is a warning: the instructor may still save, or set the opening first.
+  await expect(settings.getByRole('button', { name: 'Confirm' })).toBeEnabled()
+  await settings.getByRole('button', { name: 'Cancel' }).click()
+  await page.getByRole('button', { name: 'Close Pulse', exact: true }).click()
+  await page.getByRole('button', { name: 'Open topic Variables and named values, Week 1', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Variables and named values' }).getByRole('button', { name: 'Assessments', exact: true }).click()
+  await page.getByRole('button', { name: 'Actions for Variable check', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Delivery settings', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Set delivery' })
+  await expect(dialog).not.toContainText('This deadline comes before the week opens')
+  const local = (iso: number) => new Date(iso - new Date(iso).getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
+  await dialog.getByLabel('Due at').fill(local(Date.now() + 86_400_000))
+  await expect(dialog).toContainText(warning)
+  await dialog.getByLabel('Due at').fill(local(Date.now() + 420 * 86_400_000))
+  await expect(dialog).not.toContainText('This deadline comes before the week opens')
+  // An own release time opens it earlier, so the block's week no longer counts.
+  await dialog.getByLabel('Due at').fill(local(Date.now() + 2 * 86_400_000))
+  await dialog.getByLabel('Release at').fill(local(Date.now() + 86_400_000))
+  await expect(dialog).not.toContainText('This deadline comes before the week opens')
+})
+
 test('an announcement and a new teaching week are completed in their cards', async ({ page }) => {
   const fixture = await classUI(page)
   await page.goto('/#/dashboard')

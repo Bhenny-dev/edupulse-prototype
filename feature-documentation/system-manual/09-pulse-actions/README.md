@@ -92,7 +92,7 @@ Type what you want done in one of your classes. Pulse answers with a card that n
 | *Mark the IT 204 week 2 quiz checked* | Marks the draft as checked. |
 | *Publish the IT 204 week 2 quiz* | Shows when it opens for each block, then delivers it. A draft offers **Mark checked** first. |
 | *Hide the IT 204 week 2 quiz* | Removes it from delivery. Scores and reading history stay. |
-| *Set the deadline of the IT 204 week 2 quiz to January 20 at 5 PM* | Shows the old and new date. Release date, time limit and attempts work the same way. |
+| *Set the deadline of the IT 204 week 2 quiz to January 20 at 5 PM* | Shows the old and new date. Release date, time limit and attempts work the same way. The card warns when the deadline comes before the week opens for a block. |
 | *Prepare a revision of the IT 204 week 2 material* | Takes a delivered item back to draft. |
 | *Remove the IT 204 week 2 quiz* | Removes the draft. |
 | *Announce to IT 204 block A that our next meeting is online* | Fills in the title and message for you to edit, for one block or all. |
@@ -104,7 +104,7 @@ Type what you want done in one of your classes. Pulse answers with a card that n
 
 ### Change questions and sections from the chat
 
-Say what should change, for example *Make question 3 of the IT 204 week 2 quiz harder*, *Rewrite section 2 of the IT 204 week 2 material in simpler words*, *Add 5 questions to the IT 204 week 2 quiz* or *Remove question 5 of the IT 204 week 2 quiz*. The card shows **Before** and **After** with their sources. Choose **Save change**, **Try again** or **Discard**. A harder question asks students to use the lesson, not only to repeat it.
+Say what should change, for example *Make question 3 of the IT 204 week 2 quiz harder*, *Rewrite section 2 of the IT 204 week 2 material in simpler words*, *Add 5 questions to the IT 204 week 2 quiz* or *Remove question 5 of the IT 204 week 2 quiz*. The card shows **Before** and **After** with their sources. Choose **Save change**, **Try again** or **Discard**. A harder question asks students to use the lesson, not only to repeat it. *Correct question 5* is enough: Pulse checks its facts, wording, choices, answer key and explanation against the lesson.
 
 ![A question before and after a change asked for in the chat](25-class-change.png)
 
