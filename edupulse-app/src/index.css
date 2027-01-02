@@ -1066,7 +1066,10 @@ textarea:focus-visible {
 /* Use the actual header width, which is narrower while Pulse occupies the right rail. */
 .app-topbar { container: app-topbar / inline-size; }
 @media (min-width: 768px) {
-  .app-topbar .app-brand { flex: 1 1 auto; min-width: 0; }
+  /* In a tight bar the search box gives way first, then the role name. The menu names are never covered. */
+  .app-topbar .app-brand { flex: 1 0 auto; min-width: 0; }
+  .app-topbar .app-tools, .app-topbar .app-tools > :has(> .desktop-tool) { min-width: 0; }
+  .app-topbar .desktop-tool { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .app-topbar .app-primary-nav { flex: 1 1 auto; min-width: 0; justify-content: space-evenly; }
   .app-topbar .app-primary-nav > a { white-space: nowrap; padding: 8px clamp(5px, .45cqi, 14px) !important; }
 }

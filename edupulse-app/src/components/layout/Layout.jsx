@@ -268,7 +268,7 @@ export default function Layout() {
         </div>
 
         <div className="app-tools" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div className="topbar-search" style={{ position: 'relative', flex: '0 1 280px', minWidth: '120px' }}>
+          <div className="topbar-search" style={{ position: 'relative', flex: '0 99999 280px', minWidth: '120px' }}>
             <div style={{ height: 38, display: 'flex', alignItems: 'center', gap: 8, padding: '0 11px', border: '1px solid var(--gray-200)', borderRadius: 'var(--radius-full)', background: 'var(--white)', color: 'var(--gray-500)' }}>
               <Search size={16} aria-hidden="true" />
               <input

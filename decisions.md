@@ -81,6 +81,7 @@ The tables hold the rules that must stay true. Each rule names what guards it: a
 
 One line for each edit, newest first: what changed, why, and how it was checked. Before you edit a file, look here for what was changed in the same place, and keep it working. When there are more than 30 lines, move the oldest to `feature-documentation/archive/decisions-recent.md`.
 
+- 2027-01-02: In a narrow top bar the search box gives way first, then the role name, so a menu name is never covered (`src/index.css`, `Layout.jsx`). "Student" in the System Admin menu was cut off on a laptop. `tests/browser/layout-reload.spec.ts`.
 - 2027-01-02: No separate copies, by the owner's decision: all work is done on `main` in the project folder, then pushed and released. The hook refuses a commit on another branch or in another copy (`scripts/docs-check.mjs`). `tests/decision-log.test.ts`.
 - 2027-01-02: Scrollbars are thin and light on every page, in both themes (`src/index.css`), by the owner's wish. Checked in Chromium on Settings, Schedule and Syllabus: 10 px wide, no sideways scrolling, and the breadcrumb stays aligned.
 - 2027-01-02: One shared look on every page: the breadcrumb starts at the page column (`--page-width`, `--page-gutter` in `src/index.css`), dark-mode buttons and upload areas have a quiet outline (`--accent-border`), due dates and Draft badges are readable, and the Dean's breadcrumb says All courses. `tests/browser/layout-feedback.spec.ts`.
