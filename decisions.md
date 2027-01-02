@@ -80,6 +80,7 @@ The tables hold the rules that must stay true. Each rule names what guards it: a
 
 One line for each edit, newest first: what changed, why, and how it was checked. Before you edit a file, look here for what was changed in the same place, and keep it working. When there are more than 30 lines, move the oldest to `feature-documentation/archive/decisions-recent.md`.
 
+- 2027-01-02: Release of the clean-up recorded (T28.40, live in `dc028df7`). No rule changed.
 - 2027-01-02: `decisions.md` is mandatory again for every edit, by the owner's decision: read first, one line per edit, refused by the hook without it. Claude loads it in every session through `CLAUDE.md`. `tests/decision-log.test.ts`.
 - 2027-01-02: Unit tests run without internet (`scripts/test.mjs`), because a slow search index made three drafting tests fail. All 157 files pass.
 - 2027-01-02: Unused code, one-time population scripts and 1,099 old record files removed. Running such a script again could write class hours around the schedule rule. `npm run verify` and the hosted tests pass.
