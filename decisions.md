@@ -1114,7 +1114,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20270101-007 - Saves by button use the partial save too (T28.33)
 
 - Date: 2027-01-01
-- Status: Accepted; goes live with the T28.33 release
+- Status: Accepted; live since 2 January 2027 (`df0db943`)
 - Scope: `commit` in `edupulse-app/src/context/WorkspaceContext.jsx`, used by every save that waits for the server
 - Decision: A confirmed save compares the new workspace with the last copy the server confirmed and sends the difference with that revision. Without a confirmed copy, with an older server, or for a change that a patch cannot express, it sends the complete document as before. The class records are read again only when the server says that they can have changed.
 - Reason: The automatic save got the partial request on 28 December 2026, but saves by button did not. On a connection of about 5 kB a second, one live **Save change** timed out and the next took 74 seconds.
@@ -1126,7 +1126,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20270101-008 - Pulse's cards and counts with a real class (T28.34)
 
 - Date: 2027-01-01
-- Status: Accepted; goes live with the T28.33 and T28.34 release
+- Status: Accepted; live since 2 January 2027 (`df0db943`)
 - Scope: Cards in Pulse, the line that says when a week opens, and questions about numbers
 - Decision: Card titles get a light color in dark mode, and buttons in a card wrap their text. `deliveryLine` names four or more blocks with the same moment together; fewer stay one by one. `accountQuestion` also accepts a short question about numbers of students, instructors, courses, classes or blocks. Questions with a digit or about a limit, a sample or a calculation stay ordinary questions.
 - Reason: Synthetic classes have one or two blocks and short titles, so these flaws showed only on the live site.
@@ -1138,7 +1138,7 @@ The candidate branch remains separate from production. GitHub Actions refused to
 ### DEC-20270102-001 - The AI is told what harder and easier mean (T28.35)
 
 - Date: 2027-01-02
-- Status: Accepted; goes live with the T28.33 to T28.35 release
+- Status: Accepted; live since 2 January 2027 (`df0db943`)
 - Scope: Requests that rewrite questions, from **Change with AI** and from the chat
 - Decision: The instruction for a rewritten question defines a harder and an easier question. It is left out for sections, for added questions and when only the explanation changes.
 - Reason: On the live site, Gemini 3.5 Flash-Lite answered **Harder** with the same choices and a reworded question.
