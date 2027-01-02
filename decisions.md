@@ -1158,3 +1158,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. Adding items still lets the model ask at once. An item with its own release time keeps its existing check.
 - Verification: The new tests in `grounded-changes`, `block-calendar` and `pulse-class-commands` failed first and then passed, in the browser on desktop and phone. `item-edits`, `request-frame` and `class-proposals` passed.
 - Affected files: `edupulse-app/src/agents/itemEdits.ts`, `edupulse-app/src/utils/blockCalendar.ts`, `edupulse-app/src/components/pulse/ClassCommandCard.jsx`, `edupulse-app/src/components/courseware/`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20270102-003 - A question about numbers is answered with totals (T28.37)
+
+- Date: 2027-01-02
+- Status: Accepted; goes live with the T28.36 to T28.38 release
+- Scope: System Search and Pulse answers to questions such as "how many students and instructors are there", for the Dean, the Program Coordinator, the Instructor and the System Admin
+- Decision: Such a question gets one source, the totals, as complete sentences. Management reads the registered students, the instructors with an account and the courses on record. An instructor reads the registered students, the courses of the account and the enrolled students of each, with a note that one student can be in two courses; the number of instructors stays with management. Names never appear. Questions about results, about "my students" and from a student account keep their former path. The list of words that System Search corrects now holds plurals, so a correct plural is not called a mistake.
+- Reason: On the live site the question was sent to the right records after T28.34, but the excerpt that Pulse quoted from them held no totals.
+- Egress: None. No model or outside service is used for this answer.
+- Compatibility: No migration. It uses the reads each role already has: the student directory for its total, the account summary, and the faculty list for management only. In Switch View the same support functions are used.
+- Verification: `account-counts` failed first and then passed for every role, Switch View included. `account-summary`, `system-lookup`, `pulse-context`, `pulse-routing`, `pulse-followups`, `pulse-student-courses`, `pulse-workspace-summary` and `conversation-subject` passed.
+- Affected files: `edupulse-app/server/domains/accountContext.ts`, `edupulse-app/server/systemLookup.ts`, `edupulse-app/tests/account-counts.test.ts`, `feature-documentation/`

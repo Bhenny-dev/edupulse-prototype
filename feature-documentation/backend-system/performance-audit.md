@@ -541,7 +541,7 @@ The separate metadata read and single-item read from the plan are deferred. [DEC
 
 Status: Production deployed on 28 December 2026. Live answers were not timed.
 
-Pulse questions about counts, classes, class lists and result totals use `edupulse_account_summary` in place of the complete academic record. Since 1 January 2027 this includes short questions without "my", such as *How many students are there?* (`countQuestion` in `server/domains/accountContext.ts`). The regression compares both calculations for the instructor, Dean and Program Coordinator.
+Pulse questions about counts, classes, class lists and result totals use `edupulse_account_summary` in place of the complete academic record. Since 1 January 2027 this includes short questions without "my", such as *How many students are there?* (`countQuestion` in `server/domains/accountContext.ts`). Since 2 January 2027 a question about totals (`totalsQuestion`) makes two reads for an instructor, the summary and the total of the student directory, and a third for management, the faculty list. They run together, and the answer holds the numbers as sentences. The regression compares both calculations for the instructor, Dean and Program Coordinator.
 
 ### Class, offering and assignment tables
 

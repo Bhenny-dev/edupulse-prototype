@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { ApiError, type ChatInput, type Identity } from './contracts.js'
 import type { Connection, ProviderName } from './connections.js'
 import { publicKnowledge } from './knowledge.js'
-import { STUDENT_COURSE_CONTEXT_ID, authorizedAccountContext, accountQuestion, asksForRecordDetails, profileQuery } from './domains/accountContext.js'
+import { ACCOUNT_COUNT_CONTEXT_ID, STUDENT_COURSE_CONTEXT_ID, authorizedAccountContext, accountQuestion, asksForRecordDetails, profileQuery } from './domains/accountContext.js'
 import { readAcademic } from './domains/academic.js'
 import { readWorkspace } from './workspace.js'
 import { keywordSearch } from './rag/keyword.js'
@@ -101,10 +101,10 @@ export async function selfAccountAnswer(input:ChatInput,owner:Identity,subject:I
  * themselves, without a "not found in the system" preamble for a search that never ran.
  */
 export async function lookupAnswer(input: ChatInput, sources: Evidence[], signal: AbortSignal, scope:'system'|'web', correction?:string, warning?:string, requested=false):Promise<AgentAnswer> {
-  const structuredAccount = sources[0]?.origin === 'account' && (profileQuery(input.message) || sources[0].id === STUDENT_COURSE_CONTEXT_ID)
+  const structuredAccount = sources[0]?.origin === 'account' && (profileQuery(input.message) || [STUDENT_COURSE_CONTEXT_ID, ACCOUNT_COUNT_CONTEXT_ID].includes(sources[0].id))
   const core = structuredAccount ? `${sources[0].text} [1]` : extractiveAnswer(input.message,sources).replace(/^Source excerpts \(no model-generated answer\):\s*/,'')
   const verification=sources.length?await verifyAnswer(core,sources,signal):null
-  const prefix=correction?`Did you mean ${correction}?\n\n`:''
+  const prefix=correction?`Did you mean ${correction.replace(/[?.!\s]+$/,'')}?\n\n`:''
   const label=scope==='web'&&!requested&&sources.length?'These are Internet suggestions, not EduPulse records:\n\n':''
   const empty=warning||(scope==='web'?'The Internet search returned no results.':'No matching accessible system content was found. Try a course code, student number, a shorter name or a different keyword.')
   const answer=prefix+label+(sources.length?core:empty)

@@ -11,12 +11,20 @@ import { keywordMatch, nameMatch, words, wordMatch } from '../../src/lib/rag/loo
 import { profileName as profileQuery } from '../../src/lib/rag/conversation.js'
 export { profileQuery }
 
-export const accountTerms=(text:string)=>text.replace(/[\p{L}]{4,}/gu,word=>['syllabus','student','course','score','statistics','profile','material','outline','instructor'].find(known=>wordMatch(word.toLowerCase(),known)>=0.82)||word)
+/** Both numbers of each word, because a misspelled plural is too far from the singular, and a correct plural is not a mistake. */
+const ACCOUNT_WORDS=['syllabus','student','students','course','courses','score','scores','statistics','profile','profiles','material','materials','outline','outlines','instructor','instructors']
+export const accountTerms=(text:string)=>text.replace(/[\p{L}]{4,}/gu,word=>{
+  const lower=word.toLowerCase()
+  if(ACCOUNT_WORDS.includes(lower))return word
+  const [best]=ACCOUNT_WORDS.map(known=>({known,score:wordMatch(lower,known)})).sort((a,b)=>b.score-a.score)
+  return best!.score>=0.82?best!.known:word
+})
 
 export const asksForRecordDetails = (text: string) =>
   /\b(?:says?|about|covers?|topics?|outcomes?|requirements?|polic\w*|grading|references?|lessons?|concepts?|weeks?|activit\w*)\b/i.test(text)
 
 export const STUDENT_COURSE_CONTEXT_ID = 'authorized-student-course-labels'
+export const ACCOUNT_COUNT_CONTEXT_ID = 'authorized-account-counts'
 
 const assignedCourseQuestion = (text: string) =>
   /^(?:please\s+)?(?:(?:(?:show|list|count)(?: me)?\s+)?my\s+(?:assigned\s+|enrolled\s+)?(?:courses|classes)|(?:which|what|how many)\s+(?:courses|classes)\s+am\s+i\s+(?:enrolled in|taking))\s*[?.!]*$/i.test(text.trim())
@@ -24,6 +32,10 @@ const assignedCourseQuestion = (text: string) =>
 /** "How many students are there" or "statistics of the classes": a short question about numbers of people or classes, not about a rule or a calculation. */
 const countQuestion = (text: string) => text.length <= 140 && !/[\d%]|\b(?:maximum|minimum|max|limit|allowed|hold|fit|sample|compute|calculate|per block)\b/i.test(text)
   && /\b(?:how many|number of|total|statistics|stats)\b.{0,50}\b(?:students?|learners?|instructors?|teachers?|faculty|courses?|classes|blocks?)\b/i.test(text)
+
+/** Asks for totals themselves, not for results ("how many passed") or for the progress of one's own students. */
+const totalsQuestion = (text: string) => countQuestion(text) && !/\b(?:pass\w*|fail\w*|submit\w*|open\w*|attempt\w*|scor\w*|answer\w*|complet\w*|finish\w*|read|late|absent|suspend\w*|results?|progress|performance)\b/i.test(text)
+  && (/\b(?:how many|number of|total)\b/i.test(text) || !/\b(?:my|our|this|selected)\b/i.test(text))
 
 export const accountQuestion = (text: string) => assignedCourseQuestion(text) || countQuestion(text) || /\b(?:my|our|this|selected|enrolled|registered)\b.{0,45}\b(?:courses?|syllab\w*|students?|instructors?|teachers?|faculty|users?|department|program|year level|topics?|class|block|materials?|progress|statistics|stats|performance|assessments?|scores?|drafts?|account|profile)|\b(?:who am i|who teaches|what can (?:i|you|the system)|which (?:courses?|students?)|published items|released materials)\b|\b(?:sino|ilan|aking|ko|nakaenrol)\b.{0,40}\b(?:estudyante|mag-aaral|guro|kurso|klase|marka|syllabus|instructors?|teachers?|students?|courses?)\b|\b(?:courses?|classes|students?|instructors?|teachers?|scores?|grades?|kurso|klase|estudyante|guro|marka)\s+(?:ko|namin|natin|aking|ating)\b/i.test(text)
 
@@ -119,6 +131,23 @@ export function accountFacts(summary: AccountSummary, identity: Identity) {
   if ((results?.total || 0) > 10) lines.push('Only the ten most recent result descriptions are included; open Performance for the complete authorized results. These are saved raw scores, not institutional course grades.')
   return lines.join('\n')
 }
+/** The totals this account may read, as complete sentences, because this answer is shown without a model. */
+async function accountCounts(identity: Identity, signal?: AbortSignal) {
+  const managing = ['dean', 'associate_dean', 'admin'].includes(identity.role), total = (value: number) => value.toLocaleString('en-PH')
+  const [summary, directory, staff] = await Promise.all([
+    readAccountSummary(identity, '', signal),
+    readStudents(identity, new URL('https://edupulse.invalid/directory'), signal),
+    managing ? readAcademic(identity, signal, ['faculty']) : null,
+  ])
+  const lines = [`Registered students: ${total(directory.total)}.`]
+  if (staff) return [...lines, `Instructors with an account: ${total((staff.faculty || []).length)}.`, `Courses on record: ${total(summary.totals.courses)}.`].join('\n')
+  const taught = summary.courses.filter(course => course.students > 0)
+  lines.push(`Courses in this account: ${total(summary.totals.courses)}.`)
+  for (const course of taught) lines.push(`${course.course_code}, ${course.course_title}: ${total(course.students)} enrolled ${course.students === 1 ? 'student' : 'students'}.`)
+  if (taught.length > 1) lines.push('A student who takes two of these courses is counted in both.')
+  if (summary.totals.courses > summary.courses.length) lines.push(`Only the first ${summary.courses.length} courses are listed. Open Student Monitoring for the others.`)
+  return [...lines, 'The number of instructors is shown to the Dean, the Program Coordinator and the System Admin.'].join('\n')
+}
 export async function authorizedAccountContext(identity: Identity, question: string, signal?:AbortSignal): Promise<{ evidence: Evidence[]; warning?: string; correction?: string }> {
   const name = profileQuery(question), normalized=accountTerms(question)
   const productHelp=/\b(?:what can (?:i|you|the system)|features?|functionalities)\b/i.test(normalized)&&! /\b(?:my|our|selected|aking|namin)\b/i.test(normalized)
@@ -144,6 +173,8 @@ export async function authorizedAccountContext(identity: Identity, question: str
       if (assigned.length > 12) lines.push('This list shows the first 12 entries. Open Home for all your assigned classes.')
       return { evidence: [evidence(STUDENT_COURSE_CONTEXT_ID, 'My assigned courses', lines.join('\n'), 'account', { path: '/dashboard', label: 'Open my classes' })] }
     }
+    if (!name && totalsQuestion(normalized) && ['instructor', 'dean', 'associate_dean', 'admin'].includes(identity.role))
+      return { correction: normalized !== question ? normalized : undefined, evidence: [evidence(ACCOUNT_COUNT_CONTEXT_ID, `Live authorized ${identity.role.replace('_', ' ')} totals`, await accountCounts(identity, signal))] }
     let text = '', correction: string | undefined
     if (name) {
       const found = await findStudentProfiles(identity,name,signal)
