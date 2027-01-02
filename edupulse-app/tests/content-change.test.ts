@@ -72,10 +72,10 @@ test('a new explanation keeps the question, its key and its source', async () =>
 })
 
 test('a section is written from the references of the syllabus, its topic and its outcomes', async () => {
-  const { result, sent } = await prepare('lesson', { targets: [0] }, items => ({ items: [{ ...items[0], body: 'Simpler.' }, items[1]], passages: [], notes: ['Edited section 1; every other section is unchanged.', 'Section 1 has no source passage. Check it yourself.'] }), 'Use simpler words and shorter sentences.')
+  const { result, sent } = await prepare('lesson', { targets: [0] }, items => ({ items: [{ ...items[0], body: 'Simpler.' }, items[1]], passages: [], notes: ['Edited section 1; every other section is unchanged.', 'Section 1 has no source passage. Check it yourself.', 'Question 3 has the same right answer as before. Check whether it is harder.'] }), 'Use simpler words and shorter sentences.')
   const { kind, references, topics, outcomes } = sent[0]!.grounding
   assert.deepEqual([kind, references.map((reference: Any) => reference.url), topics, outcomes], ['references', [REFERENCE], ['While loops', 'Do-while loops'], 'Trace a loop'])
-  assert.deepEqual(result.notes, ['Section 1 has no source passage. Check it yourself.'])
+  assert.deepEqual(result.notes, ['Section 1 has no source passage. Check it yourself.', 'Question 3 has the same right answer as before. Check whether it is harder.'])
 })
 
 test('new sections go to the chosen place and every written one stays', async () => {

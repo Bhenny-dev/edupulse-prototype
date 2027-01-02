@@ -130,7 +130,7 @@ export async function prepareChange({ item, syllabus, content, change, message, 
   signal.throwIfAborted()
   const next: Written[] | undefined = reply.patch?.[list]
   if (!next) throw new Error(reply.clarification || 'The AI returned no change. Nothing changed. Try again.')
-  const said = (reply.notes || []).filter((note: string) => /has no source passage/.test(note))
+  const said = (reply.notes || []).filter((note: string) => /has no source passage|has the same right answer/.test(note))
   if (command === 'add') {
     const at = insertAt ?? written.length, added = next.slice(at, at + (count ?? 1))
     return { list, items: [...written.slice(0, at), ...added, ...written.slice(at)], changed: added.map((_, offset) => ({ before: null, after: at + offset })), passages: reply.passages || [], notes: [...notes, ...said] }

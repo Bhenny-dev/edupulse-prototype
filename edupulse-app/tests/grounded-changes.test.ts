@@ -134,3 +134,29 @@ test('a short "correct question 5" is carried out instead of answered with a que
   assert.equal(add.calls.length, 1, 'only a change of existing items is asked for again')
   assert.doesNotMatch(add.calls[0]!.system, /A short request is complete/)
 })
+
+test('a harder question with the earlier right answer is asked for once more', async () => {
+  const LIST = 'The body runs when the condition is true, stops when it is false, and the check happens first'
+  const editor = quiz()
+  editor.data.questions[2] = { ...question(3), text: 'What does a while loop do?', options: [LIST, 'B', 'C', 'D'].map((text, index) => ({ label: 'ABCD'[index]!, text })) }
+  const input = { message: 'Make question 3 harder', editor, change: { command: 'rewrite', list: 'questions', targets: [2] }, grounding: teaching }
+  const same = edits({ text: 'If a programmer reviews a while loop, what must they expect according to the text?', options: [`${LIST} of the pass`, 'It never stops', 'It runs twice', 'It sorts'], correctIndex: 0, explanation: 'The text says so.', sourceQuote: QUOTE })
+  const applied = edits({ text: 'A counter starts at 10 and the loop says while counter is less than 5. How often does the body run?', options: ['Never, because the condition is false before the first pass', 'Once', 'Five times', 'Ten times'], correctIndex: 0, explanation: 'The while loop checks its condition before every pass.', sourceQuote: QUOTE })
+  const NOTE = 'Question 3 has the same right answer as before. Check whether it is harder.'
+  const better = await run(input, [same, applied])
+  assert.match(better.result.patch.questions[2].text, /counter starts at 10/)
+  assert.match(better.calls[1]!.system, /Repair the previous attempt: question 3: its right answer is still the earlier one/)
+  assert.ok(!better.result.notes.includes(NOTE))
+  // The same answer twice, or a worse second reply, still gives the instructor the valid change, with a note.
+  for (const second of [same, '{', edits({ ...changed, sourceQuote: 'Loops were invented long ago.' }), JSON.stringify({ needsClarification: 'Which part?' })]) {
+    const { result, calls } = await run(input, [same, second])
+    assert.match(result.patch.questions[2].text, /a programmer reviews/, second.slice(0, 40))
+    assert.ok(result.notes.includes(NOTE), second.slice(0, 40))
+    assert.equal(result.passages.length, 1)
+    assert.equal(calls.length, 2)
+  }
+  // A short answer can be right again in a new situation, and another request keeps the answer on purpose.
+  const short = edits({ text: 'A menu must be shown before the first choice is read. What does the loop need?', options: ['A 3', 'A for loop', 'A list', 'A file'], correctIndex: 0, explanation: 'It checks the condition before every pass.', sourceQuote: QUOTE })
+  assert.equal((await run({ ...input, editor: quiz() }, [short])).calls.length, 1)
+  assert.equal((await run({ ...input, message: 'Use simpler words for question 3' }, [same])).calls.length, 1)
+})

@@ -7,7 +7,7 @@ import { describeFrame, type Frame } from './requestFrame.js'
 import { parseModelJson } from './skills.js'
 import { validateDraft } from './draftValidation.js'
 import { passageFinder, supportsItem, type DraftPassage } from '../lib/rag/draftPassages.js'
-import { neutralize } from '../lib/rag/text.js'
+import { neutralize, terms } from '../lib/rag/text.js'
 import type { Evidence } from '../lib/rag/types.js'
 import type { TeachingLocation } from '../utils/teachingWindows.js'
 
@@ -117,6 +117,16 @@ function takeQuotes(raw: unknown, frame: Frame) {
 /** Without this a small model only rewords a question and keeps its choices. */
 const LEVEL = ' A harder question asks the learner to apply, compare or explain what the lesson says in a new situation instead of repeating a sentence of it; write its choices again, with wrong choices that are mistakes a learner could really make. An easier question asks for one stated fact in plain words, with wrong choices that are clearly different.'
 
+const HARDER = /\b(?:harder|(?:more|increase)\b.{0,20}\b(?:difficult\w*|challenging))\b/i
+const alike = (a: string, b: string) => {
+  const [first, second] = [new Set(terms(a)), new Set(terms(b))]
+  return [...first].filter(word => second.has(word)).length / Math.max(first.size, second.size, 1) >= 0.6
+}
+const rightAnswer = (question: Question) => { const option = (question.options as unknown[] | undefined)?.[Number(question.correctIndex)] as string | { text?: string } | undefined; return String((typeof option === 'string' ? option : option?.text) || '') }
+/** A question is not harder when the learner picks the same sentence again. A short answer, such as one term, can be right again in a new situation. */
+const sameAnswer = (before: Question, after: Question) => before.type === 'multiple_choice' && alike(rightAnswer(before), rightAnswer(after))
+  && (terms(rightAnswer(before)).length >= 5 || alike(String(before.text), String(after.text)))
+
 /** "Correct question 5" says enough: without this a small model asks which wording is wanted. */
 const SHORT = ' A short request is complete: "correct", "fix" or "improve" with nothing more means to check everything in each target (the facts, the wording and, for a question, its choices, answer key and explanation) against the supplied text and the other items, correct what is wrong, and make the wording clearer when nothing is wrong. Never ask which change is wanted.'
 
@@ -209,15 +219,28 @@ export async function runItemEdit(input: Input, frame: Frame, sources: string, g
   const { grounding } = extras, find = grounding && passageFinder(grounding.evidence, grounding.teaching?.text, grounding.teaching?.locations)
   const prompt = JSON.stringify({ ...itemEditPrompt(input.editor, frame), ...sourcesOf(grounding), request: input.message, history, attachments: (extras.attachments || []).map(file => ({ title: file.title, text: file.text.slice(0, 6000) })) })
   if (prompt.length > contextLimit) throw new ApiError(400, 'CONTEXT_LIMIT', 'The items and sources exceed this model context budget. Name fewer items or attach a shorter source.')
-  let details = ['Return one complete JSON object.'], unsupported = false
+  const harder = section === 'questions' && frame.command === 'rewrite' && !frame.part && HARDER.test(input.message)
+  type Done = { patch: Extract<ReturnType<typeof check>, { patch: unknown }>['patch']; passages?: DraftPassage[]; generated: true; structural: boolean; notes: string[] }
+  let details = ['Return one complete JSON object.'], unsupported = false, kept: Done | undefined
+  /** Names the questions that only got new words; the first time it asks the model once more and keeps what it has. */
+  const settle = (done: Done, attempt: number) => {
+    const next = (done.patch as { questions?: Question[] }).questions || [], same = harder ? frame.targets.filter(position => sameAnswer(list[position] as Question, next[position]!)) : []
+    if (!same.length) return done
+    done.notes.push(...same.map(position => `Question ${position + 1} has the same right answer as before. Check whether it is harder.`))
+    if (attempt) return done
+    kept = done
+    details = same.map(position => `question ${position + 1}: its right answer is still the earlier one, so it only asks the learner to recognize a sentence. Describe one concrete case in the question (a person, what they did or see), and make the right answer what follows from the lesson in that case, in other words than before`)
+  }
   for (let attempt = 0; attempt < 2; attempt++) {
     signal.throwIfAborted()
-    const response = await generate(`${system(frame, Boolean(extras.sourceOnly), grounding)}${attempt ? ` Repair the previous attempt: ${details.join('; ').slice(0, 1500)}. Return the corrected JSON only. Nothing has been applied.` : ''}`, prompt, signal, true)
+    let response: string
+    try { response = await generate(`${system(frame, Boolean(extras.sourceOnly), grounding)}${attempt ? ` Repair the previous attempt: ${details.join('; ').slice(0, 1500)}. Return the corrected JSON only. Nothing has been applied.` : ''}`, prompt, signal, true) } catch (error) { if (kept && !signal.aborted) return kept; throw error }
     let raw: unknown
     unsupported = false
     try { raw = parseModelJson(response) } catch { details = ['return one complete JSON object without prose or code fences']; continue }
     const clarification = z.object({ needsClarification: z.string().trim().min(1).max(500) }).strict().safeParse(raw)
     if (clarification.success) {
+      if (kept) return kept
       if (attempt || frame.command !== 'rewrite') return { clarification: clarification.data.needsClarification, generated: true as const }
       details = ['the request is complete; carry it out on each target, and ask only when a fact that the request itself names is missing']; continue
     }
@@ -228,7 +251,11 @@ export async function runItemEdit(input: Input, frame: Frame, sources: string, g
     if (frame.part === 'explanation') return { patch: { questions: merged.patch.questions! }, generated: true as const, structural: false, notes }
     const checked = check(merged.patch)
     if ('error' in checked) { details = checked.error.details; continue }
-    if (!find) return { patch: checked.patch, generated: true as const, structural: frame.command === 'add', notes }
+    if (!find) {
+      const done = settle({ patch: checked.patch, generated: true, structural: frame.command === 'add', notes }, attempt)
+      if (done) return done
+      continue
+    }
     // The quotations are checked on the items as they will be saved, because a passage is kept under the text of its item.
     const items = (checked.patch as Record<string, unknown[]>)[section]!, passages: DraftPassage[] = [], gaps: string[] = []
     for (const position of frame.command === 'rewrite' ? frame.targets : Array.from({ length: frame.count }, (_, offset) => frame.insertAt + offset)) {
@@ -238,8 +265,10 @@ export async function runItemEdit(input: Input, frame: Frame, sources: string, g
       else notes.push(`Section ${position + 1} has no source passage. Check it yourself.`)
     }
     if (gaps.length) { details = gaps; unsupported = true; continue }
-    return { patch: checked.patch, passages, generated: true as const, structural: frame.command === 'add', notes }
+    const done = settle({ patch: checked.patch, passages, generated: true, structural: frame.command === 'add', notes }, attempt)
+    if (done) return done
   }
+  if (kept) return kept
   if (unsupported) throw new ApiError(422, 'SOURCE_MISMATCH', 'The change could not be matched to the teaching material. Nothing changed. Reword your request, or change the teaching material first.')
   throw new ApiError(502, 'TOOL_OUTPUT_INVALID', `The edit failed validation: ${details.slice(0, 5).join('; ')}. Nothing changed. Request a fresh preview.`)
 }

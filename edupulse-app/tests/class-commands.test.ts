@@ -228,3 +228,12 @@ test('in other views the same words are recognised without looking anything up',
   for (const message of ['How do I publish a quiz?', 'Make 5 more practice questions for the week 2 quiz', 'Create a quiz', 'Generate week 2 for IT 204', 'Simplify the week 2 lesson', 'Rewrite section 2 of the material in simpler words', 'Where is question 3 of the IT 204 week 2 quiz from?', 'Open the week 2 quiz', 'Publish the syllabus', 'Set my reminder for tomorrow', ''])
     assert.equal(namesClassCommand(message), false, message)
 })
+
+test('the full title of an item settles which one is meant', () => {
+  const twins = [...items, item('e1', 's204', 3, 'assessment', 'Evaluating services — assessment', { questions: questions(5) }), item('e2', 's204', 3, 'assessment', 'Evaluating services: concept check', { questions: questions(5) }), item('e3', 's204', 3, 'assessment', 'Quiz', { questions: questions(5) })] as never
+  assert.equal((read('Deliver the evaluating services quiz of IT 204 week 3', { items: twins }) as { ask: string }).ask, 'Which one?')
+  assert.deepEqual(seen('Deliver the Evaluating services — assessment quiz of IT 204 week 3', { items: twins }), { command: 'deliver', course: 'IT 204', item: 'e1' })
+  assert.deepEqual(seen('Hide "Evaluating services: concept check" in IT 204', { items: twins }), { command: 'hide', course: 'IT 204', item: 'e2' })
+  assert.deepEqual(seen('Make question 3 of Evaluating services: concept check harder', { items: twins, openClassId: it204.id }), { command: 'change-items', course: 'IT 204', item: 'e2', change: { command: 'rewrite', targets: [2] } })
+  assert.equal((read('Publish the IT 204 week 3 quiz', { items: twins }) as { ask: string }).ask, 'Which one?', 'a title that is only the word quiz is not a name')
+})

@@ -1170,3 +1170,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. It uses the reads each role already has: the student directory for its total, the account summary, and the faculty list for management only. In Switch View the same support functions are used.
 - Verification: `account-counts` failed first and then passed for every role, Switch View included. `account-summary`, `system-lookup`, `pulse-context`, `pulse-routing`, `pulse-followups`, `pulse-student-courses`, `pulse-workspace-summary` and `conversation-subject` passed.
 - Affected files: `edupulse-app/server/domains/accountContext.ts`, `edupulse-app/server/systemLookup.ts`, `edupulse-app/tests/account-counts.test.ts`, `feature-documentation/`
+
+### DEC-20270102-004 - A harder question is compared with the earlier one (T28.38)
+
+- Date: 2027-01-02
+- Status: Accepted; goes live with the T28.36 to T28.38 release
+- Scope: Requests to make a choice question harder, in Pulse and **Change with AI**; class commands that name an item by its title
+- Decision: The app compares the right answer before and after. The same answer counts as not harder when it is a sentence or a list (five or more content words), or when the question is only reworded. The AI then gets one more request that asks for a concrete case. The first valid change is kept, so a second reply that is wrong, blocked or no better never loses it; the preview then carries a note. An item whose full title is in the sentence is the one that is meant.
+- Reason: On the live site, Gemini 3.5 Flash-Lite kept the right answer word for word although the instruction asks for an application of the lesson. Code can see that; an instruction alone does not prevent it.
+- Egress: At most one more request with the same content, and only for such a question.
+- Compatibility: No migration. Other changes, such as simpler words, keep their answer on purpose and are not compared. A short answer, such as one term, may be right again in a new situation.
+- Verification: The new tests in `grounded-changes` and `class-commands` failed first and then passed; `item-edits`, `content-change`, `request-frame`, `pulse-drafting`, `operator` and `targeted-outline` passed.
+- Affected files: `edupulse-app/src/agents/itemEdits.ts`, `edupulse-app/src/agents/classCommands.ts`, `edupulse-app/src/utils/contentChange.ts`, `edupulse-app/tests/`, `feature-documentation/`

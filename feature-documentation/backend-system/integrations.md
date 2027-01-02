@@ -172,6 +172,7 @@ Each saved key is listed with its ID, provider, model, name, account, how and wh
 
 - The model quotes its source for every item. EduPulse looks the quotation up in the grounding text, removes it from the item and returns it in `passages`.
 - A changed question without an exact quotation that supports it is asked for once more. Then the request ends with `SOURCE_MISMATCH` (422) and nothing changes.
+- A question that should be harder but keeps its right answer is asked for once more too. The first valid change is kept, so the second request can only improve it; if the answer stays the same, a note says so.
 - A changed section without a quotation is kept, and the reply notes "Section 2 has no source passage. Check it yourself."
 - A change of the explanation alone returns no passage. The app keeps the passage the question already had.
 - With `grounding`, the request may hold 48,000 characters of context and the reply 8,000 tokens.

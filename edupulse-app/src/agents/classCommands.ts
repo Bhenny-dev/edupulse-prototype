@@ -284,6 +284,11 @@ export function readClassCommand(message: string, { classes, items, openClassId,
     if (week && outlineOf(owner).length && !outlineOf(owner).some(row => row.week === week)) return { reason: `The teaching plan of ${owner.code} has no week ${week}.` }
     if (!found.length) return { reason: `${owner.code}${week ? ` week ${week}` : ''} has no ${type === 'assessment' ? 'assessment' : type ? 'teaching material' : 'content'} yet.`, generate: { classId: owner.id, week } }
     if (found.length > 1) {
+      // A title said in full settles it, also when another title starts with the same words. "Quiz" alone is not a name.
+      const spoken = ` ${words(request).join(' ')} `, whole = found.filter(entry => { const own = words(titleOf(entry)); return own.some(word => !ASSESSMENT.test(word) && !MATERIAL.test(word)) && spoken.includes(` ${own.join(' ')} `) })
+      if (whole.length) { const longest = Math.max(...whole.map(entry => titleOf(entry).length)); found = whole.filter(entry => titleOf(entry).length === longest) }
+    }
+    if (found.length > 1) {
       const hints = remaining(request, classes).filter(word => !ASSESSMENT.test(word) && !MATERIAL.test(word)), score = (entry: Entry) => { const own = text(entry); return new Set(hints.filter(word => own.has(word))).size }, best = Math.max(...found.map(score))
       if (best) found = found.filter(entry => score(entry) === best)
     }

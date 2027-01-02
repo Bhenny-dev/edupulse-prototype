@@ -104,7 +104,7 @@ Type what you want done in one of your classes. Pulse answers with a card that n
 
 ### Change questions and sections from the chat
 
-Say what should change, for example *Make question 3 of the IT 204 week 2 quiz harder*, *Rewrite section 2 of the IT 204 week 2 material in simpler words*, *Add 5 questions to the IT 204 week 2 quiz* or *Remove question 5 of the IT 204 week 2 quiz*. The card shows **Before** and **After** with their sources. Choose **Save change**, **Try again** or **Discard**. A harder question asks students to use the lesson, not only to repeat it. *Correct question 5* is enough: Pulse checks its facts, wording, choices, answer key and explanation against the lesson.
+Say what should change, for example *Make question 3 of the IT 204 week 2 quiz harder*, *Rewrite section 2 of the IT 204 week 2 material in simpler words*, *Add 5 questions to the IT 204 week 2 quiz* or *Remove question 5 of the IT 204 week 2 quiz*. The card shows **Before** and **After** with their sources. Choose **Save change**, **Try again** or **Discard**. A harder question asks students to use the lesson, not only to repeat it. When the right answer is still the earlier one, Pulse asks the AI once more, and the card tells you if it stays the same. *Correct question 5* is enough: Pulse checks its facts, wording, choices, answer key and explanation against the lesson.
 
 ![A question before and after a change asked for in the chat](25-class-change.png)
 
