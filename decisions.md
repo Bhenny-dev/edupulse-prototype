@@ -80,6 +80,7 @@ The tables hold the rules that must stay true. Each rule names what guards it: a
 
 One line for each edit, newest first: what changed, why, and how it was checked. Before you edit a file, look here for what was changed in the same place, and keep it working. When there are more than 30 lines, move the oldest to `feature-documentation/archive/decisions-recent.md`.
 
+- 2027-01-02: Scrollbars are thin and light on every page, in both themes (`src/index.css`), by the owner's wish. Checked in Chromium on Settings, Schedule and Syllabus: 10 px wide, no sideways scrolling, and the breadcrumb stays aligned.
 - 2027-01-02: One shared look on every page: the breadcrumb starts at the page column (`--page-width`, `--page-gutter` in `src/index.css`), dark-mode buttons and upload areas have a quiet outline (`--accent-border`), due dates and Draft badges are readable, and the Dean's breadcrumb says All courses. `tests/browser/layout-feedback.spec.ts`.
 - 2027-01-02: Guides and pictures are paused and removed until the system is finished, by the owner's decision: the screens still change, and each round costs many tokens. A capture build refuses to start. The removed files are in Git at `dc028df7`. `tests/docs-pause.test.ts`.
 - 2027-01-02: Release of the clean-up recorded (T28.40, live in `dc028df7`). No rule changed.

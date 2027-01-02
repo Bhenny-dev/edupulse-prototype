@@ -95,6 +95,39 @@
   padding: 0;
 }
 
+/* Thin, light scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.6);
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.dark-mode * {
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+.dark-mode *::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+}
+.dark-mode *::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
 html {
   font-size: 16px;
   scroll-behavior: smooth;
