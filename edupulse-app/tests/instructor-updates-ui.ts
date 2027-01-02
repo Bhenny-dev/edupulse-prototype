@@ -2,7 +2,8 @@ import {expect,type Locator,type Page} from '@playwright/test'
 import {instructorUpdatesUI,sender,recipient,sharedStore} from './instructor-updates-fixture'
 type Capture=(name:string,target?:any)=>Promise<void>
 async function clickAfterPulseClears(page:Page,control:Locator){
- await control.scrollIntoViewIfNeeded()
+ // The dock stays in its corner, so the person scrolls the control clear of it.
+ await control.evaluate(element=>element.scrollIntoView({block:'center'}))
  const dock=page.locator('.connected-pulse-dock')
  await expect.poll(async()=>{
   const [targetBox,dockBox]=await Promise.all([control.boundingBox(),dock.boundingBox()])

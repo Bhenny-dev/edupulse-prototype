@@ -170,6 +170,55 @@ test('the dock returns to the bottom-right home slot after a collision clears', 
   await expect(page.getByRole('dialog', { name: 'Pulse', exact: true })).toBeVisible()
 })
 
+test('the dock stays in its corner while page controls scroll under it', async ({ page }) => {
+  const mascot = page.getByRole('button', { name: 'Open Pulse assistant' })
+  const place = () => mascot.evaluate(element => { const rect = element.getBoundingClientRect(); return [Math.round(document.documentElement.clientWidth - rect.right), Math.round(document.documentElement.clientHeight - rect.bottom)] })
+  const home = test.info().project.name === 'mobile' ? [10, 12] : [24, 20]
+  await expect.poll(place).toEqual(home)
+  // A column of ordinary buttons along the right edge passes under the dock at every scroll position.
+  await page.evaluate(() => {
+    const column = document.createElement('div')
+    column.id = 'pulse-scrolling-column'
+    Object.assign(column.style, { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', paddingRight: '16px' })
+    for (let row = 0; row < 60; row++) { const button = document.createElement('button'); button.textContent = `Row ${row + 1}`; Object.assign(button.style, { width: '120px', height: '48px', flexShrink: '0' }); column.appendChild(button) }
+    document.getElementById('main-content')!.appendChild(column)
+  })
+  for (const top of [300, 700, 1100, 400]) {
+    await page.evaluate(offset => scrollTo(0, offset), top)
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+    expect(await place(), `scrolled to ${top}`).toEqual(home)
+  }
+  const settle = () => page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+  // A toolbar stuck inside a box that the page can scroll away never moves it either.
+  await page.evaluate(() => {
+    const box = document.createElement('div')
+    box.id = 'pulse-sticky-box'
+    Object.assign(box.style, { height: '100px', width: '160px', overflow: 'auto', flexShrink: '0' })
+    box.innerHTML = '<div style="position:sticky;top:0"><button style="width:160px;height:96px">Toolbar</button></div><div style="height:600px"></div>'
+    const column = document.getElementById('pulse-scrolling-column')!
+    column.insertBefore(box, column.children[30])
+    box.scrollIntoView({ block: 'end' })
+  })
+  await settle()
+  expect(await place(), 'over a sticky toolbar').toEqual(home)
+  // A control cut off by the box around it cannot be seen or pressed.
+  await page.evaluate(() => {
+    const clip = document.createElement('div')
+    clip.id = 'pulse-clipped'
+    Object.assign(clip.style, { position: 'fixed', right: '0', bottom: '200px', width: '160px', height: '40px', overflow: 'hidden' })
+    clip.innerHTML = '<button style="position:relative;top:150px;display:block;width:120px;height:60px">Out of view</button>'
+    document.body.appendChild(clip)
+  })
+  await settle()
+  expect(await place(), 'beside a clipped control').toEqual(home)
+  await page.evaluate(() => document.getElementById('pulse-clipped')!.remove())
+  // At the end of the page the last button can still be reached above the dock.
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+  const last = page.locator('#pulse-scrolling-column button').last()
+  await expect.poll(async () => { const [button, dock] = await Promise.all([last.boundingBox(), mascot.boundingBox()]); return Boolean(button && dock && button.y + button.height <= dock.y) }).toBe(true)
+  await last.click()
+})
+
 test('touch drag opens focused guidance on a form control', async ({ page }) => {
   test.skip(test.info().project.name !== 'mobile')
   const control = page.getByRole('combobox', { name: 'Course', exact: true })

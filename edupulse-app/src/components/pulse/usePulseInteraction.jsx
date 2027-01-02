@@ -6,6 +6,42 @@ const visibleViewport = () => ({
   height: document.documentElement.clientHeight || innerHeight,
 })
 
+const inPage = node => node && node !== document.body && node !== document.documentElement
+
+/** The part of a control that can be seen: a scrolling or clipping box around it cuts off the rest. */
+const shown = (element, rect) => {
+  let { left, top, right, bottom } = rect
+  let position = getComputedStyle(element).position
+  for (let node = element.parentElement; inPage(node) && position !== 'fixed'; node = node.parentElement) {
+    const style = getComputedStyle(node)
+    if (position === 'absolute' && style.position === 'static') continue
+    position = style.position
+    if (style.overflowX === 'visible' && style.overflowY === 'visible') continue
+    const box = node.getBoundingClientRect()
+    left = Math.max(left, box.left); top = Math.max(top, box.top); right = Math.min(right, box.right); bottom = Math.min(bottom, box.bottom)
+  }
+  return { left, top, right, bottom }
+}
+
+/**
+ * A control that can be scrolled out from under the dock never moves it, or the dock would jump while the
+ * page scrolls. Only one pinned to the screen, or on a page that cannot scroll that far, does.
+ */
+const pinned = (element, reach) => {
+  let stuck = false
+  for (let node = element; inPage(node); node = node.parentElement) {
+    const style = getComputedStyle(node)
+    if (node !== element && style.overflowY !== 'visible') {
+      // A sticky bar holds its place only inside this box, so the box decides whether it can be moved.
+      if (!stuck && /auto|scroll/.test(style.overflowY) && node.scrollHeight - node.clientHeight >= reach) return false
+      stuck = false
+    }
+    if (style.position === 'fixed') return true
+    if (style.position === 'sticky') stuck = true
+  }
+  return stuck || document.documentElement.scrollHeight - document.documentElement.clientHeight < reach
+}
+
 export default function usePulseInteraction({ dockRef, role, onTarget, onToggle }) {
   const [dragging, setDragging] = useState(false), [hovered, setHovered] = useState(null), [notice, setNotice] = useState(''), [rejection, setRejection] = useState('')
   const pointer = useRef(null), suppressClick = useRef(0), frame = useRef(0), targetRef = useRef(null), perched = useRef(null), rejectTimer = useRef(0), activeOverlay = useRef(null)
@@ -45,8 +81,8 @@ export default function usePulseInteraction({ dockRef, role, onTarget, onToggle 
   }
   /**
    * Keeps the launcher in its bottom-right home slot, moving it only while a
-   * visible control actually covers that slot (or a focused perch overlaps a
-   * control), and restoring the CSS position as soon as the slot is clear again.
+   * control that cannot be scrolled away covers that slot (or a focused perch),
+   * and restoring the CSS position as soon as the slot is clear again.
    */
   const avoidControls = useCallback(() => {
     const dock = dockRef.current
@@ -67,7 +103,8 @@ export default function usePulseInteraction({ dockRef, role, onTarget, onToggle 
       .filter(element => !overlay || element.closest('.overlay-backdrop') === overlay)
       .map(element => ({ element, rect: element.getBoundingClientRect(), style: getComputedStyle(element) }))
       .filter(({ rect, style }) => rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < viewport.height && rect.left < viewport.width && style.display !== 'none' && style.visibility !== 'hidden' && style.pointerEvents !== 'none')
-    const overlaps = (x, y) => controls.some(({ rect }) => rect.right > x && rect.left < x + width && rect.bottom > y && rect.top < y + height)
+    const covers = (rect, x, y) => rect.right > x && rect.left < x + width && rect.bottom > y && rect.top < y + height && rect.right > rect.left && rect.bottom > rect.top
+    const overlaps = (x, y) => controls.some(({ element, rect }) => covers(rect, x, y) && covers(shown(element, rect), x, y) && pinned(element, height + 20))
     const isPerched = Boolean(perched.current || dock.classList.contains('is-perched'))
     const displaced = Boolean(dock.style.left || dock.style.top || dock.style.right || dock.style.bottom)
     const home = isPerched || !displaced ? current : homeRect(dock)

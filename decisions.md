@@ -1182,3 +1182,15 @@ The candidate branch remains separate from production. GitHub Actions refused to
 - Compatibility: No migration. Other changes, such as simpler words, keep their answer on purpose and are not compared. A short answer, such as one term, may be right again in a new situation.
 - Verification: The new tests in `grounded-changes` and `class-commands` failed first and then passed; `item-edits`, `content-change`, `request-frame`, `pulse-drafting`, `operator` and `targeted-outline` passed.
 - Affected files: `edupulse-app/src/agents/itemEdits.ts`, `edupulse-app/src/agents/classCommands.ts`, `edupulse-app/src/utils/contentChange.ts`, `edupulse-app/tests/`, `feature-documentation/`
+
+### DEC-20270102-006 - The Pulse dock stays in its corner while the page scrolls
+
+- Date: 2027-01-02
+- Status: Accepted
+- Scope: The floating Pulse mascot on every signed-in page, desktop and phone
+- Decision: The dock stays bottom-right while the page scrolls. It moves aside only for a control that cannot be scrolled out from under it: one fixed or stuck to the screen, or any control on a page that cannot scroll far enough. A control cut off by a scrolling or clipping box does not count. Every page keeps room below its last control (104 px, 68 px on phones).
+- Reason: The owner saw the mascot leave its place while scrolling. Moving out of the way of every passing control made it jump, and controls hidden inside a scrolled box moved it for nothing. The owner chose bottom-right.
+- Egress: None.
+- Compatibility: No migration. A control that passes under the dock is reached by scrolling; dragging Pulse and its help perch are unchanged.
+- Verification: The new browser test in `pulse.spec.ts` failed first and then passed on desktop and phone.
+- Affected files: `edupulse-app/src/components/pulse/usePulseInteraction.jsx`, `edupulse-app/src/components/pulse/connected-pulse.css`, `edupulse-app/tests/`, `feature-documentation/`

@@ -29,7 +29,7 @@ Each **My Block Sections** card identifies a course and a block, with its enroll
 
 My Syllabus keeps Course, Instructor, Status and Next Step. **View Syllabus**, **Edit in Builder**, **Share syllabus** and **Suspend syllabus** are the row actions. Version History and Copy for next term are removed. Existing saved history is preserved internally; no history dialog or restore action remains. The syllabus reader retains **Download PDF** and **Download retained approved file** for an owned approved copy.
 
-If a screen resize, scroll or loaded page content places Pulse over an actionable control, the dock moves to the nearest clear area. Tapping the avatar always opens Pulse. The suspend and delete regression scenes verify that the row actions remain reachable on desktop and phone, then continue through their existing confirmation, save and reload checks.
+Pulse stays in its bottom-right corner while you scroll, so scroll a row a little higher if its action is under it. The dock moves only for a control that cannot be scrolled clear of it. Tapping the avatar always opens Pulse. The suspend and delete regression scenes verify that the row actions remain reachable on desktop and phone, then continue through their existing confirmation, save and reload checks.
 
 ## Suspend before deletion
 
