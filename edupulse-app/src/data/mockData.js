@@ -1,4 +1,3 @@
-import {CURRICULUM_COURSES} from './curriculum'
 export {CURRICULUM_COURSES} from './curriculum'
 
 
@@ -805,7 +804,7 @@ export const DEFAULT_SYLLABI = [
 // Comprehensive seeded courseware across all 4 active syllabi.
 // Each non-exam week produces a material, activity, and assessment entry.
 // Activities are flagged with `viewMode` to distinguish presentations from
-// documents — mirrors the logic in courseContentGenerator.js.
+// documents.
 // Status distribution: first weeks published → middle checked → later draft.
 function _detectActivityCategory(activitiesText) {
   const t = (activitiesText || '').toLowerCase()
@@ -877,44 +876,6 @@ export const COURSEWARE_ITEMS = (() => {
   }
   return items
 })()
-
-// ─── INITIAL CONTENT STORE (pre-seeded for student/instructor viewing) ──────
-// The Course Outline Viewer generates content on-the-fly via generateAllCourseContent()
-// but filters students to only items whose contentStore status === 'published'.
-// This function builds matching store entries so published items are immediately visible.
-export function buildInitialContentStore() {
-  const store = {}
-  for (const syl of DEFAULT_SYLLABI) {
-    if (syl.status !== 'active' || !syl.courseOutline?.length) continue
-    for (const row of syl.courseOutline) {
-      if (_isExamRow(row)) continue
-      const st = _weekStatus(row.week)
-      const genDate = '2026-07-10'
-
-      if (row.contents?.length && row.ilos) {
-        store[`gen-mat-${syl.id}-w${row.week}`] = {
-          status: st, type: 'material', week: row.week, syllabusId: syl.id,
-          title: `Week ${row.week} — ${row.contents[0]}: Lecture Notes`, generatedAt: genDate,
-        }
-      }
-      if (row.activities) {
-        store[`gen-act-${syl.id}-w${row.week}`] = {
-          status: st, type: 'activity', week: row.week, syllabusId: syl.id,
-          title: `Week ${row.week} — ${row.contents?.[0] || 'Activity'}: ${row.activities.split(',')[0].trim()}`,
-          generatedAt: genDate,
-        }
-      }
-      if (row.assessments && !/examination/i.test(row.assessments)) {
-        store[`gen-assess-${syl.id}-w${row.week}`] = {
-          status: st, type: 'assessment', week: row.week, syllabusId: syl.id,
-          title: `Week ${row.week} — ${row.contents?.[0] || 'Assessment'}: ${row.assessments.split(',')[0].trim()}`,
-          generatedAt: genDate,
-        }
-      }
-    }
-  }
-  return store
-}
 
 // ─────────────────────────────────────────────────────────────────────────
 // STUDENT_RECORDS generator — produces the full 387-student roster across all
@@ -1072,59 +1033,6 @@ function buildStudentRoster() {
 
 export const STUDENT_RECORDS = buildStudentRoster()
 
-// Derived stats for the Dean / Program Coordinator monitoring surfaces (FLOW_SPEC
-// Phase 5): does an approved syllabus exist, and is delivery on schedule?
-// No compliance scores, no grades — status counts and delivery gaps only.
-export const ADMIN_STATS = {
-  totalCourses: CURRICULUM_COURSES.length,
-  coursesLoaded: DEFAULT_SYLLABI.length,
-  approvedSyllabi: DEFAULT_SYLLABI.filter(s => s.status === 'approved_uploaded' || s.status === 'active').length,
-  activeSyllabi: DEFAULT_SYLLABI.filter(s => s.status === 'active').length,
-  totalFaculty: INSTRUCTORS.length,
-  totalStudents: STUDENT_RECORDS.length,
-  // Loaded courses whose syllabus hasn't reached the offline signatory route yet.
-  deliveryGaps: DEFAULT_SYLLABI.filter(s => s.status === 'drafted' || s.status === 'checked').length,
-}
-
-export const CHAT_HISTORY = [
-  { id: 'msg-1', role: 'user', content: 'Generate a quiz for Topic 1: Introduction to Programming', timestamp: '10:30 AM' },
-  { id: 'msg-2', role: 'ai', content: 'I\'ve generated a 10-item multiple choice quiz covering variables, data types, and basic I/O operations. The quiz is aligned with curriculum standards and includes questions of varying difficulty levels.', timestamp: '10:31 AM', context: ['Curriculum Memorandum Order 2024', 'CC-COMPROG11 Syllabus'] },
-]
-
-// Version trail mirrors the offline signatory chain: the "approved" review
-// status here means the signed file (Dean → CAO → EVP) was uploaded back.
-export const SYLLABUS_VERSIONS = [
-  {
-    id: 'ver-1', syllabusId: 'syl-1', version: 1, author: 'Sir Rogelio L. Guisdan', authorRole: 'instructor',
-    timestamp: '2026-03-10T09:00:00', tag: 'Drafted', compliance: 'Compliant',
-    note: 'AI-assisted first draft for SY 2025-2026 — checked and corrected by instructor', sizeKB: 24.5,
-    topics: 3, ilos: 6, assessmentWeight: 'MG 60% CS + 40% Exam',
-    reviewStatus: 'approved', reviewedBy: 'Offline: Dean → CAO → EVP', reviewedAt: '2026-03-12T14:00:00',
-  },
-  {
-    id: 'ver-2', syllabusId: 'syl-1', version: 2, author: 'Sir Rogelio L. Guisdan', authorRole: 'instructor',
-    timestamp: '2026-05-20T11:30:00', tag: 'Checked', compliance: 'Compliant',
-    note: 'Added Arrays & Strings outline rows per CHED update', sizeKB: 28.1,
-    topics: 4, ilos: 8, assessmentWeight: 'MG 60% CS + 40% Exam',
-    reviewStatus: 'returned', reviewedBy: 'Offline: Dean review', reviewedAt: '2026-05-22T10:00:00',
-    reviewerComment: 'Dean asked (on the routed file) for more subtopics under Functions',
-  },
-  {
-    id: 'ver-3', syllabusId: 'syl-1', version: 3, author: 'Sir Rogelio L. Guisdan', authorRole: 'instructor',
-    timestamp: '2026-06-15T16:00:00', tag: 'Approved copy uploaded', compliance: 'Compliant',
-    note: 'Signed file uploaded; Section 5 Course Outline extracted (18 weeks)', sizeKB: 32.0,
-    topics: 4, ilos: 8, assessmentWeight: 'MG 60% CS + 40% Exam',
-    reviewStatus: 'approved', reviewedBy: 'Offline: Dean → CAO → EVP', reviewedAt: '2026-06-20T10:00:00',
-  },
-  {
-    id: 'ver-4', syllabusId: 'syl-2', version: 1, author: 'Sir Rogelio L. Guisdan', authorRole: 'instructor',
-    timestamp: '2026-07-01T08:00:00', tag: 'Drafted', compliance: 'Non-Compliant',
-    note: 'AI full draft (Auto mode) — pending instructor check', sizeKB: 18.2,
-    topics: 2, ilos: 4, assessmentWeight: 'MG 60% CS + 40% Exam',
-    reviewStatus: 'pending', reviewedBy: null, reviewedAt: null,
-  },
-]
-
 // EduSuite records intake (FLOW_SPEC Phase 0). EduSuite is the system of record;
 // EduPulse only receives exported files — course records, course loads, student
 // class lists (blocks) — parses them, shows what it understood, and the Dean /
@@ -1213,43 +1121,6 @@ export const EUSUITE_COURSE_ASSIGNMENTS = [
   // ─── 4th Year, 2nd Semester ───
   { courseCode: 'IT 401', courseTitle: 'IT Seminars and Updates', yearLevel: 4, semester: 2, instructorIds: [1, 2, 3, 4, 5], blockSections: ['BSIT-4A', 'BSIT-4B'] },
   { courseCode: 'OJT', courseTitle: 'Practicum', yearLevel: 4, semester: 2, instructorIds: [1, 2, 3, 4, 5, 6, 7], blockSections: ['BSIT-4A', 'BSIT-4B'] },
-]
-
-// ─────────────────────────────────────────────────────────────────────────
-// Shared Syllabus Repository — approved syllabi that any instructor can
-// browse, attach to their registered courses, or clone as a starting point.
-// Each entry represents an uploaded/approved syllabus version with reuse
-// tracking so instructors know which versions others have used.
-// ─────────────────────────────────────────────────────────────────────────
-export const SHARED_SYLLABUS_REPOSITORY = [
-  // ─── IT 102 · Computer Programming 1 — two competing versions ───
-  { id: 'shared-1', syllabusId: 'syl-1', courseCode: 'IT 102', courseTitle: 'Computer Programming 1', instructorId: 1, instructorName: 'Sir Rogelio L. Guisdan', version: 3, uploadedDate: '2026-06-20', status: 'active', reuseCount: 5, lastReusedBy: 'Maam Sharmaine Pangcog', lastReusedDate: '2026-07-14' },
-  { id: 'shared-20', syllabusId: null, courseCode: 'IT 102', courseTitle: 'Computer Programming 1', instructorId: 3, instructorName: 'Sir Ralphy Luzada', version: 1, uploadedDate: '2026-07-10', status: 'approved_uploaded', reuseCount: 2, lastReusedBy: 'Maam Libby Teofilo', lastReusedDate: '2026-07-15' },
-  // ─── IT 106 · Computer Programming 2 — single active version ───
-  { id: 'shared-2', syllabusId: 'syl-2', courseCode: 'IT 106', courseTitle: 'Computer Programming 2', instructorId: 1, instructorName: 'Sir Rogelio L. Guisdan', version: 2, uploadedDate: '2026-07-08', status: 'active', reuseCount: 3, lastReusedBy: 'Sir Ralphy Luzada', lastReusedDate: '2026-07-13' },
-  // ─── IT 209 · Web System Technologies — popular, heavily reused ───
-  { id: 'shared-3', syllabusId: 'syl-3', courseCode: 'IT 209', courseTitle: 'Web System Technologies', instructorId: 1, instructorName: 'Sir Rogelio L. Guisdan', version: 2, uploadedDate: '2026-07-05', status: 'active', reuseCount: 4, lastReusedBy: 'Maam Sharmaine Pangcog', lastReusedDate: '2026-07-16' },
-  { id: 'shared-21', syllabusId: null, courseCode: 'IT 209', courseTitle: 'Web System Technologies', instructorId: 7, instructorName: 'Maam Sharmaine Pangcog', version: 1, uploadedDate: '2026-07-14', status: 'drafted', reuseCount: 1, lastReusedBy: 'Sir Ralphy Luzada', lastReusedDate: '2026-07-16' },
-  // ─── IT 107 · Human Computer Interaction — draft in progress ───
-  { id: 'shared-8', syllabusId: 'syl-6', courseCode: 'IT 107', courseTitle: 'Human Computer Interaction', instructorId: 1, instructorName: 'Sir Rogelio L. Guisdan', version: 1, uploadedDate: '2026-07-13', status: 'drafted', reuseCount: 1, lastReusedBy: 'Maam Sharmaine Pangcog', lastReusedDate: '2026-07-15' },
-  // ─── IT 201 · Data Structures and Algorithms — two versions at different stages ───
-  { id: 'shared-7', syllabusId: 'syl-5', courseCode: 'IT 201', courseTitle: 'Data Structures and Algorithms', instructorId: 1, instructorName: 'Sir Rogelio L. Guisdan', version: 1, uploadedDate: '2026-07-12', status: 'downloaded_for_approval', reuseCount: 1, lastReusedBy: 'Sir Steve Sudaypan', lastReusedDate: '2026-07-14' },
-  { id: 'shared-22', syllabusId: null, courseCode: 'IT 201', courseTitle: 'Data Structures and Algorithms', instructorId: 5, instructorName: 'Maam Myriel Nginsayan', version: 1, uploadedDate: '2026-07-15', status: 'active', reuseCount: 2, lastReusedBy: 'Sir Dave Medrano', lastReusedDate: '2026-07-16' },
-  // ─── IT 205 · Information Management — checked, awaiting download ───
-  { id: 'shared-9', syllabusId: 'syl-7', courseCode: 'IT 205', courseTitle: 'Information Management', instructorId: 1, instructorName: 'Sir Rogelio L. Guisdan', version: 2, uploadedDate: '2026-07-06', status: 'checked', reuseCount: 2, lastReusedBy: 'Sir Dave Medrano', lastReusedDate: '2026-07-14' },
-  // ─── IT 207 · Integrative Programming and Technologies — checked ───
-  { id: 'shared-10', syllabusId: 'syl-10', courseCode: 'IT 207', courseTitle: 'Integrative Programming and Technologies', instructorId: 2, instructorName: 'Sir Dave Medrano', version: 1, uploadedDate: '2026-07-09', status: 'checked', reuseCount: 1, lastReusedBy: 'Sir Ralphy Luzada', lastReusedDate: '2026-07-13' },
-  // ─── IT 202 · Fundamentals of Networking — approved, version 3 ───
-  { id: 'shared-6', syllabusId: 'syl-11', courseCode: 'IT 202', courseTitle: 'Fundamentals of Networking', instructorId: 4, instructorName: 'Sir Steve Sudaypan', version: 3, uploadedDate: '2026-07-07', status: 'approved_uploaded', reuseCount: 2, lastReusedBy: 'Maam Myriel Nginsayan', lastReusedDate: '2026-07-12' },
-  // ─── IT 204 · Platform Technologies — out for approval ───
-  { id: 'shared-12', syllabusId: 'syl-12', courseCode: 'IT 204', courseTitle: 'Platform Technologies', instructorId: 5, instructorName: 'Maam Myriel Nginsayan', version: 1, uploadedDate: '2026-07-11', status: 'downloaded_for_approval', reuseCount: 1, lastReusedBy: 'Sir Dave Medrano', lastReusedDate: '2026-07-13' },
-  // ─── WMAD 303-1 · Advanced Web Systems Technologies — active ───
-  { id: 'shared-4', syllabusId: 'syl-4', courseCode: 'WMAD 303-1', courseTitle: 'Advanced Web Systems Technologies', instructorId: 1, instructorName: 'Sir Rogelio L. Guisdan', version: 2, uploadedDate: '2026-07-11', status: 'active', reuseCount: 3, lastReusedBy: 'Maam Libby Teofilo', lastReusedDate: '2026-07-15' },
-  // ─── WMAD 301 · Principles of Accounting — two competing versions ───
-  { id: 'shared-5', syllabusId: 'syl-8', courseCode: 'WMAD 301', courseTitle: 'Principles of Accounting', instructorId: 3, instructorName: 'Sir Ralphy Luzada', version: 2, uploadedDate: '2026-07-10', status: 'approved_uploaded', reuseCount: 2, lastReusedBy: 'Maam Libby Teofilo', lastReusedDate: '2026-07-14' },
-  { id: 'shared-23', syllabusId: null, courseCode: 'WMAD 301', courseTitle: 'Principles of Accounting', instructorId: 6, instructorName: 'Maam Libby Teofilo', version: 1, uploadedDate: '2026-07-15', status: 'checked', reuseCount: 1, lastReusedBy: 'Sir Ralphy Luzada', lastReusedDate: '2026-07-16' },
-  // ─── WMAD 302 · Mobile Systems and Technologies — draft ───
-  { id: 'shared-11', syllabusId: 'syl-9', courseCode: 'WMAD 302', courseTitle: 'Mobile Systems and Technologies', instructorId: 3, instructorName: 'Sir Ralphy Luzada', version: 1, uploadedDate: '2026-07-12', status: 'drafted', reuseCount: 1, lastReusedBy: 'Maam Sharmaine Pangcog', lastReusedDate: '2026-07-15' },
 ]
 
 // ─────────────────────────────────────────────────────────────────────────

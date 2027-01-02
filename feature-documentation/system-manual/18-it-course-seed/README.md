@@ -2,7 +2,7 @@
 
 The owner authorized the existing IT courses and selected **actual student activity only**. The seed was saved on 6 November 2026 and read back from the hosted database on 7 November. No student submissions, opens, scores, completion dates or approvals were created.
 
-These screenshots use fictional identities and synthetic browser transport. The lesson text is the original authored seed content. The [aggregate hosted readback](../../versions/2026-11-07-it-course-seed/validation/live-records.json) separately verifies real saved records; screenshots do not establish hosted sign-in or student work.
+These screenshots use fictional identities and synthetic browser transport. The lesson text is the original authored seed content. The aggregate hosted readback separately verifies real saved records; screenshots do not establish hosted sign-in or student work.
 
 ## Check the course blocks
 
@@ -31,7 +31,7 @@ Open Networking in **Course**, expand a week using **View**, then choose **View*
 
 ![Authored subnetting draft with references and review at the end](03-authored-subnetting-lesson.png)
 
-The [complete teaching pack](../../session-generated/2026-11-07-it-course-seed/teaching-pack.md) contains all 31 new weekly packs, the Programming outline, activities and draft answer keys. It makes Programming's saved courseware reviewable while that syllabus is inactive. Content was AI-authored in the coding session; no connected-provider inference, RAG accuracy percentage or student execution is claimed. Sixteen C examples were compiled and run, and subnet calculations were checked separately. Simulator exercises require actual execution and instructor review.
+The complete teaching pack contains all 31 new weekly packs, the Programming outline, activities and draft answer keys. It makes Programming's saved courseware reviewable while that syllabus is inactive. Content was AI-authored in the coding session; no connected-provider inference, RAG accuracy percentage or student execution is claimed. Sixteen C examples were compiled and run, and subnet calculations were checked separately. Simulator exercises require actual execution and instructor review.
 
 After review, use the existing **Check** and **Publish** actions. Only released publications under an active syllabus become available to enrolled students. [Manual 3](../03-courseware-generation-and-review/README.md) describes those controls.
 

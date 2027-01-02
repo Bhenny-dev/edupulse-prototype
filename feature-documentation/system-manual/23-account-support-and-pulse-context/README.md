@@ -116,7 +116,7 @@ An open **Choose student account** dialog also reopens after reload. Its role is
 
 ![Account selection dialog restored without choosing a person](19-reloaded-account-selection.png)
 
-These are controlled account-transport captures. They verify rendering and navigation; the native API and SQL tests separately check fresh authority, read-only resolution and absence of account-switch/business mutations. See the [reload release validation](../../versions/2026-11-10-admin-reload-restoration/validation/results.md).
+These are controlled account-transport captures. They verify rendering and navigation; the native API and SQL tests separately check fresh authority, read-only resolution and absence of account-switch/business mutations. See the reload release validation.
 
 ### A second admin keeps its own support session
 

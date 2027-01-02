@@ -32,4 +32,4 @@ CI=1 npx playwright test --config playwright.snapshots.config.ts tests/snapshots
 
 [`capture-manifest.json`](capture-manifest.json) records when the images were captured, every scene's title and whether it succeeded, and any page error or Content-Security-Policy violation seen during the run (the list was empty for this capture).
 
-The [current baseline restoration](../versions/2026-10-28-baseline-workflows/README.md) extends the authenticated sections with 50 illustrated account scenes and shared workflow contracts. See [Manual 13](../system-manual/13-restored-account-sections/README.md) and [Role guide 9](../system-walkthrough/09-restored-role-pages/README.md). The four new database migrations remain a hosted deployment prerequisite.
+The current baseline restoration extends the authenticated sections with 50 illustrated account scenes and shared workflow contracts. See [Manual 13](../system-manual/13-restored-account-sections/README.md) and [Role guide 9](../system-walkthrough/09-restored-role-pages/README.md). The four new database migrations remain a hosted deployment prerequisite.

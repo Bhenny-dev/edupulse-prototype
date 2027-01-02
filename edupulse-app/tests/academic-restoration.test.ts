@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { assessmentSummary, currentAttempts, filterAcademic, topicSummary, type AcademicData } from '../src/components/academic/academicData'
-import { parseIntake, mergeIntake } from '../src/components/academic/recordIntake'
+import { parseIntake } from '../src/components/academic/recordIntake'
 import { workspaceData } from '../server/workspace'
 
 test('academic summaries exclude prior versions and preserve zero scores without treating no attempt as zero', () => {
@@ -13,12 +13,10 @@ test('academic summaries exclude prior versions and preserve zero scores without
   assert.equal(filterAcademic(data, 'c', 'A', '2026-10-28', '2026-10-28').attempts.length, 1)
   assert.equal(filterAcademic(data, 'unknown').enrollments.length, 0)
 })
-test('record intake handles quoted fields, rejects invalid and duplicate rows, and merges stable keys', () => {
+test('record intake handles quoted fields, and rejects invalid and duplicate rows', () => {
   const parsed = parseIntake('StudentID,Name,Email,YearLevel,Block,Schedule,Status\n1,"Learner, A",a@example.invalid,1,A,"Mon\nTue",Active\n1,Duplicate,a@example.invalid,1,A,,Active\n2,B,invalid,1,B,,Active', 'rosters')
   assert.equal(parsed.accepted.length, 1); assert.equal(parsed.errors.length, 2)
   assert.equal(parsed.accepted[0]?.Name, 'Learner, A'); assert.equal(parsed.accepted[0]?.Schedule, 'Mon\nTue')
-  const merged = mergeIntake([{ StudentID: '1', Block: 'A', Name: 'Old' }], parsed.accepted, 'rosters')
-  assert.equal(merged.updated, 1); assert.equal(merged.created, 0); assert.equal(merged.rows[0]?.Name, 'Learner, A')
   assert.throws(() => parseIntake('StudentID,Name,Email,YearLevel,Block,Schedule,Status\n"unclosed', 'rosters'), /Unclosed/)
   assert.throws(() => parseIntake('Unexpected,Name\n1,A', 'courses'), /Expected/)
 })
@@ -43,13 +41,12 @@ test('syllabus revisions retain editable history and withdraw stale published co
 })
 
 // Exercise the front-end JavaScript guide contract at runtime.
-const {accountGreeting,prepareIntent}=await import(new URL('../src/agents/guidance.js',import.meta.url).href)
+const {prepareIntent}=await import(new URL('../src/agents/guidance.js',import.meta.url).href)
 const {default:recordsGuide}=await import(new URL('../src/agents/recordsAgent.js',import.meta.url).href)
 const {default:monitorGuide}=await import(new URL('../src/agents/monitorAgent.js',import.meta.url).href)
 const {default:performanceGuide}=await import(new URL('../src/agents/performanceAgent.js',import.meta.url).href)
 test('account guidance distinguishes persisted records from preview and preserves role boundaries',()=>{
  const dean={role:'dean',authenticated:true},associate={role:'associate_dean',authenticated:true}
- assert.match(accountGreeting(recordsGuide,dean),/assign courses by instructor/);assert.match(accountGreeting(recordsGuide,{role:'dean'}),/sample/)
  const imported=prepareIntent(recordsGuide,recordsGuide.intents.find((i:any)=>i.key==='import'),associate)
  assert.equal(imported.steps[0].path,'/records')
  assert.match(imported.steps.at(-1).body,/Confirm the reviewed rows to save the course loads or class lists/)

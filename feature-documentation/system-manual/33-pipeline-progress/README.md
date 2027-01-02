@@ -1,6 +1,6 @@
 # Recorded progress and retained audit provenance
 
-The current [teaching-set demonstration](../40-teaching-sets/README.md) extends the same provenance and normal learner RPCs across recorded classes. Its Weeks 1–3 activity remains separate from independent learner achievement, and all Week 4–5 assessments stay untouched for manual trials. [Current aggregate validation](../../versions/2026-11-12-teaching-sets/validation/results.md).
+The current [teaching-set demonstration](../40-teaching-sets/README.md) extends the same provenance and normal learner RPCs across recorded classes. Its Weeks 1–3 activity remains separate from independent learner achievement, and all Week 4–5 assessments stay untouched for manual trials. Current aggregate validation.
 
 The owner authorized labelled test activity on registered BSIT accounts. A pipeline test uses the normal enrolled-student material-open and assessment-start/submit operations. Its score is calculated by the server and the saved attempt remains in the learner history and audit records. The latest monitoring correction excludes scripted exercises from independent student statistics. The underlying audit flag identifies an integration exercise; it does not establish independent student achievement. The current interface omits test labels and the Activity column at the owner's request.
 
@@ -13,7 +13,7 @@ The owner authorized labelled test activity on registered BSIT accounts. A pipel
 | ![Mobile student progress](05-mobile-student.png) | A student's saved result omits the test label on a narrow screen. |
 | ![Mobile instructor progress](05-mobile-instructor.png) | The charts and responsive score rows remain reachable without the origin notice or filter. |
 
-These screenshots use synthetic UI transports. They demonstrate presentation and filtering, not hosted persistence. The [validation record](../../versions/2026-11-10-pipeline-progress/validation/results.md) separates SQL authorization/scoring, browser presentation and live seed evidence.
+These screenshots use synthetic UI transports. They demonstrate presentation and filtering, not hosted persistence. The validation record separates SQL authorization/scoring, browser presentation and live seed evidence.
 
 ## Learner-facing publication content
 

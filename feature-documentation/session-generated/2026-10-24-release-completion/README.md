@@ -10,7 +10,7 @@ Additional fixes: retained PDF saves now recognize PDF bytes; authenticated dash
 
 [Retrieval evaluation](retrieval-evaluation.json): eight synthetic institutional regression questions, explicitly scoped by document/version; all eight returned the expected phrase and relevant source, with private-owner isolation intact. The report records engine faithfulness/citation fields and P50/P95 timings. It uses pinned MiniLM embeddings and reranking in retrieval-only mode. It does not establish general factual accuracy, model completion, OCR quality or a before/after speed improvement. Earlier benchmark files remain unchanged.
 
-The [validation record](../../versions/2026-10-24-audit-integration/validation/results.md) records final local/hosted/browser/deployment outcomes. Canary accounts and records are synthetic, temporary, and removed after hosted checks. No passwords, keys, session tokens or real student records are included in this folder.
+The validation record records final local/hosted/browser/deployment outcomes. Canary accounts and records are synthetic, temporary, and removed after hosted checks. No passwords, keys, session tokens or real student records are included in this folder.
 
 The deployment targets one existing institution/college project. This is a bounded pilot and compatible projection, not a direct EduSuite integration or a claim that every institutional administration function is automated. Historical preview screens remain documented as preview screens.
 

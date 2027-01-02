@@ -17,7 +17,7 @@ These captures show the current interface. Academic loading and records scenes u
 
 A failed academic request replaces loading with the actual error and a **Retry connection** control and automatic retry status. It does not claim that an unreachable account has zero records. Workspace loading/saving and provider connection checks also show compact spinners. Reduced-motion preferences disable spinning, shimmer and moving bars while retaining readable status text.
 
-The [feature-presence audit](../../session-generated/2026-10-27-feature-presence-audit/README.md) separates retained features, authenticated-view gaps and intentional removals from earlier versions.
+The feature-presence audit separates retained features, authenticated-view gaps and intentional removals from earlier versions.
 
 A dialog keeps the component context of its source page. Pulse can focus a table or control inside it. Dropping onto the header or backdrop is refused; it cannot select content hidden behind that surface. Syllabus actions occupy a separate footer, so scrolling content cannot show through or cover them.
 

@@ -1,16 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { canGenerateCourseware, canUseSamplePerformance, canViewPerformance } from '../src/lib/access.js'
+import { canGenerateCourseware, canUseSamplePerformance } from '../src/lib/access.js'
 import { pageFor } from '../src/agents/operator.js'
 import { handleRequest } from '../server/http.js'
 
 test('AUTH-001: performance navigation denies academic management and admin console views', () => {
   for (const role of ['associate_dean', 'admin', 'guest', 'unknown']) {
-    assert.equal(canViewPerformance(role), false)
     assert.equal(pageFor('open performance', role)?.denied, true)
   }
   for (const role of ['dean', 'instructor', 'student']) {
-    assert.equal(canViewPerformance(role), true)
     assert.equal(pageFor('open performance', role)?.path, role==='instructor'?'/student-monitoring?tab=assessments':'/performance')
   }
 })

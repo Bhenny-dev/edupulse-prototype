@@ -4,11 +4,6 @@ import {demoAssessment} from './demo-assessments.js'
 import {workspaceData} from '../../server/workspace.js'
 export const deliveryVersion='owner-course-delivery-demonstration-2026-11-12'
 export type DeliveryInput=AuthoredInput&{courses:{id:string;instructor_id:string;syllabus_id:string;course_code:string;active:boolean}[];members:{course:string;student:string;email:string;block:string;year:number}[];activeStudents:number}
-/** Three actual members of each class exercise the pipes; untouched learners remain available. */
-export function demonstrationCohort<T extends {course:string;student:string;block:string}>(members:T[]):T[]{
- const counts=new Map<string,number>(),seen=new Set<string>()
- return [...members].sort((a,b)=>a.student.localeCompare(b.student)||a.course.localeCompare(b.course)||a.block.localeCompare(b.block)).filter(m=>{const key=m.course+':'+m.block,identity=m.course+':'+m.student,n=counts.get(key)||0;if(seen.has(identity)||n>=3)return false;seen.add(identity);counts.set(key,n+1);return true})
-}
 export function deliveryPlan(input:DeliveryInput){
  const owners=structuredClone(input.owners).sort((a,b)=>a.name.localeCompare(b.name)),summary={owners:owners.length,preparedSyllabi:0,activeOfferings:0,publishedItems:0,newShares:owners.length*2,memberships:input.members.length,students:new Set(input.members.map(m=>m.student)).size,protectedLaterAssessments:0}
  if(owners.length!==7||summary.students!==input.activeStudents)throw new Error('All seven active instructors and every active student must be represented')

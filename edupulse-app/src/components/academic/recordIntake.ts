@@ -46,10 +46,3 @@ export function parseIntake(text: string, kind: IntakeKind) {
 export function intakeKey(row: IntakeRow, kind: IntakeKind) {
   return (kind === 'courses' ? row.CourseCode : kind === 'loads' ? [row.CourseCode, row.Block, row.Semester].join('|') : row.StudentID).toLowerCase()
 }
-export function mergeIntake(previous: IntakeRow[], next: IntakeRow[], kind: IntakeKind) {
-  const map = new Map(previous.map(row => [intakeKey(row, kind), row]))
-  let created = 0, updated = 0
-  next.forEach(row => { if (map.has(intakeKey(row, kind))) updated++; else created++; map.set(intakeKey(row, kind), row) })
-  if (map.size > 1000) throw new Error('This import would exceed 1,000 saved rows. Export and reduce the intake file first.')
-  return { rows: [...map.values()], created, updated }
-}

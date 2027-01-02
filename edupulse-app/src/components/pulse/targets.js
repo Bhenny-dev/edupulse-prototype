@@ -76,13 +76,6 @@ export function componentBrief(element) {
 
 export const briefText = brief => [`${brief.label} (${brief.kind})`, brief.state, brief.required ? 'required' : '', brief.disabled ? 'disabled' : '', brief.value ? `current value: “${brief.value}”` : '', ...brief.hints].filter(Boolean).join('; ')
 
-const FIELD_KINDS = ['text field', 'dropdown', 'text area', 'number field', 'date field', 'search field', 'checkbox', 'option', 'file upload', 'slider', 'form field']
-/** One plain sentence naming what the component is, read from its accessible label. */
-export function describeSentence(brief) {
-  const noun = FIELD_KINDS.includes(brief.kind) ? 'field' : ['button', 'link', 'tab', 'table'].includes(brief.kind) ? brief.kind : 'section'
-  return `This ${noun} is ${['table', 'section'].includes(noun) ? 'titled' : 'labeled'} ${brief.label}.`
-}
-
 /** Brief of one control, using its form group (label, notes, required marker) when it has one. */
 const controlBrief = control => {
   const group = control.closest('.form-group')

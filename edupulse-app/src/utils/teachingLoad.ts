@@ -38,7 +38,6 @@ function headingItem<T extends { str?: string }>(items: T[], name: string) {
 export const CURRENT_TERM = { academicYear: '2026-2027', semester: '1st Semester' }
 export const termKey = (year: string, semester: string) => `${year}|${semester}`
 export const SEMESTERS = ['1st Semester', '2nd Semester', 'Summer']
-export const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
 /** Longest day token first: TTH is Tuesday/Thursday, never three Tuesdays. */
 export function scheduleDays(value: string): string[] | null {

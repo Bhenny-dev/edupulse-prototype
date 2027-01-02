@@ -10,7 +10,6 @@ const email = (value:unknown) => text(value).toLowerCase()
 const year = (value:unknown) => /^[1-9]\d?$/.test(text(value)) ? Number(value) : null
 export const syllabusState = (course:Course) => course.syllabus_status || (course.active ? 'active' : 'drafted')
 export const approvedSyllabus = (course:Course) => ['active','approved_uploaded'].includes(syllabusState(course))
-export const notRoutedSyllabus = (course:Course) => ['drafted','checked'].includes(syllabusState(course))
 export const yearLabel = (block:Pick<DeanBlock,'year'|'mixed'>) => block.mixed ? 'Mixed year levels' : block.year ? `Year ${block.year}` : 'Year level not recorded'
 
 /** Read only the supplied authorized projection. Import rows enrich labels, never restore withdrawn memberships. */

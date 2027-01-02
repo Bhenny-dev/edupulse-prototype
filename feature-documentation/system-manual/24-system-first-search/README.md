@@ -60,4 +60,4 @@ The source control opens the indexed abstract or provider excerpt, and its link 
 
 ## Evidence behind these screenshots
 
-Account records, source excerpts and response transports are synthetic; the real deterministic answer builder renders these examples. They document the current citation controls and do not establish live search coverage. The source-domain rules and keyless OpenAlex path are implemented in the API; live authorization checks remain separate from the captures. See the [release validation](../../versions/2026-11-09-system-first-search/validation/results.md).
+Account records, source excerpts and response transports are synthetic; the real deterministic answer builder renders these examples. They document the current citation controls and do not establish live search coverage. The source-domain rules and keyless OpenAlex path are implemented in the API; live authorization checks remain separate from the captures. See the release validation.

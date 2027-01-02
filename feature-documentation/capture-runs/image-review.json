@@ -282,12 +282,6 @@
       "method": "Opened with view_image as a labeled contact sheet; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-walkthrough/09-restored-role-pages/45-saved-syllabus-versions.png",
-      "sha256": "c65ccfa01b2472e5808df990818612473967f66cb15f02519369001b13822fb0",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-10-29T02:19:03.679064Z"
-    },
-    {
       "path": "feature-documentation/system-manual/11-workspace-buddies/01-meet-the-crew.png",
       "sha256": "416ebaf2e9d55d18cb332a6bc57067a129dd16cfbc1be42285dfa449f4760679",
       "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
@@ -312,18 +306,6 @@
       "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy."
     },
     {
-      "path": "feature-documentation/system-manual/15-backend-content-delivery/02-confirmed-save-receipt.png",
-      "sha256": "83d018b99e780996e29653724468b95097821e1f0bc76cb8daf74028f2abd695",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-10-30T00:26:31.016156+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/15-backend-content-delivery/01-real-model-proposal.png",
-      "sha256": "8d147178fd49fb574d70a22992fbacdc0f880bd390908958c382209ffeff1900",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-10-30T05:41:12.478272+00:00"
-    },
-    {
       "path": "feature-documentation/system-manual/15-backend-content-delivery/06-pulse-courseware-request.png",
       "sha256": "14e3220da5877e3e1dfe65632332f4fb720aad95e9ce787fd8e53d1e7a05a640",
       "reviewer": "Codex agent",
@@ -336,12 +318,6 @@
       "reviewedAt": "2026-12-28T11:26:50Z",
       "captureRun": "2026-12-28T11-12-11-917Z-b3bfa9cd",
       "method": "Opened in a browser and checked the class workspace, Generate drafts controls, finished-week state, dates, layout and matching guide text. This is not a human approval."
-    },
-    {
-      "path": "feature-documentation/system-manual/16-student-directory/04-student-profile.png",
-      "sha256": "57ef9c2a1d9605617747c5cd0a25da9b83cd107cd8783bbf8630bc6854d9b1c8",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-02T08:13:18.873451+00:00"
     },
     {
       "path": "feature-documentation/system-manual/14-pulse-and-outline-workspace/11-dark-outline.png",
@@ -376,24 +352,6 @@
       "method": "Opened the integrated image with view_image. Checked the visible Pulse controls, confirmed management Home and its term filter, or workspace refresh and account layout as applicable."
     },
     {
-      "path": "feature-documentation/versions/2026-11-06-unified-courseware/validation/prior-live-courseware-drafts.png",
-      "sha256": "82ac971c3836bbc0fc0a5684315da3430f60071931a53cc7a5a818d8b1efb27a",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-06T06:27:53.391537Z"
-    },
-    {
-      "path": "feature-documentation/versions/2026-11-06-unified-courseware/validation/prior-live-generated-lesson.png",
-      "sha256": "0acb7aee25d0a7fc15e6496b9b02a9d1856a7a93078a2ec417baca981e092067",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-06T06:27:53.391537Z"
-    },
-    {
-      "path": "feature-documentation/versions/2026-11-06-unified-courseware/validation/prior-local-generation.png",
-      "sha256": "699957866b2d7f1921648277f975909e73ecddb640f3ac340a949552b67f8b87",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-06T06:27:53.391537Z"
-    },
-    {
       "path": "feature-documentation/system-manual/09-pulse-actions/19-bounded-course-preview.png",
       "sha256": "0cfbd295bf0654274b09d0e0b7989844ba90a364ff8b50e3465b66e1d23c4830",
       "captureRun": "2026-12-15T13-15-32-543Z-faadf937",
@@ -408,86 +366,6 @@
       "reviewedAt": "2026-12-29T12:03:57Z",
       "captureRun": "2026-12-29T10-32-16-308Z-7fd3e55f",
       "method": "Viewed at readable size next to the committed version, or alone when new, and compared with the guide text that shows it. Synthetic keys and accounts only; no key, real name or private record is visible. This is not a human approval."
-    },
-    {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/01-voice-controls.png",
-      "sha256": "6118dceabe844cd2b4f4fbada4b0b2ece45c06b8250c31fa6e67c5f5b6f57f98",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:56:49.172123+00:00",
-      "captureRun": "2026-11-14T07-55-39-912Z-8c5d5791",
-      "method": "Opened with view_image; retained exact matching hashes across recaptures. Verified removed selectors, composer microphone/stop, pending transcription, editable transcript, permission/quota recovery, independent reply playback, dark and phone layouts. Synthetic recording/account/provider UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/02-listening-tagalog-english.png",
-      "sha256": "173db7eb22324191d15b751b9055a1959565d60fde7220fc5e8749bd1fa8909f",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:56:49.172520+00:00",
-      "captureRun": "2026-11-14T07-55-39-912Z-8c5d5791",
-      "method": "Opened with view_image; retained exact matching hashes across recaptures. Verified removed selectors, composer microphone/stop, pending transcription, editable transcript, permission/quota recovery, independent reply playback, dark and phone layouts. Synthetic recording/account/provider UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/03-review-transcript.png",
-      "sha256": "7786243d56055d339927d609032dfccb269ed3cd388785b25b0839ba389f384b",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:56:49.172808+00:00",
-      "captureRun": "2026-11-14T07-55-39-912Z-8c5d5791",
-      "method": "Opened with view_image; retained exact matching hashes across recaptures. Verified removed selectors, composer microphone/stop, pending transcription, editable transcript, permission/quota recovery, independent reply playback, dark and phone layouts. Synthetic recording/account/provider UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/04-conversation-reading.png",
-      "sha256": "0f08de83e088425f16dad7124813862dab38f05060a70817e46e2f5056e356fc",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:02:31.372684+00:00",
-      "captureRun": "2026-11-14T07-01-06-981Z-eb8ba9e6",
-      "method": "Opened with view_image. Verified visible speaker/microphone controls, reading/stop states, transcript, permission and quota recovery, dark surfaces and phone containment. Synthetic speech and account/provider UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/05-openai-credit-error.png",
-      "sha256": "df1979baa5f186fc01d374cb4c4c68a70775fce602399cf8ce1d2220162bfff0",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:56:49.188999+00:00",
-      "captureRun": "2026-11-14T07-55-39-912Z-8c5d5791",
-      "method": "Opened with view_image; retained exact matching hashes across recaptures. Verified removed selectors, composer microphone/stop, pending transcription, editable transcript, permission/quota recovery, independent reply playback, dark and phone layouts. Synthetic recording/account/provider UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/06-experimental-language.png",
-      "sha256": "face7c33bc9f59ae96a2680eaffc000bc378b6be1efe928954bd107a76a72a62",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:02:31.373146+00:00",
-      "captureRun": "2026-11-14T07-01-06-981Z-eb8ba9e6",
-      "method": "Opened with view_image. Verified visible speaker/microphone controls, reading/stop states, transcript, permission and quota recovery, dark surfaces and phone containment. Synthetic speech and account/provider UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/07-microphone-denied.png",
-      "sha256": "0487124d54a2f587281069f2c0e9dcb08bf99b97ccd039bdbbfdc0cbd0cadc1d",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:56:49.189314+00:00",
-      "captureRun": "2026-11-14T07-55-39-912Z-8c5d5791",
-      "method": "Opened with view_image; retained exact matching hashes across recaptures. Verified removed selectors, composer microphone/stop, pending transcription, editable transcript, permission/quota recovery, independent reply playback, dark and phone layouts. Synthetic recording/account/provider UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/08-voice-dark.png",
-      "sha256": "159ca2631c574a10cb84654a9e8d427abf2eef8a56d301d7e087ab328eb54b4a",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:56:49.196640+00:00",
-      "captureRun": "2026-11-14T07-55-39-912Z-8c5d5791",
-      "method": "Opened with view_image; retained exact matching hashes across recaptures. Verified removed selectors, composer microphone/stop, pending transcription, editable transcript, permission/quota recovery, independent reply playback, dark and phone layouts. Synthetic recording/account/provider UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/mobile-03-review-transcript.png",
-      "sha256": "f0b702a4d060415b34f17c40ece7b2063dbae8f879c3076899d926e6e83ec0fa",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:56:49.216474+00:00",
-      "captureRun": "2026-11-14T07-55-39-912Z-8c5d5791",
-      "method": "Opened with view_image; retained exact matching hashes across recaptures. Verified removed selectors, composer microphone/stop, pending transcription, editable transcript, permission/quota recovery, independent reply playback, dark and phone layouts. Synthetic recording/account/provider UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/mobile-05-openai-credit-error.png",
-      "sha256": "0ca7c9a67516f2c831dbb704c2c036ef0045522106cf02c2d7ce7225c27fa083",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:56:49.224430+00:00",
-      "captureRun": "2026-11-14T07-55-39-912Z-8c5d5791",
-      "method": "Opened with view_image; retained exact matching hashes across recaptures. Verified removed selectors, composer microphone/stop, pending transcription, editable transcript, permission/quota recovery, independent reply playback, dark and phone layouts. Synthetic recording/account/provider UI evidence only."
     },
     {
       "path": "feature-documentation/system-manual/21-automatic-records-and-course-rosters/07-course-page.png",
@@ -546,12 +424,6 @@
       "method": "Compared with the committed picture side by side: the Change with AI button and today's class header, source counts and buttons are shown, and nothing else differs in content. This is not a human approval."
     },
     {
-      "path": "feature-documentation/system-manual/03-courseware-generation-and-review/03-generating-with-pulse-thinking.png",
-      "sha256": "9f5045145b46482677855cf3cdfd44769e61ed1dcc46268fb1b150f6fad914d2",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-07T15:41:37.975060+00:00"
-    },
-    {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/07-edit-material-growing-field.png",
       "sha256": "9c73d68c464dcfdea912f918bd6abb7b97077dd2bf34bdf229833e8bc3706a81",
       "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
@@ -574,12 +446,6 @@
       "reviewedAt": "2026-12-15T12:37:59.252Z",
       "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy.",
       "captureRun": "2026-12-15T12-08-05-846Z-7c695d6f"
-    },
-    {
-      "path": "feature-documentation/system-manual/03-courseware-generation-and-review/15-mobile-course-list.png",
-      "sha256": "5feff35e09c2422f73e1891f9820f47d81b50963b8f10a8cc3620e7fa33cb4b8",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-07T15:41:37.997231+00:00"
     },
     {
       "path": "feature-documentation/system-manual/12-interface-and-loading/04-records-loading.png",
@@ -876,24 +742,6 @@
       "sha256": "ef44495766539a43ecc74a037d94db09c656bad75e7018e73dd884be8b06bfa7",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-walkthrough/04-instructor/11-performance-overview.png",
-      "sha256": "760e5ff90743048b79ce872832fd9b3a20618be23911eb0e23fcce04d6d5154f",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-07T15:49:27.384904+00:00"
-    },
-    {
-      "path": "feature-documentation/system-walkthrough/04-instructor/12-performance-by-topic.png",
-      "sha256": "abe16171e946287b744b0012c6cfe72dbf788dd4bad7bfe5184d20c47b1698c5",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-07T15:49:27.388146+00:00"
-    },
-    {
-      "path": "feature-documentation/system-walkthrough/04-instructor/13-performance-alerts.png",
-      "sha256": "25b87e5517244b2c100e9c93180f0dc85da60c9a375f5559c1a55c22d86b427a",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-07T15:49:27.390216+00:00"
     },
     {
       "path": "feature-documentation/system-walkthrough/05-student/02-my-materials.png",
@@ -1324,12 +1172,6 @@
       "method": "Opened with view_image; checked labels, layout, synthetic sample state, and consistency with the linked guide."
     },
     {
-      "path": "feature-documentation/system-manual/03-courseware-generation-and-review/04-generated-drafts-for-review.png",
-      "sha256": "0c16a65c93f0d164740527da3cbdb616ae8d66f66fe27995d32c259e92610481",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T06:33:54.837625+00:00"
-    },
-    {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/05-draft-document-view.png",
       "sha256": "1e44f182d77973af195152288101c50b8d00586634c2274b8bc137b3f8d40c9d",
       "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
@@ -1352,12 +1194,6 @@
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-15T13:05:49.4571200Z",
       "method": "Opened with view_image; checked visible labels, layout, sample provenance and matching guide accuracy."
-    },
-    {
-      "path": "feature-documentation/system-manual/03-courseware-generation-and-review/13-week-actions-menu.png",
-      "sha256": "57ef90d6b38225c66389fb919897b322394d3b1680717aa37a6d76fad50b2dc3",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T06:33:54.837625+00:00"
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/14-item-actions-menu.png",
@@ -1452,12 +1288,6 @@
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-manual/12-interface-and-loading/09-mobile-monitor-tabs.png",
-      "sha256": "0ac190f7c8d6a99e91f0899d55e6577a08643407e274ea53f88bbd11939d6a6e",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-27T11:22:36.387Z"
-    },
-    {
       "path": "feature-documentation/system-manual/30-approved-syllabus-intake/01-empty-course.png",
       "sha256": "78828efbb6927e31648ea92d3c618830ee63c9de127bf3adbf0d9e0ee6fe3aef",
       "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
@@ -1536,12 +1366,6 @@
       "reviewedAt": "2026-12-23T04:27:34.947Z",
       "captureRun": "2026-12-23T04-23-45-978Z-61e1047b",
       "method": "Opened with view_image and checked visible text, controls, layout, role boundaries and sample provenance. This is an agent review, not human approval."
-    },
-    {
-      "path": "feature-documentation/system-manual/03-courseware-generation-and-review/01-courseware-with-active-syllabus.png",
-      "sha256": "19601ead4506f7c4f0fdd991e849e04cc4be5576cd7eed78979ba2c383261e79",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-09T09:04:55.765715Z"
     },
     {
       "path": "feature-documentation/system-manual/03-courseware-generation-and-review/12-course-actions-menu.png",
@@ -2172,84 +1996,12 @@
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/11-dark-blocks.png",
-      "sha256": "3ff34245a258589d9c7bdc1bc2d8a4f2b5d4e724e01a518a05007949b4f23700",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/14-all-instructors.png",
-      "sha256": "04ac840ec0be248dd0cd817f98f1257a82135522c4d3fe6bcb4fe2b614ab7679",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/15-all-blocks.png",
-      "sha256": "64f0b54319a6c88bcb576eae95ac2a0ed2bb6c5fab84e5324a630b650455ee21",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/16-year-levels.png",
-      "sha256": "1930476925f0bf2e21da23cdf7e0847a46866e03c803d7bbd27b60606626f4ec",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/17-record-unavailable.png",
-      "sha256": "ec13526d7fe97db610f16ed6901fed38f43a1d67ebf3631e17b8ce295f6d421b",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-01-navigation.png",
-      "sha256": "83a2f80c031dbd6cb0cb40d494e861ee6c2f5ea5db1fdef29465b782d01fc4fb",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
-    },
-    {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-07-students-by-year.png",
       "sha256": "d702a67861ec8b3cb675109c8a6169b26f6b76d5b4b7f0324ef3d10b0f21cadc",
       "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-15T13:48:41.138Z",
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-11-dark-blocks.png",
-      "sha256": "181cdb2393cf52a1c237548351c4294e955a78aea9cd046830d43f4383abeb5a",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-13-syllabus-outline.png",
-      "sha256": "a659d254ef88f72d3343a7beb19a1959e37028e24c7c6ae87b74c35d7ddad45b",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-14-all-instructors.png",
-      "sha256": "b1afd793e2be9c77f38a20961e054744bf3851add87581a1ef4267b66b1a6684",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-15-all-blocks.png",
-      "sha256": "d34438a33bee4cffb2127f8cffe908f85a2b62b32d4f4fb228bc6146f38cbd3c",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-16-year-levels.png",
-      "sha256": "c827c473aea7adb079bb8bcc3c722d60ac5b022d43e1e83d04935f454ee20b37",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-17-record-unavailable.png",
-      "sha256": "9de103c4107def026d0559695718fc0c8fd4492dbd708818be6c087f71f00621",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
     },
     {
       "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/01-dashboard.png",
@@ -2280,18 +2032,6 @@
       "sha256": "10ff9732c8e33a62cd46425d71dcf78fb8213aeb5041ce466ca3fa8aa9d15ecc",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-24T16:34:51+00:00"
-    },
-    {
-      "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/06-monitor-student-oversight.png",
-      "sha256": "0e57480eed60913dbdda4283b1ed388e97158412effd9522b9f5b935e1ba8ec3",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
-    },
-    {
-      "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/07-monitor-alerts.png",
-      "sha256": "8deeb6e6a076721eaf80704279161961dbe1e6cfbd80319d4a6e845e888cd4be",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-27T11:22:36.421Z"
     },
     {
       "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/09-students-by-year.png",
@@ -2346,12 +2086,6 @@
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-15T14:13:55.060Z",
       "method": "Opened with view_image as a labeled contact sheet; checked visible labels, layout, role, source disclosure, and consistency with the guide."
-    },
-    {
-      "path": "feature-documentation/system-walkthrough/08-authenticated-records/07-unenrolled-student.png",
-      "sha256": "cfe41ed80d00886601d434fdfd945d62995ee4b09ecb81f54f5e310576af2c6b",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
     },
     {
       "path": "feature-documentation/system-walkthrough/09-restored-role-pages/03-dean-dashboard.png",
@@ -2432,12 +2166,6 @@
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-15T14:14:53.324Z",
       "method": "Opened with view_image as a labeled contact sheet; checked visible labels, layout, role, source disclosure, and consistency with the guide."
-    },
-    {
-      "path": "feature-documentation/system-walkthrough/09-restored-role-pages/40-block-correction.png",
-      "sha256": "0161ebb248c1750a56bcb581f218cd47d57316583087b71e1cffdbc15cc99540",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T20:11:13.009856+00:00"
     },
     {
       "path": "feature-documentation/system-walkthrough/09-restored-role-pages/48-mobile-topic-mastery.png",
@@ -2534,24 +2262,12 @@
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-manual/29-combined-oversight/dean-alerts.png",
-      "sha256": "a914860a8259f29966d4187dc4ba2d0528d56519c4ae241b11696c3eda308442",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-27T11:22:36.390Z"
-    },
-    {
       "path": "feature-documentation/system-manual/29-combined-oversight/dean-overview.png",
       "sha256": "f860f7825ffe65ef82edde842a78f41c1d88b39e3bb265de3170c1aa9c6ba984",
       "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-15T13:41:17.937Z",
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/29-combined-oversight/dean-students.png",
-      "sha256": "c6610ce9330958b2549062edef4453af0d7743d11e4b0d0e4960ad143add40e1",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T21:14:33.112260+00:00"
     },
     {
       "path": "feature-documentation/system-manual/29-combined-oversight/mobile-associate_dean-overview.png",
@@ -2584,18 +2300,6 @@
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-15T14:14:22.848Z",
       "method": "Opened with view_image as a labeled contact sheet; checked visible labels, layout, role, source disclosure, and consistency with the guide."
-    },
-    {
-      "path": "feature-documentation/system-walkthrough/09-restored-role-pages/15-monitor-students.png",
-      "sha256": "c6610ce9330958b2549062edef4453af0d7743d11e4b0d0e4960ad143add40e1",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T21:14:33.112260+00:00"
-    },
-    {
-      "path": "feature-documentation/system-walkthrough/09-restored-role-pages/16-monitor-alerts.png",
-      "sha256": "a914860a8259f29966d4187dc4ba2d0528d56519c4ae241b11696c3eda308442",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-27T11:22:36.432Z"
     },
     {
       "path": "feature-documentation/system-walkthrough/09-restored-role-pages/17-course-loading.png",
@@ -2698,42 +2402,6 @@
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-15T14:13:24.102Z",
       "method": "Opened with view_image as a labeled contact sheet; checked visible labels, layout, role, source disclosure, and consistency with the guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/03-on-device-model.png",
-      "sha256": "5b5c6587abc0c4f141618797cc46ae6f2474a15f171a04f56b837b0bd6f4ac20",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T12:42:52.609070+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/10-cached-local-model.png",
-      "sha256": "a729d0bd21ecaec589f546a345e9bbeec15143d4340a9c3a097c99e0bc4763b9",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T12:42:52.609070+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/11-local-model-removed.png",
-      "sha256": "f3407eb4feedc9364e7968a631830e1f908afffedfbf54e80400a036d5cead34",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T12:42:52.609070+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/mobile-10-cached-local-model.png",
-      "sha256": "9a864516650adbc180262695b44e531b34ec5c632b3c11418c65a223ea5d22de",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T12:42:52.609070+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/mobile-11-local-model-removed.png",
-      "sha256": "9ecaf99726ea2389e625d05a21e8b0a94d015e4d53b01df5a5bc342829cfa093",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T12:42:52.609070+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/08-ai-connections/mobile-local-model-catalog.png",
-      "sha256": "28b96836e37303b1090d73062404f6b25722f81612549489a54f278f8b450710",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T12:42:52.609070+00:00"
     },
     {
       "path": "feature-documentation/system-manual/09-pulse-actions/05-material-course-suggestion.png",
@@ -2910,12 +2578,6 @@
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-manual/22-dashboard-summary-navigation/05-dark-summary-links.png",
-      "sha256": "362e500ab253aac16389fbe5dedb89a6e92497870947b74e98257fd005bd2470",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T21:09:06.841555Z"
-    },
-    {
       "path": "feature-documentation/system-manual/36-instructor-syllabi/dashboard-blocks.png",
       "sha256": "b604bf08db617f7f55dea78a8b23dbd073d8ccbaae45c675bec40a4fae6ec801",
       "reviewer": "Codex agent",
@@ -2990,30 +2652,6 @@
       "method": "Opened with view_image and checked visible text, controls, layout, role boundaries and sample provenance. This is an agent review, not human approval."
     },
     {
-      "path": "feature-documentation/system-manual/02-syllabus-lifecycle/11-version-history-dialog.png",
-      "sha256": "f8f886bfea22ee6c38808d778ce06f06da90c7f611313197764acaaf81158ad4",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T22:04:48.868570+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/22-dashboard-summary-navigation/02-active-syllabi.png",
-      "sha256": "2fe645348a376428cebfc4e0bed8201663e1abe21c928e3dbe42b7798cdedca0",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T22:04:48.868570+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/22-dashboard-summary-navigation/06-mobile-summary-links.png",
-      "sha256": "dca047223e42719bda433ebed3072a84b96f87011fe08f7d1f1a13487ef53622",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T22:04:48.868570+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/22-dashboard-summary-navigation/07-mobile-draft-courses.png",
-      "sha256": "6de867274094fb2d634725bc82a2c3c0a5bec0e248ea5d107ea76ebbbf1265b5",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T22:04:48.868570+00:00"
-    },
-    {
       "path": "feature-documentation/system-manual/36-instructor-syllabi/dashboard-scores.png",
       "sha256": "81d69e99a2a6faa925cc6b4c0c85e79148cb950e42d8f7b0fd2217742fd68498",
       "reviewer": "Codex agent",
@@ -3060,12 +2698,6 @@
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-manual/36-instructor-syllabi/mobile-syllabus-history.png",
-      "sha256": "bda22c73e1bfd42c1798775f5f3a81617dcad99117be8dddd4f54a047393803b",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T22:04:48.868570+00:00"
-    },
-    {
       "path": "feature-documentation/system-manual/36-instructor-syllabi/my-syllabus.png",
       "sha256": "f2b97dbebba54e294c4b33cd3c99573c6c17b4567d765a80b9074878110ef367",
       "reviewer": "Codex agent",
@@ -3088,30 +2720,6 @@
       "reviewedAt": "2026-12-15T11:04:48.0848380Z",
       "method": "Opened with view_image and checked visible labels, role boundaries, layout and sample provenance; this is not a human approval.",
       "captureRun": "2026-12-15T11-03-21-595Z-10747bfb"
-    },
-    {
-      "path": "feature-documentation/system-manual/36-instructor-syllabi/syllabus-history.png",
-      "sha256": "0db3a7532489bb5e455d20c408bee48c1baf00ff11de96e50d5120bb4c5d6e3b",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T22:04:48.868570+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/22-dashboard-summary-navigation/01-summary-links.png",
-      "sha256": "075c6f61ef63870ae27a5fbddd725f02fb3ebe939bfc8d7090d133299d1475a2",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T22:05:06.365147+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/22-dashboard-summary-navigation/03-draft-courses.png",
-      "sha256": "9335e093df4e3372fa2ad5c5c335ac999b431a24bcb469e137ca0ed220104229",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T22:05:06.365147+00:00"
-    },
-    {
-      "path": "feature-documentation/system-manual/22-dashboard-summary-navigation/04-published-courses.png",
-      "sha256": "4a860e05bc4a425e53d108c279e87fdd5a26196ea79957e48d65fc73bfa1a640",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-11T22:05:06.365147+00:00"
     },
     {
       "path": "feature-documentation/system-manual/16-student-directory/01-directory-filters.png",
@@ -3485,50 +3093,12 @@
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/03-course-loads.png",
-      "sha256": "4ff60ce7496d6d1073f31b5f7ed80fe6bfadc98bc7bb6f91d89f0ef21d4cbda0",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T23:21:11.278191+00:00",
-      "captureRun": "2026-11-12T23-18-25-049Z-b47f02dd",
-      "method": "Opened with view_image. Verified score, material-access, dashboard and monitoring displays retain useful data without test-origin labels or redundant Activity columns. Reviewed desktop and phone framing; wide phone tables retain their existing horizontal scrolling. Synthetic UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/04-student-class-lists.png",
-      "sha256": "1c47a36d24f8abad3fc75cc981379ef5b558f6504f86de9b319340c4d541437e",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T04:09:43.439413+00:00",
-      "method": "Opened with view_image. Checked learner-attempt wording, curriculum units/periods, pending assignment without release, role dialogs and native overflow on wide phone tables. Fictional UI records; not human approval or hosted activity evidence."
-    },
-    {
       "path": "feature-documentation/system-manual/36-dean-activity-records/05-instructors.png",
       "sha256": "92c483ee55a9931276f43777c341d9503b00dffd7f188ae5d72bcd2ebe1e7226",
       "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-15T13:48:08.154Z",
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/06-instructor-detail.png",
-      "sha256": "5cc53a7a31ad2cbd62d9979e6ee64c61829b4f44cc579d6dfbf6d1fb45a3a2b9",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T23:21:11.279731+00:00",
-      "captureRun": "2026-11-12T23-18-25-049Z-b47f02dd",
-      "method": "Opened with view_image. Verified score, material-access, dashboard and monitoring displays retain useful data without test-origin labels or redundant Activity columns. Reviewed desktop and phone framing; wide phone tables retain their existing horizontal scrolling. Synthetic UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/08-block-students.png",
-      "sha256": "4113dcee60361610d7061df6387a744014f1755a77285c2d7a97ac21a121b2a7",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T23:21:11.280420+00:00",
-      "captureRun": "2026-11-12T23-18-25-049Z-b47f02dd",
-      "method": "Opened with view_image. Verified score, material-access, dashboard and monitoring displays retain useful data without test-origin labels or redundant Activity columns. Reviewed desktop and phone framing; wide phone tables retain their existing horizontal scrolling. Synthetic UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/09-reloaded-block.png",
-      "sha256": "4c44f9fddb1588f8eefa209a3f14c260a360a9c17747c918025310214d6bdd00",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T04:09:43.443307+00:00",
-      "method": "Opened with view_image. Checked learner-attempt wording, curriculum units/periods, pending assignment without release, role dialogs and native overflow on wide phone tables. Fictional UI records; not human approval or hosted activity evidence."
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/10-all-students.png",
@@ -3539,41 +3109,12 @@
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/12-syllabi.png",
-      "sha256": "71022f18a72b6266d1109f690bb795310b4e5d880483866c877c59b584727f19",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T04:09:43.446358+00:00",
-      "method": "Opened with view_image. Checked learner-attempt wording, curriculum units/periods, pending assignment without release, role dialogs and native overflow on wide phone tables. Fictional UI records; not human approval or hosted activity evidence."
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/13-syllabus-outline.png",
-      "sha256": "70832795e68e7d6eaab000f4557c1106d122f56d3470199cf5d70bb2a8f6323b",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T04:09:43.447054+00:00",
-      "method": "Opened with view_image. Checked learner-attempt wording, curriculum units/periods, pending assignment without release, role dialogs and native overflow on wide phone tables. Fictional UI records; not human approval or hosted activity evidence."
-    },
-    {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-02-course-records.png",
       "sha256": "54f1f02328b92b573f17c8d945c52e02b907c8694d760bbafb57417489802e39",
       "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-15T13:48:41.130Z",
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-03-course-loads.png",
-      "sha256": "7a833ef7cb946f453f9e6b7345a2c1ece6c17d87e7cde67852d897e7d4f348f0",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T23:21:11.283609+00:00",
-      "captureRun": "2026-11-12T23-18-25-049Z-b47f02dd",
-      "method": "Opened with view_image. Verified score, material-access, dashboard and monitoring displays retain useful data without test-origin labels or redundant Activity columns. Reviewed desktop and phone framing; wide phone tables retain their existing horizontal scrolling. Synthetic UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-04-student-class-lists.png",
-      "sha256": "c92a7616411434e31454c769764acca12c7de652cf8a521963c23202f9448f0c",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T04:09:43.451674+00:00",
-      "method": "Opened with view_image. Checked learner-attempt wording, curriculum units/periods, pending assignment without release, role dialogs and native overflow on wide phone tables. Fictional UI records; not human approval or hosted activity evidence."
     },
     {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-05-instructors.png",
@@ -3584,29 +3125,6 @@
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-06-instructor-detail.png",
-      "sha256": "102b819b23bcd495027dcf74e1cbd71bb19b822ee111878dfaf6df96b0dfa522",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T23:21:11.286481+00:00",
-      "captureRun": "2026-11-12T23-18-25-049Z-b47f02dd",
-      "method": "Opened with view_image. Verified score, material-access, dashboard and monitoring displays retain useful data without test-origin labels or redundant Activity columns. Reviewed desktop and phone framing; wide phone tables retain their existing horizontal scrolling. Synthetic UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-08-block-students.png",
-      "sha256": "17ef82d770420ceac03c204ece0e9348df4bc6b89d5fe10d850ec48aa259d380",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T23:21:11.287465+00:00",
-      "captureRun": "2026-11-12T23-18-25-049Z-b47f02dd",
-      "method": "Opened with view_image. Verified score, material-access, dashboard and monitoring displays retain useful data without test-origin labels or redundant Activity columns. Reviewed desktop and phone framing; wide phone tables retain their existing horizontal scrolling. Synthetic UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-09-reloaded-block.png",
-      "sha256": "ba7916fc70780aa216047f98f9c8b6f1beca8e0b03929b3ab11e3608aca70cb4",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T04:09:43.454384+00:00",
-      "method": "Opened with view_image. Checked learner-attempt wording, curriculum units/periods, pending assignment without release, role dialogs and native overflow on wide phone tables. Fictional UI records; not human approval or hosted activity evidence."
-    },
-    {
       "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-10-all-students.png",
       "sha256": "1ecf4bc1603cc2ac04e86ec1dd185fe509460fae54c443084e268d05359a38e7",
       "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
@@ -3615,26 +3133,12 @@
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-manual/36-dean-activity-records/mobile-12-syllabi.png",
-      "sha256": "5311001b05ab54cc17b9bda0f5928b5209d54a14b09e00c2384c6c11efacdbae",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T04:09:43.456297+00:00",
-      "method": "Opened with view_image. Checked learner-attempt wording, curriculum units/periods, pending assignment without release, role dialogs and native overflow on wide phone tables. Fictional UI records; not human approval or hosted activity evidence."
-    },
-    {
       "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/08-course-records.png",
       "sha256": "cda3b626b7694e73be5083d57378da1e86606f033c6fbc627875634591292120",
       "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-15T14:12:00.764Z",
       "method": "Opened with view_image as a labeled contact sheet; checked visible labels, layout, role, source disclosure, and consistency with the guide."
-    },
-    {
-      "path": "feature-documentation/system-walkthrough/03-dean-and-associate-dean/10-course-syllabi.png",
-      "sha256": "71022f18a72b6266d1109f690bb795310b4e5d880483866c877c59b584727f19",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T04:09:43.458562+00:00",
-      "method": "Opened with view_image. Checked learner-attempt wording, curriculum units/periods, pending assignment without release, role dialogs and native overflow on wide phone tables. Fictional UI records; not human approval or hosted activity evidence."
     },
     {
       "path": "feature-documentation/system-walkthrough/09-restored-role-pages/27-student-course-weeks.png",
@@ -3987,14 +3491,6 @@
       "method": "Compared the picture committed before with the new one, side by side on a local contact sheet: the phone top bar and round buttons now match the current interface, and only synthetic sample data is shown. This is not a human approval."
     },
     {
-      "path": "feature-documentation/system-manual/41-student-learning/07-student-dashboard.png",
-      "sha256": "dc973546751e0421726e825f484ab87a4e3de0c7b6535c89abafc3a95b5386cd",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-12T22:20:49.581838+00:00",
-      "captureRun": "2026-11-12T22-18-21-622Z-8d8263f7",
-      "method": "Opened with view_image. Verified removed routine ready/export controls on desktop/phone and removed Admin checkbox/panel, while course readers, practice progress, support attribution, and offline/update feedback remain. Synthetic UI evidence, not hosted sign-in or independent learner achievement."
-    },
-    {
       "path": "feature-documentation/system-manual/41-student-learning/08-student-performance.png",
       "sha256": "4ae7d058420f7a4d3e7139ce0931f2aad00a42614f9c633d56295ef62cf41a03",
       "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
@@ -4295,46 +3791,6 @@
       "captureRun": "2026-12-14T16-16-59-219Z-e68c85d5"
     },
     {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/09-reply-read-aloud.png",
-      "sha256": "b6cc3c7f9a50b387ff3d92a17aaaac6339fef7ebc30e25fb21ddb6dba0e79798",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:56:49.203134+00:00",
-      "captureRun": "2026-11-14T07-55-39-912Z-8c5d5791",
-      "method": "Opened with view_image; retained exact matching hashes across recaptures. Verified removed selectors, composer microphone/stop, pending transcription, editable transcript, permission/quota recovery, independent reply playback, dark and phone layouts. Synthetic recording/account/provider UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/10-reading-reply.png",
-      "sha256": "684a2a7858a1ed41eb2bfca12999ad2f34ee490b59f951ff0ea3c197584817d6",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:56:49.210625+00:00",
-      "captureRun": "2026-11-14T07-55-39-912Z-8c5d5791",
-      "method": "Opened with view_image; retained exact matching hashes across recaptures. Verified removed selectors, composer microphone/stop, pending transcription, editable transcript, permission/quota recovery, independent reply playback, dark and phone layouts. Synthetic recording/account/provider UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/mobile-09-reply-read-aloud.png",
-      "sha256": "42f2c42d8a7ef1f414bcc5a886132f46adfdd85649c2bfa518922c5be2935ea2",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:56:49.232976+00:00",
-      "captureRun": "2026-11-14T07-55-39-912Z-8c5d5791",
-      "method": "Opened with view_image; retained exact matching hashes across recaptures. Verified removed selectors, composer microphone/stop, pending transcription, editable transcript, permission/quota recovery, independent reply playback, dark and phone layouts. Synthetic recording/account/provider UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/mobile-10-reading-reply.png",
-      "sha256": "618cda08504fcef288be51a756e749d702181817ee0aca284db61eb9d85aa09f",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:56:49.240085+00:00",
-      "captureRun": "2026-11-14T07-55-39-912Z-8c5d5791",
-      "method": "Opened with view_image; retained exact matching hashes across recaptures. Verified removed selectors, composer microphone/stop, pending transcription, editable transcript, permission/quota recovery, independent reply playback, dark and phone layouts. Synthetic recording/account/provider UI evidence only."
-    },
-    {
-      "path": "feature-documentation/system-manual/20-voice-and-provider-errors/04-transcribing.png",
-      "sha256": "f0d450e5802e1891f0d972db92179919c55f75cc13b044f41ffafbf43cabc5c9",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-14T07:56:49.182649+00:00",
-      "captureRun": "2026-11-14T07-55-39-912Z-8c5d5791",
-      "method": "Opened with view_image; retained exact matching hashes across recaptures. Verified removed selectors, composer microphone/stop, pending transcription, editable transcript, permission/quota recovery, independent reply playback, dark and phone layouts. Synthetic recording/account/provider UI evidence only."
-    },
-    {
       "path": "feature-documentation/system-manual/44-instructor-course-workspace/01-dashboard.png",
       "sha256": "cdec313dc767dd2fe8b777b5b18043a6c0b407bc16eb6d5f2aed5bc7f1af73d8",
       "reviewer": "Codex agent",
@@ -4477,28 +3933,12 @@
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
     },
     {
-      "path": "feature-documentation/system-manual/56-academic-population/instructor-announcements.png",
-      "sha256": "49a54c174725b6b5d98d1b882e096215ddb3b0bfd794d0a5bc9cf8de47975023",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-25T14:26:45.926665+00:00",
-      "method": "Opened each exact desktop/phone image with view_image; checked loaded class cards, compact code, scores/pending review and student-only results. Fictional UI transport; real-account correction verified separately.",
-      "captureRun": "2026-11-25T14-24-56-699Z-ddde75b7"
-    },
-    {
       "path": "feature-documentation/system-manual/56-academic-population/instructor-home.png",
       "sha256": "21f9929cc6fbf05faeb2c9b07a032ba8cea130c4144568b6f9df53d180c65b45",
       "captureRun": "2026-12-15T12-41-27-615Z-baadbc76",
       "reviewer": "Codex agent",
       "reviewedAt": "2026-12-15T14:06:05.610Z",
       "method": "Opened with view_image; checked visible labels, layout, role, source disclosure, and consistency with the guide."
-    },
-    {
-      "path": "feature-documentation/system-manual/56-academic-population/phone-instructor-announcements.png",
-      "sha256": "dd4271360e1a31578368cf8c40bd2c6abd3bd9c7e44bdfa7983a7c10de9df090",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-25T14:26:45.933437+00:00",
-      "method": "Opened each exact desktop/phone image with view_image; checked loaded class cards, compact code, scores/pending review and student-only results. Fictional UI transport; real-account correction verified separately.",
-      "captureRun": "2026-11-25T14-24-56-699Z-ddde75b7"
     },
     {
       "path": "feature-documentation/system-manual/56-academic-population/phone-instructor-home.png",
@@ -5178,12 +4618,6 @@
       "reviewedAt": "2026-12-29T15:30:26Z",
       "captureRun": "2026-12-29T15-23-27-431Z-d1e006d8",
       "method": "Agent review on a localhost contact sheet, old and new picture side by side at reduced size: checked the Course loading buttons, the hint, the empty text and the layout. Older pictures also gain the current summary cards and top bar. This is not a human approval."
-    },
-    {
-      "path": "feature-documentation/system-manual/23-account-support-and-pulse-context/20-student-join-guidance.png",
-      "sha256": "eede151cd18881a39baba2652159611391ea247194ce4792f9a3d57369bff2e7",
-      "reviewer": "Codex agent",
-      "reviewedAt": "2026-11-28T13:06:08+00:00"
     },
     {
       "path": "feature-documentation/system-manual/54-management-loaded-classes/10-student-home-empty.png",

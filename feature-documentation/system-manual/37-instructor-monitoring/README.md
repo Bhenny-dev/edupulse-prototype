@@ -97,7 +97,7 @@ Each named active instructor now has 5-10 saved course/block classes, rather tha
 ![Nine fictional course/block classes and 150 distinct sample students](13-bounded-loads.png)
 ![The same nine fictional classes on a phone](mobile-13-bounded-loads.png)
 
-These captures use fictional accounts and controlled transports; they do not display the production students. The [live aggregate receipt](../../versions/2026-11-13-bounded-loads/evidence.json) separately records the saved allocation. Reload the current page or use **Refresh records** when updates are announced to load the saved assignments.
+These captures use fictional accounts and controlled transports; they do not display the production students. The live aggregate receipt separately records the saved allocation. Reload the current page or use **Refresh records** when updates are announced to load the saved assignments.
 
 The owner later replaced the instructor class ceiling with a student-course cap and permitted additional instructor classes. **Course blocks** still counts actual saved classes, not a display slice. All student demonstrations retain Pipeline test provenance. See the [current student learning allocation](../41-student-learning/README.md#dashboard-and-performance); the preceding bounded-load examples document the earlier correction.
 
@@ -110,4 +110,4 @@ The owner later replaced the instructor class ceiling with a student-course cap 
 
 A Checked syllabus is not yet an active approved release. Missing results remain unrecorded; zero is retained only for a genuinely marked zero score. **Assessment score radar** still needs three distinct scored current assessments. The system does not invent results to draw a chart. Date filters report when no saved events match those dates.
 
-Class/tab, membership filters, pagination and an open action menu restore after reload using only account/support-subject-scoped references and current authorized records. Reload never replays Edit, Suspend, Remove, publication, reading confirmation or assessment submission. Live aggregate findings for the reported IT 104 class are recorded separately in [validation](../../versions/2026-11-13-monitoring-consistency/validation/results.md); these screenshots remain fictional UI fixtures.
+Class/tab, membership filters, pagination and an open action menu restore after reload using only account/support-subject-scoped references and current authorized records. Reload never replays Edit, Suspend, Remove, publication, reading confirmation or assessment submission. Live aggregate findings for the reported IT 104 class are recorded separately in validation; these screenshots remain fictional UI fixtures.

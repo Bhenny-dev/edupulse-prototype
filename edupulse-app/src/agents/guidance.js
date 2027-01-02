@@ -54,12 +54,6 @@ export function stepTarget(step) {
 
 export const previewAgents = new Set(['records', 'course-loading', 'performance', 'monitor'])
 
-// Account guidance describes the persisted workflow; preview guidance retains its sample disclosure.
-export function accountGreeting(agent, user) {
-  if(['dean','associate_dean'].includes(user?.role)&&['records','course-loading'].includes(agent?.id))return `${user.authenticated?'':'Preview sample records. '}Open Dashboard to assign courses by instructor and check syllabus and delivery progress. Use Course to manage the catalog, upload loads and import class lists.`
-  if (!user?.authenticated) return agent?.greeting(user)
-  return ({ records: 'Review official EduSuite CSV exports, then confirm shared course, load and roster imports.', 'course-loading': 'Review saved loads and provisioned instructor qualifications, preview proposals, then confirm any assignment change.', monitor: 'Review saved syllabus stations, outline coverage and confirmed rosters. Signatures remain offline.', performance: 'Review authorized saved assessment results and mapped topic mastery. Official institutional grades stay in EduSuite.', courseware: user.role === 'student' ? 'Open released materials for your enrolled courses and review your saved responses. Pulse does not provide assessment answers.' : 'Generate from an active syllabus, review drafts and choose when to publish them to enrolled students.' })[agent?.id] || agent?.greeting(user)
-}
 function accountSteps(agent, intent, role) {
   const step = (title, body, path) => ({ title, body, ...(path ? { path } : {}) })
   if(['dean','associate_dean'].includes(role)&&['records','course-loading'].includes(agent)){

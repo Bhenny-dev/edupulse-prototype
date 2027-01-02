@@ -94,7 +94,7 @@ The following scenes use the additional synthetic baseline fixture. SQL integrat
 | Mobile topics | ![Mobile topic mastery](48-mobile-topic-mastery.png) | Stacked topic charts/status and scrollable matrices. |
 | Program Coordinator mobile course loading | ![Mobile course loading](49-mobile-loading-proposal.png) | On a phone, Home shows the same empty table with the three loading steps. The upload buttons are off in this sample because no account directory is connected. |
 
-See [Manual 13](../../system-manual/13-restored-account-sections/README.md), [ADR-002](../../backend-system/decisions/002-feature-preservation-baseline.md) and the [baseline release record](../../versions/2026-10-28-baseline-workflows/README.md). The four new migrations were applied to EduPulse System on 28 October 2026; other installations must apply them before serving this version.
+See [Manual 13](../../system-manual/13-restored-account-sections/README.md), [ADR-002](../../backend-system/decisions/002-feature-preservation-baseline.md) and the baseline release record. The four new migrations were applied to EduPulse System on 28 October 2026; other installations must apply them before serving this version.
 
 ## Pulse account guidance
 

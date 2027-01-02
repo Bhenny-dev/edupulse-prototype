@@ -13,7 +13,6 @@ export type Evidence = {
   image?: { url: string; creditsUrl: string }
   rrf: number; relevance: number | null; query: string
 }
-export type CitedEvidence = Evidence & { citation: number }
 
 export type Plan = { task: Task; queries: string[]; needsEvidence: boolean; needsWeb: boolean; sourceOnly: boolean; rationale: string; topic: string; revision: boolean }
 export type WebResearch = { evidence: Evidence[]; warning?: string }

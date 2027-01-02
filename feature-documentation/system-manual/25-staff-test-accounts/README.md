@@ -36,4 +36,4 @@ The corrected Program Coordinator is **Myriell Nginsayan**. **Marielle Angela Fi
 
 Sign out, then use the person's app-only login and their privately supplied temporary password on the normal sign-in form. Test accounts use real Auth identities and the same role permissions as other accounts. A new instructor starts with their own empty academic workspace until course ownership or assignments are confirmed. Registration does not transfer the earlier placeholder instructor's workspace or create course loads, qualifications, publications or student progress.
 
-The existing preview personas remain sample data and do not sign in to these accounts. A named staff member appearing in a capture is not evidence of a live sign-in; the separate [validation receipt](../../versions/2026-11-09-named-staff/validation/results.md) records actual hosted Auth and API checks.
+The existing preview personas remain sample data and do not sign in to these accounts. A named staff member appearing in a capture is not evidence of a live sign-in; the separate validation receipt records actual hosted Auth and API checks.

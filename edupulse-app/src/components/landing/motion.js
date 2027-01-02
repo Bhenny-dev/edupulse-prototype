@@ -35,7 +35,6 @@ export const MEDIA = {
 // restrained ease-out curves. A section has one dominant transition, then stays still.
 export const DURATION = { quick: 0.24, enter: 0.7, wide: 0.85 }
 export const EASE = 'expo.out'
-export const EASE_SOFT = 'power3.out'
 export const ENTER = 'top 80%'
 
 export const prefersReducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)

@@ -4,11 +4,6 @@ export const PERFORMANCE_ROLES = Object.freeze(['dean', 'instructor', 'student']
 export const COURSEWARE_AUTHOR_ROLES = Object.freeze(['instructor', 'admin'])
 
 /** @param {string | undefined} role */
-export function canViewPerformance(role) {
-  return PERFORMANCE_ROLES.includes(role || '')
-}
-
-/** @param {string | undefined} role */
 export function canGenerateCourseware(role) {
   // Admin requests retain the owner's identity during instructor view switching.
   return COURSEWARE_AUTHOR_ROLES.includes(role || '')

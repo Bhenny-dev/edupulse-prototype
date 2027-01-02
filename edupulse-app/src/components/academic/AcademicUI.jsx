@@ -45,9 +45,6 @@ export function CsvButton({ headers, rows, name = 'academic-records' }) {
 export function CourseFilter({ data, value, onChange, details=false }) {
   return <label className="academic-filter">Course<select className="form-select" value={value} onChange={event => onChange(event.target.value)}><option value="">All authorized courses</option>{data.courses.map(course => <option key={course.id} value={course.id}>{course.course_code} — {course.course_title}{details?` - ${course.instructor_name||data.faculty?.find(person=>person.id===course.instructor_id)?.name||'No instructor recorded'} - ${[...new Set(data.enrollments.filter(item=>item.course_id===course.id).map(item=>item.block_section).filter(Boolean))].join(', ')||'No confirmed block'}`:''}</option>)}</select></label>
 }
-export function CourseTable({ data }) {
-  return <Table headers={['Course', 'Title', 'Syllabus', 'Source revision']} rows={data.courses.map(course => [course.course_code, course.course_title, course.active ? 'Active' : 'Not active', course.source_revision])} />
-}
 export function ClassLists({ data }) {
   const headers = ['Course', 'Block', 'Student ID', 'Name']
   const rows = data.enrollments.map(item => [data.courses.find(course => course.id === item.course_id)?.course_code, item.block_section, item.student_ref, item.display_name])

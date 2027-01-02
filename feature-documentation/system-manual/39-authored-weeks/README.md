@@ -27,7 +27,7 @@ These images use fictional identities and controlled transport with the actual a
 
 Only genuinely blank Weeks 1–5 in **Drafted** syllabi are filled. Existing approved outlines, attachments, manual content, checked/published history, membership decisions and later weeks remain intact. An idempotent rerun adds nothing for a week/type that already has content. Multi-section weeks require an explicit mapping instead of flattening sections.
 
-Draft syllabi retain the normal offline approval path. Their saved packs do not unlock student access; the normal Course reader becomes available through the approved/active lifecycle. The [review catalogue](../../session-generated/2026-11-12-authored-weeks/README.md) provides the complete original teaching/marking text for pre-approval review.
+Draft syllabi retain the normal offline approval path. Their saved packs do not unlock student access; the normal Course reader becomes available through the approved/active lifecycle. The review catalogue provides the complete original teaching/marking text for pre-approval review.
 
 The recorded foreign-language course has no selected language. Its Japanese starter track is a proposal for instructor confirmation. Elective 2 similarly proposes a quality-engineering track because no approved specialization is recorded. Neither proposal is represented as approved curriculum content.
 

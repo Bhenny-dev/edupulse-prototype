@@ -2,10 +2,9 @@
 // sample data; signed-in accounts use the account models in dashboardModels.ts
 // with the same dashboard components.
 import {
-  ADMIN_STATS, DEFAULT_SYLLABI, COURSEWARE_ITEMS, STUDENT_RECORDS, INSTRUCTORS,
+  DEFAULT_SYLLABI, COURSEWARE_ITEMS, STUDENT_RECORDS, INSTRUCTORS,
   RAG_GROUNDING_PASSAGES, BLOCK_SECTIONS, CURRICULUM_COURSES, BLOCK_SECTION_REGISTRATIONS,
 } from '../data/mockData'
-import { SYLLABUS_STATUS_META, SYLLABUS_STATUS_ORDER } from '../data/syllabusStatus'
 import { ordinal, shortLabel } from './dashboardModels'
 
 // Recent activity in the flow's own vocabulary: no in-system approvals, no
@@ -17,30 +16,6 @@ const PREVIEW_ACTIVITY = [
   { kind: 'loading', actor: 'Marielle Angela Fianza-Buya', action: 'confirmed AI-proposed loading for', target: '4 courses', time: '3d ago' },
   { kind: 'reminder', actor: 'System', action: 'reminded 5 students about', target: 'unopened Week 1 materials', time: '4d ago' },
 ]
-
-const notRouted = status => status === 'drafted' || status === 'checked'
-
-export function previewManagementModel() {
-  return {
-    kpis: { released: ADMIN_STATS.totalCourses, loaded: ADMIN_STATS.coursesLoaded, approved: ADMIN_STATS.approvedSyllabi, notRouted: ADMIN_STATS.deliveryGaps },
-    stations: SYLLABUS_STATUS_ORDER.map(status => ({ name: SYLLABUS_STATUS_META[status].label, count: DEFAULT_SYLLABI.filter(s => s.status === status).length })),
-    delivery: DEFAULT_SYLLABI.filter(s => s.status === 'active').map(s => ({
-      name: s.courseCode,
-      published: COURSEWARE_ITEMS.filter(c => c.syllabusId === s.id && c.status === 'published').length,
-      checked: COURSEWARE_ITEMS.filter(c => c.syllabusId === s.id && c.status === 'checked').length,
-    })),
-    deliverySeries: [{ key: 'published', name: 'Published', color: '#22c55e' }, { key: 'checked', name: 'Checked (unpublished)', color: '#38bdf8' }],
-    faculty: INSTRUCTORS.map(inst => {
-      const loads = DEFAULT_SYLLABI.filter(s => s.instructorId === inst.id)
-      return { id: inst.id, name: inst.name, loads: loads.length, active: loads.filter(s => s.status === 'active').length, behind: loads.filter(s => notRouted(s.status)).length }
-    }),
-    activity: PREVIEW_ACTIVITY,
-    courses: DEFAULT_SYLLABI.map(syl => ({
-      id: syl.id, code: syl.courseCode, title: syl.courseTitle, instructor: INSTRUCTORS.find(i => i.id === syl.instructorId)?.name,
-      status: syl.status, outlineWeeks: syl.courseOutline?.length || 0, updated: syl.lastUpdated,
-    })),
-  }
-}
 
 export function previewInstructorModel(user) {
   const mySyllabi = DEFAULT_SYLLABI.filter(s => s.instructorId === user?.id)

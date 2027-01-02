@@ -1,26 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {planStudentBlocks} from '../scripts/lib/student-blocks'
 import {readFile} from 'node:fs/promises'
 import {semesterDatabase} from './semester-fixture'
 import {directoryBlocks} from '../src/components/academic/deanRecordModel'
 import {accountStudentModel} from '../src/pages/dashboardModels'
 const program='Bachelor of Science in Accountancy'
-const student=(i:number,year=3)=>({student_number:'2027-1-'+String(i).padStart(4,'0'),surname:'Student',first_name:String(i).padStart(4,'0'),year_level:year,department:'College of Accountancy and Business Management',program,active:true})
-test('department blocks use the confirmed 2027 intake rule, retain individuals and valid placements, and never exceed 35',()=>{
- const students=Array.from({length:72},(_,i)=>student(i)),rosters=[{record_key:students[0].student_number,data:{Block:'BSA-1A'}},{record_key:students[1].student_number,data:{Block:'IRREGULAR',Type:'Irregular'}}]
- const result=planStudentBlocks(students,rosters)
- assert.equal(result.placements.length,72);assert.equal(result.blocks,3)
- assert.ok(result.placements.every(p=>p.year===1));assert.equal(result.placements.find(p=>p.number===students[0].student_number)?.block,'BSA-1A')
- assert.equal(result.placements.find(p=>p.number===students[1].student_number)?.block,'IRREGULAR')
- const counts=result.placements.filter(p=>p.block!=='IRREGULAR').reduce((m,p)=>m.set(p.block,(m.get(p.block)||0)+1),new Map<string,number>())
- assert.equal(Math.max(...counts.values()),35)
- const retained=planStudentBlocks([{...student(90),student_number:'2025-1-0090',year_level:2}],[])
- assert.equal(retained.placements[0].year,2,'other IDs preserve the recorded year instead of guessing advancement')
- assert.throws(()=>planStudentBlocks([{...student(1),program:'Unknown'}],[]),/unrecognized program/)
- assert.throws(()=>planStudentBlocks([student(1),student(1)],[]),/Duplicate/)
-})
-
 test('home blocks remain visible without course enrollments and do not expose another student profile',async()=>{
  const {db,as,ids,email}=await semesterDatabase()
  try{

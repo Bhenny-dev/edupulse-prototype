@@ -1,6 +1,6 @@
 # 10 · Architecture figures
 
-Rendered by `scripts/render-figures.ts`. Detailed design: [architecture](../../../versions/v0.4.0/architecture/design.md) and the [backend system](../../../backend-system/README.md).
+Rendered by `scripts/render-figures.ts`. Detailed design: architecture and the [backend system](../../../backend-system/README.md).
 
 | Figure | Image | What it shows |
 | --- | --- | --- |

@@ -121,10 +121,6 @@ export function assessmentCoverage(entries: TeachingEntry[], assessmentId?: stri
   return overall ? all : covered
 }
 
-export function courseStudentCount(data: AcademicData, ids: string[]) {
-  return new Set(data.enrollments.filter(row => ids.includes(row.course_id) && !row.suspended).map(row => row.student_email.toLowerCase())).size
-}
-
 export function topicProgress(data: AcademicData, entries: TeachingEntry[]) {
   const publications = entries.flatMap(entry => {
     const available = data.publications.filter(pub => pub.active && (!pub.release_at || new Date(pub.release_at).getTime() <= Date.now()))
@@ -146,9 +142,3 @@ export function topicProgress(data: AcademicData, entries: TeachingEntry[]) {
   return { access: expected ? Math.round(opened / expected * 100) : null, opened, expected, average: totals.max ? Math.round(totals.score / totals.max * 100) : null, scored: attempts.length }
 }
 
-/** Counts confirmed memberships before and after a syllabus has a projection. */
-export function assignedStudentCount(data:AcademicData,loaded:InstructorCourse[],registrations:{assignmentKey?:string;status:string;blockSection:string;students?:{Email?:string}[]}[]){
- const emails=new Set(data.enrollments.filter(e=>!e.suspended&&loaded.some(c=>c.courseIds.includes(e.course_id)&&c.blocks.includes(e.block_section||''))).map(e=>e.student_email.toLowerCase()))
- for(const r of registrations)if(r.status==='active'&&loaded.some(c=>c.assignmentKey===r.assignmentKey&&c.blocks.includes(r.blockSection)))for(const student of r.students||[])if(student.Email)emails.add(student.Email.toLowerCase())
- return emails.size
-}

@@ -30,12 +30,3 @@ export function buddyReply(id: BuddyId, question: string, tasks: OfficeTask[]) {
   const target = buddyForRequest(question)
   return { text: target === id ? `${buddy.motto} I can help with that through Pulse. Let’s prepare the appropriate tool or answer; record changes still need your confirmation.` : `That belongs with ${BUDDIES.find(item => item.id === target)!.name}. I’ll pass the request to their desk; your role and confirmation rules still apply.`, handoff: target, request: question }
 }
-const waits = {
-  pip: ['Pip is finding the right door…', 'Tiny map, clear next step…', 'Keeping the shortcut inside your permissions…'],
-  luma: ['Luma has the reading glasses on…', 'Following the paper trail, one page at a time…', 'Bookmarks at the ready; checking your source…'],
-  quill: ['Quill is warming up the drafting desk…', 'A little ink, a little thinking…', 'The draft is still brewing. Your changes aren’t saved yet.'],
-  ro: ['Ro is lining up the right rows…', 'No mystery students on this clipboard…', 'Checking the list before the stamp comes out…'],
-  sage: ['Sage has the evidence board out…', 'Giving the claims a careful once-over…', 'Coffee can wait. Source checks first…'],
-  milo: ['Milo is opening your private archive…', 'Looking for your words, not making up memories…', 'Turning the right pages in your history…'],
-}
-export function loadingLine(buddy: BuddyId, tick: number) { return waits[buddy][tick % waits[buddy].length] }

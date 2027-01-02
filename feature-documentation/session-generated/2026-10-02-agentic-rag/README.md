@@ -9,4 +9,4 @@ This folder holds what was **generated** during the v0.4.0 work rather than capt
 | [evaluation-charts/](evaluation-charts/README.md) | Retrieval accuracy and latency, Verifier accuracy, end-to-end agent runs | `node --import tsx scripts/render-figures.ts` |
 | [architecture-figures/](architecture-figures/README.md) | Agent workflow and ingestion pipeline diagrams | Same script |
 
-Evaluation corpus: four Wikipedia articles as PDFs (CC BY-SA 4.0, SHA-256 in the JSON) and two EduPulse specifications. Automated test evidence (unit, SQL, browser) is recorded in [versions/v0.4.0/validation](../../versions/v0.4.0/validation/results.md); the separate testing site remains the place for test runs.
+Evaluation corpus: four Wikipedia articles as PDFs (CC BY-SA 4.0, SHA-256 in the JSON) and two EduPulse specifications. Automated test evidence (unit, SQL, browser) is recorded in versions/v0.4.0/validation; the separate testing site remains the place for test runs.

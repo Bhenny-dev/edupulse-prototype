@@ -179,7 +179,7 @@ Legend: **Sec** = which of the 7 sections it belongs to (0 = upload/extraction m
 | 0 | Confidence Badge | Numeric % chip, per field + section rollup | Color bands: ≥85 green, 60-84 amber, <60 red | `92%` |
 | 0 | Accept / Reject Extracted Value | Per-field toggle (instructor-facing, not admin) | Reject clears the field for manual entry; does not delete the source file | — |
 | 0 | Save Draft / Submit / Cancel | Buttons, Submit gated by validation | Cancel with unsaved changes prompts confirm | — |
-| 0 | Version History | Side panel, reuses existing `VersionHistory` component | Read-only list + diff view | — |
+| 0 | Version History | Side panel (not built; the unused `VersionHistory` component was removed on 2 January 2027) | Read-only list + diff view | — |
 | 0 | Accessibility Controls | Font size / high contrast toggles (Settings-level, not per-form) | Reuses existing Settings → Appearance, not duplicated here | — |
 | 0 | Ask Pulse | Contextual help, reuses `data-pulse-help` + `syllabusAgent` | Triggers on dwell/focus per FR-GUIDE-02 | — |
 | 1 | Course Code | Text | Required; `^[A-Z0-9][A-Z0-9\- ]{2,19}$` | `IT 102` |
@@ -315,7 +315,7 @@ Numbered, grouped by category. ID scheme `FORM-<CAT>-##`. Priority: `M` Must / `
 | FORM-UI-35 | Save Draft shall be available at every step regardless of validation state. | M |
 | FORM-UI-36 | Submit shall be disabled (not hidden) with an inline reason when blocking validation fails. | M |
 | FORM-UI-37 | Cancel shall trigger a confirmation modal only when there are unsaved changes. | M |
-| FORM-UI-38 | Version History shall reuse the existing `VersionHistory` component rather than a new bespoke panel. | M |
+| FORM-UI-38 | Version History shall reuse an existing viewer, such as `EarlierVersions`, rather than a new bespoke panel. | M |
 | FORM-UI-39 | Accessibility controls (font size, contrast) shall link to the existing Settings → Appearance rather than duplicating controls on this form. | M |
 | FORM-UI-40 | The full form shall be completable via keyboard alone, including all repeating-row add/remove controls. | M |
 | FORM-UI-41 | Contextual help shall be available via Pulse on every section (dwell-triggered per FR-GUIDE-02), not a separate tooltip system. | M |

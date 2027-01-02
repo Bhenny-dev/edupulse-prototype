@@ -4,7 +4,6 @@ import { ASSESSMENT_FORMATS } from '../../src/data/assessmentFormats.js'
 
 export const populationVersion = 'academic-population-2026-11-25-scoped'
 export const populationTerm = { academic_year: '2026-2027', semester: '1st Semester' }
-export const commonCourses = ['GE 1', 'GE 2', 'GE 5', 'GE 6', 'GE ELEC-ES', 'GE ELEC-IT']
 export const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 export const populationId = (...parts: string[]) => `learning-${hash(parts).slice(0, 28)}`
 

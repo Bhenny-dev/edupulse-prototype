@@ -137,7 +137,6 @@ export async function askPulse(input: Partial<ChatInput> & { message: string }, 
   return aiRequest<AiAnswer>('chat', 'POST', input, signal)
 }
 
-export type CourseDraft = Awaited<ReturnType<typeof import('./rag/courseware').draftCoursewareAgents>>
 export async function syllabusSources<T={sources:import('../../server/sources/contracts').SourceStatus[]}>(operation:Record<string,unknown>,signal?:AbortSignal) {
   return aiRequest<T>('syllabus-sources','POST',operation,signal)
 }
@@ -247,9 +246,4 @@ export async function generateCoursewareParts(input:CourseInput,signal?:AbortSig
   if(failed)sourceWarning=['Not written yet: '+unwritten.flatMap(part=>part.topics).join('; ').slice(0,600)+'. Generate again or add this part yourself before checking the draft.',sourceWarning].filter(Boolean).join(' ')
   if(sourceWarning){assembled.warning=[assembled.warning,sourceWarning].filter(Boolean).join(' ');for(const review of Object.values(assembled.reviews))if(review)review.warning=[review.warning,sourceWarning].filter(Boolean).join(' ')}
   return assembled
-}
-export async function generateCourseDraft(input:CourseInput,signal?:AbortSignal):Promise<CourseDraft> {
-  const result=await generateCoursewareParts(input,signal)
-  if(!result.content.material)throw new Error('The complete lesson did not finish. Existing courseware was preserved.')
-  return {...result,content:{...result.content,material:result.content.material}}
 }

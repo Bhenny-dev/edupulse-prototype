@@ -56,7 +56,7 @@ The first image now shows an authorized readback after a synthetic confirmed cha
 
 A successful authorized read no longer displays a routine ready indicator. Pending workspace edits, conflicts, errors, loading, offline and update-available states remain distinct. No student scores or completion are guessed. Refresh does not submit assessments, approve syllabi, publish material, send reminders or call a paid model.
 
-[Manual 27](../27-cached-workspaces/README.md) shows retained Course readers and deliberate refresh. The [original membership release validation](../../versions/2026-11-07-automatic-records-and-course-rosters/validation/results.md) remains historical evidence for roster persistence and access boundaries.
+[Manual 27](../27-cached-workspaces/README.md) shows retained Course readers and deliberate refresh. The original membership release validation remains historical evidence for roster persistence and access boundaries.
 
 
 ### Semester and assignment correction - 18 November 2026

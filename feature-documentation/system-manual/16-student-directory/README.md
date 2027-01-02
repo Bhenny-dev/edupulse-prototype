@@ -16,7 +16,7 @@ The directory opens first. Results for the students on the current page follow, 
 
 Department, year, block, search, status and page remain in the URL across reload. Student details recheck the current authorized records before restoration; withdrawn records show **Record unavailable**. Filtering and reload issue no account, enrollment or learner-activity writes. Current/next semester account/import actions and previous-semester viewing restrictions remain. Instructor class-list selection and students' own home-block summaries are unchanged.
 
-The directory screenshots below show a class-scoped selection and the saved roster. The unified directory and its URL restoration have desktop and phone browser coverage. [Release and validation](../../versions/2026-11-18-unified-students/README.md).
+The directory screenshots below show a class-scoped selection and the saved roster. The unified directory and its URL restoration have desktop and phone browser coverage. Release and validation.
 
 ## 1. Find students for an instructor class
 

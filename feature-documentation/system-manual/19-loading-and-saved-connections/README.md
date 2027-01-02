@@ -70,4 +70,4 @@ The System Admin overview uses skeleton cards and rows until account counts and 
 
 Statuses have readable text and `role="status"`; pending regions use `aria-busy`, decorative animation is hidden from assistive technology, and duplicate actions wait for completion. Reduced motion stops dots, shimmer and rotation without removing status text. Theme variables preserve the existing solid light/dark surfaces. Loading is not success, verification, publication or an actual student result.
 
-Backend retention, encryption, isolation, migration and verification limits are in [ADR-004](../../backend-system/decisions/004-account-provider-retention.md) and the [release record](../../versions/2026-11-07-loading-and-connections/README.md).
+Backend retention, encryption, isolation, migration and verification limits are in [ADR-004](../../backend-system/decisions/004-account-provider-retention.md) and the release record.

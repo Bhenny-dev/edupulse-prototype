@@ -31,4 +31,4 @@ Three actual registered members of each enrolled course/block exercise the Weeks
 
 Weeks 4–5 assessments are released but have no demonstration starts or responses. Their material-access records are untouched too. Other registered students remain available for manual testing. In **Student Monitoring**, choose a course/block and use **All recorded activity** or **Pipeline tests only** to see the demonstration; **Student activity only** excludes it. Radar graphs still require three distinct scored assessments and use only actual recorded values.
 
-Screenshots use fictional identities and controlled transports with original teaching text. Hosted counts, readback, role boundaries and untouched-week assertions are recorded separately in the [release validation](../../versions/2026-11-12-teaching-sets/validation/results.md).
+Screenshots use fictional identities and controlled transports with original teaching text. Hosted counts, readback, role boundaries and untouched-week assertions are recorded separately in the release validation.
