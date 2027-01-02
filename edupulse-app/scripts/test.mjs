@@ -14,6 +14,8 @@ if (!files.length) throw new Error('Verification requires test files. Check depl
 // Database and document suites start Postgres WASM and isolated extraction
 // workers. Run one file per process, serially, so released worker memory is
 // returned before the next suite starts on development machines with limited RAM.
+// A closed local proxy keeps every test off the internet: a real search that answers slowly cannot fail a test.
+const offline = { NODE_USE_ENV_PROXY: '1', HTTPS_PROXY: 'http://127.0.0.1:9', HTTP_PROXY: 'http://127.0.0.1:9', NO_PROXY: '127.0.0.1,localhost,[::1]' }
 const failures = []
 for (const file of files) {
   // Give each suite its own temporary directory, including fixtures that do
@@ -21,7 +23,7 @@ for (const file of files) {
   const suiteTemp = mkdtempSync(join(tmpdir(), 'edupulse-native-suite-'))
   try {
     const result = spawnSync(process.execPath, ['--import', 'tsx', '--test', '--test-concurrency=1', file], {
-      env: { ...process.env, ...(hosted && { VERCEL: '1' }), TMPDIR: suiteTemp, TMP: suiteTemp, TEMP: suiteTemp },
+      env: { ...process.env, ...offline, ...(hosted && { VERCEL: '1' }), TMPDIR: suiteTemp, TMP: suiteTemp, TEMP: suiteTemp },
       stdio: 'inherit',
     })
     if (result.error) throw result.error
